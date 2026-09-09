@@ -336,11 +336,13 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 // every button beside it. Overridden here rather than in the
                 // component: the marketing pages and Settings use it on plain
                 // page backgrounds where the darker track is right.
-                // Fill only. The track keeps its default 32px, whose 2px
-                // inset puts the selected pill at 28 — the height the rest of
-                // the toolbar was brought down to meet, rather than growing
-                // this to 36 and leaving the track taller than the row.
-                className="!bg-[var(--surface-raised)]"
+                // !h-7 for the same reason: the whole switch reads as one
+                // button, so its OUTER edge is what has to match the 28px
+                // buttons beside it. Matching on the inner pill instead left
+                // the track 4px taller than the row and it showed. The pill
+                // ends up at 24 inside the 2px track padding, which is fine —
+                // a thumb is meant to sit inside its track.
+                className="!h-7 !bg-[var(--surface-raised)]"
                 fillSelectedIcon={false}
                 ariaLabel="View mode (placeholder)"
                 options={[
