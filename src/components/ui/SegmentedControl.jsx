@@ -80,13 +80,7 @@ export default function SegmentedControl({
             aria-label={opt.ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] text-sm transition-colors ${
-              // An icon-only segment is square: px-3 around a 16px glyph makes
-              // a 40px-wide box that reads as a squat rectangle next to the
-              // square icon buttons it sits beside. With a label there is real
-              // text to breathe around, so the padding stays.
-              opt.label ? 'px-3' : 'aspect-square justify-center px-0'
-            } ${
+            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-sm transition-colors ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

@@ -1,10 +1,5 @@
 // Shared toolbar/header button styling — filled secondary (no border), subtle
-// field shadow, primary text.
-//
-// 28px (h-7), not 32. The row also carries a SegmentedControl, whose 32px
-// track insets its selected pill to 28 — and that pill is what reads as "the
-// button" beside these. Matching the pill rather than the track is what makes
-// the row look level. Used by the board toolbar (BoardSelector,
+// field shadow, primary text. Used by the board toolbar (BoardSelector,
 // FilterPill, GhostToggle) and the Chat/Builder page headers so every
 // secondary header control reads identically. Compose:
 //   `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`          → text button
@@ -16,8 +11,8 @@
 const SHAPE =
   'rounded-lg shadow-[0_1px_2px_rgba(27,27,24,0.05)] transition-colors duration-75 cursor-pointer active:scale-[0.995]'
 
-export const TOOLBAR_BTN = `flex items-center gap-1.5 h-7 px-3 text-sm font-medium ${SHAPE}`
-export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center h-7 w-7 ${SHAPE}`
+export const TOOLBAR_BTN = `flex items-center gap-1.5 h-8 px-3 text-sm font-medium ${SHAPE}`
+export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center h-8 w-8 ${SHAPE}`
 export const TOOLBAR_BTN_FILL =
   'bg-[var(--surface-raised)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
 // Ghost icon button — sits on the toolbar's own background with no fill and no
@@ -27,7 +22,7 @@ export const TOOLBAR_BTN_FILL =
 // TOOLBAR_BTN_FILL, and note it deliberately does not use SHAPE, whose shadow
 // is what makes an unfilled button look like it is floating on nothing.
 export const TOOLBAR_ICON_BTN_GHOST =
-  'relative flex items-center justify-center h-7 w-7 rounded-lg transition-colors duration-75 ' +
+  'relative flex items-center justify-center h-8 w-8 rounded-lg transition-colors duration-75 ' +
   'cursor-pointer active:scale-[0.995] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
 
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For

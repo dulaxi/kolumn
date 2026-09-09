@@ -175,7 +175,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 }}
                 // Ghost styling on purpose: blends with the page bg (no fill,
                 // no shadow) — the caret is a handle, not a tool.
-                className="relative flex items-center justify-center h-7 w-7 rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                className="relative flex items-center justify-center h-8 w-8 rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
               >
                 {/* Toolbar is right-anchored, so expansion unfolds leftward:
                     closed points left (where tools will appear), open points
@@ -289,7 +289,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                     else setShowFilters(false)
                   }}
                   aria-label={activeFilterCount > 0 ? 'Clear all filters' : 'Close filters'}
-                  className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-lg hover:bg-[var(--surface-hover)] transition-colors ${
+                  className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-[var(--surface-hover)] transition-colors ${
                     activeFilterCount > 0
                       ? 'text-[var(--color-copper)] hover:text-[var(--color-copper)]'
                       : 'text-[var(--text-faint)] hover:text-[var(--text-secondary)]'
@@ -336,13 +336,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 // every button beside it. Overridden here rather than in the
                 // component: the marketing pages and Settings use it on plain
                 // page backgrounds where the darker track is right.
-                // !h-7 for the same reason: the whole switch reads as one
-                // button, so its OUTER edge is what has to match the 28px
-                // buttons beside it. Matching on the inner pill instead left
-                // the track 4px taller than the row and it showed. The pill
-                // ends up at 24 inside the 2px track padding, which is fine —
-                // a thumb is meant to sit inside its track.
-                className="!h-7 !bg-[var(--surface-raised)]"
+                className="!bg-[var(--surface-raised)]"
                 fillSelectedIcon={false}
                 ariaLabel="View mode (placeholder)"
                 options={[
