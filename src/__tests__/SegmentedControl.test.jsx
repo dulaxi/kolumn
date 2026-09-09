@@ -56,4 +56,42 @@ describe('SegmentedControl', () => {
     )
     expect(screen.getByRole('radio', { name: 'Alpha' })).toBeTruthy()
   })
+
+  test('an icon-only segment is square; one with a label keeps its padding', () => {
+    // px-3 around a 16px glyph makes a 40px box that reads as a squat
+    // rectangle beside the square icon buttons in the board toolbar.
+    render(
+      <SegmentedControl
+        options={[{ value: 'a', icon: <svg />, ariaLabel: 'Alpha' }, { value: 'b', label: 'Beta' }]}
+        value="a"
+        onChange={() => {}}
+        ariaLabel="Test"
+      />,
+    )
+    const iconOnly = screen.getByRole('radio', { name: 'Alpha' }).getAttribute('class')
+    expect(iconOnly).toContain('aspect-square')
+    expect(iconOnly).not.toMatch(/(^|\s)px-3(\s|$)/)
+
+    const labelled = screen.getByRole('radio', { name: 'Beta' }).getAttribute('class')
+    expect(labelled).toMatch(/(^|\s)px-3(\s|$)/)
+    expect(labelled).not.toContain('aspect-square')
+  })
+
+  test('the selected icon only takes Phosphor fill weight when asked', () => {
+    // The board toolbar opts out: its icons are line drawings whose meaning
+    // lives in the strokes, and the sliding thumb already marks the selection.
+    const Icon = (props) => <svg data-testid="icon" data-weight={props.weight} />
+    const opts = [{ value: 'a', icon: <Icon />, ariaLabel: 'Alpha' }]
+
+    const { unmount } = render(
+      <SegmentedControl options={opts} value="a" onChange={() => {}} ariaLabel="On" />,
+    )
+    expect(screen.getByTestId('icon').getAttribute('data-weight')).toBe('fill')
+    unmount()
+
+    render(
+      <SegmentedControl options={opts} value="a" onChange={() => {}} ariaLabel="Off" fillSelectedIcon={false} />,
+    )
+    expect(screen.getByTestId('icon').getAttribute('data-weight')).toBe('regular')
+  })
 })
