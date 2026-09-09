@@ -336,7 +336,12 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 // every button beside it. Overridden here rather than in the
                 // component: the marketing pages and Settings use it on plain
                 // page backgrounds where the darker track is right.
-                className="!bg-[var(--surface-raised)]"
+                // Narrower than stock: px-3 is sized for text segments, and
+                // these hold nothing but a 16px icon, so it padded them out to
+                // 40px each. Scoped to this instance via the child selector
+                // rather than changed in the component — Settings' theme
+                // toggle is icon-only too and is not part of this row.
+                className="!bg-[var(--surface-raised)] [&_[role=radio]]:!px-2"
                 fillSelectedIcon={false}
                 ariaLabel="View mode (placeholder)"
                 options={[
