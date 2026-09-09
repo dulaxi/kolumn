@@ -175,7 +175,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 }}
                 // Ghost styling on purpose: blends with the page bg (no fill,
                 // no shadow) — the caret is a handle, not a tool.
-                className="relative flex items-center justify-center h-8 w-8 rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                className="relative flex items-center justify-center h-7 w-7 rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
               >
                 {/* Toolbar is right-anchored, so expansion unfolds leftward:
                     closed points left (where tools will appear), open points
@@ -289,7 +289,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                     else setShowFilters(false)
                   }}
                   aria-label={activeFilterCount > 0 ? 'Clear all filters' : 'Close filters'}
-                  className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-[var(--surface-hover)] transition-colors ${
+                  className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-lg hover:bg-[var(--surface-hover)] transition-colors ${
                     activeFilterCount > 0
                       ? 'text-[var(--color-copper)] hover:text-[var(--color-copper)]'
                       : 'text-[var(--text-faint)] hover:text-[var(--text-secondary)]'
@@ -336,13 +336,12 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 // every button beside it. Overridden here rather than in the
                 // component: the marketing pages and Settings use it on plain
                 // page backgrounds where the darker track is right.
-                // !h-9 and the fill are both overrides for this row only.
-                // The track ships at h-8, which insets its selected pill to
-                // 28px — 4px shorter than every button beside it, since the
-                // pill is what reads as "the button". At 36px the pill lands
-                // at exactly 32 and matches them; the track is then the
-                // tallest thing in the row by 4px, which is the trade.
-                className="!h-9 !bg-[var(--surface-raised)]"
+                // Fill only. The track keeps its default 32px, whose 2px
+                // inset puts the selected pill at 28 — the height the rest of
+                // the toolbar was brought down to meet, rather than growing
+                // this to 36 and leaving the track taller than the row.
+                className="!bg-[var(--surface-raised)]"
+                fillSelectedIcon={false}
                 ariaLabel="View mode (placeholder)"
                 options={[
                   { value: 'board', icon: <Kanban className="w-4 h-4" />, ariaLabel: 'Board' },

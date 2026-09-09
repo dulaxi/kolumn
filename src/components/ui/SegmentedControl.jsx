@@ -10,6 +10,12 @@ export default function SegmentedControl({
   onChange,
   ariaLabel,
   className = '',
+  // Whether the selected option's icon switches to Phosphor's fill weight.
+  // On by default because that is how the Settings theme toggle and the
+  // Solutions page read. Off where the icons are line drawings whose meaning
+  // lives in their strokes — filling those turns a legible glyph into a blob,
+  // and the sliding thumb already says which one is selected.
+  fillSelectedIcon = true,
 }) {
   const itemRefs = useRef({})
   const [thumb, setThumb] = useState(null) // { left, width } in px
@@ -60,7 +66,7 @@ export default function SegmentedControl({
         // convention). Only component elements (Phosphor icons) get the
         // weight — a raw DOM element (e.g. <svg>) is left untouched.
         const icon = isValidElement(opt.icon) && typeof opt.icon.type !== 'string'
-          ? cloneElement(opt.icon, { weight: selected ? 'fill' : 'regular' })
+          ? cloneElement(opt.icon, { weight: selected && fillSelectedIcon ? 'fill' : 'regular' })
           : opt.icon
         return (
           <button
