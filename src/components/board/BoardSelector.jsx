@@ -316,16 +316,6 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             </button>
           )}
 
-          {/* Share closes the cluster — last in, rightmost on screen. Owner:
-              full Share modal (invite + remove). Non-owner member: read-only
-              Members modal. Same modal; isOwner drives the difference. */}
-          <button
-            type="button"
-            onClick={() => setShowShareModal(true)}
-            className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`}
-          >
-            {isOwner ? 'Share' : 'Members'}
-          </button>
           </div>
           )}
 
@@ -354,6 +344,30 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             </div>
           )}
 
+
+          {/* Share lives in the permanent frame rather than the collapsible
+              cluster. It is the highest-value action in the row, and keeping
+              it behind an unlabelled caret while a two-state view toggle
+              stayed on screen had the priority backwards.
+
+              Placed against the board menu on purpose: those two are the only
+              controls here that act on the BOARD rather than on the cards in
+              it, so the row now widens in scope left to right — contents,
+              then presentation, then people, then the board itself.
+
+              Not owner-gated, unlike the menu beside it. Owner gets the full
+              Share modal (invite + remove); a non-owner member gets the
+              read-only Members modal. Same modal; isOwner drives the
+              difference. */}
+          {isRealBoard && (
+            <button
+              type="button"
+              onClick={() => setShowShareModal(true)}
+              className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`}
+            >
+              {isOwner ? 'Share' : 'Members'}
+            </button>
+          )}
 
           {/* Board actions. Owner-only: a member has nothing to rename and
               nothing to delete, so showing them a menu of things they cannot
