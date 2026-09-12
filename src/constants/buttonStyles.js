@@ -1,6 +1,6 @@
 // Shared toolbar/header button styling — filled secondary (no border), subtle
 // field shadow, primary text. Used by the board toolbar (BoardSelector,
-// FilterPill, GhostToggle) and the Chat/Builder page headers so every
+// FilterPill) and the Chat/Builder page headers so every
 // secondary header control reads identically. Compose:
 //   `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`          → text button
 //   `${TOOLBAR_ICON_BTN} ${TOOLBAR_BTN_FILL}`     → icon-only square
