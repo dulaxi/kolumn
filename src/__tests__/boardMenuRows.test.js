@@ -43,12 +43,23 @@ describe('boardMenuRows', () => {
     expect(row.label).toBe('Archived cards')
   })
 
-  test('ghost mode is a checkbox row that reflects the stored preference', () => {
-    const off = boardMenuRows({ isOwner: true }).find((r) => r.key === 'ghost')
-    expect(off.checkbox).toBe(true)
-    expect(off.selected).toBe(false)
-    const on = boardMenuRows({ isOwner: true, ghostArmed: true }).find((r) => r.key === 'ghost')
-    expect(on.selected).toBe(true)
+  test('ghost mode is a named setting row, not a checklist entry', () => {
+    const ghost = (armed) => boardMenuRows({ isOwner: true, ghostArmed: armed }).find((r) => r.key === 'ghost')
+    // Named for the feature. A label that is a sentence reads as one option in
+    // a list; this is a single setting with a name and a state.
+    expect(ghost(false).label).toBe('Ghost mode')
+    expect(ghost(false).value).toBe('Off')
+    expect(ghost(true).value).toBe('On')
+    expect(ghost(true).armed).toBe(true)
+  })
+
+  test('ghost mode shows its state one way only', () => {
+    // `selected` would render a trailing checkmark alongside the On/Off value,
+    // and `checkbox` would swap the icon out for a box — either would put two
+    // state indicators on one row.
+    const ghost = boardMenuRows({ isOwner: true, ghostArmed: true }).find((r) => r.key === 'ghost')
+    expect(ghost.checkbox).toBeUndefined()
+    expect(ghost.selected).toBeUndefined()
   })
 
   test('pin names the action it will perform, not the current state', () => {

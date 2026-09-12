@@ -28,9 +28,7 @@ const BOARD_MENU_ACTIONS = {
   activity: { icon: () => <ClockCounterClockwise className="w-4 h-4" />, run: (h) => h.openActivity() },
   labels: { icon: () => <Tag className="w-4 h-4" />, run: (h) => h.manageLabels() },
   archived: { icon: () => <Archive className="w-4 h-4" />, run: (h) => h.openArchived() },
-  // The checkbox replaces the icon slot, so this one is never rendered — it is
-  // here so every key in the map has the same shape.
-  ghost: { icon: () => <Ghost className="w-4 h-4" />, run: (h) => h.toggleGhost() },
+  ghost: { icon: (row) => <Ghost className="w-4 h-4" weight={row.armed ? 'fill' : 'regular'} />, run: (h) => h.toggleGhost() },
   details: { icon: () => <PencilSimple className="w-4 h-4" />, run: (h) => h.editDetails() },
   pin: { icon: (row) => <PushPin className="w-4 h-4" weight={row.label.startsWith('Unpin') ? 'fill' : 'regular'} />, run: (h) => h.togglePin() },
   delete: { icon: () => <Trash className="w-4 h-4" />, run: (h) => h.deleteBoard() },

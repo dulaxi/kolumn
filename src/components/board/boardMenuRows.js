@@ -34,15 +34,19 @@ export function boardMenuRows({
   }
 
   // A per-device display preference rather than an action, so it takes the
-  // checklist shape — the row IS the setting, and ticking it is the whole
-  // interaction. Worded as what it does; "Ghost mode" named a feature the
-  // label could not explain, which is why it needed a sentence-long tooltip
-  // as an icon.
+  // settings-row shape Menu.Item already has — "Ghost mode ......... On" —
+  // rather than the checklist shape. The row is named for the feature, not
+  // described by what it does: a checkbox whose label is a sentence reads as
+  // one item in a list of options, and this is a single named setting.
+  //
+  // `armed` duplicates what `value` says, for the icon. It is deliberately not
+  // `selected`, which Menu.Item renders as a trailing checkmark and would put
+  // two different state indicators on one row.
   rows.push({
     key: 'ghost',
-    label: 'Show last move on hover',
-    checkbox: true,
-    selected: ghostArmed,
+    label: 'Ghost mode',
+    value: ghostArmed ? 'On' : 'Off',
+    armed: ghostArmed,
   })
 
   // A member has nothing to rename, pin or delete. Everything above this line
