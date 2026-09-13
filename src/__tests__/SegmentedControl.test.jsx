@@ -85,6 +85,61 @@ describe('SegmentedControl', () => {
     expect(thumb).not.toContain('rounded-[6px]')
   })
 
+  test('flush also matches the skin of the buttons beside it', () => {
+    const opts = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
+    const render1 = (props) => {
+      const { container, unmount } = render(
+        <SegmentedControl options={opts} value="a" onChange={() => {}} ariaLabel="T" {...props} />,
+      )
+      const out = {
+        track: container.querySelector('[role=radiogroup]').getAttribute('class'),
+        thumb: container.querySelector('span[aria-hidden="true"]').getAttribute('class'),
+        unselected: [...container.querySelectorAll('[role=radio]')]
+          .find((e) => e.getAttribute('aria-checked') === 'false').getAttribute('class'),
+      }
+      unmount()
+      return out
+    }
+
+    const inset = render1({})
+    const flush = render1({ flush: true })
+
+    // The track sits in a button's slot, so it casts a button's shadow —
+    // buttonStyles' SHAPE verbatim.
+    expect(flush.track).toContain('shadow-[0_1px_2px_rgba(27,27,24,0.05)]')
+    expect(inset.track).not.toContain('shadow-[0_1px_2px_rgba(27,27,24,0.05)]')
+
+    // The shadow belongs to the track, which is the object in the button's
+    // slot. The thumb sits inside it and casts nothing — a shadow nested in a
+    // shadow reads as two stacked surfaces where there is one. Same for the
+    // border: white on --surface-raised separates them without an outline.
+    expect(flush.thumb).not.toContain('shadow')
+    expect(flush.thumb).not.toContain('border')
+    // Inset, the thumb really does float above the track, so it keeps both.
+    expect(inset.thumb).toContain('shadow-sm')
+    expect(inset.thumb).toContain('border')
+
+    // The unselected half behaves like the buttons either side of it.
+    expect(flush.unselected).toContain('hover:bg-[var(--surface-hover)]')
+    expect(flush.unselected).toContain('text-[var(--text-primary)]')
+    expect(inset.unselected).toContain('text-[var(--text-secondary)]')
+    expect(inset.unselected).not.toContain('hover:bg-')
+  })
+
+  test('only the unselected segment takes a hover fill', () => {
+    // Segments sit above the thumb, so a background on the selected one paints
+    // over the white pill instead of sitting behind it.
+    const { container } = render(
+      <SegmentedControl
+        options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}
+        value="a" onChange={() => {}} ariaLabel="T" flush
+      />,
+    )
+    const selected = [...container.querySelectorAll('[role=radio]')]
+      .find((e) => e.getAttribute('aria-checked') === 'true').getAttribute('class')
+    expect(selected).not.toContain('hover:bg-')
+  })
+
   test('the selected icon only takes Phosphor fill weight when asked', () => {
     // The board toolbar opts out: its icons are line drawings whose meaning
     // lives in the strokes, and the sliding thumb already marks the selection.

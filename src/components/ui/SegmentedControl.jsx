@@ -16,12 +16,17 @@ export default function SegmentedControl({
   // lives in their strokes — filling those turns a legible glyph into a blob,
   // and the sliding thumb already says which one is selected.
   fillSelectedIcon = true,
-  // Drops the track's 2px inset so the thumb fills it edge to edge. Off by
-  // default: a thumb sitting inside a groove is what a segmented control is,
-  // and that is how Settings and the marketing pages read it. On where the
-  // control sits in a row of plain buttons — there the inset makes the thumb
-  // 4px shorter than every button beside it, and since the thumb is the only
-  // light object in the row it is what the eye measures against them.
+  // "This sits in a row of plain toolbar buttons, not on a page." Off by
+  // default: a thumb inside a groove is what a segmented control is, and that
+  // is how Settings and the marketing pages read it.
+  //
+  // On, it matches the buttons beside it on all four counts that otherwise
+  // give it away — the track loses its inset so the thumb is a full-height
+  // square rather than 4px shorter than its neighbours, the track picks up
+  // their 1px shadow, the thumb drops a border no other control in the row
+  // has, and an unselected segment hovers and presses like the buttons do.
+  // Together they are one decision: stop looking like a widget dropped into
+  // a toolbar.
   flush = false,
 }) {
   const itemRefs = useRef({})
@@ -58,15 +63,29 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] ${flush ? '' : 'p-0.5'} max-w-full overflow-x-auto ${className}`}
+      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] max-w-full overflow-x-auto ${
+        // The shadow is buttonStyles' SHAPE verbatim — the track occupies a
+        // button's slot in the row, so it casts a button's shadow.
+        flush ? 'shadow-[0_1px_2px_rgba(27,27,24,0.05)]' : 'p-0.5'
+      } ${className}`}
     >
       {thumb && (
         <span
           aria-hidden="true"
-          className={`absolute bg-[var(--surface-card)] border border-[var(--border-default)] shadow-sm transition-[left,width] duration-150 motion-reduce:transition-none ${
+          className={`absolute bg-[var(--surface-card)] transition-[left,width] duration-150 motion-reduce:transition-none ${
             // Flush, the thumb IS the track's full height, so it inherits the
             // track's radius; inset, it sits inside and takes the smaller one.
-            flush ? 'top-0 bottom-0 rounded-lg' : 'top-0.5 bottom-0.5 rounded-[6px]'
+            //
+            // Flush it also carries no shadow and no border at all. The track
+            // is the object sitting in a button's slot and it casts the
+            // button's shadow; the thumb is inside that object, and a second
+            // shadow nested in the first reads as two stacked surfaces where
+            // there is one. White on --surface-raised separates them on its
+            // own. Inset, the thumb genuinely does float above the track, so
+            // there it keeps both.
+            flush
+              ? 'top-0 bottom-0 rounded-lg'
+              : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm'
           }`}
           style={{ left: thumb.left, width: thumb.width }}
         />
@@ -91,10 +110,19 @@ export default function SegmentedControl({
             aria-label={opt.ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors ${flush ? 'rounded-lg' : 'rounded-[6px]'} ${
+            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors ${
+              flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-[6px]'
+            } ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                // In a toolbar the unselected half should behave like the
+                // buttons either side of it: full-strength text, and a hover
+                // FILL rather than only a colour shift. The fill is on the
+                // unselected half alone — segments sit above the thumb, so
+                // giving the selected one a background paints over it.
+                : flush
+                  ? 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {icon}
