@@ -72,20 +72,27 @@ export default function SegmentedControl({
       {thumb && (
         <span
           aria-hidden="true"
-          className={`absolute bg-[var(--surface-card)] transition-[left,width] duration-150 motion-reduce:transition-none ${
+          className={`absolute transition-[left,width] duration-150 motion-reduce:transition-none ${
             // Flush, the thumb IS the track's full height, so it inherits the
             // track's radius; inset, it sits inside and takes the smaller one.
             //
-            // Flush it also carries no shadow and no border at all. The track
-            // is the object sitting in a button's slot and it casts the
-            // button's shadow; the thumb is inside that object, and a second
-            // shadow nested in the first reads as two stacked surfaces where
-            // there is one. White on --surface-raised separates them on its
-            // own. Inset, the thumb genuinely does float above the track, so
-            // there it keeps both.
+            // The fill changes with it. Inset, the thumb is a raised surface
+            // and takes --surface-card. Flush in a toolbar it is not a surface
+            // at all, it is the ACTIVE STATE of a control, so it takes the
+            // wash the rest of the toolbar already uses for that —
+            // --color-mauve-cream with primary text, the same pair the Filter
+            // button and every FilterPill use. index.css defines that wash as
+            // "I'm currently inside this", which is precisely what a view
+            // switch reports.
+            //
+            // Flush it also carries no shadow and no border. The track is the
+            // object sitting in a button's slot and it casts the button's
+            // shadow; a second shadow nested inside reads as two stacked
+            // surfaces where there is one. Inset, the thumb genuinely does
+            // float above its track, so there it keeps both.
             flush
-              ? 'top-0 bottom-0 rounded-lg'
-              : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm'
+              ? 'top-0 bottom-0 rounded-lg bg-[var(--color-mauve-cream)]'
+              : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm bg-[var(--surface-card)]'
           }`}
           style={{ left: thumb.left, width: thumb.width }}
         />

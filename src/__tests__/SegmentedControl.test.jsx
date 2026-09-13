@@ -119,6 +119,12 @@ describe('SegmentedControl', () => {
     expect(inset.thumb).toContain('shadow-sm')
     expect(inset.thumb).toContain('border')
 
+    // Flush in a toolbar the thumb is not a raised surface, it is a control's
+    // ACTIVE STATE, so it takes the wash the rest of the toolbar uses for that
+    // — the same --color-mauve-cream the Filter button and FilterPill use.
+    expect(flush.thumb).toContain('bg-[var(--color-mauve-cream)]')
+    expect(inset.thumb).toContain('bg-[var(--surface-card)]')
+
     // The unselected half behaves like the buttons either side of it.
     expect(flush.unselected).toContain('hover:bg-[var(--surface-hover)]')
     expect(flush.unselected).toContain('text-[var(--text-primary)]')
