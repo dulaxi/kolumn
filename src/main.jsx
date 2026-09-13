@@ -4,6 +4,12 @@ import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import '@fontsource/ibm-plex-mono/600.css'
+// JetBrains Mono replaced SF Mono, which was a macOS-only system font and so
+// silently fell through to generic monospace everywhere else. Bundled, at the
+// same three weights, so the card font renders identically on every platform.
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/500.css'
+import '@fontsource/jetbrains-mono/600.css'
 // Phosphor icon font — powers DynamicIcon's "ph" + "ph-ICONNAME" classes for
 // DB-stored icon names (regular + fill weights; fill = active sidebar board).
 // Self-hosted via the npm package for the same reason as the Fontshare faces

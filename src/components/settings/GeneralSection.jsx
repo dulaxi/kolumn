@@ -36,7 +36,7 @@ export default function GeneralSection() {
               // 'mona-sans' is the persisted enum for "default sans" (now Inter) — kept
               // for stored prefs across two font migrations
               { value: 'mona-sans', label: 'Inter' },
-              { value: 'sf-mono', label: 'SF Mono' },
+              { value: 'jetbrains-mono', label: 'JetBrains Mono' },
             ]}
           />
         </SettingsRow>

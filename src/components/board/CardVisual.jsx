@@ -90,8 +90,8 @@ export default function CardVisual({
 
   const dueDateObj = dueDate ? parseDueDate(dueDate) : null
 
-  const fontStyle = font === 'sf-mono'
-    ? { fontFamily: "'SF Mono', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', monospace" }
+  const fontStyle = font === 'jetbrains-mono'
+    ? { fontFamily: "'JetBrains Mono', 'Menlo', 'Consolas', monospace" }
     : undefined
 
   // The ghost placeholder itself always sits on the card surface (so it pops

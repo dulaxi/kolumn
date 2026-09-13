@@ -7,11 +7,25 @@ import { applyMotion } from '../utils/motion'
 // explicit 'system' | 'light' | 'dark'. Persisted 'default' becomes 'light'
 // (preserving the user's effective theme rather than switching them to
 // system-following behavior they never chose).
+//
+// v1 → v2: the mono card font was SF Mono, a macOS-only system font that fell
+// through to generic monospace on every other platform. It is now a bundled
+// JetBrains Mono. A stale 'sf-mono' has to be rewritten rather than left to
+// fall back: nothing matches it any more, so the card would silently render
+// in Inter AND the Settings control would find no option to put its thumb
+// under, leaving the row with no selection showing at all.
+//
+// Migrations are cumulative — zustand runs this once with whatever version
+// was stored, so both branches must stay here, not be replaced.
 export function migrateSettingsState(persistedState) {
-  if (persistedState?.theme === 'default') {
-    return { ...persistedState, theme: 'light' }
+  let state = persistedState
+  if (state?.theme === 'default') {
+    state = { ...state, theme: 'light' }
   }
-  return persistedState
+  if (state?.font === 'sf-mono') {
+    state = { ...state, font: 'jetbrains-mono' }
+  }
+  return state
 }
 
 export const useSettingsStore = create(
@@ -104,7 +118,7 @@ export const useSettingsStore = create(
     }),
     {
       name: 'kolumn-settings',
-      version: 1,
+      version: 2,
       migrate: migrateSettingsState,
     }
   )

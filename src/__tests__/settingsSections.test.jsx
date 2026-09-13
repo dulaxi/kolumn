@@ -39,8 +39,8 @@ describe('GeneralSection', () => {
 
   test('font control updates the font', async () => {
     render(<GeneralSection />)
-    await userEvent.click(screen.getByRole('radio', { name: 'SF Mono' }))
-    expect(useSettingsStore.getState().font).toBe('sf-mono')
+    await userEvent.click(screen.getByRole('radio', { name: 'JetBrains Mono' }))
+    expect(useSettingsStore.getState().font).toBe('jetbrains-mono')
   })
 })
 
