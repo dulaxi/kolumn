@@ -20,13 +20,18 @@ export default function SegmentedControl({
   // default: a thumb inside a groove is what a segmented control is, and that
   // is how Settings and the marketing pages read it.
   //
-  // On, it matches the buttons beside it on all four counts that otherwise
-  // give it away — the track loses its inset so the thumb is a full-height
-  // square rather than 4px shorter than its neighbours, the track picks up
-  // their 1px shadow, the thumb drops a border no other control in the row
-  // has, and an unselected segment hovers and presses like the buttons do.
-  // Together they are one decision: stop looking like a widget dropped into
-  // a toolbar.
+  // On, it matches the SHAPE of the buttons beside it, on the counts that
+  // otherwise give it away — the track loses its inset so the thumb is a
+  // full-height square rather than 4px shorter than its neighbours, the track
+  // picks up their 1px shadow, the thumb drops a border no other control in
+  // the row has, and segments take their press. One decision: stop looking
+  // like a widget dropped into a toolbar.
+  //
+  // It does NOT match their hover, and that is not an oversight. Those
+  // buttons fill with --surface-hover, which is darker than this control's
+  // selection wash — a hovered half would read as more selected than the
+  // selected one. A radiogroup also has a state to protect that a plain
+  // button does not. So hover here is a colour shift on the glyph only.
   flush = false,
 }) {
   const itemRefs = useRef({})
@@ -138,19 +143,28 @@ export default function SegmentedControl({
             } ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'
-                // The unselected half is muted and brightens to full strength
-                // on hover. Deliberately NOT a hover background: the selected
-                // half is already marked by a filled wash, and a second filled
-                // rectangle appearing under the cursor makes a two-option
-                // control look briefly like it has two selections. Colour
-                // alone carries "you can click this" without competing.
+                // The unselected half sits one step down and brightens to full
+                // strength on hover. Both variants use the same step: there is
+                // no reason for a control to have two idle tones.
+                //
+                // --text-secondary, NOT --text-muted. Muted clears 3:1 on
+                // --surface-page (3.13) but these glyphs sit on a raised
+                // surface, and on --surface-raised it drops to 2.83 — under
+                // WCAG 1.4.11's floor for an icon that is the whole visible
+                // control. Secondary is 5.78 light / 6.08 dark on that track.
+                //
+                // Deliberately no hover BACKGROUND. --surface-hover is darker
+                // than the selection wash, so a hovered half would read as
+                // more selected than the selected one.
                 //
                 // The glyph brightens but does not thicken — fill weight is
                 // reserved for the selected half, so hover cannot borrow the
-                // one signal that means "this is the current view".
-                : flush
-                  ? 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                // one signal that means "this is the current view". That
+                // signal matters more than it looks: the wash separates from
+                // the track almost entirely by hue (ΔE 4.45 light, of which
+                // only 1.32 is luminance), so weight is what survives a
+                // greyscale or colour-blind read.
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {icon}

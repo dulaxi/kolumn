@@ -124,13 +124,20 @@ describe('SegmentedControl', () => {
     expect(flush.thumb).toContain('bg-[var(--color-mauve-cream)]')
     expect(inset.thumb).toContain('bg-[var(--surface-card)]')
 
-    // The unselected half is muted and brightens on hover — no hover
-    // background, which would read as a second selection appearing.
-    expect(flush.unselected).toContain('text-[var(--text-muted)]')
+    // The unselected half brightens on hover with no hover background, which
+    // would be darker than the selection wash and so read as more selected
+    // than the selected half.
     expect(flush.unselected).toContain('hover:text-[var(--text-primary)]')
     expect(flush.unselected).not.toContain('hover:bg-')
-    expect(inset.unselected).toContain('text-[var(--text-secondary)]')
     expect(inset.unselected).not.toContain('hover:bg-')
+
+    // One idle tone for both variants, and it is --text-secondary rather than
+    // --text-muted: muted clears 3:1 on --surface-page but only reaches 2.83
+    // on --surface-raised, which is the surface these glyphs actually sit on.
+    // An icon-only segment IS the control, so WCAG 1.4.11 applies to it.
+    expect(flush.unselected).toContain('text-[var(--text-secondary)]')
+    expect(inset.unselected).toContain('text-[var(--text-secondary)]')
+    expect(flush.unselected).not.toContain('text-[var(--text-muted)]')
   })
 
   test('flush: every selected option takes the same wash, default or not', () => {
