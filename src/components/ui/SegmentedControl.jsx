@@ -138,13 +138,18 @@ export default function SegmentedControl({
             } ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'
-                // In a toolbar the unselected half should behave like the
-                // buttons either side of it: full-strength text, and a hover
-                // FILL rather than only a colour shift. The fill is on the
-                // unselected half alone — segments sit above the thumb, so
-                // giving the selected one a background paints over it.
+                // The unselected half is muted and brightens to full strength
+                // on hover. Deliberately NOT a hover background: the selected
+                // half is already marked by a filled wash, and a second filled
+                // rectangle appearing under the cursor makes a two-option
+                // control look briefly like it has two selections. Colour
+                // alone carries "you can click this" without competing.
+                //
+                // The glyph brightens but does not thicken — fill weight is
+                // reserved for the selected half, so hover cannot borrow the
+                // one signal that means "this is the current view".
                 : flush
-                  ? 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+                  ? 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >

@@ -124,9 +124,11 @@ describe('SegmentedControl', () => {
     expect(flush.thumb).toContain('bg-[var(--color-mauve-cream)]')
     expect(inset.thumb).toContain('bg-[var(--surface-card)]')
 
-    // The unselected half behaves like the buttons either side of it.
-    expect(flush.unselected).toContain('hover:bg-[var(--surface-hover)]')
-    expect(flush.unselected).toContain('text-[var(--text-primary)]')
+    // The unselected half is muted and brightens on hover — no hover
+    // background, which would read as a second selection appearing.
+    expect(flush.unselected).toContain('text-[var(--text-muted)]')
+    expect(flush.unselected).toContain('hover:text-[var(--text-primary)]')
+    expect(flush.unselected).not.toContain('hover:bg-')
     expect(inset.unselected).toContain('text-[var(--text-secondary)]')
     expect(inset.unselected).not.toContain('hover:bg-')
   })
@@ -163,18 +165,28 @@ describe('SegmentedControl', () => {
     expect(thumbFor('b')).not.toContain('mauve')
   })
 
-  test('only the unselected segment takes a hover fill', () => {
-    // Segments sit above the thumb, so a background on the selected one paints
-    // over the white pill instead of sitting behind it.
+  test('hover brightens the unselected glyph without thickening it', () => {
+    // Fill weight is the selected half's signal. If hover could borrow it, the
+    // control would momentarily show two current views.
+    const Icon = (props) => <svg data-testid={'i-' + props['data-v']} data-weight={props.weight} />
     const { container } = render(
       <SegmentedControl
-        options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}
+        options={[
+          { value: 'a', icon: <Icon data-v="a" />, ariaLabel: 'A' },
+          { value: 'b', icon: <Icon data-v="b" />, ariaLabel: 'B' },
+        ]}
         value="a" onChange={() => {}} ariaLabel="T" flush
       />,
     )
-    const selected = [...container.querySelectorAll('[role=radio]')]
-      .find((e) => e.getAttribute('aria-checked') === 'true').getAttribute('class')
-    expect(selected).not.toContain('hover:bg-')
+    // Only the selected glyph is filled; the other stays regular in every
+    // state, hover included — there is no hover: variant touching weight.
+    expect(screen.getByTestId('i-a').getAttribute('data-weight')).toBe('fill')
+    expect(screen.getByTestId('i-b').getAttribute('data-weight')).toBe('regular')
+
+    const unselected = [...container.querySelectorAll('[role=radio]')]
+      .find((e) => e.getAttribute('aria-checked') === 'false').getAttribute('class')
+    expect(unselected).toContain('hover:text-[var(--text-primary)]')
+    expect(unselected).not.toContain('hover:bg-')
   })
 
   test('the selected icon only takes Phosphor fill weight when asked', () => {
