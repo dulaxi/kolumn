@@ -279,7 +279,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 // rather than changed in the component — Settings' theme
                 // toggle is icon-only too and is not part of this row.
                 className="!bg-[var(--surface-raised)] [&_[role=radio]]:!px-2"
-                fillSelectedIcon={false}
+                // Filled glyph on the selected half — the same treatment the
+                // Filter button beside it gets when active: mauve wash, black
+                // glyph, fill weight.
+                fillSelectedIcon
                 // Flush, so the selected pill is a 32px square like Sort,
                 // Filter and the menu button rather than 28 inside a 32 track.
                 // The pill is the only light object in the row, so it is what

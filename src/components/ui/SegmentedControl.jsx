@@ -77,15 +77,13 @@ export default function SegmentedControl({
             // track's radius; inset, it sits inside and takes the smaller one.
             //
             // The fill changes with it, and flush it depends on WHICH option is
-            // selected. The thumb reports "departed from the default", not
-            // merely "selected" — that is how the Filter button beside it
-            // behaves, plain until filters are actually on. So the first
-            // option, the resting state, keeps a plain --surface-card thumb,
-            // and any other option takes the ink fill.
-            //
-            // --btn-primary-bg/-text rather than a literal black and white:
-            // the pair inverts in dark mode (cream on ink) where a hardcoded
-            // #1B1B18 thumb would swallow its own icon.
+            // selected — the toolbar's mauve wash means "departed from the
+            // default", not merely "selected". That is how the Filter button
+            // beside it behaves: mauve only once filters are actually on, plain
+            // otherwise. So the first option, the resting state, keeps a plain
+            // --surface-card thumb, and any other option takes
+            // --color-mauve-cream with primary text, the same pair Filter and
+            // every FilterPill use.
             //
             // --surface-card rather than --surface-raised, even though raised
             // is what the neighbouring buttons are filled with: in a toolbar
@@ -105,7 +103,7 @@ export default function SegmentedControl({
             // float above its track, so there it keeps both.
             flush
               ? `top-0 bottom-0 rounded-lg ${
-                  selectedIndex > 0 ? 'bg-[var(--btn-primary-bg)]' : 'bg-[var(--surface-card)]'
+                  selectedIndex > 0 ? 'bg-[var(--color-mauve-cream)]' : 'bg-[var(--surface-card)]'
                 }`
               : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm bg-[var(--surface-card)]'
           }`}
@@ -136,13 +134,7 @@ export default function SegmentedControl({
               flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-[6px]'
             } ${
               selected
-                ? `font-medium ${
-                    // On the ink thumb the glyph has to invert or it vanishes
-                    // into its own background.
-                    flush && selectedIndex > 0
-                      ? 'text-[var(--btn-primary-text)]'
-                      : 'text-[var(--text-primary)]'
-                  }`
+                ? 'font-medium text-[var(--text-primary)]'
                 // In a toolbar the unselected half should behave like the
                 // buttons either side of it: full-strength text, and a hover
                 // FILL rather than only a colour shift. The fill is on the

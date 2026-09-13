@@ -147,36 +147,17 @@ describe('SegmentedControl', () => {
     }
 
     expect(thumbFor('a', { flush: true })).toContain('bg-[var(--surface-card)]')
-    expect(thumbFor('a', { flush: true })).not.toContain('btn-primary-bg')
-    expect(thumbFor('b', { flush: true })).toContain('bg-[var(--btn-primary-bg)]')
+    expect(thumbFor('a', { flush: true })).not.toContain('mauve')
+    expect(thumbFor('b', { flush: true })).toContain('bg-[var(--color-mauve-cream)]')
 
     // --surface-card, not --surface-raised: the toolbar overrides the track to
     // --surface-raised, so a raised thumb would be the track's own colour and
     // vanish into it.
     expect(thumbFor('a', { flush: true })).not.toContain('surface-raised')
 
-    // Inset is a selection marker, not a state report, so it never fills.
+    // Inset is a selection marker, not a state report, so it never washes.
     expect(thumbFor('b')).toContain('bg-[var(--surface-card)]')
-    expect(thumbFor('b')).not.toContain('btn-primary-bg')
-  })
-
-  test('the glyph inverts on the ink thumb and only there', () => {
-    const opts = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
-    const selectedClass = (value, props = {}) => {
-      const { container, unmount } = render(
-        <SegmentedControl options={opts} value={value} onChange={() => {}} ariaLabel="T" {...props} />,
-      )
-      const cls = [...container.querySelectorAll('[role=radio]')]
-        .find((e) => e.getAttribute('aria-checked') === 'true').getAttribute('class')
-      unmount()
-      return cls
-    }
-
-    // Ink thumb: the label has to invert or it disappears into its own fill.
-    expect(selectedClass('b', { flush: true })).toContain('text-[var(--btn-primary-text)]')
-    // Resting on the plain thumb, and inset anywhere, it stays ink-on-light.
-    expect(selectedClass('a', { flush: true })).toContain('text-[var(--text-primary)]')
-    expect(selectedClass('b')).toContain('text-[var(--text-primary)]')
+    expect(thumbFor('b')).not.toContain('mauve')
   })
 
   test('only the unselected segment takes a hover fill', () => {
