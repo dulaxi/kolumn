@@ -119,9 +119,9 @@ describe('SegmentedControl', () => {
     expect(inset.thumb).toContain('shadow-sm')
     expect(inset.thumb).toContain('border')
 
-    // Flush and resting on the first option, the thumb is plain — see the
-    // departure test below for why.
-    expect(flush.thumb).toContain('bg-[var(--surface-card)]')
+    // Flush the thumb is a state wash, inset it is a raised surface — see the
+    // wash test below for why.
+    expect(flush.thumb).toContain('bg-[var(--color-mauve-cream)]')
     expect(inset.thumb).toContain('bg-[var(--surface-card)]')
 
     // The unselected half behaves like the buttons either side of it.
@@ -131,11 +131,12 @@ describe('SegmentedControl', () => {
     expect(inset.unselected).not.toContain('hover:bg-')
   })
 
-  test('flush: the mauve wash marks a departure from the default, not a selection', () => {
-    // The toolbar's mauve wash means "not at rest" — the Filter button beside
-    // this one is mauve only once filters are actually on. A two-state switch
-    // always has something selected, so washing whichever half is chosen would
-    // make the wash mean nothing.
+  test('flush: every selected option takes the same wash, default or not', () => {
+    // index.css defines --color-mauve-cream as "I'm currently inside this",
+    // and which view you are inside is all this control reports. A radiogroup
+    // has no off state, so there is no departure to mark — washing only the
+    // non-first option would claim the second view is a modified state to
+    // return from, and would pre-commit which option counts as home.
     const opts = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
     const thumbFor = (value, props = {}) => {
       const { container, unmount } = render(
@@ -146,16 +147,18 @@ describe('SegmentedControl', () => {
       return cls
     }
 
-    expect(thumbFor('a', { flush: true })).toContain('bg-[var(--surface-card)]')
-    expect(thumbFor('a', { flush: true })).not.toContain('mauve')
+    expect(thumbFor('a', { flush: true })).toContain('bg-[var(--color-mauve-cream)]')
     expect(thumbFor('b', { flush: true })).toContain('bg-[var(--color-mauve-cream)]')
 
-    // --surface-card, not --surface-raised: the toolbar overrides the track to
-    // --surface-raised, so a raised thumb would be the track's own colour and
-    // vanish into it.
+    // --surface-card is not a selection token and inverts across themes:
+    // #FFFFFF on a #F2EDE8 track in light, #262624 on #2E2E2B in dark — the
+    // lightest object in the row becomes the darkest.
+    expect(thumbFor('a', { flush: true })).not.toContain('bg-[var(--surface-card)]')
+    // ...nor --surface-raised, which is the track's own colour in a toolbar.
     expect(thumbFor('a', { flush: true })).not.toContain('surface-raised')
 
-    // Inset is a selection marker, not a state report, so it never washes.
+    // Inset marks a selection with a raised surface, so it keeps white and its
+    // border and shadow do the separating.
     expect(thumbFor('b')).toContain('bg-[var(--surface-card)]')
     expect(thumbFor('b')).not.toContain('mauve')
   })

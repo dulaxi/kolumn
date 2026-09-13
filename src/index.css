@@ -34,13 +34,20 @@
 
   --shadow-raised: 0 4px 24px rgba(27, 27, 24, 0.10);
 
-  /* Selected-state fills — two intents, two colors:
-     - --accent-lime-soft: "I just toggled this on" (filter pills,
-       search keyboard, template pick, mention pick, calendar day)
-       — defined per-theme below so dark mode renders correctly.
-     - --color-mauve-cream: "I'm currently inside this" (active sidebar
-       nav row, open kanban card) — quieter, used on the largest
-       most-persistent surfaces.
+  /* Selected-state fills.
+     --color-mauve-cream is the app's selected/current fill and covers
+     nearly everything: active sidebar nav row, active board row, open
+     kanban card, workspace dropdown, calendar day, filter pills, the
+     Filter/Sort toolbar buttons, the flush SegmentedControl thumb, plan
+     and icon-style cards. Read it as "I'm currently inside this" — it
+     says nothing about whether that state is a default or a change from
+     one, so a control at rest is washed just as an engaged one is.
+     --accent-lime-soft was the counterpart for "I just toggled this on"
+     and has one caller left (the profile-colour ring). The examples once
+     listed here — filter pills, search keyboard, template pick, mention
+     pick, calendar day — all moved to mauve-cream; the list said
+     otherwise for a while and a control was built on the wrong reading
+     of it. Prefer mauve-cream for new selected states.
      The icon picker's selected cell uses --color-mauve-wash: it marks
      the card's *current* icon (current-state semantics, mauve family),
      at wash strength so it stays legible at grid-cell size. */
