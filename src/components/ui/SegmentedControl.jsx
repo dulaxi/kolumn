@@ -76,14 +76,25 @@ export default function SegmentedControl({
             // Flush, the thumb IS the track's full height, so it inherits the
             // track's radius; inset, it sits inside and takes the smaller one.
             //
-            // The fill changes with it. Inset, the thumb is a raised surface
-            // and takes --surface-card. Flush in a toolbar it is not a surface
-            // at all, it is the ACTIVE STATE of a control, so it takes the
-            // wash the rest of the toolbar already uses for that —
-            // --color-mauve-cream with primary text, the same pair the Filter
-            // button and every FilterPill use. index.css defines that wash as
-            // "I'm currently inside this", which is precisely what a view
-            // switch reports.
+            // The fill changes with it, and flush it depends on WHICH option is
+            // selected — the toolbar's mauve wash means "departed from the
+            // default", not merely "selected". That is how the Filter button
+            // beside it behaves: mauve only once filters are actually on, plain
+            // otherwise. So the first option, the resting state, keeps a plain
+            // --surface-card thumb, and any other option takes
+            // --color-mauve-cream with primary text, the same pair Filter and
+            // every FilterPill use.
+            //
+            // --surface-card rather than --surface-raised, even though raised
+            // is what the neighbouring buttons are filled with: in a toolbar
+            // the track is overridden to --surface-raised too, so a raised
+            // thumb would be the exact colour of the track it sits in and
+            // disappear. White is the lightest thing that still reads against
+            // it.
+            //
+            // Inset, none of this applies — there the thumb is a raised surface
+            // marking a selection, not a control reporting state, so it is
+            // --surface-card whichever option is chosen.
             //
             // Flush it also carries no shadow and no border. The track is the
             // object sitting in a button's slot and it casts the button's
@@ -91,7 +102,9 @@ export default function SegmentedControl({
             // surfaces where there is one. Inset, the thumb genuinely does
             // float above its track, so there it keeps both.
             flush
-              ? 'top-0 bottom-0 rounded-lg bg-[var(--color-mauve-cream)]'
+              ? `top-0 bottom-0 rounded-lg ${
+                  selectedIndex > 0 ? 'bg-[var(--color-mauve-cream)]' : 'bg-[var(--surface-card)]'
+                }`
               : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm bg-[var(--surface-card)]'
           }`}
           style={{ left: thumb.left, width: thumb.width }}

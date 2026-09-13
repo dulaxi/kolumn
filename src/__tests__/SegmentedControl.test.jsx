@@ -119,10 +119,9 @@ describe('SegmentedControl', () => {
     expect(inset.thumb).toContain('shadow-sm')
     expect(inset.thumb).toContain('border')
 
-    // Flush in a toolbar the thumb is not a raised surface, it is a control's
-    // ACTIVE STATE, so it takes the wash the rest of the toolbar uses for that
-    // — the same --color-mauve-cream the Filter button and FilterPill use.
-    expect(flush.thumb).toContain('bg-[var(--color-mauve-cream)]')
+    // Flush and resting on the first option, the thumb is plain — see the
+    // departure test below for why.
+    expect(flush.thumb).toContain('bg-[var(--surface-card)]')
     expect(inset.thumb).toContain('bg-[var(--surface-card)]')
 
     // The unselected half behaves like the buttons either side of it.
@@ -130,6 +129,35 @@ describe('SegmentedControl', () => {
     expect(flush.unselected).toContain('text-[var(--text-primary)]')
     expect(inset.unselected).toContain('text-[var(--text-secondary)]')
     expect(inset.unselected).not.toContain('hover:bg-')
+  })
+
+  test('flush: the mauve wash marks a departure from the default, not a selection', () => {
+    // The toolbar's mauve wash means "not at rest" — the Filter button beside
+    // this one is mauve only once filters are actually on. A two-state switch
+    // always has something selected, so washing whichever half is chosen would
+    // make the wash mean nothing.
+    const opts = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
+    const thumbFor = (value, props = {}) => {
+      const { container, unmount } = render(
+        <SegmentedControl options={opts} value={value} onChange={() => {}} ariaLabel="T" {...props} />,
+      )
+      const cls = container.querySelector('span[aria-hidden="true"]').getAttribute('class')
+      unmount()
+      return cls
+    }
+
+    expect(thumbFor('a', { flush: true })).toContain('bg-[var(--surface-card)]')
+    expect(thumbFor('a', { flush: true })).not.toContain('mauve')
+    expect(thumbFor('b', { flush: true })).toContain('bg-[var(--color-mauve-cream)]')
+
+    // --surface-card, not --surface-raised: the toolbar overrides the track to
+    // --surface-raised, so a raised thumb would be the track's own colour and
+    // vanish into it.
+    expect(thumbFor('a', { flush: true })).not.toContain('surface-raised')
+
+    // Inset is a selection marker, not a state report, so it never washes.
+    expect(thumbFor('b')).toContain('bg-[var(--surface-card)]')
+    expect(thumbFor('b')).not.toContain('mauve')
   })
 
   test('only the unselected segment takes a hover fill', () => {
