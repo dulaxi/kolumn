@@ -16,6 +16,13 @@ export default function SegmentedControl({
   // lives in their strokes — filling those turns a legible glyph into a blob,
   // and the sliding thumb already says which one is selected.
   fillSelectedIcon = true,
+  // Drops the track's 2px inset so the thumb fills it edge to edge. Off by
+  // default: a thumb sitting inside a groove is what a segmented control is,
+  // and that is how Settings and the marketing pages read it. On where the
+  // control sits in a row of plain buttons — there the inset makes the thumb
+  // 4px shorter than every button beside it, and since the thumb is the only
+  // light object in the row it is what the eye measures against them.
+  flush = false,
 }) {
   const itemRefs = useRef({})
   const [thumb, setThumb] = useState(null) // { left, width } in px
@@ -51,12 +58,16 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] p-0.5 max-w-full overflow-x-auto ${className}`}
+      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] ${flush ? '' : 'p-0.5'} max-w-full overflow-x-auto ${className}`}
     >
       {thumb && (
         <span
           aria-hidden="true"
-          className="absolute top-0.5 bottom-0.5 rounded-[6px] bg-[var(--surface-card)] border border-[var(--border-default)] shadow-sm transition-[left,width] duration-150 motion-reduce:transition-none"
+          className={`absolute bg-[var(--surface-card)] border border-[var(--border-default)] shadow-sm transition-[left,width] duration-150 motion-reduce:transition-none ${
+            // Flush, the thumb IS the track's full height, so it inherits the
+            // track's radius; inset, it sits inside and takes the smaller one.
+            flush ? 'top-0 bottom-0 rounded-lg' : 'top-0.5 bottom-0.5 rounded-[6px]'
+          }`}
           style={{ left: thumb.left, width: thumb.width }}
         />
       )}
@@ -80,7 +91,7 @@ export default function SegmentedControl({
             aria-label={opt.ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-sm transition-colors ${
+            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors ${flush ? 'rounded-lg' : 'rounded-[6px]'} ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

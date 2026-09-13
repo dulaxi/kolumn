@@ -57,6 +57,34 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Alpha' })).toBeTruthy()
   })
 
+  test('flush drops the track inset so the thumb fills it', () => {
+    // Inset, the thumb is 4px shorter than the plain buttons beside it in the
+    // board toolbar — and being the only light object in the row, it is what
+    // the eye measures those buttons against.
+    const opts = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
+
+    const { container: inset, unmount } = render(
+      <SegmentedControl options={opts} value="a" onChange={() => {}} ariaLabel="Inset" />,
+    )
+    const insetTrack = inset.querySelector('[role=radiogroup]').getAttribute('class')
+    expect(insetTrack).toMatch(/(^|\s)p-0\.5(\s|$)/)
+    expect(inset.querySelector('span[aria-hidden="true"]').getAttribute('class')).toContain('top-0.5')
+    unmount()
+
+    const { container: flush } = render(
+      <SegmentedControl options={opts} value="a" onChange={() => {}} ariaLabel="Flush" flush />,
+    )
+    const flushTrack = flush.querySelector('[role=radiogroup]').getAttribute('class')
+    expect(flushTrack).not.toMatch(/(^|\s)p-0\.5(\s|$)/)
+    const thumb = flush.querySelector('span[aria-hidden="true"]').getAttribute('class')
+    expect(thumb).toMatch(/(^|\s)top-0(\s|$)/)
+    expect(thumb).toMatch(/(^|\s)bottom-0(\s|$)/)
+    // Filling the track, the thumb takes the track's radius rather than the
+    // smaller one meant for a shape sitting inside it.
+    expect(thumb).toContain('rounded-lg')
+    expect(thumb).not.toContain('rounded-[6px]')
+  })
+
   test('the selected icon only takes Phosphor fill weight when asked', () => {
     // The board toolbar opts out: its icons are line drawings whose meaning
     // lives in the strokes, and the sliding thumb already marks the selection.

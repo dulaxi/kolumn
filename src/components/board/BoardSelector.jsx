@@ -280,6 +280,12 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 // toggle is icon-only too and is not part of this row.
                 className="!bg-[var(--surface-raised)] [&_[role=radio]]:!px-2"
                 fillSelectedIcon={false}
+                // Flush, so the selected pill is a 32px square like Sort,
+                // Filter and the menu button rather than 28 inside a 32 track.
+                // The pill is the only light object in the row, so it is what
+                // the eye measures the square buttons against — inset, it made
+                // all of them look 4px too tall.
+                flush
                 ariaLabel="View mode (placeholder)"
                 options={[
                   { value: 'board', icon: <Kanban className="w-4 h-4" />, ariaLabel: 'Board' },
