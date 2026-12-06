@@ -10,6 +10,29 @@ export default function SegmentedControl({
   onChange,
   ariaLabel,
   className = '',
+  // Whether the selected option's icon switches to Phosphor's fill weight.
+  // On by default because that is how the Settings theme toggle and the
+  // Solutions page read. Off where the icons are line drawings whose meaning
+  // lives in their strokes — filling those turns a legible glyph into a blob,
+  // and the sliding thumb already says which one is selected.
+  fillSelectedIcon = true,
+  // "This sits in a row of plain toolbar buttons, not on a page." Off by
+  // default: a thumb inside a groove is what a segmented control is, and that
+  // is how Settings and the marketing pages read it.
+  //
+  // On, it matches the SHAPE of the buttons beside it, on the counts that
+  // otherwise give it away — the track loses its inset so the thumb is a
+  // full-height square rather than 4px shorter than its neighbours, the track
+  // picks up their 1px shadow, the thumb drops a border no other control in
+  // the row has, and segments take their press. One decision: stop looking
+  // like a widget dropped into a toolbar.
+  //
+  // It does NOT match their hover, and that is not an oversight. Those
+  // buttons fill with --surface-hover, which is darker than this control's
+  // selection wash — a hovered half would read as more selected than the
+  // selected one. A radiogroup also has a state to protect that a plain
+  // button does not. So hover here is a colour shift on the glyph only.
+  flush = false,
 }) {
   const itemRefs = useRef({})
   const [thumb, setThumb] = useState(null) // { left, width } in px
@@ -45,12 +68,53 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] p-0.5 max-w-full overflow-x-auto ${className}`}
+      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] max-w-full overflow-x-auto ${
+        // The shadow is buttonStyles' SHAPE verbatim — the track occupies a
+        // button's slot in the row, so it casts a button's shadow.
+        flush ? 'shadow-[0_1px_2px_rgba(27,27,24,0.05)]' : 'p-0.5'
+      } ${className}`}
     >
       {thumb && (
         <span
           aria-hidden="true"
-          className="absolute top-0.5 bottom-0.5 rounded-[6px] bg-[var(--surface-card)] border border-[var(--border-default)] shadow-sm transition-[left,width] duration-150 motion-reduce:transition-none"
+          className={`absolute transition-[left,width] duration-150 motion-reduce:transition-none ${
+            // Flush, the thumb IS the track's full height, so it inherits the
+            // track's radius; inset, it sits inside and takes the smaller one.
+            //
+            // The fill changes with it. Flush, the thumb takes
+            // --color-mauve-cream in EVERY position — index.css defines that
+            // wash as "I'm currently inside this", and which view you are
+            // currently inside is the only question this control answers. The
+            // sidebar nav is the precedent: its Boards row is washed while you
+            // are on Boards even though Boards is where you land.
+            //
+            // It deliberately does NOT wash only the non-default option. A
+            // radiogroup has no off state — every option is a valid resting
+            // place — so there is no departure to report, and encoding one
+            // would both claim the second view is a modified state you should
+            // return from, and pre-commit an undesigned feature to "the first
+            // option is home".
+            //
+            // Nor --surface-card, which is not a selection token anywhere in
+            // the app and does not survive the theme flip: light, it is #FFFFFF
+            // against a #F2EDE8 track and reads as the lightest thing in the
+            // row; dark, it is #262624 against a #2E2E2B track and becomes the
+            // darkest. mauve-cream is defined per theme for exactly this
+            // adjacency.
+            //
+            // Inset, none of this applies — there the thumb is a raised surface
+            // marking a selection, not a control reporting state, so it stays
+            // --surface-card, where its border and shadow do the separating.
+            //
+            // Flush it also carries no shadow and no border. The track is the
+            // object sitting in a button's slot and it casts the button's
+            // shadow; a second shadow nested inside reads as two stacked
+            // surfaces where there is one. Inset, the thumb genuinely does
+            // float above its track, so there it keeps both.
+            flush
+              ? 'top-0 bottom-0 rounded-lg bg-[var(--color-mauve-cream)]'
+              : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm bg-[var(--surface-card)]'
+          }`}
           style={{ left: thumb.left, width: thumb.width }}
         />
       )}
@@ -60,7 +124,7 @@ export default function SegmentedControl({
         // convention). Only component elements (Phosphor icons) get the
         // weight — a raw DOM element (e.g. <svg>) is left untouched.
         const icon = isValidElement(opt.icon) && typeof opt.icon.type !== 'string'
-          ? cloneElement(opt.icon, { weight: selected ? 'fill' : 'regular' })
+          ? cloneElement(opt.icon, { weight: selected && fillSelectedIcon ? 'fill' : 'regular' })
           : opt.icon
         return (
           <button
@@ -74,9 +138,32 @@ export default function SegmentedControl({
             aria-label={opt.ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-sm transition-colors ${
+            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors ${
+              flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-[6px]'
+            } ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'
+                // The unselected half sits one step down and brightens to full
+                // strength on hover. Both variants use the same step: there is
+                // no reason for a control to have two idle tones.
+                //
+                // --text-secondary, NOT --text-muted. Muted clears 3:1 on
+                // --surface-page (3.13) but these glyphs sit on a raised
+                // surface, and on --surface-raised it drops to 2.83 — under
+                // WCAG 1.4.11's floor for an icon that is the whole visible
+                // control. Secondary is 5.78 light / 6.08 dark on that track.
+                //
+                // Deliberately no hover BACKGROUND. --surface-hover is darker
+                // than the selection wash, so a hovered half would read as
+                // more selected than the selected one.
+                //
+                // The glyph brightens but does not thicken — fill weight is
+                // reserved for the selected half, so hover cannot borrow the
+                // one signal that means "this is the current view". That
+                // signal matters more than it looks: the wash separates from
+                // the track almost entirely by hue (ΔE 4.45 light, of which
+                // only 1.32 is luminance), so weight is what survives a
+                // greyscale or colour-blind read.
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { selectBoardColumns } from '../../store/selectors'
+import { boardScrollEdges, edgeMask } from './boardEdgeMask'
 import { Plus, X } from '@phosphor-icons/react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useBoardStore } from '../../store/boardStore'
@@ -25,6 +26,28 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
   const cardsLoading = useBoardStore((s) => !!s._loadingBoardCards?.has(boardId))
   const columnSelector = useMemo(() => selectBoardColumns(boardId), [boardId])
   const boardColumns = useBoardStore(columnSelector)
+
+  // Which edges have more board beyond them. Recomputed on scroll and on
+  // resize, because a window wide enough to show every column has no overflow
+  // and must not fade at all. See boardEdgeMask.js for the mask itself.
+  const scrollRef = useRef(null)
+  const [edges, setEdges] = useState({ start: false, end: false })
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return undefined
+    const update = () => setEdges(boardScrollEdges(el))
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener('scroll', update)
+      ro.disconnect()
+    }
+  }, [boardColumns.length])
+
+  const boardMask = edgeMask(edges)
   const addColumn = useBoardStore((s) => s.addColumn)
   const completeCard = useBoardStore((s) => s.completeCard)
 
@@ -101,7 +124,36 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
           </span>
         </div>
       )}
-      <div data-board-scroll className="flex gap-3 sm:gap-5 overflow-x-auto h-full snap-x snap-mandatory sm:snap-none scroll-pl-0 overscroll-x-contain">
+      {/* The board is masked, not veiled: content genuinely fades to
+          transparent at an edge it can still scroll past, so the page shows
+          through it. A gradient overlay in the page colour would wash the last
+          column instead of dissolving it — that is the vignette the marketing
+          template previews got rid of.
+
+          Only the edges with more content beyond them fade. Scroll to the far
+          right and the right fade lifts, so the final column is never dimmed
+          for no reason. */}
+      <div
+        ref={scrollRef}
+        data-board-scroll
+        style={{ maskImage: boardMask, WebkitMaskImage: boardMask }}
+        /* Full-bleed on BOTH sides. <main> pads the page by 16/32px, and the
+           strip used to stop at that padding — so a column was sliced short of
+           the screen with a band of dead space beyond it, which reads as a
+           broken card rather than as more board. The same thing happened
+           against the sidebar once you scrolled right.
+
+           The negative margin cancels the page padding so columns run edge to
+           edge, and the identical padding INSIDE the scroller keeps the
+           resting layout unchanged: the first column still lines up with the
+           page title, and the last one sits the same distance from the right
+           when you reach the end.
+
+           scroll-padding matches that inner padding so a snapped column on
+           mobile lands beside the title rather than under the padding — the
+           previous scroll-pl-0 was correct only while the padding was 0. */
+        className="flex gap-3 sm:gap-5 overflow-x-auto h-full snap-x snap-mandatory sm:snap-none overscroll-x-contain -mx-4 sm:-mx-8 px-4 sm:px-8 scroll-pl-4 sm:scroll-pl-8"
+      >
         {boardColumns.map((column) => (
           <Column
             key={column.id}

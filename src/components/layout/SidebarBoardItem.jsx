@@ -1,4 +1,4 @@
-import { SignOut, Trash } from '@phosphor-icons/react'
+import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
@@ -13,6 +13,7 @@ import Tooltip from '../ui/Tooltip'
 export default function SidebarBoardItem({
   board,
   active,
+  pinned = false,
   editable = false,
   deletable = false,
   leavable = false,
@@ -49,10 +50,10 @@ export default function SidebarBoardItem({
           : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
       }`}
     >
-      {/* min-w-0 (not truncate) — the name span truncates itself; an
-          overflow clip here would crop the icon's Tooltip bubble to the
-          width of icon + name (short names = clipped tooltip). */}
-      <span className="flex items-center gap-3 min-w-0">
+      {/* min-w-0 (not an overflow clip) — the name fades itself; clipping here
+          would crop the icon's Tooltip bubble to the width of icon + name
+          (short names = clipped tooltip). */}
+      <span className="flex items-center gap-3 min-w-0 flex-1">
         {editable ? (
           <Tooltip content="Change icon" placement="right">
             <button
@@ -88,28 +89,59 @@ export default function SidebarBoardItem({
             className="flex-1 text-sm bg-[var(--surface-card)] border border-[var(--border-default)] rounded px-1.5 py-0.5 focus:outline-none focus:border-[var(--text-primary)] min-w-0"
           />
         ) : (
-          <span
-            onDoubleClick={(e) => {
-              if (!editable) return
-              e.stopPropagation()
-              onStartRename?.(board)
-            }}
-            className="truncate"
-          >
-            {board.name}
+          /* The mask goes on this wrapper, not on the text. The wrapper is
+             flex-1 so it always spans the free space, which means a short name
+             never reaches the fade — only a name long enough to overflow
+             dissolves. Masking the text itself would fade every name, since a
+             short one's box IS its text.
+
+             The inner span stays content-sized so double-click-to-rename
+             targets the name rather than the empty space beside it. */
+          <span className="flex-1 min-w-0 fade-out-right">
+            <span
+              onDoubleClick={(e) => {
+                if (!editable) return
+                e.stopPropagation()
+                onStartRename?.(board)
+              }}
+            >
+              {board.name}
+            </span>
           </span>
         )}
       </span>
 
-      {deletable && (
-        <span className="flex items-center gap-0.5 shrink-0">
-          <Trash
-            role="button"
-            aria-label={`Delete board ${board.name}`}
-            weight="light"
-            className="w-5 h-5 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
-            onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
-          />
+      {/* One trailing slot, one icon. A pinned board shows its pin and nothing
+          else — deleting it means unpinning first, which is a reasonable
+          speed bump on a board you deliberately marked as important.
+
+          Centred by flex rather than absolute positioning: Tooltip wraps its
+          child in a span of its own, so `absolute inset-0` on the icon
+          positions against THAT wrapper rather than this slot, and the pin
+          lands off-centre. */}
+      {(pinned || deletable) && (
+        <span data-row-actions className="flex items-center justify-center w-5 h-5 shrink-0">
+          {pinned ? (
+            <Tooltip content="Pinned to the top">
+              <PushPin
+                weight="fill"
+                aria-label="Pinned"
+                // Ink, not muted. The pin is a state the board is in, and a
+                // greyed state marker reads as disabled — the row's muted grey
+                // is for the hover-revealed actions beside it (trash, leave),
+                // which are quiet until you reach for them.
+                className="w-3.5 h-3.5 text-[var(--text-primary)]"
+              />
+            </Tooltip>
+          ) : deletable ? (
+            <Trash
+              role="button"
+              aria-label={`Delete board ${board.name}`}
+              weight="light"
+              className="w-5 h-5 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
+            />
+          ) : null}
         </span>
       )}
 

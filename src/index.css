@@ -3,7 +3,7 @@
 @theme {
   --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-heading: 'Clash Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'SF Mono', SFMono-Regular, Menlo, monospace;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', Menlo, monospace;
   --font-logo: 'Clash Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
   /* Phosphor palette */
@@ -34,13 +34,20 @@
 
   --shadow-raised: 0 4px 24px rgba(27, 27, 24, 0.10);
 
-  /* Selected-state fills — two intents, two colors:
-     - --accent-lime-soft: "I just toggled this on" (filter pills,
-       search keyboard, template pick, mention pick, calendar day)
-       — defined per-theme below so dark mode renders correctly.
-     - --color-mauve-cream: "I'm currently inside this" (active sidebar
-       nav row, open kanban card) — quieter, used on the largest
-       most-persistent surfaces.
+  /* Selected-state fills.
+     --color-mauve-cream is the app's selected/current fill and covers
+     nearly everything: active sidebar nav row, active board row, open
+     kanban card, workspace dropdown, calendar day, filter pills, the
+     Filter/Sort toolbar buttons, the flush SegmentedControl thumb, plan
+     and icon-style cards. Read it as "I'm currently inside this" — it
+     says nothing about whether that state is a default or a change from
+     one, so a control at rest is washed just as an engaged one is.
+     --accent-lime-soft was the counterpart for "I just toggled this on"
+     and has one caller left (the profile-colour ring). The examples once
+     listed here — filter pills, search keyboard, template pick, mention
+     pick, calendar day — all moved to mauve-cream; the list said
+     otherwise for a while and a control was built on the wrong reading
+     of it. Prefer mauve-cream for new selected states.
      The icon picker's selected cell uses --color-mauve-wash: it marks
      the card's *current* icon (current-state semantics, mauve family),
      at wash strength so it stays legible at grid-cell size. */
@@ -298,6 +305,35 @@
    already redefined for dark above. */
 
 /* Subtle scrollbar — nearly invisible, fades in slightly on hover */
+/* Long text dissolves at its right edge instead of ending in an ellipsis.
+   Put it on the CLIPPING box, not the text: the mask fades the last 24px of
+   that box, so a short string — which never reaches the fade — is untouched,
+   and only text that actually overflows dissolves. No JS, no measuring.
+
+   An ellipsis announces "there is more" with a glyph that costs three
+   characters of the name; the fade says the same thing with none.
+
+   Transparency, not blur — the ramp is on the alpha channel. A true blur would
+   need the text duplicated, blurred and cross-faded in a second layer, which
+   smears at label sizes and costs a paint for every row.
+
+   16px, down from an initial 24px. Length is the only strength control here,
+   and 24 was reaching far enough in to dim a name that actually FIT: text
+   ending inside the ramp is faded even when nothing is cut off. At 16 the
+   fade lands past where a fitting name ends and only bites what overflows.
+
+   Carries overflow and nowrap itself so it is a straight swap for Tailwind's
+   `truncate`, minus the ellipsis. One requirement at the call site: the
+   element must be able to grow wider than its text (flex-1 + min-w-0, or a
+   block that fills). On a box shrink-wrapped to its own text the ramp lands ON
+   the text and every label fades, short ones included. */
+.fade-out-right {
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, black calc(100% - 16px), transparent 100%);
+}
+
 .subtle-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;

@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 
 import { useSettingsStore } from '../../store/settingsStore'
 import { useBoardStore } from '../../store/boardStore'
@@ -7,7 +7,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useBoardSharingStore } from '../../store/boardSharingStore'
 import { useWorkspacesStore } from '../../store/workspacesStore'
-import { Plus } from '@phosphor-icons/react'
+import { Plus, SlidersHorizontal, CaretLeft } from '@phosphor-icons/react'
 import ConfirmModal from '../board/ConfirmModal'
 import SidebarNav from './SidebarNav'
 import SidebarBoardItem from './SidebarBoardItem'
@@ -19,7 +19,16 @@ import KolumnLogo from './KolumnLogo'
 import KolumnLockup from './KolumnLockup'
 import { triggerCreateBoard } from '../../utils/createBoardEvent'
 
-function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle }) {
+// Both icon buttons in a section heading — the plus and the sort/filter menu —
+// share this exactly. One string, so they cannot drift apart.
+const SECTION_ICON_BTN =
+  'p-0.5 rounded flex items-center justify-center text-[var(--text-muted)] ' +
+  'hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors'
+import Menu from '../ui/Menu'
+import FilterPill from '../ui/FilterPill'
+import { arrangeBoards } from './boardListOrder'
+
+function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, menu }) {
   // No Tooltip on the row itself: the hover-revealed "Show/Hide" text IS the
   // affordance, and a row-level tooltip would nest around the plus button's
   // tooltip (double bubble, mis-anchored over the full row width).
@@ -35,25 +44,44 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle }) {
       }}
       className="flex w-full items-center justify-between gap-2 px-2 mb-px group/sec cursor-pointer select-none"
     >
-      <span className="text-xs text-[var(--text-muted)] truncate">{label}</span>
-      <span className="flex items-center gap-2 shrink-0">
+      {/* flex-1 so the label can grow into the free space and therefore
+          overflow: on a shrink-wrapped box the fade would land on the text and
+          dim even short labels. Two of this component's three call sites pass
+          fixed strings ("Boards", "Shared with me") that never reach the fade;
+          the third passes a workspace name, which can be any length. */}
+      <span className="text-xs text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
         <span className="text-xs text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
         </span>
-        {/* left placement keeps the bubble inside the sidebar — the nav's
-            overflow-y-auto clips anything that crosses its right edge */}
-        {onPlusClick && (
-          <Tooltip content={plusTitle} placement="left">
-            <button
-              type="button"
-              aria-label={plusTitle}
-              onClick={(e) => { e.stopPropagation(); onPlusClick() }}
-              className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
-            >
-              <Plus className="w-5 h-5" weight="light" />
-            </button>
-          </Tooltip>
-        )}
+
+        {/* Both slots are reserved in every heading, even when a section has
+            nothing to put in them. Only the Boards section has a menu, and
+            without a placeholder its plus would sit one slot left of every
+            other section's plus — the pluses would not line up down the
+            sidebar. Empty slots are invisible; a broken column is not. */}
+        <span className="w-5 h-5 flex items-center justify-center shrink-0">
+          {/* left placement keeps the bubble inside the sidebar — the nav's
+              overflow-y-auto clips anything that crosses its right edge */}
+          {onPlusClick && (
+            <Tooltip content={plusTitle} placement="left">
+              <button
+                type="button"
+                aria-label={plusTitle}
+                onClick={(e) => { e.stopPropagation(); onPlusClick() }}
+                className={SECTION_ICON_BTN}
+              >
+                {/* 16px, not 20: a 20px glyph outweighed the 12px heading it
+                    sits beside. */}
+                <Plus className="w-4 h-4" weight="light" />
+              </button>
+            </Tooltip>
+          )}
+        </span>
+        {/* Supplied by the caller so this heading stays presentational — it has
+            no idea what the menu contains. The click guard on the group stops
+            opening it from also collapsing the section. */}
+        <span className="w-5 h-5 flex items-center justify-center shrink-0">{menu}</span>
       </span>
     </div>
   )
@@ -141,8 +169,94 @@ export default function Sidebar() {
   const toggleBoardsCollapsed = useSettingsStore((s) => s.toggleBoardsCollapsed)
   const sharedBoardsCollapsed = useSettingsStore((s) => s.sharedBoardsCollapsed)
   const toggleSharedBoardsCollapsed = useSettingsStore((s) => s.toggleSharedBoardsCollapsed)
-  const personalBoards = Object.values(allBoards).filter(
-    (b) => b.owner_id === user?.id && !b.workspace_id,
+  // Pinned boards sort to the top of their own section — see boardListOrder.js
+  // for the rules. favoriteBoards has lived in settingsStore since long before
+  // anything read it, and it is local: a pin is per-device and does not follow
+  // you to another browser. That is the trade for needing no schema change.
+  const favoriteBoards = useSettingsStore((s) => s.favoriteBoards)
+
+  const boardSort = useSettingsStore((s) => s.boardSort)
+  const boardShow = useSettingsStore((s) => s.boardShow)
+  const setBoardSort = useSettingsStore((s) => s.setBoardSort)
+  const setBoardShow = useSettingsStore((s) => s.setBoardShow)
+
+  const personalBoards = useMemo(
+    () => arrangeBoards(
+      Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
+      { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+    ),
+    [allBoards, user?.id, boardSort, boardShow, favoriteBoards],
+  )
+
+  // Two levels, like the reference: the top panel is a list of settings
+  // showing their current value, and picking one drills into its options.
+  // Kolumn's Menu has no true submenus, so the panel swaps its contents in
+  // place and offers a way back — which reads the same and costs no new
+  // overlay machinery.
+  const [menuPane, setMenuPane] = useState(null)
+
+  const SORT_LABELS = { name: 'Name', created: 'Recently created' }
+  const SHOW_LABELS = { all: 'All boards', pinned: 'Pinned only' }
+
+  const boardListMenu = (
+    <FilterPill
+      triggerClassName={`${SECTION_ICON_BTN}${boardSort !== 'name' || boardShow !== 'all' ? ' text-[var(--text-primary)]' : ''}`}
+      // portal, like the board's ⋮: the sidebar nav is overflow-y-auto and
+      // would otherwise clip this panel at its right edge.
+      portal
+      icon={<SlidersHorizontal className="w-4 h-4" weight="light" />}
+      tooltip="Sort and filter boards"
+      active={boardSort !== 'name' || boardShow !== 'all'}
+      // Reset to the top level on close, or reopening lands mid-drill.
+      onOpenChange={(open) => { if (!open) setMenuPane(null) }}
+    >
+      {menuPane === null && (
+        <>
+          <Menu.Item value={SORT_LABELS[boardSort]} chevron onSelect={() => setMenuPane('sort')}>
+            Sort by
+          </Menu.Item>
+          <Menu.Item value={SHOW_LABELS[boardShow]} chevron onSelect={() => setMenuPane('show')}>
+            Show
+          </Menu.Item>
+        </>
+      )}
+
+      {menuPane === 'sort' && (
+        <>
+          <Menu.Item icon={<CaretLeft className="w-3.5 h-3.5" />} onSelect={() => setMenuPane(null)}>
+            Sort by
+          </Menu.Item>
+          <Menu.Divider />
+          {Object.entries(SORT_LABELS).map(([value, label]) => (
+            <Menu.Item
+              key={value}
+              selected={boardSort === value}
+              onSelect={() => { setBoardSort(value); setMenuPane(null) }}
+            >
+              {label}
+            </Menu.Item>
+          ))}
+        </>
+      )}
+
+      {menuPane === 'show' && (
+        <>
+          <Menu.Item icon={<CaretLeft className="w-3.5 h-3.5" />} onSelect={() => setMenuPane(null)}>
+            Show
+          </Menu.Item>
+          <Menu.Divider />
+          {Object.entries(SHOW_LABELS).map(([value, label]) => (
+            <Menu.Item
+              key={value}
+              selected={boardShow === value}
+              onSelect={() => { setBoardShow(value); setMenuPane(null) }}
+            >
+              {label}
+            </Menu.Item>
+          ))}
+        </>
+      )}
+    </FilterPill>
   )
   // null = All (every section), 'personal' = Personal + Shared only, uuid = that workspace only.
   const isAll = activeWorkspaceId === null
@@ -180,6 +294,7 @@ export default function Sidebar() {
   const itemPropsFor = (board, { editable, deletable, leavable = false }) => ({
     board,
     active: isBoardsActive && activeBoardId === board.id,
+    pinned: favoriteBoards.includes(board.id),
     editable,
     deletable,
     leavable,
@@ -246,6 +361,7 @@ export default function Sidebar() {
             <div className="flex flex-col pt-4">
               <SectionHeader
                 label="Boards"
+                menu={boardListMenu}
                 collapsed={boardsCollapsed}
                 onToggle={toggleBoardsCollapsed}
                 onPlusClick={() => { triggerCreateBoard(); closeMobileMenu() }}

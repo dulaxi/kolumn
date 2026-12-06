@@ -81,4 +81,33 @@ describe('migrateSettingsState', () => {
   test('tolerates missing state', () => {
     expect(migrateSettingsState(undefined)).toEqual(undefined)
   })
+
+  test("rewrites a persisted 'sf-mono' font to JetBrains Mono", () => {
+    // SF Mono was a macOS-only system font and is gone. Left as-is, nothing
+    // matches it: the card falls back to Inter without being asked, and the
+    // Settings font control finds no option to anchor its thumb to, so the
+    // row shows no selection at all.
+    expect(migrateSettingsState({ font: 'sf-mono' }).font).toBe('jetbrains-mono')
+  })
+
+  test('leaves other fonts untouched', () => {
+    expect(migrateSettingsState({ font: 'mona-sans' }).font).toBe('mona-sans')
+    expect(migrateSettingsState({ font: 'jetbrains-mono' }).font).toBe('jetbrains-mono')
+  })
+
+  test('applies both migrations at once', () => {
+    // Migrations are cumulative: zustand calls this once with whatever version
+    // was stored, so someone who last opened the app before either change gets
+    // both fixes in a single pass.
+    expect(migrateSettingsState({ theme: 'default', font: 'sf-mono' })).toEqual({
+      theme: 'light',
+      font: 'jetbrains-mono',
+    })
+  })
+
+  test('does not mutate the persisted object it is handed', () => {
+    const stored = { theme: 'default', font: 'sf-mono' }
+    migrateSettingsState(stored)
+    expect(stored).toEqual({ theme: 'default', font: 'sf-mono' })
+  })
 })

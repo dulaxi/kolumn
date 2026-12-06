@@ -39,8 +39,8 @@ describe('GeneralSection', () => {
 
   test('font control updates the font', async () => {
     render(<GeneralSection />)
-    await userEvent.click(screen.getByRole('radio', { name: 'SF Mono' }))
-    expect(useSettingsStore.getState().font).toBe('sf-mono')
+    await userEvent.click(screen.getByRole('radio', { name: 'JetBrains Mono' }))
+    expect(useSettingsStore.getState().font).toBe('jetbrains-mono')
   })
 })
 
@@ -120,6 +120,38 @@ describe('ProfileSection', () => {
     await userEvent.tab()
     expect(screen.getByText('Your name cannot be empty.')).toBeInTheDocument()
     expect(useAuthStore.getState().updateProfile).not.toHaveBeenCalled()
+  })
+
+  // SettingsRow lays its control area out as a horizontal flex row, so an
+  // error rendered as a direct sibling of the input sits BESIDE the field
+  // rather than under it. Both have to live in a stacking wrapper of their own.
+  test('the name error sits under the field, not beside it', async () => {
+    render(<ProfileSection />)
+    const input = screen.getByLabelText('Full name')
+    await userEvent.clear(input)
+    await userEvent.tab()
+
+    const alert = screen.getByRole('alert')
+    const controlColumn = input.closest('.flex.shrink-0')
+    expect(controlColumn).not.toBeNull()
+    // Same wrapper as the input …
+    expect(alert.parentElement.contains(input)).toBe(true)
+    // … and that wrapper is not the horizontal row itself.
+    expect(alert.parentElement).not.toBe(controlColumn)
+    // Order matters too: under means after.
+    expect(input.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  // These two rows sit one above the other, so a width difference reads as a
+  // mistake. They used to rely on Input's wrapperClassName, which is silently
+  // dropped when there is no leadingIcon — so neither was actually being sized
+  // and they only matched by accident.
+  test('the name and display-name fields are the same width', () => {
+    render(<ProfileSection />)
+    const full = screen.getByLabelText('Full name').closest('div')
+    const nick = screen.getByLabelText('Display name').closest('div')
+    expect(full.className).toBe(nick.className)
+    expect(full.className).toContain('w-56')
   })
 
   // A failure on a row with no single field to blame still uses the toast.

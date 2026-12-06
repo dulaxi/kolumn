@@ -76,38 +76,49 @@ export default function ProfileSection() {
         </div>
       </SettingsRow>
       <SettingsRow title="Full name" htmlFor="settings-full-name">
-        <Input
-          id="settings-full-name"
-          key={profile?.display_name || ''}
-          defaultValue={profile?.display_name || ''}
-          placeholder="Your name…"
-          wrapperClassName="w-56"
-          error={!!nameError}
-          aria-invalid={!!nameError}
-          onChange={() => { if (nameError) setNameError('') }}
-          onBlur={(e) => {
-            const next = e.target.value.trim()
-            if (!next) {
-              e.target.value = profile?.display_name || ''
-              setNameError('Your name cannot be empty.')
-              return
-            }
-            if (next !== profile?.display_name) updateName(next)
-          }}
-        />
-        <FieldError>{nameError}</FieldError>
+        {/* SettingsRow lays its control area out as a horizontal flex row, so
+            the input and the error have to be stacked inside a wrapper of
+            their own — as direct children they sat side by side, with the
+            message beside the field instead of beneath it.
+
+            The wrapper is also what actually sets the width. Input only honours
+            wrapperClassName when it renders a wrapper, which it does only for a
+            leadingIcon; without one it returns a bare w-full input and the prop
+            is silently dropped. Both rows below therefore size from a real
+            wrapper, and they must stay the same width as each other. */}
+        <div className="w-56">
+          <Input
+            id="settings-full-name"
+            key={profile?.display_name || ''}
+            defaultValue={profile?.display_name || ''}
+            placeholder="Your name…"
+            error={!!nameError}
+            aria-invalid={!!nameError}
+            onChange={() => { if (nameError) setNameError('') }}
+            onBlur={(e) => {
+              const next = e.target.value.trim()
+              if (!next) {
+                e.target.value = profile?.display_name || ''
+                setNameError('Your name cannot be empty.')
+                return
+              }
+              if (next !== profile?.display_name) updateName(next)
+            }}
+          />
+          <FieldError>{nameError}</FieldError>
+        </div>
       </SettingsRow>
       <SettingsRow
         title="Display name"
         description="What the dashboard greeting calls you."
         htmlFor="settings-nickname"
       >
+        <div className="w-56">
         <Input
           id="settings-nickname"
           key={`nick-${profile?.nickname || ''}`}
           defaultValue={profile?.nickname || ''}
           placeholder="First name…"
-          wrapperClassName="w-56"
           onBlur={(e) => {
             // Empty is valid here — clearing falls back to the first word
             // of the full name in the greeting.
@@ -115,6 +126,7 @@ export default function ProfileSection() {
             if (next !== (profile?.nickname || '')) update({ nickname: next })
           }}
         />
+        </div>
       </SettingsRow>
       <SettingsRow title="Color" description="Avatar background color.">
         <div className="flex max-w-64 flex-wrap justify-end gap-2">

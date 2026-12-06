@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, lazy, Suspense } from 'react'
-import { Archive, CaretRight, ClockCounterClockwise, Funnel, Tag, X } from '@phosphor-icons/react'
+import { Archive, ClockCounterClockwise, DotsThreeVertical, Funnel, Ghost, PencilSimple, PushPin, Tag, Trash, X, Kanban, Rows } from '@phosphor-icons/react'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import PriorityFilter from './filters/PriorityFilter'
@@ -8,29 +8,52 @@ import LabelFilter from './filters/LabelFilter'
 import DueFilter from './filters/DueFilter'
 import SortFilter from './filters/SortFilter'
 import ArchivedCardsPanel from './ArchivedCardsPanel'
-import GhostToggle from './GhostToggle'
 import BoardActivityModal from './BoardActivityModal'
 import Tooltip from '../ui/Tooltip'
-import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
+import Menu from '../ui/Menu'
+import SegmentedControl from '../ui/SegmentedControl'
+import ConfirmModal from './ConfirmModal'
+import { boardMenuRows } from './boardMenuRows'
+import { useSettingsStore } from '../../store/settingsStore'
+import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 
 const BoardShareModal = lazy(() => import('./BoardShareModal'))
+const BoardDetailsModal = lazy(() => import('./BoardDetailsModal'))
+
+// Each menu row's glyph and what selecting it does. Kept beside the component
+// rather than inside boardMenuRows because icons and store writes are exactly
+// what that module exists to stay free of — it decides which rows appear, this
+// decides what they look like and do.
+const BOARD_MENU_ACTIONS = {
+  activity: { icon: () => <ClockCounterClockwise className="w-4 h-4" />, run: (h) => h.openActivity() },
+  labels: { icon: () => <Tag className="w-4 h-4" />, run: (h) => h.manageLabels() },
+  archived: { icon: () => <Archive className="w-4 h-4" />, run: (h) => h.openArchived() },
+  ghost: { icon: (row) => <Ghost className="w-4 h-4" weight={row.armed ? 'fill' : 'regular'} />, run: (h) => h.toggleGhost() },
+  details: { icon: () => <PencilSimple className="w-4 h-4" />, run: (h) => h.editDetails() },
+  pin: { icon: (row) => <PushPin className="w-4 h-4" weight={row.label.startsWith('Unpin') ? 'fill' : 'regular'} />, run: (h) => h.togglePin() },
+  delete: { icon: () => <Trash className="w-4 h-4" />, run: (h) => h.deleteBoard() },
+}
 
 export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, onManageLabels }) {
   const [showShareModal, setShowShareModal] = useState(false)
+  const [boardMenuOpen, setBoardMenuOpen] = useState(false)
+  const [showDetails, setShowDetails] = useState(false)
+  const [confirmDeleteBoard, setConfirmDeleteBoard] = useState(false)
+
+  // PLACEHOLDER — layout only, no behaviour yet. Dev-gated deliberately: a
+  // control that does nothing is worse than no control for someone using the
+  // app, and this exists so the styling can be judged in place. Delete the
+  // import.meta.env.DEV guard on the render below when the two states are
+  // decided; the options array is where they go.
+  const [viewMode, setViewMode] = useState('board')
+
+  const deleteBoard = useBoardStore((s) => s.deleteBoard)
+  // Read the array, not isFavorite(): a selector returning a function gives a
+  // new reference every render. See selectors.js on referential stability.
+  const favoriteBoards = useSettingsStore((s) => s.favoriteBoards)
+  const toggleFavorite = useSettingsStore((s) => s.toggleFavorite)
   const [showFilters, setShowFilters] = useState(false)
   const [showActivity, setShowActivity] = useState(false)
-  // Collapsible tool cluster (Labels / Sort / Filter / Archived) — hidden by
-  // default behind the rotating caret so the board header starts quiet.
-  const [toolsOpen, setToolsOpen] = useState(false)
-  const [toolsOverflowVisible, setToolsOverflowVisible] = useState(false)
-
-  useEffect(() => {
-    if (toolsOpen) {
-      const t = setTimeout(() => setToolsOverflowVisible(true), 320)
-      return () => clearTimeout(t)
-    }
-    setToolsOverflowVisible(false)
-  }, [toolsOpen])
   const [showArchived, setShowArchived] = useState(false)
   // The drawer keeps overflow hidden during the open/close animation so the
   // pills don't spill out, then unhides it once the drawer is fully open so
@@ -48,6 +71,11 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
 
   const boards = useBoardStore((s) => s.boards)
   const activeBoardId = useBoardStore((s) => s.activeBoardId)
+  const isPinned = favoriteBoards.includes(activeBoardId)
+  // Ghost mode was its own toolbar button; it is a menu row now, so the
+  // preference is read and written here instead.
+  const ghostArmed = useSettingsStore((s) => !!s.ghostBoards[activeBoardId])
+  const toggleGhostMode = useSettingsStore((s) => s.toggleGhostMode)
   const cards = useBoardStore((s) => s.cards)
   const columns = useBoardStore((s) => s.columns)
   const storeLabels = useBoardStore((s) => s.labels)
@@ -128,84 +156,43 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
     setFilters({ priority: [], assignee: null, label: [], due: null })
   }, [setFilters])
 
+  // One object so BOARD_MENU_ACTIONS can stay a module-level constant rather
+  // than being rebuilt every render. Every row closes the menu first: these
+  // open modals and panels, and leaving the menu up behind them stacks two
+  // overlays.
+  const handlers = useMemo(() => {
+    const close = (fn) => () => { setBoardMenuOpen(false); fn() }
+    return {
+      openActivity: close(() => setShowActivity(true)),
+      manageLabels: close(() => onManageLabels?.()),
+      openArchived: close(() => setShowArchived(true)),
+      // Ghost mode is the one row that does not lead anywhere, so the menu
+      // stays open — ticking a checkbox and having the menu vanish under you
+      // reads as an error.
+      toggleGhost: () => toggleGhostMode(activeBoardId),
+      editDetails: close(() => setShowDetails(true)),
+      togglePin: close(() => toggleFavorite(activeBoardId)),
+      deleteBoard: close(() => setConfirmDeleteBoard(true)),
+    }
+  }, [onManageLabels, toggleGhostMode, toggleFavorite, activeBoardId])
+
   return (
     <>
       <div className="space-y-2">
-        {/* Single row — when filters expand, the new pills appear inline
-            BEFORE the Archived button so the existing buttons compact
-            left and the filter pills consume horizontal space rather
-            than adding a second row (which would change the toolbar
-            height + push the divider down). flex-wrap permits graceful
-            wrapping only when truly out of room. */}
+        {/* Single row. The controls that change what you are LOOKING AT stay
+            visible (sort, filter, view); everything that acts on the board
+            itself is in the menu at the end. There is no longer a caret,
+            because with activity, labels, archived cards and ghost mode moved
+            into that menu there was nothing left worth hiding — and hiding
+            filter and sort, the two controls used every session, behind an
+            unlabelled handle was the wrong trade.
+
+            When filters expand, the pills appear inline before the view
+            switch so the existing buttons compact left rather than adding a
+            second row (which would change the toolbar height and push the
+            divider down). flex-wrap permits graceful wrapping only when
+            truly out of room. */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Rotating caret — the toolbar's single handle. Points right when
-              the tools are tucked away, flips to point left when open. */}
-          {isRealBoard && (
-            <Tooltip content={toolsOpen ? 'Hide board tools' : 'Show board tools'}>
-              <button
-                type="button"
-                aria-label={toolsOpen ? 'Hide board tools' : 'Show board tools'}
-                aria-expanded={toolsOpen}
-                onClick={() => {
-                  const next = !toolsOpen
-                  setToolsOpen(next)
-                  if (!next) setShowFilters(false)
-                }}
-                // Ghost styling on purpose: blends with the page bg (no fill,
-                // no shadow) — the caret is a handle, not a tool.
-                className="relative flex items-center justify-center h-8 w-8 rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
-              >
-                {/* Toolbar is right-anchored, so expansion unfolds leftward:
-                    closed points left (where tools will appear), open points
-                    right (where they tuck back in). */}
-                <CaretRight className={`w-4 h-4 transition-transform duration-300 ${toolsOpen ? '' : 'rotate-180'}`} />
-              </button>
-            </Tooltip>
-          )}
-
-          {/* Tool cluster — glides open exactly like the filter drawer:
-              max-width animates, overflow unhides after the transition so
-              the tools' own popovers can drop below. */}
-          {isRealBoard && (
-          <div
-            inert={!toolsOpen ? '' : undefined}
-            aria-hidden={!toolsOpen || undefined}
-            className={`inline-flex items-center gap-2 ${
-              toolsOverflowVisible ? 'overflow-visible' : 'overflow-hidden'
-            }`}
-            style={{
-              maxWidth: toolsOpen ? '1100px' : 0,
-              opacity: toolsOpen ? 1 : 0,
-              transition:
-                'max-width 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease-out 80ms',
-            }}
-          >
-          {/* Ghost — first of the four tools (moved here from BoardsPage
-              so it collapses with the rest of the cluster) */}
-          <GhostToggle boardId={activeBoardId} />
-          <Tooltip content="Activity">
-            <button
-              type="button"
-              aria-label="Board activity"
-              onClick={() => setShowActivity(true)}
-              className={`${TOOLBAR_ICON_BTN} ${TOOLBAR_BTN_FILL}`}
-            >
-              <ClockCounterClockwise className="w-4 h-4" />
-            </button>
-          </Tooltip>
-          {isRealBoard && onManageLabels && (
-            <Tooltip content="Labels">
-              <button
-                type="button"
-                aria-label="Labels"
-                onClick={onManageLabels}
-                className={`${TOOLBAR_ICON_BTN} ${TOOLBAR_BTN_FILL}`}
-              >
-                <Tag className="w-4 h-4" />
-              </button>
-            </Tooltip>
-          )}
-
           {isRealBoard && <SortFilter sortBy={sortBy} setSortBy={setSortBy} />}
 
           {isRealBoard && (
@@ -279,34 +266,112 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             </div>
           )}
 
-          {isRealBoard && displayArchivedCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowArchived(!showArchived)}
-              className={`${TOOLBAR_BTN} ${
-                showArchived
-                  ? 'bg-[var(--color-honey-wash)] text-[var(--notice-warn-text)]'
-                  : TOOLBAR_BTN_FILL
-              }`}
-            >
-              <Archive className="w-4 h-4 -ml-0.5" weight={showArchived ? 'fill' : 'regular'} />
-              Archived ({displayArchivedCount})
-            </button>
-          )}
-          </div>
+          {isRealBoard && import.meta.env.DEV && (
+            <div className="ml-auto">
+              <SegmentedControl
+                // The track defaults to --surface-hover, a shade darker than
+                // every button beside it. Overridden here rather than in the
+                // component: the marketing pages and Settings use it on plain
+                // page backgrounds where the darker track is right.
+                // Narrower than stock: px-3 is sized for text segments, and
+                // these hold nothing but a 16px icon, so it padded them out to
+                // 40px each. Scoped to this instance via the child selector
+                // rather than changed in the component — Settings' theme
+                // toggle is icon-only too and is not part of this row.
+                className="!bg-[var(--surface-raised)] [&_[role=radio]]:!px-2"
+                // Filled glyph on the selected half — the same treatment the
+                // Filter button beside it gets when active: mauve wash, black
+                // glyph, fill weight.
+                fillSelectedIcon
+                // Flush, so the selected pill is a 32px square like Sort,
+                // Filter and the menu button rather than 28 inside a 32 track.
+                // The pill is the only light object in the row, so it is what
+                // the eye measures the square buttons against — inset, it made
+                // all of them look 4px too tall.
+                flush
+                ariaLabel="View mode (placeholder)"
+                options={[
+                  { value: 'board', icon: <Kanban className="w-4 h-4" />, ariaLabel: 'Board' },
+                  { value: 'alt', icon: <Rows className="w-4 h-4" />, ariaLabel: 'Alternate' },
+                ]}
+                value={viewMode}
+                onChange={setViewMode}
+              />
+            </div>
           )}
 
-          {/* Share sits at the far right of the toolbar, text-only. Owner: full
-              Share modal (invite + remove). Non-owner member: read-only Members
-              modal. Same modal; isOwner drives the difference. */}
+
+          {/* Share lives in the permanent frame rather than the collapsible
+              cluster. It is the highest-value action in the row, and keeping
+              it behind an unlabelled caret while a two-state view toggle
+              stayed on screen had the priority backwards.
+
+              Placed against the board menu on purpose: those two are the only
+              controls here that act on the BOARD rather than on the cards in
+              it, so the row now widens in scope left to right — contents,
+              then presentation, then people, then the board itself.
+
+              Not owner-gated, unlike the menu beside it. Owner gets the full
+              Share modal (invite + remove); a non-owner member gets the
+              read-only Members modal. Same modal; isOwner drives the
+              difference. */}
           {isRealBoard && (
             <button
               type="button"
               onClick={() => setShowShareModal(true)}
-              className={`ml-auto ${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`}
+              className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`}
             >
               {isOwner ? 'Share' : 'Members'}
             </button>
+          )}
+
+          {/* Board actions. No longer owner-gated: this menu now carries
+              Activity, label management, archived cards and the ghost-mode
+              preference, all of which any member could reach when they were
+              toolbar buttons. boardMenuRows decides who sees which rows; this
+              only supplies each key's icon and handler. */}
+          {isRealBoard && (
+            <Menu
+              open={boardMenuOpen}
+              onOpenChange={setBoardMenuOpen}
+              placement="bottom-end"
+              portal
+              panel={
+                <>
+                  {boardMenuRows({
+                    isOwner,
+                    archivedCount: displayArchivedCount,
+                    ghostArmed,
+                    isPinned,
+                  }).map((row) => {
+                    if (row.divider) return <Menu.Divider key={row.key} />
+                    const { icon, run } = BOARD_MENU_ACTIONS[row.key]
+                    return (
+                      <Menu.Item
+                        key={row.key}
+                        icon={icon(row)}
+                        value={row.value}
+                        checkbox={row.checkbox}
+                        selected={row.selected}
+                        destructive={row.destructive}
+                        onSelect={() => run(handlers)}
+                      >
+                        {row.label}
+                      </Menu.Item>
+                    )
+                  })}
+                </>
+              }
+            >
+              <button
+                type="button"
+                onClick={() => setBoardMenuOpen((v) => !v)}
+                aria-label="Board actions"
+                className={TOOLBAR_ICON_BTN_GHOST}
+              >
+                <DotsThreeVertical className="w-4 h-4" />
+              </button>
+            </Menu>
           )}
 
         </div>
@@ -329,6 +394,21 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             onClose={() => setShowShareModal(false)}
           />
         </Suspense>
+      )}
+
+      {showDetails && activeBoard && (
+        <Suspense fallback={null}>
+          <BoardDetailsModal board={activeBoard} onClose={() => setShowDetails(false)} />
+        </Suspense>
+      )}
+
+      {confirmDeleteBoard && activeBoard && (
+        <ConfirmModal
+          title="Delete board"
+          message="This will permanently delete the board and all its tasks."
+          onConfirm={() => { deleteBoard(activeBoardId); setConfirmDeleteBoard(false) }}
+          onCancel={() => setConfirmDeleteBoard(false)}
+        />
       )}
 
       {showActivity && isRealBoard && (
