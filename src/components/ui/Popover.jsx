@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
-import { OVERLAY_EXIT_MS } from '../../constants/motion'
+import { OVERLAY_EXIT_MS, SHEET_EXIT_MS } from '../../constants/motion'
+import { useIsTouchPhone } from '../../hooks/useMediaQuery'
 
 function mergeClassNames(...parts) {
   return parts.filter(Boolean).join(' ')
@@ -24,9 +25,11 @@ const ORIGIN = {
 }
 
 const PANEL_VISUAL =
-  'z-50 min-w-[200px] p-1 ' +
-  'bg-[var(--surface-card)] border border-[var(--color-mist)] rounded-[10px] ' +
-  'shadow-[0_10px_30px_rgba(27,27,24,0.10),0_2px_6px_rgba(27,27,24,0.04)]'
+  // claude.ai menu structure (2026-12-07): r14, p6, no border — an inset
+  // ring + a theme-aware shadow (DESIGN.md §4).
+  'z-50 min-w-[200px] p-1.5 ' +
+  'bg-[var(--surface-card)] rounded-[14px] ' +
+  'shadow-[var(--overlay-ring),var(--shadow-overlay)]'
 
 export default function Popover({
   open,
@@ -48,6 +51,9 @@ export default function Popover({
   const anchorRef = useRef(null)
   const panelRef = useRef(null)
   const [coords, setCoords] = useState(null)
+  // On a phone with a finger every popover becomes a bottom sheet
+  // (claude.ai, 2026-12-07) — full width, grab handle, dimmed page.
+  const sheet = useIsTouchPhone()
 
   useEffect(() => {
     if (open) {
@@ -60,9 +66,9 @@ export default function Popover({
     const t = setTimeout(() => {
       setRendered(false)
       setExiting(false)
-    }, OVERLAY_EXIT_MS)
+    }, sheet ? SHEET_EXIT_MS : OVERLAY_EXIT_MS)
     return () => clearTimeout(t)
-  }, [open, rendered])
+  }, [open, rendered, sheet])
 
   // Outside-click close. A click counts as "inside" if it lands on the anchor
   // OR the panel — the panel may live in a body-level portal, so a single
@@ -92,8 +98,11 @@ export default function Popover({
         onOpenChange?.(false)
       }
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    // Window capture runs before Modal's document-capture listener, so
+    // stopPropagation here keeps Escape from also closing the dialog the
+    // popover sits in (one Escape = close the innermost layer).
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [open, closeOnEscape, onOpenChange])
 
   // Fixed-position the portaled panel from the anchor's rect, and keep it
@@ -168,11 +177,42 @@ export default function Popover({
     </div>
   )
 
+  // Bottom sheet: portaled, so no ancestor can clip it. The scrim is
+  // outside panelRef, so a tap on it closes through the outside-click
+  // handler above; panelClassName (widths meant for an anchored panel) is
+  // deliberately dropped.
+  const sheetNode = (
+    <>
+      <div
+        aria-hidden="true"
+        className={mergeClassNames('fixed inset-0 z-50 bg-black/50', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
+      />
+      <div
+        ref={panelRef}
+        role="dialog"
+        data-menu-root
+        data-sheet
+        className={mergeClassNames(
+          'fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto',
+          'rounded-t-[14px] bg-[var(--surface-card)] px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]',
+          'shadow-[var(--overlay-ring),var(--shadow-overlay)]',
+          exiting ? 'animate-sheet-out pointer-events-none' : 'animate-sheet-in',
+        )}
+      >
+        <div className="h-8 grid place-items-center" aria-hidden="true">
+          <span className="w-9 h-1 rounded-full bg-[var(--border-default)]" />
+        </div>
+        {panel}
+      </div>
+    </>
+  )
+
   return (
     <div ref={anchorRef} data-menu-root className={mergeClassNames('relative', className)}>
       {children}
-      {!portal && rendered && panelNode}
-      {portal && rendered && coords && createPortal(panelNode, document.body)}
+      {sheet && rendered && createPortal(sheetNode, document.body)}
+      {!sheet && !portal && rendered && panelNode}
+      {!sheet && portal && rendered && coords && createPortal(panelNode, document.body)}
     </div>
   )
 }

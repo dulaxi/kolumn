@@ -85,41 +85,47 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
 
   return (
     <Modal open={open} onClose={handleClose} ariaLabel="Settings">
-      <div className="flex h-[calc(100dvh-2rem)] max-h-[720px] w-[calc(100vw-2rem)] max-w-[960px] overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-[0_4px_24px_rgba(27,27,24,0.10)]">
+      {/* claude.ai settings structure (2026-12-07): 1024×800, r16, one
+          surface (nav and pane share it, no divider), ring + raised shadow.
+          Under 640px it stacks like claude.ai's phone settings: title + ✕,
+          full-width search, a sideways-scrolling row of section pills,
+          then the pane. */}
+      <div className="relative flex max-sm:flex-col h-[calc(100dvh-2rem)] max-h-[800px] w-[calc(100vw-2rem)] max-w-[1024px] overflow-hidden rounded-2xl bg-[var(--surface-sidebar)] shadow-[var(--overlay-ring),var(--shadow-raised)]">
         {/* Left nav */}
         <nav
           aria-label="Settings sections"
-          className="flex w-48 shrink-0 flex-col border-r border-[var(--border-default)] bg-[var(--surface-sidebar)]"
+          className="flex w-[13.5rem] max-sm:w-full shrink-0 flex-col"
         >
-          <div className="shrink-0 p-3 pb-1">
+          <h2 className="shrink-0 px-5 pt-5 pb-3 max-sm:pr-14 font-heading font-[425] text-[22px] leading-7 text-[var(--text-primary)]">Settings</h2>
+          <div className="shrink-0 px-3 pb-1 max-sm:px-5 max-sm:pb-3">
             <Input
               aria-label="Search settings"
               placeholder="Search"
               value={query}
               onChange={handleQueryChange}
+              variant="filled"
               leadingIcon={<MagnifyingGlass size={14} />}
             />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3 pt-1">
-            <p className="px-2 pb-1 pt-2 text-xs text-[var(--text-muted)]">Settings</p>
-            <ul className="flex flex-col gap-px">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3 pt-1 max-sm:flex-none max-sm:overflow-x-auto max-sm:px-5 max-sm:py-0">
+            <ul className="flex flex-col gap-px max-sm:flex-row max-sm:gap-1">
               {SECTIONS.map((section) => {
                 const ActiveIcon = section.icon
                 const active = section.id === activeId
                 const dimmed = !sectionMatches(section, query)
                 return (
-                  <li key={section.id}>
+                  <li key={section.id} className="max-sm:shrink-0">
                     <button
                       type="button"
                       onClick={() => setActiveId(section.id)}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm transition-colors ${
+                      className={`flex h-8 w-full cursor-pointer items-center gap-3 rounded-lg pl-2 pr-1.5 max-sm:w-auto max-sm:px-3 text-left text-sm font-[450] transition-colors ${
                         active
-                          ? 'bg-[var(--surface-hover)] font-medium text-[var(--text-primary)]'
-                          : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
+                          ? 'bg-[var(--surface-hover)] text-[var(--text-primary)]'
+                          : 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
                       } ${dimmed ? 'opacity-40' : ''}`}
                     >
-                      <ActiveIcon size={16} weight={active ? 'fill' : 'regular'} className="shrink-0" />
+                      <ActiveIcon size={16} weight={active ? 'fill' : 'regular'} className="shrink-0 max-sm:hidden" />
                       <span className="min-w-0 flex-1 truncate">{section.label}</span>
                     </button>
                   </li>
@@ -131,17 +137,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
 
         {/* Content pane */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-end px-3 pt-3">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={handleClose}
-              aria-label="Close settings"
-            >
-              <X size={16} />
-            </Button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-6 pt-1">
+          <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-6 pt-12 max-sm:px-5 max-sm:pt-5">
             {activeId === 'general' && (
               <>
                 <ProfileSection />
@@ -153,6 +149,17 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
             {activeId === 'billing' && <BillingSection onClose={handleClose} />}
           </div>
         </div>
+
+        {/* One ✕ for both layouts — top-right of the whole modal. */}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={handleClose}
+          aria-label="Close settings"
+          className="absolute right-3 top-3 max-sm:top-4"
+        >
+          <X size={16} />
+        </Button>
       </div>
     </Modal>
   )

@@ -92,6 +92,17 @@
   --dur-fade-through-in: 210ms;   /* fade-through: incoming panel arrives */
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);  /* decelerating (modal enter) */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);      /* accelerating (modal exit) */
+  /* claude.ai's mobile drawer + bottom sheet (measured 2026-12-07):
+     translate only, 300ms easeOutQuart. Sheet exit is quicker. */
+  --dur-drawer: 300ms;
+  --dur-sheet-out: 200ms;   /* ↔ SHEET_EXIT_MS in src/constants/motion.js */
+  --ease-drawer: cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* The canvas under everything follows the theme — it shows wherever the page
+   bounces past its ends (overscroll) and at sub-pixel edges. */
+html, body {
+  background-color: var(--surface-page);
 }
 
 /* Prevent horizontal overflow on mobile only */
@@ -103,6 +114,11 @@
 
 /* ── Semantic theme tokens ── */
 :root, [data-theme="light"] {
+  /* Floating overlays (menus, popovers, dialogs) — claude.ai structure,
+     2026-12-07: no outline, a faint inset ring + a real shadow. Dark gets a
+     much heavier shadow, because a light-tuned one vanishes on a dark page. */
+  --shadow-overlay: 0 8px 24px rgba(27, 27, 24, 0.10), 0 2px 6px rgba(27, 27, 24, 0.06);
+  --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.06);
   /* Scrollbar thumb (themed) */
   --scrollbar-thumb: rgba(27, 27, 24, 0.12);
   --scrollbar-thumb-hover: rgba(27, 27, 24, 0.25);
@@ -195,6 +211,9 @@
 }
 
 [data-theme="dark"] {
+  --shadow-raised: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.20);
+  --overlay-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   --surface-page: #1C1C1A;
   --surface-board: #1C1C1A;
   --surface-card: #262624;
@@ -203,8 +222,13 @@
   --surface-lifted: #232321;
   --surface-hover: #3A3937;
 
-  --border-default: #454340;   /* was #3A3937 — bumped so borders survive on hover rows where surface flips to #3A3937 */
-  --border-subtle: #332F2D;
+  /* Translucent white, as claude.ai dark (measured 2026-12-07: sidebar edge
+     10%, composer ring 8%). A see-through line lightens whatever it crosses by
+     the same amount, so it reads equally quiet on page, sidebar, card and
+     hover surfaces — and can't vanish on a hover row the way a solid grey did
+     (the reason the old solid value had been bumped to #454340). */
+  --border-default: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #E8E5E0;
 
   --text-primary: #E8E5E0;
@@ -259,7 +283,7 @@
   --color-cream: #2E2E2B;        /* matches --surface-raised */
   --color-cream-dark: #3A3937;   /* hover bg / soft border */
   --color-sand: #3A3937;         /* borders */
-  --color-mist: #4A4845;         /* slightly stronger borders */
+  --color-mist: rgba(255, 255, 255, 0.14); /* slightly stronger borders (card edges, input hover) */
 
   /* Wash variants — pastels in light, dark muted hues in dark */
   --color-lime-wash: #2A3520;
@@ -714,12 +738,14 @@
    sense). Deferred-unmount timers still run — with animation:none the
    closing surface stays visible but inert for ≤150ms, then unmounts. */
 @media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .drawer-motion { transition: none !important; }
   :root:not([data-motion="full"]) :is(
     .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
     .ghost-slot, .animate-slide-in-right, .animate-rise-in,
     .animate-fade-through-out, .animate-fade-through-in,
     .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
     .animate-nav-sheet, .animate-nav-row,
+    .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
     .ai-skeleton-block, [class*="pill-bounce"],
     [data-modal-backdrop][data-animated],
     [data-modal-backdrop][data-animated] > [role] > *
@@ -727,18 +753,43 @@
     animation: none !important;
   }
 }
+:root[data-motion="reduced"] .drawer-motion { transition: none !important; }
 :root[data-motion="reduced"] :is(
   .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
   .ghost-slot, .animate-slide-in-right, .animate-rise-in,
   .animate-fade-through-out, .animate-fade-through-in,
   .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
   .animate-nav-sheet, .animate-nav-row,
+  .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
   .ai-skeleton-block, [class*="pill-bounce"],
   [data-modal-backdrop][data-animated],
   [data-modal-backdrop][data-animated] > [role] > *
 ) {
   animation: none !important;
 }
+
+/* Phone + finger (claude.ai, 2026-12-07): sidebar rows grow to 44px /
+   15px, Search becomes a filled 40px pill, and Popover renders as a bottom
+   sheet (Popover.jsx) whose menu rows are 40px / 15px. Unlayered, so it
+   beats the h-8 / h-7 utilities. Keep the query in sync with
+   TOUCH_PHONE_QUERY in src/hooks/useMediaQuery.js. */
+@media (pointer: coarse) and (max-width: 639px) {
+  .touch-row { height: 44px; font-size: 15px; }
+  .touch-search {
+    height: 40px; border-radius: 10px; margin-bottom: 8px;
+    background: var(--surface-raised); color: var(--text-secondary);
+  }
+}
+[data-sheet] [data-menu-item] {
+  height: 40px; font-size: 15px; line-height: 22px; border-radius: 10px;
+}
+
+@keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheetOut { from { transform: none; } to { transform: translateY(100%); } }
+.animate-sheet-in { animation: sheetIn var(--dur-drawer) var(--ease-drawer); }
+.animate-sheet-out { animation: sheetOut var(--dur-sheet-out) var(--ease-exit) forwards; }
+.animate-sheet-scrim-in { animation: fadeIn var(--dur-drawer) var(--ease-drawer); }
+.animate-sheet-scrim-out { animation: fadeOut var(--dur-sheet-out) var(--ease-exit) forwards; }
 
 /* Text selection */
 ::selection {

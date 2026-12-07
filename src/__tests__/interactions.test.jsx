@@ -57,7 +57,7 @@ describe('InlineCardEditor', () => {
     const onDone = vi.fn()
     render(<InlineCardEditor cardId="c1" onDone={onDone} />)
 
-    const titleInput = screen.getByPlaceholderText('Task name...')
+    const titleInput = screen.getByPlaceholderText('Task name')
     await userEvent.clear(titleInput)
     await userEvent.type(titleInput, 'My new task')
 
@@ -82,7 +82,7 @@ describe('InlineCardEditor', () => {
     const onDone = vi.fn()
     render(<InlineCardEditor cardId="c1" onDone={onDone} />)
 
-    const titleInput = screen.getByPlaceholderText('Task name...')
+    const titleInput = screen.getByPlaceholderText('Task name')
     await userEvent.type(titleInput, 'Enter task{Enter}')
     expect(mockUpdateCard).toHaveBeenCalledWith('c1', expect.objectContaining({
       title: 'Enter task',
@@ -99,6 +99,6 @@ describe('InlineCardEditor', () => {
 
   test('Title input auto-focuses', () => {
     render(<InlineCardEditor cardId="c1" onDone={vi.fn()} />)
-    expect(screen.getByPlaceholderText('Task name...')).toHaveFocus()
+    expect(screen.getByPlaceholderText('Task name')).toHaveFocus()
   })
 })

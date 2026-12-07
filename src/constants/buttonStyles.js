@@ -7,14 +7,22 @@
 // Active/state variants swap the fill (e.g. color-mauve-cream) in place of
 // TOOLBAR_BTN_FILL.
 
-// Shape only (layout + shadow) — pair with a fill class.
+// claude.ai list-page controls (Projects/Recents, measured 2026-12-07): every
+// header control is 28px tall, 8px radius, 14px / weight 450, and nothing
+// carries a shadow. Icon buttons are bare (fill on hover only) with 20px
+// glyphs, 4px apart; the one labelled secondary keeps a soft fill.
+// Shape only — pair with a fill class.
 const SHAPE =
-  'rounded-lg shadow-[0_1px_2px_rgba(27,27,24,0.05)] transition-colors duration-75 cursor-pointer active:scale-[0.995]'
+  'rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995]'
 
-export const TOOLBAR_BTN = `flex items-center gap-1.5 h-8 px-3 text-sm font-medium ${SHAPE}`
-export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center h-8 w-8 ${SHAPE}`
+export const TOOLBAR_BTN = `flex items-center gap-1.5 h-7 px-2.5 text-sm font-[450] ${SHAPE}`
+export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center size-7 ${SHAPE}`
 export const TOOLBAR_BTN_FILL =
   'bg-[var(--surface-raised)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+// An idle icon button is bare at every size (claude.ai's 28px icons); an
+// active one swaps in its mauve-cream state fill instead.
+export const TOOLBAR_ICON_FILL =
+  'bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
 // Ghost icon button — sits on the toolbar's own background with no fill and no
 // shadow, and picks up the same hover fill the filled buttons use. For icon
 // controls that sit beside a filled button without competing with it (the
@@ -22,10 +30,17 @@ export const TOOLBAR_BTN_FILL =
 // TOOLBAR_BTN_FILL, and note it deliberately does not use SHAPE, whose shadow
 // is what makes an unfilled button look like it is floating on nothing.
 export const TOOLBAR_ICON_BTN_GHOST =
-  'relative flex items-center justify-center h-8 w-8 rounded-lg transition-colors duration-75 ' +
+  'relative flex items-center justify-center size-7 rounded-lg transition-colors duration-75 ' +
   'cursor-pointer active:scale-[0.995] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
 
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
 // the New chat / New build CTAs so they share the toolbar button behaviour.
 export const TOOLBAR_BTN_FILL_PRIMARY =
   'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow]'
+
+// Card-scale chip (decided 2026-12-07, /sandbox/card-face): the card
+// dialog's 28px property chip shrunk to sit on a board card — 20px tall,
+// 6px radius, soft fill, 12px / 450. Any hue (overdue, done) goes on the
+// 14px icon, never the chip. Used by CardVisual and InlineCardEditor.
+export const CARD_CHIP =
+  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--surface-raised)] text-xs font-[450] text-[var(--text-secondary)]'

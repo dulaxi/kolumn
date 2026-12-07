@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, memo } from 'react'
 
-import { ArrowLeft, Bookmark, CalendarDot, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Flag, Paperclip, Plus, Trash, X } from '@phosphor-icons/react'
+import { Bookmark, CalendarDot, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Flag, Paperclip, Plus, Trash, X } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
@@ -28,6 +28,15 @@ import { usePresenceStore } from '../../store/presenceStore'
 import { othersOnCard } from '../../store/presence'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { MODAL_EXIT_MS } from '../../constants/motion'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { TOOLBAR_BTN, TOOLBAR_BTN_FILL, TOOLBAR_ICON_BTN, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
+
+// The card dialog's controls borrow the page-header vocabulary: bare 28px
+// icon buttons (20px glyphs) and 28px soft-fill property chips.
+const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL}`
+const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
+const DESC_TEXT = 'text-[15px] leading-[21px] cursor-text whitespace-pre-wrap break-words'
+const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }
 
 export default memo(function CardDetailPanel({ cardId, onClose }) {
   const card = useBoardStore((s) => s.cards[cardId])
@@ -45,6 +54,8 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   // Labels come from the store via selector — not local state.
   const labels = useBoardStore(selectCardLabels(cardId))
   const user = useAuthStore((s) => s.user)
+  const boardName = useBoardStore((s) => s.boards[s.cards[cardId]?.board_id]?.name)
+  const columnTitle = useBoardStore((s) => s.columns[s.cards[cardId]?.column_id]?.title)
   const profile = useAuthStore((s) => s.profile)
 
   const setViewingCard = usePresenceStore((s) => s.setViewingCard)
@@ -212,116 +223,42 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
       // inside; we just don't pre-select anything.
       disableInitialFocus
     >
-      {/* Card-family frame: matches Card.jsx (rounded-2xl + 1px mist border)
-          so the detail view reads as the zoomed-in card, not a generic modal. */}
+      {/* The one dialog surface (DIALOG_PANEL). Inside, the claude.ai
+          vocabulary (decided 2026-12-07, /sandbox/card-match "Take all B"):
+          28px bare icon buttons with 20px glyphs, one row of 28px property
+          chips under the title, 15px body, labelled sections. It hugs its
+          content — no minimum height. */}
       <div
-        className="flex flex-col text-left shadow-[var(--shadow-raised)] border border-[var(--color-mist)] rounded-2xl md:p-6 p-4 bg-[var(--surface-page)] w-full max-w-3xl min-h-[50vh] max-h-[90vh] overflow-hidden"
+        className={`${DIALOG_PANEL} flex flex-col text-left md:p-6 p-4 w-full max-w-3xl max-h-[90vh] overflow-hidden`}
       >
-        {/* Top bar — icon-only back on the left; actions on the right in
-            three groups split by hairlines: card properties (due,
-            priority) · content (attach) · card management (⋯, delete). */}
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <Tooltip content="Back to board" placement="bottom">
-            <button
-              type="button"
-              onClick={handleSaveAndClose}
-              aria-label="Back to board"
-              className="shrink-0 h-8 w-8 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-          </Tooltip>
-          {/* Labels — beside the back button; bordered chips with the
-              label's color dot, X reveals inside the chip on hover. */}
-          <div className="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
-            {labels.map((l) => (
-              <span
-                key={l.id}
-                className="group/label inline-flex items-center gap-1.5 h-6 pl-2 pr-1.5 rounded-full border border-[var(--color-sand)] text-xs lowercase text-[var(--text-secondary)]"
-              >
-                <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--text-faint)]'}`} />
-                /{l.text}
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); removeLabelFromCard(cardId, l.id) }}
-                  aria-label={`Remove label ${l.text}`}
-                  className="w-0 overflow-hidden group-hover/label:w-3 flex items-center justify-center text-[var(--text-faint)] hover:text-[var(--label-red-text)] transition-all"
-                >
-                  <X className="w-3 h-3 shrink-0" />
-                </button>
-              </span>
-            ))}
-            {showLabelForm ? (
-              <LabelAutocomplete
-                boardId={card.board_id}
-                excludeIds={labels.map((l) => l.id)}
-                onPick={(l) => { addLabelToCard(cardId, l.text, l.color); setShowLabelForm(false) }}
-                onCreate={(text, color) => { addLabelToCard(cardId, text, color); setShowLabelForm(false) }}
-                onManage={() => {
-                  setShowLabelForm(false)
-                  window.dispatchEvent(new CustomEvent('kolumn:open-label-manager'))
-                }}
-                onClose={() => setShowLabelForm(false)}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowLabelForm(true)}
-                className={`inline-flex items-center justify-center h-6 rounded-full border border-dashed border-[var(--border-default)] text-[var(--text-faint)] hover:text-[var(--text-muted)] hover:border-[var(--text-muted)] transition-colors cursor-pointer ${
-                  labels.length === 0 ? 'gap-1 px-2 text-xs' : 'w-6'
-                }`}
-              >
-                <Plus className="w-3 h-3" />
-                {labels.length === 0 && <span>Label</span>}
-              </button>
-            )}
-          </div>
+        {/* Where the card lives, then its actions: attach · ⋮ · close. */}
+        <div className="shrink-0 flex items-center justify-between gap-3 h-7 mb-4">
+          <span className="min-w-0 truncate text-sm text-[var(--text-secondary)]">
+            {boardName}
+            {columnTitle && <><span className="text-[var(--text-faint)]"> / </span>{columnTitle}</>}
+          </span>
           <div className="shrink-0 flex items-center gap-1">
-            {/* Priority flag */}
-            <PriorityMenu
-              open={openMenu === 'priority'}
-              onOpenChange={(next) => setOpenMenu(next ? 'priority' : null)}
-              value={priority}
-              onChange={(value) => { setPriority(value); setOpenMenu(null); scheduleSave() }}
-            >
-              <button
-                type="button"
-                onClick={() => toggleMenu('priority')}
-                aria-label="Set priority"
-                className="h-8 w-8 rounded-md flex items-center justify-center hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-              >
-                <Flag className="w-4 h-4" fill={priColor} style={{ color: priColor }} />
-              </button>
-            </PriorityMenu>
-            <span aria-hidden="true" className="w-px h-5 bg-[var(--border-subtle)] mx-1" />
-            {/* Attach file */}
             <Tooltip content="Attach files" placement="bottom">
-            <label
-              className="h-8 w-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-              aria-label="Attach files"
-            >
-              <Paperclip className="w-4 h-4" />
-              <input
-                type="file"
-                multiple
-                className="hidden"
-                onChange={async (e) => {
-                  const files = Array.from(e.target.files || [])
-                  for (const file of files) {
-                    try {
-                      await uploadAttachment(cardId, file, user?.id)
-                    } catch {
-                      showToast.error(`Failed to upload ${file.name}`)
+              <label className={ICON_BTN} aria-label="Attach files">
+                <Paperclip size={20} />
+                <input
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files || [])
+                    for (const file of files) {
+                      try {
+                        await uploadAttachment(cardId, file, user?.id)
+                      } catch {
+                        showToast.error(`Failed to upload ${file.name}`)
+                      }
                     }
-                  }
-                  e.target.value = ''
-                }}
-              />
-            </label>
+                    e.target.value = ''
+                  }}
+                />
+              </label>
             </Tooltip>
-            <span aria-hidden="true" className="w-px h-5 bg-[var(--border-subtle)] mx-1" />
-            {/* 3-dot menu — Delete pulled out so it's directly clickable.
-                Duplicate + Template stay here as secondary actions. */}
             <Menu
               open={openMenu === 'menu'}
               onOpenChange={(next) => setOpenMenu(next ? 'menu' : null)}
@@ -360,6 +297,23 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                   >
                     Activity
                   </Menu.Item>
+                  <Menu.Divider />
+                  {/* Delete lives in the ⋮ menu, as on claude.ai. The red
+                      delete toast carries Undo, so no confirm step. */}
+                  <Menu.Item
+                    destructive
+                    icon={<Trash size={16} />}
+                    onSelect={() => {
+                      // Clear dirty flag first so the cleanup effect skips the
+                      // save-on-unmount and doesn't fight the optimistic delete.
+                      isDirtyRef.current = false
+                      setOpenMenu(null)
+                      deleteCard(cardId)
+                      onClose()
+                    }}
+                  >
+                    Delete
+                  </Menu.Item>
                 </>
               }
             >
@@ -367,27 +321,14 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                 type="button"
                 onClick={() => toggleMenu('menu')}
                 aria-label="More options"
-                className="h-8 w-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className={ICON_BTN}
               >
-                <DotsThreeVertical className="w-5 h-5" />
+                <DotsThreeVertical size={20} />
               </button>
             </Menu>
-            {/* Delete — promoted out of the 3-dot menu so it's a direct
-                one-click action. Red tint flags it as destructive. */}
-            <Tooltip content="Delete card" placement="bottom">
-              <button
-                type="button"
-                onClick={() => {
-                  // Clear dirty flag first so the cleanup effect skips the
-                  // save-on-unmount and doesn't fight the optimistic delete.
-                  isDirtyRef.current = false
-                  deleteCard(cardId)
-                  onClose()
-                }}
-                aria-label="Delete card"
-                className="h-8 w-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-              >
-                <Trash className="w-4 h-4" />
+            <Tooltip content="Close" placement="bottom">
+              <button type="button" onClick={handleSaveAndClose} aria-label="Close" className={ICON_BTN}>
+                <X size={20} />
               </button>
             </Tooltip>
           </div>
@@ -397,7 +338,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
           const lead = alsoHere[0]
           const { style } = resolveProfileColor(lead.color)
           return (
-            <div className="flex items-center gap-1.5 mb-2 text-xs text-[var(--text-secondary)]">
+            <div className="shrink-0 flex items-center gap-1.5 mb-2 text-xs text-[var(--text-secondary)]">
               <span className="w-2 h-2 rounded-full" style={style} />
               <span><b className="font-medium text-[var(--text-primary)]">{lead.name}</b>
                 {alsoHere.length > 1 ? ` +${alsoHere.length - 1}` : ''} {alsoHere.length > 1 ? 'are' : 'is'} here</span>
@@ -405,51 +346,143 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
           )
         })()}
 
-        {/* Icon + Title + Assignee */}
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="relative" data-menu-root>
+        {/* Icon + title */}
+        <div className="shrink-0 flex items-start gap-2 -ml-1">
+          <div className="relative shrink-0" data-menu-root>
+            <button
+              type="button"
+              onClick={() => toggleMenu('icon')}
+              aria-label="Change icon"
+              className={`${ICON_BTN} size-8`}
+            >
+              {card.icon
+                ? <DynamicIcon name={card.icon} className="w-[22px] h-[22px] text-[var(--text-primary)]" />
+                : <FileText size={22} className="text-[var(--text-secondary)]" />}
+            </button>
+            {openMenu === 'icon' && (
+              <IconPicker value={card.icon} onChange={(icon) => { updateCard(cardId, { icon }); setOpenMenu(null) }} onClose={() => setOpenMenu(null)} />
+            )}
+          </div>
+          <span
+            ref={titleRef}
+            contentEditable
+            suppressContentEditableWarning
+            onInput={(e) => setTitle(e.currentTarget.textContent || '')}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+            onBlur={() => scheduleSave()}
+            // Inline edit — no border, no focus box. Same look viewing or
+            // editing; the text caret is the only affordance.
+            className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] cursor-text focus:outline-none break-words min-w-0 flex-1"
+          >
+            {card?.title || 'Untitled task'}
+          </span>
+        </div>
+
+        {/* Properties — every card attribute in one row of 28px chips. */}
+        <div className="shrink-0 flex flex-wrap items-center gap-1 mt-3">
+          {labels.map((l) => (
+            <span key={l.id} className={`group/label ${CHIP} cursor-default`}>
+              <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--text-faint)]'}`} />
+              {l.text}
               <button
                 type="button"
-                onClick={() => toggleMenu('icon')}
-                className="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg border-0.5 border-[var(--border-default)] bg-[var(--surface-raised)] hover:border-[var(--color-mist)] transition-colors cursor-pointer"
+                onClick={(e) => { e.stopPropagation(); removeLabelFromCard(cardId, l.id) }}
+                aria-label={`Remove label ${l.text}`}
+                className="-mr-1 w-0 overflow-hidden group-hover/label:w-4 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--label-red-text)] cursor-pointer"
               >
-                <div className="w-5 h-5 flex items-center justify-center">
-                  {card.icon ? <DynamicIcon name={card.icon} className="w-5 h-5 text-[var(--text-primary)]" /> : <FileText size={20} weight="regular" className="text-[var(--text-muted)]" />}
-                </div>
+                <X size={14} className="shrink-0" />
               </button>
-              {openMenu === 'icon' && (
-                <IconPicker value={card.icon} onChange={(icon) => { updateCard(cardId, { icon }); setOpenMenu(null) }} onClose={() => setOpenMenu(null)} />
-              )}
-            </div>
-            <div className="flex items-center gap-1.5 mt-0.5 min-w-0 flex-1">
-              <span
-                ref={titleRef}
-                contentEditable
-                suppressContentEditableWarning
-                onInput={(e) => setTitle(e.currentTarget.textContent || '')}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
-                onBlur={() => scheduleSave()}
-                // Notion-style inline edit — no border, no padding, no
-                // focus box. Same visual whether viewing or editing; the
-                // contentEditable + cursor-text affordance signals that
-                // it's editable without chrome.
-                className="font-heading font-[425] text-[var(--text-primary)] text-left text-[22px] cursor-text focus:outline-none break-words min-w-0 flex-1"
-              >
-                {card?.title || 'Untitled task'}
-              </span>
-              {/* Labels relocated to the action row above so the title
-                  stays clean and uncrowded. */}
-            </div>
-          </div>
+            </span>
+          ))}
+
+          <Popover
+            open={openMenu === 'due'}
+            onOpenChange={(next) => setOpenMenu(next ? 'due' : null)}
+            placement="bottom-start"
+            portal
+            panel={
+              <CalendarPicker
+                value={dueDate ? dueDate.split('T')[0] : ''}
+                onChange={(iso) => {
+                  setDueDate(iso ? `${iso}T23:59:59` : '')
+                  setOpenMenu(null)
+                  scheduleSave()
+                }}
+              />
+            }
+          >
+            {dueDate ? (() => {
+              const d = parseDueDate(dueDate)
+              return (
+                <Tooltip content={`Due ${d.toLocaleDateString()}`}>
+                  <button type="button" onClick={() => toggleMenu('due')} aria-label="Change due date" className={CHIP}>
+                    {/* The icon carries the overdue/today/later hue. */}
+                    <CalendarDot size={16} className={dueDateOutlineClass(d)} />
+                    {formatDueDateLabel(d)}
+                  </button>
+                </Tooltip>
+              )
+            })() : (
+              <button type="button" onClick={() => toggleMenu('due')} aria-label="Set due date" className={CHIP}>
+                <CalendarDot size={16} className="text-[var(--text-secondary)]" />
+                <span className="text-[var(--text-secondary)]">Deadline</span>
+              </button>
+            )}
+          </Popover>
+
+          <PriorityMenu
+            open={openMenu === 'priority'}
+            onOpenChange={(next) => setOpenMenu(next ? 'priority' : null)}
+            value={priority}
+            placement="bottom-start"
+            onChange={(value) => { setPriority(value); setOpenMenu(null); scheduleSave() }}
+          >
+            <button type="button" onClick={() => toggleMenu('priority')} aria-label="Set priority" className={CHIP}>
+              <Flag size={16} weight="fill" style={{ color: priColor }} />
+              {PRIORITY_LABEL[priority] || 'Medium'}
+            </button>
+          </PriorityMenu>
+
+          <AssigneePicker
+            trigger="chip"
+            size="sm"
+            assignees={assignees}
+            setAssignees={setAssignees}
+            members={members}
+            profile={profile}
+            scheduleSave={scheduleSave}
+            open={openMenu === 'assignee'}
+            onOpenChange={(next) => setOpenMenu(next === 'assignee' ? 'assignee' : null)}
+            placement="bottom-start"
+          />
+
+          {showLabelForm ? (
+            <LabelAutocomplete
+              boardId={card.board_id}
+              excludeIds={labels.map((l) => l.id)}
+              onPick={(l) => { addLabelToCard(cardId, l.text, l.color); setShowLabelForm(false) }}
+              onCreate={(text, color) => { addLabelToCard(cardId, text, color); setShowLabelForm(false) }}
+              onManage={() => {
+                setShowLabelForm(false)
+                window.dispatchEvent(new CustomEvent('kolumn:open-label-manager'))
+              }}
+              onClose={() => setShowLabelForm(false)}
+              placeholder="Label"
+              inputClassName="h-7 w-32 px-2.5 rounded-lg bg-[var(--surface-raised)] text-sm text-[var(--text-primary)] lowercase focus:outline-none placeholder-[var(--text-faint)]"
+            />
+          ) : (
+            <Tooltip content="Add label">
+              <button type="button" onClick={() => setShowLabelForm(true)} aria-label="Add label" className={ICON_BTN}>
+                <Plus size={16} className="text-[var(--text-secondary)]" />
+              </button>
+            </Tooltip>
+          )}
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto subtle-scrollbar overflow-x-hidden">
-          {/* Description — same DOM element across view + edit modes
-              so box dimensions never shift on click. Read-only divs and
-              the contentEditable share the exact `text-sm leading-relaxed
-              py-1 whitespace-pre-wrap` footprint. */}
+        <div className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar overflow-x-hidden mt-5">
+          {/* Description — same DOM element across view + edit modes so the
+              box never shifts on click; all three share one footprint. */}
           {editingDescription ? (
             <div
               ref={descriptionRef}
@@ -466,20 +499,14 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                   e.currentTarget.blur()
                 }
               }}
-              className="text-sm text-[var(--text-secondary)] leading-relaxed cursor-text whitespace-pre-wrap py-1 focus:outline-none"
+              className={`${DESC_TEXT} text-[var(--text-primary)] focus:outline-none`}
             />
           ) : description ? (
-            <div
-              className="text-sm text-[var(--text-secondary)] leading-relaxed cursor-text whitespace-pre-wrap py-1 hover:text-[var(--text-primary)] transition-colors"
-              onClick={() => setEditingDescription(true)}
-            >
+            <div className={`${DESC_TEXT} text-[var(--text-primary)]`} onClick={() => setEditingDescription(true)}>
               {description}
             </div>
           ) : (
-            <div
-              className="text-sm text-[var(--text-faint)] leading-relaxed cursor-text whitespace-pre-wrap py-1 hover:text-[var(--text-muted)] transition-colors"
-              onClick={() => setEditingDescription(true)}
-            >
+            <div className={`${DESC_TEXT} text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`} onClick={() => setEditingDescription(true)}>
               Add a description…
             </div>
           )}
@@ -495,66 +522,6 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             attachmentItems={attachmentItems}
             getAttachmentUrl={getAttachmentUrl}
             deleteAttachment={deleteAttachment}
-          />
-        </div>
-
-        {/* Footer — mirrors the board card's bottom row: deadline pill
-            bottom-left, assignee avatars bottom-right. Pinned below the
-            scrolling content; pickers open upward. */}
-        <div className="shrink-0 flex items-center justify-between pt-3 mt-3">
-          <Popover
-            open={openMenu === 'due'}
-            onOpenChange={(next) => setOpenMenu(next ? 'due' : null)}
-            placement="top-start"
-            portal
-            panel={
-              <CalendarPicker
-                value={dueDate ? dueDate.split('T')[0] : ''}
-                onChange={(iso) => {
-                  setDueDate(iso ? `${iso}T23:59:59` : '')
-                  setOpenMenu(null)
-                  scheduleSave()
-                }}
-              />
-            }
-          >
-            {dueDate ? (() => {
-              const d = parseDueDate(dueDate)
-              return (
-                <Tooltip content={`Due: ${d.toLocaleDateString()}`} placement="top">
-                  <button
-                    type="button"
-                    onClick={() => toggleMenu('due')}
-                    aria-label="Change due date"
-                    className={`font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 cursor-pointer ${dueDateOutlineClass(d)}`}
-                  >
-                    <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
-                    {formatDueDateLabel(d)}
-                  </button>
-                </Tooltip>
-              )
-            })() : (
-              <button
-                type="button"
-                onClick={() => toggleMenu('due')}
-                aria-label="Set due date"
-                className="flex items-center gap-1 h-6 px-2 rounded-full border border-dashed border-[var(--border-default)] text-xs text-[var(--text-faint)] hover:text-[var(--text-muted)] hover:border-[var(--text-muted)] transition-colors cursor-pointer"
-              >
-                <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
-                Deadline
-              </button>
-            )}
-          </Popover>
-
-          <AssigneePicker
-            assignees={assignees}
-            setAssignees={setAssignees}
-            members={members}
-            profile={profile}
-            scheduleSave={scheduleSave}
-            open={openMenu === 'assignee'}
-            onOpenChange={(next) => setOpenMenu(next === 'assignee' ? 'assignee' : null)}
-            placement="top-end"
           />
         </div>
       </div>

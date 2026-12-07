@@ -8,7 +8,6 @@ import SearchDialog from '../SearchDialog'
 import ShortcutsSheet from '../ShortcutsSheet'
 import SettingsModal from '../settings/SettingsModal'
 import CreateBoardModal from '../board/CreateBoardModal'
-import BottomTabBar from './BottomTabBar'
 import Button from '../ui/Button'
 import InlineNotice from '../ui/InlineNotice'
 import { useSettingsStore } from '../../store/settingsStore'
@@ -195,20 +194,21 @@ export default function AppLayout() {
       >
         <HeaderSlotProvider>
         <InlineErrorBoundary name="header">
-          <Header title={title} />
+          <Header />
         </InlineErrorBoundary>
         {/* Page heading — OUTSIDE the scroll container so it stays pinned.
             /boards owns its own heading row (inline with Share/Sort/Filter). */}
-        {isDesktop && !['/dashboard', '/workspace', '/boards', '/build', '/chat'].includes(basePath) && (
-          <div className="shrink-0 px-4 sm:px-8 w-full max-w-4xl mx-auto">
+        {/* Shown on phones too — the 48px phone bar carries no title. */}
+        {!['/dashboard', '/workspace', '/boards', '/build', '/chat'].includes(basePath) && (
+          <div className="shrink-0 px-4 sm:px-8 w-full max-w-5xl mx-auto">
             <header className="flex items-end h-9 md:h-9 shrink-0 mb-6">
-              <h1 className="font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
+              <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
                 <span className="truncate">{title}</span>
               </h1>
             </header>
           </div>
         )}
-        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${isChatDetail ? 'max-w-7xl' : 'max-w-4xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-[18px]' : ''} ${!isDesktop ? 'pb-20' : ''}`}>
+        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
           {/* Migration banner */}
           {showMigration && (
             <InlineNotice variant="success" className="mb-4 justify-between font-sans">
@@ -229,7 +229,6 @@ export default function AppLayout() {
           <Outlet />
         </main>
         </HeaderSlotProvider>
-        <BottomTabBar />
       </div>
     </div>
   )

@@ -8,6 +8,7 @@ import {
 } from '../../data/phosphorIcons'
 import Modal from '../ui/Modal'
 import Tooltip from '../ui/Tooltip'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
 
 // Each category gets a representative phosphor glyph for its bottom-tab.
 // Mirrors iOS emoji-picker tabs (Recents 🕒 / Smileys 😀 / etc.) where
@@ -129,16 +130,17 @@ export default function IconPicker({ value, onChange, onClose }) {
     >
       <div
         data-icon-picker
-        className={`bg-[var(--surface-card)] shadow-[var(--shadow-raised)] flex flex-col overflow-hidden ${
+        className={`flex flex-col overflow-hidden ${
           isMobile
-            ? 'fixed inset-x-0 bottom-0 rounded-t-xl pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
-            : 'rounded-xl w-[460px] h-[560px]'
+            // Popover's phone sheet: 14px top corners, ring + overlay shadow, same handle.
+            ? 'fixed inset-x-0 bottom-0 bg-[var(--surface-card)] rounded-t-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
+            : `${DIALOG_PANEL} w-[460px] h-[560px]`
         }`}
       >
         {/* iOS-style drag handle on mobile only */}
         {isMobile && (
-          <div className="pt-2 pb-1 flex justify-center">
-            <div className="w-9 h-1 rounded-full bg-[var(--border-default)]" />
+          <div className="h-8 grid place-items-center" aria-hidden="true">
+            <span className="w-9 h-1 rounded-full bg-[var(--border-default)]" />
           </div>
         )}
 

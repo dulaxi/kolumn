@@ -37,7 +37,7 @@ const VARIANTS = {
 // Sizes follow claude.com (DESIGN.md → Radius / Buttons): 28 / 36 / 40px
 // tall, 8px radius at every size.
 const SIZES = {
-  sm: 'h-7 px-3 text-xs gap-1.5 rounded-lg',
+  sm: 'h-7 px-2.5 text-sm font-[450] gap-1.5 rounded-lg',
   md: 'h-9 px-3.5 text-[13px] gap-1.5 rounded-lg',
   lg: 'h-10 px-5 text-sm gap-2 rounded-lg',
   xl: 'h-10 px-5 text-base gap-2 rounded-lg',

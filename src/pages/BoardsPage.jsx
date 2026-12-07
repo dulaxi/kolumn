@@ -92,13 +92,13 @@ export default function BoardsPage() {
     <div
       className="h-full flex flex-col"
     >
-      {/* Header — desktop: portaled into the 64px bar; mobile: inline here */}
-      <PageHeader align="wide" mobileClassName="mb-4 shrink-0 flex items-start justify-between gap-4">
+      {/* Header — desktop: portaled into the 45px bar; mobile: inline here */}
+      <PageHeader align="wide" mobileClassName="mb-3 shrink-0 flex items-center justify-between gap-2">
         <div className="flex items-end justify-between gap-3 min-w-0 flex-1">
           {boardsLoading ? (
             <Skeleton variant="line" width={176} height={28} className="min-w-0 flex-1 max-w-44 mb-1" />
           ) : (
-            <h1 className="font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
+            <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
               {activeBoardId === '__all__' ? 'All tasks' : (activeBoardName || 'Boards')}
             </h1>
           )}

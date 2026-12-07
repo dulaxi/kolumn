@@ -7,7 +7,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useBoardSharingStore } from '../../store/boardSharingStore'
 import { useWorkspacesStore } from '../../store/workspacesStore'
-import { Plus, SlidersHorizontal, CaretLeft } from '@phosphor-icons/react'
+import { Plus, SlidersHorizontal, CaretLeft, X } from '@phosphor-icons/react'
 import ConfirmModal from '../board/ConfirmModal'
 import SidebarNav from './SidebarNav'
 import SidebarBoardItem from './SidebarBoardItem'
@@ -42,14 +42,15 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle?.() }
       }}
-      className="flex w-full items-center justify-between gap-2 px-2 mb-px group/sec cursor-pointer select-none"
+      // claude.ai section heading (2026-12-07): 12px w550 muted, 10px indent.
+      className="flex w-full items-center justify-between gap-2 pl-2.5 pr-2 mb-px group/sec cursor-pointer select-none"
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and
           dim even short labels. Two of this component's three call sites pass
           fixed strings ("Boards", "Shared with me") that never reach the fade;
           the third passes a workspace name, which can be any length. */}
-      <span className="text-xs text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <span className="text-xs font-[550] text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
         <span className="text-xs text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
@@ -73,7 +74,7 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
               >
                 {/* 16px, not 20: a 20px glyph outweighed the 12px heading it
                     sits beside. */}
-                <Plus className="w-4 h-4" weight="light" />
+                <Plus size={16} />
               </button>
             </Tooltip>
           )}
@@ -204,7 +205,7 @@ export default function Sidebar() {
       // portal, like the board's ⋮: the sidebar nav is overflow-y-auto and
       // would otherwise clip this panel at its right edge.
       portal
-      icon={<SlidersHorizontal className="w-4 h-4" weight="light" />}
+      icon={<SlidersHorizontal size={16} />}
       tooltip="Sort and filter boards"
       active={boardSort !== 'name' || boardShow !== 'all'}
       // Reset to the top level on close, or reopening lands mid-drill.
@@ -316,30 +317,46 @@ export default function Sidebar() {
 
   return (
     <>
+      {/* claude.ai drawer (2026-12-07): under 640px it is full width, so
+          nothing shows behind it; 640–700 it is 288px and floats with a
+          shadow and NO dimming — this invisible layer only catches the
+          tap-outside that closes it. */}
       {!isDesktop && mobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/30 z-30 transition-opacity"
-          onClick={closeMobileMenu}
-        />
+        <div className="fixed inset-0 z-30" onClick={closeMobileMenu} aria-hidden="true" />
       )}
       <aside
-        className={`fixed top-0 left-0 h-screen bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] flex flex-col transition-all duration-200 z-40 ${
+        className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
-            ? collapsed
-              ? 'w-12'
-              : 'w-[287px]'
-            : `w-[287px] ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`
+            ? `border-r border-[var(--border-default)] transition-all duration-200 ${collapsed ? 'w-12' : 'w-[287px]'}`
+            // Slides on `translate` only, 300ms easeOutQuart — claude.ai's
+            // drawer motion. `invisible` when shut keeps it out of the tab order.
+            : `drawer-motion w-full sm:w-[288px] sm:shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-[translate,visibility] duration-(--dur-drawer) ease-(--ease-drawer) ${
+                mobileMenuOpen ? 'translate-x-0' : '-translate-x-full invisible'
+              }`
         }`}
       >
-        {/* Logo — clicks to Home */}
-        <div className={`flex items-center ${showCollapsed ? 'justify-center px-1 h-12' : 'gap-2 px-2 h-16'}`}>
+        {/* Logo — clicks to Home. In the drawer a ✕ sits before it (claude.ai). */}
+        <div className={`flex items-center shrink-0 ${showCollapsed ? 'justify-center px-1 h-12' : isDesktop ? 'px-4 h-[45px]' : 'gap-1 px-2.5 h-12'}`}>
+          {!isDesktop && (
+            <button
+              type="button"
+              onClick={closeMobileMenu}
+              aria-label="Close sidebar"
+              className="size-8 grid place-items-center rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => { closeMobileMenu(); navigate('/dashboard') }}
             aria-label="Go to Home"
             className="flex items-center cursor-pointer"
           >
-            {showCollapsed ? <KolumnLogo size={18} /> : <KolumnLockup text={23} />}
+            {/* One mark at every state: lockup 20 (mark 16), and the same 16px
+                mark on the rail, so collapsing never resizes it. Expanded,
+                px-4 starts the mark on the row-icon column (x16). */}
+            {showCollapsed ? <KolumnLogo size={16} /> : <KolumnLockup text={20} />}
           </button>
         </div>
 
@@ -459,8 +476,10 @@ export default function Sidebar() {
 
         {isDesktop && !showCollapsed && <SidebarChecklist />}
 
-        {isDesktop && (
+        {/* Phones get the account row too — it replaced the header avatar. */}
+        {(
           <SidebarBottom
+            isDesktop={isDesktop}
             collapsed={collapsed}
             showCollapsed={showCollapsed}
             onToggle={toggle}

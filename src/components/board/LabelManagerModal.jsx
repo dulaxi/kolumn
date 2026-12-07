@@ -9,6 +9,7 @@ import ConfirmModal from './ConfirmModal'
 import { useBoardStore } from '../../store/boardStore'
 import { LABEL_COLORS, LABEL_COLORS_LIGHT, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { LABEL_OUTLINE } from '../../utils/formatting'
+import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 
 // The board's label admin surface. Applying a label to a card is not this
 // component's job — LabelAutocomplete does that from the card, and links here
@@ -254,10 +255,10 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
     >
-      <div className="flex flex-col text-left shadow-[var(--shadow-raised)] border-0.5 border-[var(--border-default)] rounded-xl md:p-6 p-4 bg-[var(--surface-page)] w-full max-w-md">
+      <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-[var(--text-primary)] leading-6">Labels</h2>
+            <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-7">Labels</h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Rename, recolour and tidy up this board&rsquo;s labels.
             </p>
@@ -277,7 +278,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
         <label htmlFor="new-label" className="mt-5 block text-sm font-medium text-[var(--text-secondary)]">
           Add a label
         </label>
-        <div className="mt-1.5 flex items-stretch gap-2">
+        <div className="mt-1.5 flex items-center gap-2">
           <Input
             id="new-label"
             value={newText}
@@ -288,6 +289,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             error={!!addError}
             aria-invalid={!!addError}
             wrapperClassName="flex-1"
+            variant="filled"
             className="flex-1"
           />
           <Menu
@@ -301,12 +303,12 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               type="button"
               onClick={() => setNewColorOpen((v) => !v)}
               aria-label="Choose a colour"
-              className={`w-9 h-9 shrink-0 rounded-lg border border-[var(--border-default)] flex items-center justify-center hover:border-[var(--color-mist)] transition-colors`}
+              className={`size-7 shrink-0 rounded-lg bg-[var(--surface-raised)] flex items-center justify-center hover:bg-[var(--surface-hover)] transition-colors`}
             >
               <span className={`w-4 h-4 rounded ${COLOR_DOT_CLASSES[newColor] || ''}`} />
             </button>
           </Menu>
-          <Button onClick={addLabel} disabled={!newText.trim()}>Add</Button>
+          <Button size="sm" onClick={addLabel} disabled={!newText.trim()}>Add</Button>
         </div>
         <FieldError>{addError}</FieldError>
 
@@ -344,8 +346,8 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           </div>
         )}
 
-        <div className="mt-6 flex justify-end">
-          <Button onClick={onClose}>Done</Button>
+        <div className={`mt-6 ${DIALOG_ACTIONS}`}>
+          <Button size="sm" onClick={onClose}>Done</Button>
         </div>
       </div>
 
@@ -356,7 +358,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           contentClassName="flex items-center justify-center"
           zIndex={60}
         >
-          <div className="bg-[var(--surface-page)] border-0.5 border-[var(--border-default)] rounded-xl shadow-[var(--shadow-raised)] w-full max-w-xs mx-4 p-4">
+          <div className={`${DIALOG_PANEL} w-full max-w-xs mx-4 p-5`}>
             <p className="text-sm text-[var(--text-primary)]">
               Merge <span className="font-medium">{mergeFrom.text}</span> into…
             </p>

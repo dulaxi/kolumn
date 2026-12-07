@@ -108,10 +108,11 @@ Tailwind class in the middle column.
 |---|---|---|
 | **6** | `rounded-md` | Chips, badges, tags, segmented-control thumb |
 | **8** | `rounded-lg` | **Every `Button` size** (28 / 36 / 40px, icon buttons too); inputs, menu items |
-| **10** | `rounded-[10px]` | Floating overlays: popover, dropdown, toast, inline notice |
-| **12** | `rounded-xl` | Panels, modals, tiles, nav dropdown panel |
-| **16** | `rounded-2xl` | Kanban card surfaces (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) — deliberate, don't "fix". Marketing: small tiles (connectors, comparison facts) and plan cards on a phone |
-| **20** | `rounded-[20px]` | AI composers: chat input, expanded QuickAdd pill |
+| **10** | `rounded-[10px]` | Toast, inline notice |
+| **14** | `rounded-[14px]` | Floating menus: `Popover`/`Menu`, workspace dropdown, label autocomplete — claude.ai's menu radius |
+| **12** | `rounded-xl` | Panels, tiles, nav dropdown panel |
+| **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal. Kanban card surfaces (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) — deliberate, don't "fix". Marketing: small tiles (connectors, comparison facts) and plan cards on a phone |
+| **20** | `rounded-[20px]` | ⌘K search dialog; AI composers: chat input, expanded QuickAdd pill |
 | **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card (feature, story, post, tutorial, support) — matches claude.com |
 | **32** | `rounded-[2rem]` | Marketing feature panels and closing CTA panels (from `md`), landing hero illustration frames |
 
@@ -130,11 +131,149 @@ Anything else is drift.
 ## 4. Borders, shadows, overlays
 
 - **Borders:** always 1px, `--border-default`.
-- **Shadows:** minimal. One default: `--shadow-raised`
-  (`0 4px 24px rgba(27,27,24,0.10)`). Composers use `--chat-input-shadow*`.
-- **Modals:** dimmed ink overlay `rgba(27,27,24,0.45)`, **no backdrop blur**.
+- **Shadows:** minimal, and **theme-aware** — a light-tuned shadow vanishes
+  on a dark page, so dark redefines each one much heavier (claude.ai does
+  the same). `--shadow-raised` for dialogs/modals; `--shadow-overlay` for
+  menus and popovers. Composers use `--chat-input-shadow*`.
+- **Floating surfaces have no outline** (decided 2026-12-07): menus,
+  popovers, the search dialog and the settings modal draw their edge with
+  `--overlay-ring` (a 1px inset ring at ~5%) plus their shadow —
+  `shadow-[var(--overlay-ring),var(--shadow-overlay)]`.
+- **Modals:** 50% black backdrop (`bg-black/50`, the same dim as phone sheets), **no backdrop blur**.
 - **Input focus:** 1px ink border. No lime ring, no glow. Hover bumps the
   border sand → mist.
+
+- **App chrome** (decided 2026-12-07, `/sandbox/inside-match`, all B —
+  claude.ai's signed-in structure, Kolumn's colours):
+  - Sidebar logo row and the desktop page header are **45px** (were 64).
+  - Sidebar rows 32px, 14px **w450**; section headings 12px w550 muted,
+    indented 10px. Selected stays `--color-mauve-cream` (identity, not
+    structure).
+  - Sidebar footer 45px, hairline top border, 28px controls; the user button
+    is one line (20px avatar + name) — no plan subtitle.
+  - Menus: 14px radius, 6px padding, 28px rows at px-10 w450, hairline
+    dividers inset 10px. Account menu is 272px, headed by the email alone,
+    with Sign out after a divider (not red — signing out loses nothing).
+  - ⌘K search: 672px, 20px radius; All/Boards/Cards scope tabs; results
+    grouped (boards answer from the first keystroke and list as recents
+    when empty, cards from 2 characters); 36px rows; key-hint footer.
+  - Settings modal: 1024×800 max, 16px radius, one surface (nav and pane
+    undivided), a 22px "Settings" heading over the nav, 32px nav rows w450,
+    15px w550 section headings, undivided rows, `Input variant="filled"`
+    (28px, raised fill, no border until focus).
+- **Phones and tablets** (decided 2026-12-07, `/sandbox/mobile-match`, all B
+  — claude.ai measured at 375 touch, 700, 767, 768):
+  - **The sidebar docks from 701px** (`DOCKED_QUERY`, `useIsDesktop`), so a
+    tablet gets the desktop layout. At 700 and below it is a drawer.
+  - **No bottom tab bar, at any size.** The phone bar is 48px: a 32px
+    sidebar button at the left, one action (New board) at the right, no
+    title — the page carries its own.
+  - **Drawer:** full width under 640px; 288px with the overlay shadow and
+    *no dimming* at 640–700 (an invisible layer catches tap-outside).
+    Header row = ✕ + logo; the account row sits at the bottom (no collapse
+    button). Moves on `translate` only, `--dur-drawer` 300ms
+    `--ease-drawer` (easeOutQuart).
+  - **Touch sizing** applies only on a phone *with a finger*
+    (`TOUCH_PHONE_QUERY` = coarse pointer and under 640px): sidebar rows
+    44px / 15px, Search a filled 40px pill (`touch-row`, `touch-search`).
+    A narrow desktop window stays compact.
+  - **Menus become bottom sheets** under the same query — `Popover` does it
+    for every menu: full width, 14px top corners, grab handle, 50% black
+    scrim, 40px / 15px rows; in on the drawer curve, out in 200ms
+    (`SHEET_EXIT_MS`).
+- **The board on phones** (decided 2026-12-07, `/sandbox/board-mobile`, all B):
+  - **One row of header:** 24px title, then 28px icon buttons (filter,
+    search, …) with no fill or shadow until active, and Share as the last,
+    outlined button. The view switcher is hidden.
+  - **Column tabs:** a sideways-scrolling row of pills above the board, one
+    per column with its card count (the selected one filled
+    mauve-cream, like claude.ai's phone settings pills). Tapping one scrolls
+    to that column; swiping the board moves the selection.
+  - **Columns are full width** (`calc(100vw - 2rem)`), one per screen, with
+    a 32px gap so the next one doesn't peek. The right-edge fade is off
+    on phones: nothing is previewed there, so it would only dim the cards.
+  - **No grip on cards.** The whole card is the handle; on touch the
+    TouchSensor's 200ms delay makes it a long-press, so a quick swipe still
+    scrolls. Phones turn off text selection and the iOS callout on cards.
+  - **Toasts sit at the bottom on phones** (`bottom-center`); desktop and
+    tablet keep top-center.
+- **Logo and icon sizes** (decided 2026-12-07, `/sandbox/logo-match`, all B
+  — claude.ai measured at 1440 and 375):
+  - **One lockup size in the product: `KolumnLockup text={20}`** (mark 16) —
+    sidebar, phone drawer, loading shell, onboarding, auth pages, 404.
+    Marketing keeps its own (nav 28, footer 32).
+  - **The sidebar logo sits on the icon column:** the mark starts at x16,
+    over the row icons. The collapsed rail shows the same 16px mark, so
+    collapsing never resizes it.
+  - **A mark beside text is that text's size.** The Home greeting's sparkle
+    is `1em` with a `0.3em` gap; the chat typing mark is 14 beside 14px text.
+  - **Sidebar rows: 20px icon, 8px gap, label** (claude.ai's x16 / x44).
+  - **Chrome icons come in two sizes, one weight (regular):** 20 in buttons
+    (sidebar toggle, bell, header actions), 16 for small in-row affordances
+    (section +, chevrons, pin, trash, leave) and menu items.
+- **Dark-theme borders are translucent white** (decided 2026-12-07,
+  `/sandbox/border-match`, all B — claude.ai: sidebar edge 10%, composer ring
+  8%): `--border-default` white 10%, `--border-subtle` 8%, `--color-mist`
+  (card edges, input hover) 14%. Never a solid grey in dark — a see-through
+  line keeps the same contrast on every surface it crosses. The page canvas
+  (`html, body`) follows the theme too, so no cream shows at overscroll.
+- **Page headers and toolbar controls** (decided 2026-12-07,
+  `/sandbox/header-match`, all B — claude.ai Projects / Recents / Artifacts /
+  Scheduled / Plugins at 1440):
+  - **Title row is 64px:** the 24px title (`text-2xl leading-8`) sits on its
+    bottom line; controls centre on it (`PageHeader` in `headerSlot.jsx`).
+    Narrow pages are `max-w-5xl` (1024, 960 of content).
+  - **Every header control is 28px**, 8px radius, 14px / weight 450, **no
+    shadow** (`buttonStyles.js`). Icon buttons are bare until hovered (fill
+    only when active — mauve-cream), 20px glyphs, 4px apart. The one labelled
+    button (New chat, New build, Share) comes last, 8px after the icons.
+  - **Search is an icon**, not a standing field: it opens the field under
+    the header and stays open while it holds a query (Chat).
+  - **List rows are 52px**, 20px icon, 8px radius.
+- **Dialogs** (decided 2026-12-07, `/sandbox/overlay-match`, all B —
+  claude.ai's Rename dialog at 1440 dark): one shell for every `Modal`-hosted
+  dialog, in `src/constants/dialogStyles.js`.
+  - `DIALOG_PANEL`: the card surface, 16px radius, no border — inset
+    `--overlay-ring` + `--shadow-raised`. 24px padding (20 on a phone).
+    Simple dialogs are 400px wide.
+  - `DIALOG_TITLE`: 20px / 550. `DIALOG_ACTIONS`: right-aligned, Cancel
+    (`secondary`) before the action, both `Button size="sm"` (28px).
+  - Fields inside dialogs are `Input variant="filled"`.
+  - `Button size="sm"` is 14px / 450 (was 12px), matching the header controls.
+  - The icon picker's phone sheet is Popover's sheet (14px corners, ring +
+    overlay shadow, same handle). Menus were already one standard.
+- **Card detail dialog** (decided 2026-12-07, `/sandbox/card-match`, all B):
+  the dialog shell plus the page-header vocabulary inside it.
+  - Top row: where the card lives ("Board / Column", 14px secondary) on the
+    left; attach · ⋮ · close on the right as bare 28px icon buttons with
+    20px glyphs. No hairline dividers, no back arrow. Delete sits in the ⋮
+    menu as a destructive item (its toast carries Undo).
+  - Title 24px (`text-2xl leading-8`, Clash 425) beside a bare 32px icon
+    button — no bordered icon tile.
+  - **One property row** under the title: labels, deadline, priority,
+    assignee and a + (add label), all 28px soft-fill chips
+    (`TOOLBAR_BTN` + `TOOLBAR_BTN_FILL`). The deadline's icon carries the
+    overdue/today/later hue; priority shows its word beside the flag. No
+    dashed "empty" chips, no footer row.
+  - Description is 15px / 21px (claude.ai's composer text).
+  - Sections (Checklist, Files) get a 14px secondary label — the checklist
+    with a done/total count — and 32px rows with an 8px hover fill.
+  - The dialog hugs its content (no minimum height).
+  - Escape closes the innermost layer only: popovers and the label combobox
+    listen on window capture, ahead of `Modal`'s document capture.
+- **Board card + quick-add editor** (decided 2026-12-07, `/sandbox/card-face`,
+  all B): the card dialog's vocabulary at card scale. claude.ai has no card
+  to measure (Projects is a list), so the card view is the reference.
+  - `CARD_CHIP` (`buttonStyles.js`): 20px, 6px radius, soft fill, 12px / 450.
+    Date and checklist chips use it; the hue (overdue / today / later, all
+    done) sits on the 14px icon, never the chip. No outlined round pills.
+  - Icon tile 36px, raised fill, no border. Title 14px / 450, description
+    13px / 18px, complete check 18px. Padding 14px. No resting shadow.
+  - Expanded checklist: hollow circle / filled tick, 28px rows, hover fill.
+  - The quick-add editor is the card frame with metrics identical to the
+    card plus the themed `--shadow-raised`; its empty date reads "Deadline";
+    Discard (`secondary`) before Save, no hairline above them.
+  - The label-style and icon-style toggles are unchanged.
 
 ---
 

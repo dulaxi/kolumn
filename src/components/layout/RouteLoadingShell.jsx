@@ -53,7 +53,7 @@ export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnam
         >
           {/* Same geometry as Sidebar.jsx's collapsed logo row: h-12, centered */}
           <div className="flex h-12 items-center justify-center px-1">
-            <KolumnLogo size={18} />
+            <KolumnLogo size={16} />
           </div>
           <div className="flex flex-col items-center gap-4 pt-2">
             <Skeleton variant="circle" width={20} height={20} />
@@ -68,11 +68,11 @@ export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnam
         /* Expanded sidebar — mirrors Sidebar.jsx's w-[287px] */
         <aside
           aria-hidden="true"
-          className="hidden md:flex w-[287px] shrink-0 flex-col gap-3.5 border-r border-[var(--border-default)] bg-[var(--surface-sidebar)] px-2 py-2"
+          className="hidden md:flex w-[287px] shrink-0 flex-col gap-3.5 border-r border-[var(--border-default)] bg-[var(--surface-sidebar)] px-2 pb-2"
         >
-          {/* Same logo row as Sidebar.jsx expanded: h-16, mark 30 + wordmark */}
-          <div className="flex h-16 items-center px-2">
-            <KolumnLockup text={23} />
+          {/* Same logo row as Sidebar.jsx expanded: 45px, mark + wordmark */}
+          <div className="flex h-[45px] items-center px-2">
+            <KolumnLockup text={20} />
           </div>
           <div className="flex flex-col gap-3.5 px-2">
             <Skeleton variant="line" width={128} />

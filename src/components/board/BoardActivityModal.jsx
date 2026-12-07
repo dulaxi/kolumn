@@ -5,6 +5,7 @@ import Modal from '../ui/Modal'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE } from '../../constants/activity'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
 
 // Per-action icon (neutral color — the glyph alone carries the type).
 const ACTION_VISUALS = {
@@ -128,9 +129,9 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto subtle-scrollbar md:p-10 p-4"
     >
-      <div className="flex flex-col text-left shadow-[var(--shadow-raised)] border-0.5 border-[var(--border-default)] rounded-xl md:p-6 p-4 bg-[var(--surface-page)] w-full max-w-lg">
+      <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+          <h2 className="text-xl font-[550] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
             {cardScope ? 'Card activity' : 'Activity'}
           </h2>
           <button

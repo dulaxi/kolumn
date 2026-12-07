@@ -12,6 +12,11 @@ export function resolveTheme(theme) {
 
 export function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', resolveTheme(theme))
+  // Browser chrome (mobile address bar, iOS overscroll) follows the page
+  // colour too, or a dark app sits under a cream bar.
+  const meta = document.querySelector('meta[name="theme-color"]')
+  const page = getComputedStyle(document.documentElement).getPropertyValue('--surface-page').trim()
+  if (meta && page) meta.setAttribute('content', page)
 }
 
 // Boot-time theme pick: public/marketing routes are pinned light (their CSS

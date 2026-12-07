@@ -243,7 +243,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-[var(--surface-page)] flex flex-col">
       <div className="flex justify-center pt-10" aria-hidden="true">
         <div className="flex items-center">
-          <KolumnLockup text={22} />
+          <KolumnLockup text={20} />
         </div>
       </div>
 

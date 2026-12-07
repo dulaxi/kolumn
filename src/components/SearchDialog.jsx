@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { CardsThree, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { ArrowElbowDownLeft, ArrowsDownUp, CardsThree, MagnifyingGlass } from '@phosphor-icons/react'
+import DynamicIcon from './board/DynamicIcon'
 import { useBoardStore } from '../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import Modal from './ui/Modal'
 
 export default function SearchDialog({ open, onClose }) {
   const [query, setQuery] = useState('')
+  const [scope, setScope] = useState('all') // 'all' | 'boards' | 'cards'
   const [selectedIdx, setSelectedIdx] = useState(0)
   const inputRef = useRef(null)
   const navigate = useNavigate()
@@ -18,7 +20,17 @@ export default function SearchDialog({ open, onClose }) {
   // Search spans every board — load any the scoped boot skipped when opened.
   useEffect(() => { if (open) ensureAllCardsLoaded() }, [open, ensureAllCardsLoaded])
 
-  const results = useMemo(() => {
+  // Boards answer from the first keystroke (and list as "recents" with no
+  // query); cards need 2+ characters — there are far more of them.
+  const boardResults = useMemo(() => {
+    if (scope === 'cards') return []
+    const q = query.trim().toLowerCase()
+    const all = Object.values(boards)
+    return (q ? all.filter((b) => (b.name || '').toLowerCase().includes(q)) : all).slice(0, q ? 6 : 5)
+  }, [query, boards, scope])
+
+  const cardResults = useMemo(() => {
+    if (scope === 'boards') return []
     const q = query.trim().toLowerCase()
     if (!q || q.length < 2) return []
     return Object.values(cards)
@@ -30,7 +42,13 @@ export default function SearchDialog({ open, onClose }) {
         return title.includes(q) || desc.includes(q) || taskNum.includes(q)
       })
       .slice(0, 12)
-  }, [query, cards])
+  }, [query, cards, scope])
+
+  // One flat list drives the keyboard selection across both groups.
+  const results = useMemo(() => [
+    ...boardResults.map((b) => ({ kind: 'board', item: b })),
+    ...cardResults.map((c) => ({ kind: 'card', item: c })),
+  ], [boardResults, cardResults])
 
   // Splits a string into segments around case-insensitive matches of `q`,
   // wrapping each match in a lime-wash highlight span. Mirrors the @mention
@@ -65,6 +83,7 @@ export default function SearchDialog({ open, onClose }) {
   useEffect(() => {
     if (open) {
       setQuery('')
+      setScope('all')
       setSelectedIdx(0)
       setTimeout(() => inputRef.current?.focus(), 50)
     }
@@ -72,7 +91,7 @@ export default function SearchDialog({ open, onClose }) {
 
   useEffect(() => {
     setSelectedIdx(0)
-  }, [query])
+  }, [query, scope])
 
   const handleSelect = useCallback((card) => {
     if (card.board_id) setActiveBoard(card.board_id)
@@ -83,6 +102,14 @@ export default function SearchDialog({ open, onClose }) {
     }, 100)
   }, [setActiveBoard, navigate, onClose])
 
+  const handleSelectBoard = useCallback((board) => {
+    setActiveBoard(board.id)
+    navigate('/boards')
+    onClose()
+  }, [setActiveBoard, navigate, onClose])
+
+  const choose = (entry) => (entry.kind === 'board' ? handleSelectBoard(entry.item) : handleSelect(entry.item))
+
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
@@ -92,7 +119,7 @@ export default function SearchDialog({ open, onClose }) {
       setSelectedIdx((i) => Math.max(i - 1, 0))
     } else if (e.key === 'Enter' && results[selectedIdx]) {
       e.preventDefault()
-      handleSelect(results[selectedIdx])
+      choose(results[selectedIdx])
     }
   }
 
@@ -103,71 +130,108 @@ export default function SearchDialog({ open, onClose }) {
       contentClassName="flex items-start justify-center pt-[15vh]"
       initialFocusRef={inputRef}
     >
+      {/* claude.ai search dialog (2026-12-07): r20, ring + raised shadow,
+          scope tabs, grouped 36px results, a key-hint footer. */}
       <div
-        className="relative w-full max-w-2xl mx-4 bg-[var(--surface-card)] rounded-xl border-[0.5px] border-[var(--border-default)] shadow-[var(--shadow-raised)] overflow-hidden"
+        className="relative w-full max-w-2xl mx-4 bg-[var(--surface-card)] rounded-[20px] shadow-[var(--overlay-ring),var(--shadow-raised)] overflow-hidden"
       >
-        {/* Search input */}
-        <div className="flex items-center gap-2 pl-6 pt-[1.1rem] pb-[0.9rem] pr-2.5">
-          <MagnifyingGlass className="w-4 h-4 text-[var(--text-muted)] shrink-0 -ml-1 mr-1" />
+        <div className="flex items-center gap-3 px-4 h-14">
+          <MagnifyingGlass className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search tasks..."
+            placeholder="Search boards and cards"
+            aria-label="Search boards and cards"
             className="flex-1 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-sm"
           />
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
-        <div className="h-[0.5px] bg-[var(--border-default)] w-full" />
+        <div role="tablist" aria-label="Search scope" className="flex gap-1 px-3 pb-2">
+          {[['all', 'All'], ['boards', 'Boards'], ['cards', 'Cards']].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={scope === value}
+              onClick={() => { setScope(value); inputRef.current?.focus() }}
+              className={`h-7 px-2.5 rounded-lg text-[13px] font-[450] transition-colors ${
+                scope === value
+                  ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-        {/* Results */}
-        <div className="p-2.5 overflow-y-auto" style={{ maxHeight: 'min(440px, 50vh)' }}>
+        <div className="px-2 pb-2 overflow-y-auto" style={{ maxHeight: 'min(440px, 50vh)' }}>
           {results.length > 0 ? (
-            <div className="flex flex-col gap-1">
-              {results.map((card, idx) => {
-                const board = boards[card.board_id]
-                return (
-                  <button
-                    key={card.id}
-                    type="button"
-                    onClick={() => handleSelect(card)}
-                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-3 cursor-pointer truncate text-sm ${
-                      idx === selectedIdx
-                        ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <CardsThree className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
-                      <span className="truncate">{renderHighlighted(card.title, query)}</span>
-                    </div>
-                    <span className="text-xs text-[var(--text-muted)] shrink-0">
-                      {board?.name || ''}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          ) : query.length >= 2 ? (
-            <div className="text-center py-8 text-sm text-[var(--text-muted)]">
-              No results found
-            </div>
+            <>
+              {boardResults.length > 0 && (
+                <ResultGroup label={query.trim() ? 'Boards' : 'Recent boards'}>
+                  {boardResults.map((board, i) => (
+                    <ResultRow key={board.id} selected={i === selectedIdx} onClick={() => handleSelectBoard(board)}
+                      icon={<DynamicIcon name={board.icon || 'cards-three'} className="w-4 h-4" />}>
+                      {renderHighlighted(board.name, query)}
+                    </ResultRow>
+                  ))}
+                </ResultGroup>
+              )}
+              {cardResults.length > 0 && (
+                <ResultGroup label="Cards">
+                  {cardResults.map((card, i) => (
+                    <ResultRow key={card.id} selected={boardResults.length + i === selectedIdx} onClick={() => handleSelect(card)}
+                      icon={<CardsThree className="w-4 h-4" />} meta={boards[card.board_id]?.name}>
+                      {renderHighlighted(card.title, query)}
+                    </ResultRow>
+                  ))}
+                </ResultGroup>
+              )}
+            </>
           ) : (
             <div className="text-center py-8 text-sm text-[var(--text-muted)]">
-              Type to search tasks...
+              {query.trim().length >= 2 || scope === 'boards' ? 'No results found' : 'Type to search cards'}
             </div>
           )}
         </div>
+
+        <div className="flex items-center gap-4 px-4 h-10 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
+          <span className="flex items-center gap-1"><ArrowsDownUp className="w-3 h-3" />Navigate</span>
+          <span className="flex items-center gap-1"><ArrowElbowDownLeft className="w-3 h-3" />Open</span>
+          <span><kbd className="font-mono">esc</kbd> Close</span>
+        </div>
       </div>
     </Modal>
+  )
+}
+
+function ResultGroup({ label, children }) {
+  return (
+    <div role="group" aria-label={label}>
+      <div className="px-3 pt-2 pb-1 text-xs text-[var(--text-muted)]">{label}</div>
+      {children}
+    </div>
+  )
+}
+
+function ResultRow({ selected, onClick, icon, meta, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`w-full h-9 text-left px-3 rounded-lg flex items-center gap-3 cursor-pointer text-sm ${
+        selected
+          ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
+          : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+      }`}
+    >
+      <span className="shrink-0 text-[var(--text-muted)] flex">{icon}</span>
+      <span className="truncate flex-1 min-w-0">{children}</span>
+      {meta && <span className="text-xs text-[var(--text-muted)] shrink-0">{meta}</span>}
+    </button>
   )
 }

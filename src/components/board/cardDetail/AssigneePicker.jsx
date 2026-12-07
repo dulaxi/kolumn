@@ -5,6 +5,7 @@ import DynamicIcon from '../DynamicIcon'
 import Popover from '../../ui/Popover'
 import Tooltip from '../../ui/Tooltip'
 import { resolveProfileColor } from '../../../constants/colors'
+import { TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../../constants/buttonStyles'
 
 const SIZES = {
   sm: {
@@ -37,6 +38,9 @@ export default function AssigneePicker({
   onOpenChange,
   size = 'lg',
   placement = 'bottom-end',
+  // 'avatars' — bare avatar stack (inline editor). 'chip' — a 28px
+  // property chip with avatars + name, for the card dialog's property row.
+  trigger = 'avatars',
 }) {
   const [search, setSearch] = useState('')
 
@@ -200,9 +204,11 @@ export default function AssigneePicker({
         <button
           type="button"
           onClick={() => { setOpen(!open); setSearch('') }}
-          className="flex items-center cursor-pointer"
+          className={trigger === 'chip' ? `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}` : 'flex items-center cursor-pointer'}
         >
-          {assignees.length === 0 ? (
+          {trigger === 'chip' && assignees.length === 0 ? (
+            <><User size={16} className="text-[var(--text-secondary)]" /><span className="text-[var(--text-secondary)]">Assign</span></>
+          ) : assignees.length === 0 ? (
             <span className={`${sz.avatar} rounded-full flex items-center justify-center bg-[var(--surface-hover)] text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`}>
               <User className={sz.glyph} />
             </span>
@@ -228,6 +234,9 @@ export default function AssigneePicker({
                 </span>
               )}
             </span>
+          )}
+          {trigger === 'chip' && assignees.length > 0 && (
+            <span className="truncate max-w-[10rem]">{assignees.length === 1 ? assignees[0].name : `${assignees.length} people`}</span>
           )}
         </button>
       </Tooltip>

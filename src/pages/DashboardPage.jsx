@@ -84,8 +84,9 @@ export default function DashboardPage() {
 
         {/* Greeting */}
         <div className="w-full flex justify-center">
-          <div className="flex items-center gap-3 text-[var(--text-primary)]" style={{ fontFamily: 'var(--font-logo)', fontWeight: 400, lineHeight: 1.5, fontSize: 'clamp(1.875rem, 1.2rem + 2vw, 2.5rem)' }}>
-            <Sparkle size={32} weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />
+          <div className="flex items-center text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400, lineHeight: 1.5, fontSize: 'clamp(1.875rem, 1.2rem + 2vw, 2.5rem)' }}>
+            {/* 1em: the mark is the greeting's own size at every width (claude.ai). */}
+            <Sparkle size="1em" weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />
             <span className="whitespace-nowrap select-none">{pickGreeting(slot)}, <span className="text-[var(--color-logo)]">{firstName}</span></span>
           </div>
         </div>

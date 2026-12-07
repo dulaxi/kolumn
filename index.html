@@ -40,8 +40,13 @@
          self-hosted via the @phosphor-icons/web npm package, imported in
          main.jsx — the former jsDelivr <link>s here made icons invisible on
          cold caches whenever the CDN was slow. -->
+    <!-- Pre-CSS paint only: a <style> rule, not an inline style attribute, so
+         index.css's themed html/body background (loaded after this) wins.
+         An inline attribute outranks every stylesheet and left the body cream
+         in dark theme, showing at overscroll and sub-pixel edges. -->
+    <style>html,body{margin:0;background-color:#F2EDE8}</style>
   </head>
-  <body style="background-color:#F2EDE8;margin:0">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -61,7 +61,7 @@ describe('InlineCardEditor across temp→real id resolution', () => {
         onCardClick={vi.fn()}
       />,
     )
-    const input = screen.getByPlaceholderText('Task name...')
+    const input = screen.getByPlaceholderText('Task name')
     fireEvent.change(input, { target: { value: 'Draft title' } })
     expect(input.value).toBe('Draft title')
 
@@ -75,6 +75,6 @@ describe('InlineCardEditor across temp→real id resolution', () => {
 
     // Same instance → the typed draft survives (a remount would reset it
     // to the store card's empty title).
-    expect(screen.getByPlaceholderText('Task name...').value).toBe('Draft title')
+    expect(screen.getByPlaceholderText('Task name').value).toBe('Draft title')
   })
 })

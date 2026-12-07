@@ -21,6 +21,7 @@ import { useBoardStore } from '../../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import FieldError from '../ui/FieldError'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
 
 export default function BoardShareModal({ board, onClose }) {
   const [email, setEmail] = useState('')
@@ -169,10 +170,10 @@ export default function BoardShareModal({ board, onClose }) {
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
     >
-      <div className="flex flex-col text-left shadow-[var(--shadow-raised)] border-0.5 border-[var(--border-default)] rounded-xl md:p-6 p-4 bg-[var(--surface-page)] w-full max-w-md">
+      <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         {/* Header */}
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] leading-6 truncate min-w-0">
+          <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-6 truncate min-w-0">
             {isOwner ? 'Share board' : 'Board members'}
           </h2>
           <button
@@ -200,12 +201,14 @@ export default function BoardShareModal({ board, onClose }) {
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setError('') }}
                 placeholder="Invite by email..."
+                variant="filled"
                 leadingIcon={<Envelope className="w-4 h-4" />}
                 error={!!error}
                 wrapperClassName="flex-1"
               />
               <Button
                 type="submit"
+                size="sm"
                 disabled={loading || !email.trim()}
                 loading={loading}
                 loadingText="Inviting"

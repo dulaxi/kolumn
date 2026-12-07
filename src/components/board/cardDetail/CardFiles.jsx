@@ -29,11 +29,12 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
   }
 
   return (
-    <div className="w-full py-4 mt-4 border-t-0.5 border-[var(--border-subtle)]">
-      <div className="h-6 w-full flex flex-row items-center justify-between gap-4 mb-1">
-        <h3 className="text-[var(--text-secondary)] text-sm font-semibold">Files</h3>
+    <div className="w-full mt-6">
+      {/* Section label — same 14px secondary label as Checklist; no rule. */}
+      <div className="flex items-center h-7 mb-1">
+        <h3 className="text-sm font-normal text-[var(--text-secondary)]">Files</h3>
       </div>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3 mt-3">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3 mt-1">
         {attachmentItems.map((file) => {
           const ext = (file.file_name || '').split('.').pop()?.toLowerCase() || 'file'
           return (
@@ -41,7 +42,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
               <button
                 type="button"
                 onClick={() => openFile(file.storage_path)}
-                className="w-full rounded-lg text-left block cursor-pointer transition-all border border-[var(--color-sand)] flex flex-col justify-between gap-2.5 overflow-hidden px-2.5 py-2 bg-[var(--surface-card)] hover:border-[var(--color-mist)] shadow-[0_0_0_1px_rgba(0,0,0,0.02),0_2px_6px_rgba(0,0,0,0.04)]"
+                className="w-full rounded-lg text-left block cursor-pointer transition-all flex flex-col justify-between gap-2.5 overflow-hidden px-2.5 py-2 bg-[var(--surface-raised)] hover:bg-[var(--surface-hover)] shadow-[var(--overlay-ring)]"
                 style={{ height: 120, minWidth: '100%' }}
                 aria-label={`${file.file_name}, ${ext}`}
               >
@@ -58,7 +59,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
                 <div>
                   <div className="relative flex flex-row items-center gap-1 justify-between">
                     <div className="flex flex-row gap-1 shrink min-w-0">
-                      <div className="min-w-0 h-[18px] flex flex-row items-center justify-center gap-0.5 px-1 border-0.5 border-[var(--border-default)] shadow-sm rounded bg-[var(--surface-card)] font-medium">
+                      <div className="min-w-0 h-[18px] flex flex-row items-center justify-center gap-0.5 px-1 rounded bg-[var(--surface-card)] font-medium">
                         <p className="uppercase truncate text-[var(--text-secondary)] text-[11px] leading-[13px]">{ext}</p>
                       </div>
                     </div>
@@ -68,7 +69,8 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
               <button
                 type="button"
                 onClick={(e) => handleDelete(e, file.id, file.storage_path)}
-                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--surface-card)] border-0.5 border-[var(--border-default)] flex items-center justify-center text-[var(--text-faint)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-hover)] opacity-0 group-hover/file:opacity-100 transition-all"
+                aria-label={`Delete ${file.file_name}`}
+                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)] flex items-center justify-center text-[var(--text-faint)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-hover)] opacity-0 group-hover/file:opacity-100 transition-all"
               >
                 <X className="w-3 h-3" />
               </button>

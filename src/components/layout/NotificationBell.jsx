@@ -244,9 +244,9 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label={`Notifications${badgeCount > 0 ? ` (${badgeCount} pending)` : ''}`}
-          className="relative p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors shrink-0 inline-flex items-center justify-center"
+          className="relative size-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors shrink-0 inline-flex items-center justify-center"
         >
-          <Bell size={18} weight={open ? 'fill' : 'regular'} />
+          <Bell size={20} weight={open ? 'fill' : 'regular'} />
           {badgeCount > 0 && (
             <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-[var(--color-copper)] text-white text-[9px] font-bold rounded-full flex items-center justify-center">
               {badgeCount > 9 ? '9+' : badgeCount}

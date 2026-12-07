@@ -10,6 +10,7 @@ import MarketingLayout from './components/marketing/MarketingLayout'
 import { marketingRouteElements } from './components/marketing/MarketingRoutes'
 import ScrollToTop from './components/marketing/ScrollToTop'
 import HeadMeta from './components/marketing/HeadMeta'
+import { useIsMobile } from './hooks/useMediaQuery'
 
 
 const LandingPage = lazy(() => import('./pages/LandingPage'))
@@ -59,6 +60,9 @@ export default function App() {
   // (but avoidable) `[hydrate] recovered` mismatch for it specifically.
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+  // Phones get toasts at the bottom, in thumb reach and clear of the 48px
+  // bar; desktop keeps top-center. The hook is window-safe for prerender.
+  const isMobile = useIsMobile()
 
   return (
     <BrowserRouter>
@@ -118,7 +122,7 @@ export default function App() {
 
       {mounted && createPortal(
         <Toaster
-          position="top-center"
+          position={isMobile ? 'bottom-center' : 'top-center'}
           toastOptions={{
             duration: 3000,
           }}
