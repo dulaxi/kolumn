@@ -31,6 +31,18 @@ describe('klay lost scenes', () => {
     expect(look.frames[0].beat).toBe('hold')
   })
 
+  it('the "?" appears after the opening holds, never on the opening frame', async () => {
+    const { QUERY } = await import('../components/klay/scenes/lost')
+    const hasQ = (f) => (f.layers ?? []).some((l) => l.art === QUERY)
+    expect(hasQ(look.frames[0])).toBe(false)
+    expect(look.frames.some(hasQ)).toBe(true)
+    const first = look.frames.findIndex(hasQ)
+    const firstLookR = look.frames.findIndex((f) => f.klay.pose === LOOK_R)
+    expect(first).toBeGreaterThan(firstLookR) // after the fake-out dart
+    expect(hasQ(look.frames[look.frames.length - 1])).toBe(true) // stays through the settle
+    for (const row of QUERY) expect(row).toMatch(/^[.h]+$/) // honey only
+  })
+
   it('dip() on BASE reproduces the bible SINK', async () => {
     const { dip } = await import('../components/klay/scenes/lost')
     expect(dip(BASE)).toEqual(SINK)
