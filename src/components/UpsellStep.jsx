@@ -4,31 +4,33 @@ import Button from './ui/Button'
 import KlayStatic from './klay/KlayStatic'
 import KlayJourney from './klay/KlayJourney'
 import useKlayJourney from './klay/useKlayJourney'
-import { UPSELL_REST_PROPS, COARSE_COLS, COARSE_ROWS } from './klay/klayAnimations'
+import { UPSELL_REST, UPSELL_CANVAS } from './klay/scenes/upsell'
 
-const KLAY_SCALE = 7
-const KLAY_W = COARSE_COLS * KLAY_SCALE
-const KLAY_H = COARSE_ROWS * KLAY_SCALE
+// CSS px per fine Klay pixel; each station anchor is the full scene canvas
+// so resting props (KlayStatic) and the sprite (KlayJourney) align exactly.
+const KLAY_PX = 2
+const KLAY_W = UPSELL_CANVAS.w * KLAY_PX
+const KLAY_H = UPSELL_CANVAS.h * KLAY_PX
 
 const FEATURES = [
   {
     tag: 'For thinking',
     title: 'Chat with your boards',
     body: 'Plan sprints, draft cards, break goals into checklists.',
-    rest: UPSELL_REST_PROPS.chat,
+    rest: UPSELL_REST.chat,
   },
   {
     tag: 'For complex work',
     title: 'Agentic moves',
     body: 'Move, complete, and update columns in one sentence.',
-    rest: UPSELL_REST_PROPS.agentic,
+    rest: UPSELL_REST.agentic,
   },
   {
     tag: 'For your stack',
     comingSoon: true,
     title: 'Connect your tools',
     body: 'Google Calendar, Slack, Notion, and your code.',
-    rest: UPSELL_REST_PROPS.tools,
+    rest: UPSELL_REST.tools,
   },
 ]
 
@@ -116,8 +118,10 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                     style={{ width: KLAY_W, height: KLAY_H }}
                   >
                     <KlayStatic
-                      hi={f.rest}
-                      scale={KLAY_SCALE}
+                      layers={f.rest}
+                      w={UPSELL_CANVAS.w}
+                      h={UPSELL_CANVAS.h}
+                      px={KLAY_PX}
                       className={`transition-opacity duration-500 ${active ? 'opacity-0' : 'opacity-100'}`}
                     />
                   </div>
@@ -131,7 +135,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
           containerRef={containerRef}
           stationRefs={stationRefs}
           scenes={SCENES}
-          scale={KLAY_SCALE}
+          px={KLAY_PX}
           label="Klay demonstrating Kolumn Pro features"
         />
       </div>

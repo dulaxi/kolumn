@@ -6,7 +6,7 @@ export default function NotFoundPage() {
       <NotFoundState
         size="page"
         logo
-        klayScale={8}
+        klayPx={3}
         eyebrow="404"
         title="Page not found"
         body="Klay looked everywhere. The link may be old, or the page moved."

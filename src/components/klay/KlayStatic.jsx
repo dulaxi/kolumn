@@ -1,27 +1,27 @@
-import { PALETTE, COARSE_COLS, COARSE_ROWS } from './klayAnimations'
+import { useMemo } from 'react'
+import { PALETTE, composeFrame } from './engine'
 
 /**
- * KlayStatic — renders a sparse fine-grid prop layer (the `hi` shape from
- * klayAnimations frames) as a still SVG on the same canvas PixelKlay uses,
- * so static props line up exactly with where animated scenes draw them.
+ * KlayStatic — renders prop layers ([{ art, x, y }], the same shape scene
+ * frames use) as a still SVG on a `w×h` fine-pixel canvas, so static props
+ * line up exactly with where an animated scene on the same canvas draws them.
  * Decorative by definition: a station's resting props while Klay is away.
  */
-export default function KlayStatic({ hi, scale = 8, className = '' }) {
-  const half = scale / 2
+export default function KlayStatic({ layers = [], w, h, px = 3, className = '' }) {
+  const grid = useMemo(() => composeFrame({ w, h }, { klay: null, layers }), [layers, w, h])
   const rects = []
-  for (const yStr in hi) {
-    const y = +yStr
-    ;[...hi[yStr]].slice(0, COARSE_COLS * 2).forEach((ch, x) => {
-      const fill = PALETTE[ch]
-      if (fill) rects.push(<rect key={`f${x}-${y}`} x={x * half} y={y * half} width={half} height={half} fill={fill} />)
-    })
-  }
+  grid.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const fill = PALETTE[row[x]]
+      if (fill) rects.push(<rect key={`${x}-${y}`} x={x * px} y={y * px} width={px} height={px} fill={fill} />)
+    }
+  })
   return (
     <svg
       aria-hidden="true"
       className={className}
-      width={COARSE_COLS * scale}
-      height={COARSE_ROWS * scale}
+      width={w * px}
+      height={h * px}
       style={{ shapeRendering: 'crispEdges', display: 'block' }}
     >
       {rects}

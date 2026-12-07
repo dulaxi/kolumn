@@ -5,6 +5,7 @@ import Skeleton from '../components/ui/Skeleton'
 import Button from '../components/ui/Button'
 import TypingIndicator from '../components/chat/TypingIndicator'
 import PixelKlay from '../components/klay/PixelKlay'
+import { LIVE_ANIMATIONS } from '../components/klay/scenes'
 import RouteLoadingShell from '../components/layout/RouteLoadingShell'
 
 // Dev-only sandbox for iterating on BoardSkeleton (the F1 first-load
@@ -71,9 +72,9 @@ export default function BoardSkeletonSandbox() {
 
       {/* Klay specimens (real PixelKlay component) */}
       <div className="flex flex-wrap items-end gap-6 shrink-0">
-        {['idle', 'tap', 'hop', 'grow', 'wilt', 'converse', 'blueprint', 'duo', 'connect', 'tick-sweep', 'handshake', 'scurry'].map((name) => (
+        {['idle', ...LIVE_ANIMATIONS].map((name) => (
           <div key={name} className="flex flex-col items-center gap-1">
-            <PixelKlay animation={name} scale={7} label={`Klay ${name}`} />
+            <PixelKlay animation={name} px={3} label={`Klay ${name}`} />
             <span className="font-mono text-[10px] text-[var(--text-faint)]">{name}</span>
           </div>
         ))}

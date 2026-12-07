@@ -1,77 +1,54 @@
 import { describe, it, expect } from 'vitest'
-import {
-  ANIMATIONS,
-  UPSELL_REST_PROPS,
-  PALETTE,
-  COARSE_ROWS,
-  COARSE_COLS,
-  FINE_COLS,
-} from '../components/klay/klayAnimations'
+import { ANIMATIONS, UPSELL_REST, UPSELL_CANVAS } from '../components/klay/klayAnimations'
+import { LIVE_ANIMATIONS } from '../components/klay/scenes'
+import { placeholder } from '../components/klay/scenes/placeholder'
+import { KLAY_W, KLAY_H } from '../components/klay/engine'
 
-// The journey's station scenes + travel walk, plus `connect` (kept as an
-// alternate station-3 scene in the library).
-const UPSELL_ANIMATIONS = ['tick-sweep', 'handshake', 'scurry', 'connect']
+const BEATS = ['hold', 'blink', 'act']
 
-describe('upsell journey animations', () => {
-  it.each(UPSELL_ANIMATIONS)('%s exists with 2-8 frames', (name) => {
-    expect(ANIMATIONS[name]).toBeDefined()
-    expect(ANIMATIONS[name].length).toBeGreaterThanOrEqual(2)
-    expect(ANIMATIONS[name].length).toBeLessThanOrEqual(8)
+describe('registry shape (bible-Klay format)', () => {
+  it('registers exactly the live names plus idle', () => {
+    expect(Object.keys(ANIMATIONS).sort()).toEqual([...LIVE_ANIMATIONS, 'idle'].sort())
   })
 
-  it.each(UPSELL_ANIMATIONS)('%s: every frame is a valid coarse grid with sane timing', (name) => {
-    for (const f of ANIMATIONS[name]) {
-      expect(f.map).toHaveLength(COARSE_ROWS)
-      for (const row of f.map) expect(row.length).toBeLessThanOrEqual(COARSE_COLS)
-      expect(f.ms).toBeGreaterThanOrEqual(150)
-      expect(f.ms).toBeLessThanOrEqual(1300)
-    }
-  })
-})
-
-describe('palette reservation — mauve is Klay-only', () => {
-  it('no animation uses mauve (m) in the fine prop layer', () => {
-    for (const [name, frames] of Object.entries(ANIMATIONS)) {
-      for (const f of frames) {
-        if (!f.hi) continue
-        for (const row of Object.values(f.hi)) {
-          expect(row, `animation "${name}" has mauve in a prop row`).not.toMatch(/m/)
-        }
-      }
-    }
-  })
-})
-
-describe('UPSELL_REST_PROPS', () => {
-  it('has a resting scene per station', () => {
-    expect(Object.keys(UPSELL_REST_PROPS).sort()).toEqual(['agentic', 'chat', 'tools'])
-  })
-
-  it('rows are valid fine-grid strings using prop palette chars only', () => {
-    for (const [station, layer] of Object.entries(UPSELL_REST_PROPS)) {
-      for (const [y, row] of Object.entries(layer)) {
-        expect(+y).toBeGreaterThanOrEqual(0)
-        expect(+y).toBeLessThan(COARSE_ROWS * 2)
-        expect(row.length).toBeLessThanOrEqual(FINE_COLS)
-        for (const ch of row) {
-          expect('.' + Object.keys(PALETTE).join(''), `station "${station}"`).toContain(ch)
-        }
-        expect(row, `station "${station}" uses mauve`).not.toMatch(/m/)
+  it.each(Object.keys(ANIMATIONS))('%s: fixed canvas that fits Klay, valid frames', (name) => {
+    const anim = ANIMATIONS[name]
+    expect(anim.w).toBeGreaterThanOrEqual(KLAY_W)
+    expect(anim.h).toBeGreaterThanOrEqual(KLAY_H)
+    expect(anim.frames.length).toBeGreaterThanOrEqual(1)
+    for (const f of anim.frames) {
+      expect(f.ms).toBeGreaterThan(0)
+      expect(BEATS).toContain(f.beat)
+      if (f.klay) {
+        expect(f.klay.pose).toHaveLength(KLAY_H)
+        for (const row of f.klay.pose) expect(row).toHaveLength(KLAY_W)
       }
     }
   })
 
-  it('resting props sit exactly where their scenes draw them', () => {
-    // Static (KlayStatic, resting) and animated (PixelKlay, mid-journey)
-    // renders share the same fine-grid canvas — the crossfade between them
-    // is only pixel-invisible if the rest prop matches the scene frame the
-    // sprite settles on. Pin the coordinates so a future edit to either side
-    // can't drift them apart unnoticed.
-    // chat rests on converse's "quiet empty bubble" beat (frame index 2).
-    expect(UPSELL_REST_PROPS.chat).toEqual(ANIMATIONS.converse[2].hi)
-    // agentic rests on tick-sweep's opening beat — the stack all to-do (frame 0).
-    expect(UPSELL_REST_PROPS.agentic).toEqual(ANIMATIONS['tick-sweep'][0].hi)
-    // tools rests on handshake's opening beat — two nodes, no cable yet (frame 0).
-    expect(UPSELL_REST_PROPS.tools).toEqual(ANIMATIONS.handshake[0].hi)
+  it('idle is real (not a placeholder) and has more than one frame', () => {
+    expect(ANIMATIONS.idle.placeholder).toBeUndefined()
+    expect(ANIMATIONS.idle.frames.length).toBeGreaterThan(1)
+  })
+})
+
+describe('placeholder()', () => {
+  it('is a single hold frame of Klay on a 24×28 canvas, marked placeholder', () => {
+    const p = placeholder('x')
+    expect(p).toMatchObject({ w: 24, h: 28, placeholder: true })
+    expect(p.frames).toHaveLength(1)
+    expect(p.frames[0]).toMatchObject({ beat: 'hold', klay: { x: 0 } })
+  })
+})
+
+describe('upsell placeholders', () => {
+  it('UPSELL_CANVAS fits Klay', () => {
+    expect(UPSELL_CANVAS.w).toBeGreaterThanOrEqual(KLAY_W)
+    expect(UPSELL_CANVAS.h).toBeGreaterThanOrEqual(KLAY_H)
+  })
+
+  it('UPSELL_REST has a layer array per station', () => {
+    expect(Object.keys(UPSELL_REST).sort()).toEqual(['agentic', 'chat', 'tools'])
+    for (const layers of Object.values(UPSELL_REST)) expect(Array.isArray(layers)).toBe(true)
   })
 })

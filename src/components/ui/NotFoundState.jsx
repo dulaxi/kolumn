@@ -25,7 +25,7 @@ export default function NotFoundState({
   title,
   body,
   actions = [],
-  klayScale = 5,
+  klayPx = 2,
   size = 'inline',
   logo = false,
   className = '',
@@ -39,7 +39,7 @@ export default function NotFoundState({
         <KolumnLockup text={20} className="mb-8" />
       )}
 
-      <PixelKlay animation="look" scale={klayScale} label="Klay looking around" />
+      <PixelKlay animation="look" px={klayPx} label="Klay looking around" />
 
       {eyebrow && (
         <span className="font-mono text-xs tracking-[0.14em] text-[var(--text-muted)] mt-4">

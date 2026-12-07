@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import PixelKlay from './PixelKlay'
-import { COARSE_COLS } from './klayAnimations'
+import { ANIMATIONS } from './scenes'
 import { TRAVEL_MS } from './useKlayJourney'
 
 // Duration of the sprite's opacity fade (see the `transition` style below).
@@ -13,14 +13,16 @@ const FADE_MS = 400
  * `containerRef`'s element (must be position: relative); walks between the
  * `stationRefs` anchor boxes when they sit in one row, fades between them
  * when the cards are stacked. Each anchor must be sized to the PixelKlay
- * canvas (COARSE_COLS*scale × COARSE_ROWS*scale) so sprite and KlayStatic
+ * canvas (w*px × h*px of its scene) so sprite and KlayStatic
  * props align pixel-for-pixel.
  *
  * `journey`: state from useKlayJourney ({ station, phase, reduced }).
  * `scenes`: ANIMATIONS key per station, e.g. ['converse', 'tick-sweep', 'handshake'].
  */
-export default function KlayJourney({ journey, containerRef, stationRefs, scenes, scale = 7, label = 'Klay' }) {
-  const spriteW = COARSE_COLS * scale
+export default function KlayJourney({ journey, containerRef, stationRefs, scenes, px = 3, label = 'Klay' }) {
+  // Widest canvas among the scenes: how far off-left the wrap must snap so
+  // no part of the sprite shows before it walks back in.
+  const spriteW = Math.max(...scenes.map((s) => (ANIMATIONS[s] || ANIMATIONS.idle).w)) * px
   const { station, phase, reduced } = journey
   const traveling = phase === 'travel' && !reduced
   const isWrap = traveling && station === 0
@@ -101,7 +103,7 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
       className="absolute z-10 pointer-events-none"
       style={{ left: pos.x, top: pos.y, opacity: hidden ? 0 : 1, transition }}
     >
-      <PixelKlay animation={animation} paused={reduced} scale={scale} label={label} />
+      <PixelKlay animation={animation} paused={reduced} px={px} label={label} />
     </div>
   )
 }

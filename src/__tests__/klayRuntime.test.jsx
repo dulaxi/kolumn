@@ -1,0 +1,182 @@
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, act, cleanup } from '@testing-library/react'
+import PixelKlay from '../components/klay/PixelKlay'
+import { ANIMATIONS, LIVE_ANIMATIONS } from '../components/klay/scenes'
+import { composeFrame, blink, PALETTE } from '../components/klay/engine'
+import { BASE, SINK } from '../components/klay/poses'
+import useReducedMotion from '../hooks/useReducedMotion'
+
+vi.mock('../hooks/useReducedMotion', () => ({ default: vi.fn(() => false) }))
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  useReducedMotion.mockReturnValue(false)
+})
+
+// The rendered svg as a sorted list of "x,y,fill" cells in fine pixels.
+const cellsOf = (container, px) =>
+  [...container.querySelectorAll('svg rect')]
+    .map((r) => `${+r.getAttribute('x') / px},${+r.getAttribute('y') / px},${r.getAttribute('fill')}`)
+    .sort()
+
+// The expected cells for a composed frame grid.
+const cellsOfGrid = (grid) => {
+  const out = []
+  grid.forEach((row, y) => [...row].forEach((ch, x) => PALETTE[ch] && out.push(`${x},${y},${PALETTE[ch]}`)))
+  return out.sort()
+}
+
+const step = (ms) =>
+  act(() => {
+    vi.advanceTimersByTime(ms)
+  })
+
+describe('registry', () => {
+  it('every live name is registered', () => {
+    expect(LIVE_ANIMATIONS).toHaveLength(23)
+    for (const name of LIVE_ANIMATIONS) expect(ANIMATIONS[name], name).toBeDefined()
+    expect(ANIMATIONS.idle).toBeDefined()
+  })
+
+  it('tier placeholders carry the playOnce rest config', () => {
+    for (const name of ['tier-free', 'tier-pro', 'tier-team']) {
+      expect(ANIMATIONS[name].playOnce).toEqual({ restFrom: 0, blinkEveryMs: [4000, 6000] })
+    }
+  })
+})
+
+describe('PixelKlay rendering', () => {
+  it('unknown names fall back to idle', () => {
+    const { container } = render(<PixelKlay animation="nope" px={2} />)
+    const expected = cellsOfGrid(composeFrame(ANIMATIONS.idle, ANIMATIONS.idle.frames[0]))
+    expect(container.querySelectorAll('rect')).toHaveLength(expected.length)
+    expect(cellsOf(container, 2)).toEqual(expected)
+  })
+
+  it('svg size is constant across every frame of an animation', () => {
+    vi.useFakeTimers()
+    const px = 3
+    for (const [name, anim] of Object.entries(ANIMATIONS)) {
+      const { container, unmount } = render(<PixelKlay animation={name} px={px} />)
+      for (const f of anim.frames) {
+        const svg = container.querySelector('svg')
+        expect(svg, name).toHaveAttribute('width', String(anim.w * px))
+        expect(svg, name).toHaveAttribute('height', String(anim.h * px))
+        step(f.ms)
+      }
+      unmount()
+    }
+  })
+
+  it('renders one rect per coloured pixel of the composed frame', () => {
+    const { container } = render(<PixelKlay animation="tap" px={4} />)
+    const anim = ANIMATIONS.tap
+    const grid = composeFrame(anim, anim.frames[0])
+    const coloured = grid.join('').replace(/\./g, '').length
+    expect(container.querySelectorAll('rect')).toHaveLength(coloured)
+    expect(cellsOf(container, 4)).toEqual(cellsOfGrid(grid))
+    const svg = container.querySelector('svg')
+    expect(svg).toHaveAttribute('role', 'img')
+    expect(svg).toHaveAttribute('aria-label', 'Klay')
+    expect(svg.style.shapeRendering.toLowerCase()).toBe('crispedges')
+  })
+
+  it('stays on frame 0 while paused', () => {
+    vi.useFakeTimers()
+    const { container } = render(<PixelKlay animation="idle" paused />)
+    const before = container.querySelector('svg').innerHTML
+    step(5000)
+    step(5000)
+    expect(container.querySelector('svg').innerHTML).toBe(before)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('does not crash when animation switches to a shorter sequence mid-loop', () => {
+    vi.useFakeTimers()
+    const { container, rerender } = render(<PixelKlay animation="idle" />)
+    // Each advance is its own act() so the passive-effect flush (which
+    // schedules the *next* setTimeout) lands before the next advance.
+    // Walk idx to the last idle frame, past a placeholder's single frame.
+    const n = ANIMATIONS.idle.frames.length
+    expect(n).toBeGreaterThan(1)
+    for (let i = 0; i < n - 1; i++) step(ANIMATIONS.idle.frames[i].ms)
+    rerender(<PixelKlay animation="tap" />)
+    const expected = cellsOfGrid(composeFrame(ANIMATIONS.tap, ANIMATIONS.tap.frames[0]))
+    expect(cellsOf(container, 3)).toEqual(expected)
+    step(5000)
+    expect(container.querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelectorAll('rect').length).toBeGreaterThan(0)
+  })
+})
+
+describe('PixelKlay playOnce', () => {
+  const klayHasEyes = (container) =>
+    [...container.querySelectorAll('rect')].some((r) => r.getAttribute('fill') === PALETTE.k)
+
+  it('playOnce plays to restFrom, then blinks on the rest pose', () => {
+    vi.useFakeTimers()
+    // Deterministic draw: rest delay lands at the top of the band, the blink
+    // at the top of 120–160ms.
+    vi.spyOn(Math, 'random').mockReturnValue(0.999)
+    const anim = ANIMATIONS['tier-free']
+    const { restFrom, blinkEveryMs } = anim.playOnce
+    const rest = cellsOfGrid(composeFrame(anim, anim.frames[restFrom]))
+    const { container } = render(<PixelKlay animation="tier-free" playOnce />)
+    for (let i = 0; i < restFrom; i++) step(anim.frames[i].ms)
+    expect(cellsOf(container, 3)).toEqual(rest)
+
+    step(blinkEveryMs[1])
+    expect(klayHasEyes(container)).toBe(false)
+    const restKlay = anim.frames[restFrom].klay
+    const blinkFrame = { ...anim.frames[restFrom], klay: { ...restKlay, pose: blink(restKlay.pose) } }
+    expect(cellsOf(container, 3)).toEqual(cellsOfGrid(composeFrame(anim, blinkFrame)))
+
+    step(119) // still within the shortest blink (120ms)
+    expect(klayHasEyes(container)).toBe(false)
+    step(41) // past the longest blink (160ms)
+    expect(cellsOf(container, 3)).toEqual(rest)
+  })
+
+  it('playOnce runs the action frames once before resting (restFrom > 0, default config)', () => {
+    vi.useFakeTimers()
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    // No playOnce field → rests on the last frame, blinks every 4000–6000ms.
+    ANIMATIONS.__test = {
+      w: 24,
+      h: 30,
+      frames: [
+        { klay: { pose: SINK, x: 0 }, ms: 300, beat: 'act' },
+        { klay: { pose: BASE, x: 0, lift: 2 }, ms: 300, beat: 'act' },
+        { klay: { pose: BASE, x: 0 }, ms: 300, beat: 'hold' },
+      ],
+    }
+    try {
+      const anim = ANIMATIONS.__test
+      const { container } = render(<PixelKlay animation="__test" playOnce />)
+      expect(cellsOf(container, 3)).toEqual(cellsOfGrid(composeFrame(anim, anim.frames[0])))
+      step(300)
+      step(300)
+      const rest = cellsOfGrid(composeFrame(anim, anim.frames[2]))
+      expect(cellsOf(container, 3)).toEqual(rest)
+      step(3999) // never loops back to frame 0, no blink before the band
+      expect(cellsOf(container, 3)).toEqual(rest)
+      step(1)
+      expect(klayHasEyes(container)).toBe(false)
+      step(120)
+      expect(cellsOf(container, 3)).toEqual(rest)
+    } finally {
+      delete ANIMATIONS.__test
+    }
+  })
+
+  it('playOnce + reduced motion renders the rest frame with no timers', () => {
+    vi.useFakeTimers()
+    useReducedMotion.mockReturnValue(true)
+    const anim = ANIMATIONS['tier-free']
+    const { container } = render(<PixelKlay animation="tier-free" playOnce />)
+    expect(cellsOf(container, 3)).toEqual(cellsOfGrid(composeFrame(anim, anim.frames[anim.playOnce.restFrom])))
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})
