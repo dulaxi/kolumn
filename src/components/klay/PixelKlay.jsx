@@ -7,13 +7,15 @@ const DEFAULT_BLINK_EVERY_MS = [4000, 6000]
 const BLINK_MS = [120, 160]
 const between = ([min, max]) => Math.round(min + Math.random() * (max - min))
 
-// The frame with Klay's eyes (and any eyed layer's, e.g. a mushroom) shut.
-// Facing is applied before blinking so `front` still finds the eyes to
-// recentre; the blinked pose is then drawn as-is.
+// The frame with Klay's eyes shut. Only Klay's pose blinks: layers render
+// unchanged (a layer's `eyes` flag is reserved for Task 11, which authors
+// mushroom blinks in the mushroom's own colours — blink() would paint mauve
+// into a prop). Facing is applied before blinking so `front` still finds the
+// eyes to recentre; the blinked pose is then drawn as-is.
 function blinkFrame(frame) {
-  const klay = frame.klay && { ...frame.klay, pose: blink(face(frame.klay.pose, frame.klay.facing)), facing: 'right' }
-  const layers = frame.layers?.map((l) => (l.eyes ? { ...l, art: blink(l.art) } : l))
-  return { ...frame, klay, layers }
+  if (!frame.klay) return frame
+  const { pose, facing } = frame.klay
+  return { ...frame, klay: { ...frame.klay, pose: blink(face(pose, facing)), facing: 'right' } }
 }
 
 /**

@@ -171,6 +171,33 @@ describe('PixelKlay playOnce', () => {
     }
   })
 
+  it('rest blink leaves eyed layers unchanged (no mauve outside Klay)', () => {
+    vi.useFakeTimers()
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    // Klay on the left 24 columns; an eyed layer with `k` to his right.
+    const layer = { art: ['cccc', 'ckkc', 'SSSS'], x: 26, y: 20, eyes: true }
+    ANIMATIONS.__eyes = {
+      w: 32,
+      h: 28,
+      frames: [{ klay: { pose: BASE, x: 0 }, layers: [layer], ms: 300, beat: 'hold' }],
+    }
+    try {
+      const { container } = render(<PixelKlay animation="__eyes" playOnce />)
+      const layerCells = () => cellsOf(container, 3).filter((c) => +c.split(',')[0] >= 24)
+      const before = layerCells()
+      expect(before.some((c) => c.endsWith(PALETTE.k))).toBe(true)
+      step(4000) // rest blink fires
+      expect(klayHasEyes(container)).toBe(true) // layer's k survives
+      const klayCells = cellsOf(container, 3).filter((c) => +c.split(',')[0] < 24)
+      expect(klayCells.some((c) => c.endsWith(PALETTE.k))).toBe(false) // Klay blinked
+      expect(layerCells()).toEqual(before)
+      const mauve = [PALETTE.m, PALETTE.M]
+      expect(layerCells().some((c) => mauve.some((m) => c.endsWith(m)))).toBe(false)
+    } finally {
+      delete ANIMATIONS.__eyes
+    }
+  })
+
   it('playOnce + reduced motion renders the rest frame with no timers', () => {
     vi.useFakeTimers()
     useReducedMotion.mockReturnValue(true)
