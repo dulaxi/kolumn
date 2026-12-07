@@ -1,10 +1,11 @@
-# Kolumn — Project Context (development branch)
+# Kolumn — Project Context
 
-> **Branch-scoped CLAUDE.md.** This file is tuned for the `development` branch
-> and its current focus: polishing and re-architecting the AI workflow. The
-> `master` branch has its own broader CLAUDE.md. If you're starting a session
-> on a different branch, the contents below may not reflect that branch's
-> priorities.
+> **Branches.** `master` is the release branch — the clean, shipped version.
+> `development` is where work lands first; it is merged into `master` with a
+> `Merge development into master: <summary>` commit. Bigger pieces of work
+> get their own `feat/*` / `fix/*` branch (often in a `.claude/worktrees/`
+> worktree) and merge into `development` when done. Delete a branch once it
+> is merged. This file is the same on both branches.
 
 ## What this is
 
@@ -15,42 +16,30 @@ Claude operates the same data model through tools.
 Stack: **React 19 + Vite 7 + Tailwind v4 + Supabase (Postgres, Auth, Realtime,
 Edge Functions) + Anthropic Claude API**.
 
-## Active focus (May 2026, development branch)
+## Active focus (December 2026)
 
-**Board Builder.** A new top-level feature being scoped on this branch. Known
-shape so far:
+**Implementing Claude's design system across the app.** [DESIGN.md](DESIGN.md)
+is the canonical rulebook: claude.ai's *structure* (radius, sizing, spacing,
+restraint — measured from the live site, not guessed) with Kolumn's own
+identity (cream/ink/lime palette, Inter + Clash Grotesk + JetBrains Mono,
+Klay). The work is bringing every surface onto it:
 
-- Sidebar tab labeled **"Builder"** using the Phosphor `Blueprint` icon
-- Standalone page at the route `/build`
-- Sibling to the existing top-level tabs (Search, Chats, Workspace dropdown)
+- When matching a claude.ai surface, measure it (computed styles in a
+  browser, or the user's pasted DOM/CSS), map values onto DESIGN.md's
+  scales, and compare live in both themes. A value that fits no scale means
+  the scale needs a new step — add it to DESIGN.md first.
+- Settle taste calls with a temporary dev-only `/sandbox/*` comparison page,
+  then delete it.
+- Every decision is recorded in DESIGN.md, not here. Clear its "Known debt"
+  list as you go.
 
-**What it *does* is not yet designed.** Start with a brainstorming pass
-(`superpowers:brainstorming`) before touching code — the name "Board Builder"
-hints at a structured way to compose a board (templates? AI-assisted
-generation? Visual wireframing of columns + card types?), but those are
-guesses, not requirements. Get the user to nail down the actual feature
-before scaffolding the route or sidebar slot.
-
-The [AI Workflow](#ai-workflow-paused--backlog-preserved) section below is
-**paused, not abandoned.** Everything in that backlog (closing the tool-result
-loop, prompt caching split, persisting conversations, model ID consolidation,
-`classifyModel()` resolution, telemetry) is still real work to do — just not
-the active surface. Don't touch AI files except in passing.
-
-**Recent context** (just landed before the focus shift):
-
-- The Workspace dropdown was redesigned into a three-state selector with a
-  tight icon vocabulary that future workspace-adjacent work should respect.
-  See [Coherency Rules](#coherency-rules) → "Workspace icon vocabulary."
-- Bottom-left of the sidebar now shows `display_name` + capitalized `tier` in
-  a two-line block (replaces the prior single-line name + caret). The
-  `profile.tier` field is the source of truth (`'free' | 'pro' | 'team'`).
-
-The design system in [DESIGN.md](DESIGN.md) applies (claude.ai structure,
-Kolumn palette: Inter + Clash Grotesk + JetBrains Mono, 1px borders, the
-radius scale). If Builder introduces new icons,
-prefer extending the existing Phosphor vocabulary already in use over importing
-new symbols.
+**Parked (not abandoned):**
+- **Board Builder** — `/build` exists as a placeholder page with a
+  `Blueprint` sidebar tab. What it *does* is undesigned; brainstorm with the
+  user before building.
+- **AI workflow** — see [the AI section](#ai-workflow-paused--backlog-preserved);
+  its backlog is still real. Don't touch AI files except in passing.
+- **Klay remake** — runs in its own branch/worktree (`feat/klay-remake`).
 
 Bias: prefer extending an existing pattern over inventing a new one.
 
@@ -60,6 +49,7 @@ Bias: prefer extending an existing pattern over inventing a new one.
 npm run dev               # Vite dev server (port 5173)
 npm run build             # Production build (runs client build + build:prerender)
 npm run build:prerender   # SSR bundle + dist/<route>/index.html + sitemap.xml + robots.txt
+npm run og                # Regenerate public/og/*.png share images (renders /sandbox/asset-preview)
 npm run preview           # Preview production build (port 4173)
 npm run lint              # ESLint
 npm run test              # Vitest, single run
@@ -176,10 +166,10 @@ shape is a **board view toggle** (month/week grid of cards with
 
 ## AI Workflow (paused — backlog preserved)
 
-> The Claude agent **was** the active rework target until the focus shifted to
-> Board Builder (see [Active focus](#active-focus-may-2026-development-branch)).
-> Everything below is still accurate and the backlog at the end is still real
-> work — but touch these files only when Builder requires it. If you find
+> The Claude agent **was** an earlier rework target (see
+> [Active focus](#active-focus-december-2026)). Everything below is still
+> accurate and the backlog at the end is still real work — but touch these
+> files only when the active work requires it. If you find
 > yourself making non-trivial changes here without an explicit request,
 > stop and re-read the active focus section.
 
@@ -463,7 +453,7 @@ full schema — treat it as the source of truth.
 
 ## Conventions
 
-- **Commits**: conventional with scope — `feat(ai):`, `fix(chat):`, `style(ai):`, `refactor(board):`, `docs:`. On this branch most commits should use the `ai`, `chat`, or `prompt` scope.
+- **Commits**: conventional with scope — `feat(ai):`, `fix(chat):`, `style(ai):`, `refactor(board):`, `docs:`.
 - **Plans / specs**: `docs/superpowers/{plans,specs}/YYYY-MM-DD-<topic>.md`. Use the superpowers skills (`brainstorming` → `writing-plans` → `executing-plans`) for non-trivial work.
 - **Verifying changes**: `npm run build` for type/syntax sanity, `npm run test` for behavior, `npm run lint` for style.
 - **UI changes**: open the dev server in a browser and exercise the feature, including edge cases. Don't claim "done" without seeing it run.
