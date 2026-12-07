@@ -6,6 +6,30 @@
   --font-mono: 'JetBrains Mono', Menlo, monospace;
   --font-logo: 'Clash Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
+  /* Marketing page layout & type (DESIGN.md §9, claude.com structure,
+     decided 2026-12-07). Fluid: clamp(min, min + slope·(100vw − 20rem), max)
+     interpolates between 320px and 1440px wide; slope = Δpx / 1120. */
+  --page-margin: clamp(2rem, calc(2rem + (100vw - 20rem) * 0.02857), 4rem);     /* 32 → 64 */
+  --section-gap: clamp(6rem, calc(6rem + (100vw - 48rem) * 0.04762), 8rem);     /* 96 (≤768) → 128 */
+  /* Space between the nav and an inner page's first heading. The landing
+     page has its own hero and does not use it. */
+  --hero-top: clamp(7.5rem, calc(7.5rem + (100vw - 20rem) * 0.03214), 9.75rem); /* 120 → 156 */
+  /* h1 by page type: display = landing + index pages, title = inner pages,
+     article = blog posts and tutorials. Help articles stay at a fixed 36. */
+  --text-display: clamp(2.625rem, calc(2.625rem + (100vw - 20rem) * 0.02679), 4.5rem); /* 42 → 72 */
+  --text-display--line-height: 1.08;
+  --text-title: clamp(2.375rem, calc(2.375rem + (100vw - 20rem) * 0.02321), 4rem); /* 38 → 64 */
+  --text-title--line-height: 1.1;
+  --text-article: clamp(2.1875rem, calc(2.1875rem + (100vw - 20rem) * 0.01518), 3.25rem); /* 35 → 52 */
+  --text-article--line-height: 1.2;
+  --text-section: clamp(2.125rem, calc(2.125rem + (100vw - 20rem) * 0.01607), 3.25rem); /* h2 34 → 52 */
+  --text-section--line-height: 1.15;
+  /* Marketing running text: lead under a heading, and section copy. */
+  --text-lead: 1.25rem;     /* 20 */
+  --text-lead--line-height: 1.6;
+  --text-copy: 1.0625rem;   /* 17 */
+  --text-copy--line-height: 1.6;
+
   /* Phosphor palette */
   --color-cream: #F2EDE8;
   --color-cream-dark: #E8E2DB;
@@ -106,7 +130,6 @@
 
   --btn-primary-bg: #1B1B18;
   --btn-primary-text: #FFFFFF;
-  --btn-primary-hover: #333333;
   /* Theme-stable light-on-ink text for dark marketing sections (footer).
      Defined once; the dark block intentionally does not override them. */
   --text-on-ink: #F2EDE8;
@@ -193,7 +216,6 @@
 
   --btn-primary-bg: #E8E5E0;     /* was #C2D64A — cream button preserves "strongest contrast" CTA in dark, distinct from lime accent */
   --btn-primary-text: #1C1C1A;
-  --btn-primary-hover: #D6D2CC;  /* was #A8BA32 — slightly darker cream on hover */
 
   /* Dark-theme labels — text lifted to ~70% L for legibility on dark
      surfaces, bg deepened to ~17% L with reduced saturation. Hues match
@@ -407,6 +429,30 @@
   animation: dropdownOut var(--dur-overlay-out) ease-in forwards;
 }
 
+/* Marketing nav (DESIGN.md §9, claude.com, decided 2026-12-07).
+   Dropdown: slides down 8px on open (enter only; exit keeps the shared
+   dropdownOut), and the other links dim while one is hovered.
+   Mobile menu: the sheet fades down, then its rows rise in one after
+   another (--i = row index). claude.com uses a clip-path wipe; this is the
+   transform/opacity equivalent the motion rules allow. */
+@keyframes navMenuIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.nav-menu-panel.animate-dropdown {
+  animation: navMenuIn var(--dur-modal-in) var(--ease-enter);
+}
+.nav-menu-dim:has(a:hover) a:not(:hover) {
+  color: var(--text-muted);
+}
+.animate-nav-sheet {
+  animation: navMenuIn var(--dur-modal-in) var(--ease-enter);
+}
+.animate-nav-row {
+  animation: navMenuIn var(--dur-modal-in) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 30ms + 60ms);
+}
+
 /* Modal enter/exit — applied by the Modal primitive via data attributes.
    The panel rule targets the backdrop's layout children through the
    display:contents wrapper ([role] = the dialog wrapper), so consumers
@@ -506,6 +552,25 @@
    display headings via the font-heading utility (hero at 300, section and
    card titles at 425 like in-app page titles). The Sentient serif override
    was removed 2026-09-01 in the landing/product parity pass. */
+/* One container for every marketing section, the nav and the footer:
+   up to 1440px, side margin 32 → 64px (DESIGN.md §9). */
+@utility page-container {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+/* A tinted section band (DESIGN.md §9): the section keeps its container,
+   and the tint bleeds to both viewport edges through a spread shadow that
+   clip-path trims to the section's own height. Shadows never add
+   scrollable overflow, so this needs no full-width wrapper element. */
+@utility band {
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 100vmax var(--surface-raised);
+  clip-path: inset(0 -100vmax);
+}
+
 .landing-font {
   font-family: var(--font-sans);
 }
@@ -644,6 +709,7 @@
     .ghost-slot, .animate-slide-in-right, .animate-rise-in,
     .animate-fade-through-out, .animate-fade-through-in,
     .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+    .animate-nav-sheet, .animate-nav-row,
     .ai-skeleton-block, [class*="pill-bounce"],
     [data-modal-backdrop][data-animated],
     [data-modal-backdrop][data-animated] > [role] > *
@@ -656,6 +722,7 @@
   .ghost-slot, .animate-slide-in-right, .animate-rise-in,
   .animate-fade-through-out, .animate-fade-through-in,
   .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+  .animate-nav-sheet, .animate-nav-row,
   .ai-skeleton-block, [class*="pill-bounce"],
   [data-modal-backdrop][data-animated],
   [data-modal-backdrop][data-animated] > [role] > *

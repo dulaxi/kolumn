@@ -8,7 +8,7 @@ import { STATUS_COMPONENTS, STATE_COPY, overallStatus } from '../../content/stat
 // honestly, with room for a future provider to replace the hardcoded
 // `status` fields with live data.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 
 export default function StatusPage() {
   const overall = overallStatus(STATUS_COMPONENTS)
@@ -16,11 +16,11 @@ export default function StatusPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-16 pb-8`}>
-        <h1 className="font-heading font-[425] text-5xl text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4 max-w-xl">
+      <section className={`${SECTION} pt-(--hero-top) pb-8`}>
+        <h1 className="font-heading font-[425] text-title text-[var(--text-primary)] tracking-tight mb-4 max-w-xl">
           Kolumn status
         </h1>
-        <p className="text-lg text-[var(--text-secondary)] max-w-xl leading-relaxed">
+        <p className="text-lead text-[var(--text-secondary)] max-w-xl leading-relaxed">
           Kolumn does not yet have live monitoring connected. This page lists what Kolumn depends on so you can tell
           what might be affected — it can&rsquo;t yet tell you whether any of it is actually up.
         </p>
@@ -39,7 +39,7 @@ export default function StatusPage() {
 
       <section className={`${SECTION} pb-16`}>
         <h2 className="sr-only">Components</h2>
-        <div className="max-w-[850px] rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] divide-y divide-[var(--border-subtle)]">
+        <div className="max-w-[850px] rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] divide-y divide-[var(--border-subtle)]">
           {STATUS_COMPONENTS.map((component) => {
             const componentState = STATE_COPY[component.status] || STATE_COPY.unknown
             return (
@@ -58,7 +58,7 @@ export default function StatusPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mb-4">
           Past incidents
         </h2>

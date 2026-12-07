@@ -12,7 +12,7 @@ import { CONTACT_EMAIL } from '../../content/pricing'
 // labelled "Scenario" wherever it appears (see ScenarioTag). The disclosure
 // line under "Four scenarios" is load-bearing; do not remove it.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 
 export default function CustomersPage() {
   const featured = featuredStory()
@@ -20,10 +20,10 @@ export default function CustomersPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-20 pb-16`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-16`}>
         <div className="grid lg:grid-cols-[1fr_320px] gap-12 items-start">
           <div className="min-w-0">
-            <h1 className="font-heading font-[425] text-5xl sm:text-6xl tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[640px] mb-5">
+            <h1 className="font-heading font-[425] text-display tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[640px] mb-5">
               How people run their work on Kolumn
             </h1>
             <p className="text-xl leading-8 text-[var(--text-secondary)] max-w-[560px] mb-8">
@@ -32,10 +32,10 @@ export default function CustomersPage() {
               let us tell their story, they&rsquo;ll appear here first.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
+              <Button asChild size="cta">
                 <Link to="/onboarding">Start free</Link>
               </Button>
-              <Button asChild variant="ghost" size="lg">
+              <Button asChild variant="ghost" size="cta">
                 <Link to="/pricing">See pricing</Link>
               </Button>
             </div>
@@ -45,7 +45,7 @@ export default function CustomersPage() {
             <h2 className="sr-only">Featured scenario</h2>
             <Link
               to={`/customers/${featured.slug}`}
-              className="block rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-focus)] transition-colors duration-150"
+              className="block rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-focus)] transition-colors duration-150"
             >
               <div className="aspect-[16/9] bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
                 <BoardPreview columns={featured.boardPreview.columns} size="sm" />
@@ -65,7 +65,7 @@ export default function CustomersPage() {
       </section>
 
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
-        <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight mb-1">
+        <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-1">
           Four scenarios
         </h2>
         <p className="font-mono text-xs text-[var(--text-secondary)] mb-8">
@@ -78,8 +78,8 @@ export default function CustomersPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-sidebar)] p-8 grid md:grid-cols-2 gap-6 items-center">
+      <section className={`${SECTION} pb-(--section-gap)`}>
+        <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-sidebar)] p-6 sm:p-8 grid md:grid-cols-2 gap-6 items-center">
           <div>
             <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)] mb-2">Using Kolumn for real work?</h3>
             <p className="text-[var(--text-secondary)] leading-relaxed">
@@ -88,7 +88,7 @@ export default function CustomersPage() {
             </p>
           </div>
           <div className="md:justify-self-end">
-            <Button asChild variant="secondary" size="lg">
+            <Button asChild variant="secondary" size="cta">
               <a href={`mailto:${CONTACT_EMAIL}?subject=Our%20Kolumn%20story`}>Get in touch</a>
             </Button>
           </div>
@@ -97,14 +97,14 @@ export default function CustomersPage() {
 
       <section className="border-t border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-20 text-center`}>
-          <h2 className="font-heading font-[425] text-4xl sm:text-5xl tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
+          <h2 className="font-heading font-[425] text-section tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
             Try it on a board of your own
           </h2>
-          <p className="text-lg text-[var(--text-secondary)] mb-8">
+          <p className="text-lead text-[var(--text-secondary)] mb-8">
             Free tier, no card, a board in under a minute. Type the first three tasks into the pill and see what it
             does with them.
           </p>
-          <Button asChild size="lg">
+          <Button asChild size="cta">
             <Link to="/onboarding">Start free</Link>
           </Button>
         </div>

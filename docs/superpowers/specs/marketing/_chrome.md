@@ -206,9 +206,9 @@ level above; the landing may stay at 30px until it is next touched (§5).
 | Thing | Source | Kolumn |
 |---|---|---|
 | Chrome container (nav, footer) | 1440 max, 64px sides | `max-w-[90rem]` + `clamp(2rem, 1.43rem + 2.86vw, 4rem)` sides → **1312 @ 1440**, 32px @ ≤640 (existing landing nav container) |
-| Content container (sections) | 1312 | **`max-w-6xl` (1152px) `px-6 sm:px-10`** — the landing's section container. Wide sections (3-card pricing grids, galleries) may use `max-w-[74rem]` (1184) as `LandingPage` already does for plans. |
+| Content container (sections) | 1312 | **`page-container`** — the chrome's box (max 1440, `--page-margin` 32 → 64). Superseded 2026-12-07; see DESIGN.md §9. |
 | Prose container (articles, legal) | 660 (FAQ) | `max-w-2xl` (672px) |
-| Section vertical padding | 128 / 128 | **`py-20` (80px)** desktop, `py-14` (56px) mobile — matches the landing's rhythm. Page hero on hub pages: `pt-16 pb-20`. |
+| Section vertical padding | 128 / 128 | **`pb-(--section-gap)`** (fluid 96 → 128); first section `pt-(--hero-top)` (120 → 156 below the nav on inner pages, superseded 2026-12-07). Type, cards, FAQ, nav breakpoints and bands: DESIGN.md §9. |
 | Heading → body gap | 24–32 | `mb-3` heading→lead, `mb-12` intro block→content (landing convention) |
 | Grid gaps | 32 | **`gap-8` (32px)** desktop, `gap-4` (16px) mobile; 2-col hero `gap-10` (40px) |
 | Card / tile | 24px radius, 1px `rgb(209,207,197)`, 32px pad, white | **12px radius**, `1px solid var(--border-default)`, `p-6 sm:p-8`, `bg-[var(--surface-card)]`, **no shadow**. Cards inside a dark section: `bg-[var(--surface-raised)]`-equivalent is not available on ink — keep dark-section tiles borderless with a hairline (§5). |

@@ -28,4 +28,4 @@ export const TOOLBAR_ICON_BTN_GHOST =
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
 // the New chat / New build CTAs so they share the toolbar button behaviour.
 export const TOOLBAR_BTN_FILL_PRIMARY =
-  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
+  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow]'

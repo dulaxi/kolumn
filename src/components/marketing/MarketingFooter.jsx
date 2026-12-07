@@ -39,7 +39,7 @@ const TONES = {
 }
 
 const CONTAINER = 'max-w-[90rem] mx-auto'
-const CONTAINER_STYLE = { width: 'calc(100% - (2 * clamp(2rem, 1.43rem + 2.86vw, 4rem)))' }
+const CONTAINER_STYLE = { width: 'calc(100% - 2 * var(--page-margin))' }
 
 // §3.2: col 1 = Product, col 2 = Solutions, col 3 = Resources + Company
 // stacked, col 4 = Legal. Group Resources/Company by heading (rather than

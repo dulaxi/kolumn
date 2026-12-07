@@ -1410,7 +1410,7 @@ function HeroAuthCard() {
                 size="lg"
                 loading={checking}
                 loadingText="Checking"
-                className="w-full !text-base !rounded-[0.6rem]"
+                className="w-full !h-11 !text-base !rounded-[0.6rem]"
               >
                 Continue with email
               </Button>
@@ -1441,7 +1441,7 @@ function HeroAuthCard() {
                 loading={submitting}
                 loadingText="Signing in"
                 size="lg"
-                className="w-full !text-base !rounded-[0.6rem]"
+                className="w-full !h-11 !text-base !rounded-[0.6rem]"
               >
                 Sign in
               </Button>
@@ -1657,7 +1657,7 @@ export default function LandingPage() {
       <UseCaseShowcase />
 
       {/* ─── AI Demo Slider (Notes + Slack + Teams + Gmail) ─── */}
-      <section className="px-6 sm:px-10 pt-8 pb-20 max-w-6xl mx-auto">
+      <section className="band px-6 sm:px-10 py-20 max-w-6xl mx-auto">
         {/* Heading + intro centered */}
         <div className="text-center mb-12 max-w-2xl mx-auto">
           <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight mb-3">
@@ -1687,17 +1687,17 @@ export default function LandingPage() {
             Free for solo and small teams. Pro when you want unlimited AI.
           </p>
         </div>
-        <PlanGrid />
+        <PlanGrid className="max-w-[74rem] mx-auto" />
       </section>
 
       {/* ─── FAQ ─── */}
-      <section className="px-6 sm:px-10 py-20 max-w-6xl mx-auto">
+      <section className="band px-6 sm:px-10 py-20 max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight">
             Frequently asked questions
           </h2>
         </div>
-        <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+        <div className="flex flex-col max-w-[40rem] mx-auto">
           {FAQ.map((item, i) => (
             <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
           ))}

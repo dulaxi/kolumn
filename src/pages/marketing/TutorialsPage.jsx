@@ -5,14 +5,14 @@ import { TUTORIAL_TOPICS, tutorialsByTopic } from '../../content/tutorials'
 // Grouped by "what you're doing" (the AI, working together, getting around)
 // rather than by product, since Kolumn has one product. Static: no auth.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 
 export default function TutorialsPage() {
   return (
     <>
-      <section className={`${SECTION} pt-16 pb-12`}>
-        <h1 className="font-heading font-[425] text-4xl text-[var(--text-primary)] tracking-tight mb-4">Tutorials</h1>
-        <p className="text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+      <section className={`${SECTION} pt-(--hero-top) pb-12`}>
+        <h1 className="font-heading font-[425] text-display tracking-tight text-[var(--text-primary)] mb-4">Tutorials</h1>
+        <p className="text-lead text-[var(--text-secondary)] max-w-2xl leading-relaxed">
           Short guides to the parts of Kolumn worth learning on purpose. Most take under ten minutes. Each one ends
           with something on your board.
         </p>

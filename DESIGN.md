@@ -6,7 +6,7 @@ any of them disagree with this file, this file wins and the other one is the
 bug. Token *values* live in `src/index.css`; this file says what they mean and
 when to use them.
 
-Last reconciled: 2026-12-06.
+Last reconciled: 2026-12-07.
 
 ---
 
@@ -27,6 +27,11 @@ Workflow when matching a claude.ai surface:
 Measured from claude.ai (2026-12-06, its `cds` system): radius tokens
 sm 8px / base 8px / lg 10px; 28–32px controls → 8px; 40px buttons and
 inputs → 10px; plan cards → 24px; auth card → 32px.
+
+Measured from claude.com, the marketing site (2026-12-07): full sheet in
+[docs/design-reference/claude-com-landing.md](docs/design-reference/claude-com-landing.md).
+It is a different system from the claude.ai app. Where the two disagree, a
+decision below says which one Kolumn follows (buttons follow claude.com).
 
 ---
 
@@ -102,17 +107,20 @@ Tailwind class in the middle column.
 | px | Class | Use |
 |---|---|---|
 | **6** | `rounded-md` | Chips, badges, tags, segmented-control thumb |
-| **8** | `rounded-lg` | Controls under 40px tall: buttons sm/md, inputs, menu items |
-| **10** | `rounded-[10px]` | Controls 40px+ tall (Button lg/xl/icon-lg); floating overlays: popover, dropdown, toast, inline notice |
-| **12** | `rounded-xl` | Panels, modals, tiles, marketing cards |
-| **16** | `rounded-2xl` | Kanban card surfaces only (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) — deliberate, don't "fix" |
+| **8** | `rounded-lg` | **Every `Button` size** (28 / 36 / 40px, icon buttons too); inputs, menu items |
+| **10** | `rounded-[10px]` | Floating overlays: popover, dropdown, toast, inline notice |
+| **12** | `rounded-xl` | Panels, modals, tiles, nav dropdown panel |
+| **16** | `rounded-2xl` | Kanban card surfaces (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) — deliberate, don't "fix". Marketing: small tiles (connectors, comparison facts) and plan cards on a phone |
 | **20** | `rounded-[20px]` | AI composers: chat input, expanded QuickAdd pill |
-| **24** | `rounded-3xl` | Plan / upsell cards (Upgrade to Pro, onboarding plan grid) — matches claude.ai's plan cards |
+| **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card (feature, story, post, tutorial, support) — matches claude.com |
+| **32** | `rounded-[2rem]` | Marketing feature panels and closing CTA panels (from `md`), landing hero illustration frames |
 
 Named exceptions (allowed, don't spread):
 - Chat bubble: `rounded-[18px]` with a `rounded-br-[4px]` tail.
 - Collapsed QuickAdd pill: `rounded-[14px]`.
 - Landing hero illustration frames: 24px / 28px.
+- Landing sign-in card: 44px fields and buttons at `rounded-[0.6rem]` inside
+  the 32px card — mirrors claude.com's own auth card (§0).
 - Checkboxes 4px; micro marks (audio bars, inline highlights) 1–3px.
 
 Anything else is drift.
@@ -138,6 +146,18 @@ Anything else is drift.
 
 - **Buttons:** `primary` (ink) · `secondary` · `ghost` · `destructive` (red).
   No lime variant — it was removed and must not come back.
+  Decided 2026-12-07 (claude.com structure, `/sandbox/buttons` comparison):
+  - **Sizes:** sm 28 · md 36 · lg/xl 40px tall (xl = lg with 16px text);
+    icon buttons the same squares. All 8px radius.
+  - **Hover:** solid fills (primary, destructive) never change colour — they
+    grow a 2px ring of their own colour (`box-shadow: 0 0 0 2px`).
+    Secondary draws its border as a 1px `--color-sand` ring; on hover it
+    steps out to a 1px page-colour gap + 1px `--color-mist`. Ghost keeps a
+    `--color-cream` fill hover.
+  - **Press:** `scale(0.985)`.
+  - **Keyboard focus:** a real `outline`, 2px solid `--border-focus` (ink in
+    light, near-white in dark), offset 4px. Never a lime ring; never a
+    box-shadow ring (those vanish in forced-colors mode).
 - **Tooltips** replace `title=` attributes.
 - **Icons:** Phosphor only (`@phosphor-icons/react`; the `ph` icon font for
   DB-stored card icons). Prefer extending the vocabulary already in use.
@@ -160,7 +180,8 @@ Anything else is drift.
 
 - Durations/easings only from `--dur-*` / `--ease-*` tokens; JS timers mirror
   them in `src/constants/motion.js` — keep the pair in sync.
-- Animate only `transform` and `opacity`.
+- Animate only `transform` and `opacity`. One named exception: `Button`'s
+  hover ring transitions `box-shadow` (200ms) — don't spread it.
 - Reduced motion has two triggers (OS setting + Settings → Accessibility).
   Every new animation class goes in **both** selector lists in `index.css`;
   JS animation checks `useReducedMotion()`.
@@ -179,10 +200,64 @@ story, never on every list, and is never named in marketing copy.
 
 ## 9. Marketing pages
 
-Same system, plus: one h1 per page, no heading-level skips, sections
-`max-w-6xl px-6 sm:px-10 py-20`, prose `max-w-2xl`. Marketing cards are 12px
-(the 16px kanban exception doesn't apply). Details in the `marketing-page`
-skill.
+Same system, plus: one h1 per page, no heading-level skips, prose
+`max-w-2xl`. Details in the `marketing-page` skill.
+
+**Layout & type (decided 2026-12-07, matches claude.com).** Every section
+uses `page-container` — the same box as the nav and footer: max 1440, side
+margin `--page-margin` fluid 32 → 64. Sections are separated by
+`--section-gap` (fluid 96 → 128, as bottom padding: `pb-(--section-gap)`);
+the first section starts `pt-(--hero-top)`. Headings scale with the
+viewport, no breakpoint jumps; section h2 is `text-section` (34 → 52). All
+are `clamp()` tokens in `@theme`, interpolating between 320 and 1440 wide.
+Full-bleed ink bands use `py-(--section-gap) px-(--page-margin)`.
+Measurements: `docs/design-reference/claude-com-landing.md` (§6 for the
+page types below).
+
+**Everything else (decided 2026-12-07, all claude.com, picked on
+`/sandbox/match`):**
+
+- **h1 by page type.** `text-display` (42 → 72) on the landing and index
+  pages (blog, customers, features, solutions, templates, tutorials,
+  comparisons, support, connectors). `text-title` (38 → 64) on inner pages
+  (pricing, a feature, a solution, a comparison, a template, a customer
+  story, about, careers, security, status, changelog). `text-article`
+  (35 → 52) on blog posts and tutorials. Help articles keep their fixed 36.
+- **Space above the h1** on every page but the landing: `--hero-top`,
+  120 → 156 below the nav. (The landing has its own hero.)
+- **Running text.** Lead under a heading `text-lead` (20/32); section and
+  card copy `text-copy` (17/27); 15/24 stays for small print. Column / card
+  titles `text-[19px]` in the heading font.
+- **Articles** (`src/components/marketing/articleStyles.js`, shared by
+  `Prose` and the tutorial markdown map): body 20/32 (19 on a phone), h2 36
+  (28 phone) with 54 above and 18 below, h3 24, list items 10 apart, link
+  underline offset 3, 640 column.
+- **Cards.** Content cards 24px corners, `p-6 sm:p-8`. Small tiles 16px,
+  `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
+  cards 24px (16 on a phone), `p-6 sm:p-8`, 32px titles. The in-app plan
+  picker keeps the product's 12px card.
+- **Calls to action:** `Button size="cta"` — 40px, 17px w500 text, 24px
+  sides. Every hero, plan card and closing band uses it.
+- **Pricing table:** cells 14px with 16px padding (12px, 16×8 on a phone);
+  column headers 15px bold.
+- **FAQ** (`FaqItem`): 32px row padding (28 phone), 19px heading-font
+  question, 17px answer, 0.5px divider, plus ↔ minus. The list is a 640px
+  column with no gap between rows.
+- **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
+  group title, the other links dim while one is hovered (`.nav-menu-dim`),
+  slides down 8px on open (`.nav-menu-panel`).
+- **Nav breakpoints:** full bar from 1104. From 834 to 1104 the links hide,
+  Sign in / Get started stay, and the menu is a 480px sheet from the right
+  over a light ink scrim. Under 834 it is a full-width sheet: fold-open
+  sections, buttons pinned at the bottom. Bar and sheet use
+  `--page-margin`, so the logo lines up with the content. The sheet fades
+  down and its rows rise in one after another; claude.com uses a clip-path
+  wipe, which §7's transform/opacity rule rules out.
+- **Tinted bands:** the `band` utility puts a section on `--surface-raised`,
+  full-bleed, without a wrapper. Used for the FAQ on pages that end with
+  one, and the landing's demo and FAQ sections, so long pages alternate.
+  A band section pads both ends (`py-(--section-gap)`), and so does the
+  section right after it.
 
 ---
 
@@ -200,7 +275,5 @@ skill.
 
 - `src/utils/toast.js` hard-codes hex fills and the ink border instead of
   tokens.
-- `Button`'s keyboard focus ring is lime-dark — conflicts with "no lime
-  ring"; should become ink like inputs.
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.

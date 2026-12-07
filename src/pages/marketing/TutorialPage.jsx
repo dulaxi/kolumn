@@ -5,6 +5,7 @@ import { ArrowLeft, Clock, Sparkle, Crown } from '@phosphor-icons/react'
 import Button from '../../components/ui/Button'
 import InlineNotice from '../../components/ui/InlineNotice'
 import TutorialCard from '../../components/tutorials/TutorialCard'
+import { ARTICLE } from '../../components/marketing/articleStyles'
 import { getTutorial, relatedTutorials } from '../../content/tutorials'
 
 // /tutorials/<slug> — one component renders any tutorial. Spec:
@@ -21,23 +22,23 @@ import { getTutorial, relatedTutorials } from '../../content/tutorials'
 // component map below mirrors src/components/marketing/Prose.jsx's type
 // scale exactly, wrapped in the same `flex flex-col gap-5` rhythm, so a
 // migrated tutorial renders identically to its old block-array body.
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 
 const markdownComponents = {
   h2: ({ children }) => (
-    <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mt-12 mb-4">{children}</h2>
+    <h2 className={ARTICLE.h2}>{children}</h2>
   ),
   h3: ({ children }) => (
-    <h3 className="font-heading font-[425] text-xl text-[var(--text-primary)] tracking-tight mt-8 mb-3">{children}</h3>
+    <h3 className={ARTICLE.h3}>{children}</h3>
   ),
-  p: ({ children }) => <p className="text-[17px] leading-7 text-[var(--text-primary)]">{children}</p>,
+  p: ({ children }) => <p className={ARTICLE.body}>{children}</p>,
   ul: ({ children }) => (
-    <ul className="pl-6 flex flex-col gap-2 text-[17px] leading-7 text-[var(--text-primary)] list-disc marker:text-[var(--text-muted)]">
+    <ul className={`${ARTICLE.list} list-disc`}>
       {children}
     </ul>
   ),
   ol: ({ children }) => (
-    <ol className="pl-6 flex flex-col gap-2 text-[17px] leading-7 text-[var(--text-primary)] list-decimal marker:text-[var(--text-muted)]">
+    <ol className={`${ARTICLE.list} list-decimal`}>
       {children}
     </ol>
   ),
@@ -60,16 +61,13 @@ const markdownComponents = {
     </code>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="border-l-2 border-[var(--border-default)] pl-5 text-[17px] leading-7 text-[var(--text-secondary)] italic">
+    <blockquote className={ARTICLE.quote}>
       {children}
     </blockquote>
   ),
   strong: ({ children }) => <strong className="text-[var(--text-primary)] font-semibold">{children}</strong>,
   a: ({ children, href }) => (
-    <a
-      href={href}
-      className="text-[var(--text-primary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
-    >
+    <a href={href} className={ARTICLE.link}>
       {children}
     </a>
   ),
@@ -82,10 +80,10 @@ export default function TutorialPage({ slug: slugProp }) {
 
   if (!tutorial) {
     return (
-      <section className={`${SECTION} py-24 text-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
         <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Tutorial not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That tutorial doesn&rsquo;t exist, or the link is wrong.</p>
-        <Button asChild size="lg">
+        <Button asChild size="cta">
           <Link to="/tutorials">Back to all tutorials</Link>
         </Button>
       </section>
@@ -104,10 +102,10 @@ export default function TutorialPage({ slug: slugProp }) {
           >
             <ArrowLeft size={14} /> Tutorials
           </Link>
-          <h1 className="font-heading font-[425] text-4xl leading-[1.15] tracking-tight text-[var(--text-primary)] mb-3">
+          <h1 className="font-heading font-[425] text-article tracking-tight text-[var(--text-primary)] mb-3">
             {tutorial.title}
           </h1>
-          <p className="text-lg text-[var(--text-secondary)] mb-6">{tutorial.summary}</p>
+          <p className="text-lead text-[var(--text-secondary)] mb-6">{tutorial.summary}</p>
           <div className="flex flex-wrap items-center gap-2 mb-6">
             {tutorial.minutes != null && (
               <span className="font-mono text-xs inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-[var(--border-default)] text-[var(--text-secondary)]">
@@ -119,7 +117,7 @@ export default function TutorialPage({ slug: slugProp }) {
               {tutorial.tier === 'pro' ? 'Pro' : 'Free'}
             </span>
           </div>
-          <Button asChild size="lg" className="w-fit">
+          <Button asChild size="cta" className="w-fit">
             <Link to="/onboarding">Open Kolumn</Link>
           </Button>
         </div>
@@ -142,7 +140,7 @@ export default function TutorialPage({ slug: slugProp }) {
       </section>
 
       {related.length > 0 && (
-        <section className={`${SECTION} pb-20 max-w-[768px] border-t border-[var(--border-subtle)] pt-12`}>
+        <section className={`${SECTION} pb-(--section-gap) max-w-[768px] border-t border-[var(--border-subtle)] pt-12`}>
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mb-6">Next up</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             {related.map((t, i) => (

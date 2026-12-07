@@ -10,8 +10,8 @@ import { TEMPLATES, TEMPLATE_FAQ } from '../../content/templates'
 // /templates — the gallery. Spec: docs/superpowers/specs/marketing/templates.md §G1-G6.
 // Chip row replaces the source's 304px filter rail (12 tiles don't justify one).
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
-const H2 = 'font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight'
+const SECTION = 'page-container'
+const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
 
 const CHIP_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -29,17 +29,17 @@ export default function TemplatesPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-16 pb-10 text-center`}>
-        <h1 className="font-heading font-[425] text-5xl sm:text-6xl text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4">
+      <section className={`${SECTION} pt-(--hero-top) pb-10 text-center`}>
+        <h1 className="font-heading font-[425] text-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4">
           Boards that start with the right columns
         </h1>
-        <p className="text-lg text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+        <p className="text-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
           Pick a template, get a board with columns and a few starter cards already on it. Rename anything, delete
           anything — it&rsquo;s a normal board from the first second.
         </p>
       </section>
 
-      <section className={`${SECTION} pb-20`} id="gallery">
+      <section className={`${SECTION} pb-(--section-gap)`} id="gallery">
         <h2 className="sr-only">Templates</h2>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <span className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
@@ -68,7 +68,7 @@ export default function TemplatesPage() {
         )}
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="max-w-3xl mx-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-8">
           <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)] mb-2">Don&rsquo;t see yours?</p>
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] mb-3">
@@ -78,17 +78,17 @@ export default function TemplatesPage() {
             Type &ldquo;set up a board for a podcast launch&rdquo; into the pill on any board and Kolumn adds the
             first cards for you. Templates are just a head start.
           </p>
-          <Button asChild size="lg">
+          <Button asChild size="cta">
             <Link to="/onboarding">Create a free account</Link>
           </Button>
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} band py-(--section-gap)`}>
         <div className="text-center mb-12">
           <h2 className={H2}>Frequently asked questions</h2>
         </div>
-        <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+        <div className="flex flex-col max-w-[40rem] mx-auto">
           {TEMPLATE_FAQ.map((item, i) => (
             <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
           ))}

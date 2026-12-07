@@ -10,7 +10,7 @@ import { getPost, relatedPosts, BLOG_TAGS } from '../../content/blog'
 // docs/superpowers/specs/marketing/blog.md §3 (post). Posts are undated —
 // no publication date or author name is shown, because none exist honestly.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 
 function tagLabel(tag) {
   return BLOG_TAGS.find((t) => t.id === tag)?.label || tag
@@ -23,10 +23,10 @@ export default function BlogPostPage({ slug: slugProp }) {
 
   if (!post) {
     return (
-      <section className={`${SECTION} py-24 text-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
         <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Post not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That post doesn&rsquo;t exist, or the link is wrong.</p>
-        <Button asChild size="lg">
+        <Button asChild size="cta">
           <Link to="/blog">Back to the blog</Link>
         </Button>
       </section>
@@ -51,10 +51,10 @@ export default function BlogPostPage({ slug: slugProp }) {
               {tagLabel(post.tag)}
             </span>
           </div>
-          <h1 className="font-heading font-[425] text-4xl sm:text-5xl leading-[1.1] tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-heading font-[425] text-article tracking-tight text-[var(--text-primary)]">
             {post.title}
           </h1>
-          <p className="text-xl text-[var(--text-secondary)] leading-relaxed mt-4">{post.summary}</p>
+          <p className="text-lead text-[var(--text-secondary)] mt-4">{post.summary}</p>
         </div>
       </section>
 

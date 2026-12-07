@@ -3,7 +3,9 @@ import { CheckCircle, Minus } from '@phosphor-icons/react'
 // Pricing spec §3.5: sticky header, ~52px rows with hairlines, ink filled
 // check for yes, faint minus for no, mono strings for values. A real <table>
 // so screen readers get row/column semantics; the header sticks under the
-// 84px nav (72px on mobile).
+// 84px nav (72px on mobile). Cell metrics match claude.com's pricing table
+// (DESIGN.md §9, 2026-12-07): 14px cells with 16px padding (12px, 16×8 on a
+// phone), 15px bold column headers.
 
 function Cell({ value }) {
   if (value === true) {
@@ -12,7 +14,7 @@ function Cell({ value }) {
   if (value === false) {
     return <Minus size={16} weight="light" aria-label="Not included" className="inline-block text-[var(--text-faint)]" />
   }
-  return <span className="font-mono text-xs text-[var(--text-secondary)]">{value}</span>
+  return <span className="font-mono text-xs sm:text-sm text-[var(--text-secondary)]">{value}</span>
 }
 
 export default function CompareTable({ comparison }) {
@@ -27,7 +29,7 @@ export default function CompareTable({ comparison }) {
               <th
                 key={name}
                 scope="col"
-                className="font-heading font-[425] text-base sm:text-lg text-[var(--text-primary)] text-center py-3 px-2 w-[18%] sm:w-[16%]"
+                className="font-bold text-[13px] sm:text-[15px] text-[var(--text-primary)] text-center py-4 px-2 sm:px-4 w-[18%] sm:w-[16%]"
               >
                 {name}
               </th>
@@ -37,11 +39,11 @@ export default function CompareTable({ comparison }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.label} className="border-b border-[var(--border-subtle)]">
-              <th scope="row" className="text-left font-normal text-sm text-[var(--text-primary)] py-3 pr-4 min-h-[52px]">
+              <th scope="row" className="text-left font-normal text-xs sm:text-sm text-[var(--text-primary)] py-4 pr-2 sm:pr-4">
                 {row.label}
               </th>
               {row.cells.map((cell, i) => (
-                <td key={columns[i]} className="text-center py-3 px-2 align-middle">
+                <td key={columns[i]} className="text-center py-4 px-2 sm:px-4 align-middle">
                   <Cell value={cell} />
                 </td>
               ))}

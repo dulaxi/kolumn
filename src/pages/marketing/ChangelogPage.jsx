@@ -11,7 +11,7 @@ import { CHANGELOG_ENTRIES, CHANGELOG_TAGS, changelogMonthGroups } from '../../c
 // src/content/changelog.js. No version numbers: Kolumn is a web app, and
 // the version you have is the one that's live.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 const CHIP_OPTIONS = [{ value: 'all', label: 'All' }, ...CHANGELOG_TAGS.map((t) => ({ value: t.id, label: t.label }))]
 
 export default function ChangelogPage() {
@@ -30,13 +30,13 @@ export default function ChangelogPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-16 pb-8`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-8`}>
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
           <div>
-            <h1 className="font-heading font-[425] text-4xl sm:text-5xl tracking-tight text-[var(--text-primary)] mb-3">
+            <h1 className="font-heading font-[425] text-title tracking-tight text-[var(--text-primary)] mb-3">
               Changelog
             </h1>
-            <p className="text-lg text-[var(--text-secondary)] max-w-2xl">
+            <p className="text-lead text-[var(--text-secondary)] max-w-2xl">
               Every change you&rsquo;d notice, dated and tagged. No version numbers — Kolumn is a web app; the version
               you have is the one that&rsquo;s live.
             </p>
@@ -60,7 +60,7 @@ export default function ChangelogPage() {
         <ChangelogEntryRow entry={latest} large />
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-10 mb-2">
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight">All changes</h2>
           <SegmentedControl ariaLabel="Filter by type" options={CHIP_OPTIONS} value={tag} onChange={setTag} />

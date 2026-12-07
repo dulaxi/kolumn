@@ -16,8 +16,8 @@ import { FEATURE_PAGES } from '../../content/features'
 // Sibling banner → Closing band. Section order and copy come entirely from
 // FEATURE_PAGES[slug]; unknown slugs fall back to the hub.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
-const H2 = 'font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight text-center'
+const SECTION = 'page-container'
+const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight text-center'
 
 // Covers every `icon` value used across FEATURE_PAGES: the six-up grid
 // items and the sibling-banner icon (which reuses the hub's feature icons,
@@ -35,18 +35,18 @@ function GridIcon({ name, ...props }) {
 
 function Hero({ hero }) {
   return (
-    <section className={`${SECTION} pt-16 pb-6 text-center`}>
+    <section className={`${SECTION} pt-(--hero-top) pb-6 text-center`}>
       <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-[12px] text-[var(--text-secondary)]">
         {hero.tag}
       </span>
-      <h1 className="font-heading font-[300] text-5xl sm:text-6xl tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-3xl mx-auto mb-5">
+      <h1 className="font-heading font-[300] text-title tracking-tight text-[var(--text-primary)] max-w-3xl mx-auto mb-5">
         {hero.h1}
       </h1>
       <p className="text-[21px] leading-8 text-[var(--text-secondary)] max-w-[700px] mx-auto mb-8">
         {hero.subhead}
       </p>
       <div className="flex flex-col items-center gap-3 mb-14">
-        <Button asChild size="lg">
+        <Button asChild size="cta">
           <Link to={hero.cta.to}>{hero.cta.label}</Link>
         </Button>
         <p className="font-mono text-[12px] text-[var(--text-muted)]">
@@ -65,7 +65,7 @@ function HeroDemo({ demo }) {
   if (!demo) return null
   const isPill = 'input' in demo
   return (
-    <div className="max-w-2xl mx-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 text-left">
+    <div className="max-w-2xl mx-auto rounded-3xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8 text-left">
       {isPill ? (
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
           <div className="flex items-center gap-2 text-[15px] text-[var(--text-primary)] mb-3">
@@ -106,7 +106,7 @@ function HeroDemo({ demo }) {
 
 function HowItWorks({ rows }) {
   return (
-    <section className={`${SECTION} py-20`}>
+    <section className={`${SECTION} py-(--section-gap)`}>
       <h2 className={`${H2} mb-14`}>How it works</h2>
       <div className="flex flex-col gap-14 max-w-3xl mx-auto">
         {rows.map((row, i) => (
@@ -116,7 +116,7 @@ function HowItWorks({ rows }) {
             </div>
             <div>
               <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)] mb-2">{row.h3}</h3>
-              <p className="text-[17px] leading-7 text-[var(--text-secondary)]">{row.body}</p>
+              <p className="text-copy text-[var(--text-secondary)]">{row.body}</p>
             </div>
           </div>
         ))}
@@ -129,7 +129,7 @@ function TryIt({ tabs }) {
   const [active, setActive] = useState(tabs[0].key)
   const tab = tabs.find((t) => t.key === active) || tabs[0]
   return (
-    <section className={`${SECTION} py-20`}>
+    <section className={`${SECTION} pb-(--section-gap)`}>
       <h2 className={`${H2} mb-8`}>Try it</h2>
       <div className="flex justify-center mb-8">
         <SegmentedControl
@@ -139,7 +139,7 @@ function TryIt({ tabs }) {
           onChange={setActive}
         />
       </div>
-      <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 sm:p-10 max-w-4xl mx-auto">
+      <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16 max-w-4xl mx-auto">
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-[14px] text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
           {tab.prompt}
         </div>
@@ -154,13 +154,13 @@ function TryIt({ tabs }) {
 
 function WhatItCanDo({ grid }) {
   return (
-    <section className={`${SECTION} py-20`}>
+    <section className={`${SECTION} pb-(--section-gap)`}>
       <h2 className={`${H2} mb-12`}>What it can do</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-10 [&>*:not(:nth-child(3n+1))]:sm:border-l [&>*:not(:nth-child(3n+1))]:sm:border-[var(--border-subtle)] [&>*:not(:nth-child(3n+1))]:sm:pl-8">
         {grid.map((item) => (
           <div key={item.h3}>
             <GridIcon name={item.icon} size={24} weight="regular" className="text-[var(--text-secondary)] mb-3" />
-            <h3 className="font-heading font-[425] text-lg text-[var(--text-primary)] mb-1.5">{item.h3}</h3>
+            <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-1.5">{item.h3}</h3>
             <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{item.body}</p>
           </div>
         ))}
@@ -171,12 +171,12 @@ function WhatItCanDo({ grid }) {
 
 function Plans({ plans }) {
   return (
-    <section className={`${SECTION} py-20`}>
+    <section className={`${SECTION} pb-(--section-gap)`}>
       <h2 className={`${H2} mb-12`}>Plans</h2>
       <div className="max-w-3xl mx-auto divide-y divide-[var(--border-subtle)]">
         {[plans.free, plans.pro].map((plan) => (
           <div key={plan.name} className="py-6 grid sm:grid-cols-[18rem_1fr] gap-3 sm:gap-8 items-start">
-            <h3 className="font-heading font-[425] text-xl text-[var(--text-primary)] flex items-center gap-2">
+            <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] flex items-center gap-2">
               <Check size={18} weight="bold" className="text-[var(--accent-lime-dark)]" />
               {plan.name}
             </h3>
@@ -197,9 +197,9 @@ function Plans({ plans }) {
 
 function Faq({ faq }) {
   return (
-    <section className={`${SECTION} pb-20`}>
+    <section className={`${SECTION} band py-(--section-gap)`}>
       <h2 className={`${H2} mb-12`}>Frequently asked questions</h2>
-      <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+      <div className="flex flex-col max-w-[40rem] mx-auto">
         {faq.map((item, i) => (
           <FaqItem
             key={item.q}
@@ -220,13 +220,13 @@ function Faq({ faq }) {
 
 function SiblingBanner({ sibling }) {
   return (
-    <section className={`${SECTION} pb-20`}>
-      <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
+    <section className={`${SECTION} py-(--section-gap)`}>
+      <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
         <div className="flex-1 flex items-start gap-3">
           <GridIcon name={sibling.icon} size={22} weight="regular" className="text-[var(--text-secondary)] shrink-0 mt-1" />
           <div>
-            <h3 className="font-heading font-[425] text-lg text-[var(--text-primary)] mb-1">{sibling.h3}</h3>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{sibling.body}</p>
+            <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-1">{sibling.h3}</h3>
+            <p className="text-copy text-[var(--text-secondary)]">{sibling.body}</p>
           </div>
         </div>
         <Button asChild variant="secondary" size="sm" className="shrink-0">
@@ -239,14 +239,14 @@ function SiblingBanner({ sibling }) {
 
 function ClosingBand({ closing }) {
   return (
-    <section className="bg-[var(--color-ink)] py-20 px-6 sm:px-10">
+    <section className="bg-[var(--color-ink)] py-(--section-gap) px-(--page-margin)">
       <div className="max-w-2xl mx-auto text-center">
-        <h2 className="font-heading font-[425] text-4xl text-[var(--text-on-ink)] tracking-tight mb-8">
+        <h2 className="font-heading font-[425] text-section text-[var(--text-on-ink)] tracking-tight mb-8">
           {closing.h2}
         </h2>
         <Link
           to={closing.cta.to}
-          className="inline-flex items-center justify-center h-11 px-6 rounded-lg font-medium text-[15px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
         >
           {closing.cta.label}
         </Link>

@@ -31,8 +31,11 @@ export default function PlanCard({
   // stays at the product's 14px body size.
   const detail = isPicker ? 'text-sm' : 'text-base'
 
+  // Marketing cards follow claude.com's plan cards (DESIGN.md §9,
+  // 2026-12-07): 24px corners and 32px padding (16 / 24 on a phone), 40px
+  // CTA with 17px text. The in-app picker keeps the product's 12px card.
   const wrapperClasses = [
-    'relative rounded-xl p-7 flex flex-col text-left',
+    isPicker ? 'relative rounded-xl p-7 flex flex-col text-left' : 'relative rounded-2xl sm:rounded-3xl p-6 sm:p-8 flex flex-col text-left',
     plan.primaryCta ? 'border-2' : 'border',
     plan.ghost
       ? 'bg-[var(--surface-page)] border-[var(--color-sand)]'
@@ -46,9 +49,10 @@ export default function PlanCard({
   // three cards' buttons line up on the same baseline even when
   // bullet counts differ between tiers.
   const ctaBaseClasses = [
-    'mt-auto inline-flex items-center justify-center gap-2 h-11 rounded-[0.6rem] text-base font-medium transition-colors',
+    'mt-auto inline-flex items-center justify-center gap-2 font-medium transition-[color,background-color,border-color,box-shadow]',
+    isPicker ? 'h-11 rounded-[0.6rem] text-base' : 'h-10 px-6 rounded-lg text-[17px]',
     plan.primaryCta
-      ? 'bg-[var(--text-primary)] text-white hover:bg-[var(--btn-primary-hover)]'
+      ? 'bg-[var(--text-primary)] text-white hover:shadow-[0_0_0_2px_var(--text-primary)]'
       : 'bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--color-sand)] hover:border-[var(--text-primary)]',
     'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--surface-hover)]',
   ].join(' ')
@@ -66,7 +70,7 @@ export default function PlanCard({
         </div>
       )}
 
-      <h3 className="text-3xl font-normal tracking-tight text-[var(--text-primary)] font-logo">
+      <h3 className={`${isPicker ? 'text-3xl' : 'text-[32px]'} font-normal tracking-tight text-[var(--text-primary)] font-logo`}>
         {plan.name}
       </h3>
       <p className={`${detail} text-[var(--text-secondary)] mb-6`}>{plan.tagline}</p>

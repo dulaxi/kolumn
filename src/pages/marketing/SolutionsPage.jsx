@@ -7,8 +7,8 @@ import { SOLUTIONS, GROUPS, PIECES } from '../../content/solutions'
 // → "what every board comes with" → CTA band. Not routed yet (the caller
 // wires marketing-routes.js separately).
 
-const SECTION = 'max-w-6xl mx-auto px-6 sm:px-10'
-const H2 = 'font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)]'
+const SECTION = 'page-container'
+const H2 = 'font-heading font-[425] text-section tracking-tight text-[var(--text-primary)]'
 
 function TileGroup({ group }) {
   return (
@@ -25,7 +25,7 @@ function TileGroup({ group }) {
               className="p-8 min-h-[220px] flex flex-col gap-3 hover:bg-[var(--surface-hover)] transition-colors"
             >
               <DynamicIcon name={solution.icon} className="w-6 h-6 text-[var(--text-secondary)]" />
-              <h3 className="font-heading font-[425] text-xl text-[var(--text-primary)]">{solution.name}</h3>
+              <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)]">{solution.name}</h3>
               <p className="text-[15px] leading-6 text-[var(--text-secondary)] flex-1">{solution.blurb}</p>
               <span className="inline-flex items-center gap-1 text-sm text-[var(--text-primary)] font-medium">
                 See the board →
@@ -42,9 +42,9 @@ export default function SolutionsPage() {
   return (
     <>
       {/* Hero */}
-      <section className={`${SECTION} pt-16 pb-16 text-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-16 text-center`}>
         <p className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">Solutions</p>
-        <h1 className="font-heading font-normal text-5xl sm:text-6xl tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[40rem] mx-auto mb-5">
+        <h1 className="font-heading font-normal text-display tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[40rem] mx-auto mb-5">
           One kanban. Eight ways to use it.
         </h1>
         <p className="text-xl leading-8 text-[var(--text-secondary)] max-w-[44rem] mx-auto mb-8">
@@ -52,10 +52,10 @@ export default function SolutionsPage() {
           from a board built for its work.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button asChild variant="primary" size="lg">
+          <Button asChild variant="primary" size="cta">
             <Link to="/onboarding">Start free</Link>
           </Button>
-          <Button asChild variant="secondary" size="lg">
+          <Button asChild variant="secondary" size="cta">
             <Link to="/pricing">See pricing</Link>
           </Button>
         </div>
@@ -69,7 +69,7 @@ export default function SolutionsPage() {
       </section>
 
       {/* Every board, same pieces */}
-      <section className={`${SECTION} py-20`}>
+      <section className={`${SECTION} py-(--section-gap)`}>
         <h2 className={`${H2} text-center mb-12`}>What every board comes with</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 max-w-5xl mx-auto">
           {PIECES.map((piece) => (
@@ -85,16 +85,16 @@ export default function SolutionsPage() {
       </section>
 
       {/* CTA band */}
-      <section className={`${SECTION} pb-20`}>
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-10 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
+      <section className={`${SECTION} pb-(--section-gap)`}>
+        <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-8 md:p-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">
             Not on the list? Start with a blank board.
           </h2>
           <div className="flex flex-col sm:flex-row gap-3 justify-center shrink-0">
-            <Button asChild variant="secondary" size="lg">
+            <Button asChild variant="secondary" size="cta">
               <Link to="/pricing">See pricing</Link>
             </Button>
-            <Button asChild variant="primary" size="lg">
+            <Button asChild variant="primary" size="cta">
               <Link to="/onboarding">Start free</Link>
             </Button>
           </div>

@@ -219,7 +219,7 @@ export default function UseCaseShowcase() {
            cards keep their separation via their own border + shadow-sm.
            It theme-flips correctly too: in dark it is #232321 against
            #262624 cards, so the panel still recedes behind them. */
-        className="mt-10 rounded-xl border border-[var(--border-default)] bg-[var(--surface-lifted)] p-5 sm:p-7"
+        className="mt-10 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-lifted)] p-6 sm:p-8"
       >
         {/* Two floors, because the layout changes: side-by-side columns on
             desktop, stacked on mobile. A plain inline min-height can't carry
