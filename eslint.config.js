@@ -10,7 +10,7 @@ export default [
   // (React, checkDCE, __REACT_DEVTOOLS_GLOBAL_HOOK__) — all but two of the
   // errors the project reported, none of them real, which made `npm run lint`
   // useless as a gate. It is build output; it is not source.
-  { ignores: ['dist', 'dist-ssr', 'public', 'ds-bundle'] },
+  { ignores: ['dist', 'dist-ssr', 'public', 'ds-bundle', '.claude/worktrees'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
