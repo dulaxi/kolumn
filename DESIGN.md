@@ -246,8 +246,15 @@ page types below).
   underline offset 3, 640 column.
 - **Cards.** Content cards 24px corners, `p-6 sm:p-8`. Small tiles 16px,
   `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
-  cards 24px (16 on a phone), `p-6 sm:p-8`, 32px titles. The in-app plan
+  cards scale like claude.com's: radius 16.5 → 24, padding 24 → 32
+  (`--plan-card-radius` / `--plan-card-pad`), 32px titles. The in-app plan
   picker keeps the product's 12px card.
+- **Card grids fill their row.** Columns are `1fr` — never a fixed-width
+  card with empty space beside it — and the count per row steps with the
+  width: plans 1 → 2 (660) → 3 (1024), with an odd last card centred at
+  column width; content grids 1 → 2 (`sm`) → 3 or 4 (`lg`). A "related"
+  grid takes its column classes from `relatedGridCols(count)` so a short
+  list never leaves an empty column.
 - **Calls to action:** `Button size="cta"` — 40px, 17px w500 text, 24px
   sides. Every hero, plan card and closing band uses it.
 - **Pricing table:** cells 14px with 16px padding (12px, 16×8 on a phone);

@@ -29,6 +29,10 @@
   --text-lead--line-height: 1.6;
   --text-copy: 1.0625rem;   /* 17 */
   --text-copy--line-height: 1.6;
+  /* Plan cards scale like claude.com's: radius 16.5 (390) → 24 (1440),
+     padding 24 (600) → 32 (1440). */
+  --plan-card-radius: clamp(1.03125rem, calc(1.03125rem + (100vw - 24.375rem) * 0.00714), 1.5rem);
+  --plan-card-pad: clamp(1.5rem, calc(1.5rem + (100vw - 37.5rem) * 0.00952), 2rem);
 
   /* Phosphor palette */
   --color-cream: #F2EDE8;

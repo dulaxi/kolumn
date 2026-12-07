@@ -32,10 +32,11 @@ export default function PlanCard({
   const detail = isPicker ? 'text-sm' : 'text-base'
 
   // Marketing cards follow claude.com's plan cards (DESIGN.md §9,
-  // 2026-12-07): 24px corners and 32px padding (16 / 24 on a phone), 40px
-  // CTA with 17px text. The in-app picker keeps the product's 12px card.
+  // 2026-12-07): corners and padding scale with the viewport (16.5 → 24
+  // and 24 → 32, tokens in index.css), 40px CTA with 17px text. The in-app
+  // picker keeps the product's 12px card.
   const wrapperClasses = [
-    isPicker ? 'relative rounded-xl p-7 flex flex-col text-left' : 'relative rounded-2xl sm:rounded-3xl p-6 sm:p-8 flex flex-col text-left',
+    isPicker ? 'relative rounded-xl p-7 flex flex-col text-left' : 'relative rounded-(--plan-card-radius) p-(--plan-card-pad) flex flex-col text-left',
     plan.primaryCta ? 'border-2' : 'border',
     plan.ghost
       ? 'bg-[var(--surface-page)] border-[var(--color-sand)]'

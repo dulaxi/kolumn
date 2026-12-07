@@ -5,6 +5,7 @@ import DynamicIcon from '../../components/board/DynamicIcon'
 import Prose from '../../components/marketing/Prose'
 import PostCard from '../../components/blog/PostCard'
 import { getPost, relatedPosts, BLOG_TAGS } from '../../content/blog'
+import { relatedGridCols } from '../../components/marketing/relatedGrid'
 
 // /blog/<slug> — one component renders any post. Spec:
 // docs/superpowers/specs/marketing/blog.md §3 (post). Posts are undated —
@@ -67,7 +68,7 @@ export default function BlogPostPage({ slug: slugProp }) {
       {related.length > 0 && (
         <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mb-8">More from the blog</h2>
-          <div className="grid gap-8 lg:grid-cols-3">
+          <div className={`grid gap-8 ${relatedGridCols(related.length)}`}>
             {related.map((p, i) => (
               <PostCard key={p.slug} post={p} index={i} />
             ))}

@@ -1675,8 +1675,8 @@ export default function LandingPage() {
       </section>
 
       {/* ─── Pricing ─── */}
-      {/* Wider than the page column on purpose: three 384px cards need
-          1184px to breathe at 16px detail text. */}
+      {/* Same grid as /pricing: the cards fill page-container and reflow
+          1 → 2 → 3 per row (PlanGrid). */}
       <section className="page-container py-(--section-gap)">
         <div className="text-center mb-12 max-w-2xl mx-auto">
           <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-4">
@@ -1686,7 +1686,7 @@ export default function LandingPage() {
             Free for solo and small teams. Pro when you want unlimited AI.
           </p>
         </div>
-        <PlanGrid className="max-w-[74rem] mx-auto" />
+        <PlanGrid />
       </section>
 
       {/* ─── FAQ ─── */}

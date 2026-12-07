@@ -5,6 +5,7 @@ import BoardPreview from '../../components/customers/BoardPreview'
 import StoryCard from '../../components/customers/StoryCard'
 import Prose from '../../components/marketing/Prose'
 import { getStory, relatedStories } from '../../content/customers'
+import { relatedGridCols } from '../../components/marketing/relatedGrid'
 
 // /customers/<slug> — one component renders any story. Spec:
 // docs/superpowers/specs/marketing/customers.md §3 (story template). Every
@@ -90,7 +91,7 @@ export default function CustomerStoryPage({ slug: slugProp }) {
           <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight text-center mb-8">
             More scenarios
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className={`grid gap-6 ${relatedGridCols(related.length)}`}>
             {related.map((s) => (
               <StoryCard key={s.slug} story={s} />
             ))}

@@ -6,6 +6,7 @@ import TemplateIcon from '../../components/templates/TemplateIcon'
 import TemplateTile from '../../components/templates/TemplateTile'
 import TemplatePreview from '../../components/templates/TemplatePreview'
 import { getTemplate, relatedTemplates, templateCardCount, TEMPLATE_FAQ } from '../../content/templates'
+import { relatedGridCols } from '../../components/marketing/relatedGrid'
 
 // /templates/<slug> — one component renders any template's detail. Spec:
 // docs/superpowers/specs/marketing/templates.md §D1-D7. Reads the slug via
@@ -124,7 +125,7 @@ export default function TemplatePage({ slug: slugProp }) {
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mb-8">
             More like this
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className={`grid gap-4 ${relatedGridCols(related.length)}`}>
             {related.map((t) => (
               <TemplateTile key={t.slug} template={t} />
             ))}
