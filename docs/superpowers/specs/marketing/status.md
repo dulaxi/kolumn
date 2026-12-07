@@ -76,7 +76,7 @@ Kolumn keeps the source's single-column, no-chrome shape. This is the one market
 - Single row, 14px, `--text-muted`, 1px `--border-subtle` top rule, 12px padding-top, 64px bottom margin: left **"Something else wrong? Visit support"** → `/support`; right **"Data from <provider>"** (name the provider honestly; source says "Powered by Atlassian Statuspage").
 - Drop the full marketing footer: during an incident this page should carry nothing that can fail.
 
-Proportions kept from source: 850px column, row padding 18/20/16, 90 rects × 5px, 70px→56px block spacing, legend triplet, day-grouped history. Changed for Kolumn tokens: 4px → 10–12px radii, Atlassian Sans → Inter body + Clash Grotesk headings + IBM Plex Mono for captions/timestamps, filled colour banner → dot + wash with ink text, colour words become mono chrome text.
+Proportions kept from source: 850px column, row padding 18/20/16, 90 rects × 5px, 70px→56px block spacing, legend triplet, day-grouped history. Changed for Kolumn tokens: 4px → 10–12px radii, Atlassian Sans → Inter body + Clash Grotesk headings + JetBrains Mono for captions/timestamps, filled colour banner → dot + wash with ink text, colour words become mono chrome text.
 
 **Empty / failure behaviour (non-negotiable).** The page is prerendered as a static shell that shows the masthead, the five component *names* and the footer with a neutral "Status unavailable" banner and empty grey bars. It may only flip to "All systems operational" after a successful fetch from the real data source. Never ship a hardcoded green state; a page that says "operational" while the provider is unreachable is worse than no page.
 

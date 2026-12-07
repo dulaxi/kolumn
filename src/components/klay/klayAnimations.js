@@ -258,7 +258,6 @@ export const ANIMATIONS = {
   // These run ~3-4s rather than the core set's ~1-2s: an empty state is read,
   // not glanced at, so each loop opens on a beat, builds a step at a time, and
   // holds its payoff ~1s. Same low frame rate — the story is longer, not slower.
-  // Design record: docs/design-mockups/klay-emptystate-finals.html
 
   // Chat: a whole exchange — Klay asks, a reply comes back.
   converse: [
@@ -300,8 +299,7 @@ export const ANIMATIONS = {
   // src/utils/greeting.js share the same day index, so the words and the
   // scene always match ("Ship it" day shows the shipping scene). Same
   // story shape as the empty-state set: beat → build → ~1s payoff hold.
-  // Design records: docs/design-mockups/dashboard-klay-worksets.html and
-  // dashboard-klay-freshcolumns-r2.html (morning[2] = sprout-columns, A).
+  // Chosen roster: morning[2] = sprout-columns (option A).
 
   // Morning 0 · "Clear the board": a speckled board wipes clean, row by row.
   sweep: [

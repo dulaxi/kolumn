@@ -1,7 +1,6 @@
 /**
- * Landing — mock board redesign sandbox.
+ * Landing hero — animated QuickAdd demo on the mauve frame.
  *
- * Animated hero sequence:
  *   1. QuickAdd pill sits centered on the mauve bg
  *   2. Mouse cursor slides in and hovers the pill
  *   3. Click → pill morphs into the expanded composer (matches QuickAddBar.jsx)
@@ -9,14 +8,15 @@
  *   5. Cards stagger in below the composer
  *   6. Hold, then loop
  *
- * Open at /sandbox/landing-board.
+ * Rendered by LandingPage. (Its old standalone preview, /sandbox/landing-board,
+ * was removed 2026-12-06 — preview it on / instead.)
  */
 import { useEffect, useLayoutEffect, useRef, useState, forwardRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ArrowUp, CalendarDot, CheckCircle, CheckSquare, FileText, Plus, Sparkle, Waveform } from '@phosphor-icons/react'
-import KolumnLockup from '../components/layout/KolumnLockup'
-import Avatar from '../components/ui/Avatar'
-import { LABEL_OUTLINE } from '../utils/formatting'
+import KolumnLockup from '../layout/KolumnLockup'
+import Avatar from '../ui/Avatar'
+import { LABEL_OUTLINE } from '../../utils/formatting'
 
 const DEMO_COLUMNS = [
   { id: 'demo-col-1', title: 'To Do' },
@@ -1049,27 +1049,6 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
-  )
-}
-
-export default function LandingBoardSandbox() {
-  return (
-    <div className="min-h-screen bg-[var(--surface-page)]">
-      <header className="sticky top-0 z-10 flex items-center justify-between px-6 py-3 bg-[var(--surface-card)] border-b border-[var(--border-default)]">
-        <h1 className="text-[13px] font-semibold text-[var(--text-primary)]">Landing — mock board sandbox</h1>
-        <span className="text-[11px] font-mono text-[var(--text-muted)]">
-          src/pages/LandingBoardSandbox.jsx · animated hero sequence
-        </span>
-      </header>
-
-      <main className="flex items-center justify-center px-6 py-10 min-h-[calc(100vh-49px)]">
-        {/* Outer mauve frame, no inner panel — the pill / composer / cards
-            sit directly on the mauve bg through the animation. */}
-        <div className="relative overflow-hidden w-full max-w-[720px] h-[85vh] min-h-[500px] rounded-[28px] bg-[var(--color-mauve-wash)]">
-          <HeroAnimation />
-        </div>
-      </main>
     </div>
   )
 }

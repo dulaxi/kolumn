@@ -1,12 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
-import '@fontsource/ibm-plex-mono/400.css'
-import '@fontsource/ibm-plex-mono/500.css'
-import '@fontsource/ibm-plex-mono/600.css'
-// JetBrains Mono replaced SF Mono, which was a macOS-only system font and so
-// silently fell through to generic monospace everywhere else. Bundled, at the
-// same three weights, so the card font renders identically on every platform.
+// JetBrains Mono is the app's only mono face (--font-mono): toasts, badges,
+// IDs, counters and the optional card font. Bundled at 400/500/600 so it
+// renders identically on every platform.
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/500.css'
 import '@fontsource/jetbrains-mono/600.css'
@@ -24,21 +21,14 @@ import App from './App.jsx'
 import { useAuthStore } from './store/authStore'
 import { applyTheme, pickBootTheme } from './utils/theme'
 import { applyMotion } from './utils/motion'
-import * as Sentry from '@sentry/react'
-import { env } from './lib/env'
-import { initAnalytics } from './lib/analytics'
+import { initObservability } from './lib/observability'
 
-// Initialize Sentry (no-op if DSN not configured)
-if (env.sentryDsn) {
-  Sentry.init({
-    dsn: env.sentryDsn,
-    environment: import.meta.env.MODE,
-    sampleRate: 1.0,
-  })
-}
-
-// Initialize product analytics (no-op if keys not configured)
-initAnalytics()
+// Error reporting + product analytics. Both vendor SDKs load lazily inside
+// the facade and swallow their own failures, so a content blocker refusing
+// them costs telemetry and nothing else. Never import a telemetry SDK
+// statically here: ES modules fail atomically, so one blocked request would
+// stop this file executing and leave the user a blank page.
+initObservability()
 
 // Global error handlers — catch unhandled errors and rejections
 window.addEventListener('error', (event) => {

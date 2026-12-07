@@ -1,7 +1,7 @@
 // Welcome / onboarding board — content lives here as a pure data file
 // so we can iterate on copy + structure independently of how it gets
-// instantiated. Schema mirrors Kolumn's real card shape; the only
-// pre-rendered representation is at /sandbox/onboarding-board.
+// instantiated. Schema mirrors Kolumn's real card shape; it is seeded
+// for new users by src/lib/seedOnboardingBoard.js.
 
 export const ONBOARDING_BOARD_LABELS = {
   welcome:  { id: 'welcome',  text: 'welcome',  color: 'yellow' },

@@ -5,7 +5,7 @@ vi.mock('../lib/supabase', () => {
   return { supabase: createMockSupabase() }
 })
 vi.mock('../utils/logger', () => ({ logError: vi.fn() }))
-vi.mock('../lib/analytics', () => ({ capture: vi.fn() }))
+vi.mock('../lib/observability', () => ({ capture: vi.fn() }))
 
 import { useBoardStore } from '../store/boardStore'
 

@@ -27,18 +27,20 @@ const VARIANTS = {
     'bg-[var(--color-red)] text-white hover:bg-[var(--color-red-dark)]',
 }
 
+// Radius follows claude.ai's size rule (DESIGN.md → Radius): controls under
+// 40px tall take 8px, 40px and up take 10px.
 const SIZES = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
-  md: 'h-9 px-3.5 text-[13px] gap-1.5',
-  lg: 'h-11 px-5 text-sm gap-2',
-  xl: 'h-11 px-5 text-base gap-2',
-  'icon-sm': 'h-8 w-8 p-0 text-xs',
-  'icon-md': 'h-9 w-9 p-0',
-  'icon-lg': 'h-11 w-11 p-0',
+  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
+  md: 'h-9 px-3.5 text-[13px] gap-1.5 rounded-lg',
+  lg: 'h-11 px-5 text-sm gap-2 rounded-[10px]',
+  xl: 'h-11 px-5 text-base gap-2 rounded-[10px]',
+  'icon-sm': 'h-8 w-8 p-0 text-xs rounded-lg',
+  'icon-md': 'h-9 w-9 p-0 rounded-lg',
+  'icon-lg': 'h-11 w-11 p-0 rounded-[10px]',
 }
 
 const BASE =
-  'inline-flex items-center justify-center font-medium rounded-lg select-none cursor-pointer ' +
+  'inline-flex items-center justify-center font-medium select-none cursor-pointer ' +
   'transition-colors duration-100 ' +
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-lime-dark)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-page)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ' +

@@ -2,7 +2,6 @@
 // Shared vocabulary for every "Kolumn is working" moment: the chat typing
 // indicator and the Klay loaders all draw from this one list so the app
 // speaks one language while it works.
-// Decision trail: docs/design-mockups/typing-indicator-words.html.
 export const THINKING_WORDS = [
   'Organizing',
   'Prioritizing',

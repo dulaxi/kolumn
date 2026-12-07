@@ -48,7 +48,7 @@ describe('KLAY_BY_SLOT — one work scene per greeting line', () => {
     }
   })
 
-  test('the intended roster (decision: dashboard-klay-worksets + freshcolumns-r2)', () => {
+  test('the intended roster', () => {
     expect(KLAY_BY_SLOT).toEqual({
       morning: ['sweep', 'ship', 'sprout-columns'],
       afternoon: ['push-card', 'flow', 'progress'],

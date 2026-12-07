@@ -12,7 +12,6 @@ function mergeClassNames(...parts) {
  * Pass EITHER `icon` (a Phosphor component) or `klay` (an animation name) —
  * Klay is reserved for the rare, meaningful empty states that carry the
  * product's story (chat / builder / workspace), not every list.
- * Decision record: docs/design-mockups/klay-emptystate-finals.html
  *
  * <EmptyState
  *   klay="converse"

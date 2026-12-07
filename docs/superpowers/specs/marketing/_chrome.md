@@ -140,7 +140,7 @@ no warm accent; lime is a state colour, not a brand fill), and every hex → tok
 | Container | `max-w-[90rem] mx-auto`, width `calc(100% - 2 * clamp(2rem, 1.43rem + 2.86vw, 4rem))` → 64px sides at 1440 (1312 inner), 32px at ≤640. This is the landing nav's existing container; reuse it verbatim. |
 | Logo | `<KolumnLockup text={28} />` linking to `/` (visual ≈120×28, parity with the source's 120×26). |
 | Links | Flat row, right-aligned beside the CTAs: **Features** `/features` · **Solutions ▾** · **Pricing** `/pricing` · **Resources ▾**. Inter 15px / 400, `--text-secondary`, hover `--text-primary`, 40px hit height, **24px** gap. Chevron = Phosphor `CaretDown` 12px, `gap-1.5`. Four items only; Templates and Connectors live inside the footer and the Features page, not the bar. |
-| Dropdown panels | Two mega-menu panels rendered with the `Popover` primitive (`placement="bottom-start"`, open on hover + focus, 150ms `--dur-overlay-in`). Panel: `--surface-card` bg, **12px radius**, `1px solid var(--border-subtle)`, shadow `0 4px 24px rgba(27,27,24,0.10)` (the design-system raised shadow; the source's 16px blur is close enough), padding 12px 8px. Inside: eyebrow `h3` IBM Plex Mono 11px uppercase tracking `0.06em` `--text-muted`, then link rows 15px / 400 `--text-primary`, 36px tall, 8px radius hover `--surface-hover`. **Solutions** = 2 columns × 4 (Startups, Small business, Nonprofits, Students / Legal, Healthcare, Customer support, Engineering), ≈420px wide. **Resources** = 1 column (Blog, Tutorials, Customer stories, Support, Status), ≈220px wide. |
+| Dropdown panels | Two mega-menu panels rendered with the `Popover` primitive (`placement="bottom-start"`, open on hover + focus, 150ms `--dur-overlay-in`). Panel: `--surface-card` bg, **12px radius**, `1px solid var(--border-subtle)`, shadow `0 4px 24px rgba(27,27,24,0.10)` (the design-system raised shadow; the source's 16px blur is close enough), padding 12px 8px. Inside: eyebrow `h3` JetBrains Mono 11px uppercase tracking `0.06em` `--text-muted`, then link rows 15px / 400 `--text-primary`, 36px tall, 8px radius hover `--surface-hover`. **Solutions** = 2 columns × 4 (Startups, Small business, Nonprofits, Students / Legal, Healthcare, Customer support, Engineering), ≈420px wide. **Resources** = 1 column (Blog, Tutorials, Customer stories, Support, Status), ≈220px wide. |
 | Sign in | Secondary: `h-9 px-5 min-w-[5rem] text-[15px] rounded-lg` `--text-secondary` on `--surface-page` with `border-[0.5px] border-[var(--color-sand)]` — exactly the landing's current "Sign in" control. Destination: the landing's `#sign-in` anchor today (`/#sign-in` from other routes). |
 | Get started | Primary: same box, `bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]`, → `/onboarding`. **12px** gap between the two. |
 | Button primitive | Both map to `<Button size="md">` (h-9, 8px radius) with `className="px-5 text-[15px] font-normal"`. Recommend adding a `size="nav"` (`h-9 px-5 text-[15px] gap-2`) to `Button.jsx` rather than repeating the override on every page; until then the override is the spec. |
@@ -172,8 +172,8 @@ adopts it is an open question (§5).
 | Grid (≥1024) | `grid-cols-12 gap-8` (32px): brand column `col-span-4` (≈416px, source 427) · 4 link columns `col-span-2` each (≈189px, source 189). Column order and **stacking** copies the source: col 1 = **Product**; col 2 = **Solutions**; col 3 = **Resources** then **Company** stacked with **48px** between groups; col 4 = **Legal**. |
 | Grid (640–1023) | Brand full-width on top, then link groups `grid-cols-3 gap-8`. |
 | Grid (<640) | Brand on top, then `grid-cols-2 gap-x-8 gap-y-12` (source: 2 cols at 145px, 32px gap) — Product|Solutions, Resources|Company, Legal|—. |
-| Brand column | `<KolumnLockup text={32} />` (source 144×31 — the footer mark is one step larger than the nav's) · one-line tagline, Inter 14px `muted`: *"A kanban that stays a kanban."* (from the landing FAQ positioning; not verbatim Anthropic copy) · no prompt input (Kolumn has no public chat) · at the column's bottom: `© {year} Kolumn` IBM Plex Mono 11px / lh 17 muted. |
-| Group heading | `<h2>` IBM Plex Mono **11px** uppercase, tracking `0.06em`, `muted`, `mb-3` (source: 12px sans muted; mono is Kolumn's small-caps chrome voice per the brief). |
+| Brand column | `<KolumnLockup text={32} />` (source 144×31 — the footer mark is one step larger than the nav's) · one-line tagline, Inter 14px `muted`: *"A kanban that stays a kanban."* (from the landing FAQ positioning; not verbatim Anthropic copy) · no prompt input (Kolumn has no public chat) · at the column's bottom: `© {year} Kolumn` JetBrains Mono 11px / lh 17 muted. |
+| Group heading | `<h2>` JetBrains Mono **11px** uppercase, tracking `0.06em`, `muted`, `mb-3` (source: 12px sans muted; mono is Kolumn's small-caps chrome voice per the brief). |
 | Links | Inter **13px** / 400 / lh 19, light text, `py-1` → **27px row pitch** (identical to source pitch), hover: underline `underline-offset-[3px] decoration-[var(--color-sand)]` (the landing's existing link hover), no colour change. |
 | Bottom row | `mt-12 pt-4 border-t` 1px hairline (theme-stable dark border — see §5) `flex justify-between items-center`, 56px tall. Left: social icons Phosphor `XLogo`, `GithubLogo`, `LinkedinLogo` at 16px, 24px gap (40px pitch), `muted` → light on hover (handles TBD, §5). Right: replaces the source's language selector with the theme `SegmentedControl` (options `system / light / dark`, Phosphor `Monitor` / `Sun` / `Moon` icons, `ariaLabel="Theme"`), wired to `settingsStore.theme` — 36px, `--surface-raised`-on-ink is not available, so render it with `bg-transparent border border-[…hairline]` (§5). Drop it if the theme tokens question isn't settled; nothing else depends on it. |
 | Height estimate | ≈ 80 + 32 (lockup) + 12 + 19 + 8×27 (longest column, Solutions) + 48 + 56 + 48 ≈ **520px** at 1440; ≈ 1100px at 390. |
@@ -181,8 +181,8 @@ adopts it is an open question (§5).
 ### 3.3 Type scale — Kolumn mapping
 
 Font roles: **headings = Clash Grotesk (`--font-heading`) weight 425**, tracking `-0.01em` (`tracking-tight`);
-**body = Inter Variable (`--font-sans`) 400/500**; **chrome small caps / captions in code-ish contexts = IBM
-Plex Mono (`--font-mono`)**. No serif anywhere. Hero display may drop to weight 300 (the brief's pre-auth
+**body = Inter Variable (`--font-sans`) 400/500**; **chrome small caps / captions in code-ish contexts = JetBrains
+Mono (`--font-mono`)**. No serif anywhere. Hero display may drop to weight 300 (the brief's pre-auth
 display weight); the landing's own h1 is 400 — either is acceptable for a display line, 425 is the default.
 
 | Level | Source | Kolumn desktop | Kolumn mobile (<640) | Tailwind |
@@ -195,7 +195,7 @@ display weight); the landing's own h1 is 400 — either is acceptable for a disp
 | Body | 15 / 23 | **16px / 1.625** (1rem) Inter 400 `--text-secondary` (primary in prose pages) | 16px | `text-base leading-relaxed` |
 | Body small / list rows | 16 / 26 | 15px / 1.6 | 15px | `text-[15px] leading-relaxed` |
 | Caption | 14 / 20 | **13px / 1.5** (0.8125rem) Inter `--text-muted` | 13px | `text-[13px]` |
-| Eyebrow / label | 12 / 19 + 0.12px | **11px** IBM Plex Mono uppercase `0.06em` `--text-muted` | 11px | `font-mono text-[11px] uppercase tracking-[0.06em]` |
+| Eyebrow / label | 12 / 19 + 0.12px | **11px** JetBrains Mono uppercase `0.06em` `--text-muted` | 11px | `font-mono text-[11px] uppercase tracking-[0.06em]` |
 | Micro | 11 / 17 | 11px mono `--text-faint` | 11px | `font-mono text-[11px]` |
 
 Note: the landing's section `h2` is currently `text-3xl` (30px). Marketing hub/feature pages use the 36px
