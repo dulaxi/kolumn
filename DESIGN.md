@@ -225,6 +225,18 @@ page types below).
   (35 → 52) on blog posts and tutorials. Help articles keep their fixed 36.
 - **Space above the h1** on every page but the landing: `--hero-top`,
   120 → 156 below the nav. (The landing has its own hero.)
+- **Landing page** (picked A/B on the live page): the hero keeps its own
+  design (headline, sign-in card, animation) inside `max-w-6xl` with
+  `px-(--page-margin)`, so its edge lines up with the logo on phones and
+  tablets. Every section below it uses the same system as the inner pages:
+  `page-container`, `--section-gap`, `text-section` h2s, `text-lead` intros.
+  The demo and FAQ sections are `band`s.
+- **Example boards** (landing use cases, solution pages) keep the app's
+  290px column and wrap by the width the columns actually need — landing:
+  stacked → 2 per row at 760 → 3 at 1096; solutions: 1 → 2 per row at
+  690 → 4 at 1336. Work a new board's switch points out from columns ×
+  290 + gaps + padding + `--page-margin`; a stock breakpoint overflowed
+  both of these.
 - **Running text.** Lead under a heading `text-lead` (20/32); section and
   card copy `text-copy` (17/27); 15/24 stays for small print. Column / card
   titles `text-[19px]` in the heading font.

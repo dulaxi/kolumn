@@ -18,7 +18,6 @@ import MarketingNav from '../components/marketing/MarketingNav'
 import MarketingFooter from '../components/marketing/MarketingFooter'
 import UseCaseShowcase from '../components/marketing/UseCaseShowcase'
 
-
 // Stats bar removed pre-launch — old values were vanity placeholders
 // ("10x", "100%", "∞") that broke the restrained hero voice. Revisit
 // post-launch with real metrics (active boards, signup count, avg setup
@@ -1595,7 +1594,7 @@ export default function LandingPage() {
         {/* pt-3: the animation tile would otherwise sit mathematically flush
             with the sticky nav's bottom edge (zero clearance), and device-px
             rounding at some zooms/DPRs paints the nav over its top rows. */}
-        <div className="px-6 sm:px-10 pt-3 pb-20 max-w-6xl mx-auto">
+        <div className="px-(--page-margin) pt-3 pb-(--section-gap) max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
             {/* Left — Copy (center-aligned) */}
             <div className="flex w-full items-center pt-12 pb-4 lg:py-0">
@@ -1657,13 +1656,13 @@ export default function LandingPage() {
       <UseCaseShowcase />
 
       {/* ─── AI Demo Slider (Notes + Slack + Teams + Gmail) ─── */}
-      <section className="band px-6 sm:px-10 py-20 max-w-6xl mx-auto">
+      <section className="page-container band py-(--section-gap)">
         {/* Heading + intro centered */}
         <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-4">
             Notes in, tasks out
           </h2>
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+          <p className="text-lead text-[var(--text-secondary)]">
             Type how you think. Kolumn reads notes, threads, and emails — then drops
             structured tasks on the board.
           </p>
@@ -1678,12 +1677,12 @@ export default function LandingPage() {
       {/* ─── Pricing ─── */}
       {/* Wider than the page column on purpose: three 384px cards need
           1184px to breathe at 16px detail text. */}
-      <section className="px-6 sm:px-10 py-20 max-w-[90rem] mx-auto">
+      <section className="page-container py-(--section-gap)">
         <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-4">
             Compare plans
           </h2>
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+          <p className="text-lead text-[var(--text-secondary)]">
             Free for solo and small teams. Pro when you want unlimited AI.
           </p>
         </div>
@@ -1691,9 +1690,9 @@ export default function LandingPage() {
       </section>
 
       {/* ─── FAQ ─── */}
-      <section className="band px-6 sm:px-10 py-20 max-w-6xl mx-auto">
+      <section className="page-container band py-(--section-gap)">
         <div className="text-center mb-12">
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight">
             Frequently asked questions
           </h2>
         </div>

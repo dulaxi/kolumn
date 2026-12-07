@@ -500,7 +500,7 @@
     min-height: var(--board-min-two-up);
   }
 }
-@media (min-width: 1072px) {
+@media (min-width: 1096px) {
   .usecase-board-row {
     min-height: var(--board-min);
   }

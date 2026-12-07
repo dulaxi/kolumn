@@ -189,7 +189,7 @@ export default function UseCaseShowcase() {
   const useCase = USE_CASES[active]
 
   return (
-    <section className="px-6 sm:px-10 pt-4 pb-16 max-w-6xl mx-auto">
+    <section className="page-container pb-(--section-gap)">
       <div className="max-w-3xl mx-auto text-center">
         <p className="font-heading font-[425] text-2xl sm:text-3xl text-[var(--text-primary)] tracking-tight leading-snug">
           {USE_CASES.map((item, i) => (
@@ -218,7 +218,7 @@ export default function UseCaseShowcase() {
             </span>
           ))}
         </p>
-        <p className="mt-4 text-base text-[var(--text-secondary)] leading-relaxed">
+        <p className="mt-4 text-copy text-[var(--text-secondary)]">
           If it is a list of things that need doing, it goes on a board.
         </p>
       </div>
@@ -233,17 +233,18 @@ export default function UseCaseShowcase() {
            cards keep their separation via their own border + shadow-sm.
            It theme-flips correctly too: in dark it is #232321 against
            #262624 cards, so the panel still recedes behind them. */
-        className="mt-10 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-lifted)] p-6 sm:p-8"
+        className="mt-10 max-w-6xl mx-auto rounded-3xl border border-[var(--border-default)] bg-[var(--surface-lifted)] p-6 sm:p-8"
       >
         {/* Three layouts, by the width the 290px columns need: stacked under
-            760, two columns per row from 760, all three in a row from 1072
-            (3 × 290 + 2 gaps + panel and section padding). Each layout has
+            760, two columns per row from 760, all three in a row from 1096
+            (3 × 290 + 2 gaps + 64 panel padding = 982, plus the fluid
+            --page-margin on both sides, fits from ~1090). Each layout has
             its own height floor; a plain inline min-height can't carry a
             media query, so they go in as custom properties and the rule in
             index.css picks the right one. */}
         <div
           data-phase={phase}
-          className={`usecase-board-row grid grid-cols-1 gap-5 min-[760px]:grid-cols-[repeat(2,290px)] min-[760px]:justify-center min-[760px]:gap-6 min-[1072px]:grid-cols-[repeat(3,290px)] ${
+          className={`usecase-board-row grid grid-cols-1 gap-5 min-[760px]:grid-cols-[repeat(2,290px)] min-[760px]:justify-center min-[760px]:gap-6 min-[1096px]:grid-cols-[repeat(3,290px)] ${
             phase === 'out' ? 'animate-fade-through-out' : 'animate-fade-through-in'
           }`}
           style={{

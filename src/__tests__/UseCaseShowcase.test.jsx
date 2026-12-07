@@ -244,6 +244,6 @@ describe('UseCaseShowcase', () => {
     // The width lives on the grid tracks: two 290px columns per row on a
     // tablet, all three side by side once they fit.
     expect(panel().className).toContain('min-[760px]:grid-cols-[repeat(2,290px)]')
-    expect(panel().className).toContain('min-[1072px]:grid-cols-[repeat(3,290px)]')
+    expect(panel().className).toContain('min-[1096px]:grid-cols-[repeat(3,290px)]')
   })
 })
