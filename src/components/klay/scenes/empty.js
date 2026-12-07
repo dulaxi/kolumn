@@ -1,0 +1,220 @@
+import { BASE, LOOK_L, LOOK_R } from '../poses'
+import { blink } from '../engine'
+import { dip } from './lost'
+
+// empty — the three story empty states, all via EmptyState at px 3:
+//   converse  — ChatListPage (also stop 1 of the Pro upsell tour, px 2)
+//   blueprint — BuilderPage
+//   duo       — WorkspacePage
+// Bible Klay, default three-quarter-right facing, no arms: every "hand"
+// action is body contact. Props are positioned layers and never use mauve;
+// `k` appears only as the mushroom's eyes (eyes: true).
+
+const F = (pose, x, ms, beat, layers) => ({ klay: { pose, x }, ms, beat, ...(layers && { layers }) })
+
+// ---- converse --------------------------------------------------------------
+// Klay speaks, a reply comes back. His line rises beside his head on his
+// facing side (right), its tail pointing down at him; the reply answers from
+// the other side (left), its tail pointing away, off-canvas, at whoever
+// replied. He glances over to read it, then settles. Upsell band: acts by
+// 300 ms, whole loop under 4.2 s. Fine-resolution props (bible §2).
+
+// His line: cream on mist, charcoal "text" dashes typed in two beats.
+const BUBBLE_1 = [
+  '.SSSSSSSSSS.',
+  'SCCCCCCCCCCS',
+  'SCKKKKKKCCCS',
+  'SCCCCCCCCCCS',
+  'SCCCCCCCCCCS',
+  'SCCCCCCCCCCS',
+  '.SSSSSSSSSS.',
+  '.SS.........',
+  'S...........',
+]
+const BUBBLE_2 = [
+  '.SSSSSSSSSS.',
+  'SCCCCCCCCCCS',
+  'SCKKKKKKCCCS',
+  'SCCCCCCCCCCS',
+  'SCKKKKCCCCCS',
+  'SCCCCCCCCCCS',
+  '.SSSSSSSSSS.',
+  '.SS.........',
+  'S...........',
+]
+export const BUBBLE = [BUBBLE_1, BUBBLE_2]
+
+// The reply: cream on honey, so it reads as the other voice. Same grammar.
+const REPLY_1 = [
+  '.hhhhhhhhhh.',
+  'hCCCCCCCCCCh',
+  'hCKKKKKKKCCh',
+  'hCCCCCCCCCCh',
+  'hCCCCCCCCCCh',
+  'hCCCCCCCCCCh',
+  '.hhhhhhhhhh.',
+  '.hh.........',
+  'h...........',
+]
+const REPLY_2 = [
+  '.hhhhhhhhhh.',
+  'hCCCCCCCCCCh',
+  'hCKKKKKKKCCh',
+  'hCCCCCCCCCCh',
+  'hCKKKKKCCCCh',
+  'hCCCCCCCCCCh',
+  '.hhhhhhhhhh.',
+  '.hh.........',
+  'h...........',
+]
+export const REPLY = [REPLY_1, REPLY_2]
+
+// Canvas: 10 columns either side of Klay for the bubbles (he stays centred,
+// so the upsell station anchor centres him too), 8 rows of headroom.
+const CV = { w: 44, h: 36 }
+const KX = 10
+const MINE = (art, rise = 0) => ({ art, x: 32, y: 5 + rise })
+const THEIRS = (art, rise = 0) => ({ art, x: 0, y: 1 + rise })
+
+export const converse = {
+  ...CV,
+  frames: [
+    F(BASE, KX, 300, 'hold'),
+    F(dip(BASE), KX, 150, 'act'), // a breath in
+    F(BASE, KX, 200, 'act', [MINE(BUBBLE_1, 2)]), // his line rises...
+    F(BASE, KX, 600, 'hold', [MINE(BUBBLE_2)]), // ...and finishes
+    F(BASE, KX, 400, 'hold', [MINE(BUBBLE_2)]), // waits
+    F(BASE, KX, 200, 'act', [MINE(BUBBLE_2), THEIRS(REPLY_1, 2)]), // a reply rises
+    F(LOOK_L, KX, 200, 'act', [MINE(BUBBLE_2), THEIRS(REPLY_2)]), // he glances over
+    F(LOOK_L, KX, 900, 'hold', [MINE(BUBBLE_2), THEIRS(REPLY_2)]), // reads
+    F(blink(LOOK_L), KX, 140, 'blink', [MINE(BUBBLE_2), THEIRS(REPLY_2)]),
+    F(LOOK_L, KX, 500, 'hold', [MINE(BUBBLE_2), THEIRS(REPLY_2)]),
+    F(BASE, KX, 400, 'hold', [MINE(BUBBLE_2), THEIRS(REPLY_2)]), // settles
+  ],
+}
+
+// ---- blueprint -------------------------------------------------------------
+// A plan unrolls into three columns. A rolled blueprint stands upright beside
+// him; after a long still he bumps it with his body (lean in, no arms), it
+// unrolls to the right in two steps, and the blank sheet resolves into three
+// kanban columns. He looks it over, blinks, settles. Blueprint blue `u`
+// sheet, pale `U` lines; fine-resolution props.
+
+// sheet(n) — the sheet unrolled n columns wide with the roll at its leading
+// (right) edge. The roll is a 4-wide blue rod with a pale highlight inset
+// from its ends, so it reads as one solid cylinder, not two lines.
+const SHEET_H = 16
+const ROLL = (y) => (y === 0 || y === SHEET_H - 1 ? 'uuuu' : 'uUuu')
+const sheet = (n, body = () => 'u'.repeat(n)) =>
+  Array.from({ length: SHEET_H }, (_, y) => body(y) + ROLL(y))
+
+// COLUMNS — the resolved plan: three columns, each a pale header bar over
+// stacked pale cards (3, 2, 1), on the blue sheet, roll still at the right.
+const COL_ROWS = [
+  'uuuuuuuuuuuuuuuuuuu',
+  'uUUUUUuUUUUUuUUUUUu', // headers
+  'uuuuuuuuuuuuuuuuuuu',
+  'uUUUUUuUUUUUuUUUUUu',
+  'uUUUUUuUUUUUuUUUUUu',
+  'uuuuuuuuuuuuuuuuuuu',
+  'uUUUUUuUUUUUuuuuuuu',
+  'uUUUUUuUUUUUuuuuuuu',
+  'uuuuuuuuuuuuuuuuuuu',
+  'uUUUUUuuuuuuuuuuuuu',
+  'uUUUUUuuuuuuuuuuuuu',
+  'uuuuuuuuuuuuuuuuuuu',
+  'uuuuuuuuuuuuuuuuuuu',
+  'uuuuuuuuuuuuuuuuuuu',
+  'uuuuuuuuuuuuuuuuuuu',
+  'uuuuuuuuuuuuuuuuuuu',
+]
+const W_FULL = COL_ROWS[0].length
+export const COLUMNS = sheet(W_FULL, (y) => COL_ROWS[y])
+// HEADERS — the in-between: the column headers drawn first.
+const HEADERS = sheet(W_FULL, (y) => (y === 1 ? COL_ROWS[1] : 'u'.repeat(W_FULL)))
+
+const BP = { w: 26 + W_FULL + 4, h: 28 }
+const SX = 26 // sheet's left edge; Klay leans from x 0 to 2 to touch it
+const ON = (art) => [{ art, x: SX, y: BP.h - SHEET_H }]
+
+export const blueprint = {
+  ...BP,
+  frames: [
+    F(BASE, 0, 1400, 'hold', ON(sheet(0))),
+    F(blink(BASE), 0, 140, 'blink', ON(sheet(0))),
+    F(BASE, 0, 900, 'hold', ON(sheet(0))),
+    F(BASE, 2, 200, 'act', ON(sheet(0))), // bump: body to the roll
+    F(BASE, 0, 200, 'act', ON(sheet(8))), // it rolls out...
+    F(BASE, 0, 200, 'act', ON(HEADERS)), // ...flat, headers first
+    F(LOOK_R, 0, 200, 'act', ON(COLUMNS)), // three columns
+    F(LOOK_R, 0, 1300, 'hold', ON(COLUMNS)), // looks it over
+    F(blink(LOOK_R), 0, 140, 'blink', ON(COLUMNS)),
+    F(LOOK_R, 0, 700, 'hold', ON(COLUMNS)),
+    F(BASE, 0, 800, 'hold', ON(COLUMNS)),
+  ],
+}
+
+// ---- duo -------------------------------------------------------------------
+// A mushroom teammate arrives beside him. Owner-chosen design: copper cap
+// with cream spots, cream stem with a 1-px mist edge (so it reads on the
+// cream page), two ink eyes on the stem, two stubby cream feet. Authored on
+// the same 2×2 logical grid as Klay (10×8 → 20×16), then edged.
+//
+// It walks in from the right (sliding in from the canvas edge, cropped, not
+// popping in), stops facing him; Klay glances over and dips a small nod.
+// They stand together through the long hold (each blinks once, apart), then
+// it turns and steps back out, and Klay watches it go. Arrival and exit both
+// happen each loop, so the seam is "Klay alone" on both sides — no pop.
+
+const dbl = (rows) => rows.flatMap((r) => { const s = [...r].map((c) => c + c).join(''); return [s, s] })
+// mushroom(logical) — double to the fine grid, then edge the stem and feet:
+// a cream pixel with transparency beside it, or on the bottom row (the
+// soles), becomes mist. The underside between the feet is left cream — an
+// edge there reads as a mouth. Cap rows (0–7) untouched.
+const mushroom = (logical) => {
+  const g = dbl(logical).map((r) => [...r])
+  const at = (y, x) => g[y]?.[x] ?? '.'
+  const last = g.length - 1
+  return g.map((r, y) =>
+    r.map((c, x) =>
+      y >= 8 && c === 'C' && (at(y, x - 1) === '.' || at(y, x + 1) === '.' || y === last) ? 'S' : c
+    ).join('')
+  )
+}
+// 10×8 logical (20×16 fine): a 6-wide stem under the cap, so the eyes sit
+// one cell in from the edge like Klay's and can shift a cell to look.
+const CAP = ['...cccc...', '.cccCcccc.', 'ccccccCccc', 'cccccccccc']
+const STEM = (eyes, feet = '..CC..CC..') => ['..CCCCCC..', eyes, '..CCCCCC..', feet]
+
+export const MUSH = mushroom([...CAP, ...STEM('..CkCkCC..')]) // faces left, at Klay
+const MUSH_STEP = mushroom([...CAP, ...STEM('..CkCkCC..', '......CC..')]) // front foot up
+const MUSH_BLINK = mushroom([...CAP, ...STEM('..CCCCCC..')]) // its own blink (Ruling 7)
+const MUSH_AWAY = mushroom([...CAP, ...STEM('..CCkCkC..')]) // turned, eyes right
+const MUSH_AWAY_STEP = mushroom([...CAP, ...STEM('..CCkCkC..', '..CC......')])
+
+const DUO = { w: 46, h: 28 }
+export const MUSH_X = 26
+// peek(art, shown) — the mushroom with only its left `shown` columns on canvas.
+const peek = (art, shown) => ({ art: art.map((r) => r.slice(0, shown)), x: DUO.w - shown, y: DUO.h - art.length, eyes: true })
+const at = (art) => ({ art, x: MUSH_X, y: DUO.h - art.length, eyes: true })
+
+export const duo = {
+  ...DUO,
+  frames: [
+    F(BASE, 0, 1000, 'hold'),
+    F(BASE, 0, 200, 'act', [peek(MUSH_STEP, 8)]), // in from the right
+    F(BASE, 0, 200, 'act', [peek(MUSH, 14)]),
+    F(LOOK_R, 0, 200, 'act', [at(MUSH)]), // arrives; Klay glances over
+    F(dip(LOOK_R), 0, 200, 'act', [at(MUSH)]), // a small nod
+    F(LOOK_R, 0, 1000, 'hold', [at(MUSH)]),
+    F(BASE, 0, 900, 'hold', [at(MUSH)]), // together
+    F(blink(BASE), 0, 140, 'blink', [at(MUSH)]),
+    F(BASE, 0, 700, 'hold', [at(MUSH)]),
+    F(BASE, 0, 140, 'hold', [at(MUSH_BLINK)]), // its blink, on its own beat
+    F(BASE, 0, 900, 'hold', [at(MUSH)]),
+    F(BASE, 0, 200, 'act', [at(MUSH_AWAY)]), // turns to go
+    F(LOOK_R, 0, 200, 'act', [peek(MUSH_AWAY_STEP, 14)]), // steps out; he watches
+    F(LOOK_R, 0, 200, 'act', [peek(MUSH_AWAY, 8)]),
+    F(LOOK_R, 0, 600, 'hold'),
+  ],
+}

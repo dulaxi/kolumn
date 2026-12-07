@@ -1,6 +1,7 @@
 import { idle, placeholder } from './placeholder'
 import { tap } from './loader'
 import { look } from './lost'
+import { converse, blueprint, duo } from './empty'
 
 // The 23 animations the app plays, in build order. Each group task replaces
 // its placeholders with authored scenes; `idle` is always registered as the
@@ -42,4 +43,7 @@ export const ANIMATIONS = {
   // Authored scenes replace their placeholders.
   tap,
   look,
+  converse,
+  blueprint,
+  duo,
 }
