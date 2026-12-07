@@ -494,7 +494,13 @@
 .usecase-board-row {
   min-height: var(--board-min-stacked);
 }
-@media (min-width: 640px) {
+/* Breakpoints mirror the grid classes in UseCaseShowcase.jsx. */
+@media (min-width: 760px) {
+  .usecase-board-row {
+    min-height: var(--board-min-two-up);
+  }
+}
+@media (min-width: 1072px) {
   .usecase-board-row {
     min-height: var(--board-min);
   }

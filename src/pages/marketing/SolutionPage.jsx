@@ -223,21 +223,20 @@ export default function SolutionPage({ solution }) {
         </div>
       </section>
 
-      {/* Example board — widened past SECTION's 72rem to 74rem (1184px) so
-          four real 260px board columns (Column.jsx:152) plus three 16px
-          gaps (1088px) sit inside it with room to spare at the xl breakpoint
-          and up, with no horizontal scroll. Below xl the columns stack
-          vertically instead of scrolling, at 290px — the app's desktop column
-          width (Column.jsx:152), used at every size here so a card is one
-          size across the whole marketing site. */}
+      {/* Example board — columns stay 290px, the app's desktop column width
+          (Column.jsx:152), so a card is one size across the marketing site.
+          The grid steps by the width the columns actually need inside
+          page-container: one centred column under 690, two per row from 690
+          (2 × 290 + 16), all four side by side from 1336 (4 × 290 + 3 × 16 =
+          1208 of content). Never a horizontal scroll. */}
       <section id="board" className="page-container pb-(--section-gap)">
         <div className="text-center mb-10">
           <h2 className={`${H2} mb-2`}>{board.name}</h2>
           <p className="text-copy text-[var(--text-secondary)]">An example board. Start with it, then make it yours.</p>
         </div>
-        <div className="flex flex-col gap-8 xl:flex-row xl:gap-4 xl:justify-center">
+        <div className="grid grid-cols-[minmax(0,290px)] justify-center gap-x-4 gap-y-8 min-[690px]:grid-cols-[repeat(2,290px)] min-[1336px]:grid-cols-[repeat(4,290px)]">
           {board.columns.map((col) => (
-            <div key={col.title} className="w-[290px] max-w-full mx-auto xl:mx-0 shrink-0 flex flex-col gap-3">
+            <div key={col.title} className="min-w-0 flex flex-col gap-3">
               <div className="font-sans text-sm font-semibold text-[var(--text-secondary)]">{col.title}</div>
               <div className="flex flex-col gap-2">
                 {col.cards.map((card) => (

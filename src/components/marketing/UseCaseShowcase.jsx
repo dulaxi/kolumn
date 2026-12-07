@@ -79,6 +79,7 @@ const CARD_PX = 96
 const CARD_DESCRIPTION_PX = 31
 const COLUMN_HEADER_PX = 32
 const COLUMN_GAP_PX = 20
+const ROW_GAP_PX = 24
 
 const columnHeight = (cards) =>
   cards.length * CARD_PX + cards.filter((c) => c.description).length * CARD_DESCRIPTION_PX
@@ -86,6 +87,19 @@ const columnHeight = (cards) =>
 // Desktop: three columns side by side, so the tallest single column wins.
 const BOARD_MIN_HEIGHT = COLUMN_HEADER_PX + Math.max(
   ...USE_CASES.flatMap((u) => u.columns.map((col) => columnHeight(col.cards))),
+)
+
+// Tablet: two columns per row, so each row is as tall as its taller column,
+// and the rows stack with a 24px gap.
+const BOARD_MIN_HEIGHT_TWO_UP = Math.max(
+  ...USE_CASES.map((u) => {
+    let total = 0
+    for (let i = 0; i < u.columns.length; i += 2) {
+      const row = u.columns.slice(i, i + 2)
+      total += COLUMN_HEADER_PX + Math.max(...row.map((col) => columnHeight(col.cards)))
+    }
+    return total + ROW_GAP_PX * (Math.ceil(u.columns.length / 2) - 1)
+  }),
 )
 
 // Mobile: the columns stack, so a use case's whole board is the measurement,
@@ -100,11 +114,11 @@ const BOARD_MIN_HEIGHT_STACKED = Math.max(
 // 290px is the app's true card width — the same figure the Open Graph cards
 // use. Letting the columns flex to fill 1152px would render the product's card
 // at roughly twice its real size, which is exactly the fidelity the shared
-// CardVisual exists to preserve. Written as a Tailwind literal below rather
-// than a constant because the JIT only sees literals.
+// CardVisual exists to preserve. The grid tracks in UseCaseShowcase carry the
+// 290px (Tailwind literals, because the JIT only sees literals).
 function BoardColumn({ title, cards }) {
   return (
-    <div className="w-full sm:w-[290px] sm:shrink-0">
+    <div className="min-w-0">
       {/* Not a heading. This section has no h2 of its own, so an <h3> here
           would skip a level from the page's h1 — and a fake board's column
           names are part of an illustration, not the document outline. */}
@@ -221,17 +235,20 @@ export default function UseCaseShowcase() {
            #262624 cards, so the panel still recedes behind them. */
         className="mt-10 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-lifted)] p-6 sm:p-8"
       >
-        {/* Two floors, because the layout changes: side-by-side columns on
-            desktop, stacked on mobile. A plain inline min-height can't carry
-            a media query, so both go in as custom properties and the rule in
+        {/* Three layouts, by the width the 290px columns need: stacked under
+            760, two columns per row from 760, all three in a row from 1072
+            (3 × 290 + 2 gaps + panel and section padding). Each layout has
+            its own height floor; a plain inline min-height can't carry a
+            media query, so they go in as custom properties and the rule in
             index.css picks the right one. */}
         <div
           data-phase={phase}
-          className={`usecase-board-row flex flex-col sm:flex-row sm:justify-center gap-5 sm:gap-6 ${
+          className={`usecase-board-row grid grid-cols-1 gap-5 min-[760px]:grid-cols-[repeat(2,290px)] min-[760px]:justify-center min-[760px]:gap-6 min-[1072px]:grid-cols-[repeat(3,290px)] ${
             phase === 'out' ? 'animate-fade-through-out' : 'animate-fade-through-in'
           }`}
           style={{
             '--board-min': `${BOARD_MIN_HEIGHT}px`,
+            '--board-min-two-up': `${BOARD_MIN_HEIGHT_TWO_UP}px`,
             '--board-min-stacked': `${BOARD_MIN_HEIGHT_STACKED}px`,
           }}
         >
