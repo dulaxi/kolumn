@@ -10,8 +10,7 @@ import ThinkingWave from '../ui/ThinkingWave'
 
 /**
  * RouteLoadingShell — staged, destination-aware full-page loading fallback
- * (decision: docs/design-mockups/reload-loading-decisions.html, option D,
- * refined: the shell must match where the reload is actually landing).
+ * (the shell must match where the reload is actually landing).
  *
  * Stage 1, instantly: static app chrome + a content skeleton shaped like
  * the DESTINATION route (board columns for /boards, a thread for /chat/:id,
@@ -29,13 +28,13 @@ import ThinkingWave from '../ui/ThinkingWave'
 export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnameProp }) {
   const [slow, setSlow] = useState(klayDelayMs === 0)
   const location = useLocation()
-  // pathnameProp exists for the sandbox workbench, which can't nest routers
-  // to fake destinations. Real callers omit it.
+  // pathnameProp lets tests/previews fake a destination without nesting
+  // routers. Real callers omit it.
   const pathname = pathnameProp ?? location.pathname
   const collapsed = useSettingsStore((s) => s.sidebarCollapsed)
 
   useEffect(() => {
-    // 0 = Klay immediately (sandbox), null = never (sandbox stage-1-only).
+    // 0 = Klay immediately, null = never (stage 1 only).
     // Note setTimeout can't take Infinity — it overflows and fires at once.
     if (klayDelayMs === 0 || klayDelayMs == null) return undefined
     const t = setTimeout(() => setSlow(true), klayDelayMs)

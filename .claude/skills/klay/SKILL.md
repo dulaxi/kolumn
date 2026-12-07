@@ -105,9 +105,8 @@ drawn at half-pixel size after (in front of) the coarse layer.
    `BLUSH` constants instead of retyping rows.
 3. Timing sanity: total loop 0.8–2.5s; hold the "resolution" frame longest
    (e.g. hop's landing, grow's bloom).
-4. Verify in the app: add a `<PixelKlay animation="yourname" />` specimen to
-   `src/pages/BoardSkeletonSandbox.jsx` (dev-only, /sandbox/board-skeleton)
-   and look at it. Both themes.
+4. Verify in the app: temporarily render `<PixelKlay animation="yourname" />`
+   on a dev page (e.g. the dashboard), look at it in both themes, then remove it.
 5. Accessibility: `PixelKlay` renders `role="img"` + `aria-label` — give
    meaningful labels when the animation carries meaning ("Klay celebrating").
 

@@ -3,7 +3,7 @@
 - The repo is an app, not a packaged library: the bundle entry is the hand-curated `.design-sync/ds-entry.mjs` (passed via `--entry`), NOT a dist build. Add new synced components there AND in `cfg.componentSrcMap`.
 - `src/lib/env.js` throws without Vite env. `.design-sync/embed-flag.js` (first import of ds-entry) sets `globalThis.__KOLUMN_EMBED__`, which env.js honors with inert placeholder Supabase values. Keep that import first — module init order is the whole mechanism.
 - CSS is compiled Tailwind v4: `cfg.buildCmd` runs `@tailwindcss/cli` over `src/index.css` into `.design-sync/.cache/tailwind.css` (= `cfg.cssEntry`). Re-run before the converter whenever src styles/classes change. Preview glue classes in `.design-sync/previews/*.tsx` are scanned by Tailwind (repo cwd scan), so utilities used only in previews still compile.
-- Fonts: `src/fonts.css` uses absolute `/fonts/...` URLs (public/); `.design-sync/fonts.css` is the converter-readable copy with relative paths — keep in step. Inter Variable + IBM Plex Mono come from fontsource via `cfg.extraFonts`.
+- Fonts: `src/fonts.css` uses absolute `/fonts/...` URLs (public/); `.design-sync/fonts.css` is the converter-readable copy with relative paths — keep in step. Inter Variable + JetBrains Mono come from fontsource via `cfg.extraFonts`.
 - `ChatMessage` renders react-router `<Link>` → `cfg.provider` = `MemoryRouter` (re-exported from ds-entry).
 - Card/ChatMessage pull zustand stores (board/auth/settings/presence) + supabase-js into the bundle (~2MB). Stores are global (no provider needed); supabase network calls dead-end at the placeholder host, which previews never exercise.
 

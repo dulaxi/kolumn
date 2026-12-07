@@ -42,7 +42,7 @@ Sentence-case headings. Product name is "Kolumn" (never "KOLUMN"). The AI is jus
 
 ## Design system (must respect)
 - Fonts: Inter Variable (body), Clash Grotesk (`--font-heading`, weight 425 for titles; 300 for pre-auth
-  display), IBM Plex Mono (code/IDs/small caps chrome). No serif.
+  display), JetBrains Mono (code/IDs/small caps chrome). No serif.
 - Tokens only: `--surface-page/card/raised/hover/sidebar`, `--border-default/subtle`,
   `--text-primary/secondary/muted/faint`, `--accent-lime*`, label + Phosphor palette. Never hex.
 - 1px borders, 8px radius small (buttons/inputs), 10–12px raised (cards/panels/tiles). Minimal shadow.

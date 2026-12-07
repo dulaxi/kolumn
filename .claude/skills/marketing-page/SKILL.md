@@ -128,6 +128,9 @@ code change:
 
 ## 4. House rules (enforced, not just style preference)
 
+The whole design system is in `DESIGN.md` (repo root) — it wins over
+anything below. These are the marketing-specific highlights.
+
 - **Tokens, never hex.** `var(--token)` via Tailwind arbitrary values
   (`bg-[var(--surface-card)]`) — see `src/index.css` for the token list.
 - **No lime button.** Ink is the affirmative action; red is destructive;

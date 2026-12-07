@@ -4,8 +4,7 @@ import KolumnLockup from '../layout/KolumnLockup'
 import Button from './Button'
 
 /**
- * NotFoundState — the app's single "it isn't here" surface
- * (decision: docs/design-mockups/notfound-klay-decisions.html, 1B + 2B).
+ * NotFoundState — the app's single "it isn't here" surface.
  *
  * Klay's `look` animation is the shared signal for lost things; scale is
  * the only difference between the full-page 404 (headline treatment) and

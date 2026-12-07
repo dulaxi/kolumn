@@ -1,12 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
-import '@fontsource/ibm-plex-mono/400.css'
-import '@fontsource/ibm-plex-mono/500.css'
-import '@fontsource/ibm-plex-mono/600.css'
-// JetBrains Mono replaced SF Mono, which was a macOS-only system font and so
-// silently fell through to generic monospace everywhere else. Bundled, at the
-// same three weights, so the card font renders identically on every platform.
+// JetBrains Mono is the app's only mono face (--font-mono): toasts, badges,
+// IDs, counters and the optional card font. Bundled at 400/500/600 so it
+// renders identically on every platform.
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/500.css'
 import '@fontsource/jetbrains-mono/600.css'

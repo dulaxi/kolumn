@@ -6,9 +6,6 @@
  * GREETINGS[slot][i] is the line, KLAY_BY_SLOT[slot][i] is its work scene —
  * paired by construction, so "Ship it" day always shows the shipping scene
  * and "The quiet hours" always sleeps.
- *
- * Decision records: docs/design-mockups/dashboard-klay-options-v2.html (B),
- * dashboard-klay-worksets.html + dashboard-klay-freshcolumns-r2.html (A).
  */
 
 export const GREETINGS = {

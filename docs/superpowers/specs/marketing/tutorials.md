@@ -112,7 +112,7 @@ No filters, no pagination, no search on the hub. "View all" goes to `/all?kind=t
 5. **Footer** — shared chrome.
 
 **Proportions kept from source**: 3-col / 20px-gap grid, 2.73:1 thumbnail, 640px measure, 768px hero column, 48px section gap, h1 36, card title 20.
-**Changed for Kolumn**: 12px card radius (not 16), 1px `--border-default` on cards (source is borderless), Clash Grotesk 425 for every heading (no serif), body 17/28 (not 20/32), no screenshot frame colour, Inter meta → IBM Plex Mono meta, pastel fields from the label palette.
+**Changed for Kolumn**: 12px card radius (not 16), 1px `--border-default` on cards (source is borderless), Clash Grotesk 425 for every heading (no serif), body 17/28 (not 20/32), no screenshot frame colour, Inter meta → JetBrains Mono meta, pastel fields from the label palette.
 
 ### The full tutorial: "Turn a list into cards with the pill"
 

@@ -91,8 +91,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Chat input — Klay perches on its shoulder, reading the same
-            clock as the greeting words (decision: dashboard-klay-options-v2,
-            C). The input's top edge is his FLOOR: BASE feet (grid rows 0-7,
+            clock as the greeting words. The input's top edge is his FLOOR: BASE feet (grid rows 0-7,
             8×6px at scale 6) sit flush on it via -top-12, and the card is
             painted in front of him (it comes later in the DOM with its own
             positioning context), so bobbing frames dip BEHIND the edge

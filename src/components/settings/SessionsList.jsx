@@ -92,9 +92,8 @@ export default function SessionsList() {
                     <span className="min-w-0 truncate text-[var(--text-primary)]">{displayDevice(s.device)}</span>
                   </Tooltip>
                   {s.current && (
-                    // Amber tone-on-tone chip per the claude.ai Badge
-                    // reference — --accent-amber pair, small radius, no border.
-                    <span className="shrink-0 rounded-[6px] bg-[var(--accent-amber-wash)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-amber)]">
+                    // Current state = mauve-cream ("you are here"), 6px chip radius.
+                    <span className="shrink-0 rounded-md bg-[var(--color-mauve-cream)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                       Current
                     </span>
                   )}

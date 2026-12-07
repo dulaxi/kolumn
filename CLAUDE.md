@@ -46,8 +46,9 @@ the active surface. Don't touch AI files except in passing.
   a two-line block (replaces the prior single-line name + caret). The
   `profile.tier` field is the source of truth (`'free' | 'pro' | 'team'`).
 
-UI coherency rules (claude.ai-style: restrained, lime accent, Inter + serif,
-1px borders, 8–12px radius) still apply. If Builder introduces new icons,
+The design system in [DESIGN.md](DESIGN.md) applies (claude.ai structure,
+Kolumn palette: Inter + Clash Grotesk + JetBrains Mono, 1px borders, the
+radius scale). If Builder introduces new icons,
 prefer extending the existing Phosphor vocabulary already in use over importing
 new symbols.
 
@@ -338,32 +339,11 @@ before removing.
 
 ## Design System
 
-### Tokens (source of truth: `src/index.css`)
-
-All design tokens are CSS variables defined in `@theme {}` and `:root /
-[data-theme="light"|"dark"]` blocks. **Never hardcode hex codes — always reference
-the token.**
-
-- Surfaces: `--surface-page`, `--surface-card`, `--surface-raised`, `--surface-hover`, `--surface-input`, `--surface-sidebar`
-- Borders: `--border-default`, `--border-subtle`, `--border-focus`
-- Text: `--text-primary`, `--text-secondary`, `--text-muted`, `--text-faint`
-- Accents: `--accent-lime`, `--accent-lime-dark`, `--accent-lime-wash`
-- Buttons: `--btn-primary-bg`, `--btn-primary-text`, `--btn-primary-hover`
-- Labels: `--label-{red|blue|green|yellow|purple|pink|gray}-{bg|text}`
-- Phosphor palette (raw): `--color-{cream|sand|ink|charcoal|stone|mist|lime|copper|honey|mauve|...}`
-
-Both light and dark variants are defined. Components use `var(--token)` via
-Tailwind arbitrary values: `bg-[var(--surface-card)]`.
-
-### Typography stack
-
-| Token            | Font                  | Use                                |
-|------------------|-----------------------|------------------------------------|
-| `--font-sans`    | Inter Variable        | Main app text                      |
-| `--font-logo`    | Clash Grotesk         | "Kolumn" wordmark + pre-auth display (300) |
-| `--font-heading` | Clash Grotesk         | Page titles (weight 425)           |
-| `--font-mono`    | IBM Plex Mono         | Code, IDs, paths (JetBrains Mono falls in behind it) |
-| `.landing-font`  | Inter Variable        | Landing page scope — same voice as the app; no serif override (Sentient dropped 2026-09-01, Google Sans pill font dropped 2026-08-05) |
+> **Canonical: [DESIGN.md](DESIGN.md).** Colors and their meanings, typography
+> (JetBrains Mono is the only mono face), the radius scale, borders/shadows,
+> feedback tiers, motion and the claude.ai reference all live there. If
+> anything in this file or a skill disagrees with DESIGN.md, DESIGN.md wins —
+> fix the other file. Token values live in `src/index.css`; never hardcode hex.
 
 ### Primitives
 
@@ -399,13 +379,7 @@ These are the rules that make the app feel like one app. Don't violate them
 without a deliberate reason discussed with the user.
 
 - **Icons: Phosphor only.** `@phosphor-icons/react` is canonical. `DynamicIcon` has a `LEGACY_ICON_REMAP` table that translates old lucide-style names persisted in DB rows — leave it in place, do not extend it.
-- **Colors: tokens only.** Reference `var(--token)` from `src/index.css`. No new hex codes anywhere.
-- **Inputs: 1px ink (`#1B1B18`) border on focus.** No lime focus ring, no glow. Hover bumps border from sand to mist.
-- **Modals: no backdrop blur.** Just dimmed ink overlay (`rgba(27,27,24,0.45)`). Perf + visual win.
-- **Toasts: always `showToast.*` from `src/utils/toast.js`.** Never roll inline. Pick the most specific intent (`delete` not `error`, `restore` not `success`).
-- **Buttons: ink for every affirmative action (create/save/submit/retry), red (`--color-red`) for destructive.** There is no lime button — the `accent` variant was removed 2026-07-15 after an audit found it split "create" across two hues (New Board was ink, New chat was lime) and that three hand-rolled lime buttons shipped `text-white` at 1.61:1. Lime survives as a *state* color (selection `--accent-lime-soft`, success toasts/notices, badges), never as a button fill. Copper means *failure* (errors); red means *destructive intent* (buttons, menu items, confirm dialogs). Destructive hover affordances (delete/remove/leave) use red; copper hovers that remain are non-destructive accents (options, toggles, active indicators). (R2 decision mockup pruned 2026-07-24 — this paragraph is the record.)
-- **Border radius: 8px small (buttons, inputs), 10-12px raised (modals, panels, tiles).** Deliberate exception: kanban card surfaces (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) use 16px (`rounded-2xl`) — a product choice; don't "fix" them back to 12px.
-- **Shadows: minimal.** Default raised shadow is `0 4px 24px rgba(27,27,24,0.10)` (matches toasts).
+- **Visual rules (color meanings, buttons, inputs, modals, toasts, radius, shadows) live in [DESIGN.md](DESIGN.md).** Summary: tokens only, ink = affirmative, red = destructive, copper = failure, honey = warning, lime = success state (never a button), mauve-cream = selected/current; radius follows the DESIGN.md scale (6/8/10/12/16/20/24) which mirrors claude.ai.
 - **Motion: tokens + `transform`/`opacity` only (2026-07-28 motion pass).** Durations/easings live as `--dur-*`/`--ease-*` tokens in `@theme`; JS deferred-unmount timers mirror them via `src/constants/motion.js` (`OVERLAY_EXIT_MS`/`MODAL_EXIT_MS`) — keep the pair in sync. `Modal` animates via `data-state`/`data-animated` (opt out with `animated={false}` for bespoke animation, e.g. QuickAddBar's pill-bounce). Reduced motion is two-trigger: OS `prefers-reduced-motion` + the Settings → Accessibility `motion` preference stamped as `data-motion` on `<html>` (`src/utils/motion.js`); every new keyframe/animation class must be added to BOTH selector lists in index.css's reduced-motion guard, and JS-driven animation (sprite loops, dnd drop) must consult `useReducedMotion()`.
 - **Card field names are snake_case** (DB columns). See Key Data Shapes.
 - **Workspace icon vocabulary.** The workspace dropdown uses a tight three-icon typology — re-use it for any future workspace-adjacent surface so the visual language stays consistent:

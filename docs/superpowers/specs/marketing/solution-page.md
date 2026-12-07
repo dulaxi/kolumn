@@ -168,7 +168,7 @@ empty anchor h2s — each section gets a real h2.
 - CTAs: `Button variant="primary" size="lg"` **Start free** → `/onboarding?board=<slug>`;
   `Button variant="secondary" size="lg"` **See the example board** → `#board`. Both ink/cream; no lime.
 - Right column: **not a doodle** — the vertical's example board, cropped to its first two columns
-  (≈2 cards each), rendered with the static board renderer the landing demos use (`/sandbox/landing-board`,
+  (≈2 cards each), rendered with the static board renderer the landing demos use (`src/components/landing/HeroAnimation.jsx`,
   `PlanCard`/landing card markup). Tilted 0°, no shadow, 12px radius, `--surface-raised` frame.
   Width 480, hero height target ≈620 (source 790).
 - Tokens: `--surface-page` bg, `--text-primary`, `--text-secondary`.

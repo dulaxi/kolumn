@@ -4,7 +4,7 @@ import KolumnLogo from './KolumnLogo'
 // and the mark size, gap, and vertical offset all derive from it, so every
 // brand surface stays proportionally identical.
 //
-// Ratios tuned by hand 2026-08-04 in /sandbox/logo-align (master lockup:
+// Ratios tuned by hand 2026-08-04 in a since-removed sandbox (master lockup:
 // mark 18 / text 23 / gap 6, mark cap-centered on "Kolumn"). The offset
 // compensates flex-centering against the full line box instead of the cap
 // height — without it the mark rides visibly low next to the caps.

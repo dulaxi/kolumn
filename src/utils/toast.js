@@ -2,7 +2,7 @@ import toast from 'react-hot-toast'
 import { createElement } from 'react'
 
 const BASE = {
-  fontFamily: "'JetBrains Mono', Menlo, monospace",
+  fontFamily: 'var(--font-mono)',
   fontSize: '12px',
   borderRadius: '10px',
   padding: '10px 14px',
