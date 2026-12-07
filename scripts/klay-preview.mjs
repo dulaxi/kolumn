@@ -101,7 +101,7 @@ function sheetRows() {
 }
 const body = sheetRows()
 const html = `<!doctype html><meta charset="utf-8"><style>
-body{margin:0;display:flex;font:11px 'JetBrains Mono',ui-monospace,monospace}
+body{margin:0;background:#FAF8F6;display:inline-flex;font:11px 'JetBrains Mono',ui-monospace,monospace}
 .page{padding:${GAP}px;box-sizing:border-box}
 .light{background:#FAF8F6;color:#33303B}.dark{background:#1B1B18;color:#E0DBD5}
 .name{font-weight:700;margin:${GAP}px 0 6px}.row{display:flex;gap:${GAP}px}
@@ -113,7 +113,12 @@ const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ deviceScaleFactor: 1 })
 await page.setContent(html)
 const sheet = path.join(out, `${group ?? names[0]}-sheet.png`)
-await page.screenshot({ path: sheet, fullPage: true })
+const box = await page.evaluate(() => {
+  const a = document.getElementById('a').getBoundingClientRect()
+  const b = document.getElementById('b').getBoundingClientRect()
+  return { width: Math.ceil(b.right), height: Math.ceil(Math.max(a.bottom, b.bottom)) }
+})
+await page.screenshot({ path: sheet, clip: { x: 0, y: 0, ...box } })
 await browser.close()
 fs.rmSync(path.dirname(bundle), { recursive: true, force: true })
 

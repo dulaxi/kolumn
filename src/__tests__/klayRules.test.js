@@ -155,17 +155,34 @@ describe('klay rule checkers bite on bad fixtures', () => {
     expect(checkers.blinkFrames(ok)).toEqual([])
   })
 
-  it('timing bands bite for each band', () => {
-    const b = (beat, ms) => fr({ beat, ms })
-    expect(checkers.timingBand({ ...base, frames: [b('hold', 500)] }, 'tap')).not.toEqual([])
-    expect(checkers.timingBand({ ...base, frames: [b('act', 9000)] }, 'sweep')).not.toEqual([])
-    expect(checkers.timingBand({ ...base, frames: [b('hold', 600), b('act', 600)] }, 'converse')).not.toEqual([])
-    expect(checkers.timingBand({ ...base, frames: [b('hold', 150), b('hold', 100)] }, 'scurry')).not.toEqual([])
-    expect(
-      checkers.timingBand({ ...base, playOnce: { restFrom: 1, blinkEveryMs: [1000, 2000] }, frames: [b('act', 2500), b('hold', 100)] }, 'tier-free')
-    ).not.toEqual([])
-    // a good one passes
-    expect(checkers.timingBand({ ...base, frames: [b('hold', 600), b('act', 600)] }, 'tap')).toEqual([])
+  // One fault per fixture: each violates exactly one sub-check.
+  const f = (beat, ms) => fr({ beat, ms })
+  const anim = (frames, extra = {}) => ({ ...base, ...extra, frames })
+  const tier = (frames, blinkEveryMs = [4000, 6000]) => anim(frames, { playOnce: { restFrom: 1, blinkEveryMs } })
+  const singleFault = {
+    'blink: eyeless but 300 ms': ['blinkFrames', anim([fr({ beat: 'blink', ms: 300, klay: { pose: EYELESS, x: 0, facing: 'left' } })]), 'tap'],
+    'blink: has k at 140 ms': ['blinkFrames', anim([fr({ beat: 'blink', ms: 140 })]), 'tap'],
+    'loader too short': ['timingBand', anim([f('hold', 500), f('act', 400)]), 'tap'],
+    'loader too long': ['timingBand', anim([f('hold', 1500), f('act', 600)]), 'tap'],
+    'upsell total > 4200, first act <= 500': ['timingBand', anim([f('hold', 300), f('act', 4000)]), 'converse'],
+    'upsell first act > 500, total ok': ['timingBand', anim([f('hold', 800), f('act', 1000)]), 'converse'],
+    'scurry wrong frame count': ['timingBand', anim([f('act', 150), f('act', 150), f('act', 150)]), 'scurry'],
+    'scurry wrong ms': ['timingBand', anim([f('act', 150), f('act', 200)]), 'scurry'],
+    'tier pass > 2000, blinkEveryMs ok': ['timingBand', tier([f('act', 2500), f('hold', 1000)]), 'tier-free'],
+    'tier blinkEveryMs out of range, pass ok': ['timingBand', tier([f('act', 1500), f('hold', 1000)], [1000, 2000]), 'tier-free'],
+    'medium total out of range': ['timingBand', anim([f('hold', 2000), f('blink', 140), f('act', 500)]), 'sweep'],
+    'medium hold+blink share < 70%': ['timingBand', anim([f('hold', 1500), f('blink', 140), f('act', 4000)]), 'sweep'],
+    'medium 0 blinks': ['timingBand', anim([f('hold', 5000), f('act', 500)]), 'sweep'],
+    'medium 3 blinks': ['timingBand', anim([f('hold', 5000), f('blink', 140), f('blink', 140), f('blink', 140)]), 'sweep'],
+  }
+  for (const [label, [rule, a, name]] of Object.entries(singleFault)) {
+    it(`rejects ${label}`, () => {
+      expect(checkers[rule](a, name).length).toBeGreaterThan(0)
+    })
+  }
+
+  it('accepts a good loader', () => {
+    expect(checkers.timingBand(anim([f('hold', 600), f('act', 600)]), 'tap')).toEqual([])
   })
 })
 
