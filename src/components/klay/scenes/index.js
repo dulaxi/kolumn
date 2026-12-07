@@ -1,4 +1,5 @@
 import { idle, placeholder } from './placeholder'
+import { tap } from './loader'
 
 // The 23 animations the app plays, in build order. Each group task replaces
 // its placeholders with authored scenes; `idle` is always registered as the
@@ -37,4 +38,6 @@ export const ANIMATIONS = {
   ...Object.fromEntries(
     LIVE_ANIMATIONS.map((name) => [name, placeholder(name, name.startsWith('tier-') ? TIER_REST : {})])
   ),
+  // Authored scenes replace their placeholders.
+  tap,
 }
