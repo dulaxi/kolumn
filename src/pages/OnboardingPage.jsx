@@ -343,7 +343,7 @@ function DevStepPicker({ step, setStep }) {
     )
   }
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-card)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)]">
+    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-card)] rounded-xl shadow-[var(--overlay-ring),var(--shadow-overlay)]">
       <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
       {STEPS.map((s) => (
         <button

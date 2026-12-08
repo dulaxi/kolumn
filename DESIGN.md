@@ -433,6 +433,8 @@ Anything else is drift.
     size an icon button by padding (`p-1` / `p-1.5`).
     - `ICON_BTN` — 28px, 8px radius, bare, 20px glyph, primary ink: dialog
       close (X), standalone actions. Every dialog's X is this one button.
+      `ICON_BTN` and `ROW_ICON_BTN` carry Button's keyboard-focus outline
+      (2px `--border-focus`, 4px offset).
     - `ROW_ICON_BTN` — the same 28px square in secondary ink, for actions
       inside content rows (column + / ⋯, member remove, archived restore,
       calendar month arrows, rename). 20px glyph. Destructive ones add a red
@@ -601,6 +603,15 @@ page types below).
 ---
 
 ## 11. Known debt (fix, don't copy)
+
+- `SECTION_ICON_BTN` (`Sidebar.jsx`, section + and sort/filter) is 20px and
+  sized by padding (`p-0.5`); §5 says sidebar-row buttons are
+  `SIDEBAR_ICON_BTN` (24px). Changing it shifts every section header —
+  compare by eye first.
+- The Customers page's "Read the scenario" is a span styled as a button
+  (inside the card link, so it can't be a real one) at off-scale 32px /
+  12px; it should read as `Button` secondary at a scale size.
+- `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
 
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.
