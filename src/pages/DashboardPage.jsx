@@ -92,19 +92,20 @@ export default function DashboardPage() {
 
         {/* Chat input — Klay perches on its shoulder, reading the same
             clock as the greeting words (decision: dashboard-klay-options-v2,
-            C). He is bottom-anchored to the input's top edge (bottom-full
-            mb-2): every Klay frame puts his feet on the canvas's bottom row,
-            so taller scene frames grow upward and never shift him.
+            C). He stands flush on the input's top edge (bottom-full, no
+            margin: an 8px gap read as floating): every Klay frame puts his
+            feet on the canvas's bottom row, so taller scene frames grow
+            upward and never shift him.
             pointer-events-none: he never costs a click. mt-12 on top of the
             parent's gap-6 keeps the greeting and Klay in separate vertical
-            bands: at px 2 the base canvas is 56px tall + 8px margin, inside
-            the 72px gap. */}
+            bands: at px 2 the dashboard canvas is 56px tall, inside the 72px
+            gap with 16px clear. */}
         <div className="w-full relative mt-12">
           <PixelKlay
             animation={pickKlay(slot)}
             px={2}
             label={`Klay (${slot})`}
-            className="absolute right-8 bottom-full mb-2 pointer-events-none select-none"
+            className="absolute right-8 bottom-full pointer-events-none select-none"
           />
           <div className="relative">
             <ChatInput onSend={handleSubmit} docked={false} />
