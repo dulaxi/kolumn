@@ -40,9 +40,12 @@ describe('registry', () => {
     expect(ANIMATIONS.idle).toBeDefined()
   })
 
-  it('tier placeholders carry the playOnce rest config', () => {
+  it('tier badges carry a playOnce rest config pointing at one of their frames', () => {
     for (const name of ['tier-free', 'tier-pro', 'tier-team']) {
-      expect(ANIMATIONS[name].playOnce).toEqual({ restFrom: 0, blinkEveryMs: [4000, 6000] })
+      const { playOnce, frames } = ANIMATIONS[name]
+      expect(playOnce.blinkEveryMs).toEqual([4000, 6000])
+      expect(playOnce.restFrom).toBeGreaterThanOrEqual(0)
+      expect(playOnce.restFrom).toBeLessThan(frames.length)
     }
   })
 })
