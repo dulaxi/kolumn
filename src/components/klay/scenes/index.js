@@ -2,6 +2,7 @@ import { idle, placeholder } from './placeholder'
 import { tap } from './loader'
 import { look } from './lost'
 import { converse, blueprint, duo } from './empty'
+import { sweep, ship, sproutColumns } from './dashMorning'
 
 // The 23 animations the app plays, in build order. Each group task replaces
 // its placeholders with authored scenes; `idle` is always registered as the
@@ -46,4 +47,7 @@ export const ANIMATIONS = {
   converse,
   blueprint,
   duo,
+  sweep,
+  ship,
+  'sprout-columns': sproutColumns,
 }
