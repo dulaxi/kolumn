@@ -669,8 +669,8 @@ function EveryDetailDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           <CreamWindow className="aspect-[4/3] md:aspect-[4/4.5]">
@@ -821,8 +821,8 @@ function SlackThreadDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           {/* Left panel bg = cool gray (#F2F4F7) — distinct from Notes/Email
@@ -976,8 +976,8 @@ function TranscriptDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           {/* Cream panel bg (#FAF8F6) — matches Notes/Email so the four
@@ -1137,8 +1137,8 @@ function GmailThreadDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           <div
@@ -1192,15 +1192,15 @@ function DemoSlider() {
             }`}
           >
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors duration-200 ${
-              idx === activeIdx ? 'bg-[#8BA32E]' : 'bg-[#EEF2D6]'
+              idx === activeIdx ? 'bg-[var(--color-logo)]' : 'bg-[var(--color-lime-wash)]'
             }`}>
               <slide.Icon
                 className="w-5 h-5 transition-colors duration-200"
-                style={{ color: idx === activeIdx ? '#fff' : slide.color || '#5C5C57' }}
+                style={{ color: idx === activeIdx ? 'var(--btn-primary-text)' : slide.color || 'var(--text-secondary)' }}
               />
             </div>
             <span className={`text-[11px] font-medium transition-colors duration-200 ${
-              idx === activeIdx ? 'text-[#1B1B18]' : 'text-[#8E8E89]'
+              idx === activeIdx ? 'text-[var(--text-primary)]' : 'text-[var(--color-stone)]'
             }`}>
               {slide.label}
             </span>
@@ -1225,14 +1225,16 @@ function DemoSlider() {
       <div className="flex items-center justify-center gap-4 mt-5">
         <button
           onClick={prev}
-          className="w-8 h-8 rounded-full border border-[#E0DBD5] flex items-center justify-center text-[#8E8E89] hover:text-[#1B1B18] hover:border-[#1B1B18] transition-colors"
+          type="button"
+          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--border-focus)] transition-colors"
           aria-label="Previous demo"
         >
           <CaretLeft className="w-4 h-4" />
         </button>
         <button
           onClick={next}
-          className="w-8 h-8 rounded-full border border-[#E0DBD5] flex items-center justify-center text-[#8E8E89] hover:text-[#1B1B18] hover:border-[#1B1B18] transition-colors"
+          type="button"
+          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--border-focus)] transition-colors"
           aria-label="Next demo"
         >
           <CaretRight className="w-4 h-4" />

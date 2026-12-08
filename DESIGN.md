@@ -363,6 +363,22 @@ Anything else is drift.
     geometry are untouched (station positions measured identical).
   - Checkbox ticks use `--btn-primary-text` on `--btn-primary-bg`, so they
     read in dark too; focus is the real 2px outline.
+- **Sweep** (2026-12-08):
+  - `Input`'s focus border is `--border-focus`, not `--color-ink` (ink is
+    not themed, so dark-theme focus was invisible). Same token on the
+    inline rename fields (column, sidebar board), which move 4px → 6px.
+  - Board share dialog's "Owner" is 12px muted text, like the workspace
+    page (no capitals badge).
+  - The delete toast's injected Undo button reads `--toast-paper`.
+  - Landing carousel tabs, arrows and illustration frames use palette
+    tokens instead of the same hex (pixel-identical; the landing is light).
+  - Deliberately left: hex inside the landing / hero illustrations (they
+    draw other apps — Gmail, Slack, macOS window dots), the Kolumn mark's
+    fills (art, theme-stable like Klay), legacy hex class strings in
+    `formatting.js` (stored-value compatibility), workspace colour hex in
+    `constants/colors.js` (data). The icon grid's native `title` is a
+    documented exception (~80 cells). Inline edit fields (search, card
+    editor, rename) stay bare by design.
 - **Plan picker and Pro checkout** (2026-12-08; onboarding's plan step and
   `/plans` share `PlanPicker`):
   - **Plan cards are claude.ai's:** 24px radius (`rounded-3xl`), 1px

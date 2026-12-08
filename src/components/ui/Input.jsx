@@ -8,7 +8,7 @@ const BASE =
   'w-full text-[13px] bg-[var(--surface-card)] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] ' +
   'border border-[var(--border-default)] rounded-lg ' +
   'transition-colors duration-100 outline-none ' +
-  'hover:border-[var(--color-mist)] focus:border-[var(--color-ink)] ' +
+  'hover:border-[var(--color-mist)] focus:border-[var(--border-focus)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed'
 
 const SIZE = 'h-9 px-3'
