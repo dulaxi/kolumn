@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, act } from '@testing-library/react'
 import { createRef, useRef } from 'react'
 import KlayJourney from '../components/klay/KlayJourney'
+import KlayStatic from '../components/klay/KlayStatic'
 import useReducedMotion from '../hooks/useReducedMotion'
 
 vi.mock('../hooks/useReducedMotion', () => ({ default: vi.fn(() => false) }))
@@ -19,7 +20,7 @@ function Harness({ journey, canvas, scenes = SCENES }) {
   return (
     <div ref={containerRef} style={{ position: 'relative' }}>
       {stationRefs.map((ref, i) => (
-        <div key={i} ref={ref} />
+        <div key={i} ref={ref} data-station={i} />
       ))}
       <KlayJourney
         journey={journey}
@@ -134,6 +135,39 @@ describe('KlayJourney', () => {
       expect(honey(container)).toBe(0)
     } finally {
       vi.useRealTimers()
+    }
+  })
+
+  it('parks on whole page pixels, exactly where KlayStatic snaps the station props', () => {
+    // The 1280px upsell case: station boxes centred to fractional positions
+    // (x 296.16, y 433.80) inside a fractionally placed container.
+    const STATION = (i) => ({ left: 296.15625 + 299.33 * i, top: 433.796875 })
+    const CONTAINER = { left: 190.25, top: 120.5 }
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(this.style?.transform ?? '')
+      const [dx, dy] = m ? [+m[1], +m[2]] : [0, 0]
+      const station = this.dataset?.station ?? this.closest?.('[data-static]')?.dataset.static
+      const base = station != null ? STATION(+station) : this.dataset?.station === undefined && this.style?.position === 'relative' ? CONTAINER : { left: 0, top: 0 }
+      return { left: base.left + dx, top: base.top + dy, width: 88, height: 72, right: 0, bottom: 0, x: 0, y: 0 }
+    })
+    try {
+      for (const station of [0, 1, 2]) {
+        const { container, unmount } = render(<Harness canvas={{ w: 44, h: 36 }} journey={{ station, phase: 'perform', reduced: false }} />)
+        const sprite = container.querySelector('[data-klay-box]').parentElement
+        const pageX = CONTAINER.left + parseFloat(sprite.style.left)
+        const pageY = CONTAINER.top + parseFloat(sprite.style.top)
+        expect(pageX).toBe(Math.round(STATION(station).left))
+        expect(pageY).toBe(Math.round(STATION(station).top))
+        unmount()
+        // The station's resting props, drawn at the station box, snap to the same spot.
+        const { container: s } = render(<div data-static={station}><KlayStatic layers={[]} w={44} h={36} px={2} /></div>)
+        const svg = s.querySelector('svg')
+        const r = svg.getBoundingClientRect()
+        expect(r.left).toBeCloseTo(pageX, 6)
+        expect(r.top).toBeCloseTo(pageY, 6)
+      }
+    } finally {
+      spy.mockRestore()
     }
   })
 })

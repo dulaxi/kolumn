@@ -79,6 +79,7 @@ src/components/klay/
 ├── PixelKlay.jsx    plays an animation as SVG rects
 ├── KlayStatic.jsx   still prop layers on a canvas (upsell station rest props)
 ├── KlayJourney.jsx  the travelling upsell sprite
+├── wholePixel.js    useWholePixel: keeps sprites on whole CSS px
 └── useKlayJourney.js the upsell journey clock (DWELL_MS, TRAVEL_MS)
 ```
 
@@ -116,6 +117,10 @@ chars. Scenes share small builders: `F(pose, ms, beat, layers)` per file,
 - `KlayStatic` draws prop layers alone; `KlayJourney` walks Klay between
   station boxes (`scurry` in `steps(8, jump-start)`) and plays each
   station's scene once, holding its last frame.
+- Whole pixels: `wholePixel.js` (`useWholePixel`) nudges PixelKlay and
+  KlayStatic onto whole CSS px, always from the un-nudged layout position.
+  KlayJourney parks on the station's rounded page position instead, so the
+  sprite and the station's resting props land on the same whole pixel.
 
 ### Placements
 

@@ -63,12 +63,22 @@ describe('PixelKlay rendering', () => {
     expect(cellsOf(container, 2)).toEqual(expected)
   })
 
-  it('svg size is constant across every frame of an animation', () => {
+  it('every composed frame fills the fixed canvas exactly', () => {
+    // Pure and cheap: covers every frame of every animation.
+    for (const [name, anim] of Object.entries(ANIMATIONS))
+      anim.frames.forEach((f, i) => {
+        const grid = composeFrame(anim, f)
+        expect(grid, `${name} frame ${i}`).toHaveLength(anim.h)
+        for (const row of grid) expect(row, `${name} frame ${i}`).toHaveLength(anim.w)
+      })
+  })
+
+  it('svg size is the canvas, sampled on the first two frames of every animation', () => {
     vi.useFakeTimers()
     const px = 3
     for (const [name, anim] of Object.entries(ANIMATIONS)) {
       const { container, unmount } = render(<PixelKlay animation={name} px={px} />)
-      for (const f of anim.frames) {
+      for (const f of anim.frames.slice(0, 2)) {
         const svg = container.querySelector('svg')
         expect(svg, name).toHaveAttribute('width', String(anim.w * px))
         expect(svg, name).toHaveAttribute('height', String(anim.h * px))
@@ -76,7 +86,7 @@ describe('PixelKlay rendering', () => {
       }
       unmount()
     }
-  }, 20000) // renders every frame of all 24 animations: ~0.8 s alone, slower under a loaded full run
+  })
 
   it('renders one rect per coloured pixel of the composed frame', () => {
     const { container } = render(<PixelKlay animation="tap" px={4} />)
@@ -233,13 +243,22 @@ describe('PixelKlay playOnce', () => {
 describe('PixelKlay whole-pixel placement', () => {
   // Owner rule: sprites sit on whole CSS px. A centred sprite that lands on
   // x 747.5 (the 1280px dashboard case) is nudged by the leftover fraction.
-  const at = (left, top) =>
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
-      // The nudge is a transform, which a real layout reports back in the rect.
+  // The mocked rect is the layout position plus the transform in force, as
+  // a real browser reports it; `layout` can move after mount.
+  let layout
+  const at = (left, top) => {
+    layout = { left, top }
+    return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
       const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(this.style?.transform ?? '')
       const [dx, dy] = m ? [+m[1], +m[2]] : [0, 0]
-      return { left: left + dx, top: top + dy, width: 72, height: 84, right: 0, bottom: 0, x: 0, y: 0 }
+      return { left: layout.left + dx, top: layout.top + dy, width: 72, height: 84, right: 0, bottom: 0, x: 0, y: 0 }
     })
+  }
+  const nudgeOf = (svg) => {
+    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(svg.style.transform)
+    return m ? [+m[1], +m[2]] : [0, 0]
+  }
+  const resize = () => act(() => { window.dispatchEvent(new Event('resize')) })
 
   it('nudges a half-pixel sprite onto the grid', () => {
     at(747.5, 300.25)
@@ -251,6 +270,39 @@ describe('PixelKlay whole-pixel placement', () => {
     at(748, 300)
     const { container } = render(<PixelKlay animation="tap" />)
     expect(container.querySelector('svg').style.transform).toBe('')
+  })
+
+  it('re-measures from the un-nudged layout, so the nudge never builds up', () => {
+    at(747.5, 300.5)
+    const { container } = render(<PixelKlay animation="tap" />)
+    const svg = container.querySelector('svg')
+    for (const [left, top] of [[748, 301], [748.5, 300.5], [748.3, 299.7], [749.6, 302.5], [750, 302]]) {
+      layout = { left, top }
+      resize()
+      const [nx, ny] = nudgeOf(svg)
+      expect(Math.abs(nx), `x at ${left}`).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(ny), `y at ${top}`).toBeLessThanOrEqual(0.5)
+      expect(Number.isInteger(Math.round((left + nx) * 1000) / 1000), `x at ${left}`).toBe(true)
+      expect(Number.isInteger(Math.round((top + ny) * 1000) / 1000), `y at ${top}`).toBe(true)
+    }
+    expect(nudgeOf(svg)).toEqual([0, 0]) // back on a whole position: no leftover nudge
+  })
+
+  it('re-measures on a transition only when it ends on one of his ancestors', () => {
+    at(747.5, 300)
+    const { container } = render(
+      <div id="anc">
+        <PixelKlay animation="tap" />
+      </div>
+    )
+    const sibling = document.body.appendChild(document.createElement('div'))
+    const svg = container.querySelector('svg')
+    layout = { left: 748.25, top: 300 }
+    act(() => { sibling.dispatchEvent(new Event('transitionend', { bubbles: true })) })
+    expect(nudgeOf(svg)).toEqual([0.5, 0]) // unrelated element: ignored
+    act(() => { container.querySelector('#anc').dispatchEvent(new Event('transitionend', { bubbles: true })) })
+    expect(nudgeOf(svg)).toEqual([-0.25, 0])
+    sibling.remove()
   })
 
   it('snap={false} opts out (KlayJourney: a travelling sprite)', () => {

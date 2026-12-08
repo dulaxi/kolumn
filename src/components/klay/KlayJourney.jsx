@@ -49,13 +49,30 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
       const cRect = c.getBoundingClientRect()
       const rects = stationRefs.map((r) => r.current?.getBoundingClientRect())
       if (rects.some((r) => !r)) return
-      const targets = rects.map((r) => ({ x: r.left - cRect.left, y: r.top - cRect.top }))
+      // Whole CSS px on the page (owner rule): each station's page position
+      // rounded, made relative to the container. KlayStatic snaps the
+      // station's resting props by the same rounding, so the parked sprite
+      // and the props it hands over to stay pixel-aligned.
+      const targets = rects.map((r) => ({ x: Math.round(r.left) - cRect.left, y: Math.round(r.top) - cRect.top }))
       const row = targets.every((t) => Math.abs(t.y - targets[0].y) < 2)
       setLayout({ targets, row, width: cRect.width })
     }
+    // An entering page (an ancestor's transition/animation) or web fonts
+    // landing can move the stations without a resize.
+    const settled = (e) => {
+      const c = containerRef.current
+      if (c && e.target instanceof Node && e.target.contains(c)) measure()
+    }
     measure()
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    document.fonts?.ready.then(measure)
+    document.addEventListener('transitionend', settled, true)
+    document.addEventListener('animationend', settled, true)
+    return () => {
+      window.removeEventListener('resize', measure)
+      document.removeEventListener('transitionend', settled, true)
+      document.removeEventListener('animationend', settled, true)
+    }
   }, [containerRef, stationRefs])
 
   useEffect(() => {
