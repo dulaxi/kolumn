@@ -1,6 +1,10 @@
 import NotFoundState from '../components/ui/NotFoundState'
+import { usePublicTheme } from '../hooks/usePublicTheme'
 
 export default function NotFoundPage() {
+  // The catch-all route sits outside AppLayout: pinned light like the
+  // other public pages.
+  usePublicTheme()
   return (
     <div className="min-h-screen bg-[var(--surface-page)] flex flex-col items-center justify-center px-4">
       <NotFoundState

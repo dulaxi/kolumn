@@ -166,6 +166,18 @@ html, body {
      the ink border everywhere; only these two pale fills theme, with the
      border brightness they need to separate from the page. */
   --toast-pale-border: #1B1B18;
+  /* Theme-stable toast tokens (DESIGN.md §6). The saturated fills, their
+     ink / paper text, the ink border and the shadow look the same on both
+     pages, so the dark block deliberately does not redeclare them. The
+     warning fill is amber, brighter than --color-honey: the mustard read as
+     muddy at toast size (owner call, 2026-07-24). */
+  --toast-ink: #1B1B18;
+  --toast-paper: #FAF8F6;
+  --toast-success-bg: #C2D64A;
+  --toast-error-bg: #C27A4A;
+  --toast-delete-bg: #B53333;
+  --toast-warn-bg: #F2B33D;
+  --toast-shadow: 0 4px 24px rgba(27, 27, 24, 0.10);
   --toast-info-bg: #FAF8F6;
   --toast-info-text: #5C5C57;
   --toast-archive-bg: #A8969E;

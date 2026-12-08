@@ -56,9 +56,13 @@ export const CARD_CHIP =
 //   SIDEBAR_ICON_BTN — buttons inside a sidebar row: 24px, 6px radius, 16px
 //                     icon (our sidebar's icon size). claude.ai's sidebar row ⋯.
 // Never size an icon button by padding (p-1) — the icon would set its size.
-export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL}`
+// Keyboard focus: the same real outline as Button (DESIGN.md §5) — 2px
+// --border-focus, 4px off. An outline survives forced-colors mode.
+const FOCUS_OUTLINE =
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]'
+export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLINE}`
 export const ROW_ICON_BTN =
-  `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]`
+  `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] ${FOCUS_OUTLINE}`
 export const SIDEBAR_ICON_BTN =
   'relative flex items-center justify-center size-6 shrink-0 rounded-md cursor-pointer transition-colors duration-75 ' +
   'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'

@@ -58,9 +58,13 @@ if ('serviceWorker' in navigator) {
 // Apply persisted theme before first paint to avoid flash. Runs before the
 // zustand persist migration, so resolveTheme's legacy-'default'→light
 // fallback covers un-migrated values. Public/marketing routes are pinned
-// light (their CSS is not dark-ready) — only app shell routes are themed.
+// light (their CSS is not dark-ready); the app shell and the signed-in pages
+// outside it (onboarding from the plan step, /plans, /upgrade) are themed —
+// see pickBootTheme.
+// After mount, the page that mounts owns the theme (useAppTheme /
+// usePublicTheme).
 const savedSettings = JSON.parse(localStorage.getItem('kolumn-settings') || '{}')?.state
-applyTheme(pickBootTheme(window.location.pathname, savedSettings?.theme))
+applyTheme(pickBootTheme(window.location.pathname, savedSettings?.theme, window.location.search))
 // Motion applies on every route — reduced motion is welcome on marketing
 // pages too, unlike the dark theme (whose CSS is app-shell-only).
 applyMotion(savedSettings?.motion)

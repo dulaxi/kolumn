@@ -6,7 +6,7 @@ any of them disagree with this file, this file wins and the other one is the
 bug. Token *values* live in `src/index.css`; this file says what they mean and
 when to use them.
 
-Last reconciled: 2026-12-07.
+Last reconciled: 2026-12-08.
 
 ---
 
@@ -120,8 +120,9 @@ Named exceptions (allowed, don't spread):
 - Chat bubble: `rounded-[18px]` with a `rounded-br-[4px]` tail.
 - Collapsed QuickAdd pill: `rounded-[14px]`.
 - Landing hero illustration frames: 24px / 28px.
-- Landing sign-in card: 44px fields and buttons at `rounded-[0.6rem]` inside
-  the 32px card — mirrors claude.com's own auth card (§0).
+- Landing sign-in card and onboarding's terms / details cards: 44px fields
+  and buttons at `rounded-[0.6rem]` inside the 32px card — mirrors
+  claude.com's own auth card (§0).
 - Checkboxes 4px; micro marks (audio bars, inline highlights) 1–3px.
 
 Anything else is drift.
@@ -320,12 +321,97 @@ Anything else is drift.
   - **Workspace page** uses the settings vocabulary: 15px / 550 section
     headings, 14px muted descriptions and emails, `--border-subtle` row
     dividers, "Owner" as 12px muted text (no capitals badge).
+    Finished 2026-12-08: the sections *are* `SettingsSection` /
+    `SettingsRow` (`as="h2"` under the page h1, optional `description`).
+    No boxed lists — member and invitation rows are settings rows (12px
+    above and below, hairline between, no outer border). Invite is a 28px
+    `Input variant="filled"` beside a 28px primary `Button`; pending
+    invitations sit under a 12px muted group label. Danger zone is a
+    settings row: delete is `destructive` sm, leave `secondary` sm, and
+    the inline confirm is Cancel (`secondary`) + the red action, both sm.
+    The header icon is a 64px raised tile without a border. The landing's
+    invitation cards are 12px tiles without a shadow; their icon is the
+    workspace's filled `Cube` in its colour (the old `DynamicIcon` got a
+    colour name and drew nothing), decline is `ROW_ICON_BTN`. The create
+    dialog uses `DIALOG_TITLE` and filled fields (the description
+    textarea matches); colour swatches are round in both pickers.
   - **`EmptyState`:** title in the heading face, 22px / 425, 28px line;
     body 14px muted up to 448px; the action 20px below (claude.ai's empty /
     not-found screen).
   - **A muted ghost link:** `Button variant="ghost"` sets its own ink, and
     two Tailwind colour classes resolve by stylesheet order, not
     `className` order — put the muted colour on an inner `<span>`.
+- **Onboarding** (2026-12-08):
+  - **It follows the app theme.** Onboarding, `/plans` and `/upgrade/pro`
+    render outside `AppLayout`, which was the only theme owner; the boot
+    pick also pinned them light. So a dark-theme user got a light
+    onboarding. Every signed-in surface outside the shell now calls
+    `useAppTheme()` (`src/hooks/useAppTheme.js`, shared with `AppLayout`),
+    and `pickBootTheme`'s app paths include them. Public and auth pages
+    (`/`, marketing, `/forgot-password`, `/update-password`, 404) stay
+    light — and **own** it: each applies light on mount with
+    `usePublicTheme()` (layout effect, before paint). Nothing resets the
+    theme on unmount: the page that mounts sets it. (An unmount reset
+    painted a light Suspense frame between two dark pages, and a
+    signed-out redirect from a themed path left `/` dark.)
+  - **Except the pre-account steps** (owner decision, 2026-12-08): terms
+    and details stay light; from the plan step on, onboarding follows the
+    app theme. Reason: there is no account yet, so they continue the
+    light landing page and auth card the visitor just came from.
+    `useAppTheme({ light })` switches in the same layout effect as the
+    step change (no flash), and `pickBootTheme` reads `?step=` so a hard
+    load boots the right theme (`isPreAccountStep` in
+    `src/lib/onboardingSteps.js`; a missing step means terms, so light).
+  - **Terms and details are the auth card** — the named exception in §3,
+    shared with the landing sign-in card: 32px card, 1px border, no
+    shadow, 44px fields and buttons at 0.6rem.
+  - **The later steps use the app scale:** 40px `Button size="xl"`; the
+    name field is a centred 40px `Input`; the role picker is a 40px field
+    (8px, border → mist on hover, focus border); starter boards and the
+    disclaimer list are 12px tiles with a 1px border and no shadow. Every
+    step title is 32px (the plan step was 40).
+  - **The Pro upsell's accent is blue:** the tag of the card Klay is
+    performing at turns `--label-blue-bg/-text` (was lime). Card borders
+    and dividers are `--border-default`, no resting shadow. Klay's art and
+    geometry are untouched (station positions measured identical).
+  - Checkbox ticks use `--btn-primary-text` on `--btn-primary-bg`, so they
+    read in dark too; focus is the real 2px outline.
+- **Sweep** (2026-12-08):
+  - `Input`'s focus border is `--border-focus`, not `--color-ink` (ink is
+    not themed, so dark-theme focus was invisible). Same token on the
+    inline rename fields (column, sidebar board), which move 4px → 6px.
+  - Board share dialog's "Owner" is 12px muted text, like the workspace
+    page (no capitals badge).
+  - The delete toast's injected Undo button reads `--toast-paper`.
+  - Landing carousel tabs, arrows and illustration frames use palette
+    tokens instead of the same hex (pixel-identical; the landing is light).
+  - Deliberately left: hex inside the landing / hero illustrations (they
+    draw other apps — Gmail, Slack, macOS window dots), the Kolumn mark's
+    fills (art, theme-stable like Klay), legacy hex class strings in
+    `formatting.js` (stored-value compatibility), workspace colour hex in
+    `constants/colors.js` (data). The icon grid's native `title` is a
+    documented exception (~80 cells). Inline edit fields (search, card
+    editor, rename) stay bare by design.
+- **Plan picker and Pro checkout** (2026-12-08; onboarding's plan step and
+  `/plans` share `PlanPicker`):
+  - **Plan cards are claude.ai's:** 24px radius (`rounded-3xl`), 1px
+    `--border-default`, 24 → 32 padding, no shadow. Every card is the same
+    surface (Free stays on the page colour); Pro is set apart only by the
+    **blue upsell accent** on its icon and "Recommended" badge plus the ink
+    CTA. No 2px ink border (it vanished in dark) and no mauve-cream fill
+    (that colour means selected). Check marks are `--text-secondary`.
+  - **CTAs are `Button size="xl"`** (40px, 8px): primary on Pro, secondary
+    on the others; loading uses Button's own wave. (The old hand-rolled
+    44px CTA put white text on `--text-primary`, which is near-white in
+    dark — Pro's button was blank.)
+  - **Back is `ICON_BTN`** (28px, 20px regular arrow) on both pages.
+  - **Checkout (`/upgrade/pro`):** 24px page title (the page-header size);
+    15px / 550 section headings; billing-period options are 16px tiles —
+    selected = mauve-cream with the `--border-focus` edge, keyboard focus
+    the real outline; "Save 17%" is a blue mono badge; info tiles 12px with
+    `--border-default`; the order summary is a 24px upsell card with no
+    shadow.
+  - The marketing plan cards (`PlanCard mode="landing"`) are unchanged.
 
 ---
 
@@ -355,6 +441,8 @@ Anything else is drift.
     size an icon button by padding (`p-1` / `p-1.5`).
     - `ICON_BTN` — 28px, 8px radius, bare, 20px glyph, primary ink: dialog
       close (X), standalone actions. Every dialog's X is this one button.
+      `ICON_BTN` and `ROW_ICON_BTN` carry Button's keyboard-focus outline
+      (2px `--border-focus`, 4px offset).
     - `ROW_ICON_BTN` — the same 28px square in secondary ink, for actions
       inside content rows (column + / ⋯, member remove, archived restore,
       calendar month arrows, rename). 20px glyph. Destructive ones add a red
@@ -382,6 +470,21 @@ Anything else is drift.
 | Transient | `showToast.*` (`src/utils/toast.js`) | Something just happened. Top-center, 420px, 10px radius, 1px ink border, mono 12px. Pick the most specific intent (`delete` not `error`, `restore` not `success`). Never roll your own. |
 | Persistent | `InlineNotice` | An error/warning that stays on screen. Wash fill, mono 12px, 10px radius. |
 | Field | `FieldError` | One input's validation line. Mono 11px, no box. |
+
+**Toast colours are tokens** (2026-12-08; was Known debt). `toast.js`
+names no hex: every fill, text colour, border and the shadow is a
+`--toast-*` token in `index.css`. Two kinds:
+- **Theme-stable** — `--toast-success-bg` (lime), `--toast-error-bg`
+  (copper), `--toast-delete-bg` (red), `--toast-warn-bg` (amber, brighter
+  than honey on purpose), `--toast-ink` (border + dark text),
+  `--toast-paper` (light text on copper/red), `--toast-shadow`. Declared
+  once; the dark block must not redeclare them — a saturated fill with an
+  ink border reads on both pages.
+- **Themed** — the two pale fills: `--toast-info-*`, `--toast-archive-*`,
+  and `--toast-pale-border` (ink in light, near-white in dark).
+The move was verified pixel-identical: every variant screenshotted in both
+themes before and after (max channel difference 1/255, the same noise two
+identical runs show).
 
 ---
 
@@ -457,13 +560,21 @@ page types below).
   `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
   cards scale like claude.com's: radius 16.5 → 24, padding 24 → 32
   (`--plan-card-radius` / `--plan-card-pad`), 32px titles. The in-app plan
-  picker keeps the product's 12px card.
+  picker uses claude.ai's plan card instead — see "Plan picker and Pro
+  checkout" in §4.
 - **Card grids fill their row.** Columns are `1fr` — never a fixed-width
   card with empty space beside it — and the count per row steps with the
   width: plans 1 → 2 (660) → 3 (1024), with an odd last card centred at
   column width; content grids 1 → 2 (`sm`) → 3 or 4 (`lg`). A "related"
   grid takes its column classes from `relatedGridCols(count)` so a short
   list never leaves an empty column.
+- **Shared marketing pieces** (2026-12-08): story cards (`StoryCard`) are
+  content cards — 24px, the featured card's `--border-focus` hover and
+  20px body. Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
+  outline focus. Tags (`ScenarioTag`, changelog tags, template column
+  chips) are 6px, not pills; the Scenario tag's text on the lime wash is
+  `--accent-lime-text` (AA). Marketing pages stay light whatever the app
+  theme.
 - **Calls to action:** `Button size="cta"` — 40px, 17px w500 text, 24px
   sides. Every hero, plan card and closing band uses it.
 - **Pricing table:** cells 14px with 16px padding (12px, 16×8 on a phone);
@@ -501,7 +612,14 @@ page types below).
 
 ## 11. Known debt (fix, don't copy)
 
-- `src/utils/toast.js` hard-codes hex fills and the ink border instead of
-  tokens.
+- `SECTION_ICON_BTN` (`Sidebar.jsx`, section + and sort/filter) is 20px and
+  sized by padding (`p-0.5`); §5 says sidebar-row buttons are
+  `SIDEBAR_ICON_BTN` (24px). Changing it shifts every section header —
+  compare by eye first.
+- The Customers page's "Read the scenario" is a span styled as a button
+  (inside the card link, so it can't be a real one) at off-scale 32px /
+  12px; it should read as `Button` secondary at a scale size.
+- `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
+
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.

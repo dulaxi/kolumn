@@ -9,8 +9,9 @@ import { useLocation, useNavigationType } from 'react-router-dom'
 //   - a hash link (`/#sign-in`), where the browser is jumping to an anchor
 //   - back/forward ('POP'), where the browser restores the prior position and
 //     overriding it loses the reader's place
-//   - the app shell, whose scroll behaviour is its own concern — matches the
-//     same route list pickBootTheme uses in src/utils/theme.js
+//   - the app shell, whose scroll behaviour is its own concern. (This is the
+//     app-shell route list only; pickBootTheme's themed list in
+//     src/utils/theme.js is wider — it adds onboarding, /plans, /upgrade.)
 const APP_PATH = /^\/(dashboard|boards|chat|build|workspace|settings)(\/|$)/
 
 export default function ScrollToTop() {

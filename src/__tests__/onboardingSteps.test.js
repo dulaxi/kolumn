@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { resolveStepRedirect, resumeStep } from '../lib/onboardingSteps'
+import { resolveStepRedirect, resumeStep, isPreAccountStep } from '../lib/onboardingSteps'
 
 const user = { id: 'u1' }
 describe('resolveStepRedirect', () => {
@@ -29,5 +29,20 @@ describe('resumeStep', () => {
   test('no acceptance → terms; accepted → plan', () => {
     expect(resumeStep({ terms_accepted_at: null })).toBe('terms')
     expect(resumeStep({ terms_accepted_at: 'x' })).toBe('plan')
+  })
+})
+
+describe('isPreAccountStep', () => {
+  test('terms, details and unknown steps are pre-account (pinned light)', () => {
+    expect(isPreAccountStep('terms')).toBe(true)
+    expect(isPreAccountStep('details')).toBe(true)
+    expect(isPreAccountStep(null)).toBe(true)
+    expect(isPreAccountStep('bogus')).toBe(true)
+  })
+
+  test('plan onward follows the app theme', () => {
+    for (const s of ['plan', 'upsell', 'disclaimer', 'name', 'role']) {
+      expect(isPreAccountStep(s)).toBe(false)
+    }
   })
 })

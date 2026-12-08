@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check } from '@phosphor-icons/react'
-import LetterWave from './ui/LetterWave'
+import Button from './ui/Button'
 
 // Visual pricing card. Two modes share the same content (icon, name,
 // tagline, price, inherits-from preamble, feature bullets) and the
@@ -33,41 +33,63 @@ export default function PlanCard({
 
   // Marketing cards follow claude.com's plan cards (DESIGN.md §9,
   // 2026-12-07): corners and padding scale with the viewport (16.5 → 24
-  // and 24 → 32, tokens in index.css), 40px CTA with 17px text. The in-app
-  // picker keeps the product's 12px card.
-  const wrapperClasses = [
-    isPicker ? 'relative rounded-xl p-7 flex flex-col text-left' : 'relative rounded-(--plan-card-radius) p-(--plan-card-pad) flex flex-col text-left',
-    plan.primaryCta ? 'border-2' : 'border',
-    plan.ghost
-      ? 'bg-[var(--surface-page)] border-[var(--color-sand)]'
-      : plan.primaryCta
-      ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
-      : 'bg-[var(--surface-card)] border-[var(--color-sand)]',
-    className,
-  ].filter(Boolean).join(' ')
+  // and 24 → 32, tokens in index.css), 40px CTA with 17px text.
+  //
+  // The in-app picker (onboarding + /plans) follows claude.ai's measured
+  // plan card (DESIGN.md §3, 2026-12-08): 24px radius, 1px border, 24 → 32
+  // padding, a 40px Button. Every card is the same surface; Pro is set apart
+  // by the blue upsell accent (icon + badge) and the ink CTA, not by a
+  // heavier border or a mauve fill (mauve-cream means "selected").
+  const wrapperClasses = isPicker
+    ? [
+        'relative rounded-3xl p-6 sm:p-8 flex flex-col text-left border border-[var(--border-default)]',
+        plan.ghost ? 'bg-[var(--surface-page)]' : 'bg-[var(--surface-card)]',
+        className,
+      ].filter(Boolean).join(' ')
+    : [
+        'relative rounded-(--plan-card-radius) p-(--plan-card-pad) flex flex-col text-left',
+        plan.primaryCta ? 'border-2' : 'border',
+        plan.ghost
+          ? 'bg-[var(--surface-page)] border-[var(--color-sand)]'
+          : plan.primaryCta
+          ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
+          : 'bg-[var(--surface-card)] border-[var(--color-sand)]',
+        className,
+      ].filter(Boolean).join(' ')
 
   // `mt-auto` pushes the CTA to the bottom of the flex column so all
   // three cards' buttons line up on the same baseline even when
-  // bullet counts differ between tiers.
+  // bullet counts differ between tiers. (Landing only — the picker uses
+  // Button.)
   const ctaBaseClasses = [
     'mt-auto inline-flex items-center justify-center gap-2 font-medium transition-[color,background-color,border-color,box-shadow]',
-    isPicker ? 'h-11 rounded-[0.6rem] text-base' : 'h-10 px-6 rounded-lg text-[17px]',
+    'h-10 px-6 rounded-lg text-[17px]',
     plan.primaryCta
       ? 'bg-[var(--text-primary)] text-white hover:shadow-[0_0_0_2px_var(--text-primary)]'
       : 'bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--color-sand)] hover:border-[var(--text-primary)]',
     'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--surface-hover)]',
   ].join(' ')
 
+  // Picker: Pro's accent is the blue upsell hue (DESIGN.md §1); the other
+  // tiers' icons stay ink.
+  const pickerAccent = isPicker && plan.primaryCta
+  const badgeClasses = pickerAccent
+    ? 'bg-[var(--label-blue-bg)] text-[var(--label-blue-text)]'
+    : 'bg-[var(--accent-lime-wash)] text-[var(--accent-lime-text)]'
+  const topIconClass = isPicker
+    ? (pickerAccent ? 'text-[var(--label-blue-text)]' : 'text-[var(--text-primary)]')
+    : plan.topIconClass
+
   return (
     <div className={wrapperClasses}>
       {plan.badge && (
-        <span className="absolute top-4 right-4 font-mono text-[11px] uppercase tracking-[0.06em] px-2 py-1 rounded-md bg-[var(--accent-lime-wash)] text-[var(--accent-lime-text)]">
+        <span className={`absolute top-4 right-4 font-mono text-[11px] uppercase tracking-[0.06em] px-2 py-1 rounded-md ${badgeClasses}`}>
           {plan.badge}
         </span>
       )}
       {TopIcon && (
         <div className="mb-5">
-          <TopIcon size={56} weight="duotone" className={plan.topIconClass} />
+          <TopIcon size={56} weight="duotone" className={topIconClass} />
         </div>
       )}
 
@@ -97,28 +119,28 @@ export default function PlanCard({
       <ul className={`space-y-2.5 ${detail} text-[var(--text-secondary)] mb-8`}>
         {plan.bullets.map((bullet) => (
           <li key={bullet} className="flex items-start gap-2">
-            <Check size={isPicker ? 14 : 16} weight="bold" className="mt-1 text-[var(--color-logo)] shrink-0" />
+            <Check
+              size={isPicker ? 14 : 16}
+              weight="bold"
+              className={`mt-1 shrink-0 ${isPicker ? 'text-[var(--text-secondary)]' : 'text-[var(--color-logo)]'}`}
+            />
             <span>{bullet}</span>
           </li>
         ))}
       </ul>
 
       {isPicker ? (
-        <button
-          type="button"
+        <Button
+          variant={plan.primaryCta ? 'primary' : 'secondary'}
+          size="xl"
           onClick={() => onSelect?.(plan.id)}
-          disabled={disabled || loading || plan.comingSoon}
+          disabled={disabled || plan.comingSoon}
+          loading={loading}
+          loadingText="Setting up"
           aria-label={plan.comingSoon ? 'Coming soon' : plan.cta}
-          aria-busy={loading || undefined}
-          className={ctaBaseClasses}
-          style={loading ? { opacity: 1 } : undefined}
+          className="mt-auto w-full"
         >
-          {loading ? (
-            <>
-              <span className="sr-only">Setting up</span>
-              <LetterWave text="Setting up" />
-            </>
-          ) : plan.comingSoon ? (
+          {plan.comingSoon ? (
             'Coming soon'
           ) : (
             <>
@@ -126,7 +148,7 @@ export default function PlanCard({
               <ArrowRight className="w-4 h-4" />
             </>
           )}
-        </button>
+        </Button>
       ) : plan.ctaTo?.startsWith('mailto:') ? (
         <a href={plan.ctaTo} className={ctaBaseClasses}>
           {plan.cta}

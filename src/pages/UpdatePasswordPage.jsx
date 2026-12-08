@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
+import { usePublicTheme } from '../hooks/usePublicTheme'
 import { Lock } from '@phosphor-icons/react'
 import KolumnLockup from '../components/layout/KolumnLockup'
 import Button from '../components/ui/Button'
@@ -10,6 +11,8 @@ import FieldError from '../components/ui/FieldError'
 import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE, PASSWORD_MISMATCH_MESSAGE } from '../utils/validation'
 
 export default function UpdatePasswordPage() {
+  // Public auth page: pinned light, applied on mount (see usePublicTheme).
+  usePublicTheme()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   // Field-scoped, rendered under the input they belong to. `error` below

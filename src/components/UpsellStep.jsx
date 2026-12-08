@@ -65,7 +65,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
       <div ref={containerRef} className="relative w-full max-w-[900px]">
         <ul
           role="list"
-          className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--color-sand)] border border-[var(--color-sand)] bg-[var(--surface-card)] rounded-3xl overflow-hidden shadow-sm list-none p-0 m-0"
+          className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border-default)] border border-[var(--border-default)] bg-[var(--surface-card)] rounded-3xl overflow-hidden list-none p-0 m-0"
         >
           {FEATURES.map((f, i) => {
             const active = klayAt === i
@@ -74,16 +74,18 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                 <div className="flex flex-col p-6 pb-0">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-xs font-medium border transition-colors duration-500 ${
+                      // The tag of the card Klay is performing at lights up in
+                      // the blue upsell accent (DESIGN.md §1).
+                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-xs font-medium border border-transparent transition-colors duration-500 ${
                         active
-                          ? 'border-[var(--accent-lime)]/40 bg-[var(--accent-lime-wash)] text-[var(--text-primary)]'
-                          : 'border-[var(--color-sand)] bg-[var(--surface-raised)] text-[var(--text-secondary)]'
+                          ? 'bg-[var(--label-blue-bg)] text-[var(--label-blue-text)]'
+                          : 'bg-[var(--surface-raised)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {f.tag}
                     </span>
                     {f.comingSoon && (
-                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide border border-[var(--color-sand)] text-[var(--text-muted)]">
+                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-4 uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
                         Coming soon
                       </span>
                     )}

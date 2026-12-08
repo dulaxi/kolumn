@@ -87,7 +87,7 @@ export default function SidebarBoardItem({
             }}
             onBlur={onCommitRename}
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 text-sm bg-[var(--surface-card)] border border-[var(--border-default)] rounded px-1.5 py-0.5 focus:outline-none focus:border-[var(--text-primary)] min-w-0"
+            className="flex-1 text-sm bg-[var(--surface-card)] border border-[var(--border-default)] rounded-md px-1.5 py-0.5 focus:outline-none focus:border-[var(--border-focus)] min-w-0"
           />
         ) : (
           /* The mask goes on this wrapper, not on the text. The wrapper is

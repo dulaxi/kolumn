@@ -271,7 +271,7 @@ export default function BoardShareModal({ board, onClose }) {
                 </div>
                 <div className="flex items-center gap-1.5">
                   {m.role === 'owner' ? (
-                    <span className="text-[10px] uppercase tracking-wide font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-hover)] text-[var(--text-muted)]">
+                    <span className="text-xs text-[var(--text-muted)]">
                       Owner
                     </span>
                   ) : isOwner ? (

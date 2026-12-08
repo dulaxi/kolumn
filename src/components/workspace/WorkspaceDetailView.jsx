@@ -102,27 +102,30 @@ export default function WorkspaceDetailView({ workspaceId }) {
         onIconChange={handleIconChange}
       />
 
-      <WorkspaceMembers
-        members={members}
-        membersLoaded={membersLoaded}
-        currentUserId={user?.id}
-        isOwner={isOwner}
-        onRemove={(userId) => removeMember(workspaceId, userId)}
-      />
-
-      {isOwner && (
-        <WorkspaceInvitations
-          sentInvitations={sentInvitations}
-          onInvite={(email) => inviteToWorkspace(workspaceId, email)}
-          onCancelInvitation={(id) => cancelInvitation(id, workspaceId)}
+      {/* Settings-pane sections, 40px apart (DESIGN.md §4, round 2). */}
+      <div className="mt-10">
+        <WorkspaceMembers
+          members={members}
+          membersLoaded={membersLoaded}
+          currentUserId={user?.id}
+          isOwner={isOwner}
+          onRemove={(userId) => removeMember(workspaceId, userId)}
         />
-      )}
 
-      <WorkspaceDangerZone
-        isOwner={isOwner}
-        onDelete={() => deleteWorkspace(workspaceId)}
-        onLeave={() => leaveWorkspace(workspaceId)}
-      />
+        {isOwner && (
+          <WorkspaceInvitations
+            sentInvitations={sentInvitations}
+            onInvite={(email) => inviteToWorkspace(workspaceId, email)}
+            onCancelInvitation={(id) => cancelInvitation(id, workspaceId)}
+          />
+        )}
+
+        <WorkspaceDangerZone
+          isOwner={isOwner}
+          onDelete={() => deleteWorkspace(workspaceId)}
+          onLeave={() => leaveWorkspace(workspaceId)}
+        />
+      </div>
     </div>
   )
 }
