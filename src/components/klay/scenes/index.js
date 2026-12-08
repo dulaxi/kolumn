@@ -63,3 +63,7 @@ export const ANIMATIONS = {
   handshake,
   scurry,
 }
+
+// Own-key lookup with an idle fallback: a bare `ANIMATIONS[name]` would hand
+// back Object.prototype members for names like 'constructor' or 'toString'.
+export const getAnimation = (name) => (Object.hasOwn(ANIMATIONS, name) ? ANIMATIONS[name] : ANIMATIONS.idle)

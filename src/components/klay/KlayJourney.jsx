@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import PixelKlay from './PixelKlay'
-import { ANIMATIONS } from './scenes'
+import { getAnimation } from './scenes'
 import { TRAVEL_MS } from './useKlayJourney'
 
 // Duration of the sprite's opacity fade (see the `transition` style below).
@@ -27,7 +27,7 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
   // Width of what's actually drawn — the station box with `canvas`, else the
   // widest scene: how far off-left the wrap must snap so no part of the
   // sprite shows before it walks back in.
-  const spriteW = (canvas?.w ?? Math.max(...scenes.map((s) => (ANIMATIONS[s] || ANIMATIONS.idle).w))) * px
+  const spriteW = (canvas?.w ?? Math.max(...scenes.map((s) => getAnimation(s).w))) * px
   const { station, phase, reduced } = journey
   const traveling = phase === 'travel' && !reduced
   const isWrap = traveling && station === 0
@@ -150,7 +150,7 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
 // Klay (scurry), so centring every canvas in one box lines Klay up across
 // stops and the walk between them.
 function BoxedKlay({ canvas, animation, playOnce, paused, px, label }) {
-  const anim = ANIMATIONS[animation] || ANIMATIONS.idle
+  const anim = getAnimation(animation)
   return (
     <div data-klay-box="" style={{ position: 'relative', width: canvas.w * px, height: canvas.h * px }}>
       <div

@@ -63,6 +63,12 @@ describe('PixelKlay rendering', () => {
     expect(cellsOf(container, 2)).toEqual(expected)
   })
 
+  it.each(['constructor', 'toString'])('Object.prototype name %s renders idle without throwing', (name) => {
+    const { container } = render(<PixelKlay animation={name} px={2} />)
+    const expected = cellsOfGrid(composeFrame(ANIMATIONS.idle, ANIMATIONS.idle.frames[0]))
+    expect(cellsOf(container, 2)).toEqual(expected)
+  })
+
   it('every composed frame fills the fixed canvas exactly', () => {
     // Pure and cheap: covers every frame of every animation.
     for (const [name, anim] of Object.entries(ANIMATIONS))

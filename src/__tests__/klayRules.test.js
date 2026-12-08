@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { ANIMATIONS, LIVE_ANIMATIONS } from '../components/klay/scenes/index'
-import { KLAY_W, KLAY_H, face } from '../components/klay/engine'
+import { KLAY_W, KLAY_H, PALETTE, face } from '../components/klay/engine'
 
 // Rule tests guarding every Klay scene against the character bible. Each rule
 // is a small pure checker returning a list of problems; it runs over every
@@ -53,6 +53,17 @@ const checkers = {
       if (!inRange(f.ms, [120, 160])) bad.push(`frame ${i}: blink ms ${f.ms} not in 120-160`)
       return bad
     }),
+
+  glyphsInPalette: (anim) => {
+    const bad = []
+    anim.frames.forEach((f, i) => {
+      const rows = [...(f.klay?.pose ?? []), ...(f.layers ?? []).flatMap((l) => l.art)]
+      for (const ch of new Set(rows.join(''))) {
+        if (ch !== '.' && !Object.hasOwn(PALETTE, ch)) bad.push(`frame ${i}: glyph '${ch}' not in PALETTE`)
+      }
+    })
+    return bad
+  },
 
   fitsCanvas: (anim) => {
     const bad = []
@@ -151,6 +162,7 @@ const fixtures = {
   noMauveInLayers: { ...base, frames: [fr({ layers: [{ art: ['mm'], x: 0, y: 0 }] })] },
   kOnlyAsEyes: { ...base, frames: [fr({ layers: [{ art: ['kk'], x: 0, y: 0 }] })] },
   blinkFrames: { ...base, frames: [fr({ beat: 'blink', ms: 300 })] },
+  glyphsInPalette: { ...base, frames: [fr({ layers: [{ art: ['C?'], x: 0, y: 0 }] })] },
   fitsCanvas: { ...base, frames: [fr({ layers: [{ art: ['CC'], x: 23, y: 0 }] })] },
   dashboardFacesLeft: { ...base, frames: [fr({ klay: { pose: GOOD_POSE, x: 0, facing: 'right' } })] },
   creamHasEdge: { ...base, frames: [fr({ layers: [{ art: ['CC'], x: 0, y: 0 }] })] },
@@ -243,6 +255,7 @@ describe('klay scene rules (every live animation)', () => {
     kOnlyAsEyes: 'k only as eyes',
     blinkFrames: 'blink frames are an eyeless Klay or teammate for 120-160 ms',
     timingBand: 'timing bands',
+    glyphsInPalette: 'every glyph is a PALETTE key',
     fitsCanvas: 'every frame fits its canvas',
     dashboardFacesLeft: 'dashboard scenes face left',
     creamHasEdge: 'cream props carry an edge',

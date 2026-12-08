@@ -198,7 +198,7 @@ export const duo = {
     F(BASE, 0, 900, 'hold', [at(MUSH)]), // together
     F(blink(BASE), 0, 140, 'blink', [at(MUSH)]),
     F(BASE, 0, 700, 'hold', [at(MUSH)]),
-    F(BASE, 0, 140, 'hold', [at(MUSH_BLINK)]), // its blink, on its own beat
+    F(BASE, 0, 140, 'blink', [at(MUSH_BLINK)]), // its blink, on its own beat
     F(BASE, 0, 900, 'hold', [at(MUSH)]),
     F(BASE, 0, 200, 'act', [at(MUSH_AWAY)]), // turns to go
     F(LOOK_R_IN, 0, 200, 'act', [peek(MUSH_AWAY_STEP, 14)]), // steps out; he watches

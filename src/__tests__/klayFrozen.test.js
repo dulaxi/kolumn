@@ -6,7 +6,8 @@ import { composeFrame } from '../components/klay/engine'
 // The art is owner-approved, frame by frame (Klay remake, 2026-12). These
 // fingerprints pin every composed frame — and each frame's duration — of
 // every registered animation, so a refactor of the scene code can't move a
-// pixel unnoticed. Beat tags are metadata and aren't hashed.
+// pixel unnoticed. The playOnce config is pinned too; beat tags are
+// metadata and aren't hashed.
 //
 // Changing art on purpose? Get the owner's approval, then update the hash
 // for that animation only (the failure message prints the new one).
@@ -29,9 +30,9 @@ const FROZEN = {
   lamplight: '26aaa34b0ff0381a',
   'night-focus': '3ada492b5727e3f7',
   moonsleep: '6b46ed7c6d9001be',
-  'tier-free': '23533caf38a00686',
-  'tier-pro': 'e58af494b917e4ed',
-  'tier-team': '9017a819d761a89d',
+  'tier-free': 'dbd97ccd5220cb73',
+  'tier-pro': '9900e2dd2f262ef0',
+  'tier-team': '487ae2397417babb',
   'tick-sweep': '7cfa89b482185817',
   handshake: '010e553b8998e25c',
   scurry: '06e8ef72917e17ea',
@@ -39,7 +40,7 @@ const FROZEN = {
 
 const fingerprint = (a) =>
   createHash('sha256')
-    .update(JSON.stringify({ w: a.w, h: a.h, frames: a.frames.map((f) => composeFrame(a, f)), ms: a.frames.map((f) => f.ms) }))
+    .update(JSON.stringify({ w: a.w, h: a.h, frames: a.frames.map((f) => composeFrame(a, f)), ms: a.frames.map((f) => f.ms), ...(a.playOnce && { playOnce: a.playOnce }) }))
     .digest('hex')
     .slice(0, 16)
 

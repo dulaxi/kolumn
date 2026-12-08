@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ANIMATIONS } from './scenes'
+import { getAnimation } from './scenes'
 import { PALETTE, blink, composeFrame, face } from './engine'
 import useReducedMotion from '../../hooks/useReducedMotion'
 import { useWholePixel } from './wholePixel'
@@ -42,7 +42,7 @@ function blinkFrame(frame) {
  * frame 0 (never wherever the clock happened to be, which could be a blink).
  */
 export default function PixelKlay({ animation = 'idle', px = 3, playOnce = false, paused = false, label = 'Klay', className = '', snap = true }) {
-  const anim = ANIMATIONS[animation] || ANIMATIONS.idle
+  const anim = getAnimation(animation)
   const { frames } = anim
   const last = frames.length - 1
   const restFrom = playOnce ? Math.min(anim.playOnce?.restFrom ?? last, last) : null
