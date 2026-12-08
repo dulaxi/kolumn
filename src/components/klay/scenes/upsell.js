@@ -194,23 +194,28 @@ export const handshake = {
 
 // ---- resting props -----------------------------------------------------------
 // While Klay is away a card shows its scene's resting props (KlayStatic),
-// crossfading with the scene when he arrives — so each REST entry must be
-// the scene's FIRST frame minus Klay, in station-box coordinates.
+// crossfading with the scene as he arrives or leaves — so each REST entry is
+// one of the scene's frames minus Klay, in station-box coordinates:
+//   chat    — converse's LAST frame (owner: the card keeps both bubbles after
+//             he leaves; they clear when he returns and converse restarts)
+//   agentic — tick-sweep's FIRST frame (three empty boxes waiting for him)
+//   tools   — handshake's FIRST frame (two unlinked nodes)
 //
 // boxOffset(anim) — where KlayJourney's BoxedKlay draws a scene's canvas
 // inside the box: bottom-centred. Shared by the rest props and the tests so
 // the two can't drift. Every stop is authored at exactly the box size, so
 // today the offset is (0, 0); deriving it keeps a future smaller scene honest.
 export const boxOffset = (anim) => ({ x: (W - anim.w) / 2, y: H - anim.h })
-const restOf = (anim) => {
+const restOf = (anim, frame) => {
   const { x: ox, y: oy } = boxOffset(anim)
-  return (anim.frames[0].layers ?? []).map((l) => ({ ...l, x: l.x + ox, y: l.y + oy }))
+  return (frame.layers ?? []).map((l) => ({ ...l, x: l.x + ox, y: l.y + oy }))
 }
 
-// chat: converse opens on Klay alone (owner-approved art), so the chat card
-// rests empty and his line rises only once he is there.
+export const REST_FRAME = { chat: 'last', agentic: 'first', tools: 'first' }
+const pick = (anim, which) => (which === 'last' ? anim.frames.at(-1) : anim.frames[0])
+
 export const UPSELL_REST = {
-  chat: restOf(converse),
-  agentic: restOf(tickSweep),
-  tools: restOf(handshake),
+  chat: restOf(converse, pick(converse, REST_FRAME.chat)),
+  agentic: restOf(tickSweep, pick(tickSweep, REST_FRAME.agentic)),
+  tools: restOf(handshake, pick(handshake, REST_FRAME.tools)),
 }

@@ -53,17 +53,38 @@ describe('klay upsell scenes', () => {
   // Ported from the old klayAnimations suite. Static (KlayStatic, resting)
   // and animated (KlayJourney, performing) renders share one station box —
   // the crossfade between them is only pixel-invisible if each rest prop is
-  // exactly the scene's first frame minus Klay, placed where the box draws it.
+  // exactly one scene frame minus Klay, placed where the box draws it.
+  //   chat    ← converse's LAST frame (the bubbles stay after he leaves)
+  //   agentic ← tick-sweep's FIRST frame (empty boxes, ready for him)
+  //   tools   ← handshake's FIRST frame (two unlinked nodes)
+  const REST_FROM = { chat: ['converse', -1], agentic: ['tick-sweep', 0], tools: ['handshake', 0] }
+  const inBox = (a, frame) => {
+    const { x: ox, y: oy } = boxOffset(a)
+    const scene = composeFrame(a, { klay: null, layers: frame.layers ?? [] })
+    return Array.from({ length: UPSELL_CANVAS.h }, (_, y) =>
+      Array.from({ length: UPSELL_CANVAS.w }, (_, x) => scene[y - oy]?.[x - ox] ?? '.').join('')
+    )
+  }
+  const rest = (stop) => composeFrame(UPSELL_CANVAS, { klay: null, layers: UPSELL_REST[stop] })
+
   it('resting props sit exactly where their scenes draw them', () => {
-    for (const [stop, n] of Object.entries(STOPS)) {
+    for (const [stop, [n, i]] of Object.entries(REST_FROM)) {
       const a = ANIMATIONS[n]
-      const { x: ox, y: oy } = boxOffset(a)
-      const scene = composeFrame(a, { klay: null, layers: a.frames[0].layers ?? [] })
-      const inBox = Array.from({ length: UPSELL_CANVAS.h }, (_, y) =>
-        Array.from({ length: UPSELL_CANVAS.w }, (_, x) => scene[y - oy]?.[x - ox] ?? '.').join('')
-      )
-      expect(composeFrame(UPSELL_CANVAS, { klay: null, layers: UPSELL_REST[stop] }), stop).toEqual(inBox)
+      expect(rest(stop), `${stop} ← ${n} frame ${i}`).toEqual(inBox(a, a.frames.at(i)))
     }
+  })
+
+  it("the chat card keeps converse's two bubbles, exactly where its last frame draws them", () => {
+    const last = ANIMATIONS.converse.frames.at(-1)
+    expect(last.layers).toHaveLength(2)
+    expect(UPSELL_REST.chat).toHaveLength(2)
+    expect(rest('chat')).toEqual(inBox(ANIMATIONS.converse, last))
+    // both voices present: his mist-edged line and the honey-edged reply
+    const g = rest('chat')
+    expect(has(g, 'S')).toBe(true)
+    expect(has(g, 'h')).toBe(true)
+    // ...and not the opening frame, which is Klay alone
+    expect(ANIMATIONS.converse.frames[0].layers ?? []).toHaveLength(0)
   })
 
   it('tick-sweep: three empty boxes at arrival, ticked in quick succession, ending all checked', () => {
