@@ -25,13 +25,13 @@ export const LEAN = SWAY
 export const PEER = insetEyes([...SWAY.slice(0, 12), ...LOOK_R.slice(12, 18), ...BASE.slice(18)])
 
 // grid(w, h, paint) — a fine-resolution prop canvas painted point by point.
-const grid = (w, h, paint) => {
+export const grid = (w, h, paint) => {
   const g = Array.from({ length: h }, () => Array(w).fill('.'))
   paint((x, y, c) => { if (x >= 0 && x < w && y >= 0 && y < h) g[y][x] = c })
   return g.map((r) => r.join(''))
 }
 // Bresenham line (bible §9).
-const line = (put, x0, y0, x1, y1, c) => {
+export const line = (put, x0, y0, x1, y1, c) => {
   const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0)
   const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1
   let err = dx + dy
@@ -43,7 +43,7 @@ const line = (put, x0, y0, x1, y1, c) => {
     if (e2 <= dx) { err += dx; y0 += sy }
   }
 }
-const stamp = (put, art, ox, oy) =>
+export const stamp = (put, art, ox, oy) =>
   art.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') put(ox + x, oy + y, c) }))
 // crop helpers: show only part of a prop as it leaves or enters the canvas.
 export const rightCols = (art, n) => art.map((r) => r.slice(r.length - n))
@@ -151,7 +151,7 @@ const box = (x, y = BOX_Y) => ({ art: BOX, x, y })
 const LINES = ['hhhh', '....', '.hhh', '....', 'hhhh']
 const lines = (bx, y = BOX_Y) => ({ art: LINES, x: bx + BOX[0].length + 1, y: y + 2 })
 // CHECK — "sent", lime, 2px stroke so it reads at px 2.
-const CHECK = [
+export const CHECK = [
   '......ll',
   '.....ll.',
   'll..ll..',
