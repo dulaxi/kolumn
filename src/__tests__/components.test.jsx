@@ -124,11 +124,16 @@ describe('Card', () => {
     const onClick = vi.fn()
     const onComplete = vi.fn()
     render(<Card card={baseCard} onClick={onClick} onComplete={onComplete} />)
-    // The check button is a nested button inside the card (role=button)
-    const buttons = screen.getAllByRole('button')
-    // buttons[0] is the outer card div, buttons[1] is the check circle
-    buttons[1].click()
+    screen.getByRole('button', { name: 'Mark as complete' }).click()
     expect(onComplete).toHaveBeenCalledWith('c1')
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  test('never nests a button inside a button', () => {
+    const card = { ...baseCard, checklist: [{ text: 'A', done: false }] }
+    const { container } = render(<Card card={card} onClick={vi.fn()} onComplete={vi.fn()} />)
+    expect(container.querySelectorAll('button').length).toBeGreaterThan(1)
+    expect(container.querySelector('button button')).toBeNull()
   })
 
   test('renders due date as "Today"', () => {

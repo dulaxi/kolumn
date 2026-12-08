@@ -38,18 +38,14 @@ export default function CardVisual({
   toggleIconStyle,
   onToggleChecklistItem,
   ghostArmed,
-  // The real card is a <button> (it's clickable to open CardDetailPanel).
-  // It also contains its own nested <button>s (complete-toggle, checklist
-  // expand). That's fine client-side-only — the app has no server-rendered
-  // HTML to hydrate against — but <button> can't legally contain <button>,
-  // and a marketing page that prerenders CardVisual DOES have to hydrate:
-  // the browser's HTML parser silently closes the outer button early,
-  // producing a DOM shape that doesn't match what React expects and
-  // triggering a hydration-mismatch remount (visible as duplicated page
-  // content on load). Marketing call sites pass `interactive={false}` to
-  // render a <div> shell instead — same classes, same look, just a legal
-  // parent for the buttons inside. Card.jsx never passes this, so the
-  // app's DOM is untouched.
+  // The card is a <div>, never a <button>: it holds its own buttons
+  // (complete toggle, checklist chip and rows), and a button inside a button
+  // is invalid HTML — screen readers and keyboards misbehave, and a
+  // prerendered page hydrates wrong. Opening the card is a separate
+  // full-size button laid first, under the content (the "stretched button"
+  // pattern); every control that must stay clickable is `relative`, which
+  // paints it above that button. Marketing call sites pass
+  // `interactive={false}` to leave the open button out.
   interactive = true,
   // Opt-in, marketing-only (same reason `interactive` exists): renders the
   // due-date chip from a literal string instead of a real date.
@@ -104,20 +100,32 @@ export default function CardVisual({
       ? 'bg-[var(--surface-page)] border-[var(--color-mist)] hover:bg-[var(--surface-card)] hover:shadow-none hover:border-[var(--text-muted)]'
       : 'bg-[var(--surface-card)] border-[var(--color-mist)] hover:bg-[var(--surface-page)] hover:shadow-none hover:border-[var(--text-muted)]'
 
-  const Wrapper = interactive ? 'button' : 'div'
+  // Controls above the open button. Positioned siblings paint in DOM order,
+  // so `relative` alone lifts them over it — no z-index needed.
+  const ABOVE = 'relative'
 
   return (
-    <Wrapper
-      {...(interactive ? { type: 'button' } : {})}
-      aria-label={`Task: ${title}`}
-      onClick={() => onClick(card.id)}
+    <div
       style={fontStyle}
-      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-1 group ${
+      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
           : unselectedClasses
       }${ghost ? ' border-dashed' : ''}`}
     >
+      {interactive && (
+        <button
+          type="button"
+          aria-label={`Task: ${title}`}
+          onClick={() => onClick(card.id)}
+          data-card-open=""
+          // The card draws this button's focus ring: a 2px outline inset
+          // over the card's own border. Outside the card it would be clipped
+          // by the column's scroll area; on this button (inside the border)
+          // it would sit 1px in and miss the border's corners.
+          className="absolute inset-0 rounded-2xl cursor-pointer outline-none"
+        />
+      )}
       {/* Ghost fades the CONTENT to 50% opacity, leaving the card's own
           (dashed) border in full colour. `contents` = no layout change for
           normal cards. */}
@@ -133,7 +141,7 @@ export default function CardVisual({
         {iconStyle === 'plain' ? (
           <div
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
-            className="w-5 h-5 shrink-0 flex items-center justify-center cursor-pointer"
+            className={`${ABOVE} w-5 h-5 shrink-0 flex items-center justify-center cursor-pointer`}
           >
             {displayIcon ? (
               <DynamicIcon name={displayIcon} className="w-5 h-5 text-[var(--text-primary)]" />
@@ -145,7 +153,7 @@ export default function CardVisual({
           <div
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
             // Borderless 36px tile (card-face B) — the fill alone marks it.
-            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] cursor-pointer"
+            className={`${ABOVE} flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] cursor-pointer`}
           >
             <div className="w-5 h-5 flex items-center justify-center">
               {displayIcon ? (
@@ -170,7 +178,7 @@ export default function CardVisual({
                 if (onComplete) onComplete(card.id)
               }}
               aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
-              className="shrink-0"
+              className={`${ABOVE} shrink-0 cursor-pointer`}
             >
               <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
             </button>
@@ -183,7 +191,7 @@ export default function CardVisual({
                   <Tooltip key={`${label.text}-${label.color}`} content={label.text}>
                     <span
                       onClick={onLabelClick}
-                      className={`cursor-pointer w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_DOT_CLASSES[label.color] || COLOR_DOT_CLASSES.gray}`}
+                      className={`${ABOVE} cursor-pointer w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_DOT_CLASSES[label.color] || COLOR_DOT_CLASSES.gray}`}
                     />
                   </Tooltip>
                 )
@@ -194,7 +202,7 @@ export default function CardVisual({
                   <span
                     key={`${label.text}-${label.color}`}
                     onClick={onLabelClick}
-                    className={`cursor-pointer text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
+                    className={`${ABOVE} cursor-pointer text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
                   >
                     {label.text}
                   </span>
@@ -204,7 +212,7 @@ export default function CardVisual({
                 <span
                   key={`${label.text}-${label.color}`}
                   onClick={onLabelClick}
-                  className="cursor-pointer text-[var(--text-secondary)] lowercase"
+                  className={`${ABOVE} cursor-pointer text-[var(--text-secondary)] lowercase`}
                 >
                   /{label.text}
                 </span>
@@ -243,7 +251,7 @@ export default function CardVisual({
                     setChecklistOpen(!checklistOpen)
                   }}
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
                 >
                   <CheckSquare size={14} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
@@ -267,7 +275,7 @@ export default function CardVisual({
             const overflow = Math.max(0, entries.length - maxVisible)
             return (
               <Tooltip content={entries.map((e) => e.name).join(', ')}>
-                <span className="flex -space-x-1.5">
+                <span className={`${ABOVE} flex -space-x-1.5`}>
                   {visible.map((e, i) => {
                     const isMe = isMeEntry(e)
                     return isMe && profile?.icon ? (
@@ -293,7 +301,7 @@ export default function CardVisual({
           })()}
           {watchers.length > 0 && (
             <Tooltip content={`${watchers.map((w) => w.name).join(', ')} — here now`}>
-              <span className="flex -space-x-1.5">
+              <span className={`${ABOVE} flex -space-x-1.5`}>
                 {watchers.slice(0, 3).map((w) => {
                   const pc = resolveProfileColor(w.color)
                   return (
@@ -316,7 +324,7 @@ export default function CardVisual({
       {/* Expandable checklist — the card dialog's checklist at card scale:
           hollow circle / filled tick, 28px rows with a hover fill. */}
       {hasChecklist && checklistOpen && (
-        <div className="-mx-1.5 -mb-1" onClick={(e) => e.stopPropagation()}>
+        <div className={`${ABOVE} -mx-1.5 -mb-1`}>
           {checklist.map((item, idx) => (
             <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--surface-hover)]">
               <button
@@ -360,6 +368,6 @@ export default function CardVisual({
           </div>
         )
       })()}
-    </Wrapper>
+    </div>
   )
 }

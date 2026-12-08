@@ -281,6 +281,12 @@ Anything else is drift.
     card plus the themed `--shadow-raised`; its empty date reads "Deadline";
     Discard (`secondary`) before Save, no hairline above them.
   - The label-style and icon-style toggles are unchanged.
+  - **The card is a `<div>`, never a `<button>`** (it holds buttons). A
+    full-size open button sits first, under the content; controls are
+    `relative` to paint above it. Keyboard focus is a 2px
+    `--border-focus` outline **inset over the card's own border**
+    (`-outline-offset-2`) — drawn outside, the column's scroll area clips
+    it (2026-12-08).
 - **Round 2: search, notifications, settings, home, workspace, empty
   states** (decided 2026-12-08, before/after review at `/sandbox/round-2`,
   all kept — claude.ai re-measured at 1440 dark that day):
