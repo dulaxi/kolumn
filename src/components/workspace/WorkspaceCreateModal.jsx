@@ -7,7 +7,7 @@ import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
 /**
@@ -80,7 +80,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
       >
         {/* Header */}
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-xl font-[550] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+          <h2 className={`${DIALOG_TITLE} flex w-full min-w-0 items-center break-words`}>
             <span className="[overflow-wrap:anywhere]">Create workspace</span>
           </h2>
           <button
@@ -104,6 +104,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
           </label>
           <Input
             id="ws-name"
+            variant="filled"
             ref={nameRef}
             value={name}
             onChange={(e) => { setName(e.target.value); if (nameError) setNameError('') }}
@@ -116,7 +117,8 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
         </div>
 
         {/* Description — auto-growing textarea via grid trick.
-            UI-only for now; not persisted (createWorkspace doesn't take it). */}
+            UI-only for now; not persisted (createWorkspace doesn't take it).
+            Styled as the filled field: raised fill, 8px, border on focus. */}
         <div className="flex flex-col gap-1 mt-3">
           <label htmlFor="ws-desc" className="text-sm font-medium text-[var(--text-secondary)]">
             Description <span className="text-[var(--text-faint)] font-normal">(optional)</span>
@@ -124,7 +126,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
           <div className="grid">
             <div
               aria-hidden="true"
-              className="bg-[var(--surface-card)] border border-[var(--border-default)] p-3 leading-5 rounded-[0.6rem] whitespace-pre-wrap resize-none row-start-1 row-end-2 col-start-1 col-end-2 min-w-0 break-words text-sm max-h-[124px] overflow-y-auto pointer-events-none invisible"
+              className="border border-transparent px-3 py-1.5 leading-5 rounded-lg whitespace-pre-wrap resize-none row-start-1 row-end-2 col-start-1 col-end-2 min-w-0 break-words text-sm max-h-[124px] overflow-y-auto pointer-events-none invisible"
             >{description || ' '}</div>
             <textarea
               id="ws-desc"
@@ -133,7 +135,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
               rows={3}
               maxLength={500}
               placeholder="What this workspace is for. Who's in it. What gets worked on here."
-              className="bg-[var(--surface-card)] border border-[var(--border-default)] hover:border-[var(--color-mist)] focus:border-[var(--text-muted)] transition-colors placeholder:text-[var(--text-faint)] p-3 leading-5 rounded-[0.6rem] whitespace-pre-wrap resize-none row-start-1 row-end-2 col-start-1 col-end-2 min-w-0 break-words text-sm max-h-[124px] overflow-y-auto focus:outline-none"
+              className="bg-[var(--surface-raised)] text-[var(--text-primary)] border border-transparent focus:border-[var(--border-focus)] transition-colors placeholder:text-[var(--text-faint)] px-3 py-1.5 leading-5 rounded-lg whitespace-pre-wrap resize-none row-start-1 row-end-2 col-start-1 col-end-2 min-w-0 break-words text-sm max-h-[124px] overflow-y-auto focus:outline-none"
             />
           </div>
         </div>
@@ -157,9 +159,11 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
                   aria-label={c.name.charAt(0).toUpperCase() + c.name.slice(1)}
                   onClick={() => setColor(c.name)}
                   style={{ background: c.hex }}
-                  className={`w-8 h-8 rounded-md cursor-pointer transition ${
+                  // Same round swatch as the header's colour picker; the ring
+                  // offsets against the dialog's own card surface.
+                  className={`w-8 h-8 rounded-full cursor-pointer transition ${
                     selected
-                      ? 'ring-2 ring-[var(--text-primary)] ring-offset-2 ring-offset-[var(--surface-page)]'
+                      ? 'ring-2 ring-[var(--text-primary)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : 'hover:opacity-75'
                   }`}
                 />

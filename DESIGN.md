@@ -321,6 +321,20 @@ Anything else is drift.
   - **Workspace page** uses the settings vocabulary: 15px / 550 section
     headings, 14px muted descriptions and emails, `--border-subtle` row
     dividers, "Owner" as 12px muted text (no capitals badge).
+    Finished 2026-12-08: the sections *are* `SettingsSection` /
+    `SettingsRow` (`as="h2"` under the page h1, optional `description`).
+    No boxed lists — member and invitation rows are settings rows (12px
+    above and below, hairline between, no outer border). Invite is a 28px
+    `Input variant="filled"` beside a 28px primary `Button`; pending
+    invitations sit under a 12px muted group label. Danger zone is a
+    settings row: delete is `destructive` sm, leave `secondary` sm, and
+    the inline confirm is Cancel (`secondary`) + the red action, both sm.
+    The header icon is a 64px raised tile without a border. The landing's
+    invitation cards are 12px tiles without a shadow; their icon is the
+    workspace's filled `Cube` in its colour (the old `DynamicIcon` got a
+    colour name and drew nothing), decline is `ROW_ICON_BTN`. The create
+    dialog uses `DIALOG_TITLE` and filled fields (the description
+    textarea matches); colour swatches are round in both pickers.
   - **`EmptyState`:** title in the heading face, 22px / 425, 28px line;
     body 14px muted up to 448px; the action 20px below (claude.ai's empty /
     not-found screen).
