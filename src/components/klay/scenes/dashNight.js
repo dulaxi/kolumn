@@ -151,13 +151,18 @@ export const nightFocus = {
 // The quiet hours. A cream crescent moon hangs in the upper left over a few
 // mist stars; Klay sleeps under it — the bible's own sleep cycle (SLEEP_EX →
 // SLEEP_IN → SLEEP_IN_Z → SLEEP_EX_Z, 900 ms each) under shut() lids, the
-// Z drawn into the pose (bible §5: it travels with him and never flips). Once
+// honey Z drawn into the pose (bible §5: it travels with him and never flips). Once
 // a loop a star twinkles; he stirs, half-opens his eyes at the moon, blinks
 // and goes back under.
 
 // ZZZ — shut() widens the eyes outward, which puts the front eye on the
 // silhouette edge; insetEyes moves it one logical pixel in (Ruling 9).
-const zzz = (p) => insetEyes(shut(p))
+// The Z in SLEEP_IN_Z / SLEEP_EX_Z is drawn into the pose in the bible's
+// white FX `w`, which vanishes on the cream light page (#EDEFE2 on #FAF8F6).
+// honeyZ recolours it honey `h` (owner, 2026-12-08) — only on the Z's own
+// rows (no body pixels in them), so Klay is untouched; poses.js stays verbatim.
+export const honeyZ = (p) => p.map((r) => (/[mMk]/.test(r) ? r : r.replace(/w/g, 'h')))
+const zzz = (p) => honeyZ(insetEyes(shut(p)))
 const ASLEEP = [SLEEP_EX, SLEEP_IN, SLEEP_IN_Z, SLEEP_EX_Z].map(zzz)
 // Stirring: half-open (droop, the sleepy look) and the eyeless blink.
 const STIR = insetEyes(droop(SLEEP_EX))

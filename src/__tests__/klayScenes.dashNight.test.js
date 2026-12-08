@@ -3,6 +3,7 @@ import { ANIMATIONS } from '../components/klay/scenes/index'
 import { SLEEP_EX, SLEEP_IN, SLEEP_IN_Z, SLEEP_EX_Z } from '../components/klay/poses'
 import { shut } from '../components/klay/engine'
 import { insetEyes } from '../components/klay/scenes/lost'
+import { honeyZ } from '../components/klay/scenes/dashNight'
 
 // Task 10 — dashNight group: `lamplight`, `night-focus`, `moonsleep`, one
 // picked per visit for the Dashboard's night slot — the last dashboard group.
@@ -16,6 +17,7 @@ const SLEEPS = [SLEEP_EX, SLEEP_IN, SLEEP_IN_Z, SLEEP_EX_Z]
 const same = (a, b) => a.length === b.length && a.every((r, i) => r === b[i])
 // Rows above the eyes: sprout, stem and Z — what identifies a pose.
 const top = (p) => p.slice(0, 14)
+const hasZ = (p) => p.some((r) => /[wh]/.test(r))
 
 describe('klay dashNight scenes', () => {
   for (const n of NAMES) {
@@ -54,16 +56,28 @@ describe('klay dashNight scenes', () => {
 
   it('moonsleep: every frame is a bible SLEEP_* pose', () => {
     for (const f of ANIMATIONS.moonsleep.frames)
-      expect(SLEEPS.some((s) => same(top(f.klay.pose), top(s)))).toBe(true)
+      expect(SLEEPS.some((s) => same(top(f.klay.pose), top(honeyZ(s))))).toBe(true)
   })
 
   it('moonsleep: its held sleep uses shut() eyes, the whole bible sleep cycle', () => {
-    const held = SLEEPS.map((s) => insetEyes(shut(s)))
+    const held = SLEEPS.map((s) => honeyZ(insetEyes(shut(s))))
     const shutFrames = ANIMATIONS.moonsleep.frames.filter((f) => f.beat === 'hold' && held.some((p) => same(p, f.klay.pose)))
     for (const p of held) expect(shutFrames.some((f) => same(f.klay.pose, p))).toBe(true)
     const total = ANIMATIONS.moonsleep.frames.reduce((t, f) => t + f.ms, 0)
     const asleep = shutFrames.reduce((t, f) => t + f.ms, 0)
     expect(asleep / total).toBeGreaterThan(0.8)
+  })
+
+  // Owner, 2026-12-08: the bible's white-FX Z vanished on the light page, so
+  // it is honey in this scene; Klay's own pixels are untouched.
+  it('moonsleep: no white FX `w` remains; the Z is honey', () => {
+    for (const f of ANIMATIONS.moonsleep.frames) {
+      expect(f.klay.pose.some((r) => r.includes('w'))).toBe(false)
+      for (const l of f.layers ?? []) expect(l.art.some((r) => r.includes('w'))).toBe(false)
+    }
+    const zFrames = ANIMATIONS.moonsleep.frames.filter((f) => hasZ(f.klay.pose.slice(0, 8)))
+    expect(zFrames.length).toBeGreaterThan(0)
+    for (const f of zFrames) expect(f.klay.pose.slice(14).join('')).not.toMatch(/h/)
   })
 
   it('moonsleep: the moon hangs in the upper left', () => {
