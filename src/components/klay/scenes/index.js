@@ -3,6 +3,7 @@ import { tap } from './loader'
 import { look } from './lost'
 import { converse, blueprint, duo } from './empty'
 import { sweep, ship, sproutColumns } from './dashMorning'
+import { pushCard, flow, progress } from './dashAfternoon'
 
 // The 23 animations the app plays, in build order. Each group task replaces
 // its placeholders with authored scenes; `idle` is always registered as the
@@ -50,4 +51,7 @@ export const ANIMATIONS = {
   sweep,
   ship,
   'sprout-columns': sproutColumns,
+  'push-card': pushCard,
+  flow,
+  progress,
 }

@@ -13,16 +13,16 @@ import { dip, insetEyes } from './lost'
 // 32 columns of props to his left, no headroom (nothing rises above him).
 export const MORNING_CANVAS = { w: 56, h: 28 }
 const { w: W, h: H } = MORNING_CANVAS
-const KX = W - 24 // Klay's rest x; his front (left) edge is this column
+export const KX = W - 24 // Klay's rest x; his front (left) edge is this column
 
-const F = (pose, x, ms, beat, layers) => ({ klay: { pose, x, facing: 'left' }, ms, beat, ...(layers && { layers }) })
+export const F = (pose, x, ms, beat, layers) => ({ klay: { pose, x, facing: 'left' }, ms, beat, ...(layers && { layers }) })
 
 // LEAN — SWAY: the sprout tips toward his front (left) as the body shifts in.
-const LEAN = SWAY
+export const LEAN = SWAY
 // PEER — turned fully toward the props: SWAY's forward-leaning sprout with
 // LOOK_R's eyes, the front one inset off his silhouette edge (insetEyes) so
 // it reads on the dark page. Derived on the 2×2 grid; poses.js stays verbatim.
-const PEER = insetEyes([...SWAY.slice(0, 12), ...LOOK_R.slice(12, 18), ...BASE.slice(18)])
+export const PEER = insetEyes([...SWAY.slice(0, 12), ...LOOK_R.slice(12, 18), ...BASE.slice(18)])
 
 // grid(w, h, paint) — a fine-resolution prop canvas painted point by point.
 const grid = (w, h, paint) => {
@@ -46,7 +46,7 @@ const line = (put, x0, y0, x1, y1, c) => {
 const stamp = (put, art, ox, oy) =>
   art.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') put(ox + x, oy + y, c) }))
 // crop helpers: show only part of a prop as it leaves or enters the canvas.
-const rightCols = (art, n) => art.map((r) => r.slice(r.length - n))
+export const rightCols = (art, n) => art.map((r) => r.slice(r.length - n))
 const bottomRows = (art, n) => art.slice(art.length - n)
 
 // ---- sweep -----------------------------------------------------------------
