@@ -8,7 +8,7 @@ import { SUPPORT_CATEGORIES, SUPPORT_CONTACT, popularArticles } from '../../cont
 // list + a plain contact row instead of a chat bubble. Static: no auth, no Supabase.
 // Head meta comes from the route registry via MarketingLayout once wired.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 const H2 = 'font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight'
 
 const ICONS = { Sparkle, Kanban, ChatCircleDots, Cube, CreditCard, LockKey }
@@ -24,11 +24,11 @@ export default function SupportPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-16 pb-10`}>
-        <h1 className="font-heading font-[425] text-5xl text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4 max-w-xl">
+      <section className={`${SECTION} pt-(--hero-top) pb-10`}>
+        <h1 className="font-heading font-[425] text-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4 max-w-xl">
           How can we help?
         </h1>
-        <p className="text-lg text-[var(--text-secondary)] max-w-xl leading-relaxed">
+        <p className="text-lead text-[var(--text-secondary)] max-w-xl leading-relaxed">
           Answers about boards, cards, the AI pill and chat, workspaces, billing, and your data.
         </p>
       </section>
@@ -51,14 +51,14 @@ export default function SupportPage() {
         </section>
       )}
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <h2 className={`${H2} mb-8`}>Browse by topic</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {SUPPORT_CATEGORIES.map((category) => (
             <Link
               key={category.slug}
               to={`/support/${category.articles[0].slug}`}
-              className="flex flex-col rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] hover:bg-[var(--surface-hover)] transition-colors overflow-hidden"
+              className="flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] hover:bg-[var(--surface-hover)] transition-colors overflow-hidden"
             >
               <div className="h-14 flex items-center px-5 border-b border-[var(--border-subtle)]">
                 <CategoryIcon name={category.icon} />
@@ -75,12 +75,12 @@ export default function SupportPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <h2 className="sr-only">Categories</h2>
         <div className="max-w-[812px] flex flex-col gap-10">
           {SUPPORT_CATEGORIES.map((category) => (
             <div key={category.slug}>
-              <h3 className="font-heading font-[425] text-lg text-[var(--text-primary)] mb-3 flex items-center gap-2">
+              <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-3 flex items-center gap-2">
                 <CategoryIcon name={category.icon} size={18} />
                 {category.label}
               </h3>
@@ -102,8 +102,8 @@ export default function SupportPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
-        <div className="max-w-[812px] rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+      <section className={`${SECTION} pb-(--section-gap)`}>
+        <div className="max-w-[812px] rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
             <h2 className="text-base font-medium text-[var(--text-primary)] mb-1">Didn&rsquo;t find it?</h2>
             <p className="text-sm text-[var(--text-secondary)]">Write to us and a person answers.</p>

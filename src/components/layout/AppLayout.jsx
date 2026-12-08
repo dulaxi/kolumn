@@ -8,12 +8,11 @@ import SearchDialog from '../SearchDialog'
 import ShortcutsSheet from '../ShortcutsSheet'
 import SettingsModal from '../settings/SettingsModal'
 import CreateBoardModal from '../board/CreateBoardModal'
-import BottomTabBar from './BottomTabBar'
 import Button from '../ui/Button'
 import InlineNotice from '../ui/InlineNotice'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useAuthStore } from '../../store/authStore'
-import { applyTheme } from '../../utils/theme'
+import { useAppTheme } from '../../hooks/useAppTheme'
 import { applyMotion } from '../../utils/motion'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
@@ -34,7 +33,6 @@ export default function AppLayout() {
   const profile = useAuthStore((s) => s.profile)
   const collapsed = useSettingsStore((s) => s.sidebarCollapsed)
   const workspaceSidebarOpen = useSettingsStore((s) => s.workspaceSidebarOpen)
-  const theme = useSettingsStore((s) => s.theme)
   const motion = useSettingsStore((s) => s.motion)
   const font = useSettingsStore((s) => s.font)
   const isDesktop = useIsDesktop()
@@ -52,19 +50,9 @@ export default function AppLayout() {
 
   const { showMigration, migrating, handleMigrate, handleSkipMigration } = useAppData()
 
-  // Apply the resolved theme; while set to 'system', follow OS changes live.
-  useEffect(() => {
-    applyTheme(theme)
-    if (theme !== 'system') return
-    const mql = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => applyTheme('system')
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
-  }, [theme])
-
-  // Public pages outside the app shell are pinned light (their CSS is not
-  // dark-ready) — restore light when the shell unmounts.
-  useEffect(() => () => applyTheme('light'), [])
+  // Apply the resolved theme (following the OS under 'system'). Public pages
+  // re-apply light themselves (usePublicTheme).
+  useAppTheme()
 
   useEffect(() => {
     applyMotion(motion)
@@ -195,20 +183,21 @@ export default function AppLayout() {
       >
         <HeaderSlotProvider>
         <InlineErrorBoundary name="header">
-          <Header title={title} />
+          <Header />
         </InlineErrorBoundary>
         {/* Page heading — OUTSIDE the scroll container so it stays pinned.
             /boards owns its own heading row (inline with Share/Sort/Filter). */}
-        {isDesktop && !['/dashboard', '/workspace', '/boards', '/build', '/chat'].includes(basePath) && (
-          <div className="shrink-0 px-4 sm:px-8 w-full max-w-4xl mx-auto">
+        {/* Shown on phones too — the 48px phone bar carries no title. */}
+        {!['/dashboard', '/workspace', '/boards', '/build', '/chat'].includes(basePath) && (
+          <div className="shrink-0 px-4 sm:px-8 w-full max-w-5xl mx-auto">
             <header className="flex items-end h-9 md:h-9 shrink-0 mb-6">
-              <h1 className="font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
+              <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
                 <span className="truncate">{title}</span>
               </h1>
             </header>
           </div>
         )}
-        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${isChatDetail ? 'max-w-7xl' : 'max-w-4xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-[18px]' : ''} ${!isDesktop ? 'pb-20' : ''}`}>
+        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
           {/* Migration banner */}
           {showMigration && (
             <InlineNotice variant="success" className="mb-4 justify-between font-sans">
@@ -229,7 +218,6 @@ export default function AppLayout() {
           <Outlet />
         </main>
         </HeaderSlotProvider>
-        <BottomTabBar />
       </div>
     </div>
   )

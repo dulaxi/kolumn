@@ -1,5 +1,6 @@
-// The Kolumn logo mark: Klay's sprout, sprite-exact — rows y1–y3 of the
-// BASE pose in klayAnimations.js. Lime tip + leaf row on an olive stem px.
+// The Kolumn logo mark: Klay's sprout as the original 12×11 sprite drew it
+// (lime tip + leaf row on an olive stem px). The brand mark keeps that
+// 3×3 shape; the mascot itself is the bible Klay (src/components/klay).
 // Shared by every brand surface (sidebar, reload shell, auth pages, landing,
 // typing indicator) so they can't drift apart.
 // Colors are the sprite's fixed palette: like PixelKlay, the mark renders

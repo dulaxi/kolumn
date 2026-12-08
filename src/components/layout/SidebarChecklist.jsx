@@ -4,6 +4,7 @@ import { CheckCircle, X } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import { ONBOARDING_STEPS, shouldShowChecklist } from '../../constants/onboarding'
 import { triggerCreateBoard } from '../../utils/createBoardEvent'
+import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 // New-user "Get started" card (claude.ai-style): three core-loop steps with
 // live completion, a progress bar, and a hover-revealed permanent dismiss.
@@ -33,9 +34,9 @@ export default function SidebarChecklist() {
           type="button"
           onClick={() => markOnboardingStep('dismissed')}
           aria-label="Dismiss checklist"
-          className="absolute top-2 right-2 p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity"
+          className={`${SIDEBAR_ICON_BTN} absolute! top-2 right-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto`}
         >
-          <X className="w-3.5 h-3.5" />
+          <X size={16} />
         </button>
 
         <div className="flex items-center gap-2 pr-5">

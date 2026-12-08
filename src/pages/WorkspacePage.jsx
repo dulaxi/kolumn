@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Check, Users, X } from '@phosphor-icons/react'
+import { Check, Cube, X } from '@phosphor-icons/react'
 import { useWorkspacesStore } from '../store/workspacesStore'
 import WorkspaceCreateModal from '../components/workspace/WorkspaceCreateModal'
 import WorkspaceDetailView from '../components/workspace/WorkspaceDetailView'
-import DynamicIcon from '../components/board/DynamicIcon'
 import Button from '../components/ui/Button'
 import Tooltip from '../components/ui/Tooltip'
 import EmptyState from '../components/ui/EmptyState'
-import { TOOLBAR_BTN, TOOLBAR_BTN_FILL_PRIMARY } from '../constants/buttonStyles'
+import { TOOLBAR_BTN, TOOLBAR_BTN_FILL_PRIMARY, ROW_ICON_BTN } from '../constants/buttonStyles'
+import { resolveWorkspaceColor } from '../constants/colors'
 
 /**
  * WorkspacePage — routes between two views:
@@ -58,44 +58,43 @@ export default function WorkspacePage() {
           {/* Pending invitations */}
           {invitations.length > 0 && (
             <div className="flex w-full flex-col gap-2">
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Pending invitations</h2>
+              <h2 className="text-[15px] font-[550] text-[var(--text-primary)]">Pending invitations</h2>
               {invitations.map((inv) => {
                 const ws = inv.workspaces
                 const inviter = inv.inviter
                 return (
                   <div
                     key={inv.id}
-                    className="flex items-center gap-3 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-sm"
+                    // A 12px tile, 1px border, no resting shadow.
+                    className="flex items-center gap-3 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4"
                   >
-                    <div className="h-10 w-10 shrink-0 rounded-xl bg-[var(--surface-raised)] border-0.5 border-[var(--border-default)] flex items-center justify-center text-[var(--text-secondary)]">
-                      {ws?.icon ? (
-                        <DynamicIcon name={ws.icon} className="w-5 h-5" />
-                      ) : (
-                        <Users className="w-5 h-5" />
-                      )}
+                    {/* Workspace vocabulary: a real workspace is the filled
+                        Cube in its colour. (`icon` holds a colour name now —
+                        DynamicIcon rendered nothing for it.) */}
+                    <div className="h-10 w-10 shrink-0 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center">
+                      <Cube weight="fill" size={20} style={{ color: resolveWorkspaceColor(ws) }} />
                     </div>
-                    <div className="flex flex-1 min-w-0 flex-col gap-0.5">
-                      <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                    <div className="flex flex-1 min-w-0 flex-col">
+                      <span className="text-sm font-medium text-[var(--text-primary)] truncate">
                         {ws?.name || 'Workspace'}
                       </span>
-                      <span className="text-xs text-[var(--text-muted)] truncate">
+                      <span className="text-sm text-[var(--text-muted)] truncate">
                         Invited by {inviter?.display_name || inviter?.email || 'a teammate'}
                       </span>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <Tooltip content="Decline" placement="top">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
+                        <button
+                          type="button"
                           onClick={() => declineInvitation(inv.id)}
                           aria-label="Decline"
-                          className="!rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          className={ROW_ICON_BTN}
                         >
-                          <X className="w-4 h-4" />
-                        </Button>
+                          <X size={20} />
+                        </button>
                       </Tooltip>
                       <Button size="sm" onClick={() => acceptInvitation(inv.id)}>
-                        <Check className="w-4 h-4" />
+                        <Check size={16} />
                         Accept
                       </Button>
                     </div>

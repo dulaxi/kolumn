@@ -89,6 +89,7 @@ export default function ProfileSection() {
         <div className="w-56">
           <Input
             id="settings-full-name"
+            variant="filled"
             key={profile?.display_name || ''}
             defaultValue={profile?.display_name || ''}
             placeholder="Your name…"
@@ -116,6 +117,7 @@ export default function ProfileSection() {
         <div className="w-56">
         <Input
           id="settings-nickname"
+          variant="filled"
           key={`nick-${profile?.nickname || ''}`}
           defaultValue={profile?.nickname || ''}
           placeholder="First name…"
@@ -129,7 +131,7 @@ export default function ProfileSection() {
         </div>
       </SettingsRow>
       <SettingsRow title="Color" description="Avatar background color.">
-        <div className="flex max-w-64 flex-wrap justify-end gap-2">
+        <div className="flex max-w-64 flex-wrap justify-end max-sm:justify-start gap-2">
           {PROFILE_COLORS.map((c) => (
             <button
               key={c.value}

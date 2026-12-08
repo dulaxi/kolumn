@@ -16,7 +16,7 @@ import { findArticle, SUPPORT_CONTACT } from '../../content/support'
 // empty page is a fabricated freshness signal — so the "Updated" line only
 // renders when it's present.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 
 const markdownComponents = {
   h2: ({ children }) => (
@@ -54,10 +54,10 @@ export default function SupportArticlePage({ slug: slugProp }) {
 
   if (!found) {
     return (
-      <section className={`${SECTION} py-24 text-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
         <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Article not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That article doesn&rsquo;t exist, or the link is wrong.</p>
-        <Button asChild size="lg">
+        <Button asChild size="cta">
           <Link to="/support">Back to support</Link>
         </Button>
       </section>
@@ -110,7 +110,7 @@ export default function SupportArticlePage({ slug: slugProp }) {
       </section>
 
       {related.length > 0 && (
-        <section className={`${SECTION} pb-20`}>
+        <section className={`${SECTION} pb-(--section-gap)`}>
           <div className="max-w-[812px]">
             <h2 className="font-heading font-[425] text-xl text-[var(--text-primary)] mb-3">Related</h2>
             <div className="border-t border-[var(--border-subtle)]">

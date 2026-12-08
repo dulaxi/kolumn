@@ -240,10 +240,10 @@ describe('UseCaseShowcase', () => {
   // (~1100px here) would be roughly four times its true size.
   test('cards render at the app width, not stretched to the container', () => {
     renderShowcase()
-    const columns = panel().children
-    expect(columns).toHaveLength(3)
-    for (const col of columns) {
-      expect(col.className).toContain('sm:w-[290px]')
-    }
+    expect(panel().children).toHaveLength(3)
+    // The width lives on the grid tracks: two 290px columns per row on a
+    // tablet, all three side by side once they fit.
+    expect(panel().className).toContain('min-[760px]:grid-cols-[repeat(2,290px)]')
+    expect(panel().className).toContain('min-[1096px]:grid-cols-[repeat(3,290px)]')
   })
 })

@@ -112,6 +112,30 @@ describe('Button', () => {
 
   test('renders xl size for full-width flow CTAs', () => {
     render(<Button size="xl">Continue</Button>)
-    expect(screen.getByRole('button')).toHaveClass('h-11', 'text-base')
+    expect(screen.getByRole('button')).toHaveClass('h-10', 'text-base')
+  })
+
+  // DESIGN.md → Buttons (2026-12-07, claude.com structure).
+  test('every size uses the 8px radius', () => {
+    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'icon-sm', 'icon-md', 'icon-lg']) {
+      const { unmount } = render(<Button size={size}>x</Button>)
+      expect(screen.getByRole('button')).toHaveClass('rounded-lg')
+      unmount()
+    }
+  })
+
+  test('keyboard focus is an ink outline offset 4px, never a lime ring', () => {
+    render(<Button>Save</Button>)
+    const cn = screen.getByRole('button').className
+    expect(cn).toContain('focus-visible:outline-[var(--border-focus)]')
+    expect(cn).toContain('focus-visible:outline-offset-4')
+    expect(cn).not.toMatch(/lime/)
+  })
+
+  test('solid buttons hover with a ring, not a darker fill', () => {
+    render(<Button>Save</Button>)
+    const cn = screen.getByRole('button').className
+    expect(cn).toContain('hover:shadow-[0_0_0_2px_var(--btn-primary-bg)]')
+    expect(cn).not.toContain('hover:bg-')
   })
 })

@@ -5,6 +5,7 @@ import BoardPreview from '../../components/customers/BoardPreview'
 import StoryCard from '../../components/customers/StoryCard'
 import Prose from '../../components/marketing/Prose'
 import { getStory, relatedStories } from '../../content/customers'
+import { relatedGridCols } from '../../components/marketing/relatedGrid'
 
 // /customers/<slug> — one component renders any story. Spec:
 // docs/superpowers/specs/marketing/customers.md §3 (story template). Every
@@ -13,7 +14,7 @@ import { getStory, relatedStories } from '../../content/customers'
 // mistaken for a real customer testimonial. `metrics` never renders here:
 // scenarios show `setup` (what they configured) instead of a fabricated number.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 
 export default function CustomerStoryPage({ slug: slugProp }) {
   const params = useParams()
@@ -22,10 +23,10 @@ export default function CustomerStoryPage({ slug: slugProp }) {
 
   if (!story) {
     return (
-      <section className={`${SECTION} py-24 text-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
         <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Story not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That story doesn&rsquo;t exist, or the link is wrong.</p>
-        <Button asChild size="lg">
+        <Button asChild size="cta">
           <Link to="/customers">Back to all scenarios</Link>
         </Button>
       </section>
@@ -45,7 +46,7 @@ export default function CustomerStoryPage({ slug: slugProp }) {
         </nav>
 
         <ScenarioTag kind={story.kind} persona={story.persona} className="mb-4" />
-        <h1 className="font-heading font-[425] text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[880px] mx-auto mb-4">
+        <h1 className="font-heading font-[425] text-title tracking-tight text-[var(--text-primary)] max-w-[880px] mx-auto mb-4">
           {story.headline}
         </h1>
         {isScenario && (
@@ -53,11 +54,11 @@ export default function CustomerStoryPage({ slug: slugProp }) {
             This is an illustrative scenario — a composite of how people use Kolumn, not a named customer.
           </p>
         )}
-        <Button asChild size="lg">
+        <Button asChild size="cta">
           <Link to="/onboarding">Start free</Link>
         </Button>
 
-        <div className="mt-12 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] overflow-hidden text-left">
+        <div className="mt-12 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] overflow-hidden text-left">
           <BoardPreview columns={story.boardPreview.columns} size="lg" />
         </div>
 
@@ -87,10 +88,10 @@ export default function CustomerStoryPage({ slug: slugProp }) {
 
       {related.length > 0 && (
         <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight text-center mb-8">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight text-center mb-8">
             More scenarios
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className={`grid gap-6 ${relatedGridCols(related.length)}`}>
             {related.map((s) => (
               <StoryCard key={s.slug} story={s} />
             ))}
@@ -100,14 +101,14 @@ export default function CustomerStoryPage({ slug: slugProp }) {
 
       <section className="border-t border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-20 text-center`}>
-          <h2 className="font-heading font-[425] text-4xl sm:text-5xl tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
+          <h2 className="font-heading font-[425] text-section tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
             Try it on a board of your own
           </h2>
-          <p className="text-lg text-[var(--text-secondary)] mb-8">
+          <p className="text-lead text-[var(--text-secondary)] mb-8">
             Free tier, no card, a board in under a minute. Type the first three tasks into the pill and see what it
             does with them.
           </p>
-          <Button asChild size="lg">
+          <Button asChild size="cta">
             <Link to="/onboarding">Start free</Link>
           </Button>
         </div>

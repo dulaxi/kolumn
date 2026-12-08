@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
+import { usePublicTheme } from '../hooks/usePublicTheme'
 import { Lock } from '@phosphor-icons/react'
-import KolumnLogo from '../components/layout/KolumnLogo'
+import KolumnLockup from '../components/layout/KolumnLockup'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import InlineNotice from '../components/ui/InlineNotice'
@@ -10,6 +11,8 @@ import FieldError from '../components/ui/FieldError'
 import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE, PASSWORD_MISMATCH_MESSAGE } from '../utils/validation'
 
 export default function UpdatePasswordPage() {
+  // Public auth page: pinned light, applied on mount (see usePublicTheme).
+  usePublicTheme()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   // Field-scoped, rendered under the input they belong to. `error` below
@@ -55,7 +58,7 @@ export default function UpdatePasswordPage() {
     <div className="min-h-screen bg-[var(--surface-raised)] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <KolumnLogo size={28} className="mx-auto mb-3" />
+          <div className="flex justify-center mb-3"><KolumnLockup text={20} /></div>
           <h1 className="text-[26px] font-light tracking-tight text-[var(--text-primary)] font-logo">Set new password</h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1">Enter your new password below</p>
         </div>

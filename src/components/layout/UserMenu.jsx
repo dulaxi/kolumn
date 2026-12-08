@@ -25,8 +25,9 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
   // (was w-7 collapsed → w-9 expanded; now consistent w-7 in both). Header
   // variant (not "sidebar") still uses the larger w-9 avatar.
   const isSidebar = variant === 'sidebar'
-  const avatarBox = isSidebar ? 'w-7 h-7' : 'w-9 h-9'
-  const innerIcon = isSidebar ? 'w-[18px] h-[18px]' : 'w-5 h-5'
+  // Sidebar: a 20px avatar inside claude.ai's 28px single-line row.
+  const avatarBox = isSidebar ? 'w-5 h-5' : 'w-9 h-9'
+  const innerIcon = isSidebar ? 'w-3 h-3' : 'w-5 h-5'
   const avatar = (
     <span
       className={`${avatarBox} rounded-full flex items-center justify-center shrink-0 ${profile?.icon ? fallbackClass : 'bg-[var(--surface-hover)]'}`}
@@ -42,10 +43,11 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
 
   const menuPanel = (
     <>
-      <div className="px-2 pt-1.5 pb-2 border-b border-[var(--border-subtle)] mb-1">
-        <p className="text-sm font-medium text-[var(--text-primary)] truncate">{profile?.display_name || 'User'}</p>
-        <p className="text-xs text-[var(--text-muted)] truncate">{profile?.email || ''}</p>
-      </div>
+      {/* claude.ai account menu (2026-12-07): the email alone heads the
+          menu — the name is already on the button that opened it. */}
+      <p className="px-2.5 pt-1 pb-1.5 text-[13px] leading-[17px] text-[var(--text-muted)] truncate">
+        {profile?.email || profile?.display_name || ''}
+      </p>
       <Menu.Item icon={<Gear size={16} />} onSelect={() => { setOpen(false); window.dispatchEvent(new CustomEvent('kolumn:open-settings')) }}>
         Settings
       </Menu.Item>
@@ -56,7 +58,8 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
       >
         Keyboard shortcuts
       </Menu.Item>
-      <Menu.Item icon={<SignOut size={16} />} destructive onSelect={handleSignOut}>
+      <Menu.Divider />
+      <Menu.Item icon={<SignOut size={16} />} onSelect={handleSignOut}>
         Sign out
       </Menu.Item>
     </>
@@ -69,7 +72,7 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
         onOpenChange={setOpen}
         placement={collapsed ? 'top-start' : 'top-start'}
         panel={menuPanel}
-        panelClassName="w-56"
+        panelClassName="w-[272px]"
         className={collapsed ? '' : 'flex-1 min-w-0'}
       >
         <Tooltip content={collapsed ? profile?.display_name || 'Account' : undefined} placement="right">
@@ -77,22 +80,19 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="User menu"
-            className={`flex items-center w-full rounded-lg transition-colors text-left hover:bg-[var(--surface-hover)] ${
-              collapsed ? 'justify-center p-1' : 'gap-2 p-1'
+            // Width is either/or, never both: `w-full w-7` resolves by CSS
+            // order (w-full wins), which squeezed the collapsed hover fill to
+            // a 20×28 sliver. Collapsed = the rail's 28px square, like the
+            // bell and the sidebar toggle below it.
+            className={`flex items-center h-7 rounded-lg transition-colors text-left hover:bg-[var(--surface-hover)] ${
+              collapsed ? 'justify-center w-7' : 'w-full gap-2 px-2'
             }`}
           >
             {avatar}
             {!collapsed && (
-              <div className="flex flex-col items-start min-w-0 flex-1 overflow-hidden">
-                <span className="text-sm font-medium text-[var(--text-primary)] truncate w-full">
-                  {profile?.display_name || 'User'}
-                </span>
-                <span className="text-xs text-[var(--text-muted)] truncate w-full">
-                  {profile?.tier
-                    ? `${profile.tier.charAt(0).toUpperCase()}${profile.tier.slice(1)} plan`
-                    : 'Free plan'}
-                </span>
-              </div>
+              <span className="text-sm font-[450] text-[var(--text-primary)] truncate flex-1 min-w-0">
+                {profile?.display_name || 'User'}
+              </span>
             )}
           </button>
         </Tooltip>
@@ -106,7 +106,7 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
       onOpenChange={setOpen}
       placement="bottom-end"
       panel={menuPanel}
-      panelClassName="w-56"
+      panelClassName="w-[272px]"
     >
       <button
         type="button"

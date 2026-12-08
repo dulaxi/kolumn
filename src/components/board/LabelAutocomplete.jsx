@@ -15,8 +15,12 @@ function fuzzyScore(text, query) {
   return qi === q.length ? 2 : Infinity
 }
 
+// Bare inline input (inline card editor). The card dialog passes a 28px
+// chip-shaped one so it sits in its property row.
+const DEFAULT_INPUT = 'text-xs text-[var(--text-secondary)] lowercase bg-transparent border-none focus:outline-none w-24 placeholder-[var(--text-faint)]'
+
 const LabelAutocomplete = forwardRef(function LabelAutocomplete(
-  { boardId, excludeIds = [], onPick, onCreate, onManage, onClose },
+  { boardId, excludeIds = [], onPick, onCreate, onManage, onClose, inputClassName = DEFAULT_INPUT, placeholder = '/label' },
   ref,
 ) {
   const [query, setQuery] = useState('')
@@ -113,6 +117,19 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
     setHighlight(0)
   }
 
+  // Escape closes just this combobox, not the dialog around it — window
+  // capture runs before Modal's document-capture Escape handler.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      e.preventDefault()
+      onClose?.()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+
   // Parent (e.g. useMenuState's outside-click) can call commit() before
   // unmounting so typed text is captured even when blur won't fire.
   useImperativeHandle(ref, () => ({
@@ -134,9 +151,9 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
           else if (e.key === 'ArrowDown') { setHighlight((h) => Math.min(h + 1, filtered.length - 1)) }
           else if (e.key === 'ArrowUp')   { setHighlight((h) => Math.max(h - 1, 0)) }
         }}
-        placeholder="/label"
+        placeholder={placeholder}
         autoFocus
-        className="text-xs text-[var(--text-secondary)] lowercase bg-transparent border-none focus:outline-none w-24 placeholder-[var(--text-faint)]"
+        className={inputClassName}
       />
       {/* Standard dropdown surface (PANEL_BASE in ui/Popover) — kept outside
           Popover because this combobox is "open while mounted" and its
@@ -149,7 +166,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
         ref={panelRef}
         data-menu-root
         style={{ position: 'fixed', ...(coords || { top: -9999, left: -9999 }) }}
-        className="z-50 w-[220px] bg-[var(--surface-card)] border border-[var(--color-mist)] rounded-[10px] shadow-[0_10px_30px_rgba(27,27,24,0.10),0_2px_6px_rgba(27,27,24,0.04)] animate-dropdown overflow-hidden">
+        className="z-50 w-[220px] bg-[var(--surface-card)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden">
         {filtered.length > 0 && (
           <div className="max-h-[224px] overflow-y-auto p-1">
             {filtered.map((l, i) => (

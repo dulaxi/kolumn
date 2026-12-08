@@ -3,6 +3,7 @@ import { Cube, Pencil } from '@phosphor-icons/react'
 import Popover from '../ui/Popover'
 import WorkspaceColorPicker from './WorkspaceColorPicker'
 import { resolveWorkspaceColor } from '../../constants/colors'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function WorkspaceHeader({
   workspace,
@@ -60,8 +61,10 @@ export default function WorkspaceHeader({
           type="button"
           onClick={() => isOwner && setPickerOpen((o) => !o)}
           disabled={!isOwner}
-          className={`h-16 w-16 rounded-xl border-0.5 border-[var(--border-default)] bg-[var(--surface-raised)] flex items-center justify-center transition-colors ${
-            isOwner ? 'hover:border-[var(--color-mist)] cursor-pointer' : ''
+          // Icon tile: raised fill, no border (the card face's tile, at page
+          // scale); the owner's hover deepens the fill.
+          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] ${
+            isOwner ? 'hover:bg-[var(--surface-hover)] cursor-pointer' : ''
           }`}
           aria-label={isOwner ? 'Change workspace color' : 'Workspace color'}
         >
@@ -82,19 +85,19 @@ export default function WorkspaceHeader({
                 if (e.key === 'Escape') setEditingName(false)
               }}
               maxLength={64}
-              className="font-heading font-[425] text-2xl text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--text-muted)] min-w-0 flex-1"
+              className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)] min-w-0 flex-1"
             />
           ) : (
             <>
-              <h1 className="font-heading font-[425] text-2xl text-[var(--text-primary)] truncate">{workspace.name}</h1>
+              <h1 className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] truncate">{workspace.name}</h1>
               {isOwner && (
                 <button
                   type="button"
                   onClick={startRename}
                   aria-label="Rename workspace"
-                  className="h-7 w-7 rounded-md inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                  className={ROW_ICON_BTN}
                 >
-                  <Pencil className="w-3.5 h-3.5" />
+                  <Pencil size={20} />
                 </button>
               )}
             </>

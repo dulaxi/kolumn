@@ -51,15 +51,12 @@ describe('Card a11y', () => {
   })
 
   test('has visible focus indicator (not just outline-none)', () => {
-    render(<Card card={MOCK_CARD} onClick={vi.fn()} onComplete={vi.fn()} isSelected={false} />)
+    const { container } = render(<Card card={MOCK_CARD} onClick={vi.fn()} onComplete={vi.fn()} isSelected={false} />)
 
+    // The open button sits inside the card's border, so the card draws the
+    // ring on its own edge while that button has keyboard focus.
     const button = screen.getByRole('button', { name: /task: test task/i })
-    const className = button.className
-
-    // If focus:outline-none is present, a focus ring must also be present
-    // (either focus:ring or focus-visible:ring)
-    if (className.includes('focus:outline-none')) {
-      expect(className).toMatch(/focus(-visible)?:ring/)
-    }
+    expect(button).toHaveAttribute('data-card-open')
+    expect(container.firstChild.className).toMatch(/has-\[\[data-card-open\]:focus-visible\]:outline-2/)
   })
 })

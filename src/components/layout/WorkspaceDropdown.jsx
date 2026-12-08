@@ -295,7 +295,7 @@ export default function WorkspaceDropdown({
           aria-haspopup="listbox"
           aria-expanded={open}
           className={`${ROW_BASE} w-full ${
-            collapsed ? 'justify-center px-2' : 'gap-3 py-1.5 px-2'
+            collapsed ? 'justify-center px-2' : 'gap-2 py-1.5 px-2'
           } text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]`}
         >
           <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
@@ -309,7 +309,7 @@ export default function WorkspaceDropdown({
                   {invitationCount}
                 </span>
               )}
-              <CaretDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" weight="bold" />
+              <CaretDown size={16} className="text-[var(--text-muted)] shrink-0" />
             </>
           )}
         </button>
@@ -324,7 +324,7 @@ export default function WorkspaceDropdown({
           role="dialog"
           aria-label="Select workspace"
           style={{ position: 'fixed', top: position.top, left: position.left }}
-          className={`z-50 w-[18rem] bg-[var(--surface-card)] border border-[var(--color-mist)] rounded-[10px] shadow-[0_10px_30px_rgba(27,27,24,0.10),0_2px_6px_rgba(27,27,24,0.04)] ${
+          className={`z-50 w-[18rem] bg-[var(--surface-card)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] ${
             exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown'
           } origin-top-left`}
         >

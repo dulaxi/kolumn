@@ -13,8 +13,8 @@ import { HERO, SOURCES, SOURCES_FOOTNOTE, STEPS, TIER_NOTE, INTEGRATIONS, FAQ } 
 // module-private code inside src/pages/LandingPage.jsx and lifting it out
 // is separate work, not part of this page build.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
-const H2 = 'font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight'
+const SECTION = 'page-container'
+const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
 
 const SOURCE_ICONS = { Notepad, Envelope, ChatsCircle, Waveform }
 
@@ -32,25 +32,25 @@ export default function ConnectorsPage() {
       </section>
 
       <section className={`${SECTION} pt-10 pb-16 text-center`}>
-        <h1 className="font-heading font-normal text-5xl sm:text-6xl text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5">
+        <h1 className="font-heading font-normal text-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5">
           {HERO.h1}
         </h1>
-        <p className="text-lg text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed mb-8">{HERO.subhead}</p>
+        <p className="text-lead text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed mb-8">{HERO.subhead}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button asChild variant="primary" size="lg">
+          <Button asChild variant="primary" size="cta">
             <Link to={HERO.primaryCta.to}>{HERO.primaryCta.label}</Link>
           </Button>
-          <Button asChild variant="secondary" size="lg">
+          <Button asChild variant="secondary" size="cta">
             <a href={HERO.secondaryCta.to}>{HERO.secondaryCta.label}</a>
           </Button>
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="text-center mb-3">
           <h2 className={H2}>Four kinds of text, one board</h2>
         </div>
-        <p className="text-base text-[var(--text-secondary)] max-w-2xl mx-auto text-center mb-12">
+        <p className="text-copy text-[var(--text-secondary)] max-w-2xl mx-auto text-center mb-12">
           You already wrote it somewhere. Paste it into a board&rsquo;s pill and read the cards back.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -59,13 +59,13 @@ export default function ConnectorsPage() {
             return (
               <div
                 key={source.id}
-                className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 hover:border-[var(--color-mist)] transition-colors"
+                className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 hover:border-[var(--color-mist)] transition-colors"
               >
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--surface-raised)] border border-[var(--border-subtle)] mb-4">
                   {Icon && <Icon size={20} weight="regular" className="text-[var(--text-primary)]" />}
                 </span>
                 <h3 className="text-base font-medium text-[var(--text-primary)] mb-1.5">{source.title}</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{source.description}</p>
+                <p className="text-copy text-[var(--text-secondary)]">{source.description}</p>
               </div>
             )
           })}
@@ -73,7 +73,7 @@ export default function ConnectorsPage() {
         <p className="text-xs text-[var(--text-muted)] text-center mt-8">{SOURCES_FOOTNOTE}</p>
       </section>
 
-      <section id="how-it-works" className={`${SECTION} pb-20 border-t border-[var(--border-subtle)] pt-16`}>
+      <section id="how-it-works" className={`${SECTION} pb-(--section-gap) border-t border-[var(--border-subtle)] pt-16`}>
         <div className="text-center mb-12">
           <h2 className={H2}>How it works</h2>
         </div>
@@ -82,7 +82,7 @@ export default function ConnectorsPage() {
             <div key={step.n}>
               <span className="font-mono text-xs text-[var(--text-muted)] block mb-2">{step.n}</span>
               <h3 className="text-lg font-medium text-[var(--text-primary)] mb-1.5">{step.title}</h3>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{step.body}</p>
+              <p className="text-copy text-[var(--text-secondary)]">{step.body}</p>
             </div>
           ))}
         </div>
@@ -100,7 +100,7 @@ export default function ConnectorsPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="text-center mb-8">
           <h2 className={H2}>Integrations</h2>
         </div>
@@ -115,11 +115,11 @@ export default function ConnectorsPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} band py-(--section-gap)`}>
         <div className="text-center mb-12">
           <h2 className={H2}>Frequently asked questions</h2>
         </div>
-        <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+        <div className="flex flex-col max-w-[40rem] mx-auto">
           {FAQ.map((item, i) => (
             <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
           ))}

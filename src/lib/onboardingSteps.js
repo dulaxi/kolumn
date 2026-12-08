@@ -3,6 +3,16 @@
 
 export const STEPS = ['terms', 'details', 'plan', 'upsell', 'disclaimer', 'name', 'role']
 
+// Steps before the account exists. They stay light (like the landing page and
+// auth card they come from); from 'plan' on, onboarding follows the app theme.
+const PRE_ACCOUNT_STEPS = new Set(['terms', 'details'])
+
+// Is this onboarding step pinned light? Unknown/missing steps resolve to
+// 'terms' (see OnboardingPage), so they are pre-account too.
+export function isPreAccountStep(step) {
+  return !STEPS.includes(step) || PRE_ACCOUNT_STEPS.has(step)
+}
+
 // Steps that only make sense with a signed-in user.
 const AUTH_STEPS = new Set(['plan', 'upsell', 'disclaimer', 'name', 'role'])
 

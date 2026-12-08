@@ -1,10 +1,8 @@
 import { memo, useState, useEffect } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { DotsSixVertical } from '@phosphor-icons/react'
 import Card from './Card'
 import AICardSkeleton from './AICardSkeleton'
-import { useIsMobile } from '../../hooks/useMediaQuery'
 import { isAIBuilding } from '../../lib/toolExecutor'
 import { useGhostHoverStore } from '../../store/ghostHoverStore'
 import { useSettingsStore } from '../../store/settingsStore'
@@ -19,7 +17,6 @@ export default memo(function SortableCard({ card, onClick, onComplete, isSelecte
       return () => clearTimeout(timer)
     }
   }, [showSkeleton])
-  const isMobile = useIsMobile()
 
   const setHoverCard = useGhostHoverStore((s) => s.setHoverCard)
   const clearHoverCard = useGhostHoverStore((s) => s.clearHoverCard)
@@ -35,7 +32,6 @@ export default memo(function SortableCard({ card, onClick, onComplete, isSelecte
     attributes,
     listeners,
     setNodeRef,
-    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
@@ -55,26 +51,12 @@ export default memo(function SortableCard({ card, onClick, onComplete, isSelecte
     )
   }
 
-  if (isMobile) {
-    return (
-      <div ref={setNodeRef} style={style} className="flex items-stretch" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
-        <div
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-          className="flex items-center px-1 text-[var(--border-default)] active:text-[var(--text-muted)] touch-none"
-        >
-          <DotsSixVertical className="w-4 h-4" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <Card card={card} onClick={onClick} onComplete={onComplete} isSelected={isSelected} />
-        </div>
-      </div>
-    )
-  }
-
+  // One wrapper for every device: the whole card is the drag handle. On
+  // touch, useBoardDnd's TouchSensor (200ms delay, 8px tolerance) makes that
+  // a long-press, so a quick swipe still scrolls the list. Phones suppress
+  // text selection and the iOS callout so the long-press reads as a pick-up.
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="max-sm:select-none max-sm:[-webkit-touch-callout:none]" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
       <Card card={card} onClick={onClick} onComplete={onComplete} isSelected={isSelected} />
     </div>
   )

@@ -4,31 +4,33 @@ import Button from './ui/Button'
 import KlayStatic from './klay/KlayStatic'
 import KlayJourney from './klay/KlayJourney'
 import useKlayJourney from './klay/useKlayJourney'
-import { UPSELL_REST_PROPS, COARSE_COLS, COARSE_ROWS } from './klay/klayAnimations'
+import { UPSELL_REST, UPSELL_CANVAS } from './klay/scenes/upsell'
 
-const KLAY_SCALE = 7
-const KLAY_W = COARSE_COLS * KLAY_SCALE
-const KLAY_H = COARSE_ROWS * KLAY_SCALE
+// CSS px per fine Klay pixel; each station anchor is the full scene canvas
+// so resting props (KlayStatic) and the sprite (KlayJourney) align exactly.
+const KLAY_PX = 2
+const KLAY_W = UPSELL_CANVAS.w * KLAY_PX
+const KLAY_H = UPSELL_CANVAS.h * KLAY_PX
 
 const FEATURES = [
   {
     tag: 'For thinking',
     title: 'Chat with your boards',
     body: 'Plan sprints, draft cards, break goals into checklists.',
-    rest: UPSELL_REST_PROPS.chat,
+    rest: UPSELL_REST.chat,
   },
   {
     tag: 'For complex work',
     title: 'Agentic moves',
     body: 'Move, complete, and update columns in one sentence.',
-    rest: UPSELL_REST_PROPS.agentic,
+    rest: UPSELL_REST.agentic,
   },
   {
     tag: 'For your stack',
     comingSoon: true,
     title: 'Connect your tools',
     body: 'Google Calendar, Slack, Notion, and your code.',
-    rest: UPSELL_REST_PROPS.tools,
+    rest: UPSELL_REST.tools,
   },
 ]
 
@@ -63,7 +65,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
       <div ref={containerRef} className="relative w-full max-w-[900px]">
         <ul
           role="list"
-          className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--color-sand)] border border-[var(--color-sand)] bg-[var(--surface-card)] rounded-3xl overflow-hidden shadow-sm list-none p-0 m-0"
+          className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border-default)] border border-[var(--border-default)] bg-[var(--surface-card)] rounded-3xl overflow-hidden list-none p-0 m-0"
         >
           {FEATURES.map((f, i) => {
             const active = klayAt === i
@@ -72,16 +74,18 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                 <div className="flex flex-col p-6 pb-0">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-xs font-medium border transition-colors duration-500 ${
+                      // The tag of the card Klay is performing at lights up in
+                      // the blue upsell accent (DESIGN.md §1).
+                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-xs font-medium border border-transparent transition-colors duration-500 ${
                         active
-                          ? 'border-[var(--accent-lime)]/40 bg-[var(--accent-lime-wash)] text-[var(--text-primary)]'
-                          : 'border-[var(--color-sand)] bg-[var(--surface-raised)] text-[var(--text-secondary)]'
+                          ? 'bg-[var(--label-blue-bg)] text-[var(--label-blue-text)]'
+                          : 'bg-[var(--surface-raised)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {f.tag}
                     </span>
                     {f.comingSoon && (
-                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide border border-[var(--color-sand)] text-[var(--text-muted)]">
+                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-4 uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
                         Coming soon
                       </span>
                     )}
@@ -115,10 +119,16 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                     className="absolute left-1/2 bottom-3 -translate-x-1/2"
                     style={{ width: KLAY_W, height: KLAY_H }}
                   >
+                    {/* Resting props fade out as Klay arrives (his scene draws
+                        the same props on top) but reappear INSTANTLY as he
+                        leaves: the transition is on only while active, so no
+                        frame shows neither his props nor the card's. */}
                     <KlayStatic
-                      hi={f.rest}
-                      scale={KLAY_SCALE}
-                      className={`transition-opacity duration-500 ${active ? 'opacity-0' : 'opacity-100'}`}
+                      layers={f.rest}
+                      w={UPSELL_CANVAS.w}
+                      h={UPSELL_CANVAS.h}
+                      px={KLAY_PX}
+                      className={active ? 'opacity-0 transition-opacity duration-500' : 'opacity-100'}
                     />
                   </div>
                 </div>
@@ -131,7 +141,8 @@ export default function UpsellStep({ onTryPro, onSkip }) {
           containerRef={containerRef}
           stationRefs={stationRefs}
           scenes={SCENES}
-          scale={KLAY_SCALE}
+          px={KLAY_PX}
+          canvas={UPSELL_CANVAS}
           label="Klay demonstrating Kolumn Pro features"
         />
       </div>

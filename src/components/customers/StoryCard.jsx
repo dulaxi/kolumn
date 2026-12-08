@@ -10,12 +10,14 @@ export default function StoryCard({ story }) {
   return (
     <Link
       to={`/customers/${story.slug}`}
-      className="group flex flex-col rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-default)]/80 transition-colors duration-150"
+      // A marketing content card (DESIGN.md §3/§9): 24px corners and the
+      // featured scenario card's hover edge and 20px body padding.
+      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-focus)] transition-colors duration-150"
     >
       <div className="aspect-[16/9] bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
         <BoardPreview columns={story.boardPreview.columns} size="sm" />
       </div>
-      <div className="p-4 flex flex-col gap-2">
+      <div className="p-5 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <ScenarioTag kind={story.kind} />
           <span className="font-mono text-[11px] text-[var(--text-muted)]">{story.persona}</span>

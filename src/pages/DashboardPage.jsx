@@ -9,7 +9,7 @@ import { useChatStore } from '../store/chatStore'
 import ChatInput from '../components/chat/ChatInput'
 import FreePlanPill from '../components/layout/FreePlanPill'
 import PixelKlay from '../components/klay/PixelKlay'
-import { getGreetingSlot, pickGreeting, pickKlay } from '../utils/greeting'
+import { getGreetingSlot, pickGreeting, pickKlay, DASHBOARD_KLAY_PX } from '../utils/greeting'
 import Button from '../components/ui/Button'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
 
@@ -84,28 +84,28 @@ export default function DashboardPage() {
 
         {/* Greeting */}
         <div className="w-full flex justify-center">
-          <div className="flex items-center gap-3 text-[var(--text-primary)]" style={{ fontFamily: 'var(--font-logo)', fontWeight: 400, lineHeight: 1.5, fontSize: 'clamp(1.875rem, 1.2rem + 2vw, 2.5rem)' }}>
-            <Sparkle size={32} weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />
+          <div className="flex items-center text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400, lineHeight: 1.2, fontSize: 'clamp(1.75rem, 1.2rem + 1.5vw, 2rem)' }}>
+            {/* 1em: the mark is the greeting's own size at every width (claude.ai). */}
+            <Sparkle size="1em" weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />
             <span className="whitespace-nowrap select-none">{pickGreeting(slot)}, <span className="text-[var(--color-logo)]">{firstName}</span></span>
           </div>
         </div>
 
         {/* Chat input — Klay perches on its shoulder, reading the same
-            clock as the greeting words. The input's top edge is his FLOOR: BASE feet (grid rows 0-7,
-            8×6px at scale 6) sit flush on it via -top-12, and the card is
-            painted in front of him (it comes later in the DOM with its own
-            positioning context), so bobbing frames dip BEHIND the edge
-            instead of sliding onto the control. pointer-events-none: he
-            never costs a click. mt-8 on top of the parent's gap-6 gives
-            the greeting and Klay separate vertical bands: he stands 48px
-            (8 grid rows × 6px) above the input, so the 56px total gap
-            means no greeting line + name, however long, can reach him. */}
-        <div className="w-full relative mt-8">
+            clock as the greeting words. He stands flush on the input's top edge (bottom-full, no
+            margin: an 8px gap read as floating): every Klay frame puts his
+            feet on the canvas's bottom row, so taller scene frames grow
+            upward and never shift him.
+            pointer-events-none: he never costs a click. mt-12 on top of the
+            parent's gap-6 keeps the greeting and Klay in separate vertical
+            bands: at px 2 the dashboard canvas is 56px tall, inside the 72px
+            gap with 16px clear. */}
+        <div className="w-full relative mt-12">
           <PixelKlay
             animation={pickKlay(slot)}
-            scale={6}
+            px={DASHBOARD_KLAY_PX}
             label={`Klay (${slot})`}
-            className="absolute right-8 -top-12 pointer-events-none select-none"
+            className="absolute right-8 bottom-full pointer-events-none select-none"
           />
           <div className="relative">
             <ChatInput onSend={handleSubmit} docked={false} />
@@ -131,47 +131,70 @@ export default function DashboardPage() {
           </ul>
         </div>
 
-        {/* Board template tiles */}
-        <div className="w-full pt-2">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {TEMPLATES.map((t) => {
-              const Icon = t.icon
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => handleCreateFromTemplate(t)}
-                  className="w-full flex flex-col gap-2 rounded-xl border-[0.5px] border-[var(--border-default)] bg-[var(--surface-page)] p-3 text-left transition-all cursor-pointer hover:bg-[var(--surface-hover)] hover:border-[var(--text-muted)]"
-                >
-                  <div className="flex items-center gap-3 w-full min-w-0">
-                    <div className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg border-0.5 border-[var(--border-default)] bg-[var(--surface-raised)]">
-                      <Icon className="w-4 h-4 text-[var(--text-primary)]" />
-                    </div>
-                    <span className="flex-1 min-w-0 text-sm font-medium text-[var(--text-primary)] truncate">{t.name}</span>
-                  </div>
-                  <span className="w-full text-[11px] font-medium text-[var(--text-secondary)] lowercase truncate">
-                    {t.columns.map((c) => `/${c}`).join(' ')}
-                  </span>
-                </button>
-              )
-            })}
-            <button
-              type="button"
-              onClick={handleNewBoard}
-              className="w-full flex flex-col gap-2 rounded-xl border-[0.5px] border-dashed border-[var(--border-default)] bg-[var(--surface-page)] p-3 text-left transition-all cursor-pointer hover:bg-[var(--surface-hover)] hover:border-[var(--text-muted)]"
-            >
-              <div className="flex items-center gap-3 w-full min-w-0">
-                <div className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg border-0.5 border-[var(--border-default)] bg-[var(--surface-raised)]">
-                  <Plus className="w-4 h-4 text-[var(--text-muted)]" />
-                </div>
-                <span className="flex-1 min-w-0 text-sm font-medium text-[var(--text-secondary)] truncate">New board</span>
-              </div>
-              <span className="w-full text-[11px] text-[var(--text-faint)] truncate">Start from scratch</span>
-            </button>
+        {/* Board templates — claude.ai's "Recent" cards (measured
+            2026-12-07): a muted 14px label with a ghost "View all" on one
+            28px line, then r12 cards: a preview on the raised surface over
+            a 40px row of 14px title + 13px muted meta. */}
+        <section className="w-full mt-6" aria-labelledby="dash-templates">
+          <div className="flex items-center justify-between h-7 mb-2">
+            <h2 id="dash-templates" className="text-sm font-[450] text-[var(--text-muted)]">Start a board</h2>
+            <Button variant="ghost" size="sm" className="-mr-2.5" onClick={() => navigate('/boards')}>
+              {/* Muted like claude.ai's "View all"; the span wins over the
+                  ghost variant's ink without a CSS-order fight. */}
+              <span className="text-[var(--text-muted)]">All boards</span>
+            </Button>
           </div>
-        </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {TEMPLATES.map((t) => (
+              <TemplateCard
+                key={t.id}
+                title={t.name}
+                meta={<><Columns size={14} />{t.columns.length}</>}
+                metaLabel={`${t.columns.length} columns`}
+                onClick={() => handleCreateFromTemplate(t)}
+                preview={
+                  <div className="flex h-full gap-1">
+                    {t.columns.map((c, i) => (
+                      <div key={c} className="flex-1 min-w-0 rounded-t-md bg-[var(--surface-card)] p-1 flex flex-col gap-1">
+                        {Array.from({ length: Math.max(1, 3 - (i % 3)) }).map((_, j) => (
+                          <div key={j} className="h-2.5 rounded-sm bg-[var(--surface-raised)]" />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                }
+              />
+            ))}
+            <TemplateCard
+              title="New board"
+              onClick={handleNewBoard}
+              preview={
+                <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
+                  <Plus size={20} />
+                </div>
+              }
+            />
+          </div>
+        </section>
 
       </div>
     </div>
+  )
+}
+
+function TemplateCard({ title, meta, metaLabel, preview, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={metaLabel ? `${title}, ${metaLabel}` : title}
+      className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left cursor-pointer transition-colors hover:border-[var(--color-mist)]"
+    >
+      <div className="h-[88px] bg-[var(--surface-raised)] px-3 pt-3">{preview}</div>
+      <div className="flex h-10 items-center justify-between gap-2 px-3">
+        <span className="min-w-0 truncate text-sm text-[var(--text-primary)]">{title}</span>
+        {meta && <span aria-hidden="true" className="shrink-0 flex items-center gap-1 text-[13px] tabular-nums text-[var(--text-muted)]">{meta}</span>}
+      </div>
+    </button>
   )
 }

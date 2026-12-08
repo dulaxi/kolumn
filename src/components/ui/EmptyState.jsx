@@ -30,14 +30,16 @@ export default function EmptyState({ icon: Icon, klay, klayLabel, title, body, a
     >
       {klay ? (
         <div className="mb-3">
-          <PixelKlay animation={klay} scale={9} label={klayLabel || 'Klay'} />
+          <PixelKlay animation={klay} px={3} label={klayLabel || 'Klay'} />
         </div>
       ) : (
         Icon && <Icon size={56} weight="light" className="text-[var(--text-faint)]" />
       )}
-      {title && <h3 className="text-base font-medium text-[var(--text-primary)]">{title}</h3>}
-      {body && <p className="text-sm text-[var(--text-muted)] max-w-xs">{body}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      {/* claude.ai empty state (measured 2026-12-07): 22px display title,
+          14px muted body up to 448px wide, the action 20px below. */}
+      {title && <h3 className="font-heading font-[425] text-[22px] leading-7 text-[var(--text-primary)]">{title}</h3>}
+      {body && <p className="mt-1 text-sm text-[var(--text-muted)] max-w-md">{body}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   )
 }

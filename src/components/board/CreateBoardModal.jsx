@@ -8,6 +8,8 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Tooltip from '../ui/Tooltip'
 import FieldError from '../ui/FieldError'
+import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ICON_BTN } from '../../constants/buttonStyles'
 
 const DEFAULT_COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
 
@@ -104,20 +106,20 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
       >
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col text-left shadow-[var(--shadow-raised)] border-0.5 border-[var(--border-default)] rounded-xl md:p-6 p-4 bg-[var(--surface-page)] w-full max-w-md"
+          className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}
         >
           {/* Header */}
           <div className="flex items-center gap-4 justify-between">
-            <h2 className="text-xl font-semibold text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+            <h2 className="text-xl font-[550] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
               <span className="[overflow-wrap:anywhere]">Create a new board</span>
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="h-8 w-8 rounded-md flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors -mx-2"
+              className={`${ICON_BTN} -mr-1`}
             >
-              <X className="w-5 h-5" />
+              <X size={20} />
             </button>
           </div>
 
@@ -189,11 +191,11 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
           </div>
 
           {/* Footer */}
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row justify-end">
-            <Button variant="secondary" onClick={onClose} className="min-w-[5rem]">
+          <div className={`mt-6 ${DIALOG_ACTIONS}`}>
+            <Button size="sm" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={creating} className="min-w-[5rem]">
+            <Button type="submit" size="sm" disabled={creating}>
               {creating ? 'Creating…' : 'Create board'}
             </Button>
           </div>

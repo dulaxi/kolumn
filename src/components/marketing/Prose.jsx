@@ -18,32 +18,35 @@
 //   { type: 'list', items: string[], ordered?: boolean }
 //   { type: 'code', text }
 //
-// Type scale matches the tutorials/blog spec: body 17/28, h2 28px, h3 20px.
+import { ARTICLE } from './articleStyles'
+
+// Type scale matches claude.com's articles (DESIGN.md §9, 2026-12-07):
+// body 20/32 (19 on a phone), h2 36 (28 phone) with 54px above and 18px
+// below, h3 24, list items 10px apart, link underline 3px below the text.
+// Blocks sit in a gap-5 (20px) column, so the heading margins below are
+// the measured margin minus that gap. TutorialPage's markdown map uses the
+// same ARTICLE classes (./articleStyles.js), so the two renderers can't drift apart.
 
 function Heading({ level, text }) {
-  const className =
-    level === 3
-      ? 'font-heading font-[425] text-xl text-[var(--text-primary)] tracking-tight mt-8 mb-3'
-      : 'font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mt-12 mb-4'
-  if (level === 3) return <h3 className={className}>{text}</h3>
-  return <h2 className={className}>{text}</h2>
+  if (level === 3) return <h3 className={ARTICLE.h3}>{text}</h3>
+  return <h2 className={ARTICLE.h2}>{text}</h2>
 }
 
 function Paragraph({ text, quote }) {
   if (quote) {
     return (
-      <blockquote className="border-l-2 border-[var(--border-default)] pl-5 my-6 text-[17px] leading-7 text-[var(--text-secondary)] italic">
+      <blockquote className={ARTICLE.quote}>
         {text}
       </blockquote>
     )
   }
-  return <p className="text-[17px] leading-7 text-[var(--text-primary)]">{text}</p>
+  return <p className={ARTICLE.body}>{text}</p>
 }
 
 function ListBlock({ items, ordered }) {
   const Tag = ordered ? 'ol' : 'ul'
   return (
-    <Tag className={`pl-6 flex flex-col gap-2 text-[17px] leading-7 text-[var(--text-primary)] ${ordered ? 'list-decimal' : 'list-disc'} marker:text-[var(--text-muted)]`}>
+    <Tag className={`${ARTICLE.list} ${ordered ? 'list-decimal' : 'list-disc'}`}>
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}

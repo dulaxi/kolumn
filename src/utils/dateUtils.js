@@ -64,17 +64,9 @@ export function dueDateColorClass(date) {
   return 'text-[var(--text-muted)]'
 }
 
-export function dueDateBadgeClass(date) {
-  if (!date) return 'bg-[var(--surface-hover)] text-[var(--text-muted)]'
-  const d = typeof date === 'string' ? parseDueDate(date) : date
-  if (isYesterday(d) || (isPast(d) && !isToday(d))) return 'bg-[var(--color-copper-wash)] text-[var(--color-copper)]'
-  if (isToday(d)) return 'bg-[var(--color-honey-wash)] text-[var(--color-honey)]'
-  return 'bg-[var(--color-lime-wash)] text-[var(--accent-lime-text)]'
-}
-
-// Outlined / "faded pill" variant of the due-date chip: same color
-// semantics (copper/honey/lime), but rendered as a thin border at low
-// alpha + colored text, no fill. Canonical chip style on cards.
+// Due-date hue: copper (overdue) / honey (today) / lime (later) as text +
+// border colour. Since card-face B (2026-12-07) the chips are neutral
+// CARD_CHIPs and this colours only their calendar icon.
 export function dueDateOutlineClass(date) {
   if (!date) return 'text-[var(--text-muted)] border-[var(--text-muted)]/20'
   const d = typeof date === 'string' ? parseDueDate(date) : date

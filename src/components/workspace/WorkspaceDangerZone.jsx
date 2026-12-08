@@ -1,7 +1,11 @@
 import { useState } from 'react'
-import { Check, SignOut, Trash } from '@phosphor-icons/react'
 import Button from '../ui/Button'
+import SettingsSection from '../settings/SettingsSection'
+import SettingsRow from '../settings/SettingsRow'
 
+// Settings vocabulary (DESIGN.md §4, round 2): a settings row with 28px
+// buttons, like Settings → Account → Danger zone. Deleting is red; leaving
+// stays secondary until it is confirmed.
 export default function WorkspaceDangerZone({ isOwner, onDelete, onLeave }) {
   const [confirm, setConfirm] = useState(false)
 
@@ -11,33 +15,21 @@ export default function WorkspaceDangerZone({ isOwner, onDelete, onLeave }) {
     ? 'This permanently removes the workspace and unlinks its boards. This cannot be undone.'
     : "You'll lose access to all boards in this workspace."
   const confirmLabel = isOwner ? 'Confirm delete' : 'Confirm leave'
-  const triggerIcon = isOwner ? <Trash className="w-4 h-4" /> : <SignOut className="w-4 h-4" />
 
   return (
-    <section className="mt-12 mb-6">
-      <h2 className="text-sm font-semibold text-[var(--text-primary)]">Danger zone</h2>
-      <div className="mt-3 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 flex items-center gap-4">
-        <div className="flex-1">
-          <div className="text-sm font-medium text-[var(--text-primary)]">{title}</div>
-          <div className="text-xs text-[var(--text-muted)]">{description}</div>
-        </div>
+    <SettingsSection title="Danger zone" as="h2">
+      <SettingsRow title={title} description={description}>
         {confirm ? (
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => setConfirm(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={action}>
-              <Check className="w-4 h-4" /> {confirmLabel}
-            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setConfirm(false)}>Cancel</Button>
+            <Button variant="destructive" size="sm" onClick={action}>{confirmLabel}</Button>
           </div>
-        ) : isOwner ? (
-          <Button variant="secondary" onClick={() => setConfirm(true)} className="text-[var(--label-red-text)]">
-            {triggerIcon} {title}
-          </Button>
         ) : (
-          <Button variant="secondary" onClick={() => setConfirm(true)}>
-            {triggerIcon} {title}
+          <Button variant={isOwner ? 'destructive' : 'secondary'} size="sm" onClick={() => setConfirm(true)}>
+            {title}
           </Button>
         )}
-      </div>
-    </section>
+      </SettingsRow>
+    </SettingsSection>
   )
 }

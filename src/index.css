@@ -6,6 +6,34 @@
   --font-mono: 'JetBrains Mono', Menlo, monospace;
   --font-logo: 'Clash Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
+  /* Marketing page layout & type (DESIGN.md §9, claude.com structure,
+     decided 2026-12-07). Fluid: clamp(min, min + slope·(100vw − 20rem), max)
+     interpolates between 320px and 1440px wide; slope = Δpx / 1120. */
+  --page-margin: clamp(2rem, calc(2rem + (100vw - 20rem) * 0.02857), 4rem);     /* 32 → 64 */
+  --section-gap: clamp(6rem, calc(6rem + (100vw - 48rem) * 0.04762), 8rem);     /* 96 (≤768) → 128 */
+  /* Space between the nav and an inner page's first heading. The landing
+     page has its own hero and does not use it. */
+  --hero-top: clamp(7.5rem, calc(7.5rem + (100vw - 20rem) * 0.03214), 9.75rem); /* 120 → 156 */
+  /* h1 by page type: display = landing + index pages, title = inner pages,
+     article = blog posts and tutorials. Help articles stay at a fixed 36. */
+  --text-display: clamp(2.625rem, calc(2.625rem + (100vw - 20rem) * 0.02679), 4.5rem); /* 42 → 72 */
+  --text-display--line-height: 1.08;
+  --text-title: clamp(2.375rem, calc(2.375rem + (100vw - 20rem) * 0.02321), 4rem); /* 38 → 64 */
+  --text-title--line-height: 1.1;
+  --text-article: clamp(2.1875rem, calc(2.1875rem + (100vw - 20rem) * 0.01518), 3.25rem); /* 35 → 52 */
+  --text-article--line-height: 1.2;
+  --text-section: clamp(2.125rem, calc(2.125rem + (100vw - 20rem) * 0.01607), 3.25rem); /* h2 34 → 52 */
+  --text-section--line-height: 1.15;
+  /* Marketing running text: lead under a heading, and section copy. */
+  --text-lead: 1.25rem;     /* 20 */
+  --text-lead--line-height: 1.6;
+  --text-copy: 1.0625rem;   /* 17 */
+  --text-copy--line-height: 1.6;
+  /* Plan cards scale like claude.com's: radius 16.5 (390) → 24 (1440),
+     padding 24 (600) → 32 (1440). */
+  --plan-card-radius: clamp(1.03125rem, calc(1.03125rem + (100vw - 24.375rem) * 0.00714), 1.5rem);
+  --plan-card-pad: clamp(1.5rem, calc(1.5rem + (100vw - 37.5rem) * 0.00952), 2rem);
+
   /* Phosphor palette */
   --color-cream: #F2EDE8;
   --color-cream-dark: #E8E2DB;
@@ -64,6 +92,17 @@
   --dur-fade-through-in: 210ms;   /* fade-through: incoming panel arrives */
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);  /* decelerating (modal enter) */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);      /* accelerating (modal exit) */
+  /* claude.ai's mobile drawer + bottom sheet (measured 2026-12-07):
+     translate only, 300ms easeOutQuart. Sheet exit is quicker. */
+  --dur-drawer: 300ms;
+  --dur-sheet-out: 200ms;   /* ↔ SHEET_EXIT_MS in src/constants/motion.js */
+  --ease-drawer: cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* The canvas under everything follows the theme — it shows wherever the page
+   bounces past its ends (overscroll) and at sub-pixel edges. */
+html, body {
+  background-color: var(--surface-page);
 }
 
 /* Prevent horizontal overflow on mobile only */
@@ -75,6 +114,11 @@
 
 /* ── Semantic theme tokens ── */
 :root, [data-theme="light"] {
+  /* Floating overlays (menus, popovers, dialogs) — claude.ai structure,
+     2026-12-07: no outline, a faint inset ring + a real shadow. Dark gets a
+     much heavier shadow, because a light-tuned one vanishes on a dark page. */
+  --shadow-overlay: 0 8px 24px rgba(27, 27, 24, 0.10), 0 2px 6px rgba(27, 27, 24, 0.06);
+  --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.06);
   /* Scrollbar thumb (themed) */
   --scrollbar-thumb: rgba(27, 27, 24, 0.12);
   --scrollbar-thumb-hover: rgba(27, 27, 24, 0.25);
@@ -95,8 +139,8 @@
 
   --text-primary: #1B1B18;
   --text-secondary: #5C5C57;
-  --text-muted: #8E8E89;
-  --text-faint: #C4BFB8;
+  --text-muted: #73716C;      /* was #8E8E89 (3.1:1) — now ~4.6:1 on page, matching dark */
+  --text-faint: #8E8A84;      /* was #C4BFB8 (1.7:1, near-invisible) — now ~3.2:1, matching dark */
 
   --accent-lime: #C2D64A;
   --accent-lime-dark: #A8BA32;
@@ -106,7 +150,6 @@
 
   --btn-primary-bg: #1B1B18;
   --btn-primary-text: #FFFFFF;
-  --btn-primary-hover: #333333;
   /* Theme-stable light-on-ink text for dark marketing sections (footer).
      Defined once; the dark block intentionally does not override them. */
   --text-on-ink: #F2EDE8;
@@ -123,6 +166,18 @@
      the ink border everywhere; only these two pale fills theme, with the
      border brightness they need to separate from the page. */
   --toast-pale-border: #1B1B18;
+  /* Theme-stable toast tokens (DESIGN.md §6). The saturated fills, their
+     ink / paper text, the ink border and the shadow look the same on both
+     pages, so the dark block deliberately does not redeclare them. The
+     warning fill is amber, brighter than --color-honey: the mustard read as
+     muddy at toast size (owner call, 2026-07-24). */
+  --toast-ink: #1B1B18;
+  --toast-paper: #FAF8F6;
+  --toast-success-bg: #C2D64A;
+  --toast-error-bg: #C27A4A;
+  --toast-delete-bg: #B53333;
+  --toast-warn-bg: #F2B33D;
+  --toast-shadow: 0 4px 24px rgba(27, 27, 24, 0.10);
   --toast-info-bg: #FAF8F6;
   --toast-info-text: #5C5C57;
   --toast-archive-bg: #A8969E;
@@ -168,6 +223,9 @@
 }
 
 [data-theme="dark"] {
+  --shadow-raised: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.20);
+  --overlay-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   --surface-page: #1C1C1A;
   --surface-board: #1C1C1A;
   --surface-card: #262624;
@@ -176,8 +234,13 @@
   --surface-lifted: #232321;
   --surface-hover: #3A3937;
 
-  --border-default: #454340;   /* was #3A3937 — bumped so borders survive on hover rows where surface flips to #3A3937 */
-  --border-subtle: #332F2D;
+  /* Translucent white, as claude.ai dark (measured 2026-12-07: sidebar edge
+     10%, composer ring 8%). A see-through line lightens whatever it crosses by
+     the same amount, so it reads equally quiet on page, sidebar, card and
+     hover surfaces — and can't vanish on a hover row the way a solid grey did
+     (the reason the old solid value had been bumped to #454340). */
+  --border-default: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #E8E5E0;
 
   --text-primary: #E8E5E0;
@@ -193,7 +256,6 @@
 
   --btn-primary-bg: #E8E5E0;     /* was #C2D64A — cream button preserves "strongest contrast" CTA in dark, distinct from lime accent */
   --btn-primary-text: #1C1C1A;
-  --btn-primary-hover: #D6D2CC;  /* was #A8BA32 — slightly darker cream on hover */
 
   /* Dark-theme labels — text lifted to ~70% L for legibility on dark
      surfaces, bg deepened to ~17% L with reduced saturation. Hues match
@@ -233,7 +295,7 @@
   --color-cream: #2E2E2B;        /* matches --surface-raised */
   --color-cream-dark: #3A3937;   /* hover bg / soft border */
   --color-sand: #3A3937;         /* borders */
-  --color-mist: #4A4845;         /* slightly stronger borders */
+  --color-mist: rgba(255, 255, 255, 0.14); /* slightly stronger borders (card edges, input hover) */
 
   /* Wash variants — pastels in light, dark muted hues in dark */
   --color-lime-wash: #2A3520;
@@ -407,6 +469,30 @@
   animation: dropdownOut var(--dur-overlay-out) ease-in forwards;
 }
 
+/* Marketing nav (DESIGN.md §9, claude.com, decided 2026-12-07).
+   Dropdown: slides down 8px on open (enter only; exit keeps the shared
+   dropdownOut), and the other links dim while one is hovered.
+   Mobile menu: the sheet fades down, then its rows rise in one after
+   another (--i = row index). claude.com uses a clip-path wipe; this is the
+   transform/opacity equivalent the motion rules allow. */
+@keyframes navMenuIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.nav-menu-panel.animate-dropdown {
+  animation: navMenuIn var(--dur-modal-in) var(--ease-enter);
+}
+.nav-menu-dim:has(a:hover) a:not(:hover) {
+  color: var(--text-muted);
+}
+.animate-nav-sheet {
+  animation: navMenuIn var(--dur-modal-in) var(--ease-enter);
+}
+.animate-nav-row {
+  animation: navMenuIn var(--dur-modal-in) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 30ms + 60ms);
+}
+
 /* Modal enter/exit — applied by the Modal primitive via data attributes.
    The panel rule targets the backdrop's layout children through the
    display:contents wrapper ([role] = the dialog wrapper), so consumers
@@ -448,7 +534,13 @@
 .usecase-board-row {
   min-height: var(--board-min-stacked);
 }
-@media (min-width: 640px) {
+/* Breakpoints mirror the grid classes in UseCaseShowcase.jsx. */
+@media (min-width: 760px) {
+  .usecase-board-row {
+    min-height: var(--board-min-two-up);
+  }
+}
+@media (min-width: 1096px) {
   .usecase-board-row {
     min-height: var(--board-min);
   }
@@ -506,6 +598,25 @@
    display headings via the font-heading utility (hero at 300, section and
    card titles at 425 like in-app page titles). The Sentient serif override
    was removed 2026-09-01 in the landing/product parity pass. */
+/* One container for every marketing section, the nav and the footer:
+   up to 1440px, side margin 32 → 64px (DESIGN.md §9). */
+@utility page-container {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+/* A tinted section band (DESIGN.md §9): the section keeps its container,
+   and the tint bleeds to both viewport edges through a spread shadow that
+   clip-path trims to the section's own height. Shadows never add
+   scrollable overflow, so this needs no full-width wrapper element. */
+@utility band {
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 100vmax var(--surface-raised);
+  clip-path: inset(0 -100vmax);
+}
+
 .landing-font {
   font-family: var(--font-sans);
 }
@@ -639,11 +750,14 @@
    sense). Deferred-unmount timers still run — with animation:none the
    closing surface stays visible but inert for ≤150ms, then unmounts. */
 @media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .drawer-motion { transition: none !important; }
   :root:not([data-motion="full"]) :is(
     .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
     .ghost-slot, .animate-slide-in-right, .animate-rise-in,
     .animate-fade-through-out, .animate-fade-through-in,
     .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+    .animate-nav-sheet, .animate-nav-row,
+    .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
     .ai-skeleton-block, [class*="pill-bounce"],
     [data-modal-backdrop][data-animated],
     [data-modal-backdrop][data-animated] > [role] > *
@@ -651,17 +765,43 @@
     animation: none !important;
   }
 }
+:root[data-motion="reduced"] .drawer-motion { transition: none !important; }
 :root[data-motion="reduced"] :is(
   .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
   .ghost-slot, .animate-slide-in-right, .animate-rise-in,
   .animate-fade-through-out, .animate-fade-through-in,
   .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+  .animate-nav-sheet, .animate-nav-row,
+  .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
   .ai-skeleton-block, [class*="pill-bounce"],
   [data-modal-backdrop][data-animated],
   [data-modal-backdrop][data-animated] > [role] > *
 ) {
   animation: none !important;
 }
+
+/* Phone + finger (claude.ai, 2026-12-07): sidebar rows grow to 44px /
+   15px, Search becomes a filled 40px pill, and Popover renders as a bottom
+   sheet (Popover.jsx) whose menu rows are 40px / 15px. Unlayered, so it
+   beats the h-8 / h-7 utilities. Keep the query in sync with
+   TOUCH_PHONE_QUERY in src/hooks/useMediaQuery.js. */
+@media (pointer: coarse) and (max-width: 639px) {
+  .touch-row { height: 44px; font-size: 15px; }
+  .touch-search {
+    height: 40px; border-radius: 10px; margin-bottom: 8px;
+    background: var(--surface-raised); color: var(--text-secondary);
+  }
+}
+[data-sheet] [data-menu-item] {
+  height: 40px; font-size: 15px; line-height: 22px; border-radius: 10px;
+}
+
+@keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheetOut { from { transform: none; } to { transform: translateY(100%); } }
+.animate-sheet-in { animation: sheetIn var(--dur-drawer) var(--ease-drawer); }
+.animate-sheet-out { animation: sheetOut var(--dur-sheet-out) var(--ease-exit) forwards; }
+.animate-sheet-scrim-in { animation: fadeIn var(--dur-drawer) var(--ease-drawer); }
+.animate-sheet-scrim-out { animation: fadeOut var(--dur-sheet-out) var(--ease-exit) forwards; }
 
 /* Text selection */
 ::selection {

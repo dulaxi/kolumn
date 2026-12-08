@@ -7,14 +7,22 @@
 // Active/state variants swap the fill (e.g. color-mauve-cream) in place of
 // TOOLBAR_BTN_FILL.
 
-// Shape only (layout + shadow) — pair with a fill class.
+// claude.ai list-page controls (Projects/Recents, measured 2026-12-07): every
+// header control is 28px tall, 8px radius, 14px / weight 450, and nothing
+// carries a shadow. Icon buttons are bare (fill on hover only) with 20px
+// glyphs, 4px apart; the one labelled secondary keeps a soft fill.
+// Shape only — pair with a fill class.
 const SHAPE =
-  'rounded-lg shadow-[0_1px_2px_rgba(27,27,24,0.05)] transition-colors duration-75 cursor-pointer active:scale-[0.995]'
+  'rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995]'
 
-export const TOOLBAR_BTN = `flex items-center gap-1.5 h-8 px-3 text-sm font-medium ${SHAPE}`
-export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center h-8 w-8 ${SHAPE}`
+export const TOOLBAR_BTN = `flex items-center gap-1.5 h-7 px-2.5 text-sm font-[450] ${SHAPE}`
+export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center size-7 ${SHAPE}`
 export const TOOLBAR_BTN_FILL =
   'bg-[var(--surface-raised)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+// An idle icon button is bare at every size (claude.ai's 28px icons); an
+// active one swaps in its mauve-cream state fill instead.
+export const TOOLBAR_ICON_FILL =
+  'bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
 // Ghost icon button — sits on the toolbar's own background with no fill and no
 // shadow, and picks up the same hover fill the filled buttons use. For icon
 // controls that sit beside a filled button without competing with it (the
@@ -22,10 +30,39 @@ export const TOOLBAR_BTN_FILL =
 // TOOLBAR_BTN_FILL, and note it deliberately does not use SHAPE, whose shadow
 // is what makes an unfilled button look like it is floating on nothing.
 export const TOOLBAR_ICON_BTN_GHOST =
-  'relative flex items-center justify-center h-8 w-8 rounded-lg transition-colors duration-75 ' +
+  'relative flex items-center justify-center size-7 rounded-lg transition-colors duration-75 ' +
   'cursor-pointer active:scale-[0.995] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
 
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
 // the New chat / New build CTAs so they share the toolbar button behaviour.
 export const TOOLBAR_BTN_FILL_PRIMARY =
-  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
+  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow]'
+
+// Card-scale chip (decided 2026-12-07, /sandbox/card-face): the card
+// dialog's 28px property chip shrunk to sit on a board card — 20px tall,
+// 6px radius, soft fill, 12px / 450. Any hue (overdue, done) goes on the
+// 14px icon, never the chip. Used by CardVisual and InlineCardEditor.
+export const CARD_CHIP =
+  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--surface-raised)] text-xs font-[450] text-[var(--text-secondary)]'
+
+// Icon buttons outside the toolbar (button audit, decided 2026-12-07,
+// /sandbox/button-audit — every value measured on claude.ai). Pair with a
+// 20px icon unless noted.
+//   ICON_BTN        — dialog close (X), standalone actions: 28px, 8px radius,
+//                     bare, primary ink. claude.ai's Search-dialog close.
+//   ROW_ICON_BTN    — actions inside a content row or header (column + / ⋯,
+//                     member remove, archived restore): same 28px box, quieter
+//                     secondary ink until hover. claude.ai's Recents row ⋯.
+//   SIDEBAR_ICON_BTN — buttons inside a sidebar row: 24px, 6px radius, 16px
+//                     icon (our sidebar's icon size). claude.ai's sidebar row ⋯.
+// Never size an icon button by padding (p-1) — the icon would set its size.
+// Keyboard focus: the same real outline as Button (DESIGN.md §5) — 2px
+// --border-focus, 4px off. An outline survives forced-colors mode.
+const FOCUS_OUTLINE =
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]'
+export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLINE}`
+export const ROW_ICON_BTN =
+  `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] ${FOCUS_OUTLINE}`
+export const SIDEBAR_ICON_BTN =
+  'relative flex items-center justify-center size-6 shrink-0 rounded-md cursor-pointer transition-colors duration-75 ' +
+  'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'

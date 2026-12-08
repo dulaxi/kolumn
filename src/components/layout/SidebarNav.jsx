@@ -4,7 +4,8 @@ import { useAuthStore } from '../../store/authStore'
 import WorkspaceDropdown from './WorkspaceDropdown'
 import Tooltip from '../ui/Tooltip'
 
-const ROW_BASE = 'flex w-full items-center h-8 rounded-lg text-sm transition-colors duration-75 overflow-hidden'
+// `touch-row` grows to 44px / 15px on a phone with a finger (index.css).
+const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-sm font-[450] transition-colors duration-75 overflow-hidden'
 
 function activeClasses(isActive) {
   return isActive
@@ -13,7 +14,7 @@ function activeClasses(isActive) {
 }
 
 function layoutClasses(collapsed) {
-  return collapsed ? 'justify-center px-2' : 'gap-3 py-1.5 px-2'
+  return collapsed ? 'justify-center px-2' : 'gap-2 py-1.5 px-2'
 }
 
 function IconSlot({ children, badge }) {
@@ -84,7 +85,7 @@ export default function SidebarNav({
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('kolumn:focus-search'))}
-          className={`${ROW_BASE} ${activeClasses(false)} ${layoutClasses(collapsed)}`}
+          className={`${ROW_BASE} touch-search ${activeClasses(false)} ${layoutClasses(collapsed)}`}
         >
           <IconSlot>
             <MagnifyingGlass size={20} weight="regular" className="shrink-0" />

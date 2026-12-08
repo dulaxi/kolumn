@@ -137,16 +137,23 @@ anything below. These are the marketing-specific highlights.
   lime is a state color only (badges, checkmarks, selection) — never a
   button/link fill. `PricingPage.test.jsx`'s lime-button test is the
   enforcement pattern; copy it into every new page test.
-- **Radii**: `rounded-lg` (8px) for buttons/inputs, `rounded-xl` (12px) for
-  cards/panels/tiles. Kanban card surfaces are a deliberate 16px exception
-  elsewhere in the app — marketing pages don't get that exception.
+- **Radii**: `rounded-lg` (8px) for buttons/inputs; marketing content
+  cards `rounded-3xl` (24px, `p-6 sm:p-8`), small tiles `rounded-2xl`
+  (16px, `p-4`), feature / closing-CTA panels `md:rounded-[2rem]` (32px,
+  `p-8 md:p-16`). Calls to action are `Button size="cta"`. See DESIGN.md §9.
 - **Icons: Phosphor only** (`@phosphor-icons/react`).
 - **Headings**: `font-heading font-[425]` on every h1 and h2 (Clash
   Grotesk 425, not the default weight). Exactly one h1 per page. No
   heading-level skips (h2 → h4 with no h3) — `PricingPage.test.jsx`'s third
   test asserts this programmatically.
-- **Layout rhythm**: sections `max-w-6xl px-6 sm:px-10`, vertical rhythm
-  `py-20`. Prose columns (FAQ answers, legal text) narrow to `max-w-2xl`.
+- **Layout rhythm**: sections `page-container` (same box as nav/footer),
+  first section `pt-(--hero-top)`, every section `pb-(--section-gap)`.
+  Page h1 by type: `text-display` (landing, index pages), `text-title`
+  (inner pages), `text-article` (blog posts, tutorials); section h2
+  `text-section` (all fluid, no `sm:` steps). Copy is `text-lead` /
+  `text-copy`. FAQs use `FaqItem` in a `max-w-[40rem]` column, inside a
+  `band` section. Prose columns (legal text) narrow to `max-w-2xl`.
+  See DESIGN.md §9.
 - **Voice**: sentence case headings, no exclamation marks, short
   declaratives — see `_KOLUMN-BRIEF.md` §Voice. No mascot name in copy
   (Klay is illustration-only here).

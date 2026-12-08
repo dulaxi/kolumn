@@ -40,11 +40,12 @@ function MenuItem({
   return (
     <button
       type="button"
+      data-menu-item
       onClick={onSelect}
       className={mergeClassNames(
-        // Workspace-dropdown row standard (2026-07-19): h-8 / text-sm /
-        // rounded-lg / px-2, hover on --surface-raised.
-        'w-full flex items-center gap-2 h-8 px-2 text-sm rounded-lg',
+        // claude.ai menu row (2026-12-07): h-7 / text-sm w450 / rounded-lg /
+        // px-2.5, hover on --surface-raised.
+        'w-full flex items-center gap-2 h-7 px-2.5 text-sm font-[450] rounded-lg',
         'select-none transition-colors text-left cursor-pointer',
         'focus:outline-none focus-visible:bg-[var(--surface-raised)]',
         destructive
@@ -90,12 +91,12 @@ function MenuItem({
 }
 
 function MenuDivider({ className = '' }) {
-  return <div className={mergeClassNames('h-px bg-[var(--border-subtle)] my-1 mx-0.5', className)} />
+  return <div className={mergeClassNames('h-px bg-[var(--border-subtle)] my-1 mx-2.5', className)} />
 }
 
 function MenuLabel({ children, className = '' }) {
   return (
-    <div className={mergeClassNames('px-2 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]', className)}>
+    <div className={mergeClassNames('px-2.5 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]', className)}>
       {children}
     </div>
   )

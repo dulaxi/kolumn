@@ -13,6 +13,8 @@ import Card from './Card'
 import QuickAddBar from './QuickAddBar'
 import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
+import useReducedMotion from '../../hooks/useReducedMotion'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
   const [isAddingColumn, setIsAddingColumn] = useState(false)
@@ -47,7 +49,6 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
     }
   }, [boardColumns.length])
 
-  const boardMask = edgeMask(edges)
   const addColumn = useBoardStore((s) => s.addColumn)
   const completeCard = useBoardStore((s) => s.completeCard)
 
@@ -75,6 +76,10 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
   } : null
 
   const { dndContextProps, activeCardId, activeCard, isMobile } = useBoardDnd({ boardId, boardColumns })
+  // Phones show one full-width column at a time — nothing peeks in from the
+  // right, so a fade there would only dim the cards you're reading. The
+  // column tabs already say there is more board.
+  const boardMask = isMobile ? undefined : edgeMask(edges)
 
   useEffect(() => {
     if (isAddingColumn && inputRef.current) inputRef.current.focus()
@@ -118,7 +123,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
           loader (RouteLoadingShell) so loading-Klay reads as one gesture. */}
       {cardsLoading && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3">
-          <PixelKlay animation="tap" scale={6} label="Klay loading cards" />
+          <PixelKlay animation="tap" px={2} label="Klay loading cards" />
           <span className="font-mono text-xs text-[var(--text-muted)]">
             <ThinkingWave />
           </span>
@@ -133,6 +138,11 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
           Only the edges with more content beyond them fade. Scroll to the far
           right and the right fade lifts, so the final column is never dimmed
           for no reason. */}
+      {/* Phones: column tabs (claude.ai's settings-pill pattern) above
+          full-width, one-at-a-time columns. The wrapper turns the strip into
+          the flexible child so the tab row can sit on top of it. */}
+      <div className="h-full flex flex-col">
+      {isMobile && <ColumnTabs columns={boardColumns} scrollRef={scrollRef} />}
       <div
         ref={scrollRef}
         data-board-scroll
@@ -152,7 +162,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
            scroll-padding matches that inner padding so a snapped column on
            mobile lands beside the title rather than under the padding — the
            previous scroll-pl-0 was correct only while the padding was 0. */
-        className="flex gap-3 sm:gap-5 overflow-x-auto h-full snap-x snap-mandatory sm:snap-none overscroll-x-contain -mx-4 sm:-mx-8 px-4 sm:px-8 scroll-pl-4 sm:scroll-pl-8"
+        className="relative flex gap-8 sm:gap-5 overflow-x-auto flex-1 min-h-0 snap-x snap-mandatory sm:snap-none overscroll-x-contain -mx-4 sm:-mx-8 px-4 sm:px-8 scroll-pl-4 sm:scroll-pl-8"
       >
         {boardColumns.map((column) => (
           <Column
@@ -173,7 +183,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
         ))}
 
         {/* Add section */}
-        <div className="shrink-0 w-[calc(100vw-3.5rem)] sm:w-[260px] lg:w-[290px] snap-start">
+        <div className="shrink-0 w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] snap-start">
           {isAddingColumn ? (
             <div className="bg-[var(--surface-card)] rounded-lg border border-[var(--border-default)] shadow-sm p-3 space-y-2">
               <input
@@ -190,7 +200,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
                   type="button"
                   onMouseDown={(e) => { e.preventDefault(); handleAddColumn() }}
                   disabled={addingColumn}
-                  className="px-3 py-1.5 text-xs font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] rounded-md hover:bg-[var(--btn-primary-hover)] transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 text-xs font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] rounded-md hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow] disabled:opacity-50"
                 >
                   {addingColumn ? 'Adding...' : 'Add section'}
                 </button>
@@ -200,9 +210,10 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
                     setNewColumnTitle('')
                     setIsAddingColumn(false)
                   }}
-                  className="p-1 rounded hover:bg-[var(--surface-hover)] text-[var(--text-muted)]"
+                  aria-label="Cancel"
+                  className={ROW_ICON_BTN}
                 >
-                  <X className="w-4 h-4" />
+                  <X size={20} />
                 </button>
               </div>
             </div>
@@ -218,6 +229,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
           )}
         </div>
       </div>
+      </div>
 
       {/* Deliberately no drop animation: the 2026-07-28 motion pass tried
           dnd-kit's default ~250ms settle and it was reverted by choice —
@@ -230,5 +242,87 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
         ) : null}
       </DragOverlay>
     </DndContext>
+  )
+}
+
+// Phone-only tab row: one pill per column with its card count. Tapping a tab
+// scrolls the strip to that column; swiping the strip moves the highlight
+// (and keeps the highlighted tab in view when the row overflows).
+function ColumnTabs({ columns, scrollRef }) {
+  const cards = useBoardStore((s) => s.cards)
+  const reduced = useReducedMotion()
+  const [active, setActive] = useState(0)
+  const tabsRef = useRef(null)
+
+  const counts = useMemo(() => {
+    const m = {}
+    for (const c of Object.values(cards)) if (!c.archived) m[c.column_id] = (m[c.column_id] || 0) + 1
+    return m
+  }, [cards])
+
+  // Which column is snapped: the child whose left edge sits nearest the
+  // strip's scroll-padding line. The strip is `relative`, so offsetLeft is
+  // measured against it.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return undefined
+    const onScroll = () => {
+      const pad = parseFloat(getComputedStyle(el).scrollPaddingLeft) || 0
+      let best = 0
+      let bestD = Infinity
+      ;[...el.children].slice(0, columns.length).forEach((k, i) => {
+        const d = Math.abs(k.offsetLeft - pad - el.scrollLeft)
+        if (d < bestD) { bestD = d; best = i }
+      })
+      setActive(best)
+    }
+    onScroll()
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [scrollRef, columns.length])
+
+  useEffect(() => {
+    const row = tabsRef.current
+    const tab = row?.children[active]
+    if (!row || !tab) return
+    // Scroll the tab row only (never the page): bring the tab inside it.
+    const left = tab.offsetLeft - 16
+    const right = tab.offsetLeft + tab.offsetWidth - row.clientWidth + 16
+    if (row.scrollLeft > left) row.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' })
+    else if (row.scrollLeft < right) row.scrollTo({ left: right, behavior: reduced ? 'auto' : 'smooth' })
+  }, [active, reduced])
+
+  const go = (i) => {
+    const el = scrollRef.current
+    const k = el?.children[i]
+    if (!k) return
+    const pad = parseFloat(getComputedStyle(el).scrollPaddingLeft) || 0
+    el.scrollTo({ left: k.offsetLeft - pad, behavior: reduced ? 'auto' : 'smooth' })
+  }
+
+  return (
+    <div
+      ref={tabsRef}
+      role="tablist"
+      aria-label="Columns"
+      className="relative shrink-0 flex gap-1 overflow-x-auto -mx-4 px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {columns.map((col, i) => (
+        <button
+          key={col.id}
+          type="button"
+          role="tab"
+          aria-selected={i === active}
+          onClick={() => go(i)}
+          className={`h-8 px-3 shrink-0 rounded-lg text-sm font-[450] transition-colors ${
+            i === active
+              ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
+          }`}
+        >
+          {col.title} <span className="text-[var(--text-muted)]">{counts[col.id] || 0}</span>
+        </button>
+      ))}
+    </div>
   )
 }

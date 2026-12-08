@@ -16,8 +16,8 @@ const noop = () => {}
 // ships with an empty testimonials array (open question 1), so there is
 // nothing to render yet; nothing here fakes a quote in the meantime.
 
-const SECTION = 'max-w-6xl mx-auto px-6 sm:px-10'
-const H2 = 'font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)]'
+const SECTION = 'page-container'
+const H2 = 'font-heading font-[425] text-section tracking-tight text-[var(--text-primary)]'
 
 // A checklist on solution content is a count ({ done, total }), not the
 // product's item array — synthesize placeholder items so CardVisual's real
@@ -104,7 +104,7 @@ function HeroBoardPreview({ board }) {
 // the vertical's job, per the active tab. kind: 'pill' | 'chat' | 'info'.
 function HelpCanvas({ help }) {
   return (
-    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8 min-h-[240px] grid gap-6 md:grid-cols-2 items-center">
+    <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8 min-h-[240px] grid gap-6 md:grid-cols-2 items-center">
       <div className="min-w-0">
         {help.kind === 'pill' && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-4 h-11 min-w-0">
@@ -152,18 +152,18 @@ export default function SolutionPage({ solution }) {
   return (
     <>
       {/* Hero */}
-      <section className={`${SECTION} pt-16 pb-10 grid md:grid-cols-2 gap-10 items-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-10 grid md:grid-cols-2 gap-10 items-center`}>
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">{hero.eyebrow}</p>
-          <h1 className="font-heading font-normal text-5xl sm:text-6xl tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[42rem] mb-5">
+          <h1 className="font-heading font-normal text-title tracking-tight text-[var(--text-primary)] max-w-[42rem] mb-5">
             {hero.h1}
           </h1>
           <p className="text-xl leading-8 text-[var(--text-secondary)] max-w-[44rem] mb-8">{hero.subhead}</p>
           <div className="flex flex-col sm:flex-row gap-3">
-            <Button asChild variant="primary" size="lg">
+            <Button asChild variant="primary" size="cta">
               <Link to={onboardingHref}>Start free</Link>
             </Button>
-            <Button asChild variant="secondary" size="lg">
+            <Button asChild variant="secondary" size="cta">
               <a href="#board">See the example board</a>
             </Button>
           </div>
@@ -172,7 +172,7 @@ export default function SolutionPage({ solution }) {
       </section>
 
       {/* Pain points */}
-      <section className={`${SECTION} py-20`}>
+      <section className={`${SECTION} py-(--section-gap)`}>
         <h2 className={`${H2} text-center mb-10`}>Where it breaks today</h2>
         <div className="max-w-[40rem] mx-auto flex flex-col">
           {pains.map((pain) => (
@@ -182,19 +182,19 @@ export default function SolutionPage({ solution }) {
             >
               <div className="flex items-start gap-2">
                 <DynamicIcon name={pain.icon} className="w-5 h-5 text-[var(--text-muted)] mt-0.5 shrink-0" />
-                <h3 className="font-heading font-[425] text-xl leading-snug text-[var(--text-primary)]">{pain.title}</h3>
+                <h3 className="font-heading font-[425] text-[19px] leading-snug text-[var(--text-primary)]">{pain.title}</h3>
               </div>
-              <p className="text-[17px] leading-7 text-[var(--text-secondary)]">{pain.body}</p>
+              <p className="text-copy text-[var(--text-secondary)]">{pain.body}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* How Kolumn helps */}
-      <section className={`${SECTION} py-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="text-center mb-10">
           <h2 className={`${H2} mb-3`}>How Kolumn helps</h2>
-          <p className="text-base text-[var(--text-secondary)] max-w-2xl mx-auto">{helpIntro}</p>
+          <p className="text-copy text-[var(--text-secondary)] max-w-2xl mx-auto">{helpIntro}</p>
         </div>
         <div className="flex justify-center mb-8">
           <SegmentedControl
@@ -212,7 +212,7 @@ export default function SolutionPage({ solution }) {
         <div className="grid md:grid-cols-2 gap-8 max-w-[54rem] mx-auto mt-8">
           <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">{activeHelp.title}</h3>
           <div>
-            <p className="text-[17px] leading-7 text-[var(--text-secondary)]">{activeHelp.body}</p>
+            <p className="text-copy text-[var(--text-secondary)]">{activeHelp.body}</p>
             {activeHelp.pro && (
               <p className="font-mono text-xs text-[var(--text-muted)] mt-2">{TIER_STRINGS.pillPro}</p>
             )}
@@ -223,21 +223,20 @@ export default function SolutionPage({ solution }) {
         </div>
       </section>
 
-      {/* Example board — widened past SECTION's 72rem to 74rem (1184px) so
-          four real 260px board columns (Column.jsx:152) plus three 16px
-          gaps (1088px) sit inside it with room to spare at the xl breakpoint
-          and up, with no horizontal scroll. Below xl the columns stack
-          vertically instead of scrolling, at 290px — the app's desktop column
-          width (Column.jsx:152), used at every size here so a card is one
-          size across the whole marketing site. */}
-      <section id="board" className="max-w-[90rem] mx-auto px-6 sm:px-10 py-20">
+      {/* Example board — columns stay 290px, the app's desktop column width
+          (Column.jsx:152), so a card is one size across the marketing site.
+          The grid steps by the width the columns actually need inside
+          page-container: one centred column under 690, two per row from 690
+          (2 × 290 + 16), all four side by side from 1336 (4 × 290 + 3 × 16 =
+          1208 of content). Never a horizontal scroll. */}
+      <section id="board" className="page-container pb-(--section-gap)">
         <div className="text-center mb-10">
           <h2 className={`${H2} mb-2`}>{board.name}</h2>
-          <p className="text-base text-[var(--text-secondary)]">An example board. Start with it, then make it yours.</p>
+          <p className="text-copy text-[var(--text-secondary)]">An example board. Start with it, then make it yours.</p>
         </div>
-        <div className="flex flex-col gap-8 xl:flex-row xl:gap-4 xl:justify-center">
+        <div className="grid grid-cols-[minmax(0,290px)] justify-center gap-x-4 gap-y-8 min-[690px]:grid-cols-[repeat(2,290px)] min-[1336px]:grid-cols-[repeat(4,290px)]">
           {board.columns.map((col) => (
-            <div key={col.title} className="w-[290px] max-w-full mx-auto xl:mx-0 shrink-0 flex flex-col gap-3">
+            <div key={col.title} className="min-w-0 flex flex-col gap-3">
               <div className="font-sans text-sm font-semibold text-[var(--text-secondary)]">{col.title}</div>
               <div className="flex flex-col gap-2">
                 {col.cards.map((card) => (
@@ -248,21 +247,21 @@ export default function SolutionPage({ solution }) {
           ))}
         </div>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-10">
-          <Button asChild variant="primary" size="lg">
+          <Button asChild variant="primary" size="cta">
             <Link to={onboardingHref}>Start with this board</Link>
           </Button>
-          <Button asChild variant="ghost" size="lg">
+          <Button asChild variant="ghost" size="cta">
             <Link to="/templates">Browse all templates</Link>
           </Button>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className={`${SECTION} py-20`}>
+      <section className={`${SECTION} band py-(--section-gap)`}>
         <div className="text-center mb-12">
           <h2 className={H2}>Questions</h2>
         </div>
-        <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+        <div className="flex flex-col max-w-[40rem] mx-auto">
           {faqItems.map((item, i) => (
             <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
           ))}
@@ -270,14 +269,14 @@ export default function SolutionPage({ solution }) {
       </section>
 
       {/* CTA band */}
-      <section className={`${SECTION} pb-20`}>
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-10 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
+      <section className={`${SECTION} py-(--section-gap)`}>
+        <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-8 md:p-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">{cta.heading}</h2>
           <div className="flex flex-col sm:flex-row gap-3 justify-center shrink-0">
-            <Button asChild variant="secondary" size="lg">
+            <Button asChild variant="secondary" size="cta">
               <Link to="/pricing">See pricing</Link>
             </Button>
-            <Button asChild variant="primary" size="lg">
+            <Button asChild variant="primary" size="cta">
               <Link to={onboardingHref}>Start free</Link>
             </Button>
           </div>

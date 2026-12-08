@@ -5,6 +5,7 @@ import Input from '../ui/Input'
 import InlineNotice from '../ui/InlineNotice'
 import { useAuthStore } from '../../store/authStore'
 import { deleteAccount } from '../../lib/accountClient'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 
 export default function DeleteAccountModal({ open, onClose, onDeleted }) {
   const profile = useAuthStore((s) => s.profile)
@@ -55,8 +56,8 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
     >
       {/* Same surface as ConfirmModal and every other modal: red is carried by
           the confirm button alone, not by the panel or an icon. */}
-      <div className="w-full max-w-md mx-4 rounded-xl border-0.5 border-[var(--border-default)] shadow-[var(--shadow-raised)] bg-[var(--surface-page)] p-5">
-        <h3 className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Delete account</h3>
+      <div className={`${DIALOG_PANEL} w-[400px] max-w-[calc(100vw-2rem)] p-6`}>
+        <h3 className={`${DIALOG_TITLE} mb-2`}>Delete account</h3>
         <p className="mb-4 text-sm text-[var(--text-secondary)]">
           This permanently deletes your account, boards, cards, and workspaces.
           There is no undo.
@@ -82,8 +83,10 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
           onChange={(e) => setTyped(e.target.value)}
           placeholder={email}
         />
-        <div className="mt-4 flex items-center gap-2">
+        <div className={`mt-6 ${DIALOG_ACTIONS}`}>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={handleClose}>Cancel</Button>
           <Button
+            size="sm"
             variant="destructive"
             disabled={typed.trim().toLowerCase() !== email.trim().toLowerCase() || busy}
             loading={busy}
@@ -91,7 +94,6 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
           >
             Delete my account
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={handleClose}>Cancel</Button>
         </div>
       </div>
     </Modal>

@@ -1,4 +1,5 @@
 import Modal from './ui/Modal'
+import { DIALOG_PANEL, DIALOG_TITLE } from '../constants/dialogStyles'
 
 const ITEMS = [
   { keys: ['Ctrl', 'K'], desc: 'Open search' },
@@ -13,8 +14,8 @@ export default function ShortcutsSheet({ open, onClose }) {
 
   return (
     <Modal open={open} onClose={onClose} contentClassName="flex items-center justify-center">
-      <div className="bg-[var(--surface-card)] rounded-xl shadow-[var(--shadow-raised)] w-full max-w-md mx-4 p-7">
-        <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] mb-6">Keyboard shortcuts</h2>
+      <div className={`${DIALOG_PANEL} w-full max-w-md mx-4 p-6`}>
+        <h2 className={`${DIALOG_TITLE} mb-4`}>Keyboard shortcuts</h2>
 
         <ul className="divide-y divide-[var(--border-subtle)]">
           {ITEMS.map(({ keys, desc }) => (

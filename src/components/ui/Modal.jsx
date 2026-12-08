@@ -15,7 +15,7 @@ const FOCUSABLE_SELECTOR = [
 // Kept here because Modal sits in the middle of the stack and is the
 // layer most likely to collide with something. Bump this comment if the
 // ledger changes; don't let per-component z-index values drift from it.
-//   z-10   Bottom tab bar (mobile nav, BottomTabBar.jsx)
+//   z-10   (free — the mobile bottom tab bar was removed 2026-12-07)
 //   z-20   Floating QuickAddBar pill (collapsed state)
 //   z-40   Modal (this component's default `zIndex` prop below). The
 //          QuickAddBar's *expanded* composer is itself a Modal, so it
@@ -96,7 +96,8 @@ export default function Modal({
   // element would render a stray :focus-visible ring on the first
   // focusable child.
   disableInitialFocus = false,
-  backdropClassName = 'bg-[rgba(27,27,24,0.45)]',
+  // 50% black — the same dim as Popover's phone sheets (claude.ai).
+  backdropClassName = 'bg-black/50',
   contentClassName = 'flex items-center justify-center',
   className = '',
   zIndex = 40,

@@ -7,21 +7,21 @@ import { HERO, WHAT_IT_IS, TEAM, VALUES, DETAILS, CTA } from '../../content/abou
 // spec, sections separated by hairlines. Static: no auth, no Supabase.
 // Head meta comes from the route registry via MarketingLayout once wired.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 const SPLIT = 'grid md:grid-cols-[5fr_7fr] gap-10'
-const H2 = 'font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight'
+const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
 
 export default function AboutPage() {
   return (
     <>
-      <section className={`${SECTION} pt-24 pb-16`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-16`}>
         <div className={SPLIT}>
-          <h1 className="font-heading font-[425] text-5xl md:text-6xl text-[var(--text-primary)] tracking-tight leading-[1.08]">
+          <h1 className="font-heading font-[425] text-title text-[var(--text-primary)] tracking-tight">
             {HERO.heading}
           </h1>
           <div>
-            <p className="text-lg leading-relaxed text-[var(--text-secondary)] mb-6">{HERO.subhead}</p>
-            <Button asChild size="lg">
+            <p className="text-lead text-[var(--text-secondary)] mb-6">{HERO.subhead}</p>
+            <Button asChild size="cta">
               <Link to={HERO.cta.to}>{HERO.cta.label}</Link>
             </Button>
           </div>
@@ -38,7 +38,7 @@ export default function AboutPage() {
             {WHAT_IT_IS.items.map((item) => (
               <div key={item.title}>
                 <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{item.body}</p>
+                <p className="text-copy text-[var(--text-secondary)]">{item.body}</p>
               </div>
             ))}
           </div>
@@ -49,7 +49,7 @@ export default function AboutPage() {
         <div className={SPLIT}>
           <h2 className={H2}>{TEAM.heading}</h2>
           <div>
-            <p className="text-base leading-relaxed text-[var(--text-secondary)] max-w-[60ch]">{TEAM.body}</p>
+            <p className="text-copy text-[var(--text-secondary)] max-w-[60ch]">{TEAM.body}</p>
             {TEAM.members.length > 0 && (
               <div className="mt-8 grid sm:grid-cols-2 gap-x-8 gap-y-6">
                 {TEAM.members.map((m) => (
@@ -71,14 +71,14 @@ export default function AboutPage() {
         <div className={SPLIT}>
           <div>
             <h2 className={`${H2} mb-3`}>{VALUES.heading}</h2>
-            <p className="text-base text-[var(--text-secondary)] leading-relaxed">{VALUES.lede}</p>
+            <p className="text-copy text-[var(--text-secondary)]">{VALUES.lede}</p>
           </div>
           <div className="grid md:grid-cols-2 gap-x-10 gap-y-8">
             {VALUES.items.map((item) => (
               <div key={item.index}>
                 <p className="font-mono text-xs text-[var(--text-muted)] mb-1">{item.index}</p>
                 <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{item.body}</p>
+                <p className="text-copy text-[var(--text-secondary)]">{item.body}</p>
               </div>
             ))}
           </div>
@@ -101,12 +101,12 @@ export default function AboutPage() {
 
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-24 text-center max-w-2xl`}>
-          <h2 className="font-heading font-[425] text-3xl md:text-4xl text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-3">
             {CTA.heading}
           </h2>
           <p className="text-[var(--text-secondary)] mb-8">{CTA.body}</p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <Button asChild size="lg">
+            <Button asChild size="cta">
               <Link to={CTA.primary.to}>{CTA.primary.label}</Link>
             </Button>
             <Link

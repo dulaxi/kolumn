@@ -2,6 +2,7 @@ import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
+import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 /**
  * Single board row used inside the sidebar lists.
@@ -44,7 +45,7 @@ export default function SidebarBoardItem({
   return (
     <div
       onClick={() => onSelect?.(board.id)}
-      className={`flex items-center justify-between w-full h-8 py-1.5 px-2 rounded-lg text-sm transition-colors duration-75 group cursor-pointer overflow-hidden relative ${
+      className={`touch-row flex items-center justify-between w-full h-8 py-1.5 px-2 rounded-lg text-sm font-[450] transition-colors duration-75 group cursor-pointer overflow-hidden relative ${
         active
           ? 'text-[var(--text-primary)] bg-[var(--color-mauve-cream)]'
           : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
@@ -53,7 +54,8 @@ export default function SidebarBoardItem({
       {/* min-w-0 (not an overflow clip) — the name fades itself; clipping here
           would crop the icon's Tooltip bubble to the width of icon + name
           (short names = clipped tooltip). */}
-      <span className="flex items-center gap-3 min-w-0 flex-1">
+      <span className="flex items-center gap-2 min-w-0 flex-1">
+        {/* 24px hit area (claude.ai sidebar-row button) in the row's 20px icon slot. */}
         {editable ? (
           <Tooltip content="Change icon" placement="right">
             <button
@@ -63,8 +65,7 @@ export default function SidebarBoardItem({
                 onToggleIconPicker?.(board.id)
               }}
               aria-label="Change icon"
-              className="shrink-0 hover:bg-[var(--border-default)] rounded p-0.5 transition-colors flex items-center justify-center"
-              style={{ width: 20, height: 20 }}
+              className={`${SIDEBAR_ICON_BTN} -m-0.5`}
             >
               {iconGlyph}
             </button>
@@ -86,7 +87,7 @@ export default function SidebarBoardItem({
             }}
             onBlur={onCommitRename}
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 text-sm bg-[var(--surface-card)] border border-[var(--border-default)] rounded px-1.5 py-0.5 focus:outline-none focus:border-[var(--text-primary)] min-w-0"
+            className="flex-1 text-sm bg-[var(--surface-card)] border border-[var(--border-default)] rounded-md px-1.5 py-0.5 focus:outline-none focus:border-[var(--border-focus)] min-w-0"
           />
         ) : (
           /* The mask goes on this wrapper, not on the text. The wrapper is
@@ -130,15 +131,14 @@ export default function SidebarBoardItem({
                 // greyed state marker reads as disabled — the row's muted grey
                 // is for the hover-revealed actions beside it (trash, leave),
                 // which are quiet until you reach for them.
-                className="w-3.5 h-3.5 text-[var(--text-primary)]"
+                className="w-4 h-4 text-[var(--text-primary)]"
               />
             </Tooltip>
           ) : deletable ? (
             <Trash
               role="button"
               aria-label={`Delete board ${board.name}`}
-              weight="light"
-              className="w-5 h-5 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
+              className="w-4 h-4 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
               onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
             />
           ) : null}
@@ -151,8 +151,7 @@ export default function SidebarBoardItem({
             <SignOut
               role="button"
               aria-label={`Leave board ${board.name}`}
-              weight="light"
-              className="w-5 h-5 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
+              className="w-4 h-4 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
               onClick={(e) => { e.stopPropagation(); onLeave?.(board.id) }}
             />
           </Tooltip>

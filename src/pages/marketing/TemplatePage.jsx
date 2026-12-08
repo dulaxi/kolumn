@@ -6,13 +6,14 @@ import TemplateIcon from '../../components/templates/TemplateIcon'
 import TemplateTile from '../../components/templates/TemplateTile'
 import TemplatePreview from '../../components/templates/TemplatePreview'
 import { getTemplate, relatedTemplates, templateCardCount, TEMPLATE_FAQ } from '../../content/templates'
+import { relatedGridCols } from '../../components/marketing/relatedGrid'
 
 // /templates/<slug> — one component renders any template's detail. Spec:
 // docs/superpowers/specs/marketing/templates.md §D1-D7. Reads the slug via
 // the route param, so this page is route-shape-agnostic — whoever wires
 // /templates/:slug in MARKETING_ROUTES doesn't need a second component.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
+const SECTION = 'page-container'
 const H3 = 'font-heading font-[425] text-xl text-[var(--text-primary)] mb-3'
 
 export default function TemplatePage({ slug: slugProp }) {
@@ -22,10 +23,10 @@ export default function TemplatePage({ slug: slugProp }) {
 
   if (!template) {
     return (
-      <section className={`${SECTION} py-24 text-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
         <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Template not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That template doesn&rsquo;t exist, or the link is wrong.</p>
-        <Button asChild size="lg">
+        <Button asChild size="cta">
           <Link to="/templates">Back to all templates</Link>
         </Button>
       </section>
@@ -49,11 +50,11 @@ export default function TemplatePage({ slug: slugProp }) {
 
       <section className={`${SECTION} pt-6 pb-10 text-center`}>
         <div className="max-w-2xl mx-auto">
-          <h1 className="font-heading font-[425] text-4xl text-[var(--text-primary)] tracking-tight leading-tight mb-4">
+          <h1 className="font-heading font-[425] text-title tracking-tight text-[var(--text-primary)] mb-4">
             <TemplateIcon name={template.icon} size={32} className="inline-block align-[-6px] mr-2.5 text-[var(--text-secondary)]" />
             {template.name}
           </h1>
-          <p className="text-lg text-[var(--text-secondary)] leading-relaxed mb-5">{template.description}</p>
+          <p className="text-lead text-[var(--text-secondary)] mb-5">{template.description}</p>
           <div className="flex items-center justify-center gap-4 font-mono text-xs text-[var(--text-muted)] mb-8">
             <span className="inline-flex items-center gap-1.5">
               <Tag size={14} />
@@ -69,22 +70,22 @@ export default function TemplatePage({ slug: slugProp }) {
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg">
+            <Button asChild size="cta">
               <Link to="/onboarding">Use this template</Link>
             </Button>
-            <Button asChild variant="ghost" size="lg">
+            <Button asChild variant="ghost" size="cta">
               <Link to="/templates">Back to all templates</Link>
             </Button>
           </div>
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <h2 className="sr-only">Board preview</h2>
         <TemplatePreview template={template} />
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="max-w-2xl mx-auto flex flex-col gap-10">
           <div>
             <h3 className={H3}>What&rsquo;s on the board</h3>
@@ -120,11 +121,11 @@ export default function TemplatePage({ slug: slugProp }) {
       </section>
 
       {related.length > 0 && (
-        <section className={`${SECTION} pb-20 border-t border-[var(--border-subtle)] pt-16`}>
+        <section className={`${SECTION} pb-(--section-gap) border-t border-[var(--border-subtle)] pt-16`}>
           <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mb-8">
             More like this
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className={`grid gap-4 ${relatedGridCols(related.length)}`}>
             {related.map((t) => (
               <TemplateTile key={t.slug} template={t} />
             ))}
@@ -132,13 +133,13 @@ export default function TemplatePage({ slug: slugProp }) {
         </section>
       )}
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} band py-(--section-gap)`}>
         <div className="text-center mb-12">
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight">
             Frequently asked questions
           </h2>
         </div>
-        <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+        <div className="flex flex-col max-w-[40rem] mx-auto">
           {TEMPLATE_FAQ.map((item, i) => (
             <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
           ))}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CaretDown } from '@phosphor-icons/react'
 import Popover from './Popover'
 import Tooltip from './Tooltip'
-import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
+import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
 
 // The app's dropdown trigger. Pass `label` for the text pill (caret + selected
 // value — Priority/Assignee/Label/Due), or `icon` + `tooltip` for the icon-only
@@ -55,7 +55,7 @@ export default function FilterPill({
       type="button"
       aria-label={tooltip || label}
       onClick={() => setOpen(!isOpen)}
-      className={`${TOOLBAR_ICON_BTN} ${fill}`}
+      className={`${TOOLBAR_ICON_BTN} ${active ? fill : TOOLBAR_ICON_FILL}`}
     >
       {icon}
     </button>
@@ -66,7 +66,7 @@ export default function FilterPill({
       className={`${TOOLBAR_BTN} ${fill}`}
     >
       {label}
-      <CaretDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      <CaretDown size={16} className={`opacity-60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
     </button>
   )
 

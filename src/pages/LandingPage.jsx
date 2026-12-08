@@ -11,13 +11,13 @@ import InlineNotice from '../components/ui/InlineNotice'
 import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
 import { useAuthStore } from '../store/authStore'
+import { usePublicTheme } from '../hooks/usePublicTheme'
 import { HeroAnimation } from '../components/landing/HeroAnimation'
 import FaqItem from '../components/marketing/FaqItem'
 import PlanGrid from '../components/marketing/PlanGrid'
 import MarketingNav from '../components/marketing/MarketingNav'
 import MarketingFooter from '../components/marketing/MarketingFooter'
 import UseCaseShowcase from '../components/marketing/UseCaseShowcase'
-
 
 // Stats bar removed pre-launch — old values were vanity placeholders
 // ("10x", "100%", "∞") that broke the restrained hero voice. Revisit
@@ -670,8 +670,8 @@ function EveryDetailDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           <CreamWindow className="aspect-[4/3] md:aspect-[4/4.5]">
@@ -822,8 +822,8 @@ function SlackThreadDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           {/* Left panel bg = cool gray (#F2F4F7) — distinct from Notes/Email
@@ -977,8 +977,8 @@ function TranscriptDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           {/* Cream panel bg (#FAF8F6) — matches Notes/Email so the four
@@ -1138,8 +1138,8 @@ function GmailThreadDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[#E8DDE2]"
-        style={{ boxShadow: 'inset 0 0 0 1px #E0DBD5' }}
+        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           <div
@@ -1193,15 +1193,15 @@ function DemoSlider() {
             }`}
           >
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors duration-200 ${
-              idx === activeIdx ? 'bg-[#8BA32E]' : 'bg-[#EEF2D6]'
+              idx === activeIdx ? 'bg-[var(--color-logo)]' : 'bg-[var(--color-lime-wash)]'
             }`}>
               <slide.Icon
                 className="w-5 h-5 transition-colors duration-200"
-                style={{ color: idx === activeIdx ? '#fff' : slide.color || '#5C5C57' }}
+                style={{ color: idx === activeIdx ? 'var(--btn-primary-text)' : slide.color || 'var(--text-secondary)' }}
               />
             </div>
             <span className={`text-[11px] font-medium transition-colors duration-200 ${
-              idx === activeIdx ? 'text-[#1B1B18]' : 'text-[#8E8E89]'
+              idx === activeIdx ? 'text-[var(--text-primary)]' : 'text-[var(--color-stone)]'
             }`}>
               {slide.label}
             </span>
@@ -1226,14 +1226,16 @@ function DemoSlider() {
       <div className="flex items-center justify-center gap-4 mt-5">
         <button
           onClick={prev}
-          className="w-8 h-8 rounded-full border border-[#E0DBD5] flex items-center justify-center text-[#8E8E89] hover:text-[#1B1B18] hover:border-[#1B1B18] transition-colors"
+          type="button"
+          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--border-focus)] transition-colors"
           aria-label="Previous demo"
         >
           <CaretLeft className="w-4 h-4" />
         </button>
         <button
           onClick={next}
-          className="w-8 h-8 rounded-full border border-[#E0DBD5] flex items-center justify-center text-[#8E8E89] hover:text-[#1B1B18] hover:border-[#1B1B18] transition-colors"
+          type="button"
+          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--border-focus)] transition-colors"
           aria-label="Next demo"
         >
           <CaretRight className="w-4 h-4" />
@@ -1410,7 +1412,7 @@ function HeroAuthCard() {
                 size="lg"
                 loading={checking}
                 loadingText="Checking"
-                className="w-full !text-base !rounded-[0.6rem]"
+                className="w-full !h-11 !text-base !rounded-[0.6rem]"
               >
                 Continue with email
               </Button>
@@ -1441,7 +1443,7 @@ function HeroAuthCard() {
                 loading={submitting}
                 loadingText="Signing in"
                 size="lg"
-                className="w-full !text-base !rounded-[0.6rem]"
+                className="w-full !h-11 !text-base !rounded-[0.6rem]"
               >
                 Sign in
               </Button>
@@ -1556,6 +1558,8 @@ function ScaledHero() {
 }
 
 export default function LandingPage() {
+  // Public page: pinned light, applied on mount (see usePublicTheme).
+  usePublicTheme()
   const user = useAuthStore((s) => s.user)
   const loading = useAuthStore((s) => s.loading)
   const [visible, setVisible] = useState(false)
@@ -1595,7 +1599,7 @@ export default function LandingPage() {
         {/* pt-3: the animation tile would otherwise sit mathematically flush
             with the sticky nav's bottom edge (zero clearance), and device-px
             rounding at some zooms/DPRs paints the nav over its top rows. */}
-        <div className="px-6 sm:px-10 pt-3 pb-20 max-w-6xl mx-auto">
+        <div className="px-(--page-margin) pt-3 pb-(--section-gap) max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
             {/* Left — Copy (center-aligned) */}
             <div className="flex w-full items-center pt-12 pb-4 lg:py-0">
@@ -1657,13 +1661,13 @@ export default function LandingPage() {
       <UseCaseShowcase />
 
       {/* ─── AI Demo Slider (Notes + Slack + Teams + Gmail) ─── */}
-      <section className="px-6 sm:px-10 pt-8 pb-20 max-w-6xl mx-auto">
+      <section className="page-container band py-(--section-gap)">
         {/* Heading + intro centered */}
         <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-4">
             Notes in, tasks out
           </h2>
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+          <p className="text-lead text-[var(--text-secondary)]">
             Type how you think. Kolumn reads notes, threads, and emails — then drops
             structured tasks on the board.
           </p>
@@ -1676,14 +1680,14 @@ export default function LandingPage() {
       </section>
 
       {/* ─── Pricing ─── */}
-      {/* Wider than the page column on purpose: three 384px cards need
-          1184px to breathe at 16px detail text. */}
-      <section className="px-6 sm:px-10 py-20 max-w-[90rem] mx-auto">
+      {/* Same grid as /pricing: the cards fill page-container and reflow
+          1 → 2 → 3 per row (PlanGrid). */}
+      <section className="page-container py-(--section-gap)">
         <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-4">
             Compare plans
           </h2>
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+          <p className="text-lead text-[var(--text-secondary)]">
             Free for solo and small teams. Pro when you want unlimited AI.
           </p>
         </div>
@@ -1691,13 +1695,13 @@ export default function LandingPage() {
       </section>
 
       {/* ─── FAQ ─── */}
-      <section className="px-6 sm:px-10 py-20 max-w-6xl mx-auto">
+      <section className="page-container band py-(--section-gap)">
         <div className="text-center mb-12">
-          <h2 className="font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight">
             Frequently asked questions
           </h2>
         </div>
-        <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+        <div className="flex flex-col max-w-[40rem] mx-auto">
           {FAQ.map((item, i) => (
             <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
           ))}

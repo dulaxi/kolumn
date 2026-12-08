@@ -25,7 +25,8 @@ export default function ChangelogEntryRow({ entry, large = false }) {
     <div id={id} className="grid grid-cols-1 md:grid-cols-[120px_88px_1fr] gap-2 md:gap-4 border-b border-[var(--border-subtle)] py-4">
       <div className="font-mono text-xs text-[var(--text-muted)] md:pt-1">{formatDate(entry.date)}</div>
       <div className="md:pt-0.5">
-        <span className={`font-mono text-[11px] h-6 px-2 inline-flex items-center rounded-full ${TAG_STYLE[entry.tag]}`}>
+        {/* A tag, so 6px corners (DESIGN.md §3), like a label on a card. */}
+        <span className={`font-mono text-[11px] h-6 px-2 inline-flex items-center rounded-md ${TAG_STYLE[entry.tag]}`}>
           {TAG_LABEL[entry.tag]}
         </span>
       </div>

@@ -21,6 +21,8 @@ import { useBoardStore } from '../../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import FieldError from '../ui/FieldError'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function BoardShareModal({ board, onClose }) {
   const [email, setEmail] = useState('')
@@ -169,19 +171,19 @@ export default function BoardShareModal({ board, onClose }) {
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
     >
-      <div className="flex flex-col text-left shadow-[var(--shadow-raised)] border-0.5 border-[var(--border-default)] rounded-xl md:p-6 p-4 bg-[var(--surface-page)] w-full max-w-md">
+      <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         {/* Header */}
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] leading-6 truncate min-w-0">
+          <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-6 truncate min-w-0">
             {isOwner ? 'Share board' : 'Board members'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="h-8 w-8 shrink-0 rounded-md flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors -mx-2"
+            className={`${ICON_BTN} -mr-1`}
           >
-            <X className="w-5 h-5" />
+            <X size={20} />
           </button>
         </div>
 
@@ -200,12 +202,14 @@ export default function BoardShareModal({ board, onClose }) {
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setError('') }}
                 placeholder="Invite by email..."
+                variant="filled"
                 leadingIcon={<Envelope className="w-4 h-4" />}
                 error={!!error}
                 wrapperClassName="flex-1"
               />
               <Button
                 type="submit"
+                size="sm"
                 disabled={loading || !email.trim()}
                 loading={loading}
                 loadingText="Inviting"
@@ -267,30 +271,27 @@ export default function BoardShareModal({ board, onClose }) {
                 </div>
                 <div className="flex items-center gap-1.5">
                   {m.role === 'owner' ? (
-                    <span className="text-[10px] uppercase tracking-wide font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-hover)] text-[var(--text-muted)]">
+                    <span className="text-xs text-[var(--text-muted)]">
                       Owner
                     </span>
                   ) : isOwner ? (
                     <button
                       type="button"
                       onClick={() => handleRemoveMember(m.user_id)}
-                      className="p-1 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label={`Remove ${displayName}`}
+                      className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
                     >
-                      <Trash className="w-3.5 h-3.5" />
+                      <Trash size={20} />
                     </button>
                   ) : m.user_id === user?.id ? (
                     /* Non-owner viewing their own row: surface a Leave
                        affordance so they can exit the board without
                        hunting for the sidebar icon. */
                     <Tooltip content="Leave this board">
-                      <button
-                        type="button"
-                        onClick={() => setConfirmLeaveOpen(true)}
-                        className="inline-flex items-center gap-1 h-6 px-2 text-[11px] font-medium rounded-md text-[var(--text-muted)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-hover)] transition-colors"
-                      >
-                        <SignOut className="w-3 h-3" weight="bold" />
+                      <Button variant="ghost" size="sm" onClick={() => setConfirmLeaveOpen(true)}>
+                        <SignOut size={16} />
                         Leave
-                      </button>
+                      </Button>
                     </Tooltip>
                   ) : null}
                 </div>
@@ -323,9 +324,10 @@ export default function BoardShareModal({ board, onClose }) {
                       <button
                         type="button"
                         onClick={() => handleCancelInvitation(inv.id)}
-                        className="p-1 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
+                        aria-label={`Cancel invitation to ${inv.invited_email}`}
+                        className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X size={20} />
                       </button>
                     )}
                   </div>

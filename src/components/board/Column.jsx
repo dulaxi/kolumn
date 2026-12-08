@@ -17,6 +17,8 @@ import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Menu from '../ui/Menu'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
 
@@ -158,8 +160,10 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
 
   return (
     // Over-WIP signals stay layout-neutral: the count chip turns honey but
-    // the column never changes size, padding, or position.
-    <div className="flex flex-col w-[calc(100vw-3.5rem)] sm:w-[260px] lg:w-[290px] shrink-0 snap-start">
+    // the column never changes size, padding, or position. On phones the
+    // column is full width (page padding aside) — one per screen, picked
+    // from the tab row in BoardView.
+    <div className="flex flex-col w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] shrink-0 snap-start">
       {/* Header */}
       <div className="flex items-center justify-between px-0.5 pb-3">
         <div className="flex items-baseline gap-2">
@@ -179,7 +183,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={handleRenameKeyDown}
               onBlur={handleRename}
-              className="flex-1 min-w-0 mr-2 text-sm font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-card)] border border-[var(--border-default)] focus:outline-none focus:border-[var(--text-primary)]"
+              className="flex-1 min-w-0 mr-2 text-sm font-semibold px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)]"
             />
           ) : (
             <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -203,9 +207,9 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             onClick={handleCreateCard}
             disabled={creating}
             aria-label="Add task"
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-50"
+            className={`${ROW_ICON_BTN} disabled:opacity-50`}
           >
-            <Plus className="w-4 h-4" />
+            <Plus size={20} />
           </button>
           <Menu
             open={menuOpen}
@@ -256,9 +260,9 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Column options"
-              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors"
+              className={ROW_ICON_BTN}
             >
-              <DotsThree className="w-4 h-4" />
+              <DotsThree size={20} />
             </button>
           </Menu>
         </div>
@@ -360,9 +364,9 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
         onClose={() => setEditingWip(false)}
         contentClassName="flex items-center justify-center"
       >
-        <div className="bg-[var(--surface-card)] rounded-xl border-0.5 border-[var(--border-default)] shadow-[0_4px_20px_rgba(0,0,0,0.08)] w-full max-w-xs mx-4 p-5">
-            <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-1">WIP Limit</h3>
-            <p className="text-xs text-[var(--text-muted)] mb-3">Maximum number of tasks in "{column.title}". Leave empty for no limit.</p>
+        <div className={`${DIALOG_PANEL} w-full max-w-xs mx-4 p-6`}>
+            <h3 className={`${DIALOG_TITLE} mb-1`}>WIP limit</h3>
+            <p className="text-sm text-[var(--text-secondary)] mb-4">Maximum number of tasks in "{column.title}". Leave empty for no limit.</p>
             <Input
               type="number"
               min="0"
@@ -376,10 +380,11 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               }}
               autoFocus
               placeholder="No limit"
-              className="mb-3"
+              variant="filled"
+              className="mb-6"
             />
-            <div className="flex items-center justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setEditingWip(false)}>
+            <div className={DIALOG_ACTIONS}>
+              <Button variant="secondary" size="sm" onClick={() => setEditingWip(false)}>
                 Cancel
               </Button>
               <Button

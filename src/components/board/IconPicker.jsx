@@ -6,8 +6,10 @@ import {
   PHOSPHOR_CATEGORIES,
   searchPhosphor,
 } from '../../data/phosphorIcons'
+import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 import Tooltip from '../ui/Tooltip'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
 
 // Each category gets a representative phosphor glyph for its bottom-tab.
 // Mirrors iOS emoji-picker tabs (Recents 🕒 / Smileys 😀 / etc.) where
@@ -129,16 +131,17 @@ export default function IconPicker({ value, onChange, onClose }) {
     >
       <div
         data-icon-picker
-        className={`bg-[var(--surface-card)] shadow-[var(--shadow-raised)] flex flex-col overflow-hidden ${
+        className={`flex flex-col overflow-hidden ${
           isMobile
-            ? 'fixed inset-x-0 bottom-0 rounded-t-xl pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
-            : 'rounded-xl w-[460px] h-[560px]'
+            // Popover's phone sheet: 14px top corners, ring + overlay shadow, same handle.
+            ? 'fixed inset-x-0 bottom-0 bg-[var(--surface-card)] rounded-t-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
+            : `${DIALOG_PANEL} w-[460px] h-[560px]`
         }`}
       >
         {/* iOS-style drag handle on mobile only */}
         {isMobile && (
-          <div className="pt-2 pb-1 flex justify-center">
-            <div className="w-9 h-1 rounded-full bg-[var(--border-default)]" />
+          <div className="h-8 grid place-items-center" aria-hidden="true">
+            <span className="w-9 h-1 rounded-full bg-[var(--border-default)]" />
           </div>
         )}
 
@@ -170,13 +173,9 @@ export default function IconPicker({ value, onChange, onClose }) {
         <div ref={gridScrollRef} className="flex-1 overflow-y-auto subtle-scrollbar px-3 pb-2">
           {/* Remove icon shortcut — only visible when one is currently set */}
           {value && !searchResults && (
-            <button
-              type="button"
-              onClick={() => { onChange(null); onClose() }}
-              className="mb-2 text-[11px] text-[var(--text-muted)] hover:text-[var(--label-red-text)] transition-colors cursor-pointer"
-            >
+            <Button variant="ghost" size="sm" className="mb-2 -ml-2.5" onClick={() => { onChange(null); onClose() }}>
               Remove icon
-            </button>
+            </Button>
           )}
 
           {searchResults ? (

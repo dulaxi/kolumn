@@ -25,11 +25,11 @@ export function useHeaderSlot() {
 //   narrow → centered max-w-4xl column (Chat, Builder)
 //   wide   → full-width padded (Boards)
 const ALIGN = {
-  narrow: 'max-w-4xl mx-auto px-4 sm:px-8',
+  narrow: 'max-w-5xl mx-auto px-4 sm:px-8',
   wide: 'px-4 sm:px-8',
 }
 
-// Page-facing API. On desktop, portals title+buttons into the 64px bar,
+// Page-facing API. On desktop, portals title+buttons into the 45px bar,
 // bottom-aligned. On mobile (or before the slot mounts), renders inline where
 // it sits in the page — today's behavior, unchanged.
 export function PageHeader({ align = 'narrow', mobileClassName, children }) {
@@ -38,8 +38,10 @@ export function PageHeader({ align = 'narrow', mobileClassName, children }) {
 
   if (isDesktop && slot?.node) {
     return createPortal(
-      <div className={`${ALIGN[align] || ALIGN.narrow} w-full flex items-end justify-between gap-3`}>
-        {children}
+      // claude.ai's 64px title row: the 24px title sits on the row's bottom
+      // line and the 28px controls centre on it.
+      <div className={`${ALIGN[align] || ALIGN.narrow} w-full h-16 flex items-end`}>
+        <div className="w-full h-8 flex items-center justify-between gap-3">{children}</div>
       </div>,
       slot.node,
     )

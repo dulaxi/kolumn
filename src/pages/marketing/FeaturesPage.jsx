@@ -9,8 +9,8 @@ import { PRICING } from '../../content/pricing'
 // per the parent task), a compact plan summary, and a closing band. Static
 // content only — nothing here reads Supabase.
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
-const H2 = 'font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight text-center'
+const SECTION = 'page-container'
+const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight text-center'
 
 const ICONS = { Sparkle, ChatCircle, Cube, Stack, ArrowsClockwise, MagnifyingGlass }
 
@@ -19,7 +19,7 @@ function FeatureCard({ feature }) {
   const body = (
     <>
       {Icon && <Icon size={24} weight="regular" className="text-[var(--text-secondary)] mb-4" />}
-      <h3 className="font-heading font-[425] text-lg text-[var(--text-primary)] mb-1.5">{feature.name}</h3>
+      <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-1.5">{feature.name}</h3>
       <p className="text-[15px] leading-6 text-[var(--text-secondary)] flex-1">{feature.summary}</p>
     </>
   )
@@ -29,7 +29,7 @@ function FeatureCard({ feature }) {
   // affordance — instead of pointing at a page that doesn't exist.
   if (!feature.to) {
     return (
-      <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 flex flex-col">
+      <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col">
         {body}
       </div>
     )
@@ -38,7 +38,7 @@ function FeatureCard({ feature }) {
   return (
     <Link
       to={feature.to}
-      className="group rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 flex flex-col hover:border-[var(--text-muted)] transition-colors"
+      className="group rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col hover:border-[var(--text-muted)] transition-colors"
     >
       {body}
       <span className="mt-4 text-sm font-medium text-[var(--text-primary)] group-hover:underline underline-offset-2">
@@ -51,7 +51,7 @@ function FeatureCard({ feature }) {
 function PlanRow({ name, body, cta }) {
   return (
     <div className="py-6 grid sm:grid-cols-[14rem_1fr] gap-3 sm:gap-8 items-start">
-      <h3 className="font-heading font-[425] text-xl text-[var(--text-primary)] flex items-center gap-2">
+      <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] flex items-center gap-2">
         <Check size={18} weight="bold" className="text-[var(--accent-lime-dark)]" />
         {name}
       </h3>
@@ -73,16 +73,16 @@ export default function FeaturesPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-16 pb-20 text-center`}>
+      <section className={`${SECTION} pt-(--hero-top) pb-(--section-gap) text-center`}>
         <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-[12px] text-[var(--text-secondary)]">
           {eyebrow}
         </span>
-        <h1 className="font-heading font-[425] text-5xl sm:text-6xl text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5 max-w-3xl mx-auto">
+        <h1 className="font-heading font-[425] text-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5 max-w-3xl mx-auto">
           {h1}
         </h1>
-        <p className="text-lg text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed mb-8">{subhead}</p>
+        <p className="text-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed mb-8">{subhead}</p>
         <div className="flex flex-col items-center gap-3">
-          <Button asChild size="lg">
+          <Button asChild size="cta">
             <Link to={heroCta.to}>{heroCta.label}</Link>
           </Button>
           <Link to={pricingLink.to} className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2">
@@ -91,7 +91,7 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <h2 className={`${H2} mb-12`}>Six pieces, one board</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((feature) => (
@@ -100,7 +100,7 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-20`}>
+      <section className={`${SECTION} pb-(--section-gap)`}>
         <h2 className={`${H2} mb-8`}>What each plan includes</h2>
         <div className="max-w-3xl mx-auto divide-y divide-[var(--border-subtle)]">
           <PlanRow name="Free" body={`Every board feature. ${freeMessagesPerDay} AI messages a day.`} />
@@ -117,15 +117,15 @@ export default function FeaturesPage() {
         </p>
       </section>
 
-      <section className="bg-[var(--color-ink)] py-20 px-6 sm:px-10">
+      <section className="bg-[var(--color-ink)] py-(--section-gap) px-(--page-margin)">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="font-heading font-[425] text-4xl text-[var(--text-on-ink)] tracking-tight mb-8">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-on-ink)] tracking-tight mb-8">
             {closing.h2}
           </h2>
           <div className="flex flex-col items-center gap-4">
             <Link
               to={closing.cta.to}
-              className="inline-flex items-center justify-center h-11 px-6 rounded-lg font-medium text-[15px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
             >
               {closing.cta.label}
             </Link>

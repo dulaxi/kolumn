@@ -1,9 +1,9 @@
 # KLAY-BIBLE
 
 > **Provenance.** Supplied by the owner on 2026-09-04 as the authoritative
-> character reference for Klay. It describes a sprite implementation that is
-> **not** the one in `src/components/klay/` — see "Divergence from this repo"
-> at the end before acting on it. Recorded verbatim; do not edit the body.
+> character reference for Klay. Since 2026-12-08 `src/components/klay/`
+> implements it — see "This repo" at the end for the owner-approved
+> departures. Recorded verbatim; do not edit the body.
 
 Everything established about Klay's sprites: the rules, the vocabulary, and the
 reasoning behind the calls that have already been made. Read before working.
@@ -159,46 +159,33 @@ stops reading as one rigid object.
 
 ---
 
-## Divergence from this repo (recorded 2026-09-04, not part of the bible)
+## This repo (recorded 2026-12-08, not part of the bible)
 
-`src/components/klay/klayAnimations.js` implements a **different, Kolumn-specific
-Klay**. Verified against the code, not assumed:
+The app now implements this bible. `src/components/klay/` draws the bible
+Klay — 12×14 doubled to 24×28, `m`/`M` three-quarter body, `o`/`l`/`O`
+sprout, the three facings, the eye grammar — from the pose strings in
+`docs/klay/reference/sprite-animations.js`, ported verbatim into `poses.js`
+and `engine.js`. Kolumn's 23 workflow scenes (`tap`, `look`, `converse`,
+`duo`, the dashboard slots, the billing badges, the upsell tour) extend §8's
+vocabulary; every one was re-authored on this sprite and approved by the
+owner frame by frame (Klay remake, 2026-12-06 → 2026-12-08). The old flat
+12×11 sprite is gone, and the Open Graph images in `public/og/` are
+regenerated from the bible Klay.
 
-| | Bible | `src/components/klay/` |
-|---|---|---|
-| Grid | 12×14, doubled to 24×28 | `COARSE_COLS 12` × `COARSE_ROWS 11`, fine 24×22 |
-| Body | `m` front + `M` side plane (three-quarter) | `m` only — flat, no side plane |
-| Leaves | `o` mid, `l` light, `O` dark/stem | `o`, `l` only — no `O` |
-| Facings | 3 (`front`, `mirror`, default) | none — no `front`/`mirror` in the file |
-| Animations | 18 | 28 |
-| Reserved `k` | eyes only | eyes only (holds) |
+Owner-approved departures from the text above:
 
-Shared animation names: `blink`, `idle`, `look`, `sleep`, `walk`.
-Bible-only: `alert balance bloom cheer dazed hurt jam jump moth poof shades sprout water`.
-Repo-only: `agentic blueprint chat checklist connect converse delight deliver duo
-flow grow handshake hop lamplight moonsleep progress scurry ship sit sweep tap
-tools wilt` — these are Kolumn workflow scenes with no counterpart in the bible.
-
-**Consequence for the marketing site:** the 34 Klay Open Graph images in
-`public/og/` render the repo's flat sprite, not the bible's shaded three-quarter
-one. They are regenerable in one command (`npm run og`) once it is decided which
-Klay is canonical here.
-
-**Resolved 2026-09-04: the bible is truth.** `src/components/klay/` is therefore
-non-canonical and is the thing that must change, not this document.
-
-Porting is blocked on art, not on intent. This file specifies the *rules* —
-grid, palette, eye grammar, facing derivations, timing — but not the pixel data:
-the 12×14 pose strings, the `M` side-plane rows, and the 18 animations live in
-the owner's separate Klay animations JS file, which has not been supplied here.
-That art cannot be reconstructed from the description without inventing it.
-
-Until the sprite lands, do not cite the repo's flat Klay as correct, and expect
-these to need redoing:
-- `src/components/klay/klayAnimations.js` — palette (`M`, `O`), grid, poses.
-- `front()` / `mirror()` — absent entirely; §5 and §6 specify them.
-- The repo's 23 Kolumn-only animations (`blueprint`, `checklist`, `agentic`, …)
-  have no bible counterpart. They need re-authoring against the canonical
-  sprite, or an explicit note in §8 that Kolumn extends the vocabulary.
-- 34 Open Graph images in `public/og/` render the flat sprite. One command
-  (`npm run og`) regenerates them once the sprite is canonical.
+- **Ruling 9 — the eye inset.** An eye that touches the silhouette edge is
+  moved one logical pixel in, so mauve frames it (an ink eye on the edge
+  vanishes into the dark page). Applied as a derived transform; the bible
+  poses stay verbatim.
+- **The sleep Z is honey** (`h`), not white FX `w`, which disappears on the
+  cream light page.
+- **Honey marks replace the cheer hearts** in the billing badges (tier-pro's
+  sparkles); the hearts' `r` is stripped from the cheer poses there.
+- **The `look` animation has a honey "?"** that pops up beside his head.
+- **Mushroom teammates.** Kolumn's "teammate" is a mushroom — copper cap,
+  cream spots, mist-edged cream stem, ink eyes, stubby feet — drawn on the
+  same 2×2 grid. Its eyes are the one other use of `k`, and it blinks in its
+  own colours, never through `blink()`.
+- **No arms.** §10's stub arm was never added: every "hand" action is a lean,
+  a bump or body contact, and held props rest on his silhouette edge.

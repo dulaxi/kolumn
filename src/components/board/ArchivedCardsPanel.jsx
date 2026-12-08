@@ -1,5 +1,6 @@
 import { ArrowCounterClockwise, Trash, X } from '@phosphor-icons/react'
 import Tooltip from '../ui/Tooltip'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function ArchivedCardsPanel({ archivedCards, columns, onClose, onRestore, onDelete }) {
   if (archivedCards.length === 0) return null
@@ -25,9 +26,9 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                   type="button"
                   onClick={() => onRestore(card.id)}
                   aria-label="Restore"
-                  className="p-1 text-[var(--text-faint)] hover:text-[var(--color-lime-dark)] transition-colors"
+                  className={ROW_ICON_BTN}
                 >
-                  <ArrowCounterClockwise className="w-3.5 h-3.5" />
+                  <ArrowCounterClockwise size={20} />
                 </button>
               </Tooltip>
               <Tooltip content="Delete permanently" placement="top">
@@ -35,9 +36,9 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                   type="button"
                   onClick={() => onDelete(card.id)}
                   aria-label="Delete permanently"
-                  className="p-1 text-[var(--text-faint)] hover:text-[var(--label-red-text)] transition-colors"
+                  className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)]`}
                 >
-                  <Trash className="w-3.5 h-3.5" />
+                  <Trash size={20} />
                 </button>
               </Tooltip>
             </div>

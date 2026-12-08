@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
+import { usePublicTheme } from '../hooks/usePublicTheme'
 import { ArrowLeft, Envelope } from '@phosphor-icons/react'
-import KolumnLogo from '../components/layout/KolumnLogo'
+import KolumnLockup from '../components/layout/KolumnLockup'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import InlineNotice from '../components/ui/InlineNotice'
@@ -10,6 +11,8 @@ import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
 
 export default function ForgotPasswordPage() {
+  // Public auth page: pinned light, applied on mount (see usePublicTheme).
+  usePublicTheme()
   const [email, setEmail] = useState('')
   // Field-scoped: a malformed address is about the input. `error` stays for
   // form-scoped failures — rate limiting, network, anything the API returns
@@ -43,7 +46,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen bg-[var(--surface-raised)] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <KolumnLogo size={28} className="mx-auto mb-3" />
+          <div className="flex justify-center mb-3"><KolumnLockup text={20} /></div>
           <h1 className="text-[26px] font-light tracking-tight text-[var(--text-primary)] font-logo">Reset password</h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1">
             {sent ? 'Check your email for a reset link' : 'Enter your email to receive a reset link'}

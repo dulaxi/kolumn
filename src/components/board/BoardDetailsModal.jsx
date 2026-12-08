@@ -8,6 +8,8 @@ import FieldError from '../ui/FieldError'
 import DynamicIcon from './DynamicIcon'
 import IconPicker from './IconPicker'
 import { useBoardStore } from '../../store/boardStore'
+import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ICON_BTN } from '../../constants/buttonStyles'
 
 // Editing a board's name and icon in one place.
 //
@@ -58,11 +60,11 @@ export default function BoardDetailsModal({ board, onClose }) {
     >
       <form
         onSubmit={handleSave}
-        className="flex flex-col text-left shadow-[var(--shadow-raised)] border-0.5 border-[var(--border-default)] rounded-xl md:p-6 p-4 bg-[var(--surface-page)] w-full max-w-md"
+        className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}
       >
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-[var(--text-primary)] leading-6">Board details</h2>
+            <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-7">Board details</h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               The name and icon shown in the sidebar.
             </p>
@@ -71,9 +73,9 @@ export default function BoardDetailsModal({ board, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="shrink-0 flex items-center justify-center p-1 -m-1 rounded text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+            className={`${ICON_BTN} shrink-0 -mr-1 -my-1`}
           >
-            <X className="w-4 h-4" />
+            <X size={20} />
           </button>
         </div>
 
@@ -104,9 +106,9 @@ export default function BoardDetailsModal({ board, onClose }) {
         </div>
         <FieldError>{error}</FieldError>
 
-        <div className="mt-6 flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={saving} loadingText="Saving">Save</Button>
+        <div className={`mt-6 ${DIALOG_ACTIONS}`}>
+          <Button type="button" size="sm" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="submit" size="sm" loading={saving} loadingText="Saving">Save</Button>
         </div>
       </form>
 

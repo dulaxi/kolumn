@@ -35,8 +35,8 @@ describe('Card ghost mode', () => {
     const { container } = render(
       <Card card={card} onClick={vi.fn()} ghost={{ moverName: 'Maya', moverColor: 'bg-blue-200', when: '3 hours ago' }} />,
     )
-    expect(container.querySelector('button').className).toContain('border-dashed')
-    const contentLayer = container.querySelector('button > div')
+    expect(container.firstChild.className).toContain('border-dashed')
+    const contentLayer = container.firstChild.querySelector(':scope > div')
     expect(contentLayer.style.opacity).toBe('0.5')
     expect(contentLayer.style.filter).toBe('')
     expect(container.textContent).toContain('Maya moved 3 hours ago')
@@ -44,13 +44,13 @@ describe('Card ghost mode', () => {
 
   test('without the ghost prop: solid border, no attribution line', () => {
     const { container } = render(<Card card={card} onClick={vi.fn()} />)
-    expect(container.querySelector('button').className).not.toContain('border-dashed')
+    expect(container.firstChild.className).not.toContain('border-dashed')
     expect(container.textContent).not.toContain('moved')
   })
 
   test('ghost mode disarmed: normal surfaces (card bg, hover page)', () => {
     const { container } = render(<Card card={card} onClick={vi.fn()} />)
-    const cls = container.querySelector('button').className
+    const cls = container.firstChild.className
     expect(cls).toContain('bg-[var(--surface-card)]')
     expect(cls).toContain('hover:bg-[var(--surface-page)]')
   })
@@ -58,7 +58,7 @@ describe('Card ghost mode', () => {
   test('ghost mode armed: surfaces swap (page bg, hover card)', () => {
     settings.current.ghostBoards = { b1: true }
     const { container } = render(<Card card={card} onClick={vi.fn()} />)
-    const cls = container.querySelector('button').className
+    const cls = container.firstChild.className
     expect(cls).toContain('bg-[var(--surface-page)]')
     expect(cls).toContain('hover:bg-[var(--surface-card)]')
   })
@@ -68,7 +68,7 @@ describe('Card ghost mode', () => {
     const { container } = render(
       <Card card={card} onClick={vi.fn()} ghost={{ moverName: 'Maya', moverColor: 'bg-blue-200', when: '3 hours ago' }} />,
     )
-    const cls = container.querySelector('button').className
+    const cls = container.firstChild.className
     expect(cls).toContain('bg-[var(--surface-card)]')
     expect(cls).not.toContain('bg-[var(--surface-page)]')
   })

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { ChatsCircle, MagnifyingGlass, X } from '@phosphor-icons/react'
@@ -8,7 +8,8 @@ import EmptyState from '../components/ui/EmptyState'
 import Button from '../components/ui/Button'
 import ConfirmModal from '../components/board/ConfirmModal'
 import { PageHeader } from '../components/layout/headerSlot'
-import { TOOLBAR_BTN, TOOLBAR_BTN_FILL_PRIMARY } from '../constants/buttonStyles'
+import { TOOLBAR_BTN, TOOLBAR_BTN_FILL_PRIMARY, TOOLBAR_ICON_BTN, TOOLBAR_ICON_FILL } from '../constants/buttonStyles'
+import Tooltip from '../components/ui/Tooltip'
 
 export default function ChatListPage() {
   const navigate = useNavigate()
@@ -16,6 +17,12 @@ export default function ChatListPage() {
   const deleteConversation = useChatStore((s) => s.deleteConversation)
   const [search, setSearch] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(null)
+  // Search is a 28px icon in the header (claude.ai's Projects/Recents); the
+  // field opens under it on demand and stays while it holds a query.
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchRef = useRef(null)
+  const showSearch = searchOpen || search.trim() !== ''
+  useEffect(() => { if (searchOpen) searchRef.current?.focus() }, [searchOpen])
 
   const sorted = useMemo(() => {
     const all = Object.values(conversations).sort(
@@ -28,32 +35,47 @@ export default function ChatListPage() {
 
   return (
     <div className="w-full py-6">
-      {/* Header — desktop: portaled into the 64px bar; mobile: inline here */}
+      {/* Header — desktop: portaled into the 45px bar; mobile: inline here */}
       <PageHeader align="narrow">
-        <h1 className="font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)]">Chat</h1>
-        <div className="flex items-center gap-2 shrink-0">
+        <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)]">Chat</h1>
+        <div className="flex items-center gap-1 shrink-0">
+          <Tooltip content="Search">
+            <button
+              type="button"
+              aria-label="Search conversations"
+              aria-expanded={showSearch}
+              onClick={() => (showSearch ? (setSearch(''), setSearchOpen(false)) : setSearchOpen(true))}
+              className={`${TOOLBAR_ICON_BTN} ${showSearch ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]' : TOOLBAR_ICON_FILL}`}
+            >
+              <MagnifyingGlass className="w-5 h-5" />
+            </button>
+          </Tooltip>
           <button
             type="button"
             onClick={() => navigate('/dashboard')}
-            className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL_PRIMARY}`}
+            className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL_PRIMARY} ml-2`}
           >
             New chat
           </button>
         </div>
       </PageHeader>
 
-      {/* Search */}
+      {/* Search — opened from the header icon */}
+      {showSearch && (
       <div className="relative mb-4">
         <MagnifyingGlass size={16} weight="regular" className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
         <input
           type="text"
           value={search}
+          ref={searchRef}
           onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Escape') { setSearch(''); setSearchOpen(false) } }}
           placeholder="Search conversations..."
           aria-label="Search conversations"
-          className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border-[0.5px] border-[var(--border-default)] bg-[var(--surface-page)] focus:outline-none focus:border-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors"
+          className="w-full h-9 pl-9 pr-3 text-sm rounded-lg border-[0.5px] border-[var(--border-default)] bg-[var(--surface-page)] focus:outline-none focus:border-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors"
         />
       </div>
+      )}
 
       {/* Conversation list */}
       {sorted.length > 0 ? (
@@ -61,10 +83,10 @@ export default function ChatListPage() {
           {sorted.map((conv) => (
             <div
               key={conv.id}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group"
+              className="w-full flex items-center gap-3 h-[52px] px-3 rounded-lg text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group"
               onClick={() => navigate(`/chat/${conv.id}`)}
             >
-              <ChatsCircle size={18} weight="regular" className="shrink-0 text-[var(--text-faint)] group-hover:text-[var(--text-muted)]" />
+              <ChatsCircle size={20} weight="regular" className="shrink-0 text-[var(--text-faint)] group-hover:text-[var(--text-muted)]" />
               <div className="flex-1 min-w-0">
                 <div className="text-sm text-[var(--text-primary)] truncate">{conv.title}</div>
                 <div className="text-[11px] text-[var(--text-faint)]">

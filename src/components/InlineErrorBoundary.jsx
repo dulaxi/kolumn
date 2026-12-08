@@ -3,6 +3,7 @@ import { logError } from '../utils/logger'
 import { ArrowsClockwise, WarningCircle } from '@phosphor-icons/react'
 import { captureException } from '../lib/observability'
 import InlineNotice from './ui/InlineNotice'
+import Button from './ui/Button'
 
 /**
  * Compact error boundary for sub-components (sidebar, header, columns).
@@ -39,13 +40,10 @@ export default class InlineErrorBoundary extends Component {
           className="items-center py-2"
           icon={<WarningCircle size={16} className="shrink-0" />}
           action={
-            <button
-              onClick={this.handleRetry}
-              className="flex items-center gap-1 px-2 py-0.5 text-[11px] bg-[var(--surface-card)] rounded-md border border-[var(--color-copper)] hover:opacity-80 transition-opacity cursor-pointer"
-            >
-              <ArrowsClockwise className="w-3 h-3" />
+            <Button size="sm" variant="secondary" onClick={this.handleRetry}>
+              <ArrowsClockwise size={16} />
               Retry
-            </button>
+            </Button>
           }
         >
           Couldn&apos;t load {this.props.name}

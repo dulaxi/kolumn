@@ -10,7 +10,8 @@ import { useCardEditState } from '../../hooks/useCardEditState'
 import { useBoardMembers } from '../../hooks/useBoardMemberNames'
 import { PRIORITY_OPTIONS } from '../../constants/colors'
 import CalendarPicker from '../ui/Calendar'
-import { formatDueDateLabel, dueDateBadgeClass, parseDueDate } from '../../utils/dateUtils'
+import { formatDueDateLabel, dueDateOutlineClass, parseDueDate } from '../../utils/dateUtils'
+import { CARD_CHIP } from '../../constants/buttonStyles'
 import AssigneePicker from './cardDetail/AssigneePicker'
 import LabelAutocomplete from './LabelAutocomplete'
 import PriorityMenu from './PriorityMenu'
@@ -157,25 +158,27 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
     <div
       ref={rootRef}
       onKeyDown={handleKeyDown}
-      // Chrome matches Card.jsx (surface-card + mist border + 16px radius);
-      // the raised shadow is the "editing" affordance. No transition-all —
-      // animating our own size changes is what made the editor feel wonky.
-      className="animate-rise-in w-full flex flex-col gap-3 rounded-2xl border border-[var(--color-mist)] p-4 text-left bg-[var(--surface-card)] shadow-[0_4px_24px_rgba(27,27,24,0.10)]"
+      // Same frame and metrics as CardVisual (card-face B) so a saved card
+      // never changes shape; the themed raised shadow is the "editing"
+      // affordance. No transition-all — animating our own size changes is
+      // what made the editor feel wonky.
+      className="animate-rise-in w-full flex flex-col gap-3 rounded-2xl border border-[var(--color-mist)] p-3.5 text-left bg-[var(--surface-card)] shadow-[var(--shadow-raised)]"
     >
       {/* Top row: icon + title + check (priority) */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {/* Icon — click to open picker */}
         <div className="relative" data-menu-root>
           <button
             type="button"
             onClick={() => setOpenMenu(openMenu === 'icon' ? null : 'icon')}
-            className="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg border-0.5 border-[var(--border-default)] bg-[var(--surface-raised)] hover:border-[var(--color-mist)] transition-colors cursor-pointer"
+            aria-label="Change icon"
+            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
           >
             <div className="w-5 h-5 flex items-center justify-center">
               {card.icon ? (
                 <DynamicIcon name={card.icon} className="w-5 h-5 text-[var(--text-primary)]" />
               ) : (
-                <FileText size={20} weight="regular" className="text-[var(--text-muted)]" />
+                <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
               )}
             </div>
           </button>
@@ -195,8 +198,8 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               ref={titleRef}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Task name..."
-              className="flex-1 min-w-0 text-sm font-medium text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
+              placeholder="Task name"
+              className="flex-1 min-w-0 text-sm font-[450] text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
             />
             {/* Priority check circle — cycles priority on click */}
             <PriorityMenu
@@ -212,7 +215,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                   onClick={() => setOpenMenu(openMenu === 'priority' ? null : 'priority')}
                   aria-label="Set priority"
                 >
-                  <CheckCircle className="w-4 h-4 transition-colors" style={{ color: priColor }} />
+                  <CheckCircle className="w-[18px] h-[18px] transition-colors" style={{ color: priColor }} />
                 </button>
               </Tooltip>
             </PriorityMenu>
@@ -221,10 +224,10 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
           {/* Labels inline — chips + LabelAutocomplete */}
           {/* min-h reserves the autocomplete input's line so opening it
               doesn't grow the card */}
-          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] flex-wrap min-h-5">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] flex-wrap min-h-5">
             {displayedLabels.map((d) => (
               <span key={d.key} className="relative inline-flex items-center group/label">
-                <span className="font-medium text-[var(--text-secondary)] lowercase">/{d.text}</span>
+                <span className="text-[var(--text-secondary)] lowercase">/{d.text}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -262,10 +265,11 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               <button
                 type="button"
                 onClick={() => setOpenMenu('label')}
-                className="text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors"
+                aria-label="Add label"
+                className="size-4 grid place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                 data-menu-root
               >
-                <Plus className="w-3 h-3" />
+                <Plus size={12} />
               </button>
             )}
           </div>
@@ -279,12 +283,12 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Add a description…"
         rows={1}
-        className="w-full text-xs text-[var(--text-secondary)] leading-relaxed bg-transparent border-none focus:outline-none resize-none overflow-hidden placeholder-[var(--text-faint)]"
+        className="w-full text-[13px] leading-[18px] text-[var(--text-secondary)] bg-transparent border-none focus:outline-none resize-none overflow-hidden placeholder-[var(--text-faint)]"
       />
 
       {/* Bottom row: date pill / checklist / assignee */}
       <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           {/* Date */}
           <Popover
             open={openMenu === 'date'}
@@ -301,33 +305,24 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               />
             }
           >
-            {/* Both date states share identical box metrics so picking or
-                clearing a date never shifts the row */}
-            {dueDateObj ? (
-              <button
-                type="button"
-                onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
-                className={`font-semibold flex items-center gap-1 h-[22px] px-2 rounded-full text-[10px] cursor-pointer ${dueDateBadgeClass(dueDateObj)}`}
-              >
-                <CalendarDot size={12} weight="bold" />
-                {formatDueDateLabel(dueDateObj)}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
-                className="flex items-center gap-1 h-[22px] px-2 rounded-full text-[10px] text-[var(--text-faint)] hover:text-[var(--text-muted)] hover:bg-[var(--surface-raised)]/50 transition-colors cursor-pointer"
-              >
-                <CalendarDot size={12} weight="bold" />
-                Date
-              </button>
-            )}
+            {/* One chip for both states (CARD_CHIP, same as the card face),
+                so picking or clearing a date never shifts the row. The
+                icon carries the overdue / today / later hue. */}
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
+              aria-label={dueDateObj ? 'Change due date' : 'Set due date'}
+              className={`${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+            >
+              <CalendarDot size={14} className={dueDateObj ? dueDateOutlineClass(dueDateObj) : ''} />
+              {dueDateObj ? formatDueDateLabel(dueDateObj) : 'Deadline'}
+            </button>
           </Popover>
 
           {/* Checklist counter — only show if items */}
           {hasChecklist && (
-            <span className="font-semibold flex items-center gap-1 h-[22px] px-2 rounded-full text-[10px] bg-[var(--surface-hover)] text-[var(--text-muted)]">
-              <CheckSquare size={12} weight="bold" />
+            <span className={CARD_CHIP}>
+              <CheckSquare size={14} />
               {checklist.filter((i) => i.done).length}/{checklist.length}
             </span>
           )}
@@ -346,8 +341,8 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
       </div>
 
       {/* Actions — design-system Button primitives */}
-      <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
-        <Button variant="ghost" size="sm" onClick={() => { deleteCard(resolvedId); onDone() }}>
+      <div className="flex items-center justify-end gap-2">
+        <Button variant="secondary" size="sm" onClick={() => { deleteCard(resolvedId); onDone() }}>
           Discard
         </Button>
         <Button variant="primary" size="sm" onClick={handleSave}>

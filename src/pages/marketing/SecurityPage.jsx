@@ -19,8 +19,8 @@ import {
 
 const ICONS = { ShieldCheck, UsersThree, Brain, Export, Key, LockKey, Cloud }
 
-const SECTION = 'px-6 sm:px-10 max-w-6xl mx-auto'
-const H2 = 'font-heading font-[425] text-3xl text-[var(--text-primary)] tracking-tight'
+const SECTION = 'page-container'
+const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
 
 function Icon({ name, size = 20 }) {
   const Cmp = ICONS[name]
@@ -33,16 +33,16 @@ export default function SecurityPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-24 pb-16`}>
-        <h1 className="font-heading font-[425] text-5xl md:text-6xl text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4">
+      <section className={`${SECTION} pt-(--hero-top) pb-16`}>
+        <h1 className="font-heading font-[425] text-title text-[var(--text-primary)] tracking-tight mb-4">
           {HERO.heading}
         </h1>
-        <p className="text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-8">{HERO.subhead}</p>
+        <p className="text-lead text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-8">{HERO.subhead}</p>
         <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg">
+          <Button asChild size="cta">
             <a href={HERO.primary.href}>{HERO.primary.label}</a>
           </Button>
-          <Button asChild variant="secondary" size="lg">
+          <Button asChild variant="secondary" size="cta">
             <Link to={HERO.secondary.to}>{HERO.secondary.label}</Link>
           </Button>
         </div>
@@ -64,14 +64,14 @@ export default function SecurityPage() {
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <div className="max-w-2xl mb-10">
           <h2 className={`${H2} mb-3`}>{CONTROLS.heading}</h2>
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed">{CONTROLS.lede}</p>
+          <p className="text-copy text-[var(--text-secondary)]">{CONTROLS.lede}</p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {CONTROLS.items.map((item) => (
             <div key={item.id} className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6">
               <Icon name={item.icon} />
               <h3 className="text-base font-semibold text-[var(--text-primary)] mt-3 mb-2">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)] mb-4">{item.body}</p>
+              <p className="text-copy text-[var(--text-secondary)] mb-4">{item.body}</p>
               <p className="font-mono text-xs text-[var(--text-muted)]">In the app: {item.inApp}</p>
             </div>
           ))}
@@ -97,7 +97,7 @@ export default function SecurityPage() {
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <div className="max-w-2xl mb-8">
           <h2 className={`${H2} mb-3`}>{SUBPROCESSORS.heading}</h2>
-          <p className="text-base text-[var(--text-secondary)] leading-relaxed">{SUBPROCESSORS.lede}</p>
+          <p className="text-copy text-[var(--text-secondary)]">{SUBPROCESSORS.lede}</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse font-mono text-sm">
@@ -125,7 +125,7 @@ export default function SecurityPage() {
 
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <h2 className={`${H2} mb-8 text-center`}>Questions</h2>
-        <div className="flex flex-col gap-2 max-w-2xl mx-auto">
+        <div className="flex flex-col max-w-[40rem] mx-auto">
           {visibleFaq.map((item, i) => (
             <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
           ))}
@@ -134,12 +134,12 @@ export default function SecurityPage() {
 
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-24 text-center max-w-2xl`}>
-          <h2 className="font-heading font-[425] text-3xl md:text-4xl text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-3">
             {CTA.heading}
           </h2>
           <p className="text-[var(--text-secondary)] mb-8">{CTA.body}</p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <Button asChild size="lg">
+            <Button asChild size="cta">
               <a href={CTA.primary.href}>{CTA.primary.label}</a>
             </Button>
             <Link

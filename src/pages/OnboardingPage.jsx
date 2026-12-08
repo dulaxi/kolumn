@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { trySeedOnboardingBoard } from '../lib/seedOnboardingBoard'
-import { resolveStepRedirect, STEPS } from '../lib/onboardingSteps'
+import { resolveStepRedirect, isPreAccountStep, STEPS } from '../lib/onboardingSteps'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Tooltip from '../components/ui/Tooltip'
@@ -26,6 +26,15 @@ import { getStarterBoard } from '../data/starterBoards'
 import { seedStarterBoard } from '../lib/seedStarterBoard'
 import { useBoardStore } from '../store/boardStore'
 import { showToast } from '../utils/toast'
+import { useAppTheme } from '../hooks/useAppTheme'
+
+// The account-creation steps (terms, details) are the auth card — DESIGN.md
+// §3's named exception, shared with the landing sign-in card: a 32px card,
+// 44px fields and buttons at 0.6rem. The later steps use the app's own
+// scale (40px Button, 8px fields, 12px tiles).
+const AUTH_CARD = 'rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-7 space-y-4'
+const AUTH_FIELD = '!h-11 !rounded-[0.6rem] !text-base'
+const AUTH_BUTTON = 'w-full !h-11 !text-base !rounded-[0.6rem]'
 
 export default function OnboardingPage() {
   const location = useLocation()
@@ -41,6 +50,12 @@ export default function OnboardingPage() {
   const initialStep = STEPS.includes(stepFromUrl) ? stepFromUrl : 'terms'
   const [step, setStep] = useState(initialStep) // 'terms' | 'details' | 'plan' | 'upsell' | 'disclaimer' | 'name' | 'role'
 
+  // Outside AppLayout, so it owns the theme. The pre-account steps (terms,
+  // details) stay light like the landing page and auth card they come from;
+  // from 'plan' on it follows the app theme. Layout effect: the switch lands
+  // in the same commit as the new step, before paint.
+  useAppTheme({ light: isPreAccountStep(step) })
+
   // Keep the URL in sync as the user advances, so refresh stays put and
   // the dev step-picker (below) reflects the current page.
   useEffect(() => {
@@ -52,7 +67,9 @@ export default function OnboardingPage() {
 
   // Step guard — prod only, so the DEV picker and design-review deep links
   // keep working. Pure logic lives in lib/onboardingSteps (unit-tested).
-  useEffect(() => {
+  // Layout effect so a redirect (e.g. a signed-in user landing on 'terms' →
+  // 'plan') re-renders before paint: the light terms step never shows.
+  useLayoutEffect(() => {
     if (import.meta.env.DEV) return
     const redirect = resolveStepRedirect(step, { user, profile })
     if (!redirect) return
@@ -243,7 +260,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-[var(--surface-page)] flex flex-col">
       <div className="flex justify-center pt-10" aria-hidden="true">
         <div className="flex items-center">
-          <KolumnLockup text={22} />
+          <KolumnLockup text={20} />
         </div>
       </div>
 
@@ -324,7 +341,7 @@ function DevStepPicker({ step, setStep }) {
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="fixed bottom-3 right-3 z-50 text-[10px] font-mono text-[var(--text-muted)] bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-md px-2 py-1 shadow-sm hover:text-[var(--text-secondary)]"
+          className="fixed bottom-3 right-3 z-50 text-[11px] font-mono text-[var(--text-muted)] bg-[var(--surface-card)] rounded-md px-2 py-1 shadow-[var(--overlay-ring),var(--shadow-overlay)] hover:text-[var(--text-secondary)]"
         >
           dev · {step}
         </button>
@@ -332,17 +349,17 @@ function DevStepPicker({ step, setStep }) {
     )
   }
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-xl shadow-[0_4px_24px_rgba(27,27,24,0.12)]">
-      <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
+    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-card)] rounded-xl shadow-[var(--overlay-ring),var(--shadow-overlay)]">
+      <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
       {STEPS.map((s) => (
         <button
           key={s}
           type="button"
           onClick={() => setStep(s)}
-          className={`text-[11px] font-medium px-2 py-1 rounded-md transition-colors ${
+          className={`text-xs font-[450] px-2 py-1 rounded-md transition-colors ${
             s === step
-              ? 'bg-[var(--text-primary)] text-white'
-              : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
+              ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
           }`}
         >
           {s}
@@ -352,7 +369,7 @@ function DevStepPicker({ step, setStep }) {
         <button
           type="button"
           onClick={() => setCollapsed(true)}
-          className="ml-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] px-1.5 py-0.5 rounded text-[12px]"
+          className="ml-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] px-1.5 py-0.5 rounded-md text-xs"
         >
           ×
         </button>
@@ -379,7 +396,7 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
                 <InlineNotice variant="error">{error}</InlineNotice>
               )}
 
-              <div className="rounded-2xl border border-[var(--color-sand)] bg-[var(--surface-card)] p-5 space-y-4 shadow-sm">
+              <div className={AUTH_CARD}>
                 <label className="flex flex-row gap-3 cursor-pointer text-left items-start select-none">
                   <input
                     type="checkbox"
@@ -388,10 +405,12 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
                     data-testid="terms-acceptance"
                     className="sr-only peer"
                   />
-                  <div className="shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center border rounded transition-colors duration-100 border-[var(--border-default)] peer-checked:border-[var(--text-primary)] peer-checked:bg-[var(--text-primary)] peer-focus-visible:ring-1 ring-offset-2 ring-offset-[var(--surface-page)] ring-[var(--text-primary)]/30">
+                  {/* 4px checkbox (named exception); ink fill + paper tick in
+                      both themes, real outline on keyboard focus. */}
+                  <div className="shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center border rounded transition-colors duration-100 border-[var(--border-default)] text-[var(--btn-primary-text)] peer-checked:border-[var(--btn-primary-bg)] peer-checked:bg-[var(--btn-primary-bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]">
                     {agreed && (
                       <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                        <path d="M1.5 5L4 7.5L8.5 2.5" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M1.5 5L4 7.5L8.5 2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     )}
                   </div>
@@ -422,7 +441,7 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
                   type="submit"
                   size="xl"
                   data-testid="continue"
-                  className="w-full"
+                  className={AUTH_BUTTON}
                 >
                   Agree and continue
                 </Button>
@@ -488,7 +507,7 @@ function DetailsStep({
                 <InlineNotice variant={errorCode === 'confirm_email' ? 'info' : 'error'}>{error}</InlineNotice>
               )}
 
-              <div className="rounded-2xl border border-[var(--color-sand)] bg-[var(--surface-card)] p-5 space-y-4 shadow-sm">
+              <div className={AUTH_CARD}>
                 <div>
                   <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Email</label>
                   <Input
@@ -498,7 +517,7 @@ function DetailsStep({
                     placeholder="you@example.com"
                     required
                     autoFocus={!initialEmail}
-                    className="!h-11 !rounded-[0.6rem] !text-base"
+                    className={AUTH_FIELD}
                   />
                 </div>
 
@@ -511,7 +530,7 @@ function DetailsStep({
                     placeholder="At least 6 characters"
                     required
                     autoFocus={!!initialEmail}
-                    className="!h-11 !rounded-[0.6rem] !text-base"
+                    className={AUTH_FIELD}
                   />
                 </div>
 
@@ -524,7 +543,7 @@ function DetailsStep({
                     placeholder="Type your password again"
                     required
                     aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
-                    className="!h-11 !rounded-[0.6rem] !text-base"
+                    className={AUTH_FIELD}
                   />
                   {confirmPassword.length > 0 && confirmPassword !== password && (
                     <FieldError>Passwords don&rsquo;t match yet.</FieldError>
@@ -536,7 +555,7 @@ function DetailsStep({
                   size="xl"
                   loading={loading}
                   loadingText={slow ? 'Setting up your workspace' : 'Creating account'}
-                  className="w-full"
+                  className={AUTH_BUTTON}
                 >
                   Create account
                 </Button>
@@ -618,7 +637,7 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
               aria-haspopup="menu"
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
-              className="h-16 w-full flex items-center justify-between px-6 bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-2xl text-base font-normal hover:border-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] transition-colors"
+              className="h-10 w-full flex items-center justify-between px-3 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg text-base font-normal hover:border-[var(--color-mist)] focus:outline-none focus:border-[var(--border-focus)] transition-colors"
             >
               <span className={selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}>
                 {selected ? selected.label : 'Select your role'}
@@ -642,11 +661,11 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
                     type="button"
                     onClick={() => onPickStarter(id)}
                     disabled={!!seedingStarter}
-                    className="w-full flex items-center gap-4 px-5 py-5 rounded-xl border border-[var(--color-sand)] bg-[var(--surface-card)] text-left text-base font-normal text-[var(--text-primary)] shadow-[0_2px_8px_rgba(27,27,24,0.03)] hover:border-[var(--text-muted)] hover:shadow-[0_4px_16px_rgba(27,27,24,0.06)] focus:outline-none focus-visible:border-[var(--text-primary)] transition-all disabled:opacity-60 disabled:cursor-wait"
+                    className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left text-base font-normal text-[var(--text-primary)] hover:border-[var(--color-mist)] hover:bg-[var(--surface-lifted)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] transition-colors disabled:opacity-60 disabled:cursor-wait"
                   >
                     <span
                       aria-hidden="true"
-                      className="shrink-0 w-10 flex items-center justify-center text-[var(--text-primary)]"
+                      className="shrink-0 w-8 flex items-center justify-center text-[var(--text-primary)]"
                     >
                       <Icon size={22} weight="duotone" />
                     </span>
@@ -692,9 +711,8 @@ function NameStep({ displayName, setDisplayName, error, loading, onSubmit }) {
         )}
 
         <form onSubmit={onSubmit} className="flex w-full flex-col gap-3">
-          {/* Deliberate design-system exception: oversized centered hero input
-              (like the kanban cards' 16px radius). Uses Input's focus tokens. */}
-          <input
+          {/* Centered 40px field, paired with the 40px Button under it. */}
+          <Input
             type="text"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
@@ -704,7 +722,7 @@ function NameStep({ displayName, setDisplayName, error, loading, onSubmit }) {
             required
             aria-label="What's your name?"
             data-1p-ignore="true"
-            className="w-full rounded-2xl border border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-3 py-4 text-center text-base shadow-[0_4px_20px_rgba(27,27,24,0.04)] focus:outline-none focus:border-[var(--text-primary)] transition-colors"
+            className="!h-10 !text-base text-center"
           />
           <Button
             type="submit"
@@ -744,7 +762,7 @@ function DisclaimerStep({ onContinue }) {
 
         <ul
           role="list"
-          className="bg-[var(--surface-card)] rounded-2xl p-6 space-y-5 border border-[var(--color-sand)] shadow-sm list-none m-0"
+          className="bg-[var(--surface-card)] rounded-xl p-6 space-y-5 border border-[var(--border-default)] list-none m-0"
         >
           <li className="flex gap-4 items-start">
             <div

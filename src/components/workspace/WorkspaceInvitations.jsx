@@ -4,6 +4,10 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../../utils/validation'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
+import SettingsSection from '../settings/SettingsSection'
+
+const ROW = 'flex items-center gap-3 py-3 border-t border-[var(--border-subtle)] first:border-t-0'
 
 export default function WorkspaceInvitations({ sentInvitations, onInvite, onCancelInvitation }) {
   const [email, setEmail] = useState('')
@@ -35,25 +39,29 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="text-sm font-semibold text-[var(--text-primary)]">Invite members</h2>
-      <p className="mt-1 text-xs text-[var(--text-muted)]">Enter an email. They'll join the workspace next time they sign in.</p>
-
+    <SettingsSection
+      as="h2"
+      title="Invite members"
+      description="Enter an email. They'll join the workspace next time they sign in."
+    >
       {/* noValidate: type="email" + the browser's own constraint check would
-          block submit and show a native tooltip before our validation runs. */}
-      <form onSubmit={handleInvite} noValidate className="mt-4 flex items-stretch gap-2">
+          block submit and show a native tooltip before our validation runs.
+          Settings controls: a 28px filled field beside a 28px button. */}
+      <form onSubmit={handleInvite} noValidate className="mt-2 flex items-center gap-2">
         <Input
+          variant="filled"
           type="email"
           value={email}
           onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError('') }}
           placeholder="teammate@example.com"
-          leadingIcon={<Envelope className="w-4 h-4" />}
+          leadingIcon={<Envelope size={16} />}
           wrapperClassName="flex-1"
           error={!!emailError}
           aria-invalid={!!emailError}
         />
         <Button
           type="submit"
+          size="sm"
           disabled={!email.trim() || inviting}
           loading={inviting}
           loadingText="Sending"
@@ -65,33 +73,33 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
       <FieldError>{emailError}</FieldError>
 
       {sentInvitations.length > 0 && (
-        <div className="mt-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden">
-          <div className="px-4 py-2 text-xs font-medium text-[var(--text-muted)] border-b border-[var(--border-default)]">
-            Pending invitations
-          </div>
-          <ul className="divide-y divide-[var(--border-default)]">
+        <div className="mt-4">
+          {/* Group label: 12px muted, sentence case (the notifications' and
+              search's section labels). */}
+          <div className="pb-1 text-xs text-[var(--text-muted)]">Pending invitations</div>
+          <ul>
             {sentInvitations.map((inv) => (
-              <li key={inv.id} className="flex items-center gap-3 px-4 py-3">
+              <li key={inv.id} className={ROW}>
                 <div className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-hover)] text-[var(--text-muted)]">
-                  <Envelope className="w-4 h-4" />
+                  <Envelope size={16} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-[var(--text-primary)] truncate">{inv.invited_email}</div>
-                  <div className="text-xs text-[var(--text-muted)]">Pending</div>
+                  <div className="text-sm text-[var(--text-muted)]">Pending</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onCancelInvitation(inv.id)}
                   aria-label="Cancel invitation"
-                  className="h-8 w-8 rounded-md inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                  className={ROW_ICON_BTN}
                 >
-                  <X className="w-4 h-4" />
+                  <X size={20} />
                 </button>
               </li>
             ))}
           </ul>
         </div>
       )}
-    </section>
+    </SettingsSection>
   )
 }

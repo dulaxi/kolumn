@@ -15,7 +15,7 @@ import SegmentedControl from '../ui/SegmentedControl'
 import ConfirmModal from './ConfirmModal'
 import { boardMenuRows } from './boardMenuRows'
 import { useSettingsStore } from '../../store/settingsStore'
-import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
+import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
 
 const BoardShareModal = lazy(() => import('./BoardShareModal'))
 const BoardDetailsModal = lazy(() => import('./BoardDetailsModal'))
@@ -192,7 +192,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             second row (which would change the toolbar height and push the
             divider down). flex-wrap permits graceful wrapping only when
             truly out of room. */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* claude.ai's header controls at every size: bare 28px icons, 4px
+            apart, Share last as the only labelled button (phones: bordered,
+            and the view switch hidden). */}
+        <div className="flex items-center gap-1 flex-wrap">
           {isRealBoard && <SortFilter sortBy={sortBy} setSortBy={setSortBy} />}
 
           {isRealBoard && (
@@ -204,10 +207,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 className={`${TOOLBAR_ICON_BTN} ${
                   showFilters || activeFilterCount > 0
                     ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                    : TOOLBAR_BTN_FILL
+                    : TOOLBAR_ICON_FILL
                 }`}
               >
-                <Funnel className="w-4 h-4" weight={showFilters || activeFilterCount > 0 ? 'fill' : 'regular'} />
+                <Funnel className="w-5 h-5" weight={showFilters || activeFilterCount > 0 ? 'fill' : 'regular'} />
                 {activeFilterCount > 0 && (
                   <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-semibold text-[var(--btn-primary-text)] bg-[var(--btn-primary-bg)] rounded-full">
                     {activeFilterCount}
@@ -228,7 +231,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             <div
               inert={!showFilters ? '' : undefined}
               aria-hidden={!showFilters || undefined}
-              className={`inline-flex items-center gap-2 ${
+              className={`inline-flex items-center gap-1 ${
                 drawerOverflowVisible ? 'overflow-visible' : 'overflow-hidden'
               }`}
               style={{
@@ -254,20 +257,20 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                     else setShowFilters(false)
                   }}
                   aria-label={activeFilterCount > 0 ? 'Clear all filters' : 'Close filters'}
-                  className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-[var(--surface-hover)] transition-colors ${
+                  className={`shrink-0 flex items-center justify-center size-7 rounded-lg hover:bg-[var(--surface-hover)] transition-colors ${
                     activeFilterCount > 0
                       ? 'text-[var(--color-copper)] hover:text-[var(--color-copper)]'
                       : 'text-[var(--text-faint)] hover:text-[var(--text-secondary)]'
                   }`}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-5 h-5" />
                 </button>
               </Tooltip>
             </div>
           )}
 
           {isRealBoard && import.meta.env.DEV && (
-            <div className="ml-auto">
+            <div className="ml-auto max-sm:hidden">
               <SegmentedControl
                 // The track defaults to --surface-hover, a shade darker than
                 // every button beside it. Overridden here rather than in the
@@ -300,30 +303,6 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             </div>
           )}
 
-
-          {/* Share lives in the permanent frame rather than the collapsible
-              cluster. It is the highest-value action in the row, and keeping
-              it behind an unlabelled caret while a two-state view toggle
-              stayed on screen had the priority backwards.
-
-              Placed against the board menu on purpose: those two are the only
-              controls here that act on the BOARD rather than on the cards in
-              it, so the row now widens in scope left to right — contents,
-              then presentation, then people, then the board itself.
-
-              Not owner-gated, unlike the menu beside it. Owner gets the full
-              Share modal (invite + remove); a non-owner member gets the
-              read-only Members modal. Same modal; isOwner drives the
-              difference. */}
-          {isRealBoard && (
-            <button
-              type="button"
-              onClick={() => setShowShareModal(true)}
-              className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`}
-            >
-              {isOwner ? 'Share' : 'Members'}
-            </button>
-          )}
 
           {/* Board actions. No longer owner-gated: this menu now carries
               Activity, label management, archived cards and the ghost-mode
@@ -369,10 +348,33 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 aria-label="Board actions"
                 className={TOOLBAR_ICON_BTN_GHOST}
               >
-                <DotsThreeVertical className="w-4 h-4" />
+                <DotsThreeVertical className="w-5 h-5" />
               </button>
             </Menu>
           )}
+
+          {/* Share lives in the permanent frame rather than the collapsible
+              cluster. It is the highest-value action in the row, and keeping
+              it behind an unlabelled caret while a two-state view toggle
+              stayed on screen had the priority backwards.
+
+              Last in the row, after the board menu (claude.ai: bare icon
+              buttons first, then the one labelled button at the end).
+
+              Not owner-gated, unlike the menu beside it. Owner gets the full
+              Share modal (invite + remove); a non-owner member gets the
+              read-only Members modal. Same modal; isOwner drives the
+              difference. */}
+          {isRealBoard && (
+            <button
+              type="button"
+              onClick={() => setShowShareModal(true)}
+              className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL} ml-2 max-sm:ml-1 max-sm:bg-transparent max-sm:border max-sm:border-[var(--border-default)]`}
+            >
+              {isOwner ? 'Share' : 'Members'}
+            </button>
+          )}
+
 
         </div>
 

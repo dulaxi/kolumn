@@ -1,12 +1,13 @@
 import { useState } from 'react'
 
-import { CalendarDot, CheckCircle, CheckSquare, FileText } from '@phosphor-icons/react'
+import { CalendarDot, CheckCircle, CheckSquare, Circle, FileText } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { LABEL_OUTLINE } from '../../utils/formatting'
 import { formatDueDateLabel, dueDateOutlineClass, parseDueDate } from '../../utils/dateUtils'
 import Avatar from '../ui/Avatar'
 import Tooltip from '../ui/Tooltip'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
+import { CARD_CHIP } from '../../constants/buttonStyles'
 
 // Pure presentational shell for a kanban card — the product's actual card
 // face, rendered from props alone. No store reads, no Supabase, nothing
@@ -37,18 +38,14 @@ export default function CardVisual({
   toggleIconStyle,
   onToggleChecklistItem,
   ghostArmed,
-  // The real card is a <button> (it's clickable to open CardDetailPanel).
-  // It also contains its own nested <button>s (complete-toggle, checklist
-  // expand). That's fine client-side-only — the app has no server-rendered
-  // HTML to hydrate against — but <button> can't legally contain <button>,
-  // and a marketing page that prerenders CardVisual DOES have to hydrate:
-  // the browser's HTML parser silently closes the outer button early,
-  // producing a DOM shape that doesn't match what React expects and
-  // triggering a hydration-mismatch remount (visible as duplicated page
-  // content on load). Marketing call sites pass `interactive={false}` to
-  // render a <div> shell instead — same classes, same look, just a legal
-  // parent for the buttons inside. Card.jsx never passes this, so the
-  // app's DOM is untouched.
+  // The card is a <div>, never a <button>: it holds its own buttons
+  // (complete toggle, checklist chip and rows), and a button inside a button
+  // is invalid HTML — screen readers and keyboards misbehave, and a
+  // prerendered page hydrates wrong. Opening the card is a separate
+  // full-size button laid first, under the content (the "stretched button"
+  // pattern); every control that must stay clickable is `relative`, which
+  // paints it above that button. Marketing call sites pass
+  // `interactive={false}` to leave the open button out.
   interactive = true,
   // Opt-in, marketing-only (same reason `interactive` exists): renders the
   // due-date chip from a literal string instead of a real date.
@@ -103,20 +100,32 @@ export default function CardVisual({
       ? 'bg-[var(--surface-page)] border-[var(--color-mist)] hover:bg-[var(--surface-card)] hover:shadow-none hover:border-[var(--text-muted)]'
       : 'bg-[var(--surface-card)] border-[var(--color-mist)] hover:bg-[var(--surface-page)] hover:shadow-none hover:border-[var(--text-muted)]'
 
-  const Wrapper = interactive ? 'button' : 'div'
+  // Controls above the open button. Positioned siblings paint in DOM order,
+  // so `relative` alone lifts them over it — no z-index needed.
+  const ABOVE = 'relative'
 
   return (
-    <Wrapper
-      {...(interactive ? { type: 'button' } : {})}
-      aria-label={`Task: ${title}`}
-      onClick={() => onClick(card.id)}
+    <div
       style={fontStyle}
-      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-4 text-left shadow-sm transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-1 group ${
+      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
           : unselectedClasses
       }${ghost ? ' border-dashed' : ''}`}
     >
+      {interactive && (
+        <button
+          type="button"
+          aria-label={`Task: ${title}`}
+          onClick={() => onClick(card.id)}
+          data-card-open=""
+          // The card draws this button's focus ring: a 2px outline inset
+          // over the card's own border. Outside the card it would be clipped
+          // by the column's scroll area; on this button (inside the border)
+          // it would sit 1px in and miss the border's corners.
+          className="absolute inset-0 rounded-2xl cursor-pointer outline-none"
+        />
+      )}
       {/* Ghost fades the CONTENT to 50% opacity, leaving the card's own
           (dashed) border in full colour. `contents` = no layout change for
           normal cards. */}
@@ -125,31 +134,32 @@ export default function CardVisual({
         style={ghost ? { opacity: 0.5 } : undefined}
       >
       {/* Top row: icon + title + check */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {/* Icon — toggleable between "boxed" (40×40 raised container) and
             "plain" (bare 20×20 icon). Click toggles iconStyle in settingsStore.
             stopPropagation so card-open click handler doesn't fire. */}
         {iconStyle === 'plain' ? (
           <div
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
-            className="w-5 h-5 shrink-0 flex items-center justify-center cursor-pointer"
+            className={`${ABOVE} w-5 h-5 shrink-0 flex items-center justify-center cursor-pointer`}
           >
             {displayIcon ? (
               <DynamicIcon name={displayIcon} className="w-5 h-5 text-[var(--text-primary)]" />
             ) : (
-              <FileText size={20} weight="regular" className="text-[var(--text-muted)]" />
+              <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
             )}
           </div>
         ) : (
           <div
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
-            className="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg border-0.5 border-[var(--border-default)] bg-[var(--surface-raised)] cursor-pointer"
+            // Borderless 36px tile (card-face B) — the fill alone marks it.
+            className={`${ABOVE} flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] cursor-pointer`}
           >
             <div className="w-5 h-5 flex items-center justify-center">
               {displayIcon ? (
                 <DynamicIcon name={displayIcon} className="w-5 h-5 text-[var(--text-primary)]" />
               ) : (
-                <FileText size={20} weight="regular" className="text-[var(--text-muted)]" />
+                <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
               )}
             </div>
           </div>
@@ -158,7 +168,7 @@ export default function CardVisual({
         {/* Title + meta */}
         <div className="flex min-w-0 grow flex-col gap-0.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={`text-sm font-medium flex-1 min-w-0 break-words ${completed ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'}`}>
+            <span className={`text-sm font-[450] flex-1 min-w-0 break-words ${completed ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'}`}>
               {title}
             </span>
             <button
@@ -168,12 +178,12 @@ export default function CardVisual({
                 if (onComplete) onComplete(card.id)
               }}
               aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
-              className="shrink-0"
+              className={`${ABOVE} shrink-0 cursor-pointer`}
             >
-              <CheckCircle className={`w-4 h-4 transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
+              <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
             </button>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)] min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)] min-w-0">
             {labels?.length > 0 && labels.map((label) => {
               const onLabelClick = (e) => { e.stopPropagation(); toggleLabelStyle() }
               if (labelStyle === 'dot') {
@@ -181,7 +191,7 @@ export default function CardVisual({
                   <Tooltip key={`${label.text}-${label.color}`} content={label.text}>
                     <span
                       onClick={onLabelClick}
-                      className={`cursor-pointer w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_DOT_CLASSES[label.color] || COLOR_DOT_CLASSES.gray}`}
+                      className={`${ABOVE} cursor-pointer w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_DOT_CLASSES[label.color] || COLOR_DOT_CLASSES.gray}`}
                     />
                   </Tooltip>
                 )
@@ -192,7 +202,7 @@ export default function CardVisual({
                   <span
                     key={`${label.text}-${label.color}`}
                     onClick={onLabelClick}
-                    className={`cursor-pointer text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
+                    className={`${ABOVE} cursor-pointer text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
                   >
                     {label.text}
                   </span>
@@ -202,7 +212,7 @@ export default function CardVisual({
                 <span
                   key={`${label.text}-${label.color}`}
                   onClick={onLabelClick}
-                  className="cursor-pointer font-medium text-[var(--text-secondary)] lowercase"
+                  className={`${ABOVE} cursor-pointer text-[var(--text-secondary)] lowercase`}
                 >
                   /{label.text}
                 </span>
@@ -214,7 +224,7 @@ export default function CardVisual({
 
       {/* Description */}
       {hasDescription && (
-        <p className="line-clamp-2 text-xs text-[var(--text-secondary)] leading-relaxed break-words">
+        <p className="line-clamp-2 text-[13px] leading-[18px] text-[var(--text-secondary)] break-words">
           {description}
         </p>
       )}
@@ -222,20 +232,17 @@ export default function CardVisual({
       {/* Bottom metadata row */}
       {(dueDateObj || dueDateLabel || hasChecklist || hasAssignee || watchers.length > 0) && (
         <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {(dueDateObj || dueDateLabel) && (
-              <span
-                className={`font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 ${dueDateOutlineClass(dueDateObj)}`}
-              >
-                <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
+              <span className={CARD_CHIP}>
+                {/* The icon carries the overdue / today / later hue. */}
+                <CalendarDot size={14} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
                 {dueDateObj ? formatDueDateLabel(dueDateObj) : dueDateLabel}
               </span>
             )}
 
             {hasChecklist && (() => {
-              const colorClasses = checkedCount === totalCount
-                ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
-                : 'text-[var(--text-muted)] border-[var(--text-muted)]/30'
+              const iconHue = checkedCount === totalCount ? 'text-[var(--color-lime-dark)]' : ''
               return (
                 <button
                   type="button"
@@ -243,9 +250,10 @@ export default function CardVisual({
                     e.stopPropagation()
                     setChecklistOpen(!checklistOpen)
                   }}
-                  className={`font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 transition-colors ${colorClasses}`}
+                  aria-label={`Checklist ${checkedCount} of ${totalCount}`}
+                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
                 >
-                  <CheckSquare size={14} weight="regular" className="shrink-0 -mt-px" />
+                  <CheckSquare size={14} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
                 </button>
               )
@@ -267,7 +275,7 @@ export default function CardVisual({
             const overflow = Math.max(0, entries.length - maxVisible)
             return (
               <Tooltip content={entries.map((e) => e.name).join(', ')}>
-                <span className="flex -space-x-1.5">
+                <span className={`${ABOVE} flex -space-x-1.5`}>
                   {visible.map((e, i) => {
                     const isMe = isMeEntry(e)
                     return isMe && profile?.icon ? (
@@ -293,7 +301,7 @@ export default function CardVisual({
           })()}
           {watchers.length > 0 && (
             <Tooltip content={`${watchers.map((w) => w.name).join(', ')} — here now`}>
-              <span className="flex -space-x-1.5">
+              <span className={`${ABOVE} flex -space-x-1.5`}>
                 {watchers.slice(0, 3).map((w) => {
                   const pc = resolveProfileColor(w.color)
                   return (
@@ -313,23 +321,23 @@ export default function CardVisual({
         </div>
       )}
 
-      {/* Expandable checklist — matches CardDetailPanel's CardChecklist style:
-          CheckCircle icon button, no native checkbox. */}
+      {/* Expandable checklist — the card dialog's checklist at card scale:
+          hollow circle / filled tick, 28px rows with a hover fill. */}
       {hasChecklist && checklistOpen && (
-        <div className="pt-2 border-t border-[var(--border-subtle)]" onClick={(e) => e.stopPropagation()}>
+        <div className={`${ABOVE} -mx-1.5 -mb-1`}>
           {checklist.map((item, idx) => (
-            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 py-1">
+            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--surface-hover)]">
               <button
                 type="button"
                 onClick={() => toggleCheckItem(item)}
                 aria-label={item.done ? 'Mark incomplete' : 'Mark complete'}
-                className="shrink-0"
+                className="shrink-0 cursor-pointer"
               >
-                <CheckCircle
-                  className={`w-4 h-4 transition-colors ${item.done ? 'text-[var(--color-lime-dark)]' : 'text-[var(--text-faint)] hover:text-[var(--text-muted)]'}`}
-                />
+                {item.done
+                  ? <CheckCircle size={16} weight="fill" className="text-[var(--color-lime-dark)]" />
+                  : <Circle size={16} className="text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors" />}
               </button>
-              <span className={`text-xs ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-secondary)]'}`}>
+              <span className={`text-[13px] break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
                 {item.text}
               </span>
             </div>
@@ -360,6 +368,6 @@ export default function CardVisual({
           </div>
         )
       })()}
-    </Wrapper>
+    </div>
   )
 }
