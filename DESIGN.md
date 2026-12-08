@@ -537,6 +537,13 @@ page types below).
   column width; content grids 1 → 2 (`sm`) → 3 or 4 (`lg`). A "related"
   grid takes its column classes from `relatedGridCols(count)` so a short
   list never leaves an empty column.
+- **Shared marketing pieces** (2026-12-08): story cards (`StoryCard`) are
+  content cards — 24px, the featured card's `--border-focus` hover and
+  20px body. Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
+  outline focus. Tags (`ScenarioTag`, changelog tags, template column
+  chips) are 6px, not pills; the Scenario tag's text on the lime wash is
+  `--accent-lime-text` (AA). Marketing pages stay light whatever the app
+  theme.
 - **Calls to action:** `Button size="cta"` — 40px, 17px w500 text, 24px
   sides. Every hero, plan card and closing band uses it.
 - **Pricing table:** cells 14px with 16px padding (12px, 16×8 on a phone);

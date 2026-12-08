@@ -2,15 +2,15 @@ import { Link } from 'react-router-dom'
 import TemplateIcon from './TemplateIcon'
 import { templateCardCount } from '../../content/templates'
 
-// Gallery + "More like this" tile — templates spec §G3 / §D5. bg-card,
-// 12px radius (Kolumn's raised tier, not the source's 16px border-only),
-// column-title strip standing in for a screenshot preview.
+// Gallery + "More like this" tile — templates spec §G3 / §D5. bg-card, a
+// marketing small tile (DESIGN.md §9: 16px, p-4), column-title strip
+// standing in for a screenshot preview. Focus is the real outline.
 export default function TemplateTile({ template }) {
   const cardCount = templateCardCount(template)
   return (
     <Link
       to={`/templates/${template.slug}`}
-      className="group flex flex-col gap-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 hover:bg-[var(--surface-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ink)]"
+      className="group flex flex-col gap-2.5 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 hover:bg-[var(--surface-hover)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]"
     >
       <div className="flex items-center gap-2.5">
         <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--surface-raised)] shrink-0">
@@ -23,7 +23,7 @@ export default function TemplateTile({ template }) {
         {template.columns.map((col) => (
           <span
             key={col.title}
-            className="font-mono text-[11px] px-1.5 py-0.5 rounded-[6px] bg-[var(--surface-raised)] text-[var(--text-secondary)] truncate max-w-[8rem]"
+            className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-[var(--surface-raised)] text-[var(--text-secondary)] truncate max-w-[8rem]"
           >
             {col.title}
           </span>
