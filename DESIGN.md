@@ -6,7 +6,7 @@ any of them disagree with this file, this file wins and the other one is the
 bug. Token *values* live in `src/index.css`; this file says what they mean and
 when to use them.
 
-Last reconciled: 2026-12-07.
+Last reconciled: 2026-12-08.
 
 ---
 
@@ -383,6 +383,21 @@ Anything else is drift.
 | Persistent | `InlineNotice` | An error/warning that stays on screen. Wash fill, mono 12px, 10px radius. |
 | Field | `FieldError` | One input's validation line. Mono 11px, no box. |
 
+**Toast colours are tokens** (2026-12-08; was Known debt). `toast.js`
+names no hex: every fill, text colour, border and the shadow is a
+`--toast-*` token in `index.css`. Two kinds:
+- **Theme-stable** — `--toast-success-bg` (lime), `--toast-error-bg`
+  (copper), `--toast-delete-bg` (red), `--toast-warn-bg` (amber, brighter
+  than honey on purpose), `--toast-ink` (border + dark text),
+  `--toast-paper` (light text on copper/red), `--toast-shadow`. Declared
+  once; the dark block must not redeclare them — a saturated fill with an
+  ink border reads on both pages.
+- **Themed** — the two pale fills: `--toast-info-*`, `--toast-archive-*`,
+  and `--toast-pale-border` (ink in light, near-white in dark).
+The move was verified pixel-identical: every variant screenshotted in both
+themes before and after (max channel difference 1/255, the same noise two
+identical runs show).
+
 ---
 
 ## 7. Motion
@@ -501,7 +516,5 @@ page types below).
 
 ## 11. Known debt (fix, don't copy)
 
-- `src/utils/toast.js` hard-codes hex fills and the ink border instead of
-  tokens.
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.
