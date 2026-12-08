@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
+import { usePublicTheme } from '../hooks/usePublicTheme'
 import { ArrowLeft, Envelope } from '@phosphor-icons/react'
 import KolumnLockup from '../components/layout/KolumnLockup'
 import Button from '../components/ui/Button'
@@ -10,6 +11,8 @@ import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
 
 export default function ForgotPasswordPage() {
+  // Public auth page: pinned light, applied on mount (see usePublicTheme).
+  usePublicTheme()
   const [email, setEmail] = useState('')
   // Field-scoped: a malformed address is about the input. `error` stays for
   // form-scoped failures — rate limiting, network, anything the API returns

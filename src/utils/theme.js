@@ -23,7 +23,9 @@ export function applyTheme(theme) {
 // is not dark-ready); the app shell routes and the signed-in focused pages
 // outside it (onboarding, plan picker, Pro checkout) are themed. useAppTheme
 // owns theming after mount — this only covers the pre-paint of a hard load.
-const APP_PATH = /^\/(dashboard|boards|chat|build|workspace|settings|onboarding|plans|upgrade)(\/|$)/
+// The dev-only /sandbox/upgrade-pro renders UpgradeProPage too, so it boots
+// themed like /upgrade/pro (otherwise it painted light, then dark).
+const APP_PATH = /^\/(dashboard|boards|chat|build|workspace|settings|onboarding|plans|upgrade|sandbox\/upgrade-pro)(\/|$)/
 
 export function pickBootTheme(pathname, savedTheme) {
   return APP_PATH.test(pathname) ? savedTheme || 'system' : 'light'

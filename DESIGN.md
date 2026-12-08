@@ -348,7 +348,12 @@ Anything else is drift.
     onboarding. Every signed-in surface outside the shell now calls
     `useAppTheme()` (`src/hooks/useAppTheme.js`, shared with `AppLayout`),
     and `pickBootTheme`'s app paths include them. Public and auth pages
-    (`/`, marketing, `/forgot-password`, `/update-password`) stay light.
+    (`/`, marketing, `/forgot-password`, `/update-password`, 404) stay
+    light — and **own** it: each applies light on mount with
+    `usePublicTheme()` (layout effect, before paint). Nothing resets the
+    theme on unmount: the page that mounts sets it. (An unmount reset
+    painted a light Suspense frame between two dark pages, and a
+    signed-out redirect from a themed path left `/` dark.)
   - **Terms and details are the auth card** — the named exception in §3,
     shared with the landing sign-in card: 32px card, 1px border, no
     shadow, 44px fields and buttons at 0.6rem.

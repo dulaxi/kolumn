@@ -11,6 +11,7 @@ import InlineNotice from '../components/ui/InlineNotice'
 import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
 import { useAuthStore } from '../store/authStore'
+import { usePublicTheme } from '../hooks/usePublicTheme'
 import { HeroAnimation } from '../components/landing/HeroAnimation'
 import FaqItem from '../components/marketing/FaqItem'
 import PlanGrid from '../components/marketing/PlanGrid'
@@ -1557,6 +1558,8 @@ function ScaledHero() {
 }
 
 export default function LandingPage() {
+  // Public page: pinned light, applied on mount (see usePublicTheme).
+  usePublicTheme()
   const user = useAuthStore((s) => s.user)
   const loading = useAuthStore((s) => s.loading)
   const [visible, setVisible] = useState(false)

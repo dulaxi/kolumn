@@ -1,8 +1,8 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import MarketingNav from './MarketingNav'
 import MarketingFooter from './MarketingFooter'
-import { applyTheme } from '../../utils/theme'
+import { usePublicTheme } from '../../hooks/usePublicTheme'
 
 // Layout route for every prerendered marketing page. Owns the chrome, the
 // skip link, head meta on client-side navigation (the prerender script
@@ -21,9 +21,8 @@ import { applyTheme } from '../../utils/theme'
 // direct render probe (see task-8-report.md); the MarketingLayout tests
 // would go blank on mount without this boundary.
 export default function MarketingLayout() {
-  useEffect(() => {
-    applyTheme('light')
-  }, [])
+  // Pinned light, applied before paint (usePublicTheme).
+  usePublicTheme()
 
   return (
     <div className="landing-font min-h-screen bg-[var(--surface-page)] flex flex-col">

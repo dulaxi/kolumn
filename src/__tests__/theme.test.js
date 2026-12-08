@@ -56,6 +56,8 @@ describe('pickBootTheme', () => {
     expect(pickBootTheme('/onboarding', 'dark')).toBe('dark')
     expect(pickBootTheme('/plans', 'dark')).toBe('dark')
     expect(pickBootTheme('/upgrade/pro', 'dark')).toBe('dark')
+    // dev-only sandbox that renders the same checkout page
+    expect(pickBootTheme('/sandbox/upgrade-pro', 'dark')).toBe('dark')
   })
 
   test('app paths fall back to system when nothing is saved', () => {

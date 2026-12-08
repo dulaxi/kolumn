@@ -50,8 +50,8 @@ export default function AppLayout() {
 
   const { showMigration, migrating, handleMigrate, handleSkipMigration } = useAppData()
 
-  // Apply the resolved theme (following the OS under 'system'); restores
-  // light on unmount for the public pages.
+  // Apply the resolved theme (following the OS under 'system'). Public pages
+  // re-apply light themselves (usePublicTheme).
   useAppTheme()
 
   useEffect(() => {
