@@ -5,6 +5,7 @@ import { converse, blueprint, duo } from './empty'
 import { sweep, ship, sproutColumns } from './dashMorning'
 import { pushCard, flow, progress } from './dashAfternoon'
 import { checklist, boxLid, lastMove } from './dashEvening'
+import { lamplight, nightFocus, moonsleep } from './dashNight'
 
 // The 23 animations the app plays, in build order. Each group task replaces
 // its placeholders with authored scenes; `idle` is always registered as the
@@ -58,4 +59,7 @@ export const ANIMATIONS = {
   checklist,
   'box-lid': boxLid,
   'last-move': lastMove,
+  lamplight,
+  'night-focus': nightFocus,
+  moonsleep,
 }
