@@ -1,6 +1,7 @@
 import { BASE, LOOK_L } from '../poses'
 import { blink } from '../engine'
-import { dip, LOOK_R_IN } from './lost'
+import { dip, leftCols, LOOK_R_IN } from './helpers'
+import { mushroom } from './mushroom'
 
 // empty — the three story empty states, all via EmptyState at px 3:
 //   converse  — ChatListPage (also stop 1 of the Pro upsell tour, px 2)
@@ -166,36 +167,23 @@ export const blueprint = {
 // it turns and steps back out, and Klay watches it go. Arrival and exit both
 // happen each loop, so the seam is "Klay alone" on both sides — no pop.
 
-const dbl = (rows) => rows.flatMap((r) => { const s = [...r].map((c) => c + c).join(''); return [s, s] })
-// mushroom(logical) — double to the fine grid, then edge the stem and feet:
-// a cream pixel with transparency beside it, or on the bottom row (the
-// soles), becomes mist. The underside between the feet is left cream — an
-// edge there reads as a mouth. Cap rows (0–7) untouched.
-const mushroom = (logical) => {
-  const g = dbl(logical).map((r) => [...r])
-  const at = (y, x) => g[y]?.[x] ?? '.'
-  const last = g.length - 1
-  return g.map((r, y) =>
-    r.map((c, x) =>
-      y >= 8 && c === 'C' && (at(y, x - 1) === '.' || at(y, x + 1) === '.' || y === last) ? 'S' : c
-    ).join('')
-  )
-}
+// The mushroom itself (doubling + mist edge) is shared with `tier-team`:
+// ./mushroom.
 // 10×8 logical (20×16 fine): a 6-wide stem under the cap, so the eyes sit
 // one cell in from the edge like Klay's and can shift a cell to look.
 const CAP = ['...cccc...', '.cccCcccc.', 'ccccccCccc', 'cccccccccc']
 const STEM = (eyes, feet = '..CC..CC..') => ['..CCCCCC..', eyes, '..CCCCCC..', feet]
 
-export const MUSH = mushroom([...CAP, ...STEM('..CkCkCC..')]) // faces left, at Klay
-const MUSH_STEP = mushroom([...CAP, ...STEM('..CkCkCC..', '......CC..')]) // front foot up
-const MUSH_BLINK = mushroom([...CAP, ...STEM('..CCCCCC..')]) // its own blink (Ruling 7)
-const MUSH_AWAY = mushroom([...CAP, ...STEM('..CCkCkC..')]) // turned, eyes right
-const MUSH_AWAY_STEP = mushroom([...CAP, ...STEM('..CCkCkC..', '..CC......')])
+export const MUSH = mushroom(CAP, STEM('..CkCkCC..')) // faces left, at Klay
+const MUSH_STEP = mushroom(CAP, STEM('..CkCkCC..', '......CC..')) // front foot up
+const MUSH_BLINK = mushroom(CAP, STEM('..CCCCCC..')) // its own blink (Ruling 7)
+const MUSH_AWAY = mushroom(CAP, STEM('..CCkCkC..')) // turned, eyes right
+const MUSH_AWAY_STEP = mushroom(CAP, STEM('..CCkCkC..', '..CC......'))
 
 const DUO = { w: 46, h: 28 }
 export const MUSH_X = 26
 // peek(art, shown) — the mushroom with only its left `shown` columns on canvas.
-const peek = (art, shown) => ({ art: art.map((r) => r.slice(0, shown)), x: DUO.w - shown, y: DUO.h - art.length, eyes: true })
+const peek = (art, shown) => ({ art: leftCols(art, shown), x: DUO.w - shown, y: DUO.h - art.length, eyes: true })
 const at = (art) => ({ art, x: MUSH_X, y: DUO.h - art.length, eyes: true })
 
 export const duo = {

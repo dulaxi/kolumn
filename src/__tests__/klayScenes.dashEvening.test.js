@@ -12,9 +12,8 @@ const eyeRows = (pose) => pose.filter((r) => r.includes('k')).length
 
 describe('klay dashEvening scenes', () => {
   for (const n of NAMES) {
-    it(`${n} is registered and is not a placeholder`, () => {
+    it(`${n} is registered`, () => {
       expect(ANIMATIONS[n]).toBeDefined()
-      expect(ANIMATIONS[n].placeholder).toBeUndefined()
     })
 
     it(`${n}: every frame faces left`, () => {

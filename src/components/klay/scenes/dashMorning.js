@@ -1,6 +1,6 @@
 import { BASE, LOOK_R, SWAY } from '../poses'
 import { blink } from '../engine'
-import { dip, insetEyes } from './lost'
+import { dip, insetEyes, rightCols } from './helpers'
 
 // dashMorning — the Dashboard greeting's morning slot (one picked per visit
 // by pickKlay). Rendered at px 2 at the right edge above the chat input, so
@@ -43,10 +43,9 @@ export const line = (put, x0, y0, x1, y1, c) => {
     if (e2 <= dx) { err += dx; y0 += sy }
   }
 }
-export const stamp = (put, art, ox, oy) =>
+const stamp = (put, art, ox, oy) =>
   art.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') put(ox + x, oy + y, c) }))
-// crop helpers: show only part of a prop as it leaves or enters the canvas.
-export const rightCols = (art, n) => art.map((r) => r.slice(r.length - n))
+// bottomRows — a prop dropping in from above: only its last n rows.
 const bottomRows = (art, n) => art.slice(art.length - n)
 
 // ---- sweep -----------------------------------------------------------------
@@ -211,7 +210,7 @@ const COLS = [column(3), column(2), column(1)]
 const COL_X = [4, 13, 22]
 // risen(i, n) — column i with only its top n rows above ground.
 const risen = (i, n) => ({ art: COLS[i].slice(0, n), x: COL_X[i], y: H - n })
-const FULL = COLS[0].length // 16
+const FULL = COLS[0].length // 14
 const NUB = SPROUT.length + 1 // just the sprout and the column's top edge
 const HALF = 9
 const grown = (k) => [0, 1, 2].slice(0, k).map((i) => risen(i, FULL))

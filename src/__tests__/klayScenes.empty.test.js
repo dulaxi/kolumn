@@ -9,9 +9,8 @@ const only = (rows, chars) => rows.every((r) => [...r].every((c) => c === '.' ||
 
 describe('klay empty scenes', () => {
   for (const n of NAMES) {
-    it(`${n} is registered and is not a placeholder`, () => {
+    it(`${n} is registered`, () => {
       expect(ANIMATIONS[n]).toBeDefined()
-      expect(ANIMATIONS[n].placeholder).toBeUndefined()
     })
   }
 

@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import { ANIMATIONS } from '../components/klay/scenes/index'
 import { BASE, SPROUT_NUB, SPROUT_STEM, SPROUT_BUD, SPROUT_POP } from '../components/klay/poses'
+import { KLAY_H } from '../components/klay/engine'
+import { mushroom, dbl } from '../components/klay/scenes/mushroom'
+import { BIG, SMALL } from '../components/klay/scenes/billing'
+import { MUSH } from '../components/klay/scenes/empty'
+
+// Klay's eye rows end at pose row 18 (rows 12–17 hold the eyes, 18+ the
+// body below them): Pro's sparkles must end above that, beside his head.
+const BELOW_EYES_ROW = 18
 
 // Task 11 — billing group: the plan badges in Settings › Billing. One-shots:
 // one action pass, then a living rest (runtime blinks) on `playOnce.restFrom`.
@@ -18,10 +26,9 @@ const gaze = (art) => {
 
 describe('klay billing scenes', () => {
   for (const n of NAMES) {
-    it(`${n} is registered, not a placeholder, and plays once`, () => {
+    it(`${n} is registered and plays once`, () => {
       const a = ANIMATIONS[n]
       expect(a).toBeDefined()
-      expect(a.placeholder).toBeUndefined()
       expect(a.playOnce).toBeDefined()
       expect(a.playOnce.restFrom).toBeGreaterThan(0)
       expect(a.playOnce.restFrom).toBeLessThan(a.frames.length)
@@ -64,7 +71,7 @@ describe('klay billing scenes', () => {
     // beside his head on his facing side: right of his sprout, above his feet
     for (const l of r.layers) {
       expect(l.x).toBeGreaterThanOrEqual(r.klay.x + 20)
-      expect(l.y + l.art.length).toBeLessThanOrEqual(pro.h - 28 + 18)
+      expect(l.y + l.art.length).toBeLessThanOrEqual(pro.h - KLAY_H + BELOW_EYES_ROW)
     }
   })
 
@@ -96,5 +103,34 @@ describe('klay billing scenes', () => {
         expect(l.eyes).toBe(true)
         expect(only(l.art, 'cCSk')).toBe(true)
       }
+  })
+
+  it("tier-team's teammate blink is tagged 'blink': Klay's eyes open, the small mushroom's shut", () => {
+    const team = ANIMATIONS['tier-team']
+    const blinks = team.frames.filter((f) => f.beat === 'blink')
+    expect(blinks).toHaveLength(1)
+    const [f] = blinks
+    expect(f.klay.pose).toBe(BASE)
+    expect(f.layers.filter((l) => !l.art.some((r) => r.includes('k')))).toHaveLength(1)
+  })
+})
+
+describe('the shared mushroom (duo + tier-team)', () => {
+  it('doubles the logical grid to 2×2 fine cells', () => {
+    expect(dbl(['cC'])).toEqual(['ccCC', 'ccCC'])
+  })
+
+  it('edges stem cream in mist beside transparency and on the soles; the cap is untouched', () => {
+    const m = mushroom(['.c.', 'ccc'], ['.C.', '.C.'])
+    expect(m.slice(0, 4)).toEqual(['..cc..', '..cc..', 'cccccc', 'cccccc'])
+    expect(m.slice(4)).toEqual(['..SS..', '..SS..', '..SS..', '..SS..'])
+    expect(mushroom(['ccc'], ['CCC', 'CCC']).slice(2)).toEqual(['SCCCCS', 'SCCCCS', 'SCCCCS', 'SSSSSS'])
+  })
+
+  it('both scenes build their mushrooms with it: same palette, same edge grammar', () => {
+    for (const art of [MUSH, BIG, SMALL]) {
+      expect(art.every((r) => /^[.cCSk]+$/.test(r))).toBe(true)
+      expect(art.at(-1).replace(/\./g, '')).toMatch(/^S+$/) // soles are mist
+    }
   })
 })

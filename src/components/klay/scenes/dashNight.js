@@ -1,6 +1,6 @@
 import { BASE, SLEEP_EX, SLEEP_IN, SLEEP_IN_Z, SLEEP_EX_Z } from '../poses'
 import { blink, droop, shut } from '../engine'
-import { dip, insetEyes } from './lost'
+import { dip, insetEyes } from './helpers'
 import { MORNING_CANVAS, KX, F, LEAN, PEER, grid, line } from './dashMorning'
 
 // dashNight — the Dashboard greeting's night slot (one picked per visit by
@@ -160,8 +160,10 @@ export const nightFocus = {
 // The Z in SLEEP_IN_Z / SLEEP_EX_Z is drawn into the pose in the bible's
 // white FX `w`, which vanishes on the cream light page (#EDEFE2 on #FAF8F6).
 // honeyZ recolours it honey `h` (owner, 2026-12-08) — only on the Z's own
-// rows (no body pixels in them), so Klay is untouched; poses.js stays verbatim.
-export const honeyZ = (p) => p.map((r) => (/[mMk]/.test(r) ? r : r.replace(/w/g, 'h')))
+// rows: the top 8 (Z_ROWS), and never a row with body pixels in it, so Klay
+// is untouched; poses.js stays verbatim.
+const Z_ROWS = 8
+export const honeyZ = (p) => p.map((r, y) => (y >= Z_ROWS || /[mMk]/.test(r) ? r : r.replace(/w/g, 'h')))
 const zzz = (p) => honeyZ(insetEyes(shut(p)))
 const ASLEEP = [SLEEP_EX, SLEEP_IN, SLEEP_IN_Z, SLEEP_EX_Z].map(zzz)
 // Stirring: half-open (droop, the sleepy look) and the eyeless blink.

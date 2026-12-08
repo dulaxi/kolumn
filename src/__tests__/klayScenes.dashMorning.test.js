@@ -10,9 +10,8 @@ const width = (art) => Math.max(...art.map((r) => r.length))
 
 describe('klay dashMorning scenes', () => {
   for (const n of NAMES) {
-    it(`${n} is registered and is not a placeholder`, () => {
+    it(`${n} is registered`, () => {
       expect(ANIMATIONS[n]).toBeDefined()
-      expect(ANIMATIONS[n].placeholder).toBeUndefined()
     })
 
     it(`${n}: every frame faces left`, () => {

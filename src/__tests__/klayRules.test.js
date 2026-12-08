@@ -4,8 +4,8 @@ import { KLAY_W, KLAY_H, face } from '../components/klay/engine'
 
 // Rule tests guarding every Klay scene against the character bible. Each rule
 // is a small pure checker returning a list of problems; it runs over every
-// real (non-placeholder) animation AND over a deliberately-bad fixture, so the
-// suite can't pass vacuously while scenes are still placeholders.
+// registered animation AND over a deliberately-bad fixture, so a rule that
+// can't fail is caught.
 
 const DASHBOARD = [
   'sweep', 'ship', 'sprout-columns', 'push-card', 'flow', 'progress',
@@ -40,13 +40,16 @@ const checkers = {
       .filter(({ l }) => !l.eyes && has(l.art, 'k'))
       .map(({ i }) => `frame ${i}: layer uses k without eyes:true`),
 
-  // Mushroom (`eyes: true`) layers are not blinked by the runtime (Ruling 7):
-  // the blink rule applies to klay.pose only.
+  // Mushroom (`eyes: true`) layers are not blinked by the runtime (Ruling 7);
+  // a scene authors their blink in their own colours. So a blink frame is
+  // either Klay's (eyeless pose) or a teammate's (Klay's eyes open, an
+  // eyes:true layer drawn with its eyes shut — no `k`).
   blinkFrames: (anim) =>
     anim.frames.flatMap((f, i) => {
       if (f.beat !== 'blink') return []
       const bad = []
-      if (f.klay && has(f.klay.pose, 'k')) bad.push(`frame ${i}: blink pose still has eyes`)
+      const layerBlinks = (f.layers ?? []).some((l) => l.eyes && !has(l.art, 'k'))
+      if (f.klay && has(f.klay.pose, 'k') && !layerBlinks) bad.push(`frame ${i}: blink pose still has eyes`)
       if (!inRange(f.ms, [120, 160])) bad.push(`frame ${i}: blink ms ${f.ms} not in 120-160`)
       return bad
     }),
@@ -175,6 +178,15 @@ describe('klay rule checkers bite on bad fixtures', () => {
     expect(checkers.blinkFrames(ok)).toEqual([])
   })
 
+  it('blinkFrames accepts a teammate blink (eyes:true layer with no k), rejects an open-eyed one', () => {
+    const shut = fr({ beat: 'blink', ms: 140, layers: [{ art: ['CC'], x: 0, y: 0, eyes: true }] })
+    const open = fr({ beat: 'blink', ms: 140, layers: [{ art: ['kk'], x: 0, y: 0, eyes: true }] })
+    const plain = fr({ beat: 'blink', ms: 140, layers: [{ art: ['CC'], x: 0, y: 0 }] })
+    expect(checkers.blinkFrames({ ...base, frames: [shut] })).toEqual([])
+    expect(checkers.blinkFrames({ ...base, frames: [open] }).length).toBeGreaterThan(0)
+    expect(checkers.blinkFrames({ ...base, frames: [plain] }).length).toBeGreaterThan(0)
+  })
+
   it('eyesInside accepts an eye with mauve on both sides, in either facing', () => {
     const inset = ['mkkm', 'mmmm']
     expect(checkers.eyesInside(anim([fr({ klay: { pose: inset, x: 0 } })]))).toEqual([])
@@ -224,12 +236,12 @@ describe('klay band registry', () => {
   })
 })
 
-describe('klay scene rules (non-placeholder animations)', () => {
-  const real = LIVE_ANIMATIONS.filter((n) => !ANIMATIONS[n].placeholder)
+describe('klay scene rules (every live animation)', () => {
+  const real = LIVE_ANIMATIONS
   const titles = {
     noMauveInLayers: 'layers never use mauve',
     kOnlyAsEyes: 'k only as eyes',
-    blinkFrames: 'blink frames are the eyeless pose for 120-160 ms',
+    blinkFrames: 'blink frames are an eyeless Klay or teammate for 120-160 ms',
     timingBand: 'timing bands',
     fitsCanvas: 'every frame fits its canvas',
     dashboardFacesLeft: 'dashboard scenes face left',

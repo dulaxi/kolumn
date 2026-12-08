@@ -1,7 +1,7 @@
 import { BASE } from '../poses'
 import { blink } from '../engine'
-import { dip } from './lost'
-import { MORNING_CANVAS, KX, F, LEAN, PEER, rightCols } from './dashMorning'
+import { dip, leftCols, rightCols } from './helpers'
+import { MORNING_CANVAS, KX, F, LEAN, PEER } from './dashMorning'
 
 // dashAfternoon — the Dashboard greeting's afternoon slot (one picked per
 // visit by pickKlay). Same perch and canvas as dashMorning: 56×28 at px 2,
@@ -10,7 +10,6 @@ import { MORNING_CANVAS, KX, F, LEAN, PEER, rightCols } from './dashMorning'
 // the slot has exactly 16px to the greeting. No arms: every push is a lean.
 
 const { h: H } = MORNING_CANVAS
-const leftCols = (art, n) => art.map((r) => r.slice(0, n))
 
 // ---- push-card -------------------------------------------------------------
 // Moving a card one column over. A kanban card stands in his column, a faint

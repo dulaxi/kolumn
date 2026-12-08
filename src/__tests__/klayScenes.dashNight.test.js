@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { ANIMATIONS } from '../components/klay/scenes/index'
 import { SLEEP_EX, SLEEP_IN, SLEEP_IN_Z, SLEEP_EX_Z } from '../components/klay/poses'
 import { shut } from '../components/klay/engine'
-import { insetEyes } from '../components/klay/scenes/lost'
+import { insetEyes } from '../components/klay/scenes/helpers'
 import { honeyZ } from '../components/klay/scenes/dashNight'
 
 // Task 10 — dashNight group: `lamplight`, `night-focus`, `moonsleep`, one
@@ -17,13 +17,13 @@ const SLEEPS = [SLEEP_EX, SLEEP_IN, SLEEP_IN_Z, SLEEP_EX_Z]
 const same = (a, b) => a.length === b.length && a.every((r, i) => r === b[i])
 // Rows above the eyes: sprout, stem and Z — what identifies a pose.
 const top = (p) => p.slice(0, 14)
-const hasZ = (p) => p.some((r) => /[wh]/.test(r))
+// The honey Z: honey in the top 8 rows (the Z's own rows; no `w` survives).
+const hasZ = (p) => p.slice(0, 8).some((r) => /h/.test(r))
 
 describe('klay dashNight scenes', () => {
   for (const n of NAMES) {
-    it(`${n} is registered and is not a placeholder`, () => {
+    it(`${n} is registered`, () => {
       expect(ANIMATIONS[n]).toBeDefined()
-      expect(ANIMATIONS[n].placeholder).toBeUndefined()
     })
 
     it(`${n}: every frame faces left`, () => {
@@ -75,9 +75,14 @@ describe('klay dashNight scenes', () => {
       expect(f.klay.pose.some((r) => r.includes('w'))).toBe(false)
       for (const l of f.layers ?? []) expect(l.art.some((r) => r.includes('w'))).toBe(false)
     }
-    const zFrames = ANIMATIONS.moonsleep.frames.filter((f) => hasZ(f.klay.pose.slice(0, 8)))
+    const zFrames = ANIMATIONS.moonsleep.frames.filter((f) => hasZ(f.klay.pose))
     expect(zFrames.length).toBeGreaterThan(0)
     for (const f of zFrames) expect(f.klay.pose.slice(14).join('')).not.toMatch(/h/)
+  })
+
+  it('honeyZ only recolours the top 8 rows, and never a row with body pixels', () => {
+    const p = ['ww..', 'mw..', ...Array(6).fill('....'), 'ww..', 'ww..']
+    expect(honeyZ(p)).toEqual(['hh..', 'mw..', ...Array(6).fill('....'), 'ww..', 'ww..'])
   })
 
   it('moonsleep: the moon hangs in the upper left', () => {

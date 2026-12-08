@@ -6,10 +6,15 @@ import { BASE, SINK } from '../poses'
 // beat. No arms — the tap is all foot and body.
 
 // TAP_UP — BASE with his front (right, near-side) foot raised one logical
-// pixel: its bottom 2×2 row is cleared, the back foot stays planted. Derived
-// on the 2×2 grid; poses.js stays verbatim.
+// pixel: the bottom 2×2 row of the rightmost foot is cleared, the back foot
+// stays planted. Derived on the 2×2 grid; poses.js stays verbatim.
+const sole = BASE.at(-1)
+const FRONT_FOOT_END = sole.search(/\.*$/) // one past the front foot's last column
+const FRONT_FOOT_START = sole.lastIndexOf('.', FRONT_FOOT_END - 1) + 1
 const TAP_UP = BASE.map((row, y) =>
-  y >= BASE.length - 2 ? row.slice(0, 16) + '....' + row.slice(20) : row
+  y >= BASE.length - 2
+    ? row.slice(0, FRONT_FOOT_START) + '.'.repeat(FRONT_FOOT_END - FRONT_FOOT_START) + row.slice(FRONT_FOOT_END)
+    : row
 )
 
 const F = (pose, ms, beat) => ({ klay: { pose, x: 0 }, ms, beat })
@@ -24,5 +29,3 @@ const beat = [
 ]
 
 export const tap = { w: 24, h: 28, frames: [...beat, ...beat] }
-
-export { TAP_UP }

@@ -1,120 +1,178 @@
 ---
 name: klay
-description: Use when creating, editing, or animating Klay — Kolumn's pixel mascot — including new animations, expressions, poses, props, or wiring Klay into app UI. Covers the sprite format, palette rules, and authoring workflow. Character source of truth is docs/klay-bible.md.
+description: Use when creating, editing, or animating Klay — Kolumn's pixel mascot — including new animations, expressions, poses, props, or wiring Klay into app UI. Covers the engine, frame format, scene files, rule tests, preview tool and authoring workflow. Character source of truth is docs/klay-bible.md.
 ---
 
 # Klay — Kolumn's pixel mascot
 
 > **Character source of truth is `docs/klay-bible.md`.** Read it before any
-> character work. It describes Klay as a squat mossy rock creature in
-> three-quarter view with a side plane, three facings and an 18-animation
-> vocabulary. **The sprite in this repo is a different, flatter variant** —
-> 12×11, no side plane, no facings, 28 Kolumn-specific animations. That
-> divergence is documented at the end of the bible and is unresolved. This
-> file describes what is actually in `src/components/klay/`; where the two
-> disagree, the bible wins on character and this file wins on the code. Named Klay (Kolumn + clay, the Clawd naming
-recipe). He is the product metaphor made visible: something small, growing
+> character work: resolution, palette, eye grammar, facings, timing. The
+> code in `src/components/klay/` implements it (since 2026-12-08); the
+> owner-approved departures are listed in the bible's closing "This repo"
+> note and in the rules below. Where this file and the bible disagree on
+> character, the bible wins; on the code, this file wins.
+
+Klay is a squat mossy rock with a sprout on his head, two ink eyes and two
+stubby feet, drawn in three-quarter view facing right. Named Klay (Kolumn +
+clay). He is the product metaphor made visible: something small, growing
 into shape.
 
-## Non-negotiable rules
+**The shipped art is owner-approved, frame by frame.** `klayFrozen.test.js`
+fingerprints every composed frame and duration of every animation. A refactor
+must leave it green; changing art needs the owner's sign-off first, then
+update that one animation's hash.
 
-1. **Mauve (`m`) belongs to Klay alone.** Props, scenery, and effects NEVER
-   use mauve — they use honey/copper/sand/mist/charcoal/cream/lime. This is
-   palette reservation: Klay must pop in any scene.
-2. **Canonically Klay is 6 colors** (`docs/klay-bible.md` §3): leaf mid `o`,
-   leaf light `l`, leaf dark/stem `O`, body front `m`, body side plane `M`,
-   eyes `k`. The body's dark tone is **geometry** — the side plane you see
-   because he is in three-quarter view facing right — while the plant's dark
-   tone is **lighting from the upper left**. They shade in opposite
-   directions on purpose.
-   ⚠️ **The code in `src/components/klay/` has only `o l m k` and is flat.**
-   It predates the bible and is non-canonical. Do not cite it as the rule.
-3. **Mixed resolution**: chunky character, fine props. Canonically Klay is
-   authored on **12×14 and doubled to 24×28** (bible §2); props may be drawn
-   at true 24×28, because a 1px rod reads as a rod while the same rod on the
-   2×2 grid is a staircase. Never draw Klay at fine resolution.
-   ⚠️ **The code uses 12×11 coarse / 24×22 fine.** Non-canonical; see the
-   divergence table at the end of the bible.
-4. **Low frame rate is the charm**: 2–5 frames per animation, 150–600ms per
-   frame. Do not smooth, tween, or exceed ~6fps. Motion reads through pose
-   changes, not interpolation.
-5. **`k` is eyes and nothing else.** Every eye transform stays a one-liner
-   because of it; gear got its own chars (`d` lens, `b`/`B` headphones) so a
-   blink cannot erase it. Expressions come from the eye grammar below, sprout
-   posture, feet and body shifts — never from new anatomy.
-6. **The eye grammar** (bible §4), authored with normal eyes, everything else
-   derived: `blink()` eyeless, **blinks only**, 120–160ms; `droop()` half, for
-   tired or straining; `shut()` = `droop(shock())` for held sleep; `shock()`
-   doubled width, **damage and alarm only**.
-   - A blink is the **eyeless** face, not a dash. A dash held long reads as
-     asleep; only eyeless *short* reads as involuntary.
-   - **Square eyes are not cute.** Never use `shock()` for excitement, effort
-     or a pleasant surprise. Big happy reactions get marks beside the head —
-     the face stays intact.
-   - Any transform that *adds* pixels must grow **outward from the centre of
-     the face**, or the pair drifts off-centre.
+## Rules
 
-## Palette (hex)
+1. **No arms.** Every "hand" action is a lean, a bump, a dip or body contact;
+   a held prop rests against his silhouette edge (implied grip, bible §9–10).
+2. **Mauve (`m`, `M`) is Klay's alone.** Prop layers never use it.
+3. **`k` is eyes only.** Klay's eyes, plus the mushroom teammate's eyes —
+   a layer that draws `k` must carry `eyes: true`. Gear has its own chars
+   (`d`, `b`, `B`) so `blink()` can't erase it.
+4. **The eye grammar** (bible §4): poses are authored with normal eyes;
+   `blink()` (eyeless, 120–160 ms, blinks only), `droop()` (tired,
+   straining), `shut()` (held sleep), `shock()` (damage and alarm only —
+   never excitement; big happy reactions get honey marks beside the head).
+5. **Ruling 9 — eyes never touch the silhouette edge.** On a dark page an
+   edge eye vanishes and the head reads as notched. `insetEyes()` moves an
+   edge eye one logical pixel in; `LOOK_R_IN` is the bible `LOOK_R` with it
+   applied. Use it on any derived pose that puts an eye on the edge.
+6. **Teammates are mushrooms** (`scenes/mushroom.js`): copper cap, cream
+   spots, mist-edged cream stem, ink eyes, stubby feet, on the same 2×2
+   grid. They blink in their own colours (a frame with the eyes drawn
+   shut), never through `blink()`, and never at a badge's rest.
+7. **Honey (`h`) is the mark colour**: the "?" in `look`, the sleep Z,
+   Pro's sparkles. White FX `w` disappears on the cream page; the cheer
+   hearts are stripped where honey marks replace them.
+8. **Chunky Klay, fine props.** Klay is the bible's 12×14 art doubled to
+   24×28 — never draw him at fine resolution. Props are drawn at true fine
+   resolution as positioned layers; cream props need a mist `S` or charcoal
+   `K` edge to read on the cream page.
+9. **Low frame rate is the charm.** Durations, not a frame rate: blinks
+   120–160 ms, acts ~110–250 ms, holds long. Reactions are short; the
+   length goes into the stillness around them. Long loops get a fake-out.
+   Scatter one or two blinks through still stretches.
+10. **Poses stay verbatim.** `poses.js` is the bible art; new poses are
+    derived in scene code (`dip`, `insetEyes`, row splices), not edited in.
 
-| char | color | role |
-|------|-------|------|
-| `o` | #8BA32E olive | Klay stem |
-| `l` | #C2D64A lime | Klay leaves + rare prop accents |
-| `m` | #A8969E mauve | **Klay body front, Klay only** |
-| `M` | #8F8088 | **Klay body side plane** (canonical; absent from the code) |
-| `O` | #617023 | **leaf dark / stem** (canonical; absent from the code) |
-| `k` | #1B1B18 ink | **Klay eyes and nothing else** |
-| `w` | #FDFBF7 cream | props |
-| `h` | #D4A843 honey | props |
-| `c` | #C27A4A copper | props |
-| `s` | #E0DBD5 sand | props |
-| `K` | #5C5C57 charcoal | prop shading |
-| `S` | #C4BFB8 mist | prop shading |
+## Code map
 
-## Sprite format
+```
+src/components/klay/
+├── engine.js        PALETTE, KLAY_W/KLAY_H (24×28), blink droop shock shut,
+│                    front mirror face(pose, facing), composeFrame(anim, frame)
+├── poses.js         the bible poses, verbatim: BASE SINK SWAY WALK_L/R
+│                    LOOK_L/R SLEEP_* ALERT_* CHEER_* JUMP_* SPROUT_* BLOOM_*
+├── scenes/
+│   ├── index.js     LIVE_ANIMATIONS (the 23 names) + ANIMATIONS registry
+│   ├── idle.js      the fallback for unknown names
+│   ├── helpers.js   dip, insetEyes, LOOK_R_IN, cols/leftCols/rightCols
+│   ├── mushroom.js  dbl, mushroom(cap, stem)
+│   ├── loader.js    tap
+│   ├── lost.js      look
+│   ├── empty.js     converse, blueprint, duo
+│   ├── dashMorning.js / dashAfternoon.js / dashEvening.js / dashNight.js
+│   │                the dashboard slots (shared 56×28 canvas, grid/line/F)
+│   ├── billing.js   tier-free, tier-pro, tier-team
+│   └── upsell.js    scurry, tick-sweep, handshake, UPSELL_CANVAS/UPSELL_REST
+├── PixelKlay.jsx    plays an animation as SVG rects
+├── KlayStatic.jsx   still prop layers on a canvas (upsell station rest props)
+├── KlayJourney.jsx  the travelling upsell sprite
+└── useKlayJourney.js the upsell journey clock (DWELL_MS, TRAVEL_MS)
+```
 
-Frames are string grids; each char is a pixel, `.` = transparent.
-Coarse rows are 12 chars × 11 rows. Klay's anatomy in BASE pose:
-sprout rows y1–3 (tip `l`, leaves `lll`, stem `o`), pot rows y4–6
-(cols 3–8), eyes in y5, feet y7. Poses BASE / DOWN (1px lower) / UP1
-(1px higher) express bobbing and jumps.
+### Frame format
 
-Props go in a sparse `hi` object: `{ fineRowIndex: '24-char string' }`,
-drawn at half-pixel size after (in front of) the coarse layer.
+```js
+const anim = {
+  w, h,                     // fixed canvas in fine px, ≥ 24×28; never changes per frame
+  playOnce: { restFrom, blinkEveryMs: [4000, 6000] }, // optional: one-shot badges
+  frames: [{
+    klay: { pose, x, lift, facing },  // pose = 28 rows × 24 chars; feet on the
+                                      // canvas's bottom row (lift raises him);
+                                      // facing: undefined (right) | 'left' | 'front'
+    layers: [{ art, x, y, eyes }],    // fine-res props drawn over Klay, '.' clear
+    ms,                               // this frame's duration
+    beat: 'hold' | 'blink' | 'act',   // timing class the rule tests check
+  }],
+}
+```
 
-## Where things live
+`composeFrame(anim, frame)` returns the frame as `h` strings of `w` palette
+chars. Scenes share small builders: `F(pose, ms, beat, layers)` per file,
+`grid(w, h, paint)` and Bresenham `line()` (dashMorning) for procedural props
+(bible §9 — keep a rigid prop's tip on a fixed radius).
 
-- **Runtime source of truth**: `src/components/klay/klayAnimations.js`
-  (palette, poses, eye/blush constants, `frame()` helper, ANIMATIONS map)
-  and `src/components/klay/PixelKlay.jsx` (`<PixelKlay animation="tap" scale={8} />`).
-- **Design studio (browser, hot-reload)**: `docs/design-mockups/klay-detailed-props.html`
-  — 42 reference animations in the canonical style. Serve with
-  `python3 -m http.server 8899 --directory docs/design-mockups`.
-- **More references**: `potto-animations.html` (the core 12),
-  `klay-100.html` (100 expression/motion ideas, coarse-prop era).
-- Decision history: `pixel-cute-round.html` → `pixel-frog-bunny.html`
-  (S6 = standing Klay, S2 = sitting/feetless Klay for tiny/static uses).
+### Runtime
 
-## Authoring workflow for a new animation
+- `<PixelKlay animation="tap" px={2} label="Klay loading cards" />` —
+  `animation` is an `ANIMATIONS` key (unknown → `idle`); `px` is CSS px per
+  fine pixel (integer), so the svg is a constant `w*px × h*px`; `playOnce`
+  plays to `playOnce.restFrom` and rests there, blinking Klay every 4–6 s
+  (layers never blink); `paused` freezes; `label` is the accessible name;
+  `snap` (default on) nudges the svg onto whole CSS px. Reduced motion
+  stops the loop on the rest frame (`playOnce`) or frame 0.
+- `KlayStatic` draws prop layers alone; `KlayJourney` walks Klay between
+  station boxes (`scurry` in `steps(8, jump-start)`) and plays each
+  station's scene once, holding its last frame.
 
-1. Sketch frames in the design studio page first (copy an existing `A(...)`
-   entry in `klay-detailed-props.html`, edit the strings, save — browser
-   hot-reloads). Iterate until the motion reads.
-2. Port the frames into `ANIMATIONS` in `klayAnimations.js` using
-   `frame(BASE|DOWN|UP1, coarseOverrides, hiRows, ms)`. Reuse `EYES.*` and
-   `BLUSH` constants instead of retyping rows.
-3. Timing sanity: total loop 0.8–2.5s; hold the "resolution" frame longest
-   (e.g. hop's landing, grow's bloom).
-4. Verify in the app: add a `<PixelKlay animation="yourname" />` specimen to
-   `src/pages/BoardSkeletonSandbox.jsx` (dev-only, /sandbox/board-skeleton)
-   and look at it. Both themes.
-5. Accessibility: `PixelKlay` renders `role="img"` + `aria-label` — give
-   meaningful labels when the animation carries meaning ("Klay celebrating").
+### Placements
+
+| Where | Animation | px |
+|---|---|---|
+| BoardView (cards loading) | `tap` | 2 |
+| RouteLoadingShell (slow route) | `tap` | 3 |
+| NotFoundState inline / `/404` page | `look` | 2 / 3 |
+| ChatListPage / BuilderPage / WorkspacePage empty states | `converse` / `blueprint` / `duo` | 3 |
+| Dashboard greeting (one per slot per day, `utils/greeting.js`) | the 12 `dash*` scenes | 2 (≤ 56 px tall) |
+| Settings › Billing badge | `tier-free/pro/team`, `playOnce` | 2 |
+| Onboarding upsell tour | `converse`, `tick-sweep`, `handshake`, `scurry` | 2 |
+
+## Tests
+
+- `klayRules.test.js` — every live animation against the bible: no mauve in
+  layers, `k` only as eyes, blink frames (eyeless Klay or a teammate's own
+  blink, 120–160 ms), eyes never on the silhouette edge, everything fits its
+  canvas, dashboard scenes face left, cream props carry an edge, and timing
+  bands (loader 1–2 s; medium 4–8 s with ≥ 70% hold+blink and 1–2 blinks;
+  upsell ≤ 4.2 s acting by 500 ms; tier action pass ≤ 2 s; scurry 2×150 ms).
+  Each rule also has a bad fixture it must reject. A new animation needs a
+  band in `BANDS`.
+- `klayFrozen.test.js` — the art freeze (see above).
+- `klayScenes.<group>.test.js` — per-scene intent (what each story must show).
+- `klayRuntime.test.jsx`, `klayRegistry.test.js`, `klayEngine.test.js`,
+  `KlayStatic.test.jsx`, `KlayJourney.test.jsx`, `useKlayJourney.test.js`.
+
+## Preview tool
+
+```bash
+node scripts/klay-preview.mjs <name...> --out <dir> [--px N] [--group label]
+```
+
+Writes `<name>.svg` (animated, each frame its own ms) per name and one
+`<group>-sheet.png` contact sheet: every frame with its ms and beat, on the
+app's light and dark page colours (read from `src/index.css`), wrapping long
+rows. `--out` must be outside the repo (use the scratchpad). Needs system
+Chrome (playwright-core, `channel: 'chrome'`).
+
+## Authoring a new animation
+
+1. Read the bible, then the closest existing scene file — extend its
+   builders rather than inventing new ones.
+2. Author in the scene file for its placement; register it in
+   `scenes/index.js` (`LIVE_ANIMATIONS` + `ANIMATIONS`) and give it a band
+   in `klayRules.test.js`.
+3. Iterate with the preview tool at a large `--px`, then at the placement's
+   real px, in both page colours. Show the owner the sheet before wiring it.
+4. Add its fingerprint to `klayFrozen.test.js` once approved.
+5. Check it in the running app (the `verify` skill), light and dark; the
+   dev-only `/sandbox/board-skeleton` shows every animation side by side.
+6. Give `PixelKlay` a meaningful `label` when the animation carries meaning.
 
 ## Usage guidance
 
-Klay appears in *rare, meaningful* moments — route loader, empty states,
-404, celebrations — not on every surface. Loading = `grow` or `tap`;
-success = `hop`; error = `wilt`; long-idle = `sleep`. Keep him scarce so he
-stays special. Words next to Klay use the letter-wave treatment
-(`LetterWave`, tone="typing") — see `TypingIndicator.jsx`.
+Klay appears in rare, meaningful moments — loaders, empty states, not-found,
+the dashboard greeting, plan badges, the upsell — not on every surface. Keep
+him scarce so he stays special. Words next to a loading Klay use the letter
+wave (`ThinkingWave`).

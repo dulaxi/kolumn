@@ -1,6 +1,6 @@
 import { BASE, LOOK_L, WALK_L, WALK_R } from '../poses'
 import { blink } from '../engine'
-import { dip, LOOK_R_IN } from './lost'
+import { dip, LOOK_R_IN } from './helpers'
 import { converse } from './empty'
 import { grid, line } from './dashMorning'
 

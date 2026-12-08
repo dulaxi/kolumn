@@ -2,8 +2,14 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, act } from '@testing-library/react'
 import { createRef, useRef } from 'react'
 import KlayJourney from '../components/klay/KlayJourney'
+import useReducedMotion from '../hooks/useReducedMotion'
 
-afterEach(cleanup)
+vi.mock('../hooks/useReducedMotion', () => ({ default: vi.fn(() => false) }))
+
+afterEach(() => {
+  cleanup()
+  useReducedMotion.mockReturnValue(false)
+})
 
 const SCENES = ['converse', 'tick-sweep', 'handshake']
 
@@ -73,6 +79,21 @@ describe('KlayJourney', () => {
     }
   })
 
+  it('wraps in two jump-start halves: off the right edge, then in from the left', () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = render(<Harness canvas={{ w: 44, h: 36 }} journey={{ station: 0, phase: 'travel', reduced: false }} />)
+      const sprite = () => container.querySelector('[data-klay-box]').parentElement
+      expect(sprite().style.transition).toContain('steps(4, jump-start)') // first half: out
+      act(() => { vi.advanceTimersByTime(600) })
+      expect(sprite().style.transition).not.toContain('steps(') // the snap
+      act(() => { vi.advanceTimersByTime(50) }) // two animation frames
+      expect(sprite().style.transition).toContain('steps(4, jump-start)') // second half: in
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('glides in jump-start steps, so the last footfall lands before the scene starts (no arrival slide)', () => {
     const { container } = render(<Harness canvas={{ w: 44, h: 36 }} journey={{ station: 1, phase: 'travel', reduced: false }} />)
     const sprite = container.querySelector('[data-klay-box]').parentElement
@@ -101,6 +122,11 @@ describe('KlayJourney', () => {
 
   it('reduced motion stays parked on the paused first frame', () => {
     vi.useFakeTimers()
+    // The journey's `reduced` and PixelKlay's own hook read the same
+    // preference. With both on, only KlayJourney's `!reduced` guard keeps
+    // playOnce off — drop it and PixelKlay jumps to converse's rest (last)
+    // frame, bubbles and all, so this test fails.
+    useReducedMotion.mockReturnValue(true)
     try {
       const { container } = render(<Harness canvas={{ w: 44, h: 36 }} journey={{ station: 0, phase: 'perform', reduced: true }} />)
       play(5000)

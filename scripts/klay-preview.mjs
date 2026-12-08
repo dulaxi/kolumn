@@ -2,9 +2,11 @@
 // Klay preview: renders scenes for owner review rounds.
 //   node scripts/klay-preview.mjs <name...> [--out <dir>] [--px N] [--group <label>]
 // Writes <name>.svg (animated SMIL loop, each frame's own ms) per name and one
-// <group>-sheet.png (one row per animation, every frame left to right, light
-// #FAF8F6 and dark #1B1B18 pages side by side). Output defaults to
-// $TMPDIR/klay-preview and is refused inside the repo.
+// <group>-sheet.png (one block per animation, every frame left to right,
+// wrapping onto more rows past ~3800px; the app's light and dark pages side
+// by side, colours read from the theme tokens in src/index.css). Output
+// defaults to $TMPDIR/klay-preview and is refused inside the repo (checked
+// on real paths, so a symlink can't smuggle it in).
 import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
@@ -12,7 +14,16 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'))
+
+// realpath for a path that may not exist yet: resolve its nearest existing
+// ancestor, then re-append the rest.
+function realish(p) {
+  let cur = path.resolve(p)
+  const rest = []
+  while (!fs.existsSync(cur)) { rest.unshift(path.basename(cur)); cur = path.dirname(cur) }
+  return path.join(fs.realpathSync(cur), ...rest)
+}
 
 const args = process.argv.slice(2)
 const names = []
@@ -29,6 +40,7 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!names.length) { console.error('usage: klay-preview.mjs <name...> [--out dir] [--px N] [--group label]'); process.exit(1) }
 if (!(px > 0)) { console.error('--px must be a positive number'); process.exit(1) }
+out = realish(out)
 const rel = path.relative(root, out)
 if (rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))) {
   console.error(`refusing --out inside the repo: ${out}`); process.exit(1)
@@ -76,9 +88,9 @@ function animatedSvg(anim) {
     t += anim.frames[i].ms
     const t1 = t / total
     // discrete visibility: shown only between t0 and t1 of the loop
+    // (1 is always last: it is inserted last, or equals t1, the last frame's end)
     const kt = [...new Set([0, t0, t1, 1])]
     const values = kt.map((k) => (k >= t0 && k < t1 ? 'visible' : 'hidden'))
-    if (kt[kt.length - 1] !== 1) { kt.push(1); values.push('hidden') }
     return `<g visibility="hidden"><animate attributeName="visibility" dur="${total}ms" repeatCount="indefinite" calcMode="discrete" keyTimes="${kt.join(';')}" values="${values.join(';')}"/>${rects(r)}</g>`
   })
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${anim.w} ${anim.h}" width="${anim.w * px}" height="${anim.h * px}" shape-rendering="crispEdges">${groups.join('')}</svg>`
@@ -96,15 +108,30 @@ function sheetRows() {
       const f = anim.frames[i]
       return `<div class="cell"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${anim.w} ${anim.h}" width="${anim.w * px}" height="${anim.h * px}" shape-rendering="crispEdges">${rects(r)}</svg><div class="cap">${f.ms}ms ${f.beat}</div></div>`
     })
-    return `<div class="name">${n}${anim.placeholder ? ' (placeholder)' : ''}</div><div class="row">${cells.join('')}</div>`
+    return `<div class="name">${n}</div><div class="row">${cells.join('')}</div>`
   }).join('')
 }
 const body = sheetRows()
+
+// Page and caption colours: the app's own theme tokens, so the sheet shows
+// Klay on the real light and dark pages.
+const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8')
+const token = (selector, name) => {
+  const block = css.slice(css.indexOf(selector))
+  const m = block.slice(0, block.indexOf('}')).match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{3,8})`))
+  if (!m) { console.error(`token ${name} not found under ${selector}`); process.exit(1) }
+  return m[1]
+}
+const LIGHT = { page: token(':root, [data-theme="light"]', '--surface-page'), text: token(':root, [data-theme="light"]', '--text-secondary') }
+const DARK = { page: token('[data-theme="dark"]', '--surface-page'), text: token('[data-theme="dark"]', '--text-secondary') }
+// Wide sheets wrap: a row of frames breaks past MAX_ROW px, so a long or
+// large-px animation stays well inside Chrome's ~16k screenshot limit.
+const MAX_ROW = 3800
 const html = `<!doctype html><meta charset="utf-8"><style>
-body{margin:0;background:#FAF8F6;display:inline-flex;font:11px 'JetBrains Mono',ui-monospace,monospace}
-.page{padding:${GAP}px;box-sizing:border-box;flex:none}
-.light{background:#FAF8F6;color:#33303B}.dark{background:#1B1B18;color:#E0DBD5}
-.name{font-weight:700;margin:${GAP}px 0 6px}.row{display:flex;gap:${GAP}px}
+body{margin:0;background:${LIGHT.page};display:inline-flex;font:11px 'JetBrains Mono',ui-monospace,monospace}
+.page{padding:${GAP}px;box-sizing:border-box;flex:none;max-width:${MAX_ROW + 2 * GAP}px}
+.light{background:${LIGHT.page};color:${LIGHT.text}}.dark{background:${DARK.page};color:${DARK.text}}
+.name{font-weight:700;margin:${GAP}px 0 6px}.row{display:flex;flex-wrap:wrap;gap:${GAP}px}
 .cell{display:flex;flex-direction:column;align-items:center}.cap{margin-top:4px;white-space:nowrap}
 svg{display:block}
 </style><div class="page light" id="a">${body}</div><div class="page dark" id="b">${body}</div>`

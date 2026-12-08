@@ -1,19 +1,18 @@
 import { describe, it, expect } from 'vitest'
 import { ANIMATIONS } from '../components/klay/scenes/index'
+import { KX } from '../components/klay/scenes/dashMorning'
 
 // Task 8 — dashAfternoon group: `push-card`, `flow`, `progress`, one picked
 // per visit for the Dashboard's afternoon slot. Same perch as the morning
 // group: Klay at the right edge looking back at the content, so every frame
 // faces left and every prop sits on his left.
 const NAMES = ['push-card', 'flow', 'progress']
-const KX = 32 // Klay's rest x on the shared 56×28 dashboard canvas
 const width = (art) => Math.max(...art.map((r) => r.length))
 
 describe('klay dashAfternoon scenes', () => {
   for (const n of NAMES) {
-    it(`${n} is registered and is not a placeholder`, () => {
+    it(`${n} is registered`, () => {
       expect(ANIMATIONS[n]).toBeDefined()
-      expect(ANIMATIONS[n].placeholder).toBeUndefined()
     })
 
     it(`${n}: every frame faces left`, () => {

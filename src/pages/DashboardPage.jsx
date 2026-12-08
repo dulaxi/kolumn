@@ -9,7 +9,7 @@ import { useChatStore } from '../store/chatStore'
 import ChatInput from '../components/chat/ChatInput'
 import FreePlanPill from '../components/layout/FreePlanPill'
 import PixelKlay from '../components/klay/PixelKlay'
-import { getGreetingSlot, pickGreeting, pickKlay } from '../utils/greeting'
+import { getGreetingSlot, pickGreeting, pickKlay, DASHBOARD_KLAY_PX } from '../utils/greeting'
 import Button from '../components/ui/Button'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
 
@@ -103,7 +103,7 @@ export default function DashboardPage() {
         <div className="w-full relative mt-12">
           <PixelKlay
             animation={pickKlay(slot)}
-            px={2}
+            px={DASHBOARD_KLAY_PX}
             label={`Klay (${slot})`}
             className="absolute right-8 bottom-full pointer-events-none select-none"
           />

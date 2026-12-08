@@ -1,6 +1,7 @@
 import { BASE, LOOK_L, SPROUT_NUB, SPROUT_STEM, SPROUT_BUD, SPROUT_POP, CHEER_CROUCH, CHEER_HOP, CHEER_LAND } from '../poses'
 import { blink } from '../engine'
-import { dip, LOOK_R_IN } from './lost'
+import { dip, LOOK_R_IN } from './helpers'
+import { mushroom } from './mushroom'
 
 // billing — the plan badges in Settings › Billing (BillingSection renders
 // `<PixelKlay animation={`tier-${tier}`} playOnce px={2}/>`). One-shots: the
@@ -93,20 +94,8 @@ const tierPro = {
 // the three rest together. The small one blinks once in the pass, in its own
 // colours (Ruling 7); at rest only Klay blinks.
 
-// Same construction as empty.js's mushroom() (kept local — scene files are
-// independent; dedupe in T13): author on the 2×2 logical grid, double, then
-// edge the stem and feet — a cream pixel beside transparency, or on the
-// soles, becomes mist. The cap is copper and needs no edge.
-const dbl = (rows) => rows.flatMap((r) => { const s = [...r].map((c) => c + c).join(''); return [s, s] })
-const mushroom = (cap, stem) => {
-  const g = dbl([...cap, ...stem]).map((r) => [...r])
-  const at = (y, x) => g[y]?.[x] ?? '.'
-  const top = cap.length * 2
-  const last = g.length - 1
-  return g.map((r, y) =>
-    r.map((c, x) => (y >= top && c === 'C' && (at(y, x - 1) === '.' || at(y, x + 1) === '.' || y === last) ? 'S' : c)).join('')
-  )
-}
+// The mushroom is shared with `duo` (./mushroom): cap rows over stem rows on
+// the 2×2 logical grid, doubled, stem and feet edged in mist.
 
 // BIG — 9×8 logical (18×16 fine), stands on his left and faces right, at
 // him: a 6-wide stem under the cap's right side, eyes shifted right with a
@@ -145,7 +134,7 @@ const tierTeam = {
     F(LOOK_R_IN, 200, 'act', [big(), small()]),
     F(dip(BASE), 200, 'act', [big(), small()]), // a little nod
     F(BASE, 300, 'hold', [big(), small()]),
-    F(BASE, 140, 'hold', [big(), small(SMALL.length, SMALL_BLINK)]), // the small one blinks
+    F(BASE, 140, 'blink', [big(), small(SMALL.length, SMALL_BLINK)]), // the small one blinks
     F(BASE, 600, 'hold', [big(), small()]), // rest: the three of them
   ],
 }

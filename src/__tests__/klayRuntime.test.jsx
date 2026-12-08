@@ -34,6 +34,11 @@ const step = (ms) =>
   })
 
 describe('registry', () => {
+  it('no placeholders remain and only live names plus idle are registered', () => {
+    expect(Object.keys(ANIMATIONS).sort()).toEqual([...LIVE_ANIMATIONS, 'idle'].sort())
+    for (const [name, anim] of Object.entries(ANIMATIONS)) expect(anim.placeholder, name).toBeUndefined()
+  })
+
   it('every live name is registered', () => {
     expect(LIVE_ANIMATIONS).toHaveLength(23)
     for (const name of LIVE_ANIMATIONS) expect(ANIMATIONS[name], name).toBeDefined()
@@ -71,7 +76,7 @@ describe('PixelKlay rendering', () => {
       }
       unmount()
     }
-  })
+  }, 20000) // renders every frame of all 24 animations: ~0.8 s alone, slower under a loaded full run
 
   it('renders one rect per coloured pixel of the composed frame', () => {
     const { container } = render(<PixelKlay animation="tap" px={4} />)
@@ -101,7 +106,7 @@ describe('PixelKlay rendering', () => {
     const { container, rerender } = render(<PixelKlay animation="idle" />)
     // Each advance is its own act() so the passive-effect flush (which
     // schedules the *next* setTimeout) lands before the next advance.
-    // Walk idx to the last idle frame, past a placeholder's single frame.
+    // Walk idx to the last idle frame, then switch to tap mid-loop.
     const n = ANIMATIONS.idle.frames.length
     expect(n).toBeGreaterThan(1)
     for (let i = 0; i < n - 1; i++) step(ANIMATIONS.idle.frames[i].ms)
@@ -208,5 +213,49 @@ describe('PixelKlay playOnce', () => {
     const { container } = render(<PixelKlay animation="tier-free" playOnce />)
     expect(cellsOf(container, 3)).toEqual(cellsOfGrid(composeFrame(anim, anim.frames[anim.playOnce.restFrom])))
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('reduced motion without playOnce shows frame 0, even if it switches on mid-blink', () => {
+    vi.useFakeTimers()
+    const anim = ANIMATIONS.idle
+    const blinkAt = anim.frames.findIndex((f) => f.beat === 'blink')
+    expect(blinkAt).toBeGreaterThan(0)
+    const { container, rerender } = render(<PixelKlay animation="idle" />)
+    for (let i = 0; i < blinkAt; i++) step(anim.frames[i].ms)
+    expect(cellsOf(container, 3)).toEqual(cellsOfGrid(composeFrame(anim, anim.frames[blinkAt]))) // mid-blink
+    useReducedMotion.mockReturnValue(true)
+    rerender(<PixelKlay animation="idle" />)
+    expect(cellsOf(container, 3)).toEqual(cellsOfGrid(composeFrame(anim, anim.frames[0])))
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('PixelKlay whole-pixel placement', () => {
+  // Owner rule: sprites sit on whole CSS px. A centred sprite that lands on
+  // x 747.5 (the 1280px dashboard case) is nudged by the leftover fraction.
+  const at = (left, top) =>
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      // The nudge is a transform, which a real layout reports back in the rect.
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(this.style?.transform ?? '')
+      const [dx, dy] = m ? [+m[1], +m[2]] : [0, 0]
+      return { left: left + dx, top: top + dy, width: 72, height: 84, right: 0, bottom: 0, x: 0, y: 0 }
+    })
+
+  it('nudges a half-pixel sprite onto the grid', () => {
+    at(747.5, 300.25)
+    const { container } = render(<PixelKlay animation="tap" />)
+    expect(container.querySelector('svg').style.transform).toBe('translate(0.5px, -0.25px)')
+  })
+
+  it('leaves a whole-pixel sprite alone', () => {
+    at(748, 300)
+    const { container } = render(<PixelKlay animation="tap" />)
+    expect(container.querySelector('svg').style.transform).toBe('')
+  })
+
+  it('snap={false} opts out (KlayJourney: a travelling sprite)', () => {
+    at(747.5, 300)
+    const { container } = render(<PixelKlay animation="tap" snap={false} />)
+    expect(container.querySelector('svg').style.transform).toBe('')
   })
 })

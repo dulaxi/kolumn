@@ -1,6 +1,6 @@
 import { BASE } from '../poses'
 import { blink, droop } from '../engine'
-import { dip } from './lost'
+import { dip } from './helpers'
 import { MORNING_CANVAS, KX, F, LEAN, PEER, CHECK, grid, line } from './dashMorning'
 
 // dashEvening — the Dashboard greeting's evening slot (one picked per visit
@@ -10,8 +10,9 @@ import { MORNING_CANVAS, KX, F, LEAN, PEER, CHECK, grid, line } from './dashMorn
 // headroom — the slot has exactly 16px to the greeting. No arms: every
 // "hand" action is a lean or a bump.
 //
-// Evening winds the day down: holds run a touch longer than afternoon, and
-// each scene settles into a held droop() — tired, content eyes.
+// Evening winds the day down: each loop runs a touch longer than the
+// afternoon's (about 7.6–7.7 s against 6.8–7.3 s), and each scene settles
+// into a held droop() — tired, content eyes.
 
 const { h: H } = MORNING_CANVAS
 // TIRED — half-lidded, the evening settle (droop is for tired, bible §4).
@@ -28,18 +29,18 @@ const TIRED = droop(BASE)
 // boxes with a text line beside each.
 const LIST_W = 19
 const LIST_H = 20
-const BOX_X = 3 // box left, sheet coords
-const BOX_Y = [4, 9, 14] // box tops, sheet coords
+const TICKBOX_X = 3 // tick box left, sheet coords
+const TICKBOX_Y = [4, 9, 14] // tick box tops, sheet coords
 const TEXT = [8, 6, 7]
 const SHEET = grid(LIST_W, LIST_H, (put) => {
   for (let y = 1; y < LIST_H; y++)
     for (let x = 0; x < LIST_W; x++)
       put(x, y, y === 1 || y === LIST_H - 1 || x === 0 || x === LIST_W - 1 ? 'S' : 'C')
   for (let x = 7; x <= 11; x++) { put(x, 0, 'K'); put(x, 1, 'K') } // clip
-  BOX_Y.forEach((by, i) => {
+  TICKBOX_Y.forEach((by, i) => {
     for (let y = by; y < by + 4; y++)
-      for (let x = BOX_X; x < BOX_X + 4; x++)
-        put(x, y, y === by || y === by + 3 || x === BOX_X || x === BOX_X + 3 ? 'K' : 'C')
+      for (let x = TICKBOX_X; x < TICKBOX_X + 4; x++)
+        put(x, y, y === by || y === by + 3 || x === TICKBOX_X || x === TICKBOX_X + 3 ? 'K' : 'C')
     for (let x = 9; x < 9 + TEXT[i]; x++) put(x, by + 1, 'K')
   })
 })
@@ -53,7 +54,7 @@ const TICK = [...CHECK, '.'.repeat(CHECK[0].length)].map((r, y, rows) =>
   [...r].map((c, x) => (c === '.' && rows[y - 1]?.[x] === 'l' ? 'o' : c)).join('')
 )
 // tick(i) — the check over box i, overflowing it like a pen stroke.
-const tick = (i) => ({ art: TICK, x: LIST_X + BOX_X - 1, y: LIST_Y + BOX_Y[i] - 1 })
+const tick = (i) => ({ art: TICK, x: LIST_X + TICKBOX_X - 1, y: LIST_Y + TICKBOX_Y[i] - 1 })
 const ticked = (n) => [LIST, ...[0, 1, 2].slice(0, n).map(tick)]
 
 export const checklist = {
@@ -98,9 +99,9 @@ const LID_BOX = [
   'KKKKKKKKKKKKKKKK',
 ]
 const BOX_W = LID_BOX[0].length
-const BX = KX - 2 - BOX_W // 14: two columns of air; a two-column lean puts the lid flush
-const BY = H - LID_BOX.length // 18: the rim
-const BOX = { art: LID_BOX, x: BX, y: BY }
+const BOX_X = KX - 2 - BOX_W // 14: two columns of air; a two-column lean puts the lid flush
+const BOX_Y = H - LID_BOX.length // 18: the rim
+const BOX = { art: LID_BOX, x: BOX_X, y: BOX_Y }
 // The day's cards poking up out of the open box: cream, mist edge, a label.
 // No text dash — a lone charcoal dot on a card this small reads as an eye.
 const PEEK = {
@@ -110,16 +111,16 @@ const PEEK = {
     'SCCCS.SCCCS',
     'SCCCS.SCCCS',
   ],
-  x: BX + 1,
-  y: BY - 4,
+  x: BOX_X + 1,
+  y: BOX_Y - 4,
 }
 // lid(tip) — a copper board two pixels thick with a charcoal outline,
 // hinged on the rim at the box's near corner. Its tip stays on a fixed
 // radius (~13) from the hinge in every position (bible §9). The second
 // core pixel sits behind the line (left when steep, up when shallow), so
 // standing it lines up with the box's near edge and shut it sits on the rim.
-const HINGE = [BX + BOX_W - 2, BY - 1] // (28, 17)
-const LID_ORIGIN = [BX - 1, BY - 16] // layer origin covering every lid position
+const HINGE = [BOX_X + BOX_W - 2, BOX_Y - 1] // (28, 17)
+const LID_ORIGIN = [BOX_X - 1, BOX_Y - 16] // layer origin covering every lid position
 const lid = ([tx, ty]) => {
   const [ox, oy] = LID_ORIGIN
   const w = HINGE[0] - ox + 2
@@ -149,8 +150,8 @@ const LID_TILT = lid([HX - 4, HY - 12]) // the wobble
 const LID_HALF = lid([HX - 9, HY - 9]) // swinging over
 const LID_SHUT = lid([HX - 13, HY]) // flat on the rim
 // THUMP — mist puffs off both ends of the lid as it lands.
-const THUMP = { art: ['SS..............SS', '..S............S..'], x: BX - 2, y: BY - 5 }
-const DONE = { art: CHECK, x: BX + 4, y: BY - 9 }
+const THUMP = { art: ['SS..............SS', '..S............S..'], x: BOX_X - 2, y: BOX_Y - 5 }
+const DONE = { art: CHECK, x: BOX_X + 4, y: BOX_Y - 9 }
 
 const open = (l) => [BOX, PEEK, l]
 

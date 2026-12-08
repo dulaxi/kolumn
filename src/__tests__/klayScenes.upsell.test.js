@@ -13,9 +13,8 @@ const has = (rows, ch) => rows.some((r) => r.includes(ch))
 
 describe('klay upsell scenes', () => {
   for (const n of NAMES) {
-    it(`${n} is registered and not a placeholder`, () => {
+    it(`${n} is registered`, () => {
       expect(ANIMATIONS[n]).toBeDefined()
-      expect(ANIMATIONS[n].placeholder).toBeUndefined()
     })
   }
 
@@ -50,7 +49,7 @@ describe('klay upsell scenes', () => {
     for (const n of [...NAMES, 'converse']) for (const f of ANIMATIONS[n].frames) expect(f.klay.facing).toBeUndefined()
   })
 
-  // Ported from the old klayAnimations suite. Static (KlayStatic, resting)
+  // Ported from the retired klayAnimations.js suite. Static (KlayStatic, resting)
   // and animated (KlayJourney, performing) renders share one station box —
   // the crossfade between them is only pixel-invisible if each rest prop is
   // exactly one scene frame minus Klay, placed where the box draws it.

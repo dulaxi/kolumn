@@ -122,7 +122,7 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
       {canvas ? (
         <BoxedKlay canvas={canvas} animation={animation} playOnce={holdLast} paused={reduced} px={px} label={label} />
       ) : (
-        <PixelKlay animation={animation} playOnce={holdLast} paused={reduced} px={px} label={label} />
+        <PixelKlay animation={animation} playOnce={holdLast} paused={reduced} px={px} label={label} snap={false} />
       )}
     </div>
   )
@@ -144,7 +144,7 @@ function BoxedKlay({ canvas, animation, playOnce, paused, px, label }) {
           top: (canvas.h - anim.h) * px,
         }}
       >
-        <PixelKlay animation={animation} playOnce={playOnce} paused={paused} px={px} label={label} />
+        <PixelKlay animation={animation} playOnce={playOnce} paused={paused} px={px} label={label} snap={false} />
       </div>
     </div>
   )
