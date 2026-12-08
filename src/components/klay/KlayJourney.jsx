@@ -79,19 +79,24 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
     if (!isWrap) {
       // steps(8) over TRAVEL_MS (1200ms) = exactly 150ms/step — locked to
       // scurry's 150ms frame cadence so footfalls land on glide steps
-      // instead of fighting them.
-      setPos({ ...target, transition: `left ${TRAVEL_MS}ms steps(8)` })
+      // instead of fighting them. jump-start: each step lands at the START
+      // of its 150ms beat, so the last one lands at 1050ms and he treads
+      // one beat on the spot. With the default jump-end the last step lands
+      // at exactly 1200ms and races the journey timer that switches him to
+      // the scene — he'd start performing one step short, then slide.
+      setPos({ ...target, transition: `left ${TRAVEL_MS}ms steps(8, jump-start)` })
       return undefined
     }
     // Wrap: slide off the right edge, snap to just left of the container,
     // then walk in — always left→right, so no mirrored sprites needed.
-    // Each half is 600ms → steps(4) keeps the same 150ms step cadence.
+    // Each half is 600ms → steps(4) keeps the same 150ms step cadence (and
+    // jump-start, as above: he is fully off-right before the snap fires).
     const half = TRAVEL_MS / 2
-    setPos({ x: layout.width + 8, y: target.y, transition: `left ${half}ms steps(4)` })
+    setPos({ x: layout.width + 8, y: target.y, transition: `left ${half}ms steps(4, jump-start)` })
     const snap = setTimeout(() => {
       setPos({ x: -spriteW - 8, y: target.y, transition: 'none' })
       requestAnimationFrame(() =>
-        requestAnimationFrame(() => setPos({ ...target, transition: `left ${half}ms steps(4)` }))
+        requestAnimationFrame(() => setPos({ ...target, transition: `left ${half}ms steps(4, jump-start)` }))
       )
     }, half)
     return () => clearTimeout(snap)

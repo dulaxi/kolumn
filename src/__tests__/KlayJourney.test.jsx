@@ -72,4 +72,10 @@ describe('KlayJourney', () => {
       vi.useRealTimers()
     }
   })
+
+  it('glides in jump-start steps, so the last footfall lands before the scene starts (no arrival slide)', () => {
+    const { container } = render(<Harness canvas={{ w: 44, h: 36 }} journey={{ station: 1, phase: 'travel', reduced: false }} />)
+    const sprite = container.querySelector('[data-klay-box]').parentElement
+    expect(sprite.style.transition).toContain('steps(8, jump-start)')
+  })
 })
