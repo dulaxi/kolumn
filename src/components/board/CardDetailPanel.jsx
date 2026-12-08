@@ -479,8 +479,10 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
           )}
         </div>
 
-        {/* Content */}
-        <div className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar overflow-x-hidden mt-5">
+        {/* Content. -mx-2 px-2: list rows (checklist, files) bleed 8px past
+            the text edge so their hover fill has room for its rounded
+            corners; without it overflow-x-hidden clips them square. */}
+        <div className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar overflow-x-hidden mt-5 -mx-2 px-2">
           {/* Description — same DOM element across view + edit modes so the
               box never shifts on click; all three share one footprint. */}
           {editingDescription ? (
