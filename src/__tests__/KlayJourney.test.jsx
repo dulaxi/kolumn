@@ -7,7 +7,7 @@ afterEach(cleanup)
 
 const SCENES = ['converse', 'last-move', 'connect']
 
-function Harness({ journey }) {
+function Harness({ journey, canvas }) {
   const containerRef = useRef(null)
   const stationRefs = useRef([createRef(), createRef(), createRef()]).current
   return (
@@ -20,6 +20,7 @@ function Harness({ journey }) {
         containerRef={containerRef}
         stationRefs={stationRefs}
         scenes={SCENES}
+        canvas={canvas}
         label="Klay demonstrating Kolumn Pro features"
       />
     </div>
@@ -40,5 +41,20 @@ describe('KlayJourney', () => {
   it('renders when reduced motion parks the journey', () => {
     render(<Harness journey={{ station: 0, phase: 'perform', reduced: true }} />)
     expect(screen.getByRole('img', { name: 'Klay demonstrating Kolumn Pro features' })).toBeInTheDocument()
+  })
+
+  it('bottom-centres each scene in the station canvas so Klay keeps one floor', () => {
+    const canvas = { w: 44, h: 36 }
+    const { container, rerender } = render(<Harness canvas={canvas} journey={{ station: 0, phase: 'perform', reduced: false }} />)
+    const box = container.querySelector('[data-klay-box]')
+    expect(box.style.width).toBe('132px')
+    expect(box.style.height).toBe('108px')
+    // converse fills the box
+    let scene = container.querySelector('[data-klay-scene]')
+    expect([scene.style.left, scene.style.top]).toEqual(['0px', '0px'])
+    // the 24×28 walk sits bottom-centred: x (44-24)/2, y 36-28 (in Klay px ×3)
+    rerender(<Harness canvas={canvas} journey={{ station: 1, phase: 'travel', reduced: false }} />)
+    scene = container.querySelector('[data-klay-scene="scurry"]')
+    expect([scene.style.left, scene.style.top]).toEqual(['30px', '24px'])
   })
 })

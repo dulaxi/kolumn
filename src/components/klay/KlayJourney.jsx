@@ -18,8 +18,11 @@ const FADE_MS = 400
  *
  * `journey`: state from useKlayJourney ({ station, phase, reduced }).
  * `scenes`: ANIMATIONS key per station, e.g. ['converse', 'tick-sweep', 'handshake'].
+ * `canvas`: optional { w, h } in Klay pixels — the station box. Every scene
+ * (and the scurry walk) is drawn bottom-centred inside it, so Klay keeps
+ * the same floor and the same x whichever canvas the current scene has.
  */
-export default function KlayJourney({ journey, containerRef, stationRefs, scenes, px = 3, label = 'Klay' }) {
+export default function KlayJourney({ journey, containerRef, stationRefs, scenes, px = 3, label = 'Klay', canvas }) {
   // Widest canvas among the scenes: how far off-left the wrap must snap so
   // no part of the sprite shows before it walks back in.
   const spriteW = Math.max(...scenes.map((s) => (ANIMATIONS[s] || ANIMATIONS.idle).w)) * px
@@ -103,7 +106,33 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
       className="absolute z-10 pointer-events-none"
       style={{ left: pos.x, top: pos.y, opacity: hidden ? 0 : 1, transition }}
     >
-      <PixelKlay animation={animation} paused={reduced} px={px} label={label} />
+      {canvas ? (
+        <BoxedKlay canvas={canvas} animation={animation} paused={reduced} px={px} label={label} />
+      ) : (
+        <PixelKlay animation={animation} paused={reduced} px={px} label={label} />
+      )}
+    </div>
+  )
+}
+
+// The current scene, bottom-centred in the station box. Scenes are authored
+// with Klay centred on their own canvas (converse) or as a bare 24-wide
+// Klay (scurry), so centring every canvas in one box lines Klay up across
+// stops and the walk between them.
+function BoxedKlay({ canvas, animation, paused, px, label }) {
+  const anim = ANIMATIONS[animation] || ANIMATIONS.idle
+  return (
+    <div data-klay-box="" style={{ position: 'relative', width: canvas.w * px, height: canvas.h * px }}>
+      <div
+        data-klay-scene={animation}
+        style={{
+          position: 'absolute',
+          left: Math.round(((canvas.w - anim.w) / 2) * px),
+          top: (canvas.h - anim.h) * px,
+        }}
+      >
+        <PixelKlay animation={animation} paused={paused} px={px} label={label} />
+      </div>
     </div>
   )
 }

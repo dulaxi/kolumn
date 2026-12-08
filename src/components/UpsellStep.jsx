@@ -136,6 +136,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
           stationRefs={stationRefs}
           scenes={SCENES}
           px={KLAY_PX}
+          canvas={UPSELL_CANVAS}
           label="Klay demonstrating Kolumn Pro features"
         />
       </div>
