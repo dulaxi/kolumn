@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { ArrowElbowDownLeft, ArrowsDownUp, CardsThree, MagnifyingGlass } from '@phosphor-icons/react'
+import { CardsThree, X } from '@phosphor-icons/react'
 import DynamicIcon from './board/DynamicIcon'
 import { useBoardStore } from '../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import Modal from './ui/Modal'
+import { ICON_BTN } from '../constants/buttonStyles'
 
 export default function SearchDialog({ open, onClose }) {
   const [query, setQuery] = useState('')
@@ -127,29 +128,34 @@ export default function SearchDialog({ open, onClose }) {
     <Modal
       open={open}
       onClose={onClose}
-      contentClassName="flex items-start justify-center pt-[15vh]"
+      contentClassName="flex items-start justify-center pt-[18vh]"
       initialFocusRef={inputRef}
     >
-      {/* claude.ai search dialog (2026-12-07): r20, ring + raised shadow,
-          scope tabs, grouped 36px results, a key-hint footer. */}
+      {/* claude.ai search dialog (measured 2026-12-07): 672px, r20, 18vh
+          down. A bare 14px field with a ✕ on the right (no magnifier),
+          14px scope tabs over a divider, 12px group labels, 36px rows, and
+          a 42px footer of label + key-chip hints. 24px left gutter
+          throughout; rows inset 10px. */}
       <div
         className="relative w-full max-w-2xl mx-4 bg-[var(--surface-card)] rounded-[20px] shadow-[var(--overlay-ring),var(--shadow-raised)] overflow-hidden"
       >
-        <div className="flex items-center gap-3 px-4 h-14">
-          <MagnifyingGlass className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" />
+        <div className="flex items-center gap-3 pl-6 pr-3 pt-3 pb-2">
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search boards and cards"
+            placeholder="Search"
             aria-label="Search boards and cards"
-            className="flex-1 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-sm"
+            className="flex-1 h-7 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-sm"
           />
+          <button type="button" onClick={onClose} aria-label="Close search" className={ICON_BTN}>
+            <X size={20} />
+          </button>
         </div>
 
-        <div role="tablist" aria-label="Search scope" className="flex gap-1 px-3 pb-2">
+        <div role="tablist" aria-label="Search scope" className="flex gap-0.5 px-6 pb-3.5 border-b border-[var(--border-default)]">
           {[['all', 'All'], ['boards', 'Boards'], ['cards', 'Cards']].map(([value, label]) => (
             <button
               key={value}
@@ -157,7 +163,7 @@ export default function SearchDialog({ open, onClose }) {
               role="tab"
               aria-selected={scope === value}
               onClick={() => { setScope(value); inputRef.current?.focus() }}
-              className={`h-7 px-2.5 rounded-lg text-[13px] font-[450] transition-colors ${
+              className={`h-7 px-2.5 rounded-lg text-sm font-[450] cursor-pointer transition-colors ${
                 scope === value
                   ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
@@ -168,7 +174,7 @@ export default function SearchDialog({ open, onClose }) {
           ))}
         </div>
 
-        <div className="px-2 pb-2 overflow-y-auto" style={{ maxHeight: 'min(440px, 50vh)' }}>
+        <div className="px-2.5 pt-1 pb-2 overflow-y-auto" style={{ maxHeight: 'min(440px, 50vh)' }}>
           {results.length > 0 ? (
             <>
               {boardResults.length > 0 && (
@@ -199,20 +205,33 @@ export default function SearchDialog({ open, onClose }) {
           )}
         </div>
 
-        <div className="flex items-center gap-4 px-4 h-10 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
-          <span className="flex items-center gap-1"><ArrowsDownUp className="w-3 h-3" />Navigate</span>
-          <span className="flex items-center gap-1"><ArrowElbowDownLeft className="w-3 h-3" />Open</span>
-          <span><kbd className="font-mono">esc</kbd> Close</span>
+        <div className="flex items-center gap-5 pl-6 pr-4 h-[42px] border-t border-[var(--border-default)] text-xs text-[var(--text-muted)]">
+          <Hint label="Close"><Kbd>Esc</Kbd></Hint>
+          <Hint label="Navigate"><Kbd>↑</Kbd><Kbd>↓</Kbd></Hint>
+          <Hint label="Open"><Kbd>↵</Kbd></Hint>
         </div>
       </div>
     </Modal>
   )
 }
 
+// claude.ai key chip: 18px tall, 1px border, 4px radius, 12px.
+function Kbd({ children }) {
+  return (
+    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded border border-[var(--border-default)] px-[3px] font-sans text-xs leading-none text-[var(--text-muted)]">
+      {children}
+    </kbd>
+  )
+}
+
+function Hint({ label, children }) {
+  return <span className="flex items-center gap-1.5">{label}<span className="flex gap-0.5">{children}</span></span>
+}
+
 function ResultGroup({ label, children }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="px-3 pt-2 pb-1 text-xs text-[var(--text-muted)]">{label}</div>
+      <div className="px-3.5 pt-3 pb-2 text-xs text-[var(--text-muted)]">{label}</div>
       {children}
     </div>
   )
@@ -231,7 +250,8 @@ function ResultRow({ selected, onClick, icon, meta, children }) {
     >
       <span className="shrink-0 text-[var(--text-muted)] flex">{icon}</span>
       <span className="truncate flex-1 min-w-0">{children}</span>
-      {meta && <span className="text-xs text-[var(--text-muted)] shrink-0">{meta}</span>}
+      {meta && <span className="text-sm text-[var(--text-muted)] shrink-0">{meta}</span>}
+      {selected && <Kbd>↵</Kbd>}
     </button>
   )
 }

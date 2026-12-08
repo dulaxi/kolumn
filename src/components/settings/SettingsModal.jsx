@@ -9,7 +9,7 @@ import {
 } from '@phosphor-icons/react'
 import Modal from '../ui/Modal'
 import Input from '../ui/Input'
-import Button from '../ui/Button'
+import { ICON_BTN } from '../../constants/buttonStyles'
 import GeneralSection from './GeneralSection'
 import ProfileSection from './ProfileSection'
 import AccountSection from './AccountSection'
@@ -85,59 +85,65 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
 
   return (
     <Modal open={open} onClose={handleClose} ariaLabel="Settings">
-      {/* claude.ai settings structure (2026-12-07): 1024×800, r16, one
-          surface (nav and pane share it, no divider), ring + raised shadow.
-          Under 640px it stacks like claude.ai's phone settings: title + ✕,
-          full-width search, a sideways-scrolling row of section pills,
-          then the pane. */}
-      <div className="relative flex max-sm:flex-col h-[calc(100dvh-2rem)] max-h-[800px] w-[calc(100vw-2rem)] max-w-[1024px] overflow-hidden rounded-2xl bg-[var(--surface-sidebar)] shadow-[var(--overlay-ring),var(--shadow-raised)]">
-        {/* Left nav */}
-        <nav
-          aria-label="Settings sections"
-          className="flex w-[13.5rem] max-sm:w-full shrink-0 flex-col"
-        >
-          <h2 className="shrink-0 px-5 pt-5 pb-3 max-sm:pr-14 font-heading font-[425] text-[22px] leading-7 text-[var(--text-primary)]">Settings</h2>
-          <div className="shrink-0 px-3 pb-1 max-sm:px-5 max-sm:pb-3">
-            <Input
-              aria-label="Search settings"
-              placeholder="Search"
-              value={query}
-              onChange={handleQueryChange}
-              variant="filled"
-              leadingIcon={<MagnifyingGlass size={14} />}
-            />
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3 pt-1 max-sm:flex-none max-sm:overflow-x-auto max-sm:px-5 max-sm:py-0">
-            <ul className="flex flex-col gap-px max-sm:flex-row max-sm:gap-1">
-              {SECTIONS.map((section) => {
-                const ActiveIcon = section.icon
-                const active = section.id === activeId
-                const dimmed = !sectionMatches(section, query)
-                return (
-                  <li key={section.id} className="max-sm:shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setActiveId(section.id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex h-8 w-full cursor-pointer items-center gap-3 rounded-lg pl-2 pr-1.5 max-sm:w-auto max-sm:px-3 text-left text-sm font-[450] transition-colors ${
-                        active
-                          ? 'bg-[var(--surface-hover)] text-[var(--text-primary)]'
-                          : 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
-                      } ${dimmed ? 'opacity-40' : ''}`}
-                    >
-                      <ActiveIcon size={16} weight={active ? 'fill' : 'regular'} className="shrink-0 max-sm:hidden" />
-                      <span className="min-w-0 flex-1 truncate">{section.label}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        </nav>
+      {/* claude.ai settings (measured 2026-12-07): 1024×800, r16. A 44px
+          header bar (15px title + ✕) over a divider; a 212px nav on the
+          sidebar surface with a hairline on its right; the pane on the
+          card surface, 16px in. Under 640px the nav becomes a sideways
+          row of section pills above the pane. */}
+      <div className="relative flex flex-col h-[calc(100dvh-2rem)] max-h-[800px] w-[calc(100vw-2rem)] max-w-[1024px] overflow-hidden rounded-2xl bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)]">
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-[var(--border-default)] pl-4 pr-2">
+          <h2 className="text-[15px] font-[550] text-[var(--text-primary)]">Settings</h2>
+          <button type="button" onClick={handleClose} aria-label="Close settings" className={ICON_BTN}>
+            <X size={20} />
+          </button>
+        </div>
 
-        {/* Content pane */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-6 pt-12 max-sm:px-5 max-sm:pt-5">
+        <div className="flex min-h-0 flex-1 max-sm:flex-col">
+          {/* Left nav */}
+          <nav
+            aria-label="Settings sections"
+            className="flex w-[212px] max-sm:w-full shrink-0 flex-col bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] max-sm:border-r-0 max-sm:bg-transparent"
+          >
+            <div className="shrink-0 px-2 pt-3 pb-1 max-sm:px-4 max-sm:pb-3">
+              <Input
+                aria-label="Search settings"
+                placeholder="Search"
+                value={query}
+                onChange={handleQueryChange}
+                variant="filled"
+                leadingIcon={<MagnifyingGlass size={14} />}
+              />
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-2 pt-1 max-sm:flex-none max-sm:overflow-x-auto max-sm:px-4 max-sm:py-0">
+              <ul className="flex flex-col gap-px max-sm:flex-row max-sm:gap-1">
+                {SECTIONS.map((section) => {
+                  const ActiveIcon = section.icon
+                  const active = section.id === activeId
+                  const dimmed = !sectionMatches(section, query)
+                  return (
+                    <li key={section.id} className="max-sm:shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveId(section.id)}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex h-8 w-full cursor-pointer items-center gap-3 rounded-lg pl-2 pr-1.5 max-sm:w-auto max-sm:px-3 text-left text-sm font-[450] transition-colors ${
+                          active
+                            ? 'bg-[var(--surface-hover)] text-[var(--text-primary)]'
+                            : 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+                        } ${dimmed ? 'opacity-40' : ''}`}
+                      >
+                        <ActiveIcon size={16} weight={active ? 'fill' : 'regular'} className="shrink-0 max-sm:hidden" />
+                        <span className="min-w-0 flex-1 truncate">{section.label}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          </nav>
+
+          {/* Content pane */}
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-4 pb-6 max-sm:pt-5">
             {activeId === 'general' && (
               <>
                 <ProfileSection />
@@ -149,18 +155,6 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
             {activeId === 'billing' && <BillingSection onClose={handleClose} />}
           </div>
         </div>
-
-        {/* One ✕ for both layouts — top-right of the whole modal. */}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={handleClose}
-          aria-label="Close settings"
-          className="absolute right-3 top-3 max-sm:top-4"
-        >
-          {/* 20px X — claude.ai dialog close (button audit). */}
-          <X size={20} />
-        </Button>
       </div>
     </Modal>
   )

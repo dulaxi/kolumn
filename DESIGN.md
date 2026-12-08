@@ -157,10 +157,11 @@ Anything else is drift.
   - ⌘K search: 672px, 20px radius; All/Boards/Cards scope tabs; results
     grouped (boards answer from the first keystroke and list as recents
     when empty, cards from 2 characters); 36px rows; key-hint footer.
-  - Settings modal: 1024×800 max, 16px radius, one surface (nav and pane
-    undivided), a 22px "Settings" heading over the nav, 32px nav rows w450,
-    15px w550 section headings, undivided rows, `Input variant="filled"`
-    (28px, raised fill, no border until focus).
+    Refined 2026-12-08 (round 2, below).
+  - Settings modal: 1024×800 max, 16px radius, 32px nav rows w450, 15px
+    w550 section headings, `Input variant="filled"` (28px, raised fill, no
+    border until focus). Its shell and rows were redone 2026-12-08 (round 2,
+    below) — claude.ai had changed.
 - **Phones and tablets** (decided 2026-12-07, `/sandbox/mobile-match`, all B
   — claude.ai measured at 375 touch, 700, 767, 768):
   - **The sidebar docks from 701px** (`DOCKED_QUERY`, `useIsDesktop`), so a
@@ -280,6 +281,45 @@ Anything else is drift.
     card plus the themed `--shadow-raised`; its empty date reads "Deadline";
     Discard (`secondary`) before Save, no hairline above them.
   - The label-style and icon-style toggles are unchanged.
+- **Round 2: search, notifications, settings, home, workspace, empty
+  states** (decided 2026-12-08, before/after review at `/sandbox/round-2`,
+  all kept — claude.ai re-measured at 1440 dark that day):
+  - **⌘K search** sits at 18vh. Header: a bare 14px "Search" field at a 24px
+    left inset and an `ICON_BTN` ✕ — no magnifier. Scope tabs 28px, 14px /
+    450, over a hairline. Results inset 10px; group labels 12px muted on the
+    field's 24px edge; the selected row shows a `↵` key chip. Footer 42px
+    (24px left, 16px right, hairline top): Close `Esc` · Navigate `↑` `↓` ·
+    Open `↵`.
+  - **Key chips** (`Kbd` in `SearchDialog.jsx`): 18px tall, 18px min width,
+    12px sans, 1px `--border-default`, 4px radius, 3px side padding, muted.
+  - **Notifications** follow the menu vocabulary (claude.ai has no
+    notification panel): 360px panel with Popover's 6px padding; a 36px
+    one-line header (14px / 500 title, ghost "Mark all read"), no divider;
+    rows are 8px-radius with a hover fill and no dividers; 14px body with
+    names in primary ink, 12px muted meta, 16px icons; section labels 12px
+    muted sentence case. Unread is the dot alone — no tinted row fill.
+  - **Settings shell:** a 44px header bar (15px / 550 "Settings" left, 16px
+    in; `ICON_BTN` ✕ right) over a hairline. The 212px nav sits on
+    `--surface-sidebar` with a hairline on its right; the pane is the card
+    surface, 16px in. On phones the nav loses its fill and border.
+  - **Settings rows:** 12px above and below, a `--border-subtle` hairline
+    between rows (none above the first). Title 14px; description 14px
+    muted. Sections 40px apart. Billing and session-table text is 14px too.
+  - **Home** (claude.ai's home): greeting tops out at 32px, line-height 1.2.
+    Templates are claude.ai's "Recent" cards — 12px radius, 1px border, an
+    88px raised preview of the board's columns, then a 40px row of 14px
+    name + 13px muted meta (a Columns icon + count). Headed by "Start a
+    board" (14px / 450 muted) and a muted ghost "All boards" link, like
+    "Recent · View all". A "New board" card closes the row.
+  - **Workspace page** uses the settings vocabulary: 15px / 550 section
+    headings, 14px muted descriptions and emails, `--border-subtle` row
+    dividers, "Owner" as 12px muted text (no capitals badge).
+  - **`EmptyState`:** title in the heading face, 22px / 425, 28px line;
+    body 14px muted up to 448px; the action 20px below (claude.ai's empty /
+    not-found screen).
+  - **A muted ghost link:** `Button variant="ghost"` sets its own ink, and
+    two Tailwind colour classes resolve by stylesheet order, not
+    `className` order — put the muted colour on an inner `<span>`.
 
 ---
 

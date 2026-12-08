@@ -56,9 +56,9 @@ export default function BillingSection({ onClose }) {
             className="shrink-0"
           />
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">{info.label} plan</h3>
+            <h3 className="text-[15px] font-[550] text-[var(--text-primary)]">{info.label} plan</h3>
             <p className="text-sm text-[var(--text-primary)]">{info.includes}</p>
-            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            <p className="text-sm text-[var(--text-muted)]">
               {isPaid
                 ? 'Managed manually until Kolumn billing launches.'
                 : 'Upgrade to unlock every AI tool.'}

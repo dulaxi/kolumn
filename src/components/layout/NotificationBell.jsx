@@ -12,17 +12,18 @@ import Tooltip from '../ui/Tooltip'
 
 /* ─── shared bits used by both invitation + notification rows ───── */
 
+// Rows follow the Menu vocabulary (claude.ai menus): inset 8px-radius rows
+// with a hover fill, no dividers, 14px text, 16px icons, 12px meta.
 const ROW_BASE =
-  'flex items-start gap-2.5 w-full px-4 py-2.5 text-left ' +
-  'border-b border-[var(--border-subtle)] last:border-b-0 ' +
+  'flex items-start gap-3 w-full px-2.5 py-2 rounded-lg text-left ' +
   'transition-colors'
 
 const ICON_BASE = 'mt-0.5 shrink-0'
-const ICON_SIZE = 'w-3.5 h-3.5'
+const ICON_SIZE = 'w-4 h-4'
 
 function SectionLabel({ children }) {
   return (
-    <p className="px-4 pt-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+    <p className="px-2.5 pt-2 pb-1 text-xs text-[var(--text-muted)]">
       {children}
     </p>
   )
@@ -52,8 +53,8 @@ function InvitationRow({ icon, body, onAccept, onDecline }) {
     <div className={ROW_BASE}>
       <div className={ICON_BASE}>{icon}</div>
       <div className="flex-1 min-w-0">
-        <p className="text-[12px] text-[var(--text-secondary)] leading-snug">{body}</p>
-        <div className="flex items-center gap-1 mt-2">
+        <p className="text-sm leading-5 text-[var(--text-secondary)]">{body}</p>
+        <div className="flex items-center gap-1.5 mt-2">
           <AcceptButton onClick={onAccept} />
           <DeclineButton onClick={onDecline} />
         </div>
@@ -99,18 +100,18 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
   const finalTooltipPlacement = tooltipPlacement || (placement === 'top' ? 'top' : 'bottom')
 
   const panel = (
-    <div className="w-80 -m-1 overflow-hidden rounded-[10px]">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-subtle)]">
-        <span className="text-sm font-semibold text-[var(--text-primary)]">Notifications</span>
+    <div className="w-[360px]">
+      {/* Header — one 36px line, no divider (claude.ai menus). */}
+      <div className="flex items-center justify-between h-9 pl-2.5">
+        <span className="text-sm font-medium text-[var(--text-primary)]">Notifications</span>
         {unreadCount > 0 && (
-          <Button variant="ghost" size="sm" className="-mr-2" onClick={markAllAsRead}>
+          <Button variant="ghost" size="sm" onClick={markAllAsRead}>
             Mark all read
           </Button>
         )}
       </div>
 
-      <div className="max-h-80 overflow-y-auto">
+      <div className="max-h-96 overflow-y-auto subtle-scrollbar">
         {/* Invitations — actionable, sit at the top */}
         {invitationCount > 0 && (
           <>
@@ -124,7 +125,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                   icon={<Kanban className={`${ICON_SIZE} text-[var(--color-mauve)]`} />}
                   body={
                     <>
-                      <span className="font-medium">{inviter}</span> invited you to{' '}
+                      <span className="font-medium text-[var(--text-primary)]">{inviter}</span> invited you to{' '}
                       <span className="font-medium text-[var(--text-primary)]">{boardName}</span>
                     </>
                   }
@@ -144,19 +145,19 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                   key={`ws-inv-${inv.id}`}
                   type="button"
                   onClick={() => { setOpen(false); navigate('/workspace') }}
-                  className={`${ROW_BASE} hover:bg-[var(--surface-raised)] cursor-pointer`}
+                  className={`${ROW_BASE} hover:bg-[var(--surface-hover)] cursor-pointer`}
                 >
                   <div className={ICON_BASE}>
                     <Users className={`${ICON_SIZE} text-[var(--color-mauve)]`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] text-[var(--text-secondary)] leading-snug">
-                      <span className="font-medium">{inviter}</span> invited you to the{' '}
+                    <p className="text-sm leading-5 text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">{inviter}</span> invited you to the{' '}
                       <span className="font-medium text-[var(--text-primary)]">{wsName}</span> workspace
                     </p>
-                    <p className="inline-flex items-center gap-1 mt-1 text-[10px] font-medium text-[var(--text-muted)]">
+                    <p className="inline-flex items-center gap-1 mt-0.5 text-xs text-[var(--text-muted)]">
                       Manage in Workspace
-                      <ArrowRight className="w-3 h-3" weight="bold" />
+                      <ArrowRight className="w-3 h-3" />
                     </p>
                   </div>
                 </button>
@@ -191,20 +192,18 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                       }, 100)
                     }
                   }}
-                  className={`${ROW_BASE} hover:bg-[var(--surface-raised)] cursor-pointer ${
-                    !n.read ? 'bg-[var(--surface-raised)]' : ''
-                  }`}
+                  className={`${ROW_BASE} hover:bg-[var(--surface-hover)] cursor-pointer`}
                 >
                   <div className={ICON_BASE}>{icon}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] text-[var(--text-secondary)] leading-snug">
-                      <span className="font-medium">{n.actor_name || 'Someone'}</span>{' '}
+                    <p className="text-sm leading-5 text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">{n.actor_name || 'Someone'}</span>{' '}
                       {n.title}
                     </p>
                     {n.body && (
-                      <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{n.body}</p>
+                      <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">{n.body}</p>
                     )}
-                    <p className="text-[10px] text-[var(--text-faint)] mt-0.5">
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                     </p>
                   </div>
@@ -219,14 +218,14 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
 
         {/* Empty state — only when both sections are empty */}
         {isEmpty && (
-          <p className="px-4 py-8 text-sm text-[var(--text-muted)] text-center">No notifications yet</p>
+          <p className="px-2.5 py-8 text-sm text-[var(--text-muted)] text-center">No notifications yet</p>
         )}
       </div>
     </div>
   )
 
   return (
-    <Popover open={open} onOpenChange={setOpen} placement={popoverPlacement} panel={panel} panelClassName="p-0 overflow-hidden" className="inline-flex">
+    <Popover open={open} onOpenChange={setOpen} placement={popoverPlacement} panel={panel} className="inline-flex">
       <Tooltip content="Notifications" placement={finalTooltipPlacement} disabled={open}>
         <button
           type="button"

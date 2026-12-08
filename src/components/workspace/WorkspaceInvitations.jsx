@@ -37,8 +37,8 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
 
   return (
     <section className="mt-10">
-      <h2 className="text-sm font-semibold text-[var(--text-primary)]">Invite members</h2>
-      <p className="mt-1 text-xs text-[var(--text-muted)]">Enter an email. They'll join the workspace next time they sign in.</p>
+      <h2 className="text-[15px] font-[550] text-[var(--text-primary)]">Invite members</h2>
+      <p className="mt-0.5 text-sm text-[var(--text-muted)]">Enter an email. They'll join the workspace next time they sign in.</p>
 
       {/* noValidate: type="email" + the browser's own constraint check would
           block submit and show a native tooltip before our validation runs. */}
@@ -70,7 +70,7 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
           <div className="px-4 py-2 text-xs font-medium text-[var(--text-muted)] border-b border-[var(--border-default)]">
             Pending invitations
           </div>
-          <ul className="divide-y divide-[var(--border-default)]">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {sentInvitations.map((inv) => (
               <li key={inv.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-hover)] text-[var(--text-muted)]">

@@ -29,11 +29,10 @@ import { othersOnCard } from '../../store/presence'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { MODAL_EXIT_MS } from '../../constants/motion'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
-import { TOOLBAR_BTN, TOOLBAR_BTN_FILL, TOOLBAR_ICON_BTN, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
+import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 
 // The card dialog's controls borrow the page-header vocabulary: bare 28px
-// icon buttons (20px glyphs) and 28px soft-fill property chips.
-const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL}`
+// icon buttons (ICON_BTN, 20px glyphs) and 28px soft-fill property chips.
 const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
 const DESC_TEXT = 'text-[15px] leading-[21px] cursor-text whitespace-pre-wrap break-words'
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }

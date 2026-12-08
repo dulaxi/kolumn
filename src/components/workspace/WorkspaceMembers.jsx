@@ -7,12 +7,12 @@ import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 export default function WorkspaceMembers({ members, membersLoaded, currentUserId, isOwner, onRemove }) {
   return (
     <section className="mt-10">
-      <h2 className="text-sm font-semibold text-[var(--text-primary)]">Members</h2>
-      <p className="mt-1 text-xs text-[var(--text-muted)]">Everyone in this workspace can see all its boards and be assigned to cards.</p>
+      <h2 className="text-[15px] font-[550] text-[var(--text-primary)]">Members</h2>
+      <p className="mt-0.5 text-sm text-[var(--text-muted)]">Everyone in this workspace can see all its boards and be assigned to cards.</p>
 
       <div className="mt-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden">
         {!membersLoaded ? (
-          <ul className="divide-y divide-[var(--border-default)]">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {[0, 1].map((i) => (
               <li key={`sk-${i}`} className="flex items-center gap-3 px-4 py-3">
                 <Skeleton variant="circle" width={32} height={32} className="shrink-0" />
@@ -26,7 +26,7 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
         ) : members.length === 0 ? (
           <div className="p-4 text-sm text-[var(--text-muted)]">No members yet.</div>
         ) : (
-          <ul className="divide-y divide-[var(--border-default)]">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {members.map((m) => {
               const isSelf = m.user_id === currentUserId
               const bg = m.color || getAvatarColor(m.display_name || 'User')
@@ -46,11 +46,11 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                         {m.display_name}{isSelf ? ' (you)' : ''}
                       </span>
                       {m.role === 'owner' && (
-                        <span className="text-[10px] uppercase tracking-wide font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-hover)] text-[var(--text-muted)]">Owner</span>
+                        <span className="text-xs text-[var(--text-muted)]">Owner</span>
                       )}
                     </div>
                     {m.email && (
-                      <div className="text-xs text-[var(--text-muted)] truncate">{m.email}</div>
+                      <div className="text-sm text-[var(--text-muted)] truncate">{m.email}</div>
                     )}
                   </div>
                   {isOwner && m.role !== 'owner' && (
