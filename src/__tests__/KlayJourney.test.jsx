@@ -1,13 +1,13 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { render, screen, cleanup, act } from '@testing-library/react'
 import { createRef, useRef } from 'react'
 import KlayJourney from '../components/klay/KlayJourney'
 
 afterEach(cleanup)
 
-const SCENES = ['converse', 'last-move', 'connect']
+const SCENES = ['converse', 'tick-sweep', 'handshake']
 
-function Harness({ journey, canvas }) {
+function Harness({ journey, canvas, scenes = SCENES }) {
   const containerRef = useRef(null)
   const stationRefs = useRef([createRef(), createRef(), createRef()]).current
   return (
@@ -19,7 +19,7 @@ function Harness({ journey, canvas }) {
         journey={journey}
         containerRef={containerRef}
         stationRefs={stationRefs}
-        scenes={SCENES}
+        scenes={scenes}
         canvas={canvas}
         label="Klay demonstrating Kolumn Pro features"
       />
@@ -56,5 +56,20 @@ describe('KlayJourney', () => {
     rerender(<Harness canvas={canvas} journey={{ station: 1, phase: 'travel', reduced: false }} />)
     scene = container.querySelector('[data-klay-scene="scurry"]')
     expect([scene.style.left, scene.style.top]).toEqual(['30px', '24px'])
+  })
+
+  it('wraps off-left by the whole station box, not just the widest scene', () => {
+    vi.useFakeTimers()
+    try {
+      // scenes narrower (24) than the box (44): the snap must clear 44 × px
+      const { container } = render(
+        <Harness canvas={{ w: 44, h: 36 }} scenes={['scurry', 'scurry', 'scurry']} journey={{ station: 0, phase: 'travel', reduced: false }} />
+      )
+      act(() => { vi.advanceTimersByTime(600) })
+      const sprite = container.querySelector('[data-klay-box]').parentElement
+      expect(sprite.style.left).toBe(`${-(44 * 3) - 8}px`)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

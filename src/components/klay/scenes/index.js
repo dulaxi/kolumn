@@ -7,6 +7,7 @@ import { pushCard, flow, progress } from './dashAfternoon'
 import { checklist, boxLid, lastMove } from './dashEvening'
 import { lamplight, nightFocus, moonsleep } from './dashNight'
 import { tierFree, tierPro, tierTeam } from './billing'
+import { tickSweep, handshake, scurry } from './upsell'
 
 // The 23 animations the app plays, in build order. Each group task replaces
 // its placeholders with authored scenes; `idle` is always registered as the
@@ -66,4 +67,7 @@ export const ANIMATIONS = {
   'tier-free': tierFree,
   'tier-pro': tierPro,
   'tier-team': tierTeam,
+  'tick-sweep': tickSweep,
+  handshake,
+  scurry,
 }

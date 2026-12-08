@@ -12,9 +12,10 @@ const FADE_MS = 400
  * KlayJourney — the traveling upsell sprite. Absolutely positioned inside
  * `containerRef`'s element (must be position: relative); walks between the
  * `stationRefs` anchor boxes when they sit in one row, fades between them
- * when the cards are stacked. Each anchor must be sized to the PixelKlay
- * canvas (w*px × h*px of its scene) so sprite and KlayStatic
- * props align pixel-for-pixel.
+ * when the cards are stacked. With `canvas`, each anchor must be the station
+ * box (canvas.w*px × canvas.h*px) — KlayStatic draws resting props on the
+ * same box, so sprite and props align pixel-for-pixel. Without it, each
+ * anchor is sized to its own scene's canvas.
  *
  * `journey`: state from useKlayJourney ({ station, phase, reduced }).
  * `scenes`: ANIMATIONS key per station, e.g. ['converse', 'tick-sweep', 'handshake'].
@@ -23,9 +24,10 @@ const FADE_MS = 400
  * the same floor and the same x whichever canvas the current scene has.
  */
 export default function KlayJourney({ journey, containerRef, stationRefs, scenes, px = 3, label = 'Klay', canvas }) {
-  // Widest canvas among the scenes: how far off-left the wrap must snap so
-  // no part of the sprite shows before it walks back in.
-  const spriteW = Math.max(...scenes.map((s) => (ANIMATIONS[s] || ANIMATIONS.idle).w)) * px
+  // Width of what's actually drawn — the station box with `canvas`, else the
+  // widest scene: how far off-left the wrap must snap so no part of the
+  // sprite shows before it walks back in.
+  const spriteW = (canvas?.w ?? Math.max(...scenes.map((s) => (ANIMATIONS[s] || ANIMATIONS.idle).w))) * px
   const { station, phase, reduced } = journey
   const traveling = phase === 'travel' && !reduced
   const isWrap = traveling && station === 0
