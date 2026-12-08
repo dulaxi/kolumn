@@ -1,6 +1,6 @@
 import { BASE, LOOK_R, SWAY } from '../poses'
 import { blink } from '../engine'
-import { dip } from './lost'
+import { dip, insetEyes } from './lost'
 
 // dashMorning — the Dashboard greeting's morning slot (one picked per visit
 // by pickKlay). Rendered at px 2 at the right edge above the chat input, so
@@ -20,9 +20,9 @@ const F = (pose, x, ms, beat, layers) => ({ klay: { pose, x, facing: 'left' }, m
 // LEAN — SWAY: the sprout tips toward his front (left) as the body shifts in.
 const LEAN = SWAY
 // PEER — turned fully toward the props: SWAY's forward-leaning sprout with
-// LOOK_R's eyes (which, mirrored, sit at his front edge). Derived on the 2×2
-// grid; poses.js stays verbatim.
-const PEER = [...SWAY.slice(0, 12), ...LOOK_R.slice(12, 18), ...BASE.slice(18)]
+// LOOK_R's eyes, the front one inset off his silhouette edge (insetEyes) so
+// it reads on the dark page. Derived on the 2×2 grid; poses.js stays verbatim.
+const PEER = insetEyes([...SWAY.slice(0, 12), ...LOOK_R.slice(12, 18), ...BASE.slice(18)])
 
 // grid(w, h, paint) — a fine-resolution prop canvas painted point by point.
 const grid = (w, h, paint) => {

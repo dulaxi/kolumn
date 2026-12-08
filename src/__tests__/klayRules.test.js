@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { ANIMATIONS, LIVE_ANIMATIONS } from '../components/klay/scenes/index'
-import { KLAY_W, KLAY_H } from '../components/klay/engine'
+import { KLAY_W, KLAY_H, face } from '../components/klay/engine'
 
 // Rule tests guarding every Klay scene against the character bible. Each rule
 // is a small pure checker returning a list of problems; it runs over every
@@ -74,6 +74,25 @@ const checkers = {
       ? anim.frames.flatMap((f, i) => (f.klay && f.klay.facing !== 'left' ? [`frame ${i}: not facing left`] : []))
       : [],
 
+  // Eyes never touch the silhouette edge: on Klay's own composed rows (pose
+  // after face()), every `k` has `k`/`m`/`M` on both sides. An ink eye on the
+  // edge vanishes into the dark page and the head reads as notched. Blink
+  // frames have no `k`, so they pass trivially.
+  eyesInside: (anim) =>
+    anim.frames.flatMap((f, i) => {
+      if (!f.klay) return []
+      const rows = face(f.klay.pose, f.klay.facing)
+      const bad = []
+      rows.forEach((r, y) => {
+        for (let x = 0; x < r.length; x++) {
+          if (r[x] !== 'k') continue
+          for (const n of [r[x - 1] ?? '.', r[x + 1] ?? '.'])
+            if (!'kmM'.includes(n)) { bad.push(`frame ${i}: eye at row ${y} col ${x} touches the edge`); return }
+        }
+      })
+      return bad
+    }),
+
   creamHasEdge: (anim) =>
     layersOf(anim)
       .filter(({ l }) => has(l.art, 'C') && !has(l.art, 'S') && !has(l.art, 'K'))
@@ -132,6 +151,7 @@ const fixtures = {
   fitsCanvas: { ...base, frames: [fr({ layers: [{ art: ['CC'], x: 23, y: 0 }] })] },
   dashboardFacesLeft: { ...base, frames: [fr({ klay: { pose: GOOD_POSE, x: 0, facing: 'right' } })] },
   creamHasEdge: { ...base, frames: [fr({ layers: [{ art: ['CC'], x: 0, y: 0 }] })] },
+  eyesInside: { ...base, frames: [fr({ klay: { pose: ['mmkk', 'mmmm'], x: 0 } })] },
   timingBand: { ...base, frames: [fr({ ms: 9000 })] },
 }
 const fixtureName = { dashboardFacesLeft: 'sweep', timingBand: 'tap' }
@@ -153,6 +173,12 @@ describe('klay rule checkers bite on bad fixtures', () => {
     }
     expect(checkers.kOnlyAsEyes(ok)).toEqual([])
     expect(checkers.blinkFrames(ok)).toEqual([])
+  })
+
+  it('eyesInside accepts an eye with mauve on both sides, in either facing', () => {
+    const inset = ['mkkm', 'mmmm']
+    expect(checkers.eyesInside(anim([fr({ klay: { pose: inset, x: 0 } })]))).toEqual([])
+    expect(checkers.eyesInside(anim([fr({ klay: { pose: inset, x: 0, facing: 'left' } })]))).toEqual([])
   })
 
   // One fault per fixture: each violates exactly one sub-check.
@@ -208,6 +234,7 @@ describe('klay scene rules (non-placeholder animations)', () => {
     fitsCanvas: 'every frame fits its canvas',
     dashboardFacesLeft: 'dashboard scenes face left',
     creamHasEdge: 'cream props carry an edge',
+    eyesInside: 'eyes never touch the silhouette edge',
   }
   for (const [rule, title] of Object.entries(titles)) {
     it(title, () => {

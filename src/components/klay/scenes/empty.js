@@ -1,6 +1,6 @@
-import { BASE, LOOK_L, LOOK_R } from '../poses'
+import { BASE, LOOK_L } from '../poses'
 import { blink } from '../engine'
-import { dip } from './lost'
+import { dip, LOOK_R_IN } from './lost'
 
 // empty — the three story empty states, all via EmptyState at px 3:
 //   converse  — ChatListPage (also stop 1 of the Pro upsell tour, px 2)
@@ -146,10 +146,10 @@ export const blueprint = {
     F(BASE, 2, 200, 'act', ON(sheet(0))), // bump: body to the roll
     F(BASE, 0, 200, 'act', ON(sheet(8))), // it rolls out...
     F(BASE, 0, 200, 'act', ON(HEADERS)), // ...flat, headers first
-    F(LOOK_R, 0, 200, 'act', ON(COLUMNS)), // three columns
-    F(LOOK_R, 0, 1300, 'hold', ON(COLUMNS)), // looks it over
-    F(blink(LOOK_R), 0, 140, 'blink', ON(COLUMNS)),
-    F(LOOK_R, 0, 700, 'hold', ON(COLUMNS)),
+    F(LOOK_R_IN, 0, 200, 'act', ON(COLUMNS)), // three columns
+    F(LOOK_R_IN, 0, 1300, 'hold', ON(COLUMNS)), // looks it over
+    F(blink(LOOK_R_IN), 0, 140, 'blink', ON(COLUMNS)),
+    F(LOOK_R_IN, 0, 700, 'hold', ON(COLUMNS)),
     F(BASE, 0, 800, 'hold', ON(COLUMNS)),
   ],
 }
@@ -204,17 +204,17 @@ export const duo = {
     F(BASE, 0, 1000, 'hold'),
     F(BASE, 0, 200, 'act', [peek(MUSH_STEP, 8)]), // in from the right
     F(BASE, 0, 200, 'act', [peek(MUSH, 14)]),
-    F(LOOK_R, 0, 200, 'act', [at(MUSH)]), // arrives; Klay glances over
-    F(dip(LOOK_R), 0, 200, 'act', [at(MUSH)]), // a small nod
-    F(LOOK_R, 0, 1000, 'hold', [at(MUSH)]),
+    F(LOOK_R_IN, 0, 200, 'act', [at(MUSH)]), // arrives; Klay glances over
+    F(dip(LOOK_R_IN), 0, 200, 'act', [at(MUSH)]), // a small nod
+    F(LOOK_R_IN, 0, 1000, 'hold', [at(MUSH)]),
     F(BASE, 0, 900, 'hold', [at(MUSH)]), // together
     F(blink(BASE), 0, 140, 'blink', [at(MUSH)]),
     F(BASE, 0, 700, 'hold', [at(MUSH)]),
     F(BASE, 0, 140, 'hold', [at(MUSH_BLINK)]), // its blink, on its own beat
     F(BASE, 0, 900, 'hold', [at(MUSH)]),
     F(BASE, 0, 200, 'act', [at(MUSH_AWAY)]), // turns to go
-    F(LOOK_R, 0, 200, 'act', [peek(MUSH_AWAY_STEP, 14)]), // steps out; he watches
-    F(LOOK_R, 0, 200, 'act', [peek(MUSH_AWAY, 8)]),
-    F(LOOK_R, 0, 600, 'hold'),
+    F(LOOK_R_IN, 0, 200, 'act', [peek(MUSH_AWAY_STEP, 14)]), // steps out; he watches
+    F(LOOK_R_IN, 0, 200, 'act', [peek(MUSH_AWAY, 8)]),
+    F(LOOK_R_IN, 0, 600, 'hold'),
   ],
 }

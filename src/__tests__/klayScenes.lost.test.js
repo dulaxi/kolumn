@@ -12,10 +12,20 @@ describe('klay lost scenes', () => {
     expect(look.placeholder).toBeUndefined()
   })
 
-  it('look glances both ways: uses LOOK_L and LOOK_R', () => {
+  it('look glances both ways: uses LOOK_L and LOOK_R (front eye inset off the edge)', async () => {
+    const { LOOK_R_IN, insetEyes } = await import('../components/klay/scenes/lost')
     const poses = look.frames.map((f) => f.klay.pose)
     expect(poses).toContain(LOOK_L)
-    expect(poses).toContain(LOOK_R)
+    expect(LOOK_R_IN).toEqual(insetEyes(LOOK_R))
+    expect(poses).toContain(LOOK_R_IN)
+  })
+
+  it('insetEyes moves only an edge eye, one logical pixel in, same size', async () => {
+    const { insetEyes } = await import('../components/klay/scenes/lost')
+    expect(insetEyes(['..mmkkmmmmkk'])).toEqual(['..mmkkmmkkmm'])
+    expect(insetEyes(['kkmmmmkkmm..'])).toEqual(['mmkkmmkkmm..'])
+    expect(insetEyes(BASE)).toEqual(BASE) // BASE eyes already sit inside
+    expect(insetEyes(LOOK_L)).toEqual(LOOK_L)
   })
 
   it('look blinks once or twice, eyeless', () => {
@@ -37,7 +47,8 @@ describe('klay lost scenes', () => {
     expect(hasQ(look.frames[0])).toBe(false)
     expect(look.frames.some(hasQ)).toBe(true)
     const first = look.frames.findIndex(hasQ)
-    const firstLookR = look.frames.findIndex((f) => f.klay.pose === LOOK_R)
+    const { LOOK_R_IN } = await import('../components/klay/scenes/lost')
+    const firstLookR = look.frames.findIndex((f) => f.klay.pose === LOOK_R_IN)
     expect(first).toBeGreaterThan(firstLookR) // after the fake-out dart
     expect(hasQ(look.frames[look.frames.length - 1])).toBe(true) // stays through the settle
     for (const row of QUERY) expect(row).toMatch(/^[.h]+$/) // honey only
