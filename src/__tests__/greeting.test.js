@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
-import { getGreetingSlot, pickGreeting, pickKlay, GREETINGS, KLAY_BY_SLOT } from '../utils/greeting'
-import { ANIMATIONS } from '../components/klay/klayAnimations'
+import { getGreetingSlot, pickGreeting, pickKlay, GREETINGS, KLAY_BY_SLOT, DASHBOARD_KLAY_PX, DASHBOARD_KLAY_MAX_H } from '../utils/greeting'
+import { ANIMATIONS } from '../components/klay/scenes'
 
 describe('getGreetingSlot — the one clock everything reads', () => {
   test.each([
@@ -29,13 +29,19 @@ describe('getGreetingSlot — the one clock everything reads', () => {
 
 describe('KLAY_BY_SLOT — one work scene per greeting line', () => {
   test('every scene maps to an animation that exists in the runtime', () => {
-    // Contract with klayAnimations.js: a rename there must fail here,
+    // Contract with the scene registry: a rename there must fail here,
     // not silently render PixelKlay's idle fallback at 9am.
     for (const [slot, anims] of Object.entries(KLAY_BY_SLOT)) {
       for (const anim of anims) {
         expect(ANIMATIONS[anim], `slot "${slot}" → "${anim}"`).toBeDefined()
       }
     }
+  })
+
+  test('every dashboard scene renders at most 56px tall, 16px clear of the greeting', () => {
+    expect(DASHBOARD_KLAY_MAX_H).toBe(56)
+    for (const anims of Object.values(KLAY_BY_SLOT))
+      for (const anim of anims) expect(ANIMATIONS[anim].h * DASHBOARD_KLAY_PX, anim).toBeLessThanOrEqual(DASHBOARD_KLAY_MAX_H)
   })
 
   test('lines and scenes stay in lockstep — same slots, same lengths', () => {

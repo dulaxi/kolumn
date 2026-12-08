@@ -51,7 +51,7 @@ export default function BillingSection({ onClose }) {
           <PixelKlay
             animation={`tier-${tier}`}
             playOnce
-            scale={5}
+            px={2}
             label={`${info.label} plan mascot`}
             className="shrink-0"
           />

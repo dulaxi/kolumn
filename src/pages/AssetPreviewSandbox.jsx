@@ -127,15 +127,10 @@ function OgProduct({
 
 // C — Klay. The one thing no competitor can copy.
 //
-// Klay's coarse sprite has 3 empty rows below his feet (the anatomy stops
-// at row 7 of 0-indexed COARSE_ROWS=11 — see .claude/skills/klay). Cropping
-// the wrapper to exactly the foot row's height, instead of the sprite's
-// full bounding box, means the flex row's `items-end` aligns his actual
-// feet with the text block's baseline rather than with 3 rows of
-// transparent padding beneath them (previously read as "sits low").
-const KLAY_SCALE = 16
-const KLAY_FOOT_ROW = 7 // last non-transparent row in the coarse grid
-const KLAY_CROP_HEIGHT = (KLAY_FOOT_ROW + 1) * KLAY_SCALE
+// Bible Klay is bottom-anchored: his feet sit on the canvas's last row, so
+// the flex row's `items-end` aligns them with the text block's baseline
+// without any crop.
+const KLAY_PX = 8
 
 function OgKlay({ eyebrow = 'Support', title = 'What is Kolumn?' }) {
   const size = fitFontSize(title, [
@@ -148,8 +143,8 @@ function OgKlay({ eyebrow = 'Support', title = 'What is Kolumn?' }) {
     <div className="w-full h-full bg-[var(--surface-raised)] flex flex-col justify-between p-16">
       <KolumnLockup text={38} />
       <div className="flex items-end gap-12">
-        <div className="shrink-0 overflow-hidden" style={{ height: KLAY_CROP_HEIGHT }}>
-          <PixelKlay animation="idle" scale={KLAY_SCALE} paused />
+        <div className="shrink-0">
+          <PixelKlay animation="idle" px={KLAY_PX} paused />
         </div>
         <div className="min-w-0">
           <h1
@@ -177,7 +172,7 @@ function Markers() {
   return (
     <div className="max-w-2xl">
       <Row name="Klay, paused">
-        <PixelKlay animation="idle" scale={5} paused />
+        <PixelKlay animation="idle" px={2} paused />
       </Row>
       <Row name="Rule + mark">
         <span className="flex items-center gap-3 w-full">

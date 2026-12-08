@@ -9,7 +9,7 @@ import { useChatStore } from '../store/chatStore'
 import ChatInput from '../components/chat/ChatInput'
 import FreePlanPill from '../components/layout/FreePlanPill'
 import PixelKlay from '../components/klay/PixelKlay'
-import { getGreetingSlot, pickGreeting, pickKlay } from '../utils/greeting'
+import { getGreetingSlot, pickGreeting, pickKlay, DASHBOARD_KLAY_PX } from '../utils/greeting'
 import Button from '../components/ui/Button'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
 
@@ -92,21 +92,20 @@ export default function DashboardPage() {
         </div>
 
         {/* Chat input — Klay perches on its shoulder, reading the same
-            clock as the greeting words. The input's top edge is his FLOOR: BASE feet (grid rows 0-7,
-            8×6px at scale 6) sit flush on it via -top-12, and the card is
-            painted in front of him (it comes later in the DOM with its own
-            positioning context), so bobbing frames dip BEHIND the edge
-            instead of sliding onto the control. pointer-events-none: he
-            never costs a click. mt-8 on top of the parent's gap-6 gives
-            the greeting and Klay separate vertical bands: he stands 48px
-            (8 grid rows × 6px) above the input, so the 56px total gap
-            means no greeting line + name, however long, can reach him. */}
-        <div className="w-full relative mt-8">
+            clock as the greeting words. He stands flush on the input's top edge (bottom-full, no
+            margin: an 8px gap read as floating): every Klay frame puts his
+            feet on the canvas's bottom row, so taller scene frames grow
+            upward and never shift him.
+            pointer-events-none: he never costs a click. mt-12 on top of the
+            parent's gap-6 keeps the greeting and Klay in separate vertical
+            bands: at px 2 the dashboard canvas is 56px tall, inside the 72px
+            gap with 16px clear. */}
+        <div className="w-full relative mt-12">
           <PixelKlay
             animation={pickKlay(slot)}
-            scale={6}
+            px={DASHBOARD_KLAY_PX}
             label={`Klay (${slot})`}
-            className="absolute right-8 -top-12 pointer-events-none select-none"
+            className="absolute right-8 bottom-full pointer-events-none select-none"
           />
           <div className="relative">
             <ChatInput onSend={handleSubmit} docked={false} />
