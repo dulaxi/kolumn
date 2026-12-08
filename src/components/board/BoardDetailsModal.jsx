@@ -9,6 +9,7 @@ import DynamicIcon from './DynamicIcon'
 import IconPicker from './IconPicker'
 import { useBoardStore } from '../../store/boardStore'
 import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ICON_BTN } from '../../constants/buttonStyles'
 
 // Editing a board's name and icon in one place.
 //
@@ -72,9 +73,9 @@ export default function BoardDetailsModal({ board, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="shrink-0 flex items-center justify-center p-1 -m-1 rounded text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+            className={`${ICON_BTN} shrink-0 -mr-1 -my-1`}
           >
-            <X className="w-4 h-4" />
+            <X size={20} />
           </button>
         </div>
 

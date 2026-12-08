@@ -14,6 +14,7 @@ import QuickAddBar from './QuickAddBar'
 import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
   const [isAddingColumn, setIsAddingColumn] = useState(false)
@@ -209,9 +210,10 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
                     setNewColumnTitle('')
                     setIsAddingColumn(false)
                   }}
-                  className="p-1 rounded hover:bg-[var(--surface-hover)] text-[var(--text-muted)]"
+                  aria-label="Cancel"
+                  className={ROW_ICON_BTN}
                 >
-                  <X className="w-4 h-4" />
+                  <X size={20} />
                 </button>
               </div>
             </div>

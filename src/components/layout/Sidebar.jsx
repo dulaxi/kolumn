@@ -27,6 +27,7 @@ const SECTION_ICON_BTN =
 import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
+import { ICON_BTN } from '../../constants/buttonStyles'
 
 function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, menu }) {
   // No Tooltip on the row itself: the hover-revealed "Show/Hide" text IS the
@@ -342,9 +343,9 @@ export default function Sidebar() {
               type="button"
               onClick={closeMobileMenu}
               aria-label="Close sidebar"
-              className="size-8 grid place-items-center rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+              className={ICON_BTN}
             >
-              <X className="w-5 h-5" />
+              <X size={20} />
             </button>
           )}
           <button

@@ -6,6 +6,7 @@ import { X } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { useHeaderSlot } from './headerSlot'
+import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 // "Free plan · Upgrade" pill, centered in the 64px header bar (claude.ai
 // style). Renders only for free-tier users on desktop; portals into the
@@ -34,9 +35,9 @@ export default function FreePlanPill() {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Dismiss"
-          className="p-1 rounded hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+          className={`${SIDEBAR_ICON_BTN} -my-1`}
         >
-          <X className="w-3.5 h-3.5" />
+          <X size={16} />
         </button>
       </div>
     </div>,

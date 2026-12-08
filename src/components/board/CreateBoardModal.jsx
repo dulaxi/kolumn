@@ -9,6 +9,7 @@ import Input from '../ui/Input'
 import Tooltip from '../ui/Tooltip'
 import FieldError from '../ui/FieldError'
 import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ICON_BTN } from '../../constants/buttonStyles'
 
 const DEFAULT_COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
 
@@ -116,9 +117,9 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="h-8 w-8 rounded-md flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors -mx-2"
+              className={`${ICON_BTN} -mr-1`}
             >
-              <X className="w-5 h-5" />
+              <X size={20} />
             </button>
           </div>
 

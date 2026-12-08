@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatDistanceToNow } from 'date-fns'
-import { ArrowRight, At, Bell, ChatCircle, Check, Kanban, UserPlus, Users, X } from '@phosphor-icons/react'
+import { ArrowRight, At, Bell, ChatCircle, Check, Kanban, UserPlus, Users } from '@phosphor-icons/react'
 import { useNotificationStore } from '../../store/notificationStore'
 import { useBoardStore } from '../../store/boardStore'
 import { useBoardSharingStore } from '../../store/boardSharingStore'
 import { useWorkspacesStore } from '../../store/workspacesStore'
+import Button from '../ui/Button'
 import Popover from '../ui/Popover'
 import Tooltip from '../ui/Tooltip'
 
@@ -29,27 +30,18 @@ function SectionLabel({ children }) {
 
 function AcceptButton({ onClick }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex items-center gap-1 h-6 px-2 text-[11px] font-medium rounded-md bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow]"
-    >
-      <Check className="w-3 h-3" weight="bold" />
+    <Button size="sm" onClick={onClick}>
+      <Check size={16} />
       Accept
-    </button>
+    </Button>
   )
 }
 
 function DeclineButton({ onClick }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex items-center gap-1 h-6 px-2 text-[11px] font-medium rounded-md text-[var(--text-muted)] hover:text-[var(--color-copper)] hover:bg-[var(--surface-hover)] transition-colors"
-    >
-      <X className="w-3 h-3" weight="bold" />
+    <Button size="sm" variant="secondary" onClick={onClick}>
       Decline
-    </button>
+    </Button>
   )
 }
 
@@ -112,13 +104,9 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-subtle)]">
         <span className="text-sm font-semibold text-[var(--text-primary)]">Notifications</span>
         {unreadCount > 0 && (
-          <button
-            type="button"
-            onClick={markAllAsRead}
-            className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-          >
+          <Button variant="ghost" size="sm" className="-mr-2" onClick={markAllAsRead}>
             Mark all read
-          </button>
+          </Button>
         )}
       </div>
 

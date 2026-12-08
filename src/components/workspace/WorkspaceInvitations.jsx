@@ -4,6 +4,7 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../../utils/validation'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function WorkspaceInvitations({ sentInvitations, onInvite, onCancelInvitation }) {
   const [email, setEmail] = useState('')
@@ -83,9 +84,9 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
                   type="button"
                   onClick={() => onCancelInvitation(inv.id)}
                   aria-label="Cancel invitation"
-                  className="h-8 w-8 rounded-md inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                  className={ROW_ICON_BTN}
                 >
-                  <X className="w-4 h-4" />
+                  <X size={20} />
                 </button>
               </li>
             ))}

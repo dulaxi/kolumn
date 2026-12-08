@@ -12,6 +12,7 @@ import ConfirmModal from '../board/ConfirmModal'
 import SidebarBoardItem from './SidebarBoardItem'
 import DynamicIcon from '../board/DynamicIcon'
 import Tooltip from '../ui/Tooltip'
+import { ROW_ICON_BTN, SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 /**
  * WorkspaceSidebar — Claude skills/connectors style list of workspaces.
@@ -72,18 +73,18 @@ export default function WorkspaceSidebar() {
           type="button"
           onClick={() => { close(); navigate('/dashboard') }}
           aria-label="Back to dashboard"
-          className="inline-flex items-center justify-center h-8 w-8 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          className={ROW_ICON_BTN}
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft size={20} />
         </button>
         <span className="text-base font-semibold text-[var(--text-primary)] flex-1">Workspaces</span>
         <button
           type="button"
           onClick={() => setCreateModalOpen(true)}
           aria-label="Create workspace"
-          className="inline-flex items-center justify-center h-8 w-8 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          className={ROW_ICON_BTN}
         >
-          <Plus className="w-4 h-4" />
+          <Plus size={20} />
         </button>
       </div>
 
@@ -159,9 +160,9 @@ export default function WorkspaceSidebar() {
                             type="button"
                             onClick={(e) => { e.stopPropagation(); acceptBoardInvitation(inv.id) }}
                             aria-label={`Accept invitation to ${boardName}`}
-                            className="w-5 h-5 rounded inline-flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--border-default)] transition-colors"
+                            className={SIDEBAR_ICON_BTN}
                           >
-                            <Check className="w-3.5 h-3.5" weight="bold" />
+                            <Check size={16} />
                           </button>
                         </Tooltip>
                         <Tooltip content="Decline" placement="top">
@@ -169,9 +170,9 @@ export default function WorkspaceSidebar() {
                             type="button"
                             onClick={(e) => { e.stopPropagation(); declineBoardInvitation(inv.id) }}
                             aria-label={`Decline invitation to ${boardName}`}
-                            className="w-5 h-5 rounded inline-flex items-center justify-center text-[var(--text-faint)] hover:text-[var(--text-muted)] hover:bg-[var(--border-default)] transition-colors"
+                            className={SIDEBAR_ICON_BTN}
                           >
-                            <X className="w-3.5 h-3.5" weight="bold" />
+                            <X size={16} />
                           </button>
                         </Tooltip>
                       </span>

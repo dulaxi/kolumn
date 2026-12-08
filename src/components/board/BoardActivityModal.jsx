@@ -6,6 +6,7 @@ import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE } from '../../constants/activity'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { ICON_BTN } from '../../constants/buttonStyles'
 
 // Per-action icon (neutral color — the glyph alone carries the type).
 const ACTION_VISUALS = {
@@ -138,9 +139,9 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="h-8 w-8 rounded-md flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors -mx-2"
+            className={`${ICON_BTN} -mr-1`}
           >
-            <X className="w-5 h-5" />
+            <X size={20} />
           </button>
         </div>
 

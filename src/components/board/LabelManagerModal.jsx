@@ -10,6 +10,7 @@ import { useBoardStore } from '../../store/boardStore'
 import { LABEL_COLORS, LABEL_COLORS_LIGHT, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { LABEL_OUTLINE } from '../../utils/formatting'
 import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 // The board's label admin surface. Applying a label to a card is not this
 // component's job — LabelAutocomplete does that from the card, and links here
@@ -238,9 +239,9 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             type="button"
             onClick={() => setMenu(l.id, !menuOpen[l.id])}
             aria-label={`Options for ${l.text}`}
-            className="shrink-0 flex items-center justify-center p-1 -mr-1 rounded text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+            className={`${ROW_ICON_BTN} -mr-1`}
           >
-            <DotsThreeVertical className="w-4 h-4" />
+            <DotsThreeVertical size={20} />
           </button>
         </Menu>
       </li>
@@ -267,9 +268,9 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="shrink-0 p-1 -m-1 rounded text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+            className={`${ICON_BTN} shrink-0 -mr-1 -my-1`}
           >
-            <X className="w-4 h-4" />
+            <X size={20} />
           </button>
         </div>
 

@@ -158,7 +158,8 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
           aria-label="Close settings"
           className="absolute right-3 top-3 max-sm:top-4"
         >
-          <X size={16} />
+          {/* 20px X — claude.ai dialog close (button audit). */}
+          <X size={20} />
         </Button>
       </div>
     </Modal>

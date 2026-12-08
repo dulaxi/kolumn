@@ -217,6 +217,12 @@ Anything else is drift.
   (card edges, input hover) 14%. Never a solid grey in dark — a see-through
   line keeps the same contrast on every surface it crosses. The page canvas
   (`html, body`) follows the theme too, so no cream shows at overscroll.
+- **Text greys have the same contrast in both themes** (decided 2026-12-07,
+  `/sandbox/text-contrast`, all B). Light `--text-muted` #73716C (~4.6:1 on
+  the page) and `--text-faint` #8E8A84 (~3.2:1), matching dark's 4.8 / 3.1
+  and claude.ai's faintest light text (~3.4:1). Faint is the floor for any
+  readable text (placeholders, timestamps, counts); never go lighter. Check
+  a new text token's contrast in both themes, not just the one on screen.
 - **Page headers and toolbar controls** (decided 2026-12-07,
   `/sandbox/header-match`, all B — claude.ai Projects / Recents / Artifacts /
   Scheduled / Plugins at 1440):
@@ -297,6 +303,24 @@ Anything else is drift.
   - **Keyboard focus:** a real `outline`, 2px solid `--border-focus` (ink in
     light, near-white in dark), offset 4px. Never a lime ring; never a
     box-shadow ring (those vanish in forced-colors mode).
+  - **Icon buttons outside `Button`** (decided 2026-12-07,
+    `/sandbox/button-audit`, all B — measured on claude.ai's Search dialog,
+    Recents rows and sidebar). Use the constants in `buttonStyles.js`; never
+    size an icon button by padding (`p-1` / `p-1.5`).
+    - `ICON_BTN` — 28px, 8px radius, bare, 20px glyph, primary ink: dialog
+      close (X), standalone actions. Every dialog's X is this one button.
+    - `ROW_ICON_BTN` — the same 28px square in secondary ink, for actions
+      inside content rows (column + / ⋯, member remove, archived restore,
+      calendar month arrows, rename). 20px glyph. Destructive ones add a red
+      hover text; hover-revealed ones keep `opacity-0 group-hover:opacity-100`
+      plus `focus-visible:opacity-100`.
+    - `SIDEBAR_ICON_BTN` — 24px, 6px radius, 16px glyph: buttons inside a
+      sidebar row (invite accept/decline, dismiss, board icon). claude.ai's
+      sidebar row ⋯ and section + are this size.
+  - **Small text actions are `Button size="sm"`** (28px, 14px / 450): never
+    an 11–12px text link or a 24px mini-button. Ghost for quiet actions
+    (Mark all read, Clear, Today, Remove icon, Leave), secondary for the
+    second choice (Decline, Retry), primary for the one affirmative (Accept).
 - **Tooltips** replace `title=` attributes.
 - **Icons:** Phosphor only (`@phosphor-icons/react`; the `ph` icon font for
   DB-stored card icons). Prefer extending the vocabulary already in use.

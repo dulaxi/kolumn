@@ -2,6 +2,7 @@ import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
+import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 /**
  * Single board row used inside the sidebar lists.
@@ -54,6 +55,7 @@ export default function SidebarBoardItem({
           would crop the icon's Tooltip bubble to the width of icon + name
           (short names = clipped tooltip). */}
       <span className="flex items-center gap-2 min-w-0 flex-1">
+        {/* 24px hit area (claude.ai sidebar-row button) in the row's 20px icon slot. */}
         {editable ? (
           <Tooltip content="Change icon" placement="right">
             <button
@@ -63,8 +65,7 @@ export default function SidebarBoardItem({
                 onToggleIconPicker?.(board.id)
               }}
               aria-label="Change icon"
-              className="shrink-0 hover:bg-[var(--border-default)] rounded p-0.5 transition-colors flex items-center justify-center"
-              style={{ width: 20, height: 20 }}
+              className={`${SIDEBAR_ICON_BTN} -m-0.5`}
             >
               {iconGlyph}
             </button>

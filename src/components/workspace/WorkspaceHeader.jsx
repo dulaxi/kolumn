@@ -3,6 +3,7 @@ import { Cube, Pencil } from '@phosphor-icons/react'
 import Popover from '../ui/Popover'
 import WorkspaceColorPicker from './WorkspaceColorPicker'
 import { resolveWorkspaceColor } from '../../constants/colors'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function WorkspaceHeader({
   workspace,
@@ -92,9 +93,9 @@ export default function WorkspaceHeader({
                   type="button"
                   onClick={startRename}
                   aria-label="Rename workspace"
-                  className="h-7 w-7 rounded-md inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                  className={ROW_ICON_BTN}
                 >
-                  <Pencil className="w-3.5 h-3.5" />
+                  <Pencil size={20} />
                 </button>
               )}
             </>

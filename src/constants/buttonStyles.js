@@ -44,3 +44,21 @@ export const TOOLBAR_BTN_FILL_PRIMARY =
 // 14px icon, never the chip. Used by CardVisual and InlineCardEditor.
 export const CARD_CHIP =
   'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--surface-raised)] text-xs font-[450] text-[var(--text-secondary)]'
+
+// Icon buttons outside the toolbar (button audit, decided 2026-12-07,
+// /sandbox/button-audit — every value measured on claude.ai). Pair with a
+// 20px icon unless noted.
+//   ICON_BTN        — dialog close (X), standalone actions: 28px, 8px radius,
+//                     bare, primary ink. claude.ai's Search-dialog close.
+//   ROW_ICON_BTN    — actions inside a content row or header (column + / ⋯,
+//                     member remove, archived restore): same 28px box, quieter
+//                     secondary ink until hover. claude.ai's Recents row ⋯.
+//   SIDEBAR_ICON_BTN — buttons inside a sidebar row: 24px, 6px radius, 16px
+//                     icon (our sidebar's icon size). claude.ai's sidebar row ⋯.
+// Never size an icon button by padding (p-1) — the icon would set its size.
+export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL}`
+export const ROW_ICON_BTN =
+  `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]`
+export const SIDEBAR_ICON_BTN =
+  'relative flex items-center justify-center size-6 shrink-0 rounded-md cursor-pointer transition-colors duration-75 ' +
+  'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'

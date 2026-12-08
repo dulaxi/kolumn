@@ -6,6 +6,7 @@ import {
   PHOSPHOR_CATEGORIES,
   searchPhosphor,
 } from '../../data/phosphorIcons'
+import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 import Tooltip from '../ui/Tooltip'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
@@ -172,13 +173,9 @@ export default function IconPicker({ value, onChange, onClose }) {
         <div ref={gridScrollRef} className="flex-1 overflow-y-auto subtle-scrollbar px-3 pb-2">
           {/* Remove icon shortcut — only visible when one is currently set */}
           {value && !searchResults && (
-            <button
-              type="button"
-              onClick={() => { onChange(null); onClose() }}
-              className="mb-2 text-[11px] text-[var(--text-muted)] hover:text-[var(--label-red-text)] transition-colors cursor-pointer"
-            >
+            <Button variant="ghost" size="sm" className="mb-2 -ml-2.5" onClick={() => { onChange(null); onClose() }}>
               Remove icon
-            </button>
+            </Button>
           )}
 
           {searchResults ? (

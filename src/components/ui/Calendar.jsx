@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { CaretLeft, CaretRight } from '@phosphor-icons/react'
+import Button from './Button'
 import { addDays, addMonths, format, isSameDay, isSameMonth, isToday, parseISO, startOfMonth, startOfWeek } from 'date-fns'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 // Kolumn's own month calendar (replaces native <input type="date"> pickers).
 // Controlled: `value` is 'yyyy-MM-dd' (or ''/null), onChange fires with the
@@ -25,9 +27,9 @@ export default function Calendar({ value, onChange }) {
           type="button"
           onClick={() => setViewMonth((m) => addMonths(m, -1))}
           aria-label="Previous month"
-          className="h-7 w-7 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+          className={ROW_ICON_BTN}
         >
-          <CaretLeft className="w-3.5 h-3.5" weight="bold" />
+          <CaretLeft size={20} />
         </button>
         <span className="text-sm font-medium text-[var(--text-primary)]">
           {format(viewMonth, 'MMMM yyyy')}
@@ -36,9 +38,9 @@ export default function Calendar({ value, onChange }) {
           type="button"
           onClick={() => setViewMonth((m) => addMonths(m, 1))}
           aria-label="Next month"
-          className="h-7 w-7 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+          className={ROW_ICON_BTN}
         >
-          <CaretRight className="w-3.5 h-3.5" weight="bold" />
+          <CaretRight size={20} />
         </button>
       </div>
 
@@ -85,22 +87,14 @@ export default function Calendar({ value, onChange }) {
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--border-subtle)] px-1">
         <span>
           {value && (
-            <button
-              type="button"
-              onClick={() => onChange(null)}
-              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-            >
+            <Button variant="ghost" size="sm" onClick={() => onChange(null)}>
               Clear
-            </button>
+            </Button>
           )}
         </span>
-        <button
-          type="button"
-          onClick={() => onChange(format(new Date(), 'yyyy-MM-dd'))}
-          className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-        >
+        <Button variant="ghost" size="sm" onClick={() => onChange(format(new Date(), 'yyyy-MM-dd'))}>
           Today
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -18,6 +18,7 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Menu from '../ui/Menu'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
 
@@ -206,9 +207,9 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             onClick={handleCreateCard}
             disabled={creating}
             aria-label="Add task"
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-50"
+            className={`${ROW_ICON_BTN} disabled:opacity-50`}
           >
-            <Plus className="w-4 h-4" />
+            <Plus size={20} />
           </button>
           <Menu
             open={menuOpen}
@@ -259,9 +260,9 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Column options"
-              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors"
+              className={ROW_ICON_BTN}
             >
-              <DotsThree className="w-4 h-4" />
+              <DotsThree size={20} />
             </button>
           </Menu>
         </div>

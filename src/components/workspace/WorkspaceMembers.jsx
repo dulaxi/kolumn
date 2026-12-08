@@ -2,6 +2,7 @@ import { X } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import Skeleton from '../ui/Skeleton'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
+import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function WorkspaceMembers({ members, membersLoaded, currentUserId, isOwner, onRemove }) {
   return (
@@ -57,9 +58,9 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                       type="button"
                       onClick={() => onRemove(m.user_id)}
                       aria-label={`Remove ${m.display_name}`}
-                      className="h-8 w-8 rounded-md inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                      className={ROW_ICON_BTN}
                     >
-                      <X className="w-4 h-4" />
+                      <X size={20} />
                     </button>
                   )}
                 </li>

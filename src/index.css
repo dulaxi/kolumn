@@ -139,8 +139,8 @@ html, body {
 
   --text-primary: #1B1B18;
   --text-secondary: #5C5C57;
-  --text-muted: #8E8E89;
-  --text-faint: #C4BFB8;
+  --text-muted: #73716C;      /* was #8E8E89 (3.1:1) — now ~4.6:1 on page, matching dark */
+  --text-faint: #8E8A84;      /* was #C4BFB8 (1.7:1, near-invisible) — now ~3.2:1, matching dark */
 
   --accent-lime: #C2D64A;
   --accent-lime-dark: #A8BA32;
