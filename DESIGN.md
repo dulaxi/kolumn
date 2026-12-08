@@ -120,8 +120,9 @@ Named exceptions (allowed, don't spread):
 - Chat bubble: `rounded-[18px]` with a `rounded-br-[4px]` tail.
 - Collapsed QuickAdd pill: `rounded-[14px]`.
 - Landing hero illustration frames: 24px / 28px.
-- Landing sign-in card: 44px fields and buttons at `rounded-[0.6rem]` inside
-  the 32px card — mirrors claude.com's own auth card (§0).
+- Landing sign-in card and onboarding's terms / details cards: 44px fields
+  and buttons at `rounded-[0.6rem]` inside the 32px card — mirrors
+  claude.com's own auth card (§0).
 - Checkboxes 4px; micro marks (audio bars, inline highlights) 1–3px.
 
 Anything else is drift.
@@ -326,6 +327,28 @@ Anything else is drift.
   - **A muted ghost link:** `Button variant="ghost"` sets its own ink, and
     two Tailwind colour classes resolve by stylesheet order, not
     `className` order — put the muted colour on an inner `<span>`.
+- **Onboarding** (2026-12-08):
+  - **It follows the app theme.** Onboarding, `/plans` and `/upgrade/pro`
+    render outside `AppLayout`, which was the only theme owner; the boot
+    pick also pinned them light. So a dark-theme user got a light
+    onboarding. Every signed-in surface outside the shell now calls
+    `useAppTheme()` (`src/hooks/useAppTheme.js`, shared with `AppLayout`),
+    and `pickBootTheme`'s app paths include them. Public and auth pages
+    (`/`, marketing, `/forgot-password`, `/update-password`) stay light.
+  - **Terms and details are the auth card** — the named exception in §3,
+    shared with the landing sign-in card: 32px card, 1px border, no
+    shadow, 44px fields and buttons at 0.6rem.
+  - **The later steps use the app scale:** 40px `Button size="xl"`; the
+    name field is a centred 40px `Input`; the role picker is a 40px field
+    (8px, border → mist on hover, focus border); starter boards and the
+    disclaimer list are 12px tiles with a 1px border and no shadow. Every
+    step title is 32px (the plan step was 40).
+  - **The Pro upsell's accent is blue:** the tag of the card Klay is
+    performing at turns `--label-blue-bg/-text` (was lime). Card borders
+    and dividers are `--border-default`, no resting shadow. Klay's art and
+    geometry are untouched (station positions measured identical).
+  - Checkbox ticks use `--btn-primary-text` on `--btn-primary-bg`, so they
+    read in dark too; focus is the real 2px outline.
 
 ---
 

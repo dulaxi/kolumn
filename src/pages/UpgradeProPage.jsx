@@ -8,6 +8,7 @@ import { ArrowLeft, Check, CreditCard, Info } from '@phosphor-icons/react'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import { PRICING } from '../content/pricing'
+import { useAppTheme } from '../hooks/useAppTheme'
 
 const { proMonthlyUsd, proYearlyUsd, trialDays } = PRICING.limits
 const PRICES = {
@@ -16,6 +17,8 @@ const PRICES = {
 }
 
 export default function UpgradeProPage() {
+  // Signed-in page outside AppLayout: it owns the theme itself.
+  useAppTheme()
   const navigate = useNavigate()
   const location = useLocation()
   const setTier = useAuthStore((s) => s.setTier)

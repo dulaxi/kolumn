@@ -12,7 +12,7 @@ import Button from '../ui/Button'
 import InlineNotice from '../ui/InlineNotice'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useAuthStore } from '../../store/authStore'
-import { applyTheme } from '../../utils/theme'
+import { useAppTheme } from '../../hooks/useAppTheme'
 import { applyMotion } from '../../utils/motion'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
@@ -33,7 +33,6 @@ export default function AppLayout() {
   const profile = useAuthStore((s) => s.profile)
   const collapsed = useSettingsStore((s) => s.sidebarCollapsed)
   const workspaceSidebarOpen = useSettingsStore((s) => s.workspaceSidebarOpen)
-  const theme = useSettingsStore((s) => s.theme)
   const motion = useSettingsStore((s) => s.motion)
   const font = useSettingsStore((s) => s.font)
   const isDesktop = useIsDesktop()
@@ -51,19 +50,9 @@ export default function AppLayout() {
 
   const { showMigration, migrating, handleMigrate, handleSkipMigration } = useAppData()
 
-  // Apply the resolved theme; while set to 'system', follow OS changes live.
-  useEffect(() => {
-    applyTheme(theme)
-    if (theme !== 'system') return
-    const mql = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => applyTheme('system')
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
-  }, [theme])
-
-  // Public pages outside the app shell are pinned light (their CSS is not
-  // dark-ready) — restore light when the shell unmounts.
-  useEffect(() => () => applyTheme('light'), [])
+  // Apply the resolved theme (following the OS under 'system'); restores
+  // light on unmount for the public pages.
+  useAppTheme()
 
   useEffect(() => {
     applyMotion(motion)

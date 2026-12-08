@@ -50,6 +50,14 @@ describe('pickBootTheme', () => {
     expect(pickBootTheme('/settings', 'dark')).toBe('dark')
   })
 
+  test('signed-in pages outside the app shell use the saved theme too', () => {
+    // Onboarding, the plan picker and Pro checkout render outside AppLayout;
+    // they used to be pinned light, so a dark-theme user got a light page.
+    expect(pickBootTheme('/onboarding', 'dark')).toBe('dark')
+    expect(pickBootTheme('/plans', 'dark')).toBe('dark')
+    expect(pickBootTheme('/upgrade/pro', 'dark')).toBe('dark')
+  })
+
   test('app paths fall back to system when nothing is saved', () => {
     expect(pickBootTheme('/dashboard', undefined)).toBe('system')
     expect(pickBootTheme('/boards/abc', undefined)).toBe('system')
@@ -58,9 +66,7 @@ describe('pickBootTheme', () => {
 
   test('public paths are pinned light regardless of saved theme', () => {
     expect(pickBootTheme('/', 'dark')).toBe('light')
-    expect(pickBootTheme('/onboarding', 'dark')).toBe('light')
     expect(pickBootTheme('/update-password', 'dark')).toBe('light')
-    expect(pickBootTheme('/upgrade/pro', 'dark')).toBe('light')
     expect(pickBootTheme('/sandbox/landing-board', 'dark')).toBe('light')
   })
 })

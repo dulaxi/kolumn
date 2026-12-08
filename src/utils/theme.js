@@ -20,9 +20,10 @@ export function applyTheme(theme) {
 }
 
 // Boot-time theme pick: public/marketing routes are pinned light (their CSS
-// is not dark-ready); only the app shell routes are themed. AppLayout owns
-// theming after mount — this only covers the pre-paint of a hard load.
-const APP_PATH = /^\/(dashboard|boards|chat|build|workspace|settings)(\/|$)/
+// is not dark-ready); the app shell routes and the signed-in focused pages
+// outside it (onboarding, plan picker, Pro checkout) are themed. useAppTheme
+// owns theming after mount — this only covers the pre-paint of a hard load.
+const APP_PATH = /^\/(dashboard|boards|chat|build|workspace|settings|onboarding|plans|upgrade)(\/|$)/
 
 export function pickBootTheme(pathname, savedTheme) {
   return APP_PATH.test(pathname) ? savedTheme || 'system' : 'light'

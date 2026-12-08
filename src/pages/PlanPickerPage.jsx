@@ -7,6 +7,7 @@ import { showToast } from '../utils/toast'
 import { PLANS } from '../data/plans'
 import Button from '../components/ui/Button'
 import PlanPicker from '../components/PlanPicker'
+import { useAppTheme } from '../hooks/useAppTheme'
 
 // Standalone "Choose your plan" page, reached from the Billing pane's
 // Upgrade / Adjust plan button. Same picker UI as the onboarding 'plan'
@@ -16,6 +17,8 @@ import PlanPicker from '../components/PlanPicker'
 // Focused view: renders OUTSIDE AppLayout (no sidebar), matching
 // UpgradeProPage — see the /plans route in App.jsx.
 export default function PlanPickerPage() {
+  // Signed-in page outside AppLayout: it owns the theme itself.
+  useAppTheme()
   const navigate = useNavigate()
   const location = useLocation()
   const profile = useAuthStore((s) => s.profile)
