@@ -14,15 +14,23 @@ import { applyTheme } from '../utils/theme'
 // /plans. Public pages own their light theme instead (usePublicTheme.js), so
 // the theme is always set by whatever mounts, never by what leaves.
 // useLayoutEffect so the theme lands before the first paint.
-export function useAppTheme() {
+//
+// `light: true` pins light instead, for a surface that is only part-themed:
+// onboarding's pre-account steps (terms, details) stay light and switch to
+// the setting at the plan step — in the same layout effect, so no flash.
+export function useAppTheme({ light = false } = {}) {
   const theme = useSettingsStore((s) => s.theme)
 
   useLayoutEffect(() => {
+    if (light) {
+      applyTheme('light')
+      return
+    }
     applyTheme(theme)
     if (theme !== 'system') return
     const mql = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = () => applyTheme('system')
     mql.addEventListener('change', onChange)
     return () => mql.removeEventListener('change', onChange)
-  }, [theme])
+  }, [theme, light])
 }

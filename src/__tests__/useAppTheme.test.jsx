@@ -59,6 +59,31 @@ describe('useAppTheme', () => {
     expect(theme()).toBe('dark')
   })
 
+  test('light: true pins light, and switching it off applies the setting (onboarding steps)', () => {
+    // Onboarding: terms/details are pinned light, the plan step onward
+    // follows the setting. The switch must not need a remount.
+    useSettingsStore.setState({ theme: 'dark' })
+    const { rerender } = renderHook(({ light }) => useAppTheme({ light }), {
+      initialProps: { light: true },
+    })
+    expect(theme()).toBe('light')
+    rerender({ light: false })
+    expect(theme()).toBe('dark')
+  })
+
+  test("light: true under 'system' ignores the OS and does not listen", () => {
+    installMatchMedia(true)
+    useSettingsStore.setState({ theme: 'system' })
+    const { rerender } = renderHook(({ light }) => useAppTheme({ light }), {
+      initialProps: { light: true },
+    })
+    expect(theme()).toBe('light')
+    expect(mql.listeners.size).toBe(0)
+    rerender({ light: false })
+    expect(theme()).toBe('dark')
+    expect(mql.listeners.size).toBe(1)
+  })
+
   test('unmount leaves the theme alone (no reset to light)', () => {
     // Resetting on unmount painted a light frame between two dark pages
     // (e.g. Billing → /plans). The page that mounts owns the theme now.

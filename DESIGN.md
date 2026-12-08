@@ -354,6 +354,14 @@ Anything else is drift.
     theme on unmount: the page that mounts sets it. (An unmount reset
     painted a light Suspense frame between two dark pages, and a
     signed-out redirect from a themed path left `/` dark.)
+  - **Except the pre-account steps** (owner decision, 2026-12-08): terms
+    and details stay light; from the plan step on, onboarding follows the
+    app theme. Reason: there is no account yet, so they continue the
+    light landing page and auth card the visitor just came from.
+    `useAppTheme({ light })` switches in the same layout effect as the
+    step change (no flash), and `pickBootTheme` reads `?step=` so a hard
+    load boots the right theme (`isPreAccountStep` in
+    `src/lib/onboardingSteps.js`; a missing step means terms, so light).
   - **Terms and details are the auth card** — the named exception in §3,
     shared with the landing sign-in card: 32px card, 1px border, no
     shadow, 44px fields and buttons at 0.6rem.

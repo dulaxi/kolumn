@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import { trySeedOnboardingBoard } from '../lib/seedOnboardingBoard'
-import { resolveStepRedirect, STEPS } from '../lib/onboardingSteps'
+import { resolveStepRedirect, isPreAccountStep, STEPS } from '../lib/onboardingSteps'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Tooltip from '../components/ui/Tooltip'
@@ -37,8 +37,6 @@ const AUTH_FIELD = '!h-11 !rounded-[0.6rem] !text-base'
 const AUTH_BUTTON = 'w-full !h-11 !text-base !rounded-[0.6rem]'
 
 export default function OnboardingPage() {
-  // Signed-in page outside AppLayout: it owns the theme itself.
-  useAppTheme()
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -52,6 +50,12 @@ export default function OnboardingPage() {
   const initialStep = STEPS.includes(stepFromUrl) ? stepFromUrl : 'terms'
   const [step, setStep] = useState(initialStep) // 'terms' | 'details' | 'plan' | 'upsell' | 'disclaimer' | 'name' | 'role'
 
+  // Outside AppLayout, so it owns the theme. The pre-account steps (terms,
+  // details) stay light like the landing page and auth card they come from;
+  // from 'plan' on it follows the app theme. Layout effect: the switch lands
+  // in the same commit as the new step, before paint.
+  useAppTheme({ light: isPreAccountStep(step) })
+
   // Keep the URL in sync as the user advances, so refresh stays put and
   // the dev step-picker (below) reflects the current page.
   useEffect(() => {
@@ -63,7 +67,9 @@ export default function OnboardingPage() {
 
   // Step guard — prod only, so the DEV picker and design-review deep links
   // keep working. Pure logic lives in lib/onboardingSteps (unit-tested).
-  useEffect(() => {
+  // Layout effect so a redirect (e.g. a signed-in user landing on 'terms' →
+  // 'plan') re-renders before paint: the light terms step never shows.
+  useLayoutEffect(() => {
     if (import.meta.env.DEV) return
     const redirect = resolveStepRedirect(step, { user, profile })
     if (!redirect) return

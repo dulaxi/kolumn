@@ -53,11 +53,27 @@ describe('pickBootTheme', () => {
   test('signed-in pages outside the app shell use the saved theme too', () => {
     // Onboarding, the plan picker and Pro checkout render outside AppLayout;
     // they used to be pinned light, so a dark-theme user got a light page.
-    expect(pickBootTheme('/onboarding', 'dark')).toBe('dark')
+    expect(pickBootTheme('/onboarding', 'dark', '?step=plan')).toBe('dark')
+    expect(pickBootTheme('/onboarding', undefined, '?step=role')).toBe('system')
     expect(pickBootTheme('/plans', 'dark')).toBe('dark')
     expect(pickBootTheme('/upgrade/pro', 'dark')).toBe('dark')
     // dev-only sandbox that renders the same checkout page
     expect(pickBootTheme('/sandbox/upgrade-pro', 'dark')).toBe('dark')
+  })
+
+  test('onboarding pre-account steps boot light; plan onward boots themed', () => {
+    // terms/details stay light like the landing page and auth card; a
+    // missing or unknown ?step= renders terms, so it is light too.
+    expect(pickBootTheme('/onboarding', 'dark')).toBe('light')
+    expect(pickBootTheme('/onboarding', 'dark', '')).toBe('light')
+    expect(pickBootTheme('/onboarding', 'dark', '?step=terms')).toBe('light')
+    expect(pickBootTheme('/onboarding', 'dark', '?step=details')).toBe('light')
+    expect(pickBootTheme('/onboarding', undefined, '?step=bogus')).toBe('light')
+    for (const step of ['plan', 'upsell', 'disclaimer', 'name', 'role']) {
+      expect(pickBootTheme('/onboarding', 'dark', `?step=${step}`)).toBe('dark')
+    }
+    // other themed paths ignore the query
+    expect(pickBootTheme('/plans', 'dark', '?step=terms')).toBe('dark')
   })
 
   test('app paths fall back to system when nothing is saved', () => {
