@@ -7,6 +7,7 @@ import { showToast } from '../utils/toast'
 import { ArrowLeft, Check, CreditCard, Info } from '@phosphor-icons/react'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
+import { ICON_BTN } from '../constants/buttonStyles'
 import { PRICING } from '../content/pricing'
 import { useAppTheme } from '../hooks/useAppTheme'
 
@@ -61,21 +62,21 @@ export default function UpgradeProPage() {
 
   return (
     <div className="min-h-screen bg-[var(--surface-page)]">
-      {/* Back button — own row, top-left */}
+      {/* Back button — own row, top-left. ICON_BTN: 28px, 20px glyph. */}
       <div className="px-4 pt-4">
-        <Button
-          variant="ghost"
-          size="icon-md"
+        <button
+          type="button"
           onClick={() => navigate(-1)}
           aria-label="Back"
-          className="!rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className={ICON_BTN}
         >
-          <ArrowLeft size={20} weight="bold" />
-        </Button>
+          <ArrowLeft size={20} />
+        </button>
       </div>
 
+      {/* Page title: the app's 24px heading (DESIGN.md → page headers). */}
       <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8">
-        <h1 className="text-xl font-semibold text-[var(--text-primary)] leading-6 mb-8">
+        <h1 className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] mb-8">
           Configure your plan
         </h1>
 
@@ -102,7 +103,7 @@ export default function UpgradeProPage() {
 
             {/* ── Billing information ── */}
             <section>
-              <div className="text-[var(--text-primary)] text-base font-medium mb-4">Billing information</div>
+              <h2 className="text-[15px] font-[550] text-[var(--text-primary)] mb-3">Billing information</h2>
               <label htmlFor="invoice-name" className="block text-sm text-[var(--text-secondary)] mb-2">
                 Use a different name on invoices (optional)
               </label>
@@ -111,8 +112,8 @@ export default function UpgradeProPage() {
 
             {/* ── Payment method (Stripe Elements goes here later) ── */}
             <section>
-              <div className="text-[var(--text-primary)] text-base font-medium mb-4">Payment method</div>
-              <div className="flex items-start gap-3 p-4 bg-[var(--surface-raised)] rounded-lg border border-[var(--color-sand)]">
+              <h2 className="text-[15px] font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
+              <div className="flex items-start gap-3 p-4 bg-[var(--surface-raised)] rounded-xl border border-[var(--border-default)]">
                 <CreditCard size={20} weight="regular" className="text-[var(--text-muted)] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="flex-1 text-sm text-[var(--text-secondary)] leading-relaxed">
                   <span className="font-medium text-[var(--text-primary)]">Early access — no card required yet.</span>{' '}
@@ -124,7 +125,8 @@ export default function UpgradeProPage() {
 
           {/* ── Right column: sticky order summary ── */}
           <aside className="min-w-0 md:sticky md:top-8 md:self-start">
-            <div className="rounded-3xl border border-[var(--color-sand)] bg-[var(--surface-card)] p-6 sm:p-8 shadow-[0_4px_24px_rgba(27,27,24,0.10)]">
+            {/* Upsell card: 24px radius, 1px border, no resting shadow. */}
+            <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8">
               <h2 className="font-heading font-[425] text-[22px] text-[var(--text-primary)]">Pro plan</h2>
 
               <div className="flex flex-col gap-2 pt-6 text-sm text-[var(--text-secondary)]">
@@ -157,7 +159,7 @@ export default function UpgradeProPage() {
               </div>
 
               {/* ── Renewal info ── */}
-              <div className="flex items-start gap-3 p-4 my-5 border border-[var(--color-sand)] bg-[var(--surface-raised)] rounded-xl text-sm text-[var(--text-secondary)]">
+              <div className="flex items-start gap-3 p-4 my-5 border border-[var(--border-default)] bg-[var(--surface-raised)] rounded-xl text-sm text-[var(--text-secondary)]">
                 <Info size={18} weight="regular" className="text-[var(--text-muted)] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="leading-relaxed">
                   {trial
@@ -178,10 +180,10 @@ export default function UpgradeProPage() {
                   aria-hidden="true"
                   className={[
                     'shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center rounded-[4px] border transition-colors',
-                    'peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--text-primary)]/30 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--surface-card)]',
+                    'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]',
                     agreed
                       ? 'bg-[var(--text-primary)] border-[var(--text-primary)]'
-                      : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--text-muted)]',
+                      : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--color-mist)]',
                   ].join(' ')}
                 >
                   {agreed && <Check size={12} weight="bold" className="text-[var(--surface-page)]" />}
@@ -221,14 +223,16 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
       aria-pressed={selected}
       aria-label={`Select ${label} billing`}
       className={[
+        // A 16px tile. Selected = mauve-cream ("you are here") with the
+        // focus-ink edge; focus is Button's real outline.
         'relative flex flex-col gap-1 rounded-2xl px-5 py-4 items-start text-left transition-colors cursor-pointer',
-        'border focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-page)]',
+        'border focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]',
         selected
-          ? 'bg-[var(--color-mauve-wash)] border-[var(--color-mauve)]'
-          : 'bg-[var(--surface-card)] border-[var(--color-sand)] hover:border-[var(--text-muted)]',
+          ? 'bg-[var(--color-mauve-cream)] border-[var(--border-focus)]'
+          : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--color-mist)]',
       ].join(' ')}
     >
-      <div className="mb-2 flex w-full items-center justify-between gap-2">
+      <div className="mb-2 flex h-5 w-full items-center justify-between gap-2">
         {/* Custom radio circle — fills with ink when selected */}
         <span
           aria-hidden="true"
@@ -241,7 +245,8 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
         </span>
 
         {badge && (
-          <span className="px-2 py-0.5 text-xs font-medium rounded-md bg-[var(--text-primary)] text-[var(--surface-page)]">
+          // Upsell accent: blue, mono badge chrome (DESIGN.md §1–2).
+          <span className="px-1.5 py-0.5 font-mono text-xs rounded-md bg-[var(--label-blue-bg)] text-[var(--label-blue-text)]">
             {badge}
           </span>
         )}

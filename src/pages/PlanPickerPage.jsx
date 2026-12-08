@@ -5,7 +5,7 @@ import { ArrowLeft } from '@phosphor-icons/react'
 import { useAuthStore } from '../store/authStore'
 import { showToast } from '../utils/toast'
 import { PLANS } from '../data/plans'
-import Button from '../components/ui/Button'
+import { ICON_BTN } from '../constants/buttonStyles'
 import PlanPicker from '../components/PlanPicker'
 import { useAppTheme } from '../hooks/useAppTheme'
 
@@ -64,15 +64,13 @@ export default function PlanPickerPage() {
   return (
     <div className="min-h-screen bg-[var(--surface-page)]">
       <header className="relative flex w-full items-center justify-center pb-5 pt-8">
-        <Button
-          variant="ghost"
-          size="icon-md"
-          onClick={goBack}
-          aria-label="Back"
-          className="absolute left-4 top-8 !rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-        >
-          <ArrowLeft size={20} weight="bold" />
-        </Button>
+        {/* Standalone icon action: ICON_BTN, 28px / 8px / 20px regular glyph.
+            Positioned by a wrapper — ICON_BTN carries its own `relative`. */}
+        <div className="absolute left-4 top-8">
+          <button type="button" onClick={goBack} aria-label="Back" className={ICON_BTN}>
+            <ArrowLeft size={20} />
+          </button>
+        </div>
       </header>
 
       <PlanPicker

@@ -349,6 +349,26 @@ Anything else is drift.
     geometry are untouched (station positions measured identical).
   - Checkbox ticks use `--btn-primary-text` on `--btn-primary-bg`, so they
     read in dark too; focus is the real 2px outline.
+- **Plan picker and Pro checkout** (2026-12-08; onboarding's plan step and
+  `/plans` share `PlanPicker`):
+  - **Plan cards are claude.ai's:** 24px radius (`rounded-3xl`), 1px
+    `--border-default`, 24 → 32 padding, no shadow. Every card is the same
+    surface (Free stays on the page colour); Pro is set apart only by the
+    **blue upsell accent** on its icon and "Recommended" badge plus the ink
+    CTA. No 2px ink border (it vanished in dark) and no mauve-cream fill
+    (that colour means selected). Check marks are `--text-secondary`.
+  - **CTAs are `Button size="xl"`** (40px, 8px): primary on Pro, secondary
+    on the others; loading uses Button's own wave. (The old hand-rolled
+    44px CTA put white text on `--text-primary`, which is near-white in
+    dark — Pro's button was blank.)
+  - **Back is `ICON_BTN`** (28px, 20px regular arrow) on both pages.
+  - **Checkout (`/upgrade/pro`):** 24px page title (the page-header size);
+    15px / 550 section headings; billing-period options are 16px tiles —
+    selected = mauve-cream with the `--border-focus` edge, keyboard focus
+    the real outline; "Save 17%" is a blue mono badge; info tiles 12px with
+    `--border-default`; the order summary is a 24px upsell card with no
+    shadow.
+  - The marketing plan cards (`PlanCard mode="landing"`) are unchanged.
 
 ---
 
@@ -495,7 +515,8 @@ page types below).
   `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
   cards scale like claude.com's: radius 16.5 → 24, padding 24 → 32
   (`--plan-card-radius` / `--plan-card-pad`), 32px titles. The in-app plan
-  picker keeps the product's 12px card.
+  picker uses claude.ai's plan card instead — see "Plan picker and Pro
+  checkout" in §4.
 - **Card grids fill their row.** Columns are `1fr` — never a fixed-width
   card with empty space beside it — and the count per row steps with the
   width: plans 1 → 2 (660) → 3 (1024), with an odd last card centred at
