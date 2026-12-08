@@ -117,12 +117,16 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                     className="absolute left-1/2 bottom-3 -translate-x-1/2"
                     style={{ width: KLAY_W, height: KLAY_H }}
                   >
+                    {/* Resting props fade out as Klay arrives (his scene draws
+                        the same props on top) but reappear INSTANTLY as he
+                        leaves: the transition is on only while active, so no
+                        frame shows neither his props nor the card's. */}
                     <KlayStatic
                       layers={f.rest}
                       w={UPSELL_CANVAS.w}
                       h={UPSELL_CANVAS.h}
                       px={KLAY_PX}
-                      className={`transition-opacity duration-500 ${active ? 'opacity-0' : 'opacity-100'}`}
+                      className={active ? 'opacity-0 transition-opacity duration-500' : 'opacity-100'}
                     />
                   </div>
                 </div>

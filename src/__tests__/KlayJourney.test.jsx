@@ -78,4 +78,36 @@ describe('KlayJourney', () => {
     const sprite = container.querySelector('[data-klay-box]').parentElement
     expect(sprite.style.transition).toContain('steps(8, jump-start)')
   })
+
+  // honey (#D4A843) is the reply bubble's edge: on converse's last frame,
+  // absent from its first (Klay alone).
+  const honey = (c) => c.querySelectorAll('[data-klay-scene] rect[fill="#D4A843"]').length
+  const play = (ms) => { for (let t = 0; t < ms; t += 50) act(() => { vi.advanceTimersByTime(50) }) }
+
+  it('plays the station scene once and holds its last frame until he leaves (no loop restart)', () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = render(<Harness canvas={{ w: 44, h: 36 }} journey={{ station: 0, phase: 'perform', reduced: false }} />)
+      expect(honey(container)).toBe(0) // frame 0: Klay alone
+      play(4000) // converse's loop is 3990 ms
+      const held = honey(container)
+      expect(held).toBeGreaterThan(0)
+      play(1000) // a looping scene would be on its early frames (no reply) by now
+      expect(honey(container)).toBe(held)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('reduced motion stays parked on the paused first frame', () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = render(<Harness canvas={{ w: 44, h: 36 }} journey={{ station: 0, phase: 'perform', reduced: true }} />)
+      play(5000)
+      expect(container.querySelector('[data-klay-scene]').dataset.klayScene).toBe('converse')
+      expect(honey(container)).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

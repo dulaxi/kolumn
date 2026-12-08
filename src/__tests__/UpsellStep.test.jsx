@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import UpsellStep from '../components/UpsellStep'
 
 afterEach(cleanup)
@@ -29,5 +29,24 @@ describe('UpsellStep', () => {
     expect(screen.getByRole('img', { name: 'Klay demonstrating Kolumn Pro features' })).toBeInTheDocument()
     // three station anchors, each with a static props svg
     expect(container.querySelectorAll('[data-klay-station]')).toHaveLength(3)
+  })
+
+  it('a card hides its rest props with a fade as Klay arrives, and shows them instantly as he leaves', () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = render(<UpsellStep onTryPro={() => {}} onSkip={() => {}} />)
+      const rest = (i) => container.querySelector(`[data-klay-station="${i}"] svg`)
+      // performing at the chat card: its rest props are faded out
+      expect(rest(0).getAttribute('class')).toContain('opacity-0')
+      expect(rest(0).getAttribute('class')).toContain('transition-opacity')
+      // vacated cards: shown, no transition
+      expect(rest(1).getAttribute('class')).toBe('opacity-100')
+      act(() => { vi.advanceTimersByTime(4200) }) // DWELL_MS: he leaves for card 2
+      // departure: the chat card's bubbles are back at once — no fade delay
+      expect(rest(0).getAttribute('class')).toBe('opacity-100')
+      expect(rest(0).getAttribute('class')).not.toContain('transition')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

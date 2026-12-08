@@ -106,6 +106,12 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
 
   const hidden = layout ? traveling && !layout.row : false
   const animation = reduced ? scenes[0] : traveling ? 'scurry' : scenes[station]
+  // At a station the scene plays ONCE and holds its last frame (Klay blinks
+  // there) until he leaves: a looping scene would restart on frame 0 in the
+  // gap between its loop and DWELL_MS — and for converse that blinks the
+  // bubbles out just before the card's resting bubbles take over. The walk
+  // loops; reduced motion stays parked on the paused first frame as before.
+  const holdLast = !reduced && !traveling
   const transition = [pos.transition, `opacity ${FADE_MS}ms ease`].filter((t) => t && t !== 'none').join(', ')
 
   return (
@@ -114,9 +120,9 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
       style={{ left: pos.x, top: pos.y, opacity: hidden ? 0 : 1, transition }}
     >
       {canvas ? (
-        <BoxedKlay canvas={canvas} animation={animation} paused={reduced} px={px} label={label} />
+        <BoxedKlay canvas={canvas} animation={animation} playOnce={holdLast} paused={reduced} px={px} label={label} />
       ) : (
-        <PixelKlay animation={animation} paused={reduced} px={px} label={label} />
+        <PixelKlay animation={animation} playOnce={holdLast} paused={reduced} px={px} label={label} />
       )}
     </div>
   )
@@ -126,7 +132,7 @@ export default function KlayJourney({ journey, containerRef, stationRefs, scenes
 // with Klay centred on their own canvas (converse) or as a bare 24-wide
 // Klay (scurry), so centring every canvas in one box lines Klay up across
 // stops and the walk between them.
-function BoxedKlay({ canvas, animation, paused, px, label }) {
+function BoxedKlay({ canvas, animation, playOnce, paused, px, label }) {
   const anim = ANIMATIONS[animation] || ANIMATIONS.idle
   return (
     <div data-klay-box="" style={{ position: 'relative', width: canvas.w * px, height: canvas.h * px }}>
@@ -138,7 +144,7 @@ function BoxedKlay({ canvas, animation, paused, px, label }) {
           top: (canvas.h - anim.h) * px,
         }}
       >
-        <PixelKlay animation={animation} paused={paused} px={px} label={label} />
+        <PixelKlay animation={animation} playOnce={playOnce} paused={paused} px={px} label={label} />
       </div>
     </div>
   )
