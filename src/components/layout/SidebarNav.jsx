@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { Blueprint, ChatsCircle, MagnifyingGlass, UsersThree } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import WorkspaceDropdown from './WorkspaceDropdown'
+import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
 
 // `touch-row` grows to 44px / 15px on a phone with a finger (index.css).
@@ -109,16 +110,20 @@ export default function SidebarNav({
 
       {/* Workspace — desktop becomes a dropdown filter; mobile keeps a plain NavLink */}
       {isDesktop ? (
-        <WorkspaceDropdown
-          collapsed={collapsed}
-          invitationCount={invitationCount}
-          onManageClick={() => {
-            if (!workspaceSidebarOpen) {
-              toggleWorkspaceSidebar()
-              navigate('/workspace')
-            }
-          }}
-        />
+        // Its own boundary: if the switcher fails it steps aside quietly and
+        // Search / Chats / Builder above keep working (B2, 2026-12-09).
+        <InlineErrorBoundary name="workspace switcher" fallback={() => null}>
+          <WorkspaceDropdown
+            collapsed={collapsed}
+            invitationCount={invitationCount}
+            onManageClick={() => {
+              if (!workspaceSidebarOpen) {
+                toggleWorkspaceSidebar()
+                navigate('/workspace')
+              }
+            }}
+          />
+        </InlineErrorBoundary>
       ) : (
         <NavLinkRow
           to="/workspace"

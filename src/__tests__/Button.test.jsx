@@ -138,4 +138,15 @@ describe('Button', () => {
     expect(cn).toContain('hover:shadow-[0_0_0_2px_var(--btn-primary-bg)]')
     expect(cn).not.toContain('hover:bg-')
   })
+
+  test('every size carries exactly one font weight (sm is 450)', () => {
+    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'icon-sm', 'icon-md', 'icon-lg']) {
+      const { unmount } = render(<Button size={size}>x</Button>)
+      const weights = screen.getByRole('button').className.split(/\s+/).filter((c) => /^font-(medium|semibold|bold|normal|\[\d+\])$/.test(c))
+      expect(weights, size).toHaveLength(1)
+      unmount()
+    }
+    render(<Button size="sm">x</Button>)
+    expect(screen.getByRole('button').className).toContain('font-[450]')
+  })
 })

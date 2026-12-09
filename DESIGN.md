@@ -191,6 +191,21 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
     Modal and loading backdrops are `bg-black/50`.
+  - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
+    icon; the names are in an ordinary menu ("On this board now"), each
+    with a 20px avatar in their picked colour (hash colour otherwise).
+    Never an overlapping, ringed avatar stack.
+  - *A part that fails keeps the page's shape* (`InlineErrorBoundary`):
+    no coloured notice box. The default is a muted 14px line ("Header
+    didn't load.") and a secondary sm "Try again", text only. A surface
+    can pass its own `fallback`: the sidebar guards the workspace
+    switcher (steps aside) and the board lists ("Your boards didn't
+    load." on the row-icon column, x16) separately, so Search, Chats and
+    Builder keep working; the whole-sidebar fallback is an empty sidebar
+    of the right width with the logo and the same message.
+  - *`Button` sizes own their font weight.* `sm` is 450, the others 500;
+    a weight in the base classes silently beat `sm`'s 450 by stylesheet
+    order (fixed 2026-12-09, guarded by `Button.test.jsx`).
 
 ---
 
