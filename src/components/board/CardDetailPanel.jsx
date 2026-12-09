@@ -352,7 +352,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               type="button"
               onClick={() => toggleMenu('icon')}
               aria-label="Change icon"
-              className={`${ICON_BTN} size-8`}
+              className={ICON_BTN}
             >
               {card.icon
                 ? <DynamicIcon name={card.icon} className="w-[22px] h-[22px] text-[var(--text-primary)]" />

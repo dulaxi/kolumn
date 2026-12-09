@@ -305,6 +305,10 @@ Anything else is drift.
     (claude.ai's "New project", measured 2026-12-08). The board icon stays
     its own button beside it (owner's call, unlike claude.ai): a 40px
     square with the same fill and 10px radius.
+  - Create board's column chips are 36px and filled (`--fill-field`, no
+    rest border), like the fields around them (owner's pick, 2026-12-08).
+  - Menu rows highlight with the grey `--fill-ghost-hover`. claude.ai uses a
+    solid blue focus fill with white text; the owner kept grey (2026-12-08).
   - `Input` sets fill, rest border and radius per variant, never in its
     base: a second class for the same property loses by stylesheet order
     (the filled fields were opaque until 2026-12-08).
@@ -317,16 +321,19 @@ Anything else is drift.
     left; attach · ⋮ · close on the right as bare 28px icon buttons with
     20px glyphs. No hairline dividers, no back arrow. Delete sits in the ⋮
     menu as a destructive item (its toast carries Undo).
-  - Title 24px (`text-2xl leading-8`, Clash 425) beside a bare 32px icon
-    button — no bordered icon tile.
+  - Title 24px (`text-2xl leading-8`, Clash 425) beside a bare 28px icon
+    button (`ICON_BTN`, claude.ai's project-icon size; was 32 until
+    2026-12-08) — no bordered icon tile.
   - **One property row** under the title: labels, deadline, priority,
     assignee and a + (add label), all 28px soft-fill chips
-    (`TOOLBAR_BTN` + `TOOLBAR_BTN_FILL`). The deadline's icon carries the
+    (`TOOLBAR_BTN` + `TOOLBAR_BTN_FILL`). claude.ai's composer selectors
+    are bare until hovered; the owner kept the fill (2026-12-08). The deadline's icon carries the
     overdue/today/later hue; priority shows its word beside the flag. No
     dashed "empty" chips, no footer row.
   - Description is 15px / 21px (claude.ai's composer text).
   - Sections (Checklist, Files) get a 14px secondary label — the checklist
-    with a done/total count — and 32px rows with an 8px hover fill.
+    with a done/total count — and 32px rows with an 8px hover fill. A
+    row's remove button is `SIDEBAR_ICON_BTN` (24px), not a bare glyph.
   - The dialog hugs its content (no minimum height).
   - Escape closes the innermost layer only: popovers and the label combobox
     listen on window capture, ahead of `Modal`'s document capture.
@@ -653,7 +660,12 @@ page types below).
   20px body. Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
   outline focus. Tags (`ScenarioTag`, changelog tags, template column
   chips) are 6px, not pills; the Scenario tag's text on the lime wash is
-  `--accent-lime-text` (AA). Marketing pages stay light whatever the app
+  `--accent-lime-text` (AA). `PostCard`'s blog tag is 6px too (2026-12-08;
+  was a pill). The Customers featured card's "Read the scenario" is a
+  decorative span inside the card link (a real button can't nest in a
+  link), drawn as a 28px soft-fill chip: 14px / 450, `--fill-secondary`,
+  no border (2026-12-08, owner's pick over dropping it as claude.com does).
+  Marketing pages stay light whatever the app
   theme, and take the new neutrals (2026-12-08): `--color-cream` /
   `--color-cream-dark` now equal `--surface-raised` / `--surface-hover`
   (`#F1F0EE` / `#EBEAE8`), so what were cream bands are warm grey.
@@ -693,11 +705,6 @@ page types below).
 ---
 
 ## 11. Known debt (fix, don't copy)
-
-- The Customers page's "Read the scenario" is a span styled as a button
-  (inside the card link, so it can't be a real one) at 28px / 12px
-  (the small-button height since 2026-12-08); it should read as `Button` secondary at a scale size.
-- `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
 
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.
