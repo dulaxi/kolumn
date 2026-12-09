@@ -341,7 +341,7 @@ function DevStepPicker({ step, setStep }) {
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="fixed bottom-3 right-3 z-50 text-[11px] font-mono text-[var(--text-muted)] bg-[var(--surface-card)] rounded-md px-2 py-1 shadow-[var(--overlay-ring),var(--shadow-overlay)] hover:text-[var(--text-secondary)]"
+          className="fixed bottom-3 right-3 z-50 text-[11px] font-mono text-[var(--text-muted)] bg-[var(--surface-popover)] rounded-md px-2 py-1 shadow-[var(--overlay-ring),var(--shadow-overlay)] hover:text-[var(--text-secondary)]"
         >
           dev · {step}
         </button>
@@ -349,7 +349,7 @@ function DevStepPicker({ step, setStep }) {
     )
   }
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-card)] rounded-xl shadow-[var(--overlay-ring),var(--shadow-overlay)]">
+    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-popover)] rounded-xl shadow-[var(--overlay-ring),var(--shadow-overlay)]">
       <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
       {STEPS.map((s) => (
         <button
