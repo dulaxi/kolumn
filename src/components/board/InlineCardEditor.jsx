@@ -67,6 +67,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   // Description is always present as a one-line field that grows with
   // content — no reveal toggle, so nothing jumps on click.
   const descRef = useRef(null)
+  const iconBtnRef = useRef(null)
   useEffect(() => {
     const el = descRef.current
     if (!el) return
@@ -170,6 +171,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
         <div className="relative" data-menu-root>
           <button
             type="button"
+            ref={iconBtnRef}
             onClick={() => setOpenMenu(openMenu === 'icon' ? null : 'icon')}
             aria-label="Change icon"
             className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer"
@@ -184,6 +186,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
           </button>
           {openMenu === 'icon' && (
             <IconPicker
+              anchorRef={iconBtnRef}
               value={card.icon}
               onChange={(icon) => { updateCard(resolvedId, { icon }); setOpenMenu(null) }}
               onClose={() => setOpenMenu(null)}

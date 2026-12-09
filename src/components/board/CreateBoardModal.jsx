@@ -57,6 +57,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
 
   const [name, setName] = useState('')
   const [icon, setIcon] = useState(null)
+  const iconBtnRef = useRef(null)
   const [columns, setColumns] = useState(DEFAULT_COLUMNS)
   const [creating, setCreating] = useState(false)
   const [showIconPicker, setShowIconPicker] = useState(false)
@@ -138,6 +139,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
               <Tooltip content="Choose icon" placement="top">
                 <button
                   type="button"
+                  ref={iconBtnRef}
                   onClick={() => setShowIconPicker(true)}
                   aria-label="Choose icon"
                   className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -205,6 +207,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
 
       {showIconPicker && (
         <IconPicker
+          anchorRef={iconBtnRef}
           value={icon}
           onChange={(newIcon) => setIcon(newIcon)}
           onClose={() => setShowIconPicker(false)}
