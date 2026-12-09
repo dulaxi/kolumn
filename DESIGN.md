@@ -198,7 +198,9 @@ Anything else is drift.
   claude.ai's signed-in structure, Kolumn's colours):
   - Sidebar logo row and the desktop page header are **45px** (were 64).
   - Sidebar rows 32px, 14px **w450**; section headings 12px w550 muted,
-    indented 10px. Selected stays `--color-mauve-cream` (identity, not
+    indented 10px, **28px tall** (claude.ai, measured 2026-12-08;
+    no hover fill — the owner's call, unlike claude.ai); their + and sort buttons and the row trash are
+    `SIDEBAR_ICON_BTN` (24px). Selected stays `--color-mauve-cream` (identity, not
     structure).
   - Sidebar footer 45px, hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
@@ -684,13 +686,9 @@ page types below).
 
 ## 11. Known debt (fix, don't copy)
 
-- `SECTION_ICON_BTN` (`Sidebar.jsx`, section + and sort/filter) is 20px and
-  sized by padding (`p-0.5`); §5 says sidebar-row buttons are
-  `SIDEBAR_ICON_BTN` (24px). Changing it shifts every section header —
-  compare by eye first.
 - The Customers page's "Read the scenario" is a span styled as a button
-  (inside the card link, so it can't be a real one) at off-scale 32px /
-  12px; it should read as `Button` secondary at a scale size.
+  (inside the card link, so it can't be a real one) at 28px / 12px
+  (the small-button height since 2026-12-08); it should read as `Button` secondary at a scale size.
 - `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
 
 - `docs/design-mockups/*.html` are archived decision records and still name

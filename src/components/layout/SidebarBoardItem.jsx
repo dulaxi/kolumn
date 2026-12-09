@@ -121,7 +121,7 @@ export default function SidebarBoardItem({
           positions against THAT wrapper rather than this slot, and the pin
           lands off-centre. */}
       {(pinned || deletable) && (
-        <span data-row-actions className="flex items-center justify-center w-5 h-5 shrink-0">
+        <span data-row-actions className="flex items-center justify-center size-6 -mr-1 shrink-0">
           {pinned ? (
             <Tooltip content="Pinned to the top">
               <PushPin
@@ -135,12 +135,15 @@ export default function SidebarBoardItem({
               />
             </Tooltip>
           ) : deletable ? (
-            <Trash
-              role="button"
+            // claude.ai's sidebar row button: a 24px box, not a bare glyph.
+            <button
+              type="button"
               aria-label={`Delete board ${board.name}`}
-              className="w-4 h-4 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
+              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity`}
               onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
-            />
+            >
+              <Trash size={16} />
+            </button>
           ) : null}
         </span>
       )}

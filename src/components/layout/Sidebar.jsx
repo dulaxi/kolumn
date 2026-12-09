@@ -21,13 +21,13 @@ import { triggerCreateBoard } from '../../utils/createBoardEvent'
 
 // Both icon buttons in a section heading — the plus and the sort/filter menu —
 // share this exactly. One string, so they cannot drift apart.
-const SECTION_ICON_BTN =
-  'p-0.5 rounded flex items-center justify-center text-[var(--text-muted)] ' +
-  'hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors'
+// claude.ai sidebar heading buttons (24px, 6px radius) — the same box as a
+// sidebar row's own buttons.
+const SECTION_ICON_BTN = SIDEBAR_ICON_BTN
 import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
-import { ICON_BTN } from '../../constants/buttonStyles'
+import { ICON_BTN, SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, menu }) {
   // No Tooltip on the row itself: the hover-revealed "Show/Hide" text IS the
@@ -43,8 +43,9 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle?.() }
       }}
-      // claude.ai section heading (2026-12-07): 12px w550 muted, 10px indent.
-      className="flex w-full items-center justify-between gap-2 pl-2.5 pr-2 mb-px group/sec cursor-pointer select-none"
+      // claude.ai section heading (2026-12-07): 12px w550 muted, 10px indent;
+      // 28px tall like claude.ai's (measured 2026-12-08).
+      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mb-px group/sec cursor-pointer select-none"
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and
@@ -62,7 +63,7 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
             without a placeholder its plus would sit one slot left of every
             other section's plus — the pluses would not line up down the
             sidebar. Empty slots are invisible; a broken column is not. */}
-        <span className="w-5 h-5 flex items-center justify-center shrink-0">
+        <span className="size-6 flex items-center justify-center shrink-0">
           {/* left placement keeps the bubble inside the sidebar — the nav's
               overflow-y-auto clips anything that crosses its right edge */}
           {onPlusClick && (
@@ -83,7 +84,7 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
         {/* Supplied by the caller so this heading stays presentational — it has
             no idea what the menu contains. The click guard on the group stops
             opening it from also collapsing the section. */}
-        <span className="w-5 h-5 flex items-center justify-center shrink-0">{menu}</span>
+        <span className="size-6 flex items-center justify-center shrink-0">{menu}</span>
       </span>
     </div>
   )
