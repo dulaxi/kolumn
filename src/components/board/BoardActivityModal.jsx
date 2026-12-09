@@ -187,7 +187,8 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                 const [ActionIcon] = ACTION_VISUALS[row.action] || [PencilSimple]
                 return (
                   <div key={row.id} className="flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-[var(--surface-raised)]/50 transition-colors">
-                    <span className="shrink-0 w-7 flex items-center justify-center text-[var(--text-muted)]">
+                    {/* Type icon: secondary, like the verb beside it (owner's pick, 2026-12-09). */}
+                    <span className="shrink-0 w-7 flex items-center justify-center text-[var(--text-secondary)]">
                       <ActionIcon size={16} />
                     </span>
                     <div className="flex-1 min-w-0 text-sm leading-relaxed text-[var(--text-secondary)]">

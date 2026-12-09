@@ -348,6 +348,8 @@ Anything else is drift.
     mauve-cream when on, several at once; rows are 14px. claude.ai's
     equivalent (Recents) uses single-select underline tabs — kept multi-select
     on purpose. Times stay JetBrains Mono.
+    Each row's type icon is `--text-secondary`, the verb's shade (owner's
+    pick over ink, 2026-12-09; was muted).
   - Board filter menus and the label manager were checked against
     claude.ai the same day and already match (shared Menu rows; the dialog
     standard).
@@ -595,7 +597,9 @@ Anything else is drift.
     An icon inherits its wrapper's colour, so a muted button greys its icon
     too: the sidebar footer's bell and collapse and the dashboard's "New
     board" + were ink-ed 2026-12-09, and `iconRules.test.js` now walks
-    wrappers as well as icon tags. Two more named exemptions, no visual
+    wrappers as well as icon tags. An icon picked at runtime
+    (`const [ActionIcon] = …`) is never imported by name, so the check also
+    treats any JSX name ending in `Icon` as an icon — keep that naming. Two more named exemptions, no visual
     change: `placeholder` (a glyph standing in for a missing avatar — the
     empty assignee, a pending invitee) and `disabled` (the activity log's
     deleted-card chip greys whole).

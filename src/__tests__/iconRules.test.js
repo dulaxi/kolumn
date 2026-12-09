@@ -60,7 +60,7 @@ function iconTags(src) {
   const re = /<([A-Z][A-Za-z0-9]*)(?=[\s/>])/g
   let m
   while ((m = re.exec(src))) {
-    if (!names.has(m[1])) continue
+    if (!names.has(m[1]) && !/Icon$/.test(m[1])) continue
     let i = re.lastIndex
     let depth = 0
     let quote = null
@@ -113,7 +113,9 @@ function wrapperHits() {
       const a = attr(el, 'className')
       return a?.value ? src.slice(a.value.start, a.value.end) : ''
     }
-    const isIcon = (n) => n.type === 'JSXElement' && icons.has(name(n))
+    // Icons chosen at runtime (`const [ActionIcon] = VISUALS[action]`) are
+    // never imported by name; by convention their variable ends in Icon.
+    const isIcon = (n) => n.type === 'JSXElement' && (icons.has(name(n)) || /Icon$/.test(name(n) || ''))
     const visit = (n, fn) => {
       if (!n || typeof n.type !== 'string') return
       fn(n)
