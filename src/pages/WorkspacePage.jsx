@@ -107,9 +107,12 @@ export default function WorkspacePage() {
             title="Your workspaces"
             body="Workspaces group your team's boards, members, and invitations."
             action={newButton}
-            // The grid sits the column's 40px gap under the button, not
-            // EmptyState's own 64px floor on top of it.
-            className={workspaceList.length > 0 ? 'pb-0' : ''}
+            // With cards below, drop EmptyState's 64px above and below: the
+            // grid sits the column's 40px gap under the button, and the
+            // hero + grid centre as one block (64px on one side only put
+            // it 32px off centre). Single-side classes, because EmptyState
+            // joins strings and a later-generated py-16 would beat py-0.
+            className={workspaceList.length > 0 ? 'pt-0 pb-0' : ''}
           />
 
           {workspaceList.length > 0 && (
