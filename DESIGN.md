@@ -227,6 +227,20 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     640–767px: `10vh + 28px`. Under 640px: same greeting, and the composer
     docks to the bottom edge (sticky, page fill behind it) with the board
     tiles above and the quick-action pills hidden.
+  - *List pages follow claude.ai's Recents and Projects* (measured
+    2026-12-09). Chats list: one 14px line per chat, date right-aligned in
+    `--text-secondary`, a hairline under each row (inset shadow, 53px
+    pitch), no icon; rows bleed `-mx-3` so the text sits on the title's
+    edge; the delete button takes the date's place on hover or keyboard
+    focus. Workspaces: once any exist, a normal title row (`PageHeader`,
+    "New workspace" right) and a two-column grid of 64px cards —
+    `--fill-secondary`, 12px radius, a 32px icon well holding the coloured
+    Cube, 14px / 450 name, 13px board count. Klay's empty state shows only
+    with no workspaces.
+  - *404 follows claude.ai's* (measured 2026-12-09, light only): the logo
+    pinned 24px from the top, no "404" eyebrow, 22/28 display-font title,
+    14/20 secondary body at 448px, one 40px "Back to Dashboard" button.
+    Klay stays where Claude draws a compass.
   - *Raised things inside a scroll box need room:* the column's card list
     overhangs 10px on both sides (`-mx-2.5 px-2.5`, exactly half the 20px
     column gap, so lists never overlap) so the editor's `--shadow-raised`

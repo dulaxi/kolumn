@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { ChatsCircle, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { MagnifyingGlass, X } from '@phosphor-icons/react'
 import { useChatStore } from '../store/chatStore'
 import { formatDistanceToNow } from 'date-fns'
 import EmptyState from '../components/ui/EmptyState'
@@ -79,25 +79,27 @@ export default function ChatListPage() {
 
       {/* Conversation list */}
       {sorted.length > 0 ? (
-        <div className="flex flex-col gap-1">
+        // claude.ai's Recents (measured 2026-12-09): one 14px line per chat,
+        // the date right-aligned in secondary ink, a hairline under each row
+        // (53px pitch), no icon. -mx-3 puts the text on the title's edge
+        // while the hover fill keeps its inset. Delete takes the date's
+        // place on hover or keyboard focus.
+        <div className="flex flex-col -mx-3">
           {sorted.map((conv) => (
             <div
               key={conv.id}
-              className="w-full flex items-center gap-3 h-[52px] px-3 rounded-lg text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group"
+              className="relative w-full flex items-center gap-3 h-[53px] px-3 rounded-lg text-left shadow-[inset_0_-1px_0_var(--border-default)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group"
               onClick={() => navigate(`/chat/${conv.id}`)}
             >
-              <ChatsCircle size={20} weight="regular" className="shrink-0 text-[var(--text-faint)] group-hover:text-[var(--text-muted)]" />
-              <div className="flex-1 min-w-0">
-                <div className="text-sm text-[var(--text-primary)] truncate">{conv.title}</div>
-                <div className="text-[11px] text-[var(--text-faint)]">
-                  {formatDistanceToNow(new Date(conv.updated_at), { addSuffix: true })}
-                </div>
-              </div>
+              <span className="flex-1 min-w-0 text-sm text-[var(--text-primary)] truncate">{conv.title}</span>
+              <span className="shrink-0 text-sm text-[var(--text-secondary)] group-hover:invisible group-focus-within:invisible">
+                {formatDistanceToNow(new Date(conv.updated_at), { addSuffix: true })}
+              </span>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={(e) => { e.stopPropagation(); setConfirmDelete(conv) }}
-                className="shrink-0 opacity-0 group-hover:opacity-100 text-[var(--text-faint)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
+                className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-[var(--text-faint)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
                 aria-label="Delete conversation"
               >
                 <X className="w-3.5 h-3.5" />

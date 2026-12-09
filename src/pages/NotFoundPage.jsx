@@ -11,13 +11,9 @@ export default function NotFoundPage() {
         size="page"
         logo
         klayPx={3}
-        eyebrow="404"
         title="Page not found"
         body="Klay looked everywhere. The link may be old, or the page moved."
-        actions={[
-          { label: 'Back to Dashboard', to: '/dashboard' },
-          { label: 'Go to Boards', to: '/boards', variant: 'ghost' },
-        ]}
+        actions={[{ label: 'Back to Dashboard', to: '/dashboard' }]}
       />
     </div>
   )
