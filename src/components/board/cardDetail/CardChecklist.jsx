@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { nanoid } from 'nanoid'
 import { CheckCircle, Circle, Plus, X } from '@phosphor-icons/react'
+import { SIDEBAR_ICON_BTN } from '../../../constants/buttonStyles'
 
 function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
   const [editing, setEditing] = useState(false)
@@ -64,7 +65,8 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
         type="button"
         onClick={onDelete}
         aria-label="Remove item"
-        className="shrink-0 opacity-0 group-hover/check:opacity-100 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] transition-opacity cursor-pointer"
+        // claude.ai's row button: a 24px box with a grey hover, not a bare glyph.
+        className={`${SIDEBAR_ICON_BTN} -my-1 -mr-1 opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100 hover:!text-[var(--label-red-text)] transition-opacity`}
       >
         <X size={16} />
       </button>

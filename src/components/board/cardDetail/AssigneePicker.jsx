@@ -5,7 +5,7 @@ import DynamicIcon from '../DynamicIcon'
 import Popover from '../../ui/Popover'
 import Tooltip from '../../ui/Tooltip'
 import { resolveProfileColor } from '../../../constants/colors'
-import { TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../../constants/buttonStyles'
+import { TOOLBAR_BTN, TOOLBAR_ICON_FILL } from '../../../constants/buttonStyles'
 
 const SIZES = {
   sm: {
@@ -204,7 +204,7 @@ export default function AssigneePicker({
         <button
           type="button"
           onClick={() => { setOpen(!open); setSearch('') }}
-          className={trigger === 'chip' ? `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}` : 'flex items-center cursor-pointer'}
+          className={trigger === 'chip' ? `${TOOLBAR_BTN} ${TOOLBAR_ICON_FILL}` : 'flex items-center cursor-pointer'}
         >
           {trigger === 'chip' && assignees.length === 0 ? (
             <><User size={16} className="text-[var(--text-secondary)]" /><span className="text-[var(--text-secondary)]">Assign</span></>
