@@ -100,3 +100,27 @@ describe('InlineErrorBoundary', () => {
     expect(screen.getByText('Recovered')).toBeInTheDocument()
   })
 })
+
+import ErrorBoundary from '../components/ErrorBoundary'
+
+// Option C (2026-12-09): the page-level fallback is the 404's family.
+describe('ErrorBoundary', () => {
+  test('shows Klay, the 404 type, Try again and a way home', async () => {
+    let shouldThrow = true
+    function Conditional() {
+      if (shouldThrow) throw new Error('fail')
+      return <div>Recovered</div>
+    }
+    render(<ErrorBoundary><Conditional /></ErrorBoundary>)
+    expect(screen.getByRole('img', { name: /klay sweeping up/i })).toBeInTheDocument()
+    const title = screen.getByRole('heading', { name: 'Something went wrong' })
+    expect(title.className).toContain('text-[22px]')
+    expect(title.className).toContain('font-heading')
+    const home = screen.getByRole('link', { name: 'Back to Dashboard' })
+    expect(home).toHaveAttribute('href', '/dashboard')
+    expect(home.className).toContain('h-10')
+    shouldThrow = false
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.getByText('Recovered')).toBeInTheDocument()
+  })
+})

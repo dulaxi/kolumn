@@ -241,6 +241,13 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     pinned 24px from the top, no "404" eyebrow, 22/28 display-font title,
     14/20 secondary body at 448px, one 40px "Back to Dashboard" button.
     Klay stays where Claude draws a compass.
+  - *The error screen is the 404's family* (`ErrorBoundary`, owner's pick
+    "option C", 2026-12-09): Klay's `sweep` where the copper alert circle
+    was, the same 22/28 display title and 14/20 secondary body, and two
+    40px buttons — Try again, and a ghost "Back to Dashboard" that is a
+    plain link (a full load also clears the broken state, and it works
+    outside the router). Copper stays the failure colour for toasts and
+    notices; a whole broken page reads calmer with Klay.
   - *Raised things inside a scroll box need room:* the column's card list
     overhangs 10px on both sides (`-mx-2.5 px-2.5`, exactly half the 20px
     column gap, so lists never overlap) so the editor's `--shadow-raised`
