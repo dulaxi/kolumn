@@ -240,11 +240,10 @@ html, body {
   --profile-11: #5C5C57;  --profile-11-fg: #FFFFFF;
   --profile-12: #1B1B18;  --profile-12-fg: #FFFFFF;
 
-  /* Chat composer — multi-layer soft shadow + hairline ring.
-     Themed because the rgba alphas need to differ on dark surfaces. */
-  --chat-input-shadow:        0 0.25rem 1.25rem rgba(0, 0, 0, 0.035), 0 0 0 0.5px rgba(224, 219, 213, 0.6);
-  --chat-input-shadow-hover:  0 0.25rem 1.25rem rgba(0, 0, 0, 0.035), 0 0 0 0.5px rgba(174, 170, 164, 0.6);
-  --chat-input-shadow-focus:  0 0.25rem 1.25rem rgba(0, 0, 0, 0.075), 0 0 0 0.5px rgba(174, 170, 164, 0.6);
+  /* Chat composer — claude.ai's (measured 2026-12-09): a soft 4/20 shadow
+     plus a 1px hairline ring, identical at rest, hover and focus. The ring
+     is the theme's border token, so dark mode follows on its own. */
+  --chat-input-shadow: 0 4px 20px rgba(0, 0, 0, 0.075), 0 0 0 1px var(--border-default);
 }
 
 [data-theme="dark"] {
@@ -378,10 +377,9 @@ html, body {
   --scrollbar-thumb: rgba(232, 229, 224, 0.10);
   --scrollbar-thumb-hover: rgba(232, 229, 224, 0.22);
 
-  /* Chat composer — punchier shadow on dark, lighter hairline ring */
-  --chat-input-shadow:        0 0.25rem 1.25rem rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(74, 72, 69, 0.9);
-  --chat-input-shadow-hover:  0 0.25rem 1.25rem rgba(0, 0, 0, 0.30), 0 0 0 0.5px rgba(108, 105, 100, 0.9);
-  --chat-input-shadow-focus:  0 0.25rem 1.25rem rgba(0, 0, 0, 0.40), 0 0 0 0.5px rgba(140, 136, 130, 0.9);
+  /* Chat composer — same recipe as light; restated so the ring resolves
+     against this theme's --border-default. */
+  --chat-input-shadow: 0 4px 20px rgba(0, 0, 0, 0.075), 0 0 0 1px var(--border-default);
 }
 
 [data-theme="dark"] {

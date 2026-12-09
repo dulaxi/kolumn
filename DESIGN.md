@@ -247,10 +247,10 @@ Tailwind class in the middle column.
 | **6** | `rounded-md` | Chips, badges, tags, segmented-control thumb |
 | **8** | `rounded-lg` | **Every `Button` size** (28 / 36 / 40px, icon buttons too); inputs, menu items |
 | **10** | `rounded-[10px]` | Toast, inline notice |
-| **14** | `rounded-[14px]` | Floating menus: `Popover`/`Menu`, workspace dropdown, label autocomplete — claude.ai's menu radius |
+| **14** | `rounded-[14px]` | Floating menus: `Popover`/`Menu`, workspace dropdown, label autocomplete — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer open and closed) — claude.ai's composer, remeasured 2026-12-09 |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel |
 | **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal. Kanban card surfaces (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) — deliberate, don't "fix". Marketing: small tiles (connectors, comparison facts) and plan cards on a phone |
-| **20** | `rounded-[20px]` | ⌘K search dialog; AI composers: chat input, expanded QuickAdd pill |
+| **20** | `rounded-[20px]` | ⌘K search dialog |
 | **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card (feature, story, post, tutorial, support) — matches claude.com |
 | **32** | `rounded-[2rem]` | Marketing feature panels and closing CTA panels (from `md`), landing hero illustration frames |
 
@@ -275,7 +275,10 @@ Anything else is drift.
 - **Shadows:** minimal, and **theme-aware** — a light-tuned shadow vanishes
   on a dark page, so dark redefines each one much heavier (claude.ai does
   the same). `--shadow-raised` for dialogs/modals; `--shadow-overlay` for
-  menus and popovers. Composers use `--chat-input-shadow*`.
+  menus and popovers. Composers use the one `--chat-input-shadow` (soft
+  4/20 at .075 + a 1px `--border-default` ring) and never change on hover
+  or focus — the caret is the cue. A focus state once made the chat page,
+  which autofocuses, look darker than the dashboard's identical box.
 - **Floating surfaces have no outline** (decided 2026-12-07): menus,
   popovers, the search dialog and the settings modal draw their edge with
   `--overlay-ring` (a 1px inset ring at ~5%) plus their shadow —
