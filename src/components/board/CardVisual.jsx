@@ -97,8 +97,8 @@ export default function CardVisual({
   const unselectedClasses = ghost
     ? 'bg-[var(--surface-card)] border-[var(--color-mist)]'
     : ghostArmed
-      ? 'bg-[var(--surface-page)] border-[var(--color-mist)] hover:bg-[var(--surface-card)] hover:shadow-none hover:border-[var(--text-muted)]'
-      : 'bg-[var(--surface-card)] border-[var(--color-mist)] hover:bg-[var(--surface-page)] hover:shadow-none hover:border-[var(--text-muted)]'
+      ? 'bg-[var(--surface-page)] border-[var(--color-mist)] hover:bg-[var(--surface-card)] hover:shadow-none hover:border-[var(--ink-soft)]'
+      : 'bg-[var(--surface-card)] border-[var(--color-mist)] hover:bg-[var(--surface-page)] hover:shadow-none hover:border-[var(--ink-soft)]'
 
   // Controls above the open button. Positioned siblings paint in DOM order,
   // so `relative` alone lifts them over it — no z-index needed.
@@ -251,7 +251,7 @@ export default function CardVisual({
                     setChecklistOpen(!checklistOpen)
                   }}
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer`}
                 >
                   <CheckSquare size={14} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
@@ -326,7 +326,7 @@ export default function CardVisual({
       {hasChecklist && checklistOpen && (
         <div className={`${ABOVE} -mx-1.5 -mb-1`}>
           {checklist.map((item, idx) => (
-            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--surface-hover)]">
+            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--fill-ghost-hover)]">
               <button
                 type="button"
                 onClick={() => toggleCheckItem(item)}

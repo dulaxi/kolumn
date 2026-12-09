@@ -97,8 +97,8 @@ export default function SegmentedControl({
             //
             // Nor --surface-card, which is not a selection token anywhere in
             // the app and does not survive the theme flip: light, it is #FFFFFF
-            // against a #F2EDE8 track and reads as the lightest thing in the
-            // row; dark, it is #262624 against a #2E2E2B track and becomes the
+            // against a #EBEAE8 track and reads as the lightest thing in the
+            // row; dark, it is #22211F against a #2C2B28 track and becomes the
             // darkest. mauve-cream is defined per theme for exactly this
             // adjacency.
             //

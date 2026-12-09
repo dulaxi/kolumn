@@ -125,7 +125,7 @@ export default function AssigneePicker({
             key={`ext-${ref.id || ref.name}`}
             role="menuitem"
             onClick={() => removeRef(ref)}
-            className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--surface-hover)] text-sm font-medium"
+            className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-medium"
           >
             <div className="flex items-center gap-2 w-full">
               <Avatar name={ref.name} />
@@ -143,7 +143,7 @@ export default function AssigneePicker({
               key={member.id}
               role="menuitem"
               onClick={() => toggleMember(member)}
-              className={`min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--surface-hover)] text-sm ${checked ? 'font-medium' : ''}`}
+              className={`min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm ${checked ? 'font-medium' : ''}`}
             >
               <div className="flex items-center gap-2 w-full">
                 <Avatar name={member.display_name} />
@@ -161,7 +161,7 @@ export default function AssigneePicker({
             <div
               role="menuitem"
               onClick={() => { toggleFreeText(trimmed); setSearch('') }}
-              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--surface-hover)] text-sm text-[var(--text-secondary)]"
+              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm text-[var(--text-secondary)]"
             >
               <div className="flex items-center gap-2 w-full">
                 <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus className="w-3.5 h-3.5" /></div>
@@ -178,7 +178,7 @@ export default function AssigneePicker({
             <div
               role="menuitem"
               onClick={() => commit([])}
-              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--surface-hover)] text-sm text-[var(--text-muted)]"
+              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm text-[var(--text-muted)]"
             >
               <div className="flex items-center gap-2 w-full">
                 <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X className="w-3.5 h-3.5" /></div>

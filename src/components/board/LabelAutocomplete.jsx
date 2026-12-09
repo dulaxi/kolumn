@@ -207,7 +207,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
                   aria-label={`Use ${c}`}
                   className={`w-3 h-3 rounded-full ${COLOR_DOT_CLASSES[c]} ${
                     newColor === c
-                      ? 'ring-1 ring-offset-1 ring-offset-[var(--surface-card)] ring-[var(--text-primary)]'
+                      ? 'ring-1 ring-offset-1 ring-offset-[var(--surface-card)] ring-[var(--ink)]'
                       : ''
                   }`}
                 />

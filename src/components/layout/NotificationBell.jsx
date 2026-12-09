@@ -145,7 +145,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                   key={`ws-inv-${inv.id}`}
                   type="button"
                   onClick={() => { setOpen(false); navigate('/workspace') }}
-                  className={`${ROW_BASE} hover:bg-[var(--surface-hover)] cursor-pointer`}
+                  className={`${ROW_BASE} hover:bg-[var(--fill-ghost-hover)] cursor-pointer`}
                 >
                   <div className={ICON_BASE}>
                     <Users className={`${ICON_SIZE} text-[var(--color-mauve)]`} />
@@ -192,7 +192,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                       }, 100)
                     }
                   }}
-                  className={`${ROW_BASE} hover:bg-[var(--surface-hover)] cursor-pointer`}
+                  className={`${ROW_BASE} hover:bg-[var(--fill-ghost-hover)] cursor-pointer`}
                 >
                   <div className={ICON_BASE}>{icon}</div>
                   <div className="flex-1 min-w-0">
@@ -231,7 +231,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label={`Notifications${badgeCount > 0 ? ` (${badgeCount} pending)` : ''}`}
-          className="relative size-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors shrink-0 inline-flex items-center justify-center"
+          className="relative size-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors shrink-0 inline-flex items-center justify-center"
         >
           <Bell size={20} weight={open ? 'fill' : 'regular'} />
           {badgeCount > 0 && (

@@ -156,7 +156,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
               className={`h-6 px-2 rounded-full border text-xs transition-colors cursor-pointer ${
                 activeGroups.has(g.key)
                   ? 'bg-[var(--color-mauve-cream)] border-[var(--color-mauve)] text-[var(--text-primary)]'
-                  : 'border-[var(--color-sand)] text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:border-[var(--text-muted)]'
+                  : 'border-[var(--color-sand)] text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:border-[var(--ink-soft)]'
               }`}
             >
               {g.label}

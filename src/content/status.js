@@ -84,13 +84,13 @@ export const STATE_COPY = {
   },
   maintenance: {
     heading: 'Scheduled maintenance in progress',
-    dotClass: 'bg-[var(--text-muted)]',
+    dotClass: 'bg-[var(--ink-soft)]',
     washClass: 'bg-[var(--label-yellow-bg)]',
     statusLabel: 'Maintenance',
   },
   unknown: {
     heading: 'Status unavailable — no monitoring is connected yet',
-    dotClass: 'bg-[var(--text-muted)]',
+    dotClass: 'bg-[var(--ink-soft)]',
     washClass: 'bg-[var(--surface-card)]',
     statusLabel: 'Unknown',
   },

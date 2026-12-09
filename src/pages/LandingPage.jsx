@@ -461,7 +461,7 @@ function BrowserChrome() {
 function CreamWindow({ className = '', children }) {
   return (
     <div
-      className={`flex-1 rounded-lg overflow-hidden flex flex-col bg-[#FAF8F6] border border-[#E0DBD5] ${className}`}
+      className={`flex-1 rounded-lg overflow-hidden flex flex-col bg-[var(--surface-page)] border border-[var(--border-default)] ${className}`}
       style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
     >
       <BrowserChrome />
@@ -493,7 +493,7 @@ function DraftNotes({ elapsed }) {
       >
         {DRAFT_TITLE}
       </h3>
-      <div className="flex flex-col gap-1.5 text-xs sm:text-sm text-[#5C5C57] font-sans">
+      <div className="flex flex-col gap-1.5 text-xs sm:text-sm text-[var(--text-secondary)] font-sans">
         <p className="leading-snug">{DRAFT_STATIC_LINE}</p>
         {linesTyped.map((text, i) => {
           if (!text) return null
@@ -523,7 +523,7 @@ function MirrorNotes({ lineOpacities }) {
       >
         {DRAFT_TITLE}
       </h3>
-      <div className="flex flex-col gap-1.5 text-xs sm:text-sm text-[#5C5C57] font-sans">
+      <div className="flex flex-col gap-1.5 text-xs sm:text-sm text-[var(--text-secondary)] font-sans">
         <p className="leading-snug" style={{ opacity: lineOpacities[1] }}>{DRAFT_STATIC_LINE}</p>
         {DRAFT_LINES.map((line, i) => (
           <p key={i} className="leading-snug" style={{ opacity: lineOpacities[2 + i] }}>{line}</p>
@@ -593,7 +593,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
         <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             {card.dueDate && (
-              <span className="font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--text-muted)]/30">
+              <span className="font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
                 <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
                 {card.dueDate}
               </span>
@@ -602,7 +602,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
               <span className={`font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 ${
                 checklistComplete
                   ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
-                  : 'text-[var(--text-muted)] border-[var(--text-muted)]/30'
+                  : 'text-[var(--text-muted)] border-[var(--ink-soft)]/30'
               }`}>
                 <CheckSquare size={14} weight="regular" className="shrink-0 -mt-px" />
                 {card.checklist.done}/{card.checklist.total}
@@ -736,7 +736,7 @@ function SlackThread({ elapsed }) {
                 /* Circular letter avatar — chat-app convention (vs Notes's
                    square documents). Mauve-wash bg + ink letter, sender's
                    first character. */
-                <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center bg-[var(--color-mauve-wash)] text-[var(--text-primary)] text-[11px] font-semibold border border-[#E0DBD5]">
+                <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center bg-[var(--color-mauve-wash)] text-[var(--text-primary)] text-[11px] font-semibold border border-[var(--border-default)]">
                   {msg.sender.charAt(0)}
                 </div>
               )}
@@ -827,9 +827,9 @@ function SlackThreadDemo({ active = true }) {
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           {/* Left panel bg = cool gray (#F2F4F7) — distinct from Notes/Email
-              cream (#FAF8F6) so the chat demo reads visually differently. */}
+              cream (--surface-page) so the chat demo reads visually differently. */}
           <div
-            className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[#F2F4F7] border border-[#E0DBD5] aspect-[4/3] md:aspect-[4/4.5]"
+            className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[#F2F4F7] border border-[var(--border-default)] aspect-[4/3] md:aspect-[4/4.5]"
             style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
           >
             <SlackChrome />
@@ -981,12 +981,12 @@ function TranscriptDemo({ active = true }) {
         style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
-          {/* Cream panel bg (#FAF8F6) — matches Notes/Email so the four
+          {/* Cream panel bg (--surface-page) — matches Notes/Email so the four
               demos read as a coherent set. Distinctness for transcript
               comes from layout (paragraph speaker turns), Waveform icon,
               live REC indicator, and blinking caret — not bg color. */}
           <div
-            className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[#FAF8F6] border border-[#E0DBD5] aspect-[4/3] md:aspect-[4/4.5]"
+            className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[var(--surface-page)] border border-[var(--border-default)] aspect-[4/3] md:aspect-[4/4.5]"
             style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
           >
             <TranscriptChrome />
@@ -1143,7 +1143,7 @@ function GmailThreadDemo({ active = true }) {
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           <div
-            className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[#FAF8F6] border border-[#E0DBD5] aspect-[4/3] md:aspect-[4/4.5]"
+            className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[var(--surface-page)] border border-[var(--border-default)] aspect-[4/3] md:aspect-[4/4.5]"
             style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
           >
             <GmailChrome />
@@ -1370,16 +1370,16 @@ function HeroAuthCard() {
             type="button"
             onClick={handleGoogle}
             disabled={googleSubmitting || submitting}
-            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-[0.6rem] text-base font-medium border border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-[0.6rem] text-base font-medium border border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <GoogleGlyph />
             {googleSubmitting ? 'Redirecting…' : 'Continue with Google'}
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="flex-1 h-px bg-[var(--color-sand)]" />
+            <div className="flex-1 h-px bg-[var(--surface-raised)]" />
             <span className="text-[11px] tracking-[0.08em] uppercase text-[var(--text-muted)]">or</span>
-            <div className="flex-1 h-px bg-[var(--color-sand)]" />
+            <div className="flex-1 h-px bg-[var(--surface-raised)]" />
           </div>
 
           {mode === 'email' ? (

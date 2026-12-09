@@ -29,7 +29,7 @@ function MenuItem({
       className={mergeClassNames(
         'w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0',
         selected
-          ? 'bg-[var(--color-ink)] border-[var(--color-ink)]'
+          ? 'bg-[var(--ink)] border-[var(--ink)]'
           : 'border-[var(--border-default)]',
       )}
     >
@@ -44,13 +44,13 @@ function MenuItem({
       onClick={onSelect}
       className={mergeClassNames(
         // claude.ai menu row (2026-12-07): h-7 / text-sm w450 / rounded-lg /
-        // px-2.5, hover on --surface-raised.
+        // px-2.5, hover on --fill-ghost-hover.
         'w-full flex items-center gap-2 h-7 px-2.5 text-sm font-[450] rounded-lg',
         'select-none transition-colors text-left cursor-pointer',
-        'focus:outline-none focus-visible:bg-[var(--surface-raised)]',
+        'focus:outline-none focus-visible:bg-[var(--fill-ghost-hover)]',
         destructive
           ? 'text-[var(--label-red-text)] hover:bg-[var(--label-red-bg)]'
-          : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]',
+          : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]',
         'disabled:opacity-50 disabled:pointer-events-none',
         className,
       )}

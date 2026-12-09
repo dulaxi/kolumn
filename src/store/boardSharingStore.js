@@ -227,7 +227,7 @@ export const useBoardSharingStore = create((set, get) => ({
         return {
           ...m.boards,
           ownerName: ownerProfile?.display_name || 'Unknown',
-          ownerColor: ownerProfile?.color || 'bg-[var(--color-sand)]',
+          ownerColor: ownerProfile?.color || 'bg-[var(--surface-raised)]',
           memberCount: countMap[m.board_id] || 0,
         }
       })

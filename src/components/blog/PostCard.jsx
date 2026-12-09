@@ -7,7 +7,7 @@ import { BLOG_TAGS } from '../../content/blog'
 // `icon` field), matching the tutorials/blog spec's 6-hue cycle.
 const WASHES = [
   { bg: 'bg-[var(--label-purple-bg)]', text: 'text-[var(--label-purple-text)]' },
-  { bg: 'bg-[var(--label-blue-bg)]', text: 'text-[var(--label-blue-text)]' },
+  { bg: 'bg-[var(--label-blue-bg)]', text: 'text-[var(--text-accent)]' },
   { bg: 'bg-[var(--label-green-bg)]', text: 'text-[var(--label-green-text)]' },
   { bg: 'bg-[var(--label-yellow-bg)]', text: 'text-[var(--label-yellow-text)]' },
   { bg: 'bg-[var(--label-pink-bg)]', text: 'text-[var(--label-pink-text)]' },

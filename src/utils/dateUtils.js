@@ -68,7 +68,7 @@ export function dueDateColorClass(date) {
 // border colour. Since card-face B (2026-12-07) the chips are neutral
 // CARD_CHIPs and this colours only their calendar icon.
 export function dueDateOutlineClass(date) {
-  if (!date) return 'text-[var(--text-muted)] border-[var(--text-muted)]/20'
+  if (!date) return 'text-[var(--text-muted)] border-[var(--ink-soft)]/20'
   const d = typeof date === 'string' ? parseDueDate(date) : date
   if (isYesterday(d) || (isPast(d) && !isToday(d))) return 'text-[var(--color-copper)] border-[var(--color-copper)]/30'
   if (isToday(d)) return 'text-[var(--color-honey)] border-[var(--color-honey)]/30'

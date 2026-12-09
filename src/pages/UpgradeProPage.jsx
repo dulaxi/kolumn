@@ -182,7 +182,7 @@ export default function UpgradeProPage() {
                     'shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center rounded-[4px] border transition-colors',
                     'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]',
                     agreed
-                      ? 'bg-[var(--text-primary)] border-[var(--text-primary)]'
+                      ? 'bg-[var(--ink)] border-[var(--ink)]'
                       : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--color-mist)]',
                   ].join(' ')}
                 >
@@ -238,15 +238,15 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
           aria-hidden="true"
           className={[
             'w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-colors',
-            selected ? 'border-[var(--text-primary)]' : 'border-[var(--border-default)]',
+            selected ? 'border-[var(--ink)]' : 'border-[var(--border-default)]',
           ].join(' ')}
         >
-          {selected && <span className="w-2.5 h-2.5 rounded-full bg-[var(--text-primary)]" />}
+          {selected && <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink)]" />}
         </span>
 
         {badge && (
           // Upsell accent: blue, mono badge chrome (DESIGN.md §1–2).
-          <span className="px-1.5 py-0.5 font-mono text-xs rounded-md bg-[var(--label-blue-bg)] text-[var(--label-blue-text)]">
+          <span className="px-1.5 py-0.5 font-mono text-xs rounded-md bg-[var(--label-blue-bg)] text-[var(--text-accent)]">
             {badge}
           </span>
         )}

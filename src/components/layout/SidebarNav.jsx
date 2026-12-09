@@ -73,7 +73,7 @@ export default function SidebarNav({
   const tier = useAuthStore((s) => s.profile?.tier)
   const builderLocked = tier === 'free'
   const upgradeBadge = (
-    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-[11px] leading-4 text-[var(--label-blue-text)]">
+    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-[11px] leading-4 text-[var(--text-accent)]">
       Upgrade
     </span>
   )

@@ -29,7 +29,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
 
   return (
     // 32px list row with a hover fill, like claude.ai's lists.
-    <div className="flex items-center gap-2 min-h-8 py-1 px-2 rounded-lg hover:bg-[var(--surface-hover)] group/check">
+    <div className="flex items-center gap-2 min-h-8 py-1 px-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] group/check">
       <button type="button" onClick={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'} className="shrink-0 cursor-pointer">
         {item.done
           ? <CheckCircle size={18} weight="fill" className="text-[var(--color-lime-dark)]" />
@@ -109,7 +109,7 @@ export default function CardChecklist({ checklist, setChecklist, scheduleSave })
           onDelete={() => { setChecklist(checklist.filter((c) => !isItem(item)(c))); scheduleSave() }}
         />
       ))}
-      <div className="flex items-center gap-2 h-8 px-2 rounded-lg hover:bg-[var(--surface-hover)]">
+      <div className="flex items-center gap-2 h-8 px-2 rounded-lg hover:bg-[var(--fill-ghost-hover)]">
         <Plus size={18} className="text-[var(--text-faint)] shrink-0" />
         <input
           value={newItem}

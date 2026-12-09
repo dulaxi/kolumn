@@ -246,7 +246,7 @@ function ClosingBand({ closing }) {
         </h2>
         <Link
           to={closing.cta.to}
-          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
         >
           {closing.cta.label}
         </Link>

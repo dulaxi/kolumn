@@ -104,7 +104,7 @@ export default function WorkspaceSidebar() {
               className={`flex items-center rounded-lg text-sm transition-colors duration-75 gap-3 px-4 py-1.5 ${
                 isActive
                   ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+                  : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
               }`}
             >
               <span className="flex size-5 items-center justify-center">
@@ -143,7 +143,7 @@ export default function WorkspaceSidebar() {
                 return (
                   <Tooltip key={`inv-${inv.id}`} content={`Invitation to "${boardName}"`}>
                     <div
-                      className="flex items-center justify-between w-full h-8 py-1.5 px-4 rounded-lg text-sm text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors group"
+                      className="flex items-center justify-between w-full h-8 py-1.5 px-4 rounded-lg text-sm text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors group"
                     >
                       <span className="flex items-center gap-3 min-w-0 flex-1">
                         <span className="flex items-center justify-center shrink-0" style={{ width: 16, height: 16 }}>

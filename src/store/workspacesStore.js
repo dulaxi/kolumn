@@ -138,7 +138,7 @@ export const useWorkspacesStore = create(
               user_id: r.user_id,
               display_name: p?.display_name || 'Unknown',
               icon: p?.icon || null,
-              color: p?.color || 'bg-[var(--color-sand)]',
+              color: p?.color || 'bg-[var(--surface-raised)]',
               email: p?.email || '',
               role: r.role,
             }

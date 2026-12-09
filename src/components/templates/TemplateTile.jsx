@@ -10,7 +10,7 @@ export default function TemplateTile({ template }) {
   return (
     <Link
       to={`/templates/${template.slug}`}
-      className="group flex flex-col gap-2.5 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 hover:bg-[var(--surface-hover)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]"
+      className="group flex flex-col gap-2.5 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 hover:bg-[var(--fill-ghost-hover)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]"
     >
       <div className="flex items-center gap-2.5">
         <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--surface-raised)] shrink-0">

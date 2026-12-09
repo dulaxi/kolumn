@@ -129,8 +129,6 @@ html, body {
   --surface-sidebar: #F7F5F2;
   --surface-popover: #FFFFFF;
   --surface-raised: #F1F0EE;
-  /* Between page and card. */
-  --surface-lifted: #FDFCFB;
   --surface-hover: #EBEAE8;
 
   /* Translucent warm ink (27,27,24) — lines and fills darken whatever they
@@ -253,7 +251,6 @@ html, body {
   --surface-sidebar: #22211F;
   --surface-popover: #33322F;
   --surface-raised: #292825;
-  --surface-lifted: #201F1D;
   --surface-hover: #2C2B28;
 
   /* Translucent warm ink (240,237,232) — a see-through line lightens whatever

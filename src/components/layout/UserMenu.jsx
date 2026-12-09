@@ -84,7 +84,7 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
             // order (w-full wins), which squeezed the collapsed hover fill to
             // a 20×28 sliver. Collapsed = the rail's 28px square, like the
             // bell and the sidebar toggle below it.
-            className={`flex items-center h-7 rounded-lg transition-colors text-left hover:bg-[var(--surface-hover)] ${
+            className={`flex items-center h-7 rounded-lg transition-colors text-left hover:bg-[var(--fill-ghost-hover)] ${
               collapsed ? 'justify-center w-7' : 'w-full gap-2 px-2'
             }`}
           >

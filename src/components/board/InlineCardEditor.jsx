@@ -172,7 +172,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
             type="button"
             onClick={() => setOpenMenu(openMenu === 'icon' ? null : 'icon')}
             aria-label="Change icon"
-            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
           >
             <div className="w-5 h-5 flex items-center justify-center">
               {card.icon ? (
@@ -266,7 +266,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                 type="button"
                 onClick={() => setOpenMenu('label')}
                 aria-label="Add label"
-                className="size-4 grid place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className="size-4 grid place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
                 data-menu-root
               >
                 <Plus size={12} />
@@ -312,7 +312,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               type="button"
               onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
               aria-label={dueDateObj ? 'Change due date' : 'Set due date'}
-              className={`${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+              className={`${CARD_CHIP} hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer`}
             >
               <CalendarDot size={14} className={dueDateObj ? dueDateOutlineClass(dueDateObj) : ''} />
               {dueDateObj ? formatDueDateLabel(dueDateObj) : 'Deadline'}

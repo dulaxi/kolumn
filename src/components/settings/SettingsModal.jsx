@@ -129,7 +129,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
                         className={`flex h-8 w-full cursor-pointer items-center gap-3 rounded-lg pl-2 pr-1.5 max-sm:w-auto max-sm:px-3 text-left text-sm font-[450] transition-colors ${
                           active
                             ? 'bg-[var(--surface-hover)] text-[var(--text-primary)]'
-                            : 'text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+                            : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
                         } ${dimmed ? 'opacity-40' : ''}`}
                       >
                         <ActiveIcon size={16} weight={active ? 'fill' : 'regular'} className="shrink-0 max-sm:hidden" />

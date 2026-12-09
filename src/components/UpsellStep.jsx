@@ -78,7 +78,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                       // the blue upsell accent (DESIGN.md §1).
                       className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-xs font-medium border border-transparent transition-colors duration-500 ${
                         active
-                          ? 'bg-[var(--label-blue-bg)] text-[var(--label-blue-text)]'
+                          ? 'bg-[var(--label-blue-bg)] text-[var(--text-accent)]'
                           : 'bg-[var(--surface-raised)] text-[var(--text-secondary)]'
                       }`}
                     >

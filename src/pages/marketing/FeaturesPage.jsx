@@ -38,7 +38,7 @@ function FeatureCard({ feature }) {
   return (
     <Link
       to={feature.to}
-      className="group rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col hover:border-[var(--text-muted)] transition-colors"
+      className="group rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col hover:border-[var(--ink-soft)] transition-colors"
     >
       {body}
       <span className="mt-4 text-sm font-medium text-[var(--text-primary)] group-hover:underline underline-offset-2">
@@ -125,7 +125,7 @@ export default function FeaturesPage() {
           <div className="flex flex-col items-center gap-4">
             <Link
               to={closing.cta.to}
-              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
             >
               {closing.cta.label}
             </Link>

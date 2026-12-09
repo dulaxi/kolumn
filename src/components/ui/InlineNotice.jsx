@@ -5,7 +5,7 @@ function mergeClassNames(...parts) {
 }
 
 const VARIANTS = {
-  info: 'border-[var(--text-primary)] text-[var(--text-primary)] bg-[var(--surface-card)]',
+  info: 'border-[var(--ink)] text-[var(--text-primary)] bg-[var(--surface-card)]',
   error: 'border-[var(--color-copper)] text-[var(--notice-error-text)] bg-[var(--color-copper-wash)]',
   warn: 'border-[var(--color-honey)] text-[var(--notice-warn-text)] bg-[var(--color-honey-wash)]',
   danger: 'border-[var(--label-red-text)] text-[var(--label-red-text)] bg-[var(--label-red-bg)]',

@@ -381,7 +381,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         <div className="shrink-0 flex flex-wrap items-center gap-1 mt-3">
           {labels.map((l) => (
             <span key={l.id} className={`group/label ${CHIP} cursor-default`}>
-              <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--text-faint)]'}`} />
+              <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--ink-soft)]'}`} />
               {l.text}
               <button
                 type="button"

@@ -46,7 +46,6 @@ Every token has a light and a dark value in `src/index.css`.
 | `--surface-page` | App background |
 | `--surface-card` | Cards, panels, inputs' resting fill |
 | `--surface-raised` | Chips, code, secondary fills |
-| `--surface-lifted` | A step above page without a card's contrast |
 | `--surface-hover` | Hover rows |
 | `--surface-sidebar` | Sidebar |
 | `--text-primary / secondary / muted / faint` | Four emphasis steps; all AA on page in both themes except `faint` (decorative only) |

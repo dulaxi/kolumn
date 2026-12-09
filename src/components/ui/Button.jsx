@@ -25,10 +25,10 @@ const VARIANTS = {
     'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] ' +
     'shadow-[0_0_0_0_var(--btn-primary-bg)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)]',
   secondary:
-    'bg-[var(--color-cream)] text-[var(--text-primary)] ' +
+    'bg-[var(--fill-secondary)] text-[var(--text-primary)] hover:bg-[var(--fill-secondary-hover)] ' +
     'shadow-[0_0_0_1px_var(--color-sand)] hover:shadow-[0_0_0_1px_var(--surface-page),0_0_0_2px_var(--color-mist)]',
   ghost:
-    'bg-transparent text-[var(--text-primary)] hover:bg-[var(--color-cream)]',
+    'bg-transparent text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] focus-visible:shadow-[var(--focus-halo)]',
   destructive:
     'bg-[var(--color-red)] text-white ' +
     'shadow-[0_0_0_0_var(--color-red)] hover:shadow-[0_0_0_2px_var(--color-red)]',
@@ -50,12 +50,14 @@ const SIZES = {
 }
 
 // Focus: a real outline (survives forced-colors mode, unlike a ring drawn
-// with box-shadow), 2px in --border-focus (ink / near-white), 4px off.
+// with box-shadow), 2px in --fill-accent (blue), 4px off. Ghost has no shadow of its own, so
+// it also takes the --focus-halo glow; the other variants already carry a
+// hover shadow, so they keep the outline alone.
 // The box-shadow hover transition is DESIGN.md's named motion exception.
 const BASE =
   'inline-flex items-center justify-center font-medium select-none cursor-pointer ' +
   'transition-[color,background-color,box-shadow,transform] duration-200 ease-in-out ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)] ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fill-accent)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ' +
   'active:scale-[0.985]'
 
