@@ -336,7 +336,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               aria-expanded={archivedOpen}
               className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
-              <CaretRight className={`w-3 h-3 transition-transform ${archivedOpen ? 'rotate-90' : ''}`} />
+              <CaretRight className={`w-4 h-4 transition-transform ${archivedOpen ? 'rotate-90' : ''}`} />
               Archived ({archived.length})
             </button>
             {archivedOpen && (

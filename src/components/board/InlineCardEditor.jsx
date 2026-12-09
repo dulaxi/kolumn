@@ -236,7 +236,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                   }}
                   className="ml-0.5 opacity-0 group-hover/label:opacity-100 text-[var(--text-faint)] hover:text-[var(--label-red-text)] transition-opacity"
                 >
-                  <X className="w-2.5 h-2.5" />
+                  <X data-icon-exempt="tick" className="w-2.5 h-2.5" />
                 </button>
               </span>
             ))}

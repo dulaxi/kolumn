@@ -644,7 +644,7 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
               </span>
               <CaretDown
                 size={16}
-                className={`text-[var(--text-muted)] transition-transform ${open ? 'rotate-180' : ''}`}
+                className={`text-[var(--text-secondary)] transition-transform ${open ? 'rotate-180' : ''}`}
               />
             </button>
           </Menu>

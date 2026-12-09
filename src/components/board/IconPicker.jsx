@@ -161,9 +161,9 @@ export default function IconPicker({ value, onChange, onClose }) {
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="shrink-0 w-5 h-5 rounded-full inline-flex items-center justify-center bg-[var(--ink-soft)]/20 text-[var(--text-muted)] hover:bg-[var(--ink-soft)]/30"
+                className="shrink-0 w-5 h-5 rounded-full inline-flex items-center justify-center bg-[var(--ink-soft)]/20 text-[var(--text-secondary)] hover:bg-[var(--ink-soft)]/30"
               >
-                <X className="w-3 h-3" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>

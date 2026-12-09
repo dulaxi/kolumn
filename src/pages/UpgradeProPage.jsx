@@ -186,7 +186,7 @@ export default function UpgradeProPage() {
                       : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--color-mist)]',
                   ].join(' ')}
                 >
-                  {agreed && <Check size={16} className="text-[var(--surface-page)]" />}
+                  {agreed && <Check size={12} data-icon-exempt="tick" className="text-[var(--surface-page)]" />}
                 </span>
                 <span className="text-sm text-[var(--text-secondary)] leading-relaxed">
                   You agree that Kolumn may charge your card in the amount above on the renewal

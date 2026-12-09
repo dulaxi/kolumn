@@ -149,7 +149,7 @@ export default function WorkspaceSidebar() {
                         <span className="flex items-center justify-center shrink-0" style={{ width: 16, height: 16 }}>
                           <DynamicIcon
                             name={boardIcon || 'cards-three'}
-                            className="w-4 h-4 text-[var(--text-muted)]"
+                            className="w-4 h-4 text-[var(--text-secondary)]"
                           />
                         </span>
                         <span className="flex-1 min-w-0 fade-out-right">{boardName}</span>

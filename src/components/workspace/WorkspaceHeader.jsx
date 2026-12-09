@@ -68,7 +68,7 @@ export default function WorkspaceHeader({
           }`}
           aria-label={isOwner ? 'Change workspace color' : 'Workspace color'}
         >
-          <Cube weight="fill" className="w-7 h-7" style={{ color }} />
+          <Cube weight="fill" className="w-5 h-5" style={{ color }} />
         </button>
       </Popover>
 

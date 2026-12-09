@@ -142,7 +142,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
                 >
                   <DynamicIcon
                     name={icon || 'cards-three'}
-                    className={`w-4 h-4 ${icon ? '' : 'text-[var(--text-muted)]'}`}
+                    className={`w-4 h-4 ${icon ? '' : 'text-[var(--text-secondary)]'}`}
                   />
                 </button>
               </Tooltip>

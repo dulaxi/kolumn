@@ -128,7 +128,7 @@ export default function SidebarBoardItem({
                 weight="fill"
                 aria-label="Pinned"
                 // Ink, not muted. The pin is a state the board is in, and a
-                // greyed state marker reads as disabled — the row's muted grey
+                // greyed state marker reads as disabled — the muted grey on this row
                 // is for the hover-revealed actions beside it (trash, leave),
                 // which are quiet until you reach for them.
                 className="w-4 h-4 text-[var(--text-primary)]"
@@ -138,7 +138,7 @@ export default function SidebarBoardItem({
             <Trash
               role="button"
               aria-label={`Delete board ${board.name}`}
-              className="w-4 h-4 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
+              className="w-4 h-4 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
               onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
             />
           ) : null}
@@ -151,7 +151,7 @@ export default function SidebarBoardItem({
             <SignOut
               role="button"
               aria-label={`Leave board ${board.name}`}
-              className="w-4 h-4 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
+              className="w-4 h-4 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
               onClick={(e) => { e.stopPropagation(); onLeave?.(board.id) }}
             />
           </Tooltip>

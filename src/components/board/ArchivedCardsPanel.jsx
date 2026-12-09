@@ -10,7 +10,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs font-medium text-[var(--color-walnut)] uppercase tracking-wider">Archived Tasks</span>
         <button type="button" onClick={onClose} className="text-[var(--color-honey)] hover:text-[var(--color-walnut)]">
-          <X className="w-3.5 h-3.5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
       <div className="space-y-1 max-h-48 overflow-y-auto">
