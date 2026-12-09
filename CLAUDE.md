@@ -207,7 +207,7 @@ rules they encoded live on in this file and the components themselves.)
 |------------|-------------------------------------------------------------------|
 | `Avatar`   | `name`, `size` (xs/sm/md/lg), `ring`. Hash-derived color.         |
 | `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md/lg + icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
-| `Input`    | `error`, `variant` (default / filled — 28px raised fill, settings controls), `leadingIcon`, `wrapperClassName`. blue focus border + halo. |
+| `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings controls), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |
 | `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `closeOnEscape`, `closeOnOutsideClick`. |
 | `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`), `Menu.Divider`, `Menu.Label`. |

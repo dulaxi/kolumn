@@ -210,7 +210,7 @@ Anything else is drift.
     when empty, cards from 2 characters); 36px rows; key-hint footer.
     Refined 2026-12-08 (round 2, below).
   - Settings modal: 1024×800 max, 16px radius, 32px nav rows w450, 15px
-    w550 section headings, `Input variant="filled"` (28px, raised fill, no
+    w550 section headings, `Input variant="filled"` (28px, `--fill-field` fill, no
     border until focus). Its shell and rows were redone 2026-12-08 (round 2,
     below) — claude.ai had changed.
 - **Phones and tablets** (decided 2026-12-07, `/sandbox/mobile-match`, all B
@@ -263,18 +263,19 @@ Anything else is drift.
   - **Chrome icons come in two sizes, one weight (regular):** 20 in buttons
     (sidebar toggle, bell, header actions), 16 for small in-row affordances
     (section +, chevrons, pin, trash, leave) and menu items.
-- **Dark-theme borders are translucent white** (decided 2026-12-07,
-  `/sandbox/border-match`, all B — claude.ai: sidebar edge 10%, composer ring
-  8%): `--border-default` white 10%, `--border-subtle` 8%, `--color-mist`
-  (card edges, input hover) 14%. Never a solid grey in dark — a see-through
-  line keeps the same contrast on every surface it crosses. The page canvas
-  (`html, body`) follows the theme too, so no cream shows at overscroll.
-- **Text greys have the same contrast in both themes** (decided 2026-12-07,
-  `/sandbox/text-contrast`, all B). Light `--text-muted` #73716C (~4.6:1 on
-  the page) and `--text-faint` #8E8A84 (~3.2:1), matching dark's 4.8 / 3.1
-  and claude.ai's faintest light text (~3.4:1). Faint is the floor for any
-  readable text (placeholders, timestamps, counts); never go lighter. Check
-  a new text token's contrast in both themes, not just the one on screen.
+- **Borders and text greys are translucent warm ink in both themes**
+  (decided 2026-12-07, `/sandbox/border-match` and `/sandbox/text-contrast`;
+  values replaced 2026-12-08 by the Claude palette, §1 table): borders
+  `--border-default` .12, `--border-subtle` .06 dark / .08 light,
+  `--color-mist` .20, over warm ink `240 237 232` (dark) / `27 27 24`
+  (light). Never a solid grey — a see-through line keeps the same contrast
+  on every surface it crosses. Text: `--text-secondary` = `--text-muted`
+  (.62 light / .60 dark), `--text-faint` .54 / .455 — the floor for any
+  readable hint (placeholders, timestamps, counts); never go lighter.
+  Placeholder text is held to 3:1, body text to 4.5:1; check a new text
+  token's contrast in both themes, not just the one on screen. The page
+  canvas (`html, body`) follows the theme too, so no cream shows at
+  overscroll.
 - **Page headers and toolbar controls** (decided 2026-12-07,
   `/sandbox/header-match`, all B — claude.ai Projects / Recents / Artifacts /
   Scheduled / Plugins at 1440):
