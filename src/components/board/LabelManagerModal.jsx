@@ -175,7 +175,8 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             onBlur={() => commitRename(l)}
             autoFocus
             aria-label={`Rename ${l.text}`}
-            className="!h-7 !text-xs"
+            variant="filled"
+            className="!text-xs"
             wrapperClassName="flex-1"
           />
         ) : (

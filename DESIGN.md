@@ -300,6 +300,9 @@ Anything else is drift.
   - `DIALOG_TITLE`: 20px / 550. `DIALOG_ACTIONS`: right-aligned, Cancel
     (`secondary`) before the action, both `Button size="sm"` (28px).
   - Fields inside dialogs are `Input variant="filled"`.
+  - `Input` sets fill, rest border and radius per variant, never in its
+    base: a second class for the same property loses by stylesheet order
+    (the filled fields were opaque until 2026-12-08).
   - `Button size="sm"` is 14px / 450 (was 12px), matching the header controls.
   - The icon picker's phone sheet is Popover's sheet (14px corners, ring +
     overlay shadow, same handle). Menus were already one standard.
