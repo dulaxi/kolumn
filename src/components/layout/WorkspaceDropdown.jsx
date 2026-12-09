@@ -262,7 +262,7 @@ export default function WorkspaceDropdown({
           </span>
           <span className="truncate flex-1">Manage workspaces</span>
           {invitationCount > 0 && (
-            <span className="text-[10px] font-semibold bg-[var(--surface-hover)] text-[var(--text-secondary)] px-1.5 py-0.5 rounded-full shrink-0">
+            <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
               {invitationCount}
             </span>
           )}
@@ -305,7 +305,7 @@ export default function WorkspaceDropdown({
             <>
               <span className="truncate flex-1 text-left">{triggerLabel}</span>
               {invitationCount > 0 && (
-                <span className="text-[10px] font-semibold bg-[var(--surface-hover)] text-[var(--text-secondary)] px-1.5 py-0.5 rounded-full shrink-0">
+                <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
                   {invitationCount}
                 </span>
               )}

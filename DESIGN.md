@@ -143,6 +143,13 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 - Common UI sizes: 11px (micro / eyebrow), 12px (mono chrome, captions),
   13px (default UI), 14–15px (body, chat).
 - Copy voice: sentence case, no exclamation marks, short declaratives.
+- **Nothing under 11px** (2026-12-09 sweep, measured on claude.ai). Count
+  badges are 11px w500 in an 18px pill (claude.ai's "Preview" badge); menu
+  section labels are 12px w520 sentence case, not uppercase; menu shortcuts
+  are 12px muted sans; a row's second line (archived card's column, file
+  size) is 12px muted. **Exception:** avatar initials in 20–26px circles may
+  be 9–10px, as claude.ai's 20px avatar uses 9px. Guarded by
+  `designSystemGuards.test.js`.
 
 ---
 

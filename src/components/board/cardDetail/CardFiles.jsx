@@ -51,7 +51,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
                     {file.file_name}
                   </h3>
                   {file.file_size > 0 && (
-                    <p className="text-[10px] line-clamp-1 break-words text-[var(--text-faint)]">
+                    <p className="text-xs line-clamp-1 break-words text-[var(--text-muted)]">
                       {formatFileSize(file.file_size)}
                     </p>
                   )}

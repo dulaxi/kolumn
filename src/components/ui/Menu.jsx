@@ -82,7 +82,7 @@ function MenuItem({
         <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
       )}
       {shortcut && (
-        <span className="ml-auto font-mono text-[10px] text-[var(--color-stone)] shrink-0">
+        <span className="ml-auto text-xs text-[var(--text-muted)] shrink-0">
           {shortcut}
         </span>
       )}
@@ -96,7 +96,7 @@ function MenuDivider({ className = '' }) {
 
 function MenuLabel({ children, className = '' }) {
   return (
-    <div className={mergeClassNames('px-2.5 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]', className)}>
+    <div className={mergeClassNames('px-2.5 pt-1.5 pb-1 text-xs font-[520] text-[var(--text-muted)]', className)}>
       {children}
     </div>
   )

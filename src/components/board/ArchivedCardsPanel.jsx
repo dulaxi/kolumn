@@ -18,7 +18,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
           <div key={card.id} className="flex items-center justify-between py-1.5 px-2 bg-[var(--surface-card)] rounded-lg group">
             <div className="min-w-0 flex-1">
               <p className="text-sm text-[var(--text-secondary)] truncate">{card.title}</p>
-              <p className="text-[10px] text-[var(--text-faint)]">{columns[card.column_id]?.title || 'Unknown section'}</p>
+              <p className="text-xs text-[var(--text-muted)]">{columns[card.column_id]?.title || 'Unknown section'}</p>
             </div>
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
               <Tooltip content="Restore" placement="top">

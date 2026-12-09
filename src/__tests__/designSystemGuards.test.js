@@ -48,6 +48,19 @@ describe('design-system guards', () => {
   it('no font family named inline — use var(--font-*) (§2)', () => {
     expect(hits(/(fontFamily|font-family|font-\[)\s*[:=(]?\s*['"`]?[^;}]*(JetBrains Mono|IBM Plex|SF Mono|Menlo|Consolas|Courier|Helvetica|Arial)/)).toEqual([])
   })
+  it('no text under 11px outside avatar initials and marketing art (§3)', () => {
+    // Avatar initials in 20–26px circles follow claude.ai (9px in a 20px
+    // avatar); BoardPreview is a miniature illustration on /customers.
+    const AVATARS = [
+      'components/ui/Avatar.jsx',
+      'components/board/CardVisual.jsx',
+      'components/board/cardDetail/AssigneePicker.jsx',
+      'components/board/PresenceBar.jsx',
+      'components/board/BoardShareModal.jsx',
+      'components/customers/BoardPreview.jsx',
+    ]
+    expect(hits(/text-\[(?:[0-9]|10)(?:\.\d+)?px\]/, { except: AVATARS })).toEqual([])
+  })
   it('toasts only through utils/toast.js (§6)', () => {
     expect(hits(/from ['"]react-hot-toast['"]/, { except: ['utils/toast.js', 'App.jsx'] })).toEqual([])
   })

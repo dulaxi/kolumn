@@ -212,7 +212,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
               >
                 <Funnel className="w-5 h-5" weight={showFilters || activeFilterCount > 0 ? 'fill' : 'regular'} />
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-semibold text-[var(--btn-primary-text)] bg-[var(--btn-primary-bg)] rounded-full">
+                  <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-medium text-[var(--btn-primary-text)] bg-[var(--btn-primary-bg)] rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
