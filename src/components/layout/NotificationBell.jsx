@@ -21,6 +21,13 @@ const ROW_BASE =
 const ICON_BASE = 'mt-0.5 shrink-0'
 const ICON_SIZE = 'w-4 h-4'
 
+const NOTIFICATION_ICONS = {
+  mention: At,
+  assignment: UserPlus,
+  assigned: UserPlus,
+  moved: ArrowRight,
+}
+
 function SectionLabel({ children }) {
   return (
     <p className="px-2.5 pt-2 pb-1 text-xs text-[var(--text-muted)]">
@@ -122,7 +129,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
               return (
                 <InvitationRow
                   key={`board-inv-${inv.id}`}
-                  icon={<Kanban className={`${ICON_SIZE} text-[var(--color-mauve)]`} />}
+                  icon={<Kanban className={`${ICON_SIZE} text-[var(--text-secondary)]`} />}
                   body={
                     <>
                       <span className="font-medium text-[var(--text-primary)]">{inviter}</span> invited you to{' '}
@@ -148,7 +155,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                   className={`${ROW_BASE} hover:bg-[var(--fill-ghost-hover)] cursor-pointer`}
                 >
                   <div className={ICON_BASE}>
-                    <Users className={`${ICON_SIZE} text-[var(--color-mauve)]`} />
+                    <Users className={`${ICON_SIZE} text-[var(--text-secondary)]`} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm leading-5 text-[var(--text-secondary)]">
@@ -171,11 +178,11 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
           <>
             {showSectionLabels && <SectionLabel>Activity</SectionLabel>}
             {notifications.map((n) => {
-              const icon =
-                n.type === 'mention' ? <At className={`${ICON_SIZE} text-[var(--color-lime-dark)]`} />
-                  : n.type === 'assigned' ? <UserPlus className={`${ICON_SIZE} text-[var(--color-lime-dark)]`} />
-                  : n.type === 'moved' ? <ArrowRight className={`${ICON_SIZE} text-[var(--color-mauve)]`} />
-                  : <ChatCircle className={`${ICON_SIZE} text-[var(--text-secondary)]`} />
+              // Icons are secondary like every row icon (DESIGN.md §5): lime
+              // means success and mauve means selected, neither fits here.
+              // cardsSlice writes 'assignment'; 'assigned' is the older name.
+              const Icon = NOTIFICATION_ICONS[n.type] || ChatCircle
+              const icon = <Icon className={`${ICON_SIZE} text-[var(--text-secondary)]`} />
 
               return (
                 <button
@@ -208,7 +215,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                     </p>
                   </div>
                   {!n.read && (
-                    <span className="mt-1.5 w-2 h-2 rounded-full bg-[var(--color-lime)] shrink-0" />
+                    <span aria-label="Unread" className="mt-1.5 size-2 rounded-full bg-[var(--color-copper)] shrink-0" />
                   )}
                 </button>
               )

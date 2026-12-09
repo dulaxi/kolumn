@@ -159,6 +159,21 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   2026-12-09): title, one explaining line, title + column rows, a
   secondary sm Restore button and a delete icon revealed on hover/focus,
   "No archived tasks." when empty.
+- **Hidden-surface fixes** (owner's picks, 2026-12-09 hunt):
+  - *Notifications list:* the unread dot is copper, the same as the
+    bell's dot. Every row icon (notification or invitation) is
+    text-secondary; lime and mauve are not used there.
+  - *Keyboard shortcuts:* sans 14px rows, one 22px `--fill-secondary`
+    chip per key (12px sans, secondary), ⌘ on a Mac and Ctrl elsewhere,
+    and the close X every dialog has. Keys are never mono or mauve.
+  - *Menus with a search field* (labels, assignees, workspace dropdown):
+    a bare search row with a hairline under it, never a filled box. Action
+    rows at a menu's foot use primary text with secondary icons.
+  - *Empty-looking pages list what they count:* the workspaces page lists
+    each workspace as a row that opens it, instead of "You have 1
+    workspace".
+  - *Search with no match says so:* "No settings match “…”" replaces the
+    list; results are never just faded out.
 
 ---
 

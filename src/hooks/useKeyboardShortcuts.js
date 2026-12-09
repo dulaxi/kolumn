@@ -17,6 +17,11 @@ import { useEffect } from 'react'
  * unless `allowInInput` is set. It does NOT preventDefault — handlers
  * should do that themselves so callers can choose.
  */
+/** True on macOS, where `mod` means ⌘ rather than Ctrl. */
+export function isMacPlatform() {
+  return typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
+}
+
 export function useKeyboardShortcuts(shortcuts) {
   useEffect(() => {
     if (!shortcuts || shortcuts.length === 0) return
@@ -29,8 +34,7 @@ export function useKeyboardShortcuts(shortcuts) {
           target.tagName === 'TEXTAREA' ||
           target.isContentEditable)
 
-      const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
-      const modPressed = isMac ? e.metaKey : e.ctrlKey
+      const modPressed = isMacPlatform() ? e.metaKey : e.ctrlKey
 
       for (const s of shortcuts) {
         if (!s || typeof s.handler !== 'function') continue
