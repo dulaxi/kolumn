@@ -4,7 +4,7 @@ function mergeClassNames(...parts) {
 
 const VARIANTS = {
   block: 'rounded-md',
-  line: 'rounded h-3.5',
+  line: 'rounded-md h-3.5',
   circle: 'rounded-full',
   pill: 'rounded-full h-6',
 }

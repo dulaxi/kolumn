@@ -29,7 +29,7 @@ export default function SidebarChecklist() {
 
   return (
     <div className="px-2 pb-2">
-      <div className="group relative rounded-xl border border-[var(--color-sand)] bg-[var(--surface-card)] shadow-[0_4px_24px_rgba(27,27,24,0.10)] p-3 select-none">
+      <div className="group relative rounded-xl border border-[var(--color-sand)] bg-[var(--surface-card)] shadow-[var(--shadow-raised)] p-3 select-none">
         <button
           type="button"
           onClick={() => markOnboardingStep('dismissed')}

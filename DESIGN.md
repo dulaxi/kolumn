@@ -178,6 +178,19 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     another card, pressing + again), what was typed is kept and a draft
     left blank is dropped silently — no "Task deleted" toast, since
     nothing was lost.
+  - *Inline add editors match:* "Add section" is built like the new-task
+    editor: 16px card surface with no shadow, 14px input, a secondary
+    sm Cancel and a primary sm Add section from `Button`. Never a
+    hand-made button or a bare X.
+  - *Key chips are one style everywhere:* the ⌘K footer uses the
+    shortcuts sheet's filled `--fill-secondary` 6px chip, never an
+    outlined 4px box.
+  - *Badges are sentence case in the body face:* the plan card's
+    "Recommended" is 12px medium sans, not mono capitals.
+  - *Small things on the scale:* colour swatches and skeleton lines are
+    6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
+    `--shadow-raised` (a hard-coded shadow only matched light mode).
+    Modal and loading backdrops are `bg-black/50`.
 
 ---
 

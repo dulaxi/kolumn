@@ -157,7 +157,7 @@ export default function DashboardPage() {
                     {t.columns.map((c, i) => (
                       <div key={c} className="flex-1 min-w-0 rounded-t-md bg-[var(--surface-card)] p-1 flex flex-col gap-1">
                         {Array.from({ length: Math.max(1, 3 - (i % 3)) }).map((_, j) => (
-                          <div key={j} className="h-2.5 rounded-sm bg-[var(--surface-raised)]" />
+                          <div key={j} className="h-2.5 rounded-md bg-[var(--surface-raised)]" />
                         ))}
                       </div>
                     ))}
