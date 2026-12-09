@@ -64,4 +64,20 @@ describe('palette usage', () => {
   it('red text uses --text-danger', () => {
     expect(hits(/text-\[var\(--color-red\)\]/)).toEqual([])
   })
+  it('--border-focus only appears behind a focus variant (focus never looks like hover/selected)', () => {
+    const FOCUS = /(?:^|[:\s`'"])(?:focus|focus-visible|focus-within|peer-focus-visible|group-focus-visible):|has-\[[^\s]*:focus-visible\]:/
+    const out = []
+    for (const { p, rel } of files) {
+      readFileSync(p, 'utf8')
+        .split('\n')
+        .forEach((line, n) => {
+          const re = /(\S*)\[var\(--border-focus\)\]/g
+          let m
+          while ((m = re.exec(line))) {
+            if (!FOCUS.test(m[1])) out.push(`src/${rel}:${n + 1}`)
+          }
+        })
+    }
+    expect(out).toEqual([])
+  })
 })

@@ -1227,7 +1227,7 @@ function DemoSlider() {
         <button
           onClick={prev}
           type="button"
-          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--border-focus)] transition-colors"
+          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--ink)] transition-colors"
           aria-label="Previous demo"
         >
           <CaretLeft className="w-4 h-4" />
@@ -1235,7 +1235,7 @@ function DemoSlider() {
         <button
           onClick={next}
           type="button"
-          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--border-focus)] transition-colors"
+          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--ink)] transition-colors"
           aria-label="Next demo"
         >
           <CaretRight className="w-4 h-4" />

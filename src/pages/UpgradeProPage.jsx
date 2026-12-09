@@ -228,7 +228,7 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
         'relative flex flex-col gap-1 rounded-2xl px-5 py-4 items-start text-left transition-colors cursor-pointer',
         'border focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]',
         selected
-          ? 'bg-[var(--color-mauve-cream)] border-[var(--border-focus)]'
+          ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--color-mist)]',
       ].join(' ')}
     >

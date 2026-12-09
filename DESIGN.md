@@ -457,7 +457,7 @@ Anything else is drift.
   - **Back is `ICON_BTN`** (28px, 20px regular arrow) on both pages.
   - **Checkout (`/upgrade/pro`):** 24px page title (the page-header size);
     15px / 550 section headings; billing-period options are 16px tiles —
-    selected = mauve-cream with the `--border-focus` edge, keyboard focus
+    selected = mauve-cream with an `--ink` edge, keyboard focus
     the real outline; "Save 17%" is a blue mono badge; info tiles 12px with
     `--border-default`; the order summary is a 24px upsell card with no
     shadow.
@@ -638,7 +638,7 @@ page types below).
   grid takes its column classes from `relatedGridCols(count)` so a short
   list never leaves an empty column.
 - **Shared marketing pieces** (2026-12-08): story cards (`StoryCard`) are
-  content cards — 24px, the featured card's `--border-focus` hover and
+  content cards — 24px, the featured card's `--ink` hover and
   20px body. Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
   outline focus. Tags (`ScenarioTag`, changelog tags, template column
   chips) are 6px, not pills; the Scenario tag's text on the lime wash is
@@ -692,9 +692,6 @@ page types below).
   12px; it should read as `Button` secondary at a scale size.
 - `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
 
-- The checkout billing-period tile (`UpgradeProPage`) draws selected as
-  mauve-cream with a `--border-focus` edge, which is now blue — selected and
-  focus are meant never to converge (§1). Pick a non-blue selected edge.
 - Icon-only wrapper buttons still set muted/faint text that their icons
   inherit, breaking the icon colour rule (§5): `CardFiles` delete,
   `InlineCardEditor` label remove, `AssigneePicker` "Clear all", `IconPicker`
