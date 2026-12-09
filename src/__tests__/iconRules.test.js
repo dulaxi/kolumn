@@ -5,6 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IconContext, Bell } from '@phosphor-icons/react'
 import { ICON_DEFAULTS } from '../constants/icons'
+import { parse } from '@babel/parser'
 
 const SRC = resolve(__dirname, '..')
 
@@ -59,7 +60,7 @@ function iconTags(src) {
   const re = /<([A-Z][A-Za-z0-9]*)(?=[\s/>])/g
   let m
   while ((m = re.exec(src))) {
-    if (!names.has(m[1])) continue
+    if (!names.has(m[1]) && !/Icon$/.test(m[1])) continue
     let i = re.lastIndex
     let depth = 0
     let quote = null
@@ -90,6 +91,76 @@ function hits(test) {
   return out
 }
 
+// Wrapper colour: an icon with no colour of its own inherits currentColor, so
+// `<button className="text-[var(--text-muted)]"><Bell /></button>` greys the
+// icon though no icon tag says so. Walk the JSX: a wrapper whose rest-state
+// class is muted/faint and whose content is only icons (no text) is a hit.
+// A nested element that sets a colour, or any class we can't read (a
+// constant, a style prop), stops the walk. Landing art is out of scope.
+const MUTED_REST = /(^|[\s'"`{])text-\[var\(--text-(muted|faint)\)\]/
+const SETS_COLOUR = /text-\[var\(|text-(white|black|inherit)\b/
+
+function wrapperHits() {
+  const out = []
+  for (const { p, rel } of files) {
+    if (/^components\/landing\//.test(rel)) continue
+    const src = readFileSync(p, 'utf8')
+    const icons = iconNames(src)
+    const ast = parse(src, { sourceType: 'module', plugins: ['jsx'] })
+    const name = (el) => el.openingElement.name.name
+    const attr = (el, n) => el.openingElement.attributes.find((a) => a.name?.name === n)
+    const cls = (el) => {
+      const a = attr(el, 'className')
+      return a?.value ? src.slice(a.value.start, a.value.end) : ''
+    }
+    // Icons chosen at runtime (`const [ActionIcon] = VISUALS[action]`) are
+    // never imported by name; by convention their variable ends in Icon.
+    const isIcon = (n) => n.type === 'JSXElement' && (icons.has(name(n)) || /Icon$/.test(name(n) || ''))
+    const visit = (n, fn) => {
+      if (!n || typeof n.type !== 'string') return
+      fn(n)
+      for (const k in n) {
+        if (k === 'loc') continue
+        const v = n[k]
+        if (Array.isArray(v)) v.forEach((x) => visit(x, fn))
+        else if (v && typeof v.type === 'string') visit(v, fn)
+      }
+    }
+    visit(ast.program, (n) => {
+      if (n.type !== 'JSXElement' || isIcon(n) || attr(n, 'data-icon-exempt')) return
+      if (!MUTED_REST.test(cls(n))) return
+      let text = false
+      let icon = false
+      // Inside {…}: JSX goes back to scan (never into its attributes, whose
+      // class strings aren't visible text); any other string is text.
+      const expr = (x) => {
+        if (!x || typeof x.type !== 'string') return
+        if (x.type === 'JSXElement' || x.type === 'JSXFragment') return scan(x)
+        if (x.type === 'StringLiteral' || x.type === 'TemplateLiteral') { text = true; return }
+        for (const k in x) {
+          if (k === 'loc') continue
+          const v = x[k]
+          if (Array.isArray(v)) v.forEach(expr)
+          else if (v && typeof v.type === 'string') expr(v)
+        }
+      }
+      const scan = (c) => {
+        if (c.type === 'JSXText') { if (c.value.trim()) text = true; return }
+        if (c.type === 'JSXFragment') return c.children.forEach(scan)
+        if (c.type === 'JSXExpressionContainer') return expr(c.expression)
+        if (c.type !== 'JSXElement' || attr(c, 'data-icon-exempt')) return
+        const c2 = cls(c)
+        if (isIcon(c)) { if (!SETS_COLOUR.test(c2)) icon = true; return }
+        if (SETS_COLOUR.test(c2) || (c2 && !c2.startsWith('"')) || attr(c, 'style')) return
+        c.children.forEach(scan)
+      }
+      n.children.forEach(scan)
+      if (icon && !text) out.push(`src/${rel}:${n.loc.start.line}`)
+    })
+  }
+  return out
+}
+
 describe('icon rules', () => {
   it('defaults are regular / 20 and reach icons through the provider', () => {
     expect(ICON_DEFAULTS).toEqual({ weight: 'regular', size: 20 })
@@ -114,5 +185,8 @@ describe('icon rules', () => {
   })
   it('icons are never muted/faint coloured', () => {
     expect(hits((t) => /text-\[var\(--text-(muted|faint)\)\]/.test(t))).toEqual([])
+  })
+  it('icons are not greyed by a muted/faint wrapper either', () => {
+    expect(wrapperHits()).toEqual([])
   })
 })

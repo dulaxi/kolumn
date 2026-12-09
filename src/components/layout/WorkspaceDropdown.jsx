@@ -157,14 +157,16 @@ export default function WorkspaceDropdown({
   const panel = (
     <div className="flex flex-col max-h-[24rem]">
       {/* Search */}
-      <div className="shrink-0 p-1.5">
-        <div className="flex items-center gap-2 h-8 px-2 rounded-md bg-[var(--surface-raised)]">
+      {/* Bare search row + hairline, the menu-with-search pattern the label
+          and assignee menus use (DESIGN.md). Was a filled grey box. */}
+      <div className="shrink-0 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-2 h-9 px-3">
           <MagnifyingGlass className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
           <input
             ref={inputRef}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search workspaces…"
+            placeholder="Search workspaces"
             className="flex-1 text-sm bg-transparent border-none focus:outline-none placeholder-[var(--text-muted)] text-[var(--text-primary)]"
           />
         </div>
@@ -255,14 +257,14 @@ export default function WorkspaceDropdown({
             setOpen(false)
             onManageClick?.()
           }}
-          className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]`}
+          className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-primary)] hover:bg-[var(--surface-raised)]`}
         >
           <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-            <UsersThree className="w-5 h-5" />
+            <UsersThree className="w-5 h-5 text-[var(--text-secondary)]" />
           </span>
           <span className="truncate flex-1">Manage workspaces</span>
           {invitationCount > 0 && (
-            <span className="text-[10px] font-semibold bg-[var(--surface-hover)] text-[var(--text-secondary)] px-1.5 py-0.5 rounded-full shrink-0">
+            <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
               {invitationCount}
             </span>
           )}
@@ -273,10 +275,10 @@ export default function WorkspaceDropdown({
             setOpen(false)
             setCreateOpen(true)
           }}
-          className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]`}
+          className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-primary)] hover:bg-[var(--surface-raised)]`}
         >
           <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-            <Plus className="w-5 h-5" />
+            <Plus className="w-5 h-5 text-[var(--text-secondary)]" />
           </span>
           <span className="truncate flex-1">Create workspace</span>
         </button>
@@ -305,7 +307,7 @@ export default function WorkspaceDropdown({
             <>
               <span className="truncate flex-1 text-left">{triggerLabel}</span>
               {invitationCount > 0 && (
-                <span className="text-[10px] font-semibold bg-[var(--surface-hover)] text-[var(--text-secondary)] px-1.5 py-0.5 rounded-full shrink-0">
+                <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
                   {invitationCount}
                 </span>
               )}

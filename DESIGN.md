@@ -78,6 +78,7 @@ roles that must stay opaque.
 | `--fill-secondary` / `-hover` | .06 / .085 | .12 / .18 | Secondary button rest / hover |
 | `--tooltip-bg` / `--tooltip-fg` | `#1B1B18` / `#FFF` | `#33322F` / text-primary | Tooltip |
 | `--ink` / `--ink-soft` | `#1B1B18` / `#5C5C57` | `#E8E5E0` / `#B0ADA7` | **Opaque** ink for shapes (fills, dots, borders). The text tokens are text-only so translucency never stacks |
+| `--text-on-fill` | `#FFF` | `#FFF` | White text on a saturated fill (destructive button, count badge). Theme-stable, declared once |
 
 **Hover rule.** Transparent rests hover to `--fill-ghost-hover`; an element
 with an opaque raised rest uses `--fill-secondary` / `--fill-secondary-hover`;
@@ -92,7 +93,7 @@ glow beside a focus edge. Focus is blue everywhere; ink is affirmative on
 primary buttons only. `--btn-primary-bg` / `-text`: `#1B1B18` / `#FFF` light,
 `#EDEAE5` / `#1C1B19` dark.
 
-Guard tests: `src/__tests__/paletteTokens.test.js` (every token defined in
+Guard tests: `designSystemGuards.test.js` (no `transition-all`, no font family named inline, toasts only via the helper — from the 2026-12-09 sweep), `src/__tests__/paletteTokens.test.js` (every token defined in
 both themes, values per this table), `paletteUsage.test.js` (no text token
 as a fill, no retired token, no hex in components), `iconRules.test.js` (§5).
 
@@ -142,6 +143,37 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 - Common UI sizes: 11px (micro / eyebrow), 12px (mono chrome, captions),
   13px (default UI), 14–15px (body, chat).
 - Copy voice: sentence case, no exclamation marks, short declaratives.
+- **Nothing under 11px** (2026-12-09 sweep, measured on claude.ai). Count
+  badges are 11px w500 in an 18px pill (claude.ai's "Preview" badge); menu
+  section labels are 12px w520 sentence case, not uppercase; menu shortcuts
+  are 12px muted sans; a row's second line (archived card's column, file
+  size) is 12px muted. **Exception:** avatar initials in 20–26px circles may
+  be 9–10px, as claude.ai's 20px avatar uses 9px. Guarded by
+  `designSystemGuards.test.js`.
+- **Badges on an icon are dots, not counts** (owner's pick B, 2026-12-09):
+  8px, the icon's meaning colour (copper for notifications, ink for active
+  filters), a 2px ring in the surface colour behind it. The count lives
+  where the items are listed; the button's aria-label still says it.
+  Number pills (11px, 18px) are for text rows only.
+- **Archived tasks is a dialog** built like Activity (owner's pick,
+  2026-12-09): title, one explaining line, title + column rows, a
+  secondary sm Restore button and a delete icon revealed on hover/focus,
+  "No archived tasks." when empty.
+- **Hidden-surface fixes** (owner's picks, 2026-12-09 hunt):
+  - *Notifications list:* the unread dot is copper, the same as the
+    bell's dot. Every row icon (notification or invitation) is
+    text-secondary; lime and mauve are not used there.
+  - *Keyboard shortcuts:* sans 14px rows, one 22px `--fill-secondary`
+    chip per key (12px sans, secondary), ⌘ on a Mac and Ctrl elsewhere,
+    and the close X every dialog has. Keys are never mono or mauve.
+  - *Menus with a search field* (labels, assignees, workspace dropdown):
+    a bare search row with a hairline under it, never a filled box. Action
+    rows at a menu's foot use primary text with secondary icons.
+  - *Empty-looking pages list what they count:* the workspaces page lists
+    each workspace as a row that opens it, instead of "You have 1
+    workspace".
+  - *Search with no match says so:* "No settings match “…”" replaces the
+    list; results are never just faded out.
 
 ---
 
@@ -331,6 +363,36 @@ Anything else is drift.
   - `Button size="sm"` is 14px / 450 (was 12px), matching the header controls.
   - The icon picker's phone sheet is Popover's sheet (14px corners, ring +
     overlay shadow, same handle). Menus were already one standard.
+  - **Menu with a search** (claude.ai's Project selector, measured
+    2026-12-09; the card's assignee picker): a bare 28px search row — 16px
+    muted glass (`picker-muted`), muted placeholder, no field box — ruled off
+    from the rows by a hairline the panel's full width. Rows are menu rows
+    (28px, 14px / 450, 10px side padding); the bottom action ("Clear all")
+    is an ordinary ink row under a divider, not a grey one.
+  - The card's **label adder** is the same menu (owner's pick B2,
+    2026-12-09): the + stays a + and opens it; rows are a colour dot and
+    the label, then "Create “x”" and "Manage labels". A new label
+    takes the first colour the board isn't using — no swatch row; recolour
+    in the label manager. The new-card editor's typed `/label` field keeps
+    its inline input and swatches but uses the same menu rows.
+  - **Activity log** (owner's pick A2, 2026-12-09): type filters are the
+    28px soft-fill chips (`--fill-secondary`, 8px radius, 14px / 450),
+    mauve-cream when on, several at once; rows are 14px. claude.ai's
+    equivalent (Recents) uses single-select underline tabs — kept multi-select
+    on purpose. Times stay JetBrains Mono.
+    Each row's type icon is `--text-secondary`, the verb's shade (owner's
+    pick over ink, 2026-12-09; was muted).
+  - Board filter menus and the label manager were checked against
+    claude.ai the same day and already match (shared Menu rows; the dialog
+    standard).
+  - **Calendar** (`ui/Calendar`; claude.ai has none, so Kolumn's scales):
+    weekday letters 12px, the smallest text step (were 10px); Clear and
+    Today are `Button size="sm"` at their documented 450 (2026-12-09).
+  - **Tap targets:** anything a finger hits is at least 28px of hit area.
+    A smaller drawn control (the card's 18px complete toggle, the 20px
+    checklist circle) keeps its look and grows an invisible
+    `after:absolute after:-inset-*` hit area instead (phone pass,
+    2026-12-09).
 - **Card detail dialog** (decided 2026-12-07, `/sandbox/card-match`, all B):
   the dialog shell plus the page-header vocabulary inside it.
   - Top row: where the card lives ("Board / Column", 14px secondary) on the
@@ -563,7 +625,16 @@ Anything else is drift.
     `--text-muted` / `--text-faint` as an icon colour. One named exception:
     the icon picker, whose grid, tabs and search glyph are muted until
     hovered or selected, as claude.ai's are (owner's pick, 2026-12-08;
-    `data-icon-exempt="picker-muted"`).
+    `data-icon-exempt="picker-muted"`; the assignee search glass shares it).
+    An icon inherits its wrapper's colour, so a muted button greys its icon
+    too: the sidebar footer's bell and collapse and the dashboard's "New
+    board" + were ink-ed 2026-12-09, and `iconRules.test.js` now walks
+    wrappers as well as icon tags. An icon picked at runtime
+    (`const [ActionIcon] = …`) is never imported by name, so the check also
+    treats any JSX name ending in `Icon` as an icon — keep that naming. Two more named exemptions, no visual
+    change: `placeholder` (a glyph standing in for a missing avatar — the
+    empty assignee, a pending invitee) and `disabled` (the activity log's
+    deleted-card chip greys whole).
 - **Workspace icons:** `CubeFocus` = all workspaces · outline `Cube` =
   Personal · filled `Cube` in the workspace color = a real workspace.
 

@@ -31,7 +31,7 @@ const VARIANTS = {
   ghost:
     'bg-transparent text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] focus-visible:shadow-[var(--focus-halo)]',
   destructive:
-    'bg-[var(--color-red)] text-white ' +
+    'bg-[var(--color-red)] text-[var(--text-on-fill)] ' +
     'shadow-[0_0_0_0_var(--color-red)] hover:shadow-[0_0_0_2px_var(--color-red)]',
 }
 

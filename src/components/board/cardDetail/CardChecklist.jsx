@@ -31,7 +31,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
   return (
     // 32px list row with a hover fill, like claude.ai's lists.
     <div className="flex items-center gap-2 min-h-8 py-1 px-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] group/check">
-      <button type="button" onClick={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'} className="shrink-0 cursor-pointer">
+      <button type="button" onClick={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'} className="relative shrink-0 cursor-pointer after:absolute after:-inset-1 after:content-['']">
         {item.done
           ? <CheckCircle weight="fill" className="text-[var(--color-lime-dark)]" />
           : <Circle className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}

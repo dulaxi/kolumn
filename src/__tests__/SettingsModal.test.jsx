@@ -51,6 +51,13 @@ describe('SettingsModal', () => {
     expect(screen.getByText('dula@example.com')).toBeTruthy()
   })
 
+  test('search with no match says so and hides the section list', async () => {
+    renderModal()
+    await userEvent.type(screen.getByLabelText('Search settings'), 'zzzz')
+    expect(screen.getByRole('status').textContent).toBe('No settings match “zzzz”')
+    expect(screen.queryByRole('button', { name: 'General' })).toBeNull()
+  })
+
   test('search auto-selects the first matching section and dims the rest', async () => {
     renderModal()
     await userEvent.type(screen.getByLabelText('Search settings'), 'export')

@@ -63,7 +63,7 @@ export default function SidebarNav({
   invitationCount = 0,
 }) {
   const invBadge = invitationCount > 0 ? (
-    <span className="text-[10px] font-semibold bg-[var(--surface-hover)] text-[var(--text-secondary)] px-1.5 py-0.5 rounded-full">
+    <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full">
       {invitationCount}
     </span>
   ) : null

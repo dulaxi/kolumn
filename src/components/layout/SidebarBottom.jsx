@@ -22,7 +22,7 @@ export default function SidebarBottom({ isDesktop = true, collapsed, showCollaps
           onClick={onToggle}
           disabled={workspaceSidebarOpen}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="size-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--text-muted)] shrink-0 inline-flex items-center justify-center"
+          className="size-7 rounded-lg text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors disabled:opacity-40 disabled:hover:bg-transparent shrink-0 inline-flex items-center justify-center"
         >
           <SidebarSimple />
         </button>

@@ -24,7 +24,7 @@ const SECTIONS = [
     label: 'General',
     icon: Sliders,
     keywords: [
-      'general', 'appearance', 'theme', 'system', 'light', 'dark', 'font', 'mona sans', 'sf mono',
+      'general', 'appearance', 'theme', 'system', 'light', 'dark', 'font', 'inter', 'jetbrains mono', 'mono',
       'profile', 'avatar', 'icon', 'display name', 'full name', 'color',
     ],
   },
@@ -83,6 +83,9 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
     onClose()
   }
 
+  // Nothing matches: say so instead of fading every section out.
+  const noMatches = query.trim() !== '' && !SECTIONS.some((section) => sectionMatches(section, query))
+
   return (
     <Modal open={open} onClose={handleClose} ariaLabel="Settings">
       {/* claude.ai settings (measured 2026-12-07): 1024×800, r16. A 44px
@@ -115,7 +118,12 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
               />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-2 pt-1 max-sm:flex-none max-sm:overflow-x-auto max-sm:px-4 max-sm:py-0">
-              <ul className="flex flex-col gap-px max-sm:flex-row max-sm:gap-1">
+              {noMatches && (
+                <p role="status" className="px-2.5 py-1.5 text-sm text-[var(--text-muted)] break-words">
+                  No settings match “{query.trim()}”
+                </p>
+              )}
+              <ul hidden={noMatches} className="flex flex-col gap-px max-sm:flex-row max-sm:gap-1">
                 {SECTIONS.map((section) => {
                   const ActiveIcon = section.icon
                   const active = section.id === activeId

@@ -80,7 +80,7 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
           <ul>
             {sentInvitations.map((inv) => (
               <li key={inv.id} className={ROW}>
-                <div className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-hover)] text-[var(--text-muted)]">
+                <div data-icon-exempt="placeholder" className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-hover)] text-[var(--text-muted)]">
                   <Envelope size={16} />
                 </div>
                 <div className="flex-1 min-w-0">

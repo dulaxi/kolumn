@@ -97,6 +97,23 @@ describe('InlineCardEditor', () => {
     expect(onDone).toHaveBeenCalled()
   })
 
+  test('Escape on a blank new task deletes it', async () => {
+    const onDone = vi.fn()
+    render(<InlineCardEditor cardId="c1" onDone={onDone} />)
+    await userEvent.keyboard('{Escape}')
+    expect(mockDeleteCard).toHaveBeenCalledWith('c1')
+    expect(mockUpdateCard).not.toHaveBeenCalled()
+    expect(onDone).toHaveBeenCalled()
+  })
+
+  test('Escape with a typed title saves instead', async () => {
+    const onDone = vi.fn()
+    render(<InlineCardEditor cardId="c1" onDone={onDone} />)
+    await userEvent.type(screen.getByPlaceholderText('Task name'), 'Keep me{Escape}')
+    expect(mockDeleteCard).not.toHaveBeenCalled()
+    expect(mockUpdateCard).toHaveBeenCalledWith('c1', expect.objectContaining({ title: 'Keep me' }))
+  })
+
   test('Title input auto-focuses', () => {
     render(<InlineCardEditor cardId="c1" onDone={vi.fn()} />)
     expect(screen.getByPlaceholderText('Task name')).toHaveFocus()

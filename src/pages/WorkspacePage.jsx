@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Check, Cube, X } from '@phosphor-icons/react'
+import { CaretRight, Check, Cube, X } from '@phosphor-icons/react'
 import { useWorkspacesStore } from '../store/workspacesStore'
+import { useBoardStore } from '../store/boardStore'
 import WorkspaceCreateModal from '../components/workspace/WorkspaceCreateModal'
 import WorkspaceDetailView from '../components/workspace/WorkspaceDetailView'
 import Button from '../components/ui/Button'
@@ -20,8 +21,11 @@ export default function WorkspacePage() {
   const invitations = useWorkspacesStore((s) => s.invitations)
   const acceptInvitation = useWorkspacesStore((s) => s.acceptInvitation)
   const declineInvitation = useWorkspacesStore((s) => s.declineInvitation)
+  const setActiveWorkspace = useWorkspacesStore((s) => s.setActiveWorkspace)
+  const boards = useBoardStore((s) => s.boards)
   const [createOpen, setCreateOpen] = useState(false)
-  const invitationsCount = invitations.length
+  const workspaceList = Object.values(workspaces).sort((a, b) => a.name.localeCompare(b.name))
+  const boardCount = (wsId) => Object.values(boards).filter((b) => b.workspace_id === wsId).length
 
   // Detail view when a workspace is active (and still exists)
   if (activeWorkspaceId && workspaces[activeWorkspaceId]) {
@@ -37,21 +41,43 @@ export default function WorkspacePage() {
             klay="duo"
             klayLabel="Klay joined by a teammate"
             title="Your workspaces"
-            body={
-              <>
-                Workspaces group your team's boards, members, and invitations.
-                {' '}You have {Object.keys(workspaces).length} workspace{Object.keys(workspaces).length !== 1 ? 's' : ''}
-                {invitationsCount > 0 ? ` and ${invitationsCount} pending invitation${invitationsCount !== 1 ? 's' : ''}` : ''}.
-              </>
-            }
+            body="Workspaces group your team's boards, members, and invitations."
             action={
-              <button
-                type="button"
-                onClick={() => setCreateOpen(true)}
-                className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL_PRIMARY}`}
-              >
-                New workspace
-              </button>
+              <div className="flex w-[448px] max-w-full flex-col items-center gap-4">
+                {/* The workspaces you have, each opening its detail view.
+                    Was a bare count ("You have 1 workspace") with no way in
+                    but the sidebar dropdown (owner's pick, 2026-12-09). */}
+                {workspaceList.length > 0 && (
+                  <ul className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-1 text-left">
+                    {workspaceList.map((ws) => {
+                      const n = boardCount(ws.id)
+                      return (
+                        <li key={ws.id}>
+                          <button
+                            type="button"
+                            onClick={() => setActiveWorkspace(ws.id)}
+                            className="flex w-full items-center gap-3 h-12 px-2.5 rounded-lg text-left hover:bg-[var(--fill-ghost-hover)] transition-colors"
+                          >
+                            <Cube weight="fill" className="shrink-0" style={{ color: resolveWorkspaceColor(ws) }} />
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <span className="truncate text-sm font-[450] text-[var(--text-primary)]">{ws.name}</span>
+                              <span className="text-xs text-[var(--text-muted)]">{n} board{n !== 1 ? 's' : ''}</span>
+                            </span>
+                            <CaretRight size={16} className="shrink-0 text-[var(--text-secondary)]" />
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(true)}
+                  className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL_PRIMARY}`}
+                >
+                  New workspace
+                </button>
+              </div>
             }
           />
 

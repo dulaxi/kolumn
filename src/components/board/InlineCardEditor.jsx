@@ -148,6 +148,11 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
       handleSave()
     }
     if (e.key === 'Escape') {
+      // Esc on a task you typed nothing into throws it away, like Discard.
+      // It used to save, leaving an "Untitled task" card on the board.
+      const isBlank = !title.trim() && !description.trim() && !dueDate
+        && assignees.length === 0 && pendingLabels.length === 0 && checklist.length === 0
+      if (isBlank) { deleteCard(resolvedId); onDone(); return }
       handleSave()
     }
   }

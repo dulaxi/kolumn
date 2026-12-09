@@ -88,7 +88,7 @@ export default function CardVisual({
   const dueDateObj = dueDate ? parseDueDate(dueDate) : null
 
   const fontStyle = font === 'jetbrains-mono'
-    ? { fontFamily: "'JetBrains Mono', 'Menlo', 'Consolas', monospace" }
+    ? { fontFamily: 'var(--font-mono)' }
     : undefined
 
   // The ghost placeholder itself always sits on the card surface (so it pops
@@ -107,7 +107,7 @@ export default function CardVisual({
   return (
     <div
       style={fontStyle}
-      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
+      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color,box-shadow,outline-color] cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
@@ -178,7 +178,7 @@ export default function CardVisual({
                 if (onComplete) onComplete(card.id)
               }}
               aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
-              className={`${ABOVE} shrink-0 cursor-pointer`}
+              className={`${ABOVE} shrink-0 cursor-pointer after:absolute after:-inset-[5px] after:content-['']`}
             >
               <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
             </button>
