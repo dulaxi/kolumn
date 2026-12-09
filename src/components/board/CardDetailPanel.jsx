@@ -29,14 +29,11 @@ import { othersOnCard } from '../../store/presence'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { MODAL_EXIT_MS } from '../../constants/motion'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
-import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
+import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 
 // The card dialog's controls borrow the page-header vocabulary: bare 28px
 // icon buttons (ICON_BTN, 20px glyphs) and 28px soft-fill property chips.
-// Property chips are bare until hovered, like claude.ai's composer selectors
-// (2026-12-08). Labels are tags, not controls, so they keep their fill.
-const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_ICON_FILL}`
-const LABEL_CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
+const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
 const DESC_TEXT = 'text-[15px] leading-[21px] cursor-text whitespace-pre-wrap break-words'
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }
 
@@ -383,7 +380,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         {/* Properties — every card attribute in one row of 28px chips. */}
         <div className="shrink-0 flex flex-wrap items-center gap-1 mt-3">
           {labels.map((l) => (
-            <span key={l.id} className={`group/label ${LABEL_CHIP} cursor-default`}>
+            <span key={l.id} className={`group/label ${CHIP} cursor-default`}>
               <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--ink-soft)]'}`} />
               {l.text}
               <button

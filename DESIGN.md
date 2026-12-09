@@ -325,10 +325,9 @@ Anything else is drift.
     button (`ICON_BTN`, claude.ai's project-icon size; was 32 until
     2026-12-08) — no bordered icon tile.
   - **One property row** under the title: labels, deadline, priority,
-    assignee and a + (add label), all 28px chips (`TOOLBAR_BTN`). Since
-    2026-12-08 deadline, priority and assignee are bare until hovered
-    (`TOOLBAR_ICON_FILL`), like claude.ai's composer selectors; labels are
-    tags, not controls, and keep the soft fill (`TOOLBAR_BTN_FILL`). The deadline's icon carries the
+    assignee and a + (add label), all 28px soft-fill chips
+    (`TOOLBAR_BTN` + `TOOLBAR_BTN_FILL`). claude.ai's composer selectors
+    are bare until hovered; the owner kept the fill (2026-12-08). The deadline's icon carries the
     overdue/today/later hue; priority shows its word beside the flag. No
     dashed "empty" chips, no footer row.
   - Description is 15px / 21px (claude.ai's composer text).
