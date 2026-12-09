@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import { CalendarDot, CheckCircle, CheckSquare, FileText, Plus, X } from '@phosphor-icons/react'
+import { CalendarDot, CheckCircle, CheckSquare, FileText, Tag, X } from '@phosphor-icons/react'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import DynamicIcon from './DynamicIcon'
@@ -20,6 +20,7 @@ import Tooltip from '../ui/Tooltip'
 import Button from '../ui/Button'
 import { selectCardLabels } from '../../store/selectors'
 import { usePresenceStore } from '../../store/presenceStore'
+import { deleteCardOnUnload } from '../../lib/deleteCardOnUnload'
 
 /**
  * InlineCardEditor — matches the new Card.jsx layout 1:1.
@@ -80,6 +81,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   // before its DOM node disappears (the input's onBlur is too late —
   // by then the input is already unmounted).
   const labelAutocompleteRef = useRef(null)
+  const labelBtnRef = useRef(null)
   const [openMenu, setOpenMenu] = useMenuState((closingMenu) => {
     if (closingMenu === 'label') labelAutocompleteRef.current?.commit()
   })
@@ -123,6 +125,14 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
         if (!mountedRef.current && !closedRef.current) leaveRef.current?.()
       }, 0)
     }
+  }, [])
+
+  // Tab close / reload: see unloadRef.current below.
+  const unloadRef = useRef(null)
+  useEffect(() => {
+    const onHide = () => unloadRef.current?.()
+    window.addEventListener('pagehide', onHide)
+    return () => window.removeEventListener('pagehide', onHide)
   }, [])
 
   if (!card) return null
@@ -180,6 +190,14 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   leaveRef.current = () => {
     if (isBlank()) deleteCard(resolvedId, { silent: true })
     else persist()
+  }
+
+  // Closing the tab or reloading never unmounts the editor, so the leave
+  // path above can't run: a blank draft is deleted with a request the
+  // browser finishes after the page is gone.
+  unloadRef.current = () => {
+    if (closedRef.current || !isBlank()) return
+    deleteCardOnUnload(resolvedId, useAuthStore.getState().session?.access_token)
   }
 
   const handleKeyDown = (e) => {
@@ -267,10 +285,11 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
             </PriorityMenu>
           </div>
 
-          {/* Labels inline — chips + LabelAutocomplete */}
-          {/* min-h reserves the autocomplete input's line so opening it
-              doesn't grow the card */}
-          <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] flex-wrap min-h-5">
+          {/* Labels already on the card, as on the card face. Adding one is
+              the "Label" chip in the bottom row (owner's pick 2026-12-09):
+              the lone + that used to sit here read as a stray glyph. */}
+          {displayedLabels.length > 0 && (
+            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] flex-wrap">
             {displayedLabels.map((d) => (
               <span key={d.key} className="relative inline-flex items-center group/label">
                 <span className="text-[var(--text-secondary)] lowercase">/{d.text}</span>
@@ -286,39 +305,8 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                 </button>
               </span>
             ))}
-            {openMenu === 'label' ? (
-              <LabelAutocomplete
-                ref={labelAutocompleteRef}
-                boardId={boardIdForLabels}
-                excludeIds={isExistingCard ? persistedLabels.map((l) => l.id) : []}
-                onPick={(l) => {
-                  if (isExistingCard) addLabelToCard(resolvedId, l.text, l.color)
-                  else setPendingLabels([...pendingLabels, { text: l.text, color: l.color }])
-                  setOpenMenu(null)
-                }}
-                onCreate={(text, color) => {
-                  if (isExistingCard) addLabelToCard(resolvedId, text, color)
-                  else setPendingLabels([...pendingLabels, { text, color }])
-                  setOpenMenu(null)
-                }}
-                onManage={() => {
-                  setOpenMenu(null)
-                  window.dispatchEvent(new CustomEvent('kolumn:open-label-manager'))
-                }}
-                onClose={() => setOpenMenu(null)}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setOpenMenu('label')}
-                aria-label="Add label"
-                className="size-4 grid place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
-                data-menu-root
-              >
-                <Plus size={16} />
-              </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -364,6 +352,45 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               {dueDateObj ? formatDueDateLabel(dueDateObj) : 'Deadline'}
             </button>
           </Popover>
+
+          {/* Label — same chip as Deadline; opens the label menu under it */}
+          <span className="relative" data-menu-root>
+            <button
+              type="button"
+              ref={labelBtnRef}
+              onClick={() => setOpenMenu(openMenu === 'label' ? null : 'label')}
+              aria-label="Add label"
+              aria-expanded={openMenu === 'label'}
+              className={`${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
+            >
+              <Tag size={16} />
+              Label
+            </button>
+            {openMenu === 'label' && (
+              <LabelAutocomplete
+                variant="menu"
+                anchorRef={labelBtnRef}
+                ref={labelAutocompleteRef}
+                boardId={boardIdForLabels}
+                excludeIds={isExistingCard ? persistedLabels.map((l) => l.id) : []}
+                onPick={(l) => {
+                  if (isExistingCard) addLabelToCard(resolvedId, l.text, l.color)
+                  else setPendingLabels([...pendingLabels, { text: l.text, color: l.color }])
+                  setOpenMenu(null)
+                }}
+                onCreate={(text, color) => {
+                  if (isExistingCard) addLabelToCard(resolvedId, text, color)
+                  else setPendingLabels([...pendingLabels, { text, color }])
+                  setOpenMenu(null)
+                }}
+                onManage={() => {
+                  setOpenMenu(null)
+                  window.dispatchEvent(new CustomEvent('kolumn:open-label-manager'))
+                }}
+                onClose={() => setOpenMenu(null)}
+              />
+            )}
+          </span>
 
           {/* Checklist counter — only show if items */}
           {hasChecklist && (

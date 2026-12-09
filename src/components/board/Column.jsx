@@ -10,7 +10,6 @@ import InlineCardEditor from './InlineCardEditor'
 import GhostCard from './GhostCard'
 import { interleaveGhosts, resolveGhostIndex } from '../../lib/moveGhosts'
 import { filterCards } from '../../utils/cardFilters'
-import { showToast } from '../../utils/toast'
 import InlineNotice from '../ui/InlineNotice'
 import ConfirmModal from './ConfirmModal'
 import Modal from '../ui/Modal'
@@ -287,12 +286,17 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
            overhang — out in the gap between columns rather than on top of a
            card. Same trick BoardActivityModal uses (-mx-2 px-2).
 
+           It overhangs 10px on BOTH sides (2026-12-09): a scroll box clips
+           its children, so the raised new-task editor's shadow was sliced
+           flat on the left. 10 + 10 is exactly the 20px column gap, so two
+           lists never overlap and steal each other's drops.
+
            This is what scrollbar-gutter alone could not do: macOS overlay
            scrollbars take no layout space, so there is no gutter to reserve
            and the bar simply floats over whatever is beneath it. The gutter
            stays for classic scrollbars on Windows and Linux, where it stops
            the list shifting sideways the moment it becomes scrollable. */
-        className="flex-1 overflow-y-auto subtle-scrollbar [scrollbar-gutter:stable] -mr-2 pr-2 pb-2 space-y-2 min-h-[80px]"
+        className="flex-1 overflow-y-auto subtle-scrollbar [scrollbar-gutter:stable] -mx-2.5 px-2.5 pb-2 space-y-2 min-h-[80px]"
       >
         <SortableContext
           items={allCardIds}

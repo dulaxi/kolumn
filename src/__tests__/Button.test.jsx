@@ -150,3 +150,12 @@ describe('Button', () => {
     expect(screen.getByRole('button').className).toContain('font-[450]')
   })
 })
+
+describe('Button secondary hover', () => {
+  test('hover only steps the fill — no ring that reads as focus', () => {
+    render(<Button variant="secondary">Cancel</Button>)
+    const cn = screen.getByRole('button').className
+    expect(cn).toContain('hover:bg-[var(--fill-secondary-hover)]')
+    expect(cn).not.toMatch(/hover:shadow-/)
+  })
+})

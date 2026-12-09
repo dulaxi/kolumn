@@ -206,6 +206,16 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *`Button` sizes own their font weight.* `sm` is 450, the others 500;
     a weight in the base classes silently beat `sm`'s 450 by stylesheet
     order (fixed 2026-12-09, guarded by `Button.test.jsx`).
+  - *New-task editor:* adding a label is a "Label" chip (`CARD_CHIP`, Tag
+    icon) beside Deadline, opening the same label menu as the card
+    dialog; labels already chosen show under the title as on the card
+    face. Never a bare + on its own line.
+  - *Raised things inside a scroll box need room:* the column's card list
+    overhangs 10px on both sides (`-mx-2.5 px-2.5`, exactly half the 20px
+    column gap, so lists never overlap) so the editor's `--shadow-raised`
+    isn't sliced flat.
+  - *A blank draft never outlives the page:* closing the tab or reloading
+    deletes it with a `keepalive` request (`deleteCardOnUnload`).
 
 ---
 
@@ -606,8 +616,9 @@ Anything else is drift.
     icon buttons the same squares. All 8px radius.
   - **Hover:** solid fills (primary, destructive) never change colour — they
     grow a 2px ring of their own colour (`box-shadow: 0 0 0 2px`).
-    Secondary draws its border as a 1px `--color-sand` ring; on hover it
-    steps out to a 1px page-colour gap + 1px `--color-mist`. Ghost keeps a
+    Secondary draws its border as a 1px `--color-sand` ring and on hover
+    only steps its fill — no outer ring, which read as a keyboard-focus
+    outline (owner's call 2026-12-09). Ghost keeps a
     `--fill-ghost-hover` fill hover (and takes `--focus-halo` on focus).
     Secondary rests on `--fill-secondary`, hover `--fill-secondary-hover`.
   - **Press:** `scale(0.985)`.
