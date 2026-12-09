@@ -235,9 +235,9 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
         >
           <Bell weight={open ? 'fill' : 'regular'} />
           {badgeCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[var(--color-copper)] text-[var(--text-on-fill)] text-[11px] font-medium rounded-full flex items-center justify-center">
-              {badgeCount > 9 ? '9+' : badgeCount}
-            </span>
+            // A dot, not a count (owner's pick B, 2026-12-09): the number
+            // lives in the list; the dot only says "something new".
+            <span aria-hidden="true" className="absolute top-1 right-1 size-2 rounded-full bg-[var(--color-copper)] shadow-[0_0_0_2px_var(--surface-sidebar)]" />
           )}
         </button>
       </Tooltip>

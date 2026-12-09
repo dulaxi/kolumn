@@ -202,7 +202,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
             <Tooltip content="Filter">
               <button
                 type="button"
-                aria-label="Filter"
+                aria-label={activeFilterCount > 0 ? `Filter (${activeFilterCount} active)` : 'Filter'}
                 onClick={() => setShowFilters(!showFilters)}
                 className={`${TOOLBAR_ICON_BTN} ${
                   showFilters || activeFilterCount > 0
@@ -212,9 +212,8 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
               >
                 <Funnel className="w-5 h-5" weight={showFilters || activeFilterCount > 0 ? 'fill' : 'regular'} />
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-medium text-[var(--btn-primary-text)] bg-[var(--btn-primary-bg)] rounded-full">
-                    {activeFilterCount}
-                  </span>
+                  // Dot (pick B): the active-filter chips beside it say which.
+                  <span aria-hidden="true" className="absolute -top-px -right-px size-2 rounded-full bg-[var(--btn-primary-bg)] shadow-[0_0_0_2px_var(--surface-page)]" />
                 )}
               </button>
             </Tooltip>

@@ -150,6 +150,15 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   size) is 12px muted. **Exception:** avatar initials in 20–26px circles may
   be 9–10px, as claude.ai's 20px avatar uses 9px. Guarded by
   `designSystemGuards.test.js`.
+- **Badges on an icon are dots, not counts** (owner's pick B, 2026-12-09):
+  8px, the icon's meaning colour (copper for notifications, ink for active
+  filters), a 2px ring in the surface colour behind it. The count lives
+  where the items are listed; the button's aria-label still says it.
+  Number pills (11px, 18px) are for text rows only.
+- **Archived tasks is a dialog** built like Activity (owner's pick,
+  2026-12-09): title, one explaining line, title + column rows, a
+  secondary sm Restore button and a delete icon revealed on hover/focus,
+  "No archived tasks." when empty.
 
 ---
 

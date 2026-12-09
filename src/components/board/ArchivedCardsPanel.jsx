@@ -1,50 +1,67 @@
 import { ArrowCounterClockwise, Trash, X } from '@phosphor-icons/react'
+import Modal from '../ui/Modal'
+import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
-import { ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
 
+// Archived tasks — a dialog built like Activity (owner's pick, 2026-12-09).
+// Was an inline honey box; honey means "warning", and the box sat loose in
+// the board header where the columns painted over it.
 export default function ArchivedCardsPanel({ archivedCards, columns, onClose, onRestore, onDelete }) {
-  if (archivedCards.length === 0) return null
-
   return (
-    <div className="bg-[var(--color-honey-wash)]/50 border border-[var(--color-honey)] rounded-xl p-3">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-medium text-[var(--color-walnut)] uppercase tracking-wider">Archived Tasks</span>
-        <button type="button" onClick={onClose} className="text-[var(--color-honey)] hover:text-[var(--color-walnut)]">
-          <X className="w-4 h-4" />
-        </button>
+    <Modal
+      open
+      onClose={onClose}
+      contentClassName="grid items-center justify-items-center overflow-y-auto subtle-scrollbar md:p-10 p-4"
+    >
+      <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
+        <div className="flex items-start justify-between">
+          <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-6">Archived tasks</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
+            <X />
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          Hidden from the board. Restore puts a task back in its column.
+        </p>
+
+        {archivedCards.length === 0 ? (
+          <p className="mt-6 mb-2 text-sm text-[var(--text-muted)] text-center">No archived tasks.</p>
+        ) : (
+          <ul className="mt-4 -mx-2.5 flex flex-col gap-0.5 max-h-[60vh] overflow-y-auto subtle-scrollbar">
+            {archivedCards.map((card) => (
+              <li
+                key={card.id}
+                className="group flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-[var(--fill-ghost-hover)] focus-within:bg-[var(--fill-ghost-hover)]"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-[450] text-[var(--text-primary)] truncate">{card.title}</p>
+                  <p className="text-xs text-[var(--text-muted)] truncate">
+                    {columns[card.column_id]?.title || 'Unknown section'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:opacity-100 transition-opacity">
+                  <Button variant="secondary" size="sm" onClick={() => onRestore(card.id)}>
+                    <ArrowCounterClockwise className="size-4" />
+                    Restore
+                  </Button>
+                  <Tooltip content="Delete permanently" placement="top">
+                    <button
+                      type="button"
+                      onClick={() => onDelete(card.id)}
+                      aria-label={`Delete ${card.title} permanently`}
+                      className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)]`}
+                    >
+                      <Trash className="size-4" />
+                    </button>
+                  </Tooltip>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <div className="space-y-1 max-h-48 overflow-y-auto">
-        {archivedCards.map((card) => (
-          <div key={card.id} className="flex items-center justify-between py-1.5 px-2 bg-[var(--surface-card)] rounded-lg group">
-            <div className="min-w-0 flex-1">
-              <p className="text-sm text-[var(--text-secondary)] truncate">{card.title}</p>
-              <p className="text-xs text-[var(--text-muted)]">{columns[card.column_id]?.title || 'Unknown section'}</p>
-            </div>
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <Tooltip content="Restore" placement="top">
-                <button
-                  type="button"
-                  onClick={() => onRestore(card.id)}
-                  aria-label="Restore"
-                  className={ROW_ICON_BTN}
-                >
-                  <ArrowCounterClockwise />
-                </button>
-              </Tooltip>
-              <Tooltip content="Delete permanently" placement="top">
-                <button
-                  type="button"
-                  onClick={() => onDelete(card.id)}
-                  aria-label="Delete permanently"
-                  className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)]`}
-                >
-                  <Trash />
-                </button>
-              </Tooltip>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    </Modal>
   )
 }
