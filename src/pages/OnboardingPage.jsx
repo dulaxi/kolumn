@@ -667,7 +667,7 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
                       aria-hidden="true"
                       className="shrink-0 w-8 flex items-center justify-center text-[var(--text-primary)]"
                     >
-                      <Icon size={22} weight="duotone" />
+                      <Icon />
                     </span>
                     {seedingStarter === id ? <LetterWave text="Setting up your board" /> : title}
                   </button>
@@ -769,7 +769,7 @@ function DisclaimerStep({ onContinue }) {
               aria-hidden="true"
               className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--label-purple-bg)] text-[var(--label-purple-text)]"
             >
-              <EyeSlash size={18} weight="duotone" />
+              <EyeSlash />
             </div>
             <p className="text-[var(--text-primary)] text-sm leading-relaxed">
               <span className="font-semibold">No ads, no selling.</span>{' '}
@@ -784,7 +784,7 @@ function DisclaimerStep({ onContinue }) {
               aria-hidden="true"
               className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--accent-lime-wash)] text-[var(--accent-lime-text)]"
             >
-              <ArrowCounterClockwise size={18} weight="duotone" />
+              <ArrowCounterClockwise />
             </div>
             <p className="text-[var(--text-primary)] text-sm leading-relaxed">
               <span className="font-semibold">Deletes are undoable.</span>{' '}
@@ -800,7 +800,7 @@ function DisclaimerStep({ onContinue }) {
               aria-hidden="true"
               className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--label-blue-bg)] text-[var(--text-accent)]"
             >
-              <GraduationCap size={18} weight="duotone" />
+              <GraduationCap />
             </div>
             <p className="text-[var(--text-primary)] text-sm leading-relaxed">
               <span className="font-semibold">Not training data.</span>{' '}

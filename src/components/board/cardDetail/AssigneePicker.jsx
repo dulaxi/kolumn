@@ -164,7 +164,7 @@ export default function AssigneePicker({
               className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm text-[var(--text-secondary)]"
             >
               <div className="flex items-center gap-2 w-full">
-                <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus className="w-3.5 h-3.5" /></div>
+                <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus className="w-4 h-4" /></div>
                 <span className="flex-1 truncate">Add "{trimmed}"</span>
               </div>
             </div>

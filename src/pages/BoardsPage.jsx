@@ -144,7 +144,7 @@ export default function BoardsPage() {
       </div>
 
       {editingCardId && (
-        <Suspense fallback={<div className="fixed inset-0 z-40 grid items-center justify-items-center bg-[rgba(27,27,24,0.45)]"><Spinner size={24} /></div>}>
+        <Suspense fallback={<div className="fixed inset-0 z-40 grid items-center justify-items-center bg-[rgba(27,27,24,0.45)]"><Spinner /></div>}>
           <CardDetailPanel
             key={editingCardId}
             cardId={editingCardId}

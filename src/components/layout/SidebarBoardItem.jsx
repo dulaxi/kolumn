@@ -31,7 +31,7 @@ export default function SidebarBoardItem({
   onCancelRename,
   onStartRename,
 }) {
-  const iconColor = active ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+  const iconColor = active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
   const iconWeight = active ? 'fill' : 'regular'
 
   const iconGlyph = (

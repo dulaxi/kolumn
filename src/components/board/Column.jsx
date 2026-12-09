@@ -173,7 +173,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               className="cursor-grab active:cursor-grabbing text-[var(--text-faint)] hover:text-[var(--text-muted)] -ml-1 touch-none"
               aria-label="Drag to reorder column"
             >
-              <DotsSixVertical className="w-3.5 h-3.5" />
+              <DotsSixVertical className="w-4 h-4" />
             </button>
           )}
           {isRenaming ? (
@@ -209,7 +209,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             aria-label="Add task"
             className={`${ROW_ICON_BTN} disabled:opacity-50`}
           >
-            <Plus size={20} />
+            <Plus />
           </button>
           <Menu
             open={menuOpen}
@@ -262,7 +262,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               aria-label="Column options"
               className={ROW_ICON_BTN}
             >
-              <DotsThree size={20} />
+              <DotsThree />
             </button>
           </Menu>
         </div>

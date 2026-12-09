@@ -26,7 +26,7 @@ export default function PostCard({ post, index = 0 }) {
       className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-focus)] transition-colors duration-150"
     >
       <div className={`aspect-[3/2] ${wash.bg} flex items-center justify-center`}>
-        <DynamicIcon name={post.icon} className={`w-12 h-12 ${wash.text}`} weight="duotone" />
+        <DynamicIcon name={post.icon} className={`w-12 h-12 ${wash.text}`} />
       </div>
       <div className="p-5 flex flex-col gap-2">
         <h3 className="font-heading font-[425] text-lg leading-snug text-[var(--text-primary)] line-clamp-3">{post.title}</h3>

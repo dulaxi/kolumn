@@ -94,7 +94,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-[var(--border-default)] pl-4 pr-2">
           <h2 className="text-[15px] font-[550] text-[var(--text-primary)]">Settings</h2>
           <button type="button" onClick={handleClose} aria-label="Close settings" className={ICON_BTN}>
-            <X size={20} />
+            <X />
           </button>
         </div>
 
@@ -111,7 +111,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
                 value={query}
                 onChange={handleQueryChange}
                 variant="filled"
-                leadingIcon={<MagnifyingGlass size={14} />}
+                leadingIcon={<MagnifyingGlass size={16} />}
               />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-2 pt-1 max-sm:flex-none max-sm:overflow-x-auto max-sm:px-4 max-sm:py-0">

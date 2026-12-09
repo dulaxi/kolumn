@@ -28,7 +28,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                   aria-label="Restore"
                   className={ROW_ICON_BTN}
                 >
-                  <ArrowCounterClockwise size={20} />
+                  <ArrowCounterClockwise />
                 </button>
               </Tooltip>
               <Tooltip content="Delete permanently" placement="top">
@@ -38,7 +38,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                   aria-label="Delete permanently"
                   className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)]`}
                 >
-                  <Trash size={20} />
+                  <Trash />
                 </button>
               </Tooltip>
             </div>

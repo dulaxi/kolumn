@@ -88,7 +88,7 @@ export default function SidebarNav({
           className={`${ROW_BASE} touch-search ${activeClasses(false)} ${layoutClasses(collapsed)}`}
         >
           <IconSlot>
-            <MagnifyingGlass size={20} weight="regular" className="shrink-0" />
+            <MagnifyingGlass className="shrink-0" />
           </IconSlot>
           {!collapsed && <span className="truncate flex-1 text-left">Search</span>}
         </button>

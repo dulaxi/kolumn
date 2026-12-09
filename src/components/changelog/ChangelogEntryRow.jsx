@@ -36,7 +36,7 @@ export default function ChangelogEntryRow({ entry, large = false }) {
           className={`group inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] ${large ? 'text-2xl font-heading font-[425]' : 'text-[17px]'}`}
         >
           {entry.title}
-          <LinkSimple size={14} className="text-[var(--text-faint)] opacity-0 group-hover:opacity-100 transition-opacity" />
+          <LinkSimple size={16} className="text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity" />
         </a>
         <p className="text-[15px] leading-6 text-[var(--text-secondary)] mt-1 max-w-[640px]">{entry.body}</p>
         {entry.links?.tutorial && (

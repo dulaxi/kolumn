@@ -20,7 +20,7 @@ export default function FieldError({ children, className = '', ...rest }) {
       className={`flex items-start gap-1.5 font-mono text-[11px] text-[var(--notice-error-text)] mt-1.5 ${className}`}
       {...rest}
     >
-      <WarningCircle size={13} className="shrink-0 mt-px" />
+      <WarningCircle size={16} className="shrink-0 mt-px" />
       <span>{children}</span>
     </p>
   )

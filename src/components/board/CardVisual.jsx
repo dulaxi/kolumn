@@ -236,7 +236,7 @@ export default function CardVisual({
             {(dueDateObj || dueDateLabel) && (
               <span className={CARD_CHIP}>
                 {/* The icon carries the overdue / today / later hue. */}
-                <CalendarDot size={14} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
+                <CalendarDot size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
                 {dueDateObj ? formatDueDateLabel(dueDateObj) : dueDateLabel}
               </span>
             )}
@@ -253,7 +253,7 @@ export default function CardVisual({
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
                   className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
                 >
-                  <CheckSquare size={14} weight="regular" className={`shrink-0 ${iconHue}`} />
+                  <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
                 </button>
               )
@@ -335,7 +335,7 @@ export default function CardVisual({
               >
                 {item.done
                   ? <CheckCircle size={16} weight="fill" className="text-[var(--color-lime-dark)]" />
-                  : <Circle size={16} className="text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors" />}
+                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
               </button>
               <span className={`text-[13px] break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
                 {item.text}

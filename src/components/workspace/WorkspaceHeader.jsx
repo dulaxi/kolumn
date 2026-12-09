@@ -97,7 +97,7 @@ export default function WorkspaceHeader({
                   aria-label="Rename workspace"
                   className={ROW_ICON_BTN}
                 >
-                  <Pencil size={20} />
+                  <Pencil />
                 </button>
               )}
             </>

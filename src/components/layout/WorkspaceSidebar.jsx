@@ -75,7 +75,7 @@ export default function WorkspaceSidebar() {
           aria-label="Back to dashboard"
           className={ROW_ICON_BTN}
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft />
         </button>
         <span className="text-base font-semibold text-[var(--text-primary)] flex-1">Workspaces</span>
         <button
@@ -84,7 +84,7 @@ export default function WorkspaceSidebar() {
           aria-label="Create workspace"
           className={ROW_ICON_BTN}
         >
-          <Plus size={20} />
+          <Plus />
         </button>
       </div>
 

@@ -15,13 +15,13 @@ export default function TutorialCard({ tutorial, index = 0 }) {
       className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-focus)] hover:-translate-y-px transition-[border-color,transform] duration-150"
     >
       <div className={`aspect-[2.73/1] ${wash} flex items-center justify-center`}>
-        <Sparkle size={28} weight="duotone" className="text-[var(--text-primary)]/60" />
+        <Sparkle size={32} className="text-[var(--text-primary)]/60" />
       </div>
       <div className="p-4 flex flex-col gap-1.5">
         <h3 className="font-heading font-[425] text-lg leading-snug text-[var(--text-primary)]">{tutorial.title}</h3>
         <p className="text-sm text-[var(--text-secondary)] line-clamp-2">{tutorial.summary}</p>
         <div className="font-mono text-xs text-[var(--text-muted)] mt-1.5 flex items-center gap-1.5">
-          {tutorial.tier === 'pro' ? <Crown size={13} /> : <Sparkle size={13} />}
+          {tutorial.tier === 'pro' ? <Crown size={16} /> : <Sparkle size={16} />}
           <span>
             {tutorial.tier === 'pro' ? 'Pro' : 'Free'}
             {tutorial.minutes != null && ` · ${tutorial.minutes} min`}

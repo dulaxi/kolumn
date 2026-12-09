@@ -224,7 +224,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
             className="w-full flex items-center gap-2 h-8 px-2 text-sm rounded-lg text-left text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
           >
             <span className="w-4 h-4 flex items-center justify-center shrink-0">
-              <Tag className="w-4 h-4" weight="light" />
+              <Tag className="w-4 h-4" />
             </span>
             <span className="truncate">Manage labels</span>
           </button>

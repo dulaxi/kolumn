@@ -151,7 +151,7 @@ export default function SearchDialog({ open, onClose }) {
             className="flex-1 h-7 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-sm"
           />
           <button type="button" onClick={onClose} aria-label="Close search" className={ICON_BTN}>
-            <X size={20} />
+            <X />
           </button>
         </div>
 

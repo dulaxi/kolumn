@@ -299,7 +299,7 @@ const DemoCard = forwardRef(function DemoCard({
       {/* Top row: icon + title + check */}
       <div className="flex items-center gap-3">
         <div className="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg border-0.5 border-[var(--border-default)] bg-[var(--surface-raised)]">
-          <FileText size={20} weight="regular" className="text-[var(--text-muted)]" />
+          <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
         </div>
         <div className="flex min-w-0 grow flex-col gap-0.5">
           <div className="flex min-w-0 items-center gap-1.5">
@@ -337,7 +337,7 @@ const DemoCard = forwardRef(function DemoCard({
           <div className="flex items-center gap-2">
             {card.due_date && (
               <span className="font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
-                <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
+                <CalendarDot size={16} weight="regular" className="shrink-0 -mt-px" />
                 {new Date(card.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
               </span>
             )}
@@ -347,7 +347,7 @@ const DemoCard = forwardRef(function DemoCard({
                   ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
                   : 'text-[var(--text-muted)] border-[var(--ink-soft)]/30'
               }`}>
-                <CheckSquare size={14} weight="regular" className="shrink-0 -mt-px" />
+                <CheckSquare size={16} weight="regular" className="shrink-0 -mt-px" />
                 {checked}/{total}
               </span>
             )}
@@ -1042,7 +1042,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
                   style={{ boxShadow: '0 8px 24px -8px rgba(27,27,24,0.35)' }}
                 >
                   Try Kolumn
-                  <ArrowUp size={14} weight="bold" style={{ transform: 'rotate(45deg)' }} />
+                  <ArrowUp size={16} style={{ transform: 'rotate(45deg)' }} />
                 </motion.div>
               </div>
             </div>

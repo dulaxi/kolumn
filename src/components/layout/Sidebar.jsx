@@ -225,7 +225,7 @@ export default function Sidebar() {
 
       {menuPane === 'sort' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-3.5 h-3.5" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
             Sort by
           </Menu.Item>
           <Menu.Divider />
@@ -243,7 +243,7 @@ export default function Sidebar() {
 
       {menuPane === 'show' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-3.5 h-3.5" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
             Show
           </Menu.Item>
           <Menu.Divider />
@@ -345,7 +345,7 @@ export default function Sidebar() {
               aria-label="Close sidebar"
               className={ICON_BTN}
             >
-              <X size={20} />
+              <X />
             </button>
           )}
           <button

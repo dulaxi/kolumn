@@ -89,7 +89,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
             aria-label="Close"
             className={`${ICON_BTN} -mr-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 

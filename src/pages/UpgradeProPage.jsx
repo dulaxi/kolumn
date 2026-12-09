@@ -70,7 +70,7 @@ export default function UpgradeProPage() {
           aria-label="Back"
           className={ICON_BTN}
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft />
         </button>
       </div>
 
@@ -114,7 +114,7 @@ export default function UpgradeProPage() {
             <section>
               <h2 className="text-[15px] font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
               <div className="flex items-start gap-3 p-4 bg-[var(--surface-raised)] rounded-xl border border-[var(--border-default)]">
-                <CreditCard size={20} weight="regular" className="text-[var(--text-muted)] shrink-0 mt-0.5" aria-hidden="true" />
+                <CreditCard className="text-[var(--text-secondary)] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="flex-1 text-sm text-[var(--text-secondary)] leading-relaxed">
                   <span className="font-medium text-[var(--text-primary)]">Early access — no card required yet.</span>{' '}
                   Activate Pro now and we'll email you before any charge when billing launches. You can keep all features in the meantime.
@@ -160,7 +160,7 @@ export default function UpgradeProPage() {
 
               {/* ── Renewal info ── */}
               <div className="flex items-start gap-3 p-4 my-5 border border-[var(--border-default)] bg-[var(--surface-raised)] rounded-xl text-sm text-[var(--text-secondary)]">
-                <Info size={18} weight="regular" className="text-[var(--text-muted)] shrink-0 mt-0.5" aria-hidden="true" />
+                <Info className="text-[var(--text-secondary)] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="leading-relaxed">
                   {trial
                     ? `Pro is free until ${trialEnd}. After that your subscription renews at ${price.label} unless you cancel — anytime, in settings.`
@@ -186,7 +186,7 @@ export default function UpgradeProPage() {
                       : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--color-mist)]',
                   ].join(' ')}
                 >
-                  {agreed && <Check size={12} weight="bold" className="text-[var(--surface-page)]" />}
+                  {agreed && <Check size={16} className="text-[var(--surface-page)]" />}
                 </span>
                 <span className="text-sm text-[var(--text-secondary)] leading-relaxed">
                   You agree that Kolumn may charge your card in the amount above on the renewal

@@ -33,7 +33,7 @@ function MenuItem({
           : 'border-[var(--border-default)]',
       )}
     >
-      {selected && <Check className="w-2.5 h-2.5 text-[var(--surface-card)]" weight="bold" />}
+      {selected && <Check className="w-2.5 h-2.5 text-[var(--surface-card)]" />}
     </span>
   ) : icon
 
@@ -76,10 +76,10 @@ function MenuItem({
       {value && (
         <span className="shrink-0 text-[var(--text-muted)] truncate max-w-[9rem]">{value}</span>
       )}
-      {chevron && <CaretRight className="w-3.5 h-3.5 shrink-0 text-[var(--text-muted)]" />}
+      {chevron && <CaretRight className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" />}
       {/* Single-select checkmark trails the label */}
       {selected && !checkbox && (
-        <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" weight="bold" />
+        <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
       )}
       {shortcut && (
         <span className="ml-auto font-mono text-[10px] text-[var(--color-stone)] shrink-0">

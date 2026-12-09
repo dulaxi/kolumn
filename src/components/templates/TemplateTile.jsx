@@ -14,7 +14,7 @@ export default function TemplateTile({ template }) {
     >
       <div className="flex items-center gap-2.5">
         <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--surface-raised)] shrink-0">
-          <TemplateIcon name={template.icon} size={18} className="text-[var(--text-primary)]" />
+          <TemplateIcon name={template.icon} size={20} className="text-[var(--text-primary)]" />
         </span>
         <h3 className="text-[15px] font-medium text-[var(--text-primary)] leading-tight">{template.name}</h3>
       </div>

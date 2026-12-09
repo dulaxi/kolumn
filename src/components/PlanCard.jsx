@@ -89,7 +89,7 @@ export default function PlanCard({
       )}
       {TopIcon && (
         <div className="mb-5">
-          <TopIcon size={56} weight="duotone" className={topIconClass} />
+          <TopIcon size={48} className={topIconClass} />
         </div>
       )}
 
@@ -120,8 +120,7 @@ export default function PlanCard({
         {plan.bullets.map((bullet) => (
           <li key={bullet} className="flex items-start gap-2">
             <Check
-              size={isPicker ? 14 : 16}
-              weight="bold"
+              size={16}
               className={`mt-1 shrink-0 ${isPicker ? 'text-[var(--text-secondary)]' : 'text-[var(--color-logo)]'}`}
             />
             <span>{bullet}</span>

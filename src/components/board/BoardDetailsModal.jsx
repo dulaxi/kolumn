@@ -75,7 +75,7 @@ export default function BoardDetailsModal({ board, onClose }) {
             aria-label="Close"
             className={`${ICON_BTN} shrink-0 -mr-1 -my-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 

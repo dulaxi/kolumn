@@ -29,7 +29,7 @@ export default function Calendar({ value, onChange }) {
           aria-label="Previous month"
           className={ROW_ICON_BTN}
         >
-          <CaretLeft size={20} />
+          <CaretLeft />
         </button>
         <span className="text-sm font-medium text-[var(--text-primary)]">
           {format(viewMonth, 'MMMM yyyy')}
@@ -40,7 +40,7 @@ export default function Calendar({ value, onChange }) {
           aria-label="Next month"
           className={ROW_ICON_BTN}
         >
-          <CaretRight size={20} />
+          <CaretRight />
         </button>
       </div>
 

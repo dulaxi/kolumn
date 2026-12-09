@@ -33,7 +33,7 @@ export default function EmptyState({ icon: Icon, klay, klayLabel, title, body, a
           <PixelKlay animation={klay} px={3} label={klayLabel || 'Klay'} />
         </div>
       ) : (
-        Icon && <Icon size={56} weight="light" className="text-[var(--text-faint)]" />
+        Icon && <Icon size={48} className="text-[var(--text-secondary)]" />
       )}
       {/* claude.ai empty state (measured 2026-12-07): 22px display title,
           14px muted body up to 448px wide, the action 20px below. */}

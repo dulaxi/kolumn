@@ -241,7 +241,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             aria-label={`Options for ${l.text}`}
             className={`${ROW_ICON_BTN} -mr-1`}
           >
-            <DotsThreeVertical size={20} />
+            <DotsThreeVertical />
           </button>
         </Menu>
       </li>
@@ -270,7 +270,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             aria-label="Close"
             className={`${ICON_BTN} shrink-0 -mr-1 -my-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 

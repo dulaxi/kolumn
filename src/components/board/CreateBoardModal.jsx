@@ -119,7 +119,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
               aria-label="Close"
               className={`${ICON_BTN} -mr-1`}
             >
-              <X size={20} />
+              <X />
             </button>
           </div>
 

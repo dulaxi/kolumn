@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
               to="/"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               Back to sign in
             </Link>
           </div>
