@@ -201,7 +201,10 @@ export default function AppLayout() {
             </header>
           </div>
         )}
-        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
+        {/* Dashboard on phones: no bottom padding, or its sticky composer
+            dock would stop 48px short of the screen edge (padding insets
+            the sticky area). */}
+        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${basePath === '/dashboard' ? 'max-sm:pb-0' : ''} ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
           {/* Migration banner */}
           {showMigration && (
             <InlineNotice variant="success" className="mb-4 justify-between font-sans">

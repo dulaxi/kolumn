@@ -219,6 +219,15 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Every workspace section has the Boards section's Sort and filter
     menu* in its reserved slot; it is one shared setting (`boardSort` /
     `boardShow`), so changing it in any heading reorders every section.
+  - *Home placement is claude.ai's, not centred* (measured 2026-12-09 at
+    14 window sizes; greeting lands on Claude's pixel at all of them).
+    ≥768px wide: greeting top = `max(28vh + 9px, min(192px, 100vh − 272px))
+    + 12px` below the top bar (`32vh + 21px` once 850px+ tall); the
+    composer follows, landing just below the middle; short windows scroll.
+    640–767px: `10vh + 28px`. Under 640px: same greeting, and the composer
+    docks to the bottom edge (sticky, page fill behind it) with the board
+    tiles above and the quick-action pills hidden. ⌘K search still sits at
+    18vh — Claude's is 12vh — and is the next surface to bring over.
   - *Raised things inside a scroll box need room:* the column's card list
     overhangs 10px on both sides (`-mx-2.5 px-2.5`, exactly half the 20px
     column gap, so lists never overlap) so the editor's `--shadow-raised`
