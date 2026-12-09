@@ -192,6 +192,9 @@ html, body {
      muddy at toast size (owner call, 2026-07-24). */
   --toast-ink: #1B1B18;
   --toast-paper: #FAF8F6;
+  /* White text on a saturated fill (destructive button, count badge) —
+     theme-stable, declared once like the toast fills. */
+  --text-on-fill: #FFFFFF;
   --toast-success-bg: #C2D64A;
   --toast-error-bg: #C27A4A;
   --toast-delete-bg: #B53333;

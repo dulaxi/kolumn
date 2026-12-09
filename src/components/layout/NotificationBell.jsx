@@ -235,7 +235,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
         >
           <Bell weight={open ? 'fill' : 'regular'} />
           {badgeCount > 0 && (
-            <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-[var(--color-copper)] text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+            <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-[var(--color-copper)] text-[var(--text-on-fill)] text-[9px] font-bold rounded-full flex items-center justify-center">
               {badgeCount > 9 ? '9+' : badgeCount}
             </span>
           )}

@@ -81,9 +81,10 @@ export function getAvatarColor(name) {
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
 }
 
-export function getAvatarTextColor(bgClass) {
-  const darkBgs = ['bg-[#5C5C57]', 'bg-[var(--color-bark)]', 'bg-[#8B7355]']
-  return darkBgs.includes(bgClass) ? 'text-white' : 'text-[var(--text-primary)]'
+// Every AVATAR_COLORS fill is a light wash, so initials are always ink.
+// (The old dark-fill branch matched classes no palette entry produces.)
+export function getAvatarTextColor() {
+  return 'text-[var(--text-primary)]'
 }
 
 export function getInitials(name) {

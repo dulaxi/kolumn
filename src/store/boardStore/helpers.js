@@ -1,4 +1,3 @@
-import toast from 'react-hot-toast'
 import { showToast } from '../../utils/toast'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../authStore'
@@ -88,7 +87,7 @@ export function undoableDelete(message) {
     const handler = () => {
       if (settled) return
       settled = true
-      toast.dismiss(id)
+      showToast.dismiss(id)
       resolve(false)
     }
     window.addEventListener(`kolumn:undo:${id}`, handler, { once: true })

@@ -78,6 +78,7 @@ roles that must stay opaque.
 | `--fill-secondary` / `-hover` | .06 / .085 | .12 / .18 | Secondary button rest / hover |
 | `--tooltip-bg` / `--tooltip-fg` | `#1B1B18` / `#FFF` | `#33322F` / text-primary | Tooltip |
 | `--ink` / `--ink-soft` | `#1B1B18` / `#5C5C57` | `#E8E5E0` / `#B0ADA7` | **Opaque** ink for shapes (fills, dots, borders). The text tokens are text-only so translucency never stacks |
+| `--text-on-fill` | `#FFF` | `#FFF` | White text on a saturated fill (destructive button, count badge). Theme-stable, declared once |
 
 **Hover rule.** Transparent rests hover to `--fill-ghost-hover`; an element
 with an opaque raised rest uses `--fill-secondary` / `--fill-secondary-hover`;
@@ -92,7 +93,7 @@ glow beside a focus edge. Focus is blue everywhere; ink is affirmative on
 primary buttons only. `--btn-primary-bg` / `-text`: `#1B1B18` / `#FFF` light,
 `#EDEAE5` / `#1C1B19` dark.
 
-Guard tests: `src/__tests__/paletteTokens.test.js` (every token defined in
+Guard tests: `designSystemGuards.test.js` (no `transition-all`, no font family named inline, toasts only via the helper — from the 2026-12-09 sweep), `src/__tests__/paletteTokens.test.js` (every token defined in
 both themes, values per this table), `paletteUsage.test.js` (no text token
 as a fill, no retired token, no hex in components), `iconRules.test.js` (§5).
 

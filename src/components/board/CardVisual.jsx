@@ -88,7 +88,7 @@ export default function CardVisual({
   const dueDateObj = dueDate ? parseDueDate(dueDate) : null
 
   const fontStyle = font === 'jetbrains-mono'
-    ? { fontFamily: "'JetBrains Mono', 'Menlo', 'Consolas', monospace" }
+    ? { fontFamily: 'var(--font-mono)' }
     : undefined
 
   // The ghost placeholder itself always sits on the card surface (so it pops
@@ -107,7 +107,7 @@ export default function CardVisual({
   return (
     <div
       style={fontStyle}
-      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
+      className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color,box-shadow,outline-color] cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses

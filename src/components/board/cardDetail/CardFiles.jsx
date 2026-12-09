@@ -42,7 +42,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
               <button
                 type="button"
                 onClick={() => openFile(file.storage_path)}
-                className="w-full rounded-lg text-left block cursor-pointer transition-all flex flex-col justify-between gap-2.5 overflow-hidden px-2.5 py-2 bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] shadow-[var(--overlay-ring)]"
+                className="w-full rounded-lg text-left block cursor-pointer transition-colors flex flex-col justify-between gap-2.5 overflow-hidden px-2.5 py-2 bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] shadow-[var(--overlay-ring)]"
                 style={{ height: 120, minWidth: '100%' }}
                 aria-label={`${file.file_name}, ${ext}`}
               >
@@ -70,7 +70,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
                 type="button"
                 onClick={(e) => handleDelete(e, file.id, file.storage_path)}
                 aria-label={`Delete ${file.file_name}`}
-                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)] opacity-0 group-hover/file:opacity-100 transition-all"
+                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)] opacity-0 group-hover/file:opacity-100 transition-[color,background-color,opacity]"
               >
                 <X className="w-4 h-4" />
               </button>

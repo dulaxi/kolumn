@@ -24,7 +24,7 @@ const SECTIONS = [
     label: 'General',
     icon: Sliders,
     keywords: [
-      'general', 'appearance', 'theme', 'system', 'light', 'dark', 'font', 'mona sans', 'sf mono',
+      'general', 'appearance', 'theme', 'system', 'light', 'dark', 'font', 'inter', 'jetbrains mono', 'mono',
       'profile', 'avatar', 'icon', 'display name', 'full name', 'color',
     ],
   },
