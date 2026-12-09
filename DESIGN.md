@@ -13,9 +13,13 @@ Last reconciled: 2026-12-08.
 ## 0. The reference: claude.ai
 
 Kolumn follows **claude.ai's design system for structure** — radius, sizing,
-spacing rhythm, component shapes, restraint — and keeps **its own identity**
-for everything brand: palette, typefaces, mascot. Translate claude.ai into
-Kolumn tokens; never copy its colors, serif or logo.
+spacing rhythm, component shapes, restraint — and, since 2026-12-08, for
+**neutrals**: surfaces, text, borders and fills follow claude.ai's measured
+`cds` colour system (opaque surfaces, translucent ink for text, borders and
+hovers), built from Kolumn's warm ink so they stay a touch warm. Kolumn keeps
+**its own identity** for brand: accents (lime, copper, honey, mauve),
+mauve-cream as the selected state, typefaces, mascot. Translate claude.ai
+into Kolumn tokens; never copy its serif or logo.
 
 Workflow when matching a claude.ai surface:
 1. Measure the real thing (computed styles in a browser, or pasted DOM/CSS).
@@ -27,6 +31,14 @@ Workflow when matching a claude.ai surface:
 Measured from claude.ai (2026-12-06, its `cds` system): radius tokens
 sm 8px / base 8px / lg 10px; 28–32px controls → 8px; 40px buttons and
 inputs → 10px; plan cards → 24px; auth card → 32px.
+
+Measured from claude.ai's colour system (2026-12-08): no warm cream; opaque
+surfaces with translucent text, borders and hovers; one secondary grey
+(its muted equals secondary) plus a 35% disabled tone; icons 20px in the
+primary text colour. Decision records:
+`docs/design-mockups/claude-palette-compare.html` and
+`accent-alternatives.html` (the owner kept blue). Spec:
+`docs/superpowers/specs/2026-12-08-claude-palette-design.md`.
 
 Measured from claude.com, the marketing site (2026-12-07): full sheet in
 [docs/design-reference/claude-com-landing.md](docs/design-reference/claude-com-landing.md).
@@ -41,31 +53,66 @@ decision below says which one Kolumn follows (buttons follow claude.com).
 Every token has a light and a dark value in `src/index.css`.
 
 ### Surfaces, text, borders
-| Token | Use |
-|---|---|
-| `--surface-page` | App background |
-| `--surface-card` | Cards, panels, inputs' resting fill |
-| `--surface-raised` | Chips, code, secondary fills |
-| `--surface-hover` | Hover rows |
-| `--surface-sidebar` | Sidebar |
-| `--text-primary / secondary / muted / faint` | Four emphasis steps; all AA on page in both themes except `faint` (decorative only) |
-| `--border-default` | Every 1px border |
-| `--border-subtle` | Dividers inside a surface |
-| `--border-focus` | Input focus (ink in light, near-white in dark) |
+Flavour: **Claude structure, Kolumn warmth.** Surfaces are **opaque**; text,
+borders and hover/field fills are **translucent** warm ink (`27 27 24` light,
+`240 237 232` dark). "Blend" means that alpha flattened onto the page, for
+roles that must stay opaque.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--surface-page`, `--surface-board` | `#FCFBF9` | `#1C1B19` | App background |
+| `--surface-sidebar` | `#F7F5F2` | `#22211F` | Sidebar |
+| `--surface-card` | `#FFFFFF` | `#22211F` | Cards, panels |
+| `--surface-popover` | `#FFFFFF` | `#33322F` | Menus, popovers, dialogs that float |
+| `--surface-raised` | `#F1F0EE` | `#292825` | Opaque raised tile: chips, code, bands; hover target on card/page rests |
+| `--surface-hover` | `#EBEAE8` | `#2C2B28` | Legacy opaque hover (prefer the fills below) |
+| `--text-primary` | ink .92 | .93 | Body text **and icons** |
+| `--text-secondary` / `--text-muted` | ink .62 | .60 | One secondary grey (muted = secondary): meta, row-trailing icons |
+| `--text-faint` | ink .54 | .455 | Placeholders and hints only (held to 3:1) |
+| `--text-disabled` | ink .35 | .35 | Disabled only |
+| `--border-subtle` | ink .08 | .06 | Dividers inside a surface |
+| `--border-default`, `--color-sand` | ink .12 | .12 | Every 1px border |
+| `--color-mist` | ink .20 | .20 | Strong border, hover border |
+| `--fill-ghost-hover` | ink .05 | .075 | Hover on transparent rests |
+| `--fill-field` | ink .05 | .05 | Filled input rest |
+| `--fill-secondary` / `-hover` | .06 / .085 | .12 / .18 | Secondary button rest / hover |
+| `--tooltip-bg` / `--tooltip-fg` | `#1B1B18` / `#FFF` | `#33322F` / text-primary | Tooltip |
+| `--ink` / `--ink-soft` | `#1B1B18` / `#5C5C57` | `#E8E5E0` / `#B0ADA7` | **Opaque** ink for shapes (fills, dots, borders). The text tokens are text-only so translucency never stacks |
+
+**Hover rule.** Transparent rests hover to `--fill-ghost-hover`; an element
+with an opaque raised rest uses `--fill-secondary` / `--fill-secondary-hover`;
+a card or page rest hovers to `--surface-raised`. Selected is never a hover
+colour — it stays `--color-mauve-cream`. Text tokens are never used as a
+fill or border colour; use `--ink` / `--ink-soft`.
+
+**Accent (blue — links and focus).** `--text-accent` (`#1757AC` / `#6AABF1`)
+for link and upsell text; `--fill-accent` and `--border-focus` (`#257DE0`) for
+focus and accent fills; `--focus-halo` (`0 0 6px 1px` accent at 12%) the soft
+glow beside a focus edge. Focus is blue everywhere; ink is affirmative on
+primary buttons only. `--btn-primary-bg` / `-text`: `#1B1B18` / `#FFF` light,
+`#EDEAE5` / `#1C1B19` dark.
+
+Guard tests: `src/__tests__/paletteTokens.test.js` (every token defined in
+both themes, values per this table), `paletteUsage.test.js` (no text token
+as a fill, no retired token, no hex in components), `iconRules.test.js` (§5).
 
 ### Meaning colors — hue = meaning, never swap them
 | Color | Token(s) | Means | Never |
 |---|---|---|---|
-| **Ink** | `--btn-primary-bg` | Every affirmative action: create, save, submit, retry | — |
-| **Red** | `--color-red` | Destructive intent: delete, remove, leave (buttons, menu items, confirms, hover) | errors |
+| **Ink** | `--btn-primary-bg` | Affirmative primary buttons: create, save, submit, retry | focus, links |
+| **Blue** | `--text-accent`, `--fill-accent`, `--border-focus` | Links, upsell text, keyboard focus | selected state |
+| **Red** | `--color-red`, `--text-danger` | Destructive intent: delete, remove, leave (buttons, menu items, confirms, hover). `#C83839` / `#DC3C3D` fill; text `#A42528` / `#F49090` | errors |
 | **Copper** | `--color-copper`, `--notice-error-text` | Failure: something went wrong | destructive buttons |
-| **Honey** | `--color-honey`, `--notice-warn-text` | Warning / time: overdue, offline | — |
+| **Honey** | `--color-honey`, `--notice-warn-text`, `--text-warning` | Warning / time: overdue, offline (text `#895902` / `#E49C06`) | — |
 | **Lime** | `--accent-lime*`, `--accent-lime-text` | Success and positive state: success toasts, badges, checkmarks | **any button or link fill** |
-| **Mauve-cream** | `--color-mauve-cream` | Selected / current — "you are here": active nav row, open card, filter pills, segmented thumb, the "Current" session badge | — |
+| **Mauve-cream** | `--color-mauve-cream` | Selected / current — "you are here": active nav row, open card, filter pills, segmented thumb, the "Current" session badge. `#F0E8EB` / `#2E2832`, unchanged | focus |
 | **Mauve-wash** | `--color-mauve-wash` | Current value inside a dense grid (icon picker) | — |
-| **Blue** | `--label-blue-text` | Upsell and completion accents | general links |
+
+Focus (blue) and selected (mauve-cream) must never converge: a focused
+element must not look selected.
 
 There is exactly one warning yellow (honey). There is no amber.
+`--label-blue-text` remains a label colour only.
 
 ### Labels
 Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
@@ -130,7 +177,9 @@ Anything else is drift.
 
 ## 4. Borders, shadows, overlays
 
-- **Borders:** always 1px, `--border-default`.
+- **Borders:** always 1px, `--border-default` — translucent ink, so they sit
+  correctly on any opaque surface (`--border-subtle` for inner dividers,
+  `--color-mist` for strong/hover). Never an opaque grey.
 - **Shadows:** minimal, and **theme-aware** — a light-tuned shadow vanishes
   on a dark page, so dark redefines each one much heavier (claude.ai does
   the same). `--shadow-raised` for dialogs/modals; `--shadow-overlay` for
@@ -140,8 +189,10 @@ Anything else is drift.
   `--overlay-ring` (a 1px inset ring at ~5%) plus their shadow —
   `shadow-[var(--overlay-ring),var(--shadow-overlay)]`.
 - **Modals:** 50% black backdrop (`bg-black/50`, the same dim as phone sheets), **no backdrop blur**.
-- **Input focus:** 1px ink border. No lime ring, no glow. Hover bumps the
-  border sand → mist.
+- **Focus ring:** 2px `--fill-accent` plus `--focus-halo`. `Input` focus is a
+  1px `--fill-accent` border + halo (the error variant keeps its copper
+  border and suppresses the halo). No lime ring. Hover bumps the border
+  sand → mist.
 
 - **App chrome** (decided 2026-12-07, `/sandbox/inside-match`, all B —
   claude.ai's signed-in structure, Kolumn's colours):
@@ -376,8 +427,8 @@ Anything else is drift.
   - Checkbox ticks use `--btn-primary-text` on `--btn-primary-bg`, so they
     read in dark too; focus is the real 2px outline.
 - **Sweep** (2026-12-08):
-  - `Input`'s focus border is `--border-focus`, not `--color-ink` (ink is
-    not themed, so dark-theme focus was invisible). Same token on the
+  - `Input`'s focus border is `--border-focus` (blue since 2026-12-08), not
+    `--color-ink` (ink is not themed, so dark-theme focus was invisible). Same token on the
     inline rename fields (column, sidebar board), which move 4px → 6px.
   - Board share dialog's "Owner" is 12px muted text, like the workspace
     page (no capitals badge).
@@ -429,10 +480,11 @@ Anything else is drift.
     grow a 2px ring of their own colour (`box-shadow: 0 0 0 2px`).
     Secondary draws its border as a 1px `--color-sand` ring; on hover it
     steps out to a 1px page-colour gap + 1px `--color-mist`. Ghost keeps a
-    `--color-cream` fill hover.
+    `--fill-ghost-hover` fill hover (and takes `--focus-halo` on focus).
+    Secondary rests on `--fill-secondary`, hover `--fill-secondary-hover`.
   - **Press:** `scale(0.985)`.
-  - **Keyboard focus:** a real `outline`, 2px solid `--border-focus` (ink in
-    light, near-white in dark), offset 4px. Never a lime ring; never a
+  - **Keyboard focus:** a real `outline`, 2px solid `--fill-accent` (blue in
+    both themes), offset 4px. Never a lime ring; never a
     box-shadow ring (those vanish in forced-colors mode).
   - **Icon buttons outside `Button`** (decided 2026-12-07,
     `/sandbox/button-audit`, all B — measured on claude.ai's Search dialog,
@@ -441,7 +493,7 @@ Anything else is drift.
     - `ICON_BTN` — 28px, 8px radius, bare, 20px glyph, primary ink: dialog
       close (X), standalone actions. Every dialog's X is this one button.
       `ICON_BTN` and `ROW_ICON_BTN` carry Button's keyboard-focus outline
-      (2px `--border-focus`, 4px offset).
+      (2px blue `--border-focus`, 4px offset).
     - `ROW_ICON_BTN` — the same 28px square in secondary ink, for actions
       inside content rows (column + / ⋯, member remove, archived restore,
       calendar month arrows, rename). 20px glyph. Destructive ones add a red
@@ -457,6 +509,24 @@ Anything else is drift.
 - **Tooltips** replace `title=` attributes.
 - **Icons:** Phosphor only (`@phosphor-icons/react`; the `ph` icon font for
   DB-stored card icons). Prefer extending the vocabulary already in use.
+  One icon language (2026-12-08; enforced by `iconRules.test.js`):
+  - **Defaults:** `IconContext.Provider` in `App.jsx` supplies
+    `ICON_DEFAULTS` (`{ weight: 'regular', size: 20 }`, `src/constants/icons.js`)
+    so a bare icon starts right. Marketing routes get a nested provider with
+    `MARKETING_ICON_DEFAULTS` (Phosphor's own: `1em`, regular) because the
+    prerender renders without `App`.
+  - **Weight:** `regular` everywhere in product UI. `fill` only for an
+    active/selected state that already toggles (pin, filter on, current nav)
+    and brand marks (workspace `Cube`, sparkle). No `bold`, `duotone` or
+    `light` in product UI; marketing illustrations may keep theirs.
+  - **Sizes:** 20 (buttons, sidebar rows, header), 16 (in-row affordances,
+    menu items, chips), `1em` beside text; display icons 32 or 48. No
+    11/12/13/14/18/22/24/28. In-box ticks (checkbox check, tiny remove X)
+    are exempt via `data-icon-exempt="tick"`.
+  - **Colour:** `--text-primary` by default; `--text-secondary` for meta and
+    row-trailing icons; `--text-disabled` only when disabled; meaning colours
+    only for meaning (accent, danger, warning, lime success). Never
+    `--text-muted` / `--text-faint` as an icon colour.
 - **Workspace icons:** `CubeFocus` = all workspaces · outline `Cube` =
   Personal · filled `Cube` in the workspace color = a real workspace.
 
@@ -573,7 +643,9 @@ page types below).
   outline focus. Tags (`ScenarioTag`, changelog tags, template column
   chips) are 6px, not pills; the Scenario tag's text on the lime wash is
   `--accent-lime-text` (AA). Marketing pages stay light whatever the app
-  theme.
+  theme, and take the new neutrals (2026-12-08): `--color-cream` /
+  `--color-cream-dark` now equal `--surface-raised` / `--surface-hover`
+  (`#F1F0EE` / `#EBEAE8`), so what were cream bands are warm grey.
 - **Calls to action:** `Button size="cta"` — 40px, 17px w500 text, 24px
   sides. Every hero, plan card and closing band uses it.
 - **Pricing table:** cells 14px with 16px padding (12px, 16×8 on a phone);
@@ -620,5 +692,15 @@ page types below).
   12px; it should read as `Button` secondary at a scale size.
 - `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
 
+- The checkout billing-period tile (`UpgradeProPage`) draws selected as
+  mauve-cream with a `--border-focus` edge, which is now blue — selected and
+  focus are meant never to converge (§1). Pick a non-blue selected edge.
+- Icon-only wrapper buttons still set muted/faint text that their icons
+  inherit, breaking the icon colour rule (§5): `CardFiles` delete,
+  `InlineCardEditor` label remove, `AssigneePicker` "Clear all", `IconPicker`
+  category tabs.
+- `getAvatarTextColor` (`src/utils/formatting.js`) treats `--ink` as a dark
+  background; in dark mode `--ink` is light, so it would pick the wrong text
+  colour. Unused today.
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.
