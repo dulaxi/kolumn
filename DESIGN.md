@@ -210,6 +210,15 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     icon) beside Deadline, opening the same label menu as the card
     dialog; labels already chosen show under the title as on the card
     face. Never a bare + on its own line.
+  - *Sidebar board icons are ink on every row* (owner's call 2026-12-09),
+    like Search/Chats. They had inherited `--text-secondary` from the
+    Change-icon button and went dark only when it was hovered, so every
+    board but the open one read as disabled. The open board is marked by
+    its mauve fill and filled glyph. Note `DynamicIcon` reads `className`
+    for size only — colour it from a wrapper.
+  - *Every workspace section has the Boards section's Sort and filter
+    menu* in its reserved slot; it is one shared setting (`boardSort` /
+    `boardShow`), so changing it in any heading reorders every section.
   - *Raised things inside a scroll box need room:* the column's card list
     overhangs 10px on both sides (`-mx-2.5 px-2.5`, exactly half the 20px
     column gap, so lists never overlap) so the editor's `--shadow-raised`
