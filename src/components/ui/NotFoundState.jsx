@@ -34,8 +34,10 @@ export default function NotFoundState({
     <div className={`flex flex-col items-center justify-center text-center px-6 ${className}`}>
       {/* Standalone pages (the 404) render outside the app chrome, so the
           logo has to come along — in-app states already sit under it. */}
+      {/* claude.ai's 404 (measured 2026-12-09) pins the logo to the top
+          edge instead of stacking it on the content. */}
       {logo && (
-        <KolumnLockup text={20} className="mb-8" />
+        <KolumnLockup text={20} className="fixed top-6 left-1/2 -translate-x-1/2" />
       )}
 
       <PixelKlay animation="look" px={klayPx} label="Klay looking around" />
@@ -49,7 +51,7 @@ export default function NotFoundState({
       <h1
         className={
           isPage
-            ? 'font-heading text-[26px] font-[425] text-[var(--text-primary)] mt-1.5 mb-1.5'
+            ? 'font-heading text-[22px] leading-7 font-[425] text-[var(--text-primary)] mt-5 mb-2'
             : 'text-[15px] font-medium text-[var(--text-primary)] mt-2.5 mb-1'
         }
       >
@@ -58,8 +60,8 @@ export default function NotFoundState({
 
       {body && (
         <p
-          className={`text-[var(--text-muted)] text-balance ${
-            isPage ? 'text-sm mb-6 max-w-xl' : 'text-[13px] mb-3.5 max-w-sm'
+          className={`text-balance ${
+            isPage ? 'text-sm leading-5 text-[var(--text-secondary)] mb-6 max-w-[448px]' : 'text-[13px] text-[var(--text-muted)] mb-3.5 max-w-sm'
           }`}
         >
           {body}
@@ -73,7 +75,7 @@ export default function NotFoundState({
               key={label}
               asChild
               variant={variant}
-              size={isPage ? 'md' : 'sm'}
+              size={isPage ? 'lg' : 'sm'}
             >
               <Link to={to}>{label}</Link>
             </Button>

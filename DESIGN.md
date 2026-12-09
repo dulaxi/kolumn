@@ -227,6 +227,28 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     640–767px: `10vh + 28px`. Under 640px: same greeting, and the composer
     docks to the bottom edge (sticky, page fill behind it) with the board
     tiles above and the quick-action pills hidden.
+  - *List pages follow claude.ai's Recents and Projects* (measured
+    2026-12-09). Chats list: one 14px line per chat, date right-aligned in
+    `--text-secondary`, a hairline under each row (inset shadow, 53px
+    pitch), no icon; rows bleed `-mx-3` so the text sits on the title's
+    edge; the delete button takes the date's place on hover or keyboard
+    focus. Workspaces meet Claude halfway (owner's pick "M2"): our centred
+    Klay, title, line and "New workspace" lead, and below them Claude's
+    Projects grid — two columns of 64px cards, `--fill-secondary`, 12px
+    radius, a 32px icon well holding the coloured Cube, 14px / 450 name,
+    13px board count. Claude's own header-row version was built first and
+    replaced the same day.
+  - *404 follows claude.ai's* (measured 2026-12-09, light only): the logo
+    pinned 24px from the top, no "404" eyebrow, 22/28 display-font title,
+    14/20 secondary body at 448px, one 40px "Back to Dashboard" button.
+    Klay stays where Claude draws a compass.
+  - *The error screen is the 404's family* (`ErrorBoundary`, owner's pick
+    "option C", 2026-12-09): Klay's `sweep` where the copper alert circle
+    was, the same 22/28 display title and 14/20 secondary body, and two
+    40px buttons — Try again, and a ghost "Back to Dashboard" that is a
+    plain link (a full load also clears the broken state, and it works
+    outside the router). Copper stays the failure colour for toasts and
+    notices; a whole broken page reads calmer with Klay.
   - *Raised things inside a scroll box need room:* the column's card list
     overhangs 10px on both sides (`-mx-2.5 px-2.5`, exactly half the 20px
     column gap, so lists never overlap) so the editor's `--shadow-raised`

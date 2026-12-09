@@ -28,18 +28,20 @@ describe('NotFoundState', () => {
 })
 
 describe('NotFoundPage (404)', () => {
-  test('leads with the logo + Klay, demotes 404 to an eyebrow', () => {
+  test('leads with the logo + Klay, no 404 eyebrow (claude.ai, 2026-12-09)', () => {
     renderIn(<NotFoundPage />)
     expect(screen.getByRole('img', { name: /klay/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
-    expect(screen.getByText('404')).toBeInTheDocument()
+    expect(screen.queryByText('404')).not.toBeInTheDocument()
     // standalone page: wordmark travels with it (no app chrome to sit under)
     expect(screen.getByText('Kolumn')).toBeInTheDocument()
   })
 
-  test('offers both a primary and a secondary route out', () => {
+  test('offers one 40px way home, like claude.ai', () => {
     renderIn(<NotFoundPage />)
-    expect(screen.getByRole('link', { name: 'Back to Dashboard' })).toHaveAttribute('href', '/dashboard')
-    expect(screen.getByRole('link', { name: 'Go to Boards' })).toHaveAttribute('href', '/boards')
+    const home = screen.getByRole('link', { name: 'Back to Dashboard' })
+    expect(home).toHaveAttribute('href', '/dashboard')
+    expect(home.className).toContain('h-10')
+    expect(screen.getAllByRole('link')).toHaveLength(1)
   })
 })
