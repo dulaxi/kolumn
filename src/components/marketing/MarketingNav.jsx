@@ -23,7 +23,7 @@ import useMarketingUser from './useMarketingUser'
 const CONTAINER = 'max-w-[90rem] mx-auto'
 const CONTAINER_STYLE = { width: 'calc(100% - 2 * var(--page-margin))' }
 const DESKTOP_QUERY = '(min-width: 1104px)'
-const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-[15px] leading-6 font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors'
+const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-[15px] leading-6 font-normal text-[var(--text-primary)] hover:opacity-70 transition-opacity'
 const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-[15px] leading-[15px] font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
 const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-[15px] leading-[15px] font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] rounded-lg transition-[color,background-color,box-shadow]'
 
