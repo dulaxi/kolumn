@@ -36,7 +36,7 @@ describe('InlineErrorBoundary', () => {
       </InlineErrorBoundary>
     )
     expect(screen.queryByText('All good')).not.toBeInTheDocument()
-    expect(screen.getByText(/couldn't load/i)).toBeInTheDocument()
+    expect(screen.getByText(/didn't load/i)).toBeInTheDocument()
   })
 
   test('shows the component name in the fallback', () => {
@@ -61,17 +61,17 @@ describe('InlineErrorBoundary', () => {
       </InlineErrorBoundary>
     )
 
-    expect(screen.getByText(/couldn't load/i)).toBeInTheDocument()
+    expect(screen.getByText(/didn't load/i)).toBeInTheDocument()
 
     // Fix the error and retry
     shouldThrow = false
-    const retryBtn = screen.getByRole('button', { name: /retry/i })
+    const retryBtn = screen.getByRole('button', { name: /try again/i })
     await userEvent.click(retryBtn)
 
     expect(screen.getByText('Recovered')).toBeInTheDocument()
   })
 
-  test('inline fallback uses the error wash grammar', () => {
+  test('default fallback is a quiet line, not a coloured notice', () => {
     const Boom = () => { throw new Error('boom') }
     render(
       <InlineErrorBoundary name="comments">
@@ -79,7 +79,24 @@ describe('InlineErrorBoundary', () => {
       </InlineErrorBoundary>
     )
     const alert = screen.getByRole('alert')
-    expect(alert.className).toContain('bg-[var(--color-copper-wash)]')
-    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
+    expect(alert.className).not.toMatch(/copper|wash/)
+    expect(alert).toHaveTextContent("Comments didn't load.")
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
+  })
+
+  test('a custom fallback gets the retry function', async () => {
+    let shouldThrow = true
+    function Conditional() {
+      if (shouldThrow) throw new Error('fail')
+      return <div>Recovered</div>
+    }
+    render(
+      <InlineErrorBoundary name="boards" fallback={(retry) => <button onClick={retry}>Again</button>}>
+        <Conditional />
+      </InlineErrorBoundary>
+    )
+    shouldThrow = false
+    await userEvent.click(screen.getByRole('button', { name: 'Again' }))
+    expect(screen.getByText('Recovered')).toBeInTheDocument()
   })
 })

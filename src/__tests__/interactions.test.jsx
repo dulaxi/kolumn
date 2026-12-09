@@ -93,7 +93,7 @@ describe('InlineCardEditor', () => {
     const onDone = vi.fn()
     render(<InlineCardEditor cardId="c1" onDone={onDone} />)
     screen.getByText('Discard').click()
-    expect(mockDeleteCard).toHaveBeenCalledWith('c1')
+    expect(mockDeleteCard).toHaveBeenCalledWith('c1', { silent: true })
     expect(onDone).toHaveBeenCalled()
   })
 
@@ -101,7 +101,7 @@ describe('InlineCardEditor', () => {
     const onDone = vi.fn()
     render(<InlineCardEditor cardId="c1" onDone={onDone} />)
     await userEvent.keyboard('{Escape}')
-    expect(mockDeleteCard).toHaveBeenCalledWith('c1')
+    expect(mockDeleteCard).toHaveBeenCalledWith('c1', { silent: true })
     expect(mockUpdateCard).not.toHaveBeenCalled()
     expect(onDone).toHaveBeenCalled()
   })
@@ -112,6 +112,32 @@ describe('InlineCardEditor', () => {
     await userEvent.type(screen.getByPlaceholderText('Task name'), 'Keep me{Escape}')
     expect(mockDeleteCard).not.toHaveBeenCalled()
     expect(mockUpdateCard).toHaveBeenCalledWith('c1', expect.objectContaining({ title: 'Keep me' }))
+  })
+
+  const tick = () => new Promise((r) => setTimeout(r, 5))
+
+  test('closing a blank new task some other way deletes it', async () => {
+    const { unmount } = render(<InlineCardEditor cardId="c1" onDone={vi.fn()} />)
+    unmount()
+    await tick()
+    expect(mockDeleteCard).toHaveBeenCalledWith('c1', { silent: true })
+  })
+
+  test('closing some other way keeps a typed title', async () => {
+    const { unmount } = render(<InlineCardEditor cardId="c1" onDone={vi.fn()} />)
+    await userEvent.type(screen.getByPlaceholderText('Task name'), 'Half typed')
+    unmount()
+    await tick()
+    expect(mockDeleteCard).not.toHaveBeenCalled()
+    expect(mockUpdateCard).toHaveBeenCalledWith('c1', expect.objectContaining({ title: 'Half typed' }))
+  })
+
+  test('after Save the unmount does nothing more', async () => {
+    const { unmount } = render(<InlineCardEditor cardId="c1" onDone={vi.fn()} />)
+    screen.getByText('Save').click()
+    unmount()
+    await tick()
+    expect(mockDeleteCard).not.toHaveBeenCalled()
   })
 
   test('Title input auto-focuses', () => {

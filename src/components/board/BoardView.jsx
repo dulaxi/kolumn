@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { selectBoardColumns } from '../../store/selectors'
 import { boardScrollEdges, edgeMask } from './boardEdgeMask'
-import { Plus, X } from '@phosphor-icons/react'
+import { Plus } from '@phosphor-icons/react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useBoardStore } from '../../store/boardStore'
 import { useBoardDnd } from '../../hooks/useBoardDnd'
@@ -14,7 +14,7 @@ import QuickAddBar from './QuickAddBar'
 import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
-import { ROW_ICON_BTN } from '../../constants/buttonStyles'
+import Button from '../ui/Button'
 
 export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
   const [isAddingColumn, setIsAddingColumn] = useState(false)
@@ -185,7 +185,9 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
         {/* Add section */}
         <div className="shrink-0 w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] snap-start">
           {isAddingColumn ? (
-            <div className="bg-[var(--surface-card)] rounded-lg border border-[var(--border-default)] shadow-sm p-3 space-y-2">
+            // Built like the new-task editor (owner's pick, 2026-12-09): the
+            // 16px card surface, 14px text, a real Cancel + Add section pair.
+            <div className="bg-[var(--surface-card)] rounded-2xl border border-[var(--border-default)] p-3.5 space-y-3">
               <input
                 ref={inputRef}
                 value={newColumnTitle}
@@ -193,28 +195,30 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
                 onKeyDown={handleKeyDown}
                 onBlur={() => { if (!addingColumn) handleAddColumn() }}
                 placeholder="Section name"
-                className="w-full text-[13px] px-0 py-0 border-none focus:outline-none focus:ring-0 placeholder-[var(--text-faint)] bg-transparent"
+                aria-label="Section name"
+                className="w-full text-sm px-0 py-0 border-none focus:outline-none focus:ring-0 placeholder-[var(--text-faint)] bg-transparent text-[var(--text-primary)]"
               />
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onMouseDown={(e) => { e.preventDefault(); handleAddColumn() }}
-                  disabled={addingColumn}
-                  className="px-3 py-1.5 text-xs font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] rounded-md hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow] disabled:opacity-50"
-                >
-                  {addingColumn ? 'Adding...' : 'Add section'}
-                </button>
-                <button
-                  type="button"
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  // mousedown + preventDefault keeps the input from blurring
+                  // first, which would save the section instead of cancelling.
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     setNewColumnTitle('')
                     setIsAddingColumn(false)
                   }}
-                  aria-label="Cancel"
-                  className={ROW_ICON_BTN}
                 >
-                  <X />
-                </button>
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onMouseDown={(e) => { e.preventDefault(); handleAddColumn() }}
+                  disabled={addingColumn}
+                >
+                  {addingColumn ? 'Adding…' : 'Add section'}
+                </Button>
               </div>
             </div>
           ) : (
@@ -236,7 +240,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
           instant placement feels better here. Don't re-enable casually. */}
       <DragOverlay dropAnimation={null}>
         {activeCardId && activeCard ? (
-          <div className={`${isMobile ? 'scale-105 shadow-xl' : 'rotate-2'} opacity-90`}>
+          <div className={`${isMobile ? 'scale-105 shadow-[var(--shadow-raised)]' : 'rotate-2'} opacity-90`}>
             <Card card={activeCard} onClick={() => {}} />
           </div>
         ) : null}

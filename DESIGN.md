@@ -174,6 +174,38 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     workspace".
   - *Search with no match says so:* "No settings match “…”" replaces the
     list; results are never just faded out.
+  - *New-task drafts:* however the inline editor closes (Esc, clicking
+    another card, pressing + again), what was typed is kept and a draft
+    left blank is dropped silently — no "Task deleted" toast, since
+    nothing was lost.
+  - *Inline add editors match:* "Add section" is built like the new-task
+    editor: 16px card surface with no shadow, 14px input, a secondary
+    sm Cancel and a primary sm Add section from `Button`. Never a
+    hand-made button or a bare X.
+  - *Key chips are one style everywhere:* the ⌘K footer uses the
+    shortcuts sheet's filled `--fill-secondary` 6px chip, never an
+    outlined 4px box.
+  - *Badges are sentence case in the body face:* the plan card's
+    "Recommended" is 12px medium sans, not mono capitals.
+  - *Small things on the scale:* colour swatches and skeleton lines are
+    6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
+    `--shadow-raised` (a hard-coded shadow only matched light mode).
+    Modal and loading backdrops are `bg-black/50`.
+  - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
+    icon; the names are in an ordinary menu ("On this board now"), each
+    with a 20px avatar in their picked colour (hash colour otherwise).
+    Never an overlapping, ringed avatar stack.
+  - *A part that fails keeps the page's shape* (`InlineErrorBoundary`):
+    no coloured notice box. The default is a muted 14px line ("Header
+    didn't load.") and a secondary sm "Try again", text only. A surface
+    can pass its own `fallback`: the sidebar guards the workspace
+    switcher (steps aside) and the board lists ("Your boards didn't
+    load." on the row-icon column, x16) separately, so Search, Chats and
+    Builder keep working; the whole-sidebar fallback is an empty sidebar
+    of the right width with the logo and the same message.
+  - *`Button` sizes own their font weight.* `sm` is 450, the others 500;
+    a weight in the base classes silently beat `sm`'s 450 by stylesheet
+    order (fixed 2026-12-09, guarded by `Button.test.jsx`).
 
 ---
 

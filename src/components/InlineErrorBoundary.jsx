@@ -1,17 +1,19 @@
 import { Component } from 'react'
 import { logError } from '../utils/logger'
-import { ArrowsClockwise, WarningCircle } from '@phosphor-icons/react'
 import { captureException } from '../lib/observability'
-import InlineNotice from './ui/InlineNotice'
 import Button from './ui/Button'
 
 /**
- * Compact error boundary for sub-components (sidebar, header, columns).
- * Shows a single-line fallback instead of the full-page error screen.
+ * Error boundary for a part of the page (sidebar lists, header, columns).
+ * A crash there should not take the rest of the page with it, and should not
+ * look like an alarm either: a muted line and a Try again button, in the
+ * surface's own style (owner's call 2026-12-09 — the old copper notice
+ * box looked foreign to the app).
  *
  * Props:
- *  - name: human-readable component name shown in fallback
- *  - children: the component tree to protect
+ *  - name: what failed, shown in the default fallback ("header" → "Header didn't load.")
+ *  - fallback: optional (retry) => node, for a surface-shaped fallback
+ *  - children: the tree to protect
  */
 export default class InlineErrorBoundary extends Component {
   constructor(props) {
@@ -33,24 +35,17 @@ export default class InlineErrorBoundary extends Component {
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <InlineNotice
-          variant="error"
-          className="items-center py-2"
-          icon={<WarningCircle size={16} className="shrink-0" />}
-          action={
-            <Button size="sm" variant="secondary" onClick={this.handleRetry}>
-              <ArrowsClockwise size={16} />
-              Retry
-            </Button>
-          }
-        >
-          Couldn&apos;t load {this.props.name}
-        </InlineNotice>
-      )
-    }
+    if (!this.state.hasError) return this.props.children
+    if (this.props.fallback) return this.props.fallback(this.handleRetry)
 
-    return this.props.children
+    const name = this.props.name || 'This part'
+    return (
+      <div role="alert" className="flex items-center gap-3 px-4 py-2 text-sm text-[var(--text-muted)]">
+        <span>{name.charAt(0).toUpperCase() + name.slice(1)} didn&apos;t load.</span>
+        <Button variant="secondary" size="sm" onClick={this.handleRetry}>
+          Try again
+        </Button>
+      </div>
+    )
   }
 }

@@ -10,6 +10,8 @@ import { useWorkspacesStore } from '../../store/workspacesStore'
 import { Plus, SlidersHorizontal, CaretLeft, X } from '@phosphor-icons/react'
 import ConfirmModal from '../board/ConfirmModal'
 import SidebarNav from './SidebarNav'
+import InlineErrorBoundary from '../InlineErrorBoundary'
+import { SidebarListError } from './SidebarFallback'
 import SidebarBoardItem from './SidebarBoardItem'
 import SidebarBottom from './SidebarBottom'
 import SidebarChecklist from './SidebarChecklist'
@@ -88,6 +90,13 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
       </span>
     </div>
   )
+}
+
+// Calls its child function during its own render, so the lists below are
+// evaluated inside the error boundary rather than in Sidebar's render
+// (a boundary only catches errors thrown by components rendered under it).
+function RenderInside({ children }) {
+  return children()
 }
 
 export default function Sidebar() {
@@ -375,6 +384,10 @@ export default function Sidebar() {
             invitationCount={invitationCount}
           />
 
+          {/* The board lists are the part that reads live data; if they
+              crash, only they are swapped out (owner's pick 2026-12-09). */}
+          <InlineErrorBoundary name="boards" fallback={(retry) => (showCollapsed ? null : <SidebarListError onRetry={retry} />)}>
+          <RenderInside>{() => (<>
           {/* ── Boards section ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showPersonalBoards && (
             <div className="flex flex-col pt-4">
@@ -439,6 +452,9 @@ export default function Sidebar() {
               </div>
             </div>
           )}
+
+          </>)}</RenderInside>
+          </InlineErrorBoundary>
 
           {/* Collapsed: show the active board's icon (last opened) — falls
               back to Kanban when no real board is active. '__all__' is the

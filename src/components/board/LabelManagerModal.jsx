@@ -160,7 +160,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             type="button"
             onClick={() => setColor(l.id, !colorOpen[l.id])}
             aria-label={`Change colour of ${l.text}`}
-            className={`block w-4 h-4 rounded shrink-0 transition hover:opacity-75 ${COLOR_DOT_CLASSES[l.color] || ''}`}
+            className={`block w-4 h-4 rounded-md shrink-0 transition hover:opacity-75 ${COLOR_DOT_CLASSES[l.color] || ''}`}
           />
         </Menu>
 
@@ -307,7 +307,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               aria-label="Choose a colour"
               className={`size-7 shrink-0 rounded-lg bg-[var(--fill-secondary)] flex items-center justify-center hover:bg-[var(--fill-secondary-hover)] transition-colors`}
             >
-              <span className={`w-4 h-4 rounded ${COLOR_DOT_CLASSES[newColor] || ''}`} />
+              <span className={`w-4 h-4 rounded-md ${COLOR_DOT_CLASSES[newColor] || ''}`} />
             </button>
           </Menu>
           <Button size="sm" onClick={addLabel} disabled={!newText.trim()}>Add</Button>
@@ -378,7 +378,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
                     <button
                       type="button"
                       onClick={() => { mergeLabels(mergeFrom.id, l.id); setMergeFrom(null) }}
-                      className="w-full flex items-center gap-2 px-2 py-2 text-left hover:bg-[var(--fill-ghost-hover)] transition-colors rounded"
+                      className="w-full flex items-center gap-2 px-2 py-2 text-left hover:bg-[var(--fill-ghost-hover)] transition-colors rounded-lg"
                     >
                       <LabelPill label={l} />
                     </button>

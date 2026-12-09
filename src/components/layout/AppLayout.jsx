@@ -21,6 +21,7 @@ import { useBoardStore } from '../../store/boardStore'
 import { resumeStep } from '../../lib/onboardingSteps'
 import OfflineBanner from './OfflineBanner'
 import InlineErrorBoundary from '../InlineErrorBoundary'
+import { SidebarShellError } from './SidebarFallback'
 
 const pageTitles = {
   '/dashboard': 'Home',
@@ -162,7 +163,10 @@ export default function AppLayout() {
         />
       )}
       <OfflineBanner />
-      <InlineErrorBoundary name="sidebar">
+      <InlineErrorBoundary
+        name="sidebar"
+        fallback={(retry) => (isDesktop ? <SidebarShellError onRetry={retry} collapsed={collapsed} /> : null)}
+      >
         <Sidebar />
       </InlineErrorBoundary>
       <WorkspaceSidebar />

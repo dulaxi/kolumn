@@ -215,10 +215,11 @@ export default function SearchDialog({ open, onClose }) {
   )
 }
 
-// claude.ai key chip: 18px tall, 1px border, 4px radius, 12px.
+// Same filled key chip as the shortcuts sheet (owner's pick, 2026-12-09):
+// --fill-secondary, 6px radius, no border. Was a 4px outlined box.
 function Kbd({ children }) {
   return (
-    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded border border-[var(--border-default)] px-[3px] font-sans text-xs leading-none text-[var(--text-muted)]">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-[var(--fill-secondary)] px-[5px] font-sans text-xs leading-none text-[var(--text-secondary)]">
       {children}
     </kbd>
   )

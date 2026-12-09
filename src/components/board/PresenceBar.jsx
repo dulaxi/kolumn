@@ -1,47 +1,70 @@
+import { useState } from 'react'
+import { Users } from '@phosphor-icons/react'
 import { usePresenceStore } from '../../store/presenceStore'
 import { othersOf } from '../../store/presence'
 import { useAuthStore } from '../../store/authStore'
 import { resolveProfileColor } from '../../constants/colors'
-import DynamicIcon from './DynamicIcon'
-import Tooltip from '../ui/Tooltip'
-import { getInitials } from '../../utils/formatting'
+import { avatarColorClasses, getInitials } from '../../utils/formatting'
+import Menu from '../ui/Menu'
+import { TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 
+// 20px initials circle in the colour the person picked in Settings, or the
+// hash colour every other avatar uses when they never picked one.
 function PresenceAvatar({ member }) {
-  const { style, fallbackClass } = resolveProfileColor(member.color)
+  const picked = member.color ? resolveProfileColor(member.color) : null
   return (
     <span
-      className={`w-[26px] h-[26px] rounded-full flex items-center justify-center text-[11px] font-medium -ml-2 first:ml-0 ring-2 ring-[var(--surface-page)] ${member.icon ? fallbackClass : 'bg-[var(--surface-hover)] text-[var(--text-secondary)]'}`}
-      style={member.icon ? style : undefined}
+      aria-hidden="true"
+      className={`size-5 rounded-full flex items-center justify-center text-[9px] font-medium shrink-0 ${
+        picked ? picked.fallbackClass : avatarColorClasses(member.name)
+      }`}
+      style={picked?.style}
     >
-      {member.icon ? <DynamicIcon name={member.icon} className="w-3.5 h-3.5" /> : getInitials(member.name).toLowerCase()}
+      {getInitials(member.name)}
     </span>
   )
 }
 
-// Live "who's on this board" — the current user is excluded (you know you're here).
+// Live "who's on this board" — the current user is excluded (you know you're
+// here). Owner's pick 2026-12-09 (A3): a quiet "N here" header button, the
+// names in an ordinary menu — no overlapping avatar stack.
 export default function PresenceBar() {
+  const [open, setOpen] = useState(false)
   const members = usePresenceStore((s) => s.members)
   const selfId = useAuthStore((s) => s.profile?.id)
   const others = othersOf(members, selfId)
   if (others.length === 0) return null
 
-  const shown = others.slice(0, 4)
-  const overflow = others.length - shown.length
+  const label = `${others.length} here`
   return (
-    <div className="flex items-center gap-2 shrink-0">
-      <span className="flex">
-        {shown.map((mem) => (
-          <Tooltip key={mem.user_id} content={mem.name} placement="bottom">
-            <PresenceAvatar member={mem} />
-          </Tooltip>
-        ))}
-        {overflow > 0 && (
-          <span className="w-[26px] h-[26px] rounded-full flex items-center justify-center text-[10px] font-semibold -ml-2 ring-2 ring-[var(--surface-page)] bg-[var(--surface-hover)] text-[var(--text-secondary)]">
-            +{overflow}
-          </span>
-        )}
-      </span>
-      <span className="text-xs text-[var(--text-muted)] whitespace-nowrap">{others.length} here</span>
-    </div>
+    <Menu
+      open={open}
+      onOpenChange={setOpen}
+      placement="bottom-end"
+      panel={
+        <div className="w-60">
+          <Menu.Label>On this board now</Menu.Label>
+          <ul>
+            {others.map((mem) => (
+              <li key={mem.user_id} className="flex items-center gap-2 h-7 px-2.5 text-sm font-[450] text-[var(--text-primary)]">
+                <PresenceAvatar member={mem} />
+                <span className="truncate">{mem.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      }
+    >
+      <button
+        type="button"
+        aria-label={`${label}: show who`}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL} shrink-0 whitespace-nowrap`}
+      >
+        <Users size={16} className="text-[var(--text-secondary)]" />
+        {label}
+      </button>
+    </Menu>
   )
 }

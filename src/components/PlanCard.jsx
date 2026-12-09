@@ -83,7 +83,9 @@ export default function PlanCard({
   return (
     <div className={wrapperClasses}>
       {plan.badge && (
-        <span className={`absolute top-4 right-4 font-mono text-[11px] uppercase tracking-[0.06em] px-2 py-1 rounded-md ${badgeClasses}`}>
+        // Sentence case in the body face (owner's pick, 2026-12-09); was 11px
+        // mono capitals, which read as a code label.
+        <span className={`absolute top-4 right-4 text-xs font-medium px-2 py-1 rounded-md ${badgeClasses}`}>
           {plan.badge}
         </span>
       )}

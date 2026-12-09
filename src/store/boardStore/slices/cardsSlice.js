@@ -407,7 +407,9 @@ export const createCardsSlice = (set, get) => ({
     }
   },
 
-  deleteCard: async (cardId) => {
+  // `silent`: drop an untouched new-task draft — no undo toast, no
+  // "deleted" activity entry, since nothing the user made is lost.
+  deleteCard: async (cardId, { silent = false } = {}) => {
     const prevCard = get().cards[cardId]
     if (!prevCard) return
 
@@ -417,7 +419,7 @@ export const createCardsSlice = (set, get) => ({
       return { cards: restCards }
     })
 
-    const shouldDelete = await undoableDelete('Task deleted — undo?')
+    const shouldDelete = silent ? true : await undoableDelete('Task deleted — undo?')
 
     if (shouldDelete) {
       // Clean up storage files BEFORE cascade deletes card_attachments rows
@@ -434,7 +436,7 @@ export const createCardsSlice = (set, get) => ({
       if (error) {
         set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
         showToast.error('Failed to delete task')
-      } else {
+      } else if (!silent) {
         logActivity(null, 'deleted', null,
           { card_title: prevCard.title, card_icon: prevCard.icon || null },
           prevCard.board_id)
