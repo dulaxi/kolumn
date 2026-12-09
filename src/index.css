@@ -35,19 +35,19 @@
   --plan-card-pad: clamp(1.5rem, calc(1.5rem + (100vw - 37.5rem) * 0.00952), 2rem);
 
   /* Phosphor palette */
-  --color-cream: #F2EDE8;
-  --color-cream-dark: #E8E2DB;
-  --color-sand: #E0DBD5;
+  --color-cream: #F1F0EE;
+  --color-cream-dark: #EBEAE8;
+  --color-sand: rgba(27, 27, 24, 0.12);
   --color-ink: #1B1B18;
   --color-stone: #8E8E89;
-  --color-mist: #C4BFB8;
+  --color-mist: rgba(27, 27, 24, 0.20);
   --color-lime: #C2D64A;
   --color-lime-dark: #A8BA32;
   --color-lime-wash: #EEF2D6;
   --color-logo: #8BA32E;
   --color-copper: #C27A4A;
   --color-copper-wash: #F2D9C7;
-  --color-red: #B53333;
+  --color-red: #C83839;
   --color-red-dark: #9C2929;
   --color-honey: #D4A843;
   --color-honey-wash: #F5EDCF;
@@ -123,24 +123,45 @@ html, body {
   --scrollbar-thumb: rgba(27, 27, 24, 0.12);
   --scrollbar-thumb-hover: rgba(27, 27, 24, 0.25);
 
-  --surface-page: #FAF8F6;
-  --surface-board: #FAF8F6;
+  --surface-page: #FCFBF9;
+  --surface-board: #FCFBF9;
   --surface-card: #FFFFFF;
-  --surface-sidebar: #FAF8F6;
-  --surface-raised: #F2EDE8;
-  /* One step lighter than --surface-page, same warmth (R-B = 4), so a
-     surface can lift off the page without going neutral white. */
-  --surface-lifted: #FDFBF9;
-  --surface-hover: #E8E2DB;
+  --surface-sidebar: #F7F5F2;
+  --surface-popover: #FFFFFF;
+  --surface-raised: #F1F0EE;
+  /* Between page and card. */
+  --surface-lifted: #FDFCFB;
+  --surface-hover: #EBEAE8;
 
-  --border-default: #E0DBD5;
-  --border-subtle: #E8E2DB;
-  --border-focus: #1B1B18;
+  /* Translucent warm ink (27,27,24) — lines and fills darken whatever they
+     sit on by the same amount. */
+  --border-default: rgba(27, 27, 24, 0.12);
+  --border-subtle: rgba(27, 27, 24, 0.08);
+  --border-focus: #257DE0;
 
-  --text-primary: #1B1B18;
-  --text-secondary: #5C5C57;
-  --text-muted: #73716C;      /* was #8E8E89 (3.1:1) — now ~4.6:1 on page, matching dark */
-  --text-faint: #8E8A84;      /* was #C4BFB8 (1.7:1, near-invisible) — now ~3.2:1, matching dark */
+  --text-primary: rgba(27, 27, 24, 0.92);
+  --text-secondary: rgba(27, 27, 24, 0.62);
+  --text-muted: rgba(27, 27, 24, 0.62);
+  --text-faint: rgba(27, 27, 24, 0.54);
+  --text-disabled: rgba(27, 27, 24, 0.35);
+
+  --fill-ghost-hover: rgba(27, 27, 24, 0.05);
+  --fill-field: rgba(27, 27, 24, 0.05);
+  --fill-secondary: rgba(27, 27, 24, 0.06);
+  --fill-secondary-hover: rgba(27, 27, 24, 0.085);
+
+  /* Opaque ink for fills, dots and borders where translucency must not stack. */
+  --ink: #1B1B18;
+  --ink-soft: #5C5C57;
+
+  --tooltip-bg: #1B1B18;
+  --tooltip-fg: #FFFFFF;
+
+  --text-accent: #1757AC;
+  --fill-accent: #257DE0;
+  --focus-halo: 0 0 6px 1px rgba(37, 125, 224, 0.12);
+  --text-danger: #A42528;
+  --text-warning: #895902;
 
   --accent-lime: #C2D64A;
   --accent-lime-dark: #A8BA32;
@@ -226,27 +247,43 @@ html, body {
   --shadow-raised: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.20);
   --overlay-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-  --surface-page: #1C1C1A;
-  --surface-board: #1C1C1A;
-  --surface-card: #262624;
-  --surface-sidebar: #212120;
-  --surface-raised: #2E2E2B;
-  --surface-lifted: #232321;
-  --surface-hover: #3A3937;
+  --surface-page: #1C1B19;
+  --surface-board: #1C1B19;
+  --surface-card: #22211F;
+  --surface-sidebar: #22211F;
+  --surface-popover: #33322F;
+  --surface-raised: #292825;
+  --surface-lifted: #201F1D;
+  --surface-hover: #2C2B28;
 
-  /* Translucent white, as claude.ai dark (measured 2026-12-07: sidebar edge
-     10%, composer ring 8%). A see-through line lightens whatever it crosses by
-     the same amount, so it reads equally quiet on page, sidebar, card and
-     hover surfaces — and can't vanish on a hover row the way a solid grey did
-     (the reason the old solid value had been bumped to #454340). */
-  --border-default: rgba(255, 255, 255, 0.10);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-focus: #E8E5E0;
+  /* Translucent warm ink (240,237,232) — a see-through line lightens whatever
+     it crosses by the same amount, so it reads equally quiet on every surface. */
+  --border-default: rgba(240, 237, 232, 0.12);
+  --border-subtle: rgba(240, 237, 232, 0.06);
+  --border-focus: #257DE0;
 
-  --text-primary: #E8E5E0;
-  --text-secondary: #B0ADA7;  /* was #9C9A95 — slight bump for confident UI text */
-  --text-muted: #8A8782;      /* was #6B6966 — now passes AA (~5:1) on page bg */
-  --text-faint: #6B6966;      /* was #4A4845 — was 1.8:1 (invisible), now ~3.3:1 */
+  --text-primary: rgba(240, 237, 232, 0.93);
+  --text-secondary: rgba(240, 237, 232, 0.60);
+  --text-muted: rgba(240, 237, 232, 0.60);
+  --text-faint: rgba(240, 237, 232, 0.455);
+  --text-disabled: rgba(240, 237, 232, 0.35);
+
+  --fill-ghost-hover: rgba(240, 237, 232, 0.075);
+  --fill-field: rgba(240, 237, 232, 0.05);
+  --fill-secondary: rgba(240, 237, 232, 0.12);
+  --fill-secondary-hover: rgba(240, 237, 232, 0.18);
+
+  --ink: #E8E5E0;
+  --ink-soft: #B0ADA7;
+
+  --tooltip-bg: #33322F;
+  --tooltip-fg: var(--text-primary);
+
+  --text-accent: #6AABF1;
+  --fill-accent: #257DE0;
+  --focus-halo: 0 0 6px 1px rgba(37, 125, 224, 0.12);
+  --text-danger: #F49090;
+  --text-warning: #E49C06;
 
   --accent-lime: #C2D64A;
   --accent-lime-dark: #A8BA32;
@@ -254,8 +291,8 @@ html, body {
   --accent-lime-soft: #7A9230;  /* was #4F6520 — confident toggle-on fill (~5.5:1) */
 
 
-  --btn-primary-bg: #E8E5E0;     /* was #C2D64A — cream button preserves "strongest contrast" CTA in dark, distinct from lime accent */
-  --btn-primary-text: #1C1C1A;
+  --btn-primary-bg: #EDEAE5;     /* cream button: strongest-contrast CTA in dark, distinct from lime accent */
+  --btn-primary-text: #1C1B19;
 
   /* Dark-theme labels — text lifted to ~70% L for legibility on dark
      surfaces, bg deepened to ~17% L with reduced saturation. Hues match
@@ -292,10 +329,11 @@ html, body {
      fg-only) are flipped — tokens that double as both stay put. */
 
   /* Surface tones — secondary buttons, hover bgs, soft borders */
-  --color-cream: #2E2E2B;        /* matches --surface-raised */
-  --color-cream-dark: #3A3937;   /* hover bg / soft border */
-  --color-sand: #3A3937;         /* borders */
-  --color-mist: rgba(255, 255, 255, 0.14); /* slightly stronger borders (card edges, input hover) */
+  --color-cream: #292825;        /* matches --surface-raised */
+  --color-cream-dark: #2C2B28;   /* matches --surface-hover */
+  --color-sand: rgba(240, 237, 232, 0.12);  /* borders */
+  --color-mist: rgba(240, 237, 232, 0.20);  /* stronger borders (card edges, input hover) */
+  --color-red: #DC3C3D;
 
   /* Wash variants — pastels in light, dark muted hues in dark */
   --color-lime-wash: #2A3520;
