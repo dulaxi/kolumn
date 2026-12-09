@@ -1,0 +1,17 @@
+// One look for every chat-style input (dashboard, chat page, board
+// composer open and closed), so they cannot drift apart again. claude.ai's
+// composer, measured 2026-12-09: 14px corners, a 1px hairline ring and a
+// soft shadow (--chat-input-shadow), with no change on hover or focus — the
+// caret is the focus cue. A state change here once made the chat page (which
+// autofocuses) look darker than the dashboard's identical box.
+export const COMPOSER_SHELL =
+  'flex flex-col bg-[var(--surface-card)] rounded-[14px] shadow-[var(--chat-input-shadow)]'
+
+// The collapsed board bar wears the same shell, so it reads as the composer
+// folded up rather than a separate control.
+export const COMPOSER_BAR =
+  'rounded-[14px] bg-[var(--surface-card)] shadow-[var(--chat-input-shadow)]'
+
+// 15px on claude.ai's 21px line.
+export const COMPOSER_TEXT =
+  'w-full resize-none bg-transparent text-[15px] leading-[21px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1'

@@ -78,9 +78,17 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col items-center gap-7 pt-[10vh] md:pt-[18vh] px-4 md:px-8">
+    // claude.ai's home placement (measured 2026-12-09 at 14 window sizes).
+    // Not centred: the greeting sits at a share of the window height —
+    // 28vh (32vh once the window is 850px+ tall), never above 192px from the
+    // top bar until the window is too short for it, then the page scrolls —
+    // and the composer follows it, landing just below the middle. Narrower
+    // than 768px the greeting rides higher (10vh + 28px); narrower than
+    // 640px the composer docks to the bottom and the board tiles sit above
+    // it, like Claude's phone layout.
+    <div className="w-full h-full min-h-full flex flex-col items-center gap-7 px-4 md:px-8 pt-[calc(10vh_+_28px)] md:pt-[calc(max(28vh_+_9px,min(192px,100vh_-_272px))_+_12px)] [@media(min-width:768px)_and_(min-height:850px)]:pt-[calc(32vh_+_21px)]">
       <FreePlanPill />
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-6">
+      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-6 max-sm:flex-[1_0_auto]">
 
         {/* Greeting */}
         <div className="w-full flex justify-center">
@@ -100,7 +108,7 @@ export default function DashboardPage() {
             parent's gap-6 keeps the greeting and Klay in separate vertical
             bands: at px 2 the dashboard canvas is 56px tall, inside the 72px
             gap with 16px clear. */}
-        <div className="w-full relative mt-12">
+        <div className="w-full relative mt-12 max-sm:order-last max-sm:mt-auto max-sm:sticky max-sm:bottom-0 max-sm:z-[2] max-sm:pb-3 max-sm:bg-[var(--surface-page)]">
           <PixelKlay
             animation={pickKlay(slot)}
             px={DASHBOARD_KLAY_PX}
@@ -113,7 +121,9 @@ export default function DashboardPage() {
         </div>
 
         {/* Kanban-action pills */}
-        <div className="w-full">
+        {/* Hidden on phones, where the composer docks to the bottom: a dock
+            carrying four pills would cover half the screen. */}
+        <div className="w-full max-sm:hidden">
           <ul className="flex flex-wrap justify-center gap-2" aria-label="Quick actions">
             {ACTIONS.map(({ label, icon: Icon, prompt }) => (
               <li key={label}>

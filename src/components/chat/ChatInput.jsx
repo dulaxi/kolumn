@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { ArrowUp, Stop } from '@phosphor-icons/react'
 import Button from '../ui/Button'
+import { COMPOSER_SHELL, COMPOSER_TEXT } from '../../constants/composer'
 
 // `busy`: the current conversation is streaming a reply. Typing stays
 // enabled so the user can draft their next message, but sends are
@@ -42,7 +43,7 @@ export default function ChatInput({ onSend, onStop, autoFocus = false, docked = 
   }
 
   const composer = (
-    <div className="flex flex-col bg-[var(--surface-card)] rounded-[20px] border border-transparent shadow-[var(--chat-input-shadow)] hover:shadow-[var(--chat-input-shadow-hover)] focus-within:shadow-[var(--chat-input-shadow-focus)] transition-all duration-200">
+    <div className={COMPOSER_SHELL}>
       <div className="flex flex-col m-3.5 gap-3">
         <textarea
           ref={textareaRef}
@@ -51,7 +52,7 @@ export default function ChatInput({ onSend, onStop, autoFocus = false, docked = 
           onKeyDown={handleKeyDown}
           placeholder="How can I help you today?"
           rows={1}
-          className="w-full resize-none bg-transparent text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1"
+          className={COMPOSER_TEXT}
           onInput={(e) => {
             e.target.style.height = 'auto'
             e.target.style.height = e.target.scrollHeight + 'px'

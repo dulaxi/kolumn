@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { ArrowUp, Blueprint, Check, PencilRuler, Plus, X } from '@phosphor-icons/react'
+import { COMPOSER_SHELL, COMPOSER_BAR, COMPOSER_TEXT } from '../../constants/composer'
 
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
@@ -137,7 +138,7 @@ export default function QuickAddBar({ boardId, hidden = false }) {
   if (!expanded) {
     return (
       <div className={`fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-20 transition-opacity duration-300 ${visible && !hidden ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-        <div className="flex items-center gap-1 h-12 px-2 rounded-[14px] bg-[var(--surface-card)] border border-[var(--color-mist)] transition-all hover:border-[var(--text-muted)]">
+        <div className={`flex items-center gap-1 h-12 px-2 ${COMPOSER_BAR}`}>
           <button
             type="button"
             onClick={() => setExpanded(true)}
@@ -192,7 +193,7 @@ export default function QuickAddBar({ boardId, hidden = false }) {
           {feedback.text}
         </InlineNotice>
       )}
-      <div className="flex flex-col bg-[var(--surface-card)] rounded-[20px] border border-transparent shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035),0_0_0_0.5px_rgba(224,219,213,0.6)] focus-within:shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.075),0_0_0_0.5px_rgba(174,170,164,0.6)] transition-shadow duration-200">
+      <div className={COMPOSER_SHELL}>
         <div className="flex flex-col m-3.5 gap-3">
           <div className="relative">
             <textarea
@@ -203,7 +204,7 @@ export default function QuickAddBar({ boardId, hidden = false }) {
               placeholder={processing ? '' : 'Type a task or paste notes...'}
               disabled={processing}
               rows={1}
-              className="w-full resize-none bg-transparent text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1 disabled:opacity-50"
+              className={`${COMPOSER_TEXT} disabled:opacity-50`}
               onInput={(e) => { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px' }}
             />
             {processing && !input && (

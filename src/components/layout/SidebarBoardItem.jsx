@@ -33,15 +33,22 @@ export default function SidebarBoardItem({
   onStartRename,
 }) {
   const pickerAnchorRef = useRef(null)
-  const iconColor = active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
   const iconWeight = active ? 'fill' : 'regular'
 
+  // Ink on every row, like Search/Chats (owner's call 2026-12-09): the glyph
+  // used to inherit --text-secondary from the Change-icon button around it and
+  // only went dark when that button was hovered, so every board but the open
+  // one read as disabled. The open board is marked by its mauve fill and the
+  // filled glyph instead. The colour sits on this span because DynamicIcon
+  // reads its className for size only and drops the rest.
   const iconGlyph = (
-    <DynamicIcon
-      name={board.icon || 'cards-three'}
-      weight={iconWeight}
-      className={`w-5 h-5 ${iconColor}`}
-    />
+    <span data-board-glyph className="inline-flex text-[var(--text-primary)]">
+      <DynamicIcon
+        name={board.icon || 'cards-three'}
+        weight={iconWeight}
+        className="w-5 h-5"
+      />
+    </span>
   )
 
   return (

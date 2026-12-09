@@ -210,14 +210,17 @@ export default function Sidebar() {
   const SORT_LABELS = { name: 'Name', created: 'Recently created' }
   const SHOW_LABELS = { all: 'All boards', pinned: 'Pinned only' }
 
-  const boardListMenu = (
+  // One sort/show setting for every section (owner's call 2026-12-09): each
+  // workspace heading gets the same menu as Boards, and changing it in any
+  // heading reorders them all. Only the tooltip names the section.
+  const boardListMenu = (sectionName = 'boards') => (
     <FilterPill
       triggerClassName={`${SECTION_ICON_BTN}${boardSort !== 'name' || boardShow !== 'all' ? ' text-[var(--text-primary)]' : ''}`}
       // portal, like the board's ⋮: the sidebar nav is overflow-y-auto and
       // would otherwise clip this panel at its right edge.
       portal
       icon={<SlidersHorizontal size={16} />}
-      tooltip="Sort and filter boards"
+      tooltip={`Sort and filter ${sectionName}`}
       active={boardSort !== 'name' || boardShow !== 'all'}
       // Reset to the top level on close, or reopening lands mid-drill.
       onOpenChange={(open) => { if (!open) setMenuPane(null) }}
@@ -393,7 +396,7 @@ export default function Sidebar() {
             <div className="flex flex-col pt-4">
               <SectionHeader
                 label="Boards"
-                menu={boardListMenu}
+                menu={boardListMenu()}
                 collapsed={boardsCollapsed}
                 onToggle={toggleBoardsCollapsed}
                 onPlusClick={() => { triggerCreateBoard(); closeMobileMenu() }}
@@ -409,7 +412,10 @@ export default function Sidebar() {
 
           {/* ── Workspaces: each workspace name is its own small subheading ── */}
           {!showCollapsed && workspaceList.map((ws) => {
-            const wsBoards = Object.values(allBoards).filter((b) => b.workspace_id === ws.id)
+            const wsBoards = arrangeBoards(
+              Object.values(allBoards).filter((b) => b.workspace_id === ws.id),
+              { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+            )
             const isCollapsed = !!collapsedSpaces[ws.id]
             return (
               <div key={ws.id}>
@@ -420,6 +426,7 @@ export default function Sidebar() {
                     onToggle={() => toggleSpaceCollapsed(ws.id)}
                     onPlusClick={() => { triggerCreateBoard({ workspaceId: ws.id }); closeMobileMenu() }}
                     plusTitle={`New board in ${ws.name}`}
+                    menu={boardListMenu(ws.name)}
                   />
                 </div>
                 <div className={`flex flex-col gap-px ${isCollapsed ? 'hidden' : ''}`}>
