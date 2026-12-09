@@ -660,7 +660,12 @@ page types below).
   20px body. Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
   outline focus. Tags (`ScenarioTag`, changelog tags, template column
   chips) are 6px, not pills; the Scenario tag's text on the lime wash is
-  `--accent-lime-text` (AA). Marketing pages stay light whatever the app
+  `--accent-lime-text` (AA). `PostCard`'s blog tag is 6px too (2026-12-08;
+  was a pill). The Customers featured card's "Read the scenario" is a
+  decorative span inside the card link (a real button can't nest in a
+  link), drawn as a 28px soft-fill chip: 14px / 450, `--fill-secondary`,
+  no border (2026-12-08, owner's pick over dropping it as claude.com does).
+  Marketing pages stay light whatever the app
   theme, and take the new neutrals (2026-12-08): `--color-cream` /
   `--color-cream-dark` now equal `--surface-raised` / `--surface-hover`
   (`#F1F0EE` / `#EBEAE8`), so what were cream bands are warm grey.
@@ -700,11 +705,6 @@ page types below).
 ---
 
 ## 11. Known debt (fix, don't copy)
-
-- The Customers page's "Read the scenario" is a span styled as a button
-  (inside the card link, so it can't be a real one) at 28px / 12px
-  (the small-button height since 2026-12-08); it should read as `Button` secondary at a scale size.
-- `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
 
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.

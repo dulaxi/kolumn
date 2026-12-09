@@ -55,7 +55,7 @@ export default function CustomersPage() {
                 <h3 className="font-heading font-[425] text-[15px] leading-snug text-[var(--text-primary)] line-clamp-2">
                   {featured.headline}
                 </h3>
-                <span className="inline-flex items-center justify-center h-7 px-3 rounded-lg border border-[var(--color-sand)] bg-[var(--color-cream)] text-[var(--text-primary)] text-xs font-medium w-fit mt-1">
+                <span className="inline-flex items-center justify-center h-7 px-2.5 rounded-lg bg-[var(--fill-secondary)] text-[var(--text-primary)] text-sm font-[450] w-fit mt-1">
                   Read the scenario
                 </span>
               </div>
