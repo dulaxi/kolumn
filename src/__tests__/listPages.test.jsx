@@ -45,7 +45,7 @@ describe('Workspaces page', () => {
     useWorkspacesStore.setState({ activeWorkspaceId: null, invitations: [] })
   })
 
-  test('with workspaces: a title row and a card per workspace, no Klay', () => {
+  test('with workspaces: Klay and the title lead, cards in a grid below (M2)', () => {
     useWorkspacesStore.setState({
       workspaces: {
         w1: { id: 'w1', name: 'Northstar' },
@@ -53,20 +53,22 @@ describe('Workspaces page', () => {
       },
     })
     inRouter(<WorkspacePage />)
-    expect(screen.getByRole('heading', { name: 'Workspaces' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /klay/i })).toBeInTheDocument()
+    expect(screen.getByText('Your workspaces')).toBeInTheDocument()
     const card = screen.getByText('Northstar').closest('button')
     expect(card.className).toContain('h-16')
     expect(card.className).toContain('rounded-xl')
+    expect(card.closest('ul').className).toContain('sm:grid-cols-2')
     expect(screen.getByText('Design team')).toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: /klay/i })).toBeNull()
     expect(screen.getByRole('button', { name: 'New workspace' })).toBeInTheDocument()
   })
 
-  test('with none: Klay’s empty state and the create button', () => {
+  test('with none: Klay, the create button and no grid', () => {
     useWorkspacesStore.setState({ workspaces: {} })
     inRouter(<WorkspacePage />)
     expect(screen.getByRole('img', { name: /klay/i })).toBeInTheDocument()
     expect(screen.getByText('Your workspaces')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New workspace' })).toBeInTheDocument()
+    expect(screen.queryByRole('list')).toBeNull()
   })
 })

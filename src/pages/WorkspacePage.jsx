@@ -9,12 +9,11 @@ import Tooltip from '../components/ui/Tooltip'
 import EmptyState from '../components/ui/EmptyState'
 import { TOOLBAR_BTN, TOOLBAR_BTN_FILL_PRIMARY, ROW_ICON_BTN } from '../constants/buttonStyles'
 import { resolveWorkspaceColor } from '../constants/colors'
-import { PageHeader } from '../components/layout/headerSlot'
 
 /**
  * WorkspacePage — routes between two views:
- *  - Landing (activeWorkspaceId === null): Klay's empty state with no
- *    workspaces; otherwise a title row and a grid of workspace cards
+ *  - Landing (activeWorkspaceId === null): Klay, title and create button,
+ *    then a grid of workspace cards
  *  - Detail (activeWorkspaceId set): members, invite form, danger zone
  */
 export default function WorkspacePage() {
@@ -93,62 +92,54 @@ export default function WorkspacePage() {
     </button>
   )
 
-  // No workspaces yet: Klay's empty state carries the story.
-  if (workspaceList.length === 0) {
-    return (
-      <div className="flex-1 overflow-y-auto">
-        <div className="flex h-full w-full items-center justify-center">
-          <div className="flex flex-col items-center gap-10 w-full" style={{ maxWidth: 530 }}>
-            <EmptyState
-              klay="duo"
-              klayLabel="Klay joined by a teammate"
-              title="Your workspaces"
-              body="Workspaces group your team's boards, members, and invitations."
-              action={newButton}
-            />
-            {invitationList}
-          </div>
-        </div>
-        <WorkspaceCreateModal open={createOpen} onClose={() => setCreateOpen(false)} />
-      </div>
-    )
-  }
-
-  // claude.ai's Projects page (measured 2026-12-09): a normal title row with
-  // the create button on the right, then two columns of 64px cards — a
+  // Owner's pick "M2" (2026-12-09), between ours and claude.ai's Projects:
+  // our centred Klay, title, line and create button lead; below them the
+  // workspaces sit in Claude's card grid — two columns of 64px cards, a
   // --fill-secondary tile, 12px radius, a 32px icon well, 14px / 450 name
   // and a 13px count. Each card opens the workspace's detail view.
   return (
-    <div className="w-full py-6">
-      <PageHeader align="narrow">
-        <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)]">Workspaces</h1>
-        {newButton}
-      </PageHeader>
+    <div className="flex-1 overflow-y-auto">
+      <div className="flex min-h-full w-full items-center justify-center py-12">
+        <div className="flex flex-col items-center gap-10 w-full px-4" style={{ maxWidth: 704 }}>
+          <EmptyState
+            klay="duo"
+            klayLabel="Klay joined by a teammate"
+            title="Your workspaces"
+            body="Workspaces group your team's boards, members, and invitations."
+            action={newButton}
+            // The grid sits the column's 40px gap under the button, not
+            // EmptyState's own 64px floor on top of it.
+            className={workspaceList.length > 0 ? 'pb-0' : ''}
+          />
 
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {workspaceList.map((ws) => {
-          const n = boardCount(ws.id)
-          return (
-            <li key={ws.id}>
-              <button
-                type="button"
-                onClick={() => setActiveWorkspace(ws.id)}
-                className="flex w-full items-center gap-3 h-16 px-4 rounded-xl bg-[var(--fill-secondary)] text-left hover:bg-[var(--fill-ghost-hover)] transition-colors"
-              >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-secondary)]">
-                  <Cube weight="fill" style={{ color: resolveWorkspaceColor(ws) }} />
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-[450] text-[var(--text-primary)]">{ws.name}</span>
-                  <span className="text-[13px] leading-[18px] text-[var(--text-secondary)]">{n} board{n !== 1 ? 's' : ''}</span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+          {workspaceList.length > 0 && (
+            <ul className="grid w-full grid-cols-1 sm:grid-cols-2 gap-3">
+              {workspaceList.map((ws) => {
+                const n = boardCount(ws.id)
+                return (
+                  <li key={ws.id}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveWorkspace(ws.id)}
+                      className="flex w-full items-center gap-3 h-16 px-4 rounded-xl bg-[var(--fill-secondary)] text-left hover:bg-[var(--fill-ghost-hover)] transition-colors"
+                    >
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-secondary)]">
+                        <Cube weight="fill" style={{ color: resolveWorkspaceColor(ws) }} />
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-sm font-[450] text-[var(--text-primary)]">{ws.name}</span>
+                        <span className="text-[13px] leading-[18px] text-[var(--text-secondary)]">{n} board{n !== 1 ? 's' : ''}</span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
 
-      {invitationList && <div className="mt-10">{invitationList}</div>}
+          {invitationList}
+        </div>
+      </div>
 
       <WorkspaceCreateModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
