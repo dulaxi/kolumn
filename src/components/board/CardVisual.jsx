@@ -178,7 +178,7 @@ export default function CardVisual({
                 if (onComplete) onComplete(card.id)
               }}
               aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
-              className={`${ABOVE} shrink-0 cursor-pointer`}
+              className={`${ABOVE} shrink-0 cursor-pointer after:absolute after:-inset-[5px] after:content-['']`}
             >
               <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
             </button>

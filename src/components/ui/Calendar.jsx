@@ -47,7 +47,7 @@ export default function Calendar({ value, onChange }) {
       {/* Weekday labels */}
       <div className="grid grid-cols-7 mb-1">
         {days.slice(0, 7).map((d) => (
-          <span key={d.toISOString()} className="h-6 flex items-center justify-center text-[10px] font-medium uppercase tracking-wide text-[var(--text-faint)]">
+          <span key={d.toISOString()} className="h-6 flex items-center justify-center text-xs font-medium uppercase tracking-wide text-[var(--text-faint)]">
             {format(d, 'EEEEEE')}
           </span>
         ))}
@@ -87,12 +87,12 @@ export default function Calendar({ value, onChange }) {
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--border-subtle)] px-1">
         <span>
           {value && (
-            <Button variant="ghost" size="sm" onClick={() => onChange(null)}>
+            <Button variant="ghost" size="sm" className="!font-[450]" onClick={() => onChange(null)}>
               Clear
             </Button>
           )}
         </span>
-        <Button variant="ghost" size="sm" onClick={() => onChange(format(new Date(), 'yyyy-MM-dd'))}>
+        <Button variant="ghost" size="sm" className="!font-[450]" onClick={() => onChange(format(new Date(), 'yyyy-MM-dd'))}>
           Today
         </Button>
       </div>

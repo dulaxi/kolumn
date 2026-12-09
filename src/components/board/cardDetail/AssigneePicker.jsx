@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Plus, User, X } from '@phosphor-icons/react'
+import { Check, MagnifyingGlass, Plus, User, X } from '@phosphor-icons/react'
 import Avatar from '../../ui/Avatar'
 import DynamicIcon from '../DynamicIcon'
 import Popover from '../../ui/Popover'
@@ -97,7 +97,11 @@ export default function AssigneePicker({
 
   const panel = (
     <>
-      <div className="px-1 pt-0.5 pb-1.5">
+      {/* claude.ai's menu-with-search (measured 2026-12-09, Project
+          selector): a bare 28px search row with a 16px muted glass, ruled
+          off from the rows by a full-width hairline. No field box. */}
+      <div className="relative -mx-1.5 px-1.5 pb-1.5 mb-1 border-b border-[var(--border-subtle)]">
+        <MagnifyingGlass size={16} data-icon-exempt="picker-muted" aria-hidden className="absolute left-4 top-1.5 text-[var(--text-muted)] pointer-events-none" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -115,7 +119,8 @@ export default function AssigneePicker({
           }}
           autoFocus
           placeholder="Search or type name..."
-          className="w-full text-sm rounded-lg px-2 py-1.5 border border-[var(--border-default)] hover:border-[var(--color-mist)] focus:border-[var(--border-focus)] focus:outline-none placeholder-[var(--text-faint)]"
+          aria-label="Search or type a name"
+          className="w-full h-7 pl-8 pr-2.5 text-sm bg-transparent border-0 focus:outline-none placeholder:text-[var(--text-muted)]"
         />
       </div>
       <div className="max-h-56 overflow-y-auto subtle-scrollbar">
@@ -125,7 +130,7 @@ export default function AssigneePicker({
             key={`ext-${ref.id || ref.name}`}
             role="menuitem"
             onClick={() => removeRef(ref)}
-            className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-medium"
+            className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]"
           >
             <div className="flex items-center gap-2 w-full">
               <Avatar name={ref.name} />
@@ -143,7 +148,7 @@ export default function AssigneePicker({
               key={member.id}
               role="menuitem"
               onClick={() => toggleMember(member)}
-              className={`min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm ${checked ? 'font-medium' : ''}`}
+              className={`h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]`}
             >
               <div className="flex items-center gap-2 w-full">
                 <Avatar name={member.display_name} />
@@ -157,11 +162,11 @@ export default function AssigneePicker({
         {/* Free-text "add" — search matches no member and isn't already assigned */}
         {showAddNew && (
           <>
-            <div role="separator" className="h-px bg-[var(--border-subtle)] my-1.5 mx-2" />
+            <div role="separator" className="h-px bg-[var(--border-subtle)] my-1 mx-2.5" />
             <div
               role="menuitem"
               onClick={() => { toggleFreeText(trimmed); setSearch('') }}
-              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm text-[var(--text-secondary)]"
+              className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]"
             >
               <div className="flex items-center gap-2 w-full">
                 <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus className="w-4 h-4" /></div>
@@ -174,11 +179,11 @@ export default function AssigneePicker({
         {/* Clear all */}
         {assignees.length > 0 && (
           <>
-            <div role="separator" className="h-px bg-[var(--border-subtle)] my-1.5 mx-2" />
+            <div role="separator" className="h-px bg-[var(--border-subtle)] my-1 mx-2.5" />
             <div
               role="menuitem"
               onClick={() => commit([])}
-              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm text-[var(--text-secondary)]"
+              className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]"
             >
               <div className="flex items-center gap-2 w-full">
                 <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X className="w-4 h-4" /></div>
@@ -209,7 +214,7 @@ export default function AssigneePicker({
           {trigger === 'chip' && assignees.length === 0 ? (
             <><User size={16} className="text-[var(--text-secondary)]" /><span className="text-[var(--text-secondary)]">Assign</span></>
           ) : assignees.length === 0 ? (
-            <span className={`${sz.avatar} rounded-full flex items-center justify-center bg-[var(--surface-hover)] text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`}>
+            <span data-icon-exempt="placeholder" className={`${sz.avatar} rounded-full flex items-center justify-center bg-[var(--surface-hover)] text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`}>
               <User className={sz.glyph} />
             </span>
           ) : (

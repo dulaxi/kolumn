@@ -331,6 +331,20 @@ Anything else is drift.
   - `Button size="sm"` is 14px / 450 (was 12px), matching the header controls.
   - The icon picker's phone sheet is Popover's sheet (14px corners, ring +
     overlay shadow, same handle). Menus were already one standard.
+  - **Menu with a search** (claude.ai's Project selector, measured
+    2026-12-09; the card's assignee picker): a bare 28px search row — 16px
+    muted glass (`picker-muted`), muted placeholder, no field box — ruled off
+    from the rows by a hairline the panel's full width. Rows are menu rows
+    (28px, 14px / 450, 10px side padding); the bottom action ("Clear all")
+    is an ordinary ink row under a divider, not a grey one.
+  - **Calendar** (`ui/Calendar`; claude.ai has none, so Kolumn's scales):
+    weekday letters 12px, the smallest text step (were 10px); Clear and
+    Today are `Button size="sm"` at their documented 450 (2026-12-09).
+  - **Tap targets:** anything a finger hits is at least 28px of hit area.
+    A smaller drawn control (the card's 18px complete toggle, the 20px
+    checklist circle) keeps its look and grows an invisible
+    `after:absolute after:-inset-*` hit area instead (phone pass,
+    2026-12-09).
 - **Card detail dialog** (decided 2026-12-07, `/sandbox/card-match`, all B):
   the dialog shell plus the page-header vocabulary inside it.
   - Top row: where the card lives ("Board / Column", 14px secondary) on the
@@ -563,7 +577,14 @@ Anything else is drift.
     `--text-muted` / `--text-faint` as an icon colour. One named exception:
     the icon picker, whose grid, tabs and search glyph are muted until
     hovered or selected, as claude.ai's are (owner's pick, 2026-12-08;
-    `data-icon-exempt="picker-muted"`).
+    `data-icon-exempt="picker-muted"`; the assignee search glass shares it).
+    An icon inherits its wrapper's colour, so a muted button greys its icon
+    too: the sidebar footer's bell and collapse and the dashboard's "New
+    board" + were ink-ed 2026-12-09, and `iconRules.test.js` now walks
+    wrappers as well as icon tags. Two more named exemptions, no visual
+    change: `placeholder` (a glyph standing in for a missing avatar — the
+    empty assignee, a pending invitee) and `disabled` (the activity log's
+    deleted-card chip greys whole).
 - **Workspace icons:** `CubeFocus` = all workspaces · outline `Cube` =
   Personal · filled `Cube` in the workspace color = a real workspace.
 

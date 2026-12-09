@@ -169,7 +169,7 @@ export default function DashboardPage() {
               title="New board"
               onClick={handleNewBoard}
               preview={
-                <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
+                <div className="flex h-full items-center justify-center text-[var(--text-primary)]">
                   <Plus />
                 </div>
               }

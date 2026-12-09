@@ -196,6 +196,8 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                       {!cardScope && ' '}
                       {!cardScope && <button
                         type="button"
+                        // A deleted card's chip greys out whole, icon included.
+                        data-icon-exempt="disabled"
                         onClick={() => openCard(row)}
                         disabled={dead}
                         className={`inline-flex items-center gap-1 align-middle max-w-[220px] ${

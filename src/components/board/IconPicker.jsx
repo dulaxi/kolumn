@@ -105,7 +105,7 @@ function IconGrid({ icons: iconList, value, onPick, onHover }) {
       {iconList.map((name) => {
         const selected = value === name
         return (
-          <button
+          <button data-icon-exempt="picker-muted"
             key={name}
             type="button"
             onClick={() => onPick(name)}
@@ -279,7 +279,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
               const active = !searchResults && activeCategory === tab.key
               return (
                 <Tooltip key={tab.key} content={tab.label}>
-                  <button
+                  <button data-icon-exempt="picker-muted"
                     type="button"
                     role="tab"
                     aria-selected={active}
