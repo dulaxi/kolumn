@@ -5,6 +5,10 @@ import { useBoardStore } from '../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import Modal from './ui/Modal'
 import { ICON_BTN } from '../constants/buttonStyles'
+import { scopeStep } from '../utils/searchScope'
+
+const SCOPES = [['all', 'All'], ['boards', 'Boards'], ['cards', 'Cards']]
+
 
 export default function SearchDialog({ open, onClose }) {
   const [query, setQuery] = useState('')
@@ -52,8 +56,7 @@ export default function SearchDialog({ open, onClose }) {
   ], [boardResults, cardResults])
 
   // Splits a string into segments around case-insensitive matches of `q`,
-  // wrapping each match in a lime-wash highlight span. Mirrors the @mention
-  // text-emphasis vocabulary so the visual rule stays consistent.
+  // bolding each match (claude.ai does the same).
   const renderHighlighted = (text, q) => {
     const trimmed = (q || '').trim()
     if (!trimmed || trimmed.length < 2 || !text) return text
@@ -112,7 +115,14 @@ export default function SearchDialog({ open, onClose }) {
   const choose = (entry) => (entry.kind === 'board' ? handleSelectBoard(entry.item) : handleSelect(entry.item))
 
   const handleKeyDown = (e) => {
-    if (e.key === 'ArrowDown') {
+    const step = (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? scopeStep(e.key, e.currentTarget) : 0
+    if (step) {
+      e.preventDefault()
+      setScope((cur) => {
+        const i = SCOPES.findIndex(([v]) => v === cur)
+        return SCOPES[Math.min(Math.max(i + step, 0), SCOPES.length - 1)][0]
+      })
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault()
       setSelectedIdx((i) => Math.min(i + 1, results.length - 1))
     } else if (e.key === 'ArrowUp') {
@@ -128,11 +138,13 @@ export default function SearchDialog({ open, onClose }) {
     <Modal
       open={open}
       onClose={onClose}
-      contentClassName="flex items-start justify-center pt-[18vh]"
+      contentClassName="flex items-start justify-center pt-[clamp(32px,calc(50vh_-_288px),25vh)]"
       initialFocusRef={inputRef}
     >
-      {/* claude.ai search dialog (measured 2026-12-07): 672px, r20, 18vh
-          down. A bare 14px field with a ✕ on the right (no magnifier),
+      {/* claude.ai search dialog (measured 2026-12-07, placement
+          remeasured 2026-12-09): 672px, r20. Claude centres its 575px-tall
+          panel but never lower than 25vh, with a 32px floor on short
+          windows: 113px down at 800 tall, 350 at 1400. A bare 14px field with a ✕ on the right (no magnifier),
           14px scope tabs over a divider, 12px group labels, 36px rows, and
           a 42px footer of label + key-chip hints. 24px left gutter
           throughout; rows inset 10px. */}
@@ -156,7 +168,7 @@ export default function SearchDialog({ open, onClose }) {
         </div>
 
         <div role="tablist" aria-label="Search scope" className="flex gap-0.5 px-6 pb-3.5 border-b border-[var(--border-default)]">
-          {[['all', 'All'], ['boards', 'Boards'], ['cards', 'Cards']].map(([value, label]) => (
+          {SCOPES.map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -166,7 +178,7 @@ export default function SearchDialog({ open, onClose }) {
               className={`h-7 px-2.5 rounded-lg text-sm font-[450] cursor-pointer transition-colors ${
                 scope === value
                   ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
+                  : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
               }`}
             >
               {label}
@@ -181,7 +193,7 @@ export default function SearchDialog({ open, onClose }) {
                 <ResultGroup label={query.trim() ? 'Boards' : 'Recent boards'}>
                   {boardResults.map((board, i) => (
                     <ResultRow key={board.id} selected={i === selectedIdx} onClick={() => handleSelectBoard(board)}
-                      icon={<DynamicIcon name={board.icon || 'cards-three'} className="w-4 h-4" />}>
+                      icon={<DynamicIcon name={board.icon || 'cards-three'} className="w-5 h-5" />}>
                       {renderHighlighted(board.name, query)}
                     </ResultRow>
                   ))}
@@ -191,7 +203,7 @@ export default function SearchDialog({ open, onClose }) {
                 <ResultGroup label="Cards">
                   {cardResults.map((card, i) => (
                     <ResultRow key={card.id} selected={boardResults.length + i === selectedIdx} onClick={() => handleSelect(card)}
-                      icon={<CardsThree className="w-4 h-4" />} meta={boards[card.board_id]?.name}>
+                      icon={<CardsThree size={20} />} meta={boards[card.board_id]?.name}>
                       {renderHighlighted(card.title, query)}
                     </ResultRow>
                   ))}
@@ -207,6 +219,7 @@ export default function SearchDialog({ open, onClose }) {
 
         <div className="flex items-center gap-5 pl-6 pr-4 h-[42px] border-t border-[var(--border-default)] text-xs text-[var(--text-muted)]">
           <Hint label="Close"><Kbd>Esc</Kbd></Hint>
+          <Hint label="Change type"><Kbd>←</Kbd><Kbd>→</Kbd></Hint>
           <Hint label="Navigate"><Kbd>↑</Kbd><Kbd>↓</Kbd></Hint>
           <Hint label="Open"><Kbd>↵</Kbd></Hint>
         </div>
@@ -249,7 +262,8 @@ function ResultRow({ selected, onClick, icon, meta, children }) {
           : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
       }`}
     >
-      <span className="shrink-0 text-[var(--text-muted)] flex">{icon}</span>
+      {/* Ink at 20px like claude.ai's rows (and DESIGN.md §5: never a muted icon). */}
+      <span className="shrink-0 text-[var(--text-primary)] flex">{icon}</span>
       <span className="truncate flex-1 min-w-0">{children}</span>
       {meta && <span className="text-sm text-[var(--text-muted)] shrink-0">{meta}</span>}
       {selected && <Kbd>↵</Kbd>}

@@ -226,8 +226,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     composer follows, landing just below the middle; short windows scroll.
     640–767px: `10vh + 28px`. Under 640px: same greeting, and the composer
     docks to the bottom edge (sticky, page fill behind it) with the board
-    tiles above and the quick-action pills hidden. ⌘K search still sits at
-    18vh — Claude's is 12vh — and is the next surface to bring over.
+    tiles above and the quick-action pills hidden.
   - *Raised things inside a scroll box need room:* the column's card list
     overhangs 10px on both sides (`-mx-2.5 px-2.5`, exactly half the 20px
     column gap, so lists never overlap) so the editor's `--shadow-raised`
@@ -500,12 +499,24 @@ Anything else is drift.
 - **Round 2: search, notifications, settings, home, workspace, empty
   states** (decided 2026-12-08, before/after review at `/sandbox/round-2`,
   all kept — claude.ai re-measured at 1440 dark that day):
-  - **⌘K search** sits at 18vh. Header: a bare 14px "Search" field at a 24px
+  - **⌘K search** placement: see the 2026-12-09 pass below. Header: a bare 14px "Search" field at a 24px
     left inset and an `ICON_BTN` ✕ — no magnifier. Scope tabs 28px, 14px /
     450, over a hairline. Results inset 10px; group labels 12px muted on the
     field's 24px edge; the selected row shows a `↵` key chip. Footer 42px
-    (24px left, 16px right, hairline top): Close `Esc` · Navigate `↑` `↓` ·
-    Open `↵`.
+    (24px left, 16px right, hairline top): Close `Esc` · Change type `←`
+    `→` · Navigate `↑` `↓` · Open `↵`.
+  - **⌘K search, 2026-12-09 pass** (claude.ai remeasured at 600–1400 tall):
+    the box sits where Claude's does — Claude centres its 575px panel, never
+    lower than 25vh, with a 32px floor — so `pt-[clamp(32px,calc(50vh_-_288px),25vh)]`
+    (32 / 112 / 212 / 350px at 600 / 800 / 1000 / 1400 tall; Claude 32 /
+    113 / 213 / 350). The top is fixed by the window, not the result count,
+    so the box never jumps while typing. Unselected scope tabs are ink, like
+    Claude's (selected stays mauve). Row icons are ink at 20px (were 16px
+    muted, against §5). `←` / `→` change the scope tab, but only when the
+    caret already sits at that edge of the query, so they still move the
+    caret through typed text. Not taken: Claude's light-mode panel shadow
+    (25/50 at .25) is deeper than ours, but ours is the shared dialog
+    `--shadow-raised`; changing it would change every dialog.
   - **Key chips** (`Kbd` in `SearchDialog.jsx`): 18px tall, 18px min width,
     12px sans, 1px `--border-default`, 4px radius, 3px side padding, muted.
   - **Notifications** follow the menu vocabulary (claude.ai has no
