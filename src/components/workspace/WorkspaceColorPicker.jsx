@@ -15,7 +15,7 @@ export default function WorkspaceColorPicker({ value, onChange }) {
               aria-pressed={selected}
               className={`h-6 w-6 rounded-full transition ${
                 selected
-                  ? 'ring-1 ring-[var(--text-primary)] ring-offset-2 ring-offset-[var(--surface-card)]'
+                  ? 'ring-1 ring-[var(--ink)] ring-offset-2 ring-offset-[var(--surface-card)]'
                   : 'hover:opacity-90'
               }`}
               style={{ backgroundColor: c.hex }}

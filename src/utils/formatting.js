@@ -82,7 +82,7 @@ export function getAvatarColor(name) {
 }
 
 export function getAvatarTextColor(bgClass) {
-  const darkBgs = ['bg-[var(--text-primary)]', 'bg-[#5C5C57]', 'bg-[var(--color-bark)]', 'bg-[#8B7355]']
+  const darkBgs = ['bg-[#5C5C57]', 'bg-[var(--color-bark)]', 'bg-[#8B7355]']
   return darkBgs.includes(bgClass) ? 'text-white' : 'text-[var(--text-primary)]'
 }
 

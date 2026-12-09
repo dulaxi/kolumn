@@ -17,9 +17,8 @@ export default function Spinner({ size = 20, className = '' }) {
   return (
     <CircleNotch
       size={size}
-      weight="bold"
       aria-label="Loading"
-      className={mergeClassNames('animate-spin text-[var(--text-muted)]', className)}
+      className={mergeClassNames('animate-spin text-[var(--text-secondary)]', className)}
     />
   )
 }

@@ -172,13 +172,13 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
             type="button"
             onClick={() => setOpenMenu(openMenu === 'icon' ? null : 'icon')}
             aria-label="Change icon"
-            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer"
           >
             <div className="w-5 h-5 flex items-center justify-center">
               {card.icon ? (
                 <DynamicIcon name={card.icon} className="w-5 h-5 text-[var(--text-primary)]" />
               ) : (
-                <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
+                <FileText className="text-[var(--text-secondary)]" />
               )}
             </div>
           </button>
@@ -234,9 +234,9 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                     if (isExistingCard) removeLabelFromCard(resolvedId, d.persistedId)
                     else setPendingLabels(pendingLabels.filter((_, i) => i !== d.pendingIdx))
                   }}
-                  className="ml-0.5 opacity-0 group-hover/label:opacity-100 text-[var(--text-faint)] hover:text-[var(--label-red-text)] transition-opacity"
+                  className="ml-0.5 opacity-0 group-hover/label:opacity-100 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] transition-opacity"
                 >
-                  <X className="w-2.5 h-2.5" />
+                  <X data-icon-exempt="tick" className="w-2.5 h-2.5" />
                 </button>
               </span>
             ))}
@@ -266,10 +266,10 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                 type="button"
                 onClick={() => setOpenMenu('label')}
                 aria-label="Add label"
-                className="size-4 grid place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className="size-4 grid place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
                 data-menu-root
               >
-                <Plus size={12} />
+                <Plus size={16} />
               </button>
             )}
           </div>
@@ -312,9 +312,9 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               type="button"
               onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
               aria-label={dueDateObj ? 'Change due date' : 'Set due date'}
-              className={`${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+              className={`${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
             >
-              <CalendarDot size={14} className={dueDateObj ? dueDateOutlineClass(dueDateObj) : ''} />
+              <CalendarDot size={16} className={dueDateObj ? dueDateOutlineClass(dueDateObj) : ''} />
               {dueDateObj ? formatDueDateLabel(dueDateObj) : 'Deadline'}
             </button>
           </Popover>
@@ -322,7 +322,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
           {/* Checklist counter — only show if items */}
           {hasChecklist && (
             <span className={CARD_CHIP}>
-              <CheckSquare size={14} />
+              <CheckSquare size={16} />
               {checklist.filter((i) => i.done).length}/{checklist.length}
             </span>
           )}

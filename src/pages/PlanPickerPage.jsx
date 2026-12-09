@@ -68,7 +68,7 @@ export default function PlanPickerPage() {
             Positioned by a wrapper — ICON_BTN carries its own `relative`. */}
         <div className="absolute left-4 top-8">
           <button type="button" onClick={goBack} aria-label="Back" className={ICON_BTN}>
-            <ArrowLeft size={20} />
+            <ArrowLeft />
           </button>
         </div>
       </header>

@@ -4,33 +4,46 @@ function mergeClassNames(...parts) {
   return parts.filter(Boolean).join(' ')
 }
 
+// Fill, border colour and radius live in each variant, never in BASE: two
+// classes setting the same property are resolved by Tailwind's stylesheet
+// order, not by the order here — a variant's bg in addition to BASE's lost
+// silently (until 2026-12-08 the "filled" fields were opaque).
 const BASE =
-  'w-full text-[13px] bg-[var(--surface-card)] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] ' +
-  'border border-[var(--border-default)] rounded-lg ' +
+  'w-full text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] border ' +
   'transition-colors duration-100 outline-none ' +
-  'hover:border-[var(--color-mist)] focus:border-[var(--border-focus)] ' +
+  'focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed'
 
-const SIZE = 'h-9 px-3'
+// Each variant: [box, rest border]. The rest border is dropped when `error`
+// draws its copper one, for the same one-class-per-property reason.
+const SIZE = [
+  'h-9 px-3 rounded-lg bg-[var(--surface-card)]',
+  'border-[var(--border-default)] hover:border-[var(--color-mist)]',
+]
 
 // `filled` — claude.ai's settings control (2026-12-07): 28px, 14px text, a
-// raised fill instead of a border; focus still draws the 1px
-// --border-focus border.
-const FILLED =
-  'h-7 px-3 !text-sm bg-[var(--surface-raised)] border-transparent hover:border-transparent'
+// field fill instead of a border; focus still draws the 1px
+// --fill-accent border + halo.
+const FILLED = ['h-7 px-3 !text-sm rounded-lg bg-[var(--fill-field)]', 'border-transparent']
+
+// `large` — claude.ai's dialog name field ("New project", measured
+// 2026-12-08): 40px, 15px text, 10px radius, the same field fill as
+// `filled`. For a dialog's one primary field; the rest stay `filled`.
+const LARGE = ['h-10 px-4 !text-[15px] rounded-[10px] bg-[var(--fill-field)]', 'border-transparent']
 
 const ERROR =
-  'border-[var(--color-copper)] hover:border-[var(--color-copper)] focus:border-[var(--color-copper)]'
+  'border-[var(--color-copper)] hover:border-[var(--color-copper)] focus:border-[var(--color-copper)] focus:shadow-none'
 
 const Input = forwardRef(function Input(
   { error = false, variant = 'default', leadingIcon, className = '', wrapperClassName = '', type = 'text', ...rest },
   ref,
 ) {
+  const [box, restBorder] = variant === 'filled' ? FILLED : variant === 'large' ? LARGE : SIZE
   const inputClasses = mergeClassNames(
     BASE,
-    variant === 'filled' ? FILLED : SIZE,
+    box,
+    error ? ERROR : restBorder,
     leadingIcon ? 'pl-9' : '',
-    error ? ERROR : '',
     className,
   )
 

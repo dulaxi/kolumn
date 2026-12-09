@@ -31,7 +31,7 @@ export default function SidebarBoardItem({
   onCancelRename,
   onStartRename,
 }) {
-  const iconColor = active ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+  const iconColor = active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
   const iconWeight = active ? 'fill' : 'regular'
 
   const iconGlyph = (
@@ -121,26 +121,29 @@ export default function SidebarBoardItem({
           positions against THAT wrapper rather than this slot, and the pin
           lands off-centre. */}
       {(pinned || deletable) && (
-        <span data-row-actions className="flex items-center justify-center w-5 h-5 shrink-0">
+        <span data-row-actions className="flex items-center justify-center size-6 -mr-1 shrink-0">
           {pinned ? (
             <Tooltip content="Pinned to the top">
               <PushPin
                 weight="fill"
                 aria-label="Pinned"
                 // Ink, not muted. The pin is a state the board is in, and a
-                // greyed state marker reads as disabled — the row's muted grey
+                // greyed state marker reads as disabled — the muted grey on this row
                 // is for the hover-revealed actions beside it (trash, leave),
                 // which are quiet until you reach for them.
                 className="w-4 h-4 text-[var(--text-primary)]"
               />
             </Tooltip>
           ) : deletable ? (
-            <Trash
-              role="button"
+            // claude.ai's sidebar row button: a 24px box, not a bare glyph.
+            <button
+              type="button"
               aria-label={`Delete board ${board.name}`}
-              className="w-4 h-4 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 transition-opacity"
+              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity`}
               onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
-            />
+            >
+              <Trash size={16} />
+            </button>
           ) : null}
         </span>
       )}
@@ -151,7 +154,7 @@ export default function SidebarBoardItem({
             <SignOut
               role="button"
               aria-label={`Leave board ${board.name}`}
-              className="w-4 h-4 text-[var(--text-muted)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
+              className="w-4 h-4 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
               onClick={(e) => { e.stopPropagation(); onLeave?.(board.id) }}
             />
           </Tooltip>

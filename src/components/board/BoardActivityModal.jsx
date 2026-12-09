@@ -141,7 +141,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
             aria-label="Close"
             className={`${ICON_BTN} -mr-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 
@@ -156,7 +156,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
               className={`h-6 px-2 rounded-full border text-xs transition-colors cursor-pointer ${
                 activeGroups.has(g.key)
                   ? 'bg-[var(--color-mauve-cream)] border-[var(--color-mauve)] text-[var(--text-primary)]'
-                  : 'border-[var(--color-sand)] text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:border-[var(--text-muted)]'
+                  : 'border-[var(--color-sand)] text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:border-[var(--ink-soft)]'
               }`}
             >
               {g.label}
@@ -186,7 +186,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                 return (
                   <div key={row.id} className="flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-[var(--surface-raised)]/50 transition-colors">
                     <span className="shrink-0 w-7 flex items-center justify-center text-[var(--text-muted)]">
-                      <ActionIcon size={16} weight="regular" />
+                      <ActionIcon size={16} />
                     </span>
                     <div className="flex-1 min-w-0 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{row.actor_name}</span>{' '}
@@ -207,7 +207,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                         <span className="shrink-0 inline-flex">
                           {cardIcon
                             ? <DynamicIcon name={cardIcon} className="w-3.5 h-3.5" />
-                            : <FileText size={14} weight="regular" />}
+                            : <FileText size={16} />}
                         </span>
                         <span className="truncate group-hover/chip:underline">{title}</span>
                       </button>}

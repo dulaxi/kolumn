@@ -47,7 +47,7 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
       placeholder={placeholder}
       aria-label={ariaLabel}
       style={{ width: `calc(${len}ch + 1.75rem)` }}
-      className="h-9 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors hover:border-[var(--color-mist)] focus:border-[var(--color-ink)]"
+      className="h-9 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors hover:border-[var(--color-mist)] focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]"
     />
   )
 }
@@ -119,7 +119,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
               aria-label="Close"
               className={`${ICON_BTN} -mr-1`}
             >
-              <X size={20} />
+              <X />
             </button>
           </div>
 
@@ -132,17 +132,19 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
             <label htmlFor="cb-name" className="text-sm font-medium text-[var(--text-secondary)]">
               Name
             </label>
+            {/* The icon is its own button beside the field — same 40px,
+                same fill and radius as the field it sits next to. */}
             <div className="flex items-stretch gap-2">
               <Tooltip content="Choose icon" placement="top">
                 <button
                   type="button"
                   onClick={() => setShowIconPicker(true)}
                   aria-label="Choose icon"
-                  className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--color-mist)] hover:text-[var(--text-primary)] transition-colors"
+                  className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   <DynamicIcon
                     name={icon || 'cards-three'}
-                    className={`w-4 h-4 ${icon ? '' : 'text-[var(--text-muted)]'}`}
+                    className={`w-4 h-4 ${icon ? '' : 'text-[var(--text-secondary)]'}`}
                   />
                 </button>
               </Tooltip>
@@ -156,17 +158,16 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
                 }}
                 maxLength={200}
                 placeholder="Untitled"
+                variant="large"
                 error={nameError}
                 aria-invalid={nameError || undefined}
                 aria-describedby={nameError ? 'cb-name-error' : undefined}
               />
             </div>
             {nameError && (
-              // ml-[44px] = the 36px icon button (w-9) + 8px gap (gap-2) it
-              // sits next to, so the error text lines up under the name input,
-              // not the icon. Derived, not arbitrary — keep in sync if either
-              // value changes.
-              <FieldError id="cb-name-error" className="ml-[44px]">
+              // ml-12 = the 40px icon button + 8px gap, so the error sits
+              // under the name field, not the icon.
+              <FieldError id="cb-name-error" className="ml-12">
                 Board name is required.
               </FieldError>
             )}

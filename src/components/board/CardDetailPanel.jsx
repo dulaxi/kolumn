@@ -239,7 +239,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
           <div className="shrink-0 flex items-center gap-1">
             <Tooltip content="Attach files" placement="bottom">
               <label className={ICON_BTN} aria-label="Attach files">
-                <Paperclip size={20} />
+                <Paperclip />
                 <input
                   type="file"
                   multiple
@@ -322,12 +322,12 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                 aria-label="More options"
                 className={ICON_BTN}
               >
-                <DotsThreeVertical size={20} />
+                <DotsThreeVertical />
               </button>
             </Menu>
             <Tooltip content="Close" placement="bottom">
               <button type="button" onClick={handleSaveAndClose} aria-label="Close" className={ICON_BTN}>
-                <X size={20} />
+                <X />
               </button>
             </Tooltip>
           </div>
@@ -356,7 +356,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             >
               {card.icon
                 ? <DynamicIcon name={card.icon} className="w-[22px] h-[22px] text-[var(--text-primary)]" />
-                : <FileText size={22} className="text-[var(--text-secondary)]" />}
+                : <FileText className="text-[var(--text-secondary)]" />}
             </button>
             {openMenu === 'icon' && (
               <IconPicker value={card.icon} onChange={(icon) => { updateCard(cardId, { icon }); setOpenMenu(null) }} onClose={() => setOpenMenu(null)} />
@@ -381,7 +381,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         <div className="shrink-0 flex flex-wrap items-center gap-1 mt-3">
           {labels.map((l) => (
             <span key={l.id} className={`group/label ${CHIP} cursor-default`}>
-              <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--text-faint)]'}`} />
+              <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--ink-soft)]'}`} />
               {l.text}
               <button
                 type="button"
@@ -389,7 +389,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                 aria-label={`Remove label ${l.text}`}
                 className="-mr-1 w-0 overflow-hidden group-hover/label:w-4 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--label-red-text)] cursor-pointer"
               >
-                <X size={14} className="shrink-0" />
+                <X size={16} className="shrink-0" />
               </button>
             </span>
           ))}
@@ -437,7 +437,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             onChange={(value) => { setPriority(value); setOpenMenu(null); scheduleSave() }}
           >
             <button type="button" onClick={() => toggleMenu('priority')} aria-label="Set priority" className={CHIP}>
-              <Flag size={16} weight="fill" style={{ color: priColor }} />
+              <Flag size={16} style={{ color: priColor }} />
               {PRIORITY_LABEL[priority] || 'Medium'}
             </button>
           </PriorityMenu>

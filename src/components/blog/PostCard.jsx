@@ -7,7 +7,7 @@ import { BLOG_TAGS } from '../../content/blog'
 // `icon` field), matching the tutorials/blog spec's 6-hue cycle.
 const WASHES = [
   { bg: 'bg-[var(--label-purple-bg)]', text: 'text-[var(--label-purple-text)]' },
-  { bg: 'bg-[var(--label-blue-bg)]', text: 'text-[var(--label-blue-text)]' },
+  { bg: 'bg-[var(--label-blue-bg)]', text: 'text-[var(--text-accent)]' },
   { bg: 'bg-[var(--label-green-bg)]', text: 'text-[var(--label-green-text)]' },
   { bg: 'bg-[var(--label-yellow-bg)]', text: 'text-[var(--label-yellow-text)]' },
   { bg: 'bg-[var(--label-pink-bg)]', text: 'text-[var(--label-pink-text)]' },
@@ -23,10 +23,10 @@ export default function PostCard({ post, index = 0 }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-focus)] transition-colors duration-150"
+      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-150"
     >
       <div className={`aspect-[3/2] ${wash.bg} flex items-center justify-center`}>
-        <DynamicIcon name={post.icon} className={`w-12 h-12 ${wash.text}`} weight="duotone" />
+        <DynamicIcon name={post.icon} className={`w-12 h-12 ${wash.text}`} />
       </div>
       <div className="p-5 flex flex-col gap-2">
         <h3 className="font-heading font-[425] text-lg leading-snug text-[var(--text-primary)] line-clamp-3">{post.title}</h3>

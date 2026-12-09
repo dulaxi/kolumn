@@ -89,7 +89,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
             aria-label="Close"
             className={`${ICON_BTN} -mr-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 
@@ -163,7 +163,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
                   // offsets against the dialog's own card surface.
                   className={`w-8 h-8 rounded-full cursor-pointer transition ${
                     selected
-                      ? 'ring-2 ring-[var(--text-primary)] ring-offset-2 ring-offset-[var(--surface-card)]'
+                      ? 'ring-2 ring-[var(--ink)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : 'hover:opacity-75'
                   }`}
                 />

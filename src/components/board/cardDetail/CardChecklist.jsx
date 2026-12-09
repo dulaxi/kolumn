@@ -29,11 +29,11 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
 
   return (
     // 32px list row with a hover fill, like claude.ai's lists.
-    <div className="flex items-center gap-2 min-h-8 py-1 px-2 rounded-lg hover:bg-[var(--surface-hover)] group/check">
+    <div className="flex items-center gap-2 min-h-8 py-1 px-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] group/check">
       <button type="button" onClick={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'} className="shrink-0 cursor-pointer">
         {item.done
-          ? <CheckCircle size={18} weight="fill" className="text-[var(--color-lime-dark)]" />
-          : <Circle size={18} className="text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors" />}
+          ? <CheckCircle weight="fill" className="text-[var(--color-lime-dark)]" />
+          : <Circle className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
       </button>
       {editing ? (
         <span
@@ -66,7 +66,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
         aria-label="Remove item"
         className="shrink-0 opacity-0 group-hover/check:opacity-100 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] transition-opacity cursor-pointer"
       >
-        <X size={14} />
+        <X size={16} />
       </button>
     </div>
   )
@@ -109,8 +109,8 @@ export default function CardChecklist({ checklist, setChecklist, scheduleSave })
           onDelete={() => { setChecklist(checklist.filter((c) => !isItem(item)(c))); scheduleSave() }}
         />
       ))}
-      <div className="flex items-center gap-2 h-8 px-2 rounded-lg hover:bg-[var(--surface-hover)]">
-        <Plus size={18} className="text-[var(--text-faint)] shrink-0" />
+      <div className="flex items-center gap-2 h-8 px-2 rounded-lg hover:bg-[var(--fill-ghost-hover)]">
+        <Plus className="text-[var(--text-secondary)] shrink-0" />
         <input
           value={newItem}
           onChange={(e) => setNewItem(e.target.value)}

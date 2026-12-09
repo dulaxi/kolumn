@@ -22,7 +22,7 @@ function TileGroup({ group }) {
             <Link
               key={slug}
               to={`/solutions/${slug}`}
-              className="p-8 min-h-[220px] flex flex-col gap-3 hover:bg-[var(--surface-hover)] transition-colors"
+              className="p-8 min-h-[220px] flex flex-col gap-3 hover:bg-[var(--fill-ghost-hover)] transition-colors"
             >
               <DynamicIcon name={solution.icon} className="w-6 h-6 text-[var(--text-secondary)]" />
               <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)]">{solution.name}</h3>

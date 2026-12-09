@@ -82,6 +82,7 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
           placeholder={email}
+          variant="filled"
         />
         <div className={`mt-6 ${DIALOG_ACTIONS}`}>
           <Button size="sm" variant="secondary" disabled={busy} onClick={handleClose}>Cancel</Button>

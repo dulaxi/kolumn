@@ -80,7 +80,7 @@ export default function TemplatePreview({ template }) {
       </div>
       <p className="mt-2 flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)]">
         Scroll to see all {template.columns.length} columns
-        <ArrowRight size={12} />
+        <ArrowRight size={16} />
       </p>
     </div>
   )

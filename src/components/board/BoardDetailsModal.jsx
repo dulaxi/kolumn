@@ -75,19 +75,20 @@ export default function BoardDetailsModal({ board, onClose }) {
             aria-label="Close"
             className={`${ICON_BTN} shrink-0 -mr-1 -my-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 
         <label htmlFor="board-name" className="mt-5 block text-sm font-medium text-[var(--text-secondary)]">
           Name
         </label>
+        {/* Same row as Create board: icon button beside the field. */}
         <div className="mt-1.5 flex items-stretch gap-2">
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
             aria-label="Change board icon"
-            className="w-9 h-9 shrink-0 rounded-lg border border-[var(--border-default)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--color-mist)] transition-colors"
+            className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-primary)]"
           >
             <DynamicIcon name={icon} className="w-4 h-4" />
           </button>
@@ -100,6 +101,7 @@ export default function BoardDetailsModal({ board, onClose }) {
             autoFocus
             error={!!error}
             aria-invalid={!!error}
+            variant="large"
             wrapperClassName="flex-1"
             className="flex-1"
           />

@@ -45,7 +45,7 @@ export default function CustomersPage() {
             <h2 className="sr-only">Featured scenario</h2>
             <Link
               to={`/customers/${featured.slug}`}
-              className="block rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--border-focus)] transition-colors duration-150"
+              className="block rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-150"
             >
               <div className="aspect-[16/9] bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
                 <BoardPreview columns={featured.boardPreview.columns} size="sm" />
@@ -55,7 +55,7 @@ export default function CustomersPage() {
                 <h3 className="font-heading font-[425] text-[15px] leading-snug text-[var(--text-primary)] line-clamp-2">
                   {featured.headline}
                 </h3>
-                <span className="inline-flex items-center justify-center h-8 px-3 rounded-lg border border-[var(--color-sand)] bg-[var(--color-cream)] text-[var(--text-primary)] text-xs font-medium w-fit mt-1">
+                <span className="inline-flex items-center justify-center h-7 px-3 rounded-lg border border-[var(--color-sand)] bg-[var(--color-cream)] text-[var(--text-primary)] text-xs font-medium w-fit mt-1">
                   Read the scenario
                 </span>
               </div>

@@ -170,10 +170,10 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
           {dragHandleProps && (
             <button
               {...dragHandleProps}
-              className="cursor-grab active:cursor-grabbing text-[var(--text-faint)] hover:text-[var(--text-muted)] -ml-1 touch-none"
+              className="cursor-grab active:cursor-grabbing text-[var(--text-secondary)] hover:text-[var(--text-primary)] -ml-1 touch-none"
               aria-label="Drag to reorder column"
             >
-              <DotsSixVertical className="w-3.5 h-3.5" />
+              <DotsSixVertical className="w-4 h-4" />
             </button>
           )}
           {isRenaming ? (
@@ -209,7 +209,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             aria-label="Add task"
             className={`${ROW_ICON_BTN} disabled:opacity-50`}
           >
-            <Plus size={20} />
+            <Plus />
           </button>
           <Menu
             open={menuOpen}
@@ -262,7 +262,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               aria-label="Column options"
               className={ROW_ICON_BTN}
             >
-              <DotsThree size={20} />
+              <DotsThree />
             </button>
           </Menu>
         </div>
@@ -340,7 +340,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + 20)}
-            className="w-full py-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] rounded-lg transition-colors"
+            className="w-full py-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-colors"
           >
             Show {Math.min(filteredCards.length - visibleCount, 20)} more ({filteredCards.length - visibleCount} remaining)
           </button>

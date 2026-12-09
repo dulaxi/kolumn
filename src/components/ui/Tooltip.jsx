@@ -18,10 +18,10 @@ const POSITION = {
 }
 
 const ARROW_PLACEMENT = {
-  top: 'top-full left-1/2 -translate-x-1/2 -mt-px border-t-[var(--color-ink)]',
-  bottom: 'bottom-full left-1/2 -translate-x-1/2 -mb-px rotate-180 border-t-[var(--color-ink)]',
-  left: 'left-full top-1/2 -translate-y-1/2 -rotate-90 -ml-1 border-t-[var(--color-ink)]',
-  right: 'right-full top-1/2 -translate-y-1/2 rotate-90 -mr-1 border-t-[var(--color-ink)]',
+  top: 'top-full left-1/2 -translate-x-1/2 -mt-px border-t-[var(--tooltip-bg)]',
+  bottom: 'bottom-full left-1/2 -translate-x-1/2 -mb-px rotate-180 border-t-[var(--tooltip-bg)]',
+  left: 'left-full top-1/2 -translate-y-1/2 -rotate-90 -ml-1 border-t-[var(--tooltip-bg)]',
+  right: 'right-full top-1/2 -translate-y-1/2 rotate-90 -mr-1 border-t-[var(--tooltip-bg)]',
 }
 
 export default function Tooltip({
@@ -113,7 +113,7 @@ export default function Tooltip({
         >
           <span
             role="tooltip"
-            className={`relative block px-2 py-1 text-[11px] font-medium text-white bg-[var(--color-ink)] rounded-md whitespace-nowrap ${exiting ? 'animate-dropdown-out' : 'animate-dropdown'}`}
+            className={`relative block px-2 py-1 text-[11px] font-medium text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md whitespace-nowrap ${exiting ? 'animate-dropdown-out' : 'animate-dropdown'}`}
           >
             {content}
             <span

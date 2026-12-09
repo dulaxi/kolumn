@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accent alternatives — link & focus</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 Inter, -apple-system, system-ui, sans-serif; color:#1B1B18; background:#f3f1ee; }
+  header { padding:16px 24px 8px; }
+  h1 { font-size:18px; margin:0 0 4px; font-weight:600; }
+  .note { color:#6b6a66; font-size:12.5px; max-width:820px; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; padding:12px 24px 60px; }
+  .col h2 { font-size:14px; margin:0 0 2px; }
+  .col .sub { font:11px/1.4 "JetBrains Mono", ui-monospace, monospace; color:#6b6a66; margin-bottom:8px; min-height:30px; }
+  .pane { padding:14px; border-radius:12px; display:flex; flex-direction:column; gap:12px; margin-bottom:10px; border:1px solid rgba(0,0,0,.08); }
+  .light { background:#FCFBF9; color:rgba(27,27,24,.92); }
+  .dark  { background:#1C1B19; color:rgba(240,237,232,.93); border-color:rgba(255,255,255,.06); }
+  .sec { opacity:1; font-size:12.5px; }
+  .light .sec { color:rgba(27,27,24,.62); } .dark .sec { color:rgba(240,237,232,.6); }
+  a { text-decoration:underline; text-underline-offset:2px; }
+  .field { height:36px; border-radius:10px; padding:0 12px; display:flex; align-items:center; font-size:13px; }
+  .light .field { background:#fff; } .dark .field { background:#22211F; }
+  .badge { display:inline-flex; align-items:center; height:20px; padding:0 6px; border-radius:6px; font:600 10px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing:.06em; }
+  .btn { height:32px; border-radius:8px; padding:0 12px; display:inline-flex; align-items:center; font-size:13px; font-weight:500; color:#fff; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card { border-radius:12px; padding:10px 12px; font-size:13px; }
+  .sel { height:32px; border-radius:8px; padding:0 8px; display:flex; align-items:center; gap:8px; font-size:13px; }
+  .light .sel { background:#F0E8EB; } .dark .sel { background:#2E2832; }
+  .chk { width:16px; height:16px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; }
+  .lime { width:8px; height:8px; border-radius:50%; background:#C2D64A; display:inline-block; }
+  .tag { font-size:11.5px; color:#6b6a66; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Accent alternatives — links, focus ring, upsell</h1>
+  <div class="note">Each option keeps Claude's blue lightness and saturation (OKLCH) and changes only the hue, so contrast stays equal: text ≈ 7:1 on both pages, white on the fill ≈ 4.1–4.5:1. Mauve is the same hue family as Kolumn's mascot mauve, at 62% of the saturation so it reads dusty rather than pink. Shown on the proposed warm page, next to the mauve-cream Selected row and a lime dot so you can judge harmony. Say <b>skip</b> to keep blue.</div>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const V = {
+  'Blue (Claude, current)': { text:'#1757AC', textD:'#6AABF1', fill:'#257DE0', cr:'text 6.8 / 7.1 · fill 4.1' },
+  'Violet':                 { text:'#6243A4', textD:'#AC96EB', fill:'#8763D7', cr:'text 7.1 / 6.8 · fill 4.4' },
+  'Plum':                   { text:'#823587', textD:'#CD8BD1', fill:'#AE53B5', cr:'text 7.2 / 6.7 · fill 4.5' },
+  'Dusty mauve':            { text:'#7E4366', textD:'#CA94B2', fill:'#AA638C', cr:'text 7.1 / 6.9 · fill 4.3' },
+};
+const CHECK = '<svg width="12" height="12" viewBox="0 0 256 256" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><polyline points="40 144 96 200 224 72"/></svg>';
+function pane(theme, v) {
+  const t = theme === 'light' ? v.text : v.textD;
+  const halo = `0 0 0 2px ${v.fill}, 0 0 6px 2px ${v.fill}33`;
+  const tint = `${v.fill}1F`;   // ~12%
+  const edge = `${v.fill}55`;
+  return `<div class="pane ${theme}">
+    <div>Read the <a style="color:${t}">pricing FAQ</a> for details.<div class="sec">Link text</div></div>
+    <div><div class="field" style="box-shadow:${halo}">Board name</div><div class="sec" style="margin-top:4px">Focus ring (2px + halo)</div></div>
+    <div class="row"><span class="badge" style="background:${tint};color:${t}">RECOMMENDED</span><span class="badge" style="border:1px solid ${edge};color:${t}">UPGRADE</span></div>
+    <div class="row"><span class="btn" style="background:${v.fill}">Get Pro</span><span class="chk" style="background:${v.fill}">${CHECK}</span><span class="sec">accent fill · checkbox</span></div>
+    <div class="card" style="background:${tint};border:1px solid ${edge}"><b style="color:${t}">Yearly</b> <span class="sec">— selected billing option</span></div>
+    <div class="sel"><span class="lime"></span> Welcome <span class="sec" style="margin-left:auto">mauve-cream selected</span></div>
+  </div>`;
+}
+document.getElementById('grid').innerHTML = Object.entries(V).map(([name, v]) =>
+  `<div class="col"><h2>${name}</h2><div class="sub">text ${v.text} / ${v.textD}<br>fill ${v.fill} · ${v.cr}</div>${pane('light', v)}${pane('dark', v)}</div>`
+).join('');
+</script>
+</body>
+</html>

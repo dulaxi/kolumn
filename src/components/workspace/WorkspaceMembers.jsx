@@ -67,7 +67,7 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                       aria-label={`Remove ${m.display_name}`}
                       className={ROW_ICON_BTN}
                     >
-                      <X size={20} />
+                      <X />
                     </button>
                   )}
                 </li>
