@@ -170,7 +170,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
           {dragHandleProps && (
             <button
               {...dragHandleProps}
-              className="cursor-grab active:cursor-grabbing text-[var(--text-faint)] hover:text-[var(--text-muted)] -ml-1 touch-none"
+              className="cursor-grab active:cursor-grabbing text-[var(--text-secondary)] hover:text-[var(--text-primary)] -ml-1 touch-none"
               aria-label="Drag to reorder column"
             >
               <DotsSixVertical className="w-4 h-4" />

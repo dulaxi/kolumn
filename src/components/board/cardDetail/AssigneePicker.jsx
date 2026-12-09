@@ -178,7 +178,7 @@ export default function AssigneePicker({
             <div
               role="menuitem"
               onClick={() => commit([])}
-              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm text-[var(--text-muted)]"
+              className="min-h-8 px-2 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm text-[var(--text-secondary)]"
             >
               <div className="flex items-center gap-2 w-full">
                 <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X className="w-4 h-4" /></div>

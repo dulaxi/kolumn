@@ -166,7 +166,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
         ref={panelRef}
         data-menu-root
         style={{ position: 'fixed', ...(coords || { top: -9999, left: -9999 }) }}
-        className="z-50 w-[220px] bg-[var(--surface-card)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden">
+        className="z-50 w-[220px] bg-[var(--surface-popover)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden">
         {filtered.length > 0 && (
           <div className="max-h-[224px] overflow-y-auto p-1">
             {filtered.map((l, i) => (
@@ -207,7 +207,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
                   aria-label={`Use ${c}`}
                   className={`w-3 h-3 rounded-full ${COLOR_DOT_CLASSES[c]} ${
                     newColor === c
-                      ? 'ring-1 ring-offset-1 ring-offset-[var(--surface-card)] ring-[var(--ink)]'
+                      ? 'ring-1 ring-offset-1 ring-offset-[var(--surface-popover)] ring-[var(--ink)]'
                       : ''
                   }`}
                 />

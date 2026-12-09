@@ -109,7 +109,7 @@ export default function CardVisual({
       style={fontStyle}
       className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
-          ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
+          ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
       }${ghost ? ' border-dashed' : ''}`}
     >

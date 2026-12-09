@@ -693,12 +693,5 @@ page types below).
   12px; it should read as `Button` secondary at a scale size.
 - `PostCard`'s tag is a pill (`rounded-full`); tags are 6px (§3).
 
-- Icon-only wrapper buttons still set muted/faint text that their icons
-  inherit, breaking the icon colour rule (§5): `CardFiles` delete,
-  `InlineCardEditor` label remove, `AssigneePicker` "Clear all", `IconPicker`
-  category tabs.
-- `getAvatarTextColor` (`src/utils/formatting.js`) treats `--ink` as a dark
-  background; in dark mode `--ink` is light, so it would pick the wrong text
-  colour. Unused today.
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.

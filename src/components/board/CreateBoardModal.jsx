@@ -47,7 +47,7 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
       placeholder={placeholder}
       aria-label={ariaLabel}
       style={{ width: `calc(${len}ch + 1.75rem)` }}
-      className="h-9 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors hover:border-[var(--color-mist)] focus:border-[var(--color-ink)]"
+      className="h-9 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors hover:border-[var(--color-mist)] focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]"
     />
   )
 }

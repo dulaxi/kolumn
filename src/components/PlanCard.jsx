@@ -52,7 +52,7 @@ export default function PlanCard({
         plan.ghost
           ? 'bg-[var(--surface-page)] border-[var(--color-sand)]'
           : plan.primaryCta
-          ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
+          ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : 'bg-[var(--surface-card)] border-[var(--color-sand)]',
         className,
       ].filter(Boolean).join(' ')

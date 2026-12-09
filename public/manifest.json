@@ -4,8 +4,8 @@
   "description": "A modern Kanban project management dashboard",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#F2EDE8",
-  "theme_color": "#F2EDE8",
+  "background_color": "#FCFBF9",
+  "theme_color": "#FCFBF9",
   "icons": [
     {
       "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 5 5' shape-rendering='crispEdges'><rect x='2' y='1' width='1' height='1' fill='%23C2D64A'/><rect x='1' y='2' width='3' height='1' fill='%23C2D64A'/><rect x='2' y='3' width='1' height='1' fill='%238BA32E'/></svg>",

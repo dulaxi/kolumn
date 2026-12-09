@@ -224,7 +224,7 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
       aria-label={`Select ${label} billing`}
       className={[
         // A 16px tile. Selected = mauve-cream ("you are here") with the
-        // focus-ink edge; focus is Button's real outline.
+        // ink edge; focus is Button's real outline.
         'relative flex flex-col gap-1 rounded-2xl px-5 py-4 items-start text-left transition-colors cursor-pointer',
         'border focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]',
         selected

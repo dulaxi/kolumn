@@ -134,7 +134,7 @@ export default function IconPicker({ value, onChange, onClose }) {
         className={`flex flex-col overflow-hidden ${
           isMobile
             // Popover's phone sheet: 14px top corners, ring + overlay shadow, same handle.
-            ? 'fixed inset-x-0 bottom-0 bg-[var(--surface-card)] rounded-t-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
+            ? 'fixed inset-x-0 bottom-0 bg-[var(--surface-popover)] rounded-t-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
             : `${DIALOG_PANEL} w-[460px] h-[560px]`
         }`}
       >
@@ -205,7 +205,7 @@ export default function IconPicker({ value, onChange, onClose }) {
                       className={`shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                         activeCategory === tab.key
                           ? 'bg-[var(--surface-page)] border-[var(--border-subtle)] text-[var(--text-primary)]'
-                          : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                          : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <DynamicIcon name={tab.glyph} className="w-4 h-4" />

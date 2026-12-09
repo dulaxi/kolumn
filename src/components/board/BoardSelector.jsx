@@ -260,7 +260,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                   className={`shrink-0 flex items-center justify-center size-7 rounded-lg hover:bg-[var(--fill-ghost-hover)] transition-colors ${
                     activeFilterCount > 0
                       ? 'text-[var(--color-copper)] hover:text-[var(--color-copper)]'
-                      : 'text-[var(--text-faint)] hover:text-[var(--text-secondary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-secondary)]'
                   }`}
                 >
                   <X className="w-5 h-5" />
