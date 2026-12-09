@@ -299,7 +299,11 @@ Anything else is drift.
     Simple dialogs are 400px wide.
   - `DIALOG_TITLE`: 20px / 550. `DIALOG_ACTIONS`: right-aligned, Cancel
     (`secondary`) before the action, both `Button size="sm"` (28px).
-  - Fields inside dialogs are `Input variant="filled"`.
+  - Fields inside dialogs are `Input variant="filled"`. A dialog's one
+    primary name field (Create board, Board details) is
+    `Input variant="large"`: 40px, 15px text, 10px radius, `--fill-field`,
+    with its icon button inside the field, 6px in (claude.ai's "New project",
+    measured 2026-12-08).
   - `Input` sets fill, rest border and radius per variant, never in its
     base: a second class for the same property loses by stylesheet order
     (the filled fields were opaque until 2026-12-08).

@@ -82,12 +82,13 @@ export default function BoardDetailsModal({ board, onClose }) {
         <label htmlFor="board-name" className="mt-5 block text-sm font-medium text-[var(--text-secondary)]">
           Name
         </label>
-        <div className="mt-1.5 flex items-stretch gap-2">
+        {/* Same field as Create board: icon button inside, 6px in. */}
+        <div className="mt-1.5 relative">
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
             aria-label="Change board icon"
-            className="w-9 h-9 shrink-0 rounded-lg border border-[var(--border-default)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--color-mist)] transition-colors"
+            className="absolute left-1.5 top-1.5 z-10 size-7 rounded-md flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
           >
             <DynamicIcon name={icon} className="w-4 h-4" />
           </button>
@@ -100,8 +101,8 @@ export default function BoardDetailsModal({ board, onClose }) {
             autoFocus
             error={!!error}
             aria-invalid={!!error}
-            wrapperClassName="flex-1"
-            className="flex-1"
+            variant="large"
+            className="pl-11.5"
           />
         </div>
         <FieldError>{error}</FieldError>
