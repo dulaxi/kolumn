@@ -1370,7 +1370,7 @@ function HeroAuthCard() {
             type="button"
             onClick={handleGoogle}
             disabled={googleSubmitting || submitting}
-            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-[0.6rem] text-base font-medium border border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-[0.6rem] text-[17px] font-normal border-[0.5px] border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <GoogleGlyph />
             {googleSubmitting ? 'Redirecting…' : 'Continue with Google'}
@@ -1412,7 +1412,7 @@ function HeroAuthCard() {
                 size="lg"
                 loading={checking}
                 loadingText="Checking"
-                className="w-full !h-11 !text-base !rounded-[0.6rem]"
+                className="w-full !h-11 !text-[17px] !rounded-[0.6rem]"
               >
                 Continue with email
               </Button>
@@ -1443,7 +1443,7 @@ function HeroAuthCard() {
                 loading={submitting}
                 loadingText="Signing in"
                 size="lg"
-                className="w-full !h-11 !text-base !rounded-[0.6rem]"
+                className="w-full !h-11 !text-[17px] !rounded-[0.6rem]"
               >
                 Sign in
               </Button>

@@ -23,9 +23,9 @@ import useMarketingUser from './useMarketingUser'
 const CONTAINER = 'max-w-[90rem] mx-auto'
 const CONTAINER_STYLE = { width: 'calc(100% - 2 * var(--page-margin))' }
 const DESKTOP_QUERY = '(min-width: 1104px)'
-const LINK = 'inline-flex items-center h-10 text-[15px] font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors'
-const SECONDARY = 'inline-flex items-center justify-center h-9 px-5 min-w-[5rem] whitespace-nowrap text-[15px] font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[0.5px] border-[var(--color-sand)] rounded-lg transition-colors'
-const PRIMARY = 'inline-flex items-center justify-center h-9 px-5 min-w-[5rem] whitespace-nowrap text-[15px] font-normal bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] rounded-lg transition-[color,background-color,box-shadow]'
+const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-[15px] leading-6 font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors'
+const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-[15px] leading-[15px] font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
+const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-[15px] leading-[15px] font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] rounded-lg transition-[color,background-color,box-shadow]'
 
 function NavMenu({ menu }) {
   const [open, setOpen] = useState(false)
@@ -75,10 +75,10 @@ function NavMenu({ menu }) {
           aria-haspopup="menu"
           onClick={() => setOpen((v) => !v)}
           onFocus={() => setOpen(true)}
-          className={`${LINK} gap-1.5 cursor-pointer`}
+          className={`${LINK} gap-1 cursor-pointer`}
         >
           {menu.label}
-          <CaretDown size={12} weight="bold" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+          <CaretDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </Popover>
     </div>
@@ -173,8 +173,8 @@ export default function MarketingNav() {
         </Link>
         {/* One right-hand group; each piece shows or hides by width, so the
             auth links exist once in the DOM. */}
-        <div className="flex items-center gap-6">
-          <div className="hidden min-[1104px]:flex items-center gap-6">
+        <div className="flex items-center gap-4">
+          <div className="hidden min-[1104px]:flex items-center">
             {NAV_LINKS.map((link) => (
               <Link key={link.to} to={link.to} className={LINK}>{link.label}</Link>
             ))}
@@ -182,7 +182,7 @@ export default function MarketingNav() {
               <NavMenu key={menu.label} menu={menu} />
             ))}
           </div>
-          <div className="hidden min-[834px]:flex items-center gap-3 ml-0.5">{authControls}</div>
+          <div className="hidden min-[834px]:flex items-center gap-3">{authControls}</div>
           {/* Keeps the toggle's slot while it is portaled out (see below), so
               the auth buttons don't shift when the menu opens. */}
           <div className="flex min-[1104px]:hidden min-[834px]:-ml-3">
