@@ -174,6 +174,10 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     workspace".
   - *Search with no match says so:* "No settings match “…”" replaces the
     list; results are never just faded out.
+  - *New-task drafts:* however the inline editor closes (Esc, clicking
+    another card, pressing + again), what was typed is kept and a draft
+    left blank is dropped silently — no "Task deleted" toast, since
+    nothing was lost.
 
 ---
 

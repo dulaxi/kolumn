@@ -108,6 +108,23 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
     setPendingLabels([])
   }, [resolvedId]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Closed some other way (another card opened, + pressed again, board
+  // switched): behave like Esc — keep what was typed, drop a task left
+  // blank. The check waits a tick so StrictMode's dev-only unmount/remount
+  // doesn't count as leaving.
+  const closedRef = useRef(false)
+  const mountedRef = useRef(false)
+  const leaveRef = useRef(null)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      setTimeout(() => {
+        if (!mountedRef.current && !closedRef.current) leaveRef.current?.()
+      }, 0)
+    }
+  }, [])
+
   if (!card) return null
 
   const priOption = PRIORITY_OPTIONS.find((p) => p.value === priority) || PRIORITY_OPTIONS[1]
@@ -121,9 +138,12 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
 
   const boardIdForLabels = card?.board_id || activeBoardId
 
-  const handleSave = () => {
+  const isBlank = () => !title.trim() && !description.trim() && !dueDate
+    && assignees.length === 0 && pendingLabels.length === 0 && checklist.length === 0
+
+  const persist = () => {
     const trimmedTitle = title.trim()
-    if (!trimmedTitle) { onDone(); return }
+    if (!trimmedTitle) return
     updateCard(resolvedId, {
       title: trimmedTitle,
       assigneeRefs: assignees,
@@ -139,7 +159,27 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
       }
       setPendingLabels([])
     }
+  }
+
+  const finish = () => {
+    closedRef.current = true
     onDone()
+  }
+
+  // An untouched draft goes quietly; one with content gets the undo toast.
+  const discard = () => {
+    deleteCard(resolvedId, { silent: isBlank() })
+    finish()
+  }
+
+  const handleSave = () => {
+    persist()
+    finish()
+  }
+
+  leaveRef.current = () => {
+    if (isBlank()) deleteCard(resolvedId, { silent: true })
+    else persist()
   }
 
   const handleKeyDown = (e) => {
@@ -150,9 +190,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
     if (e.key === 'Escape') {
       // Esc on a task you typed nothing into throws it away, like Discard.
       // It used to save, leaving an "Untitled task" card on the board.
-      const isBlank = !title.trim() && !description.trim() && !dueDate
-        && assignees.length === 0 && pendingLabels.length === 0 && checklist.length === 0
-      if (isBlank) { deleteCard(resolvedId); onDone(); return }
+      if (isBlank()) { discard(); return }
       handleSave()
     }
   }
@@ -350,7 +388,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
 
       {/* Actions — design-system Button primitives */}
       <div className="flex items-center justify-end gap-2">
-        <Button variant="secondary" size="sm" onClick={() => { deleteCard(resolvedId); onDone() }}>
+        <Button variant="secondary" size="sm" onClick={discard}>
           Discard
         </Button>
         <Button variant="primary" size="sm" onClick={handleSave}>
