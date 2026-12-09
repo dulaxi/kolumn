@@ -82,13 +82,13 @@ export default function BoardDetailsModal({ board, onClose }) {
         <label htmlFor="board-name" className="mt-5 block text-sm font-medium text-[var(--text-secondary)]">
           Name
         </label>
-        {/* Same field as Create board: icon button inside, 6px in. */}
-        <div className="mt-1.5 relative">
+        {/* Same row as Create board: icon button beside the field. */}
+        <div className="mt-1.5 flex items-stretch gap-2">
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
             aria-label="Change board icon"
-            className="absolute left-1.5 top-1.5 z-10 size-7 rounded-md flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
+            className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-primary)]"
           >
             <DynamicIcon name={icon} className="w-4 h-4" />
           </button>
@@ -102,7 +102,8 @@ export default function BoardDetailsModal({ board, onClose }) {
             error={!!error}
             aria-invalid={!!error}
             variant="large"
-            className="pl-11.5"
+            wrapperClassName="flex-1"
+            className="flex-1"
           />
         </div>
         <FieldError>{error}</FieldError>
