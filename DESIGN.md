@@ -305,6 +305,10 @@ Anything else is drift.
     (claude.ai's "New project", measured 2026-12-08). The board icon stays
     its own button beside it (owner's call, unlike claude.ai): a 40px
     square with the same fill and 10px radius.
+  - Create board's column chips are 36px and filled (`--fill-field`, no
+    rest border), like the fields around them (owner's pick, 2026-12-08).
+  - Menu rows highlight with the grey `--fill-ghost-hover`. claude.ai uses a
+    solid blue focus fill with white text; the owner kept grey (2026-12-08).
   - `Input` sets fill, rest border and radius per variant, never in its
     base: a second class for the same property loses by stylesheet order
     (the filled fields were opaque until 2026-12-08).
