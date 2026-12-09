@@ -183,7 +183,7 @@ export default function BoardShareModal({ board, onClose }) {
             aria-label="Close"
             className={`${ICON_BTN} -mr-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 
@@ -281,7 +281,7 @@ export default function BoardShareModal({ board, onClose }) {
                       aria-label={`Remove ${displayName}`}
                       className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
                     >
-                      <Trash size={20} />
+                      <Trash />
                     </button>
                   ) : m.user_id === user?.id ? (
                     /* Non-owner viewing their own row: surface a Leave
@@ -316,7 +316,7 @@ export default function BoardShareModal({ board, onClose }) {
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-full bg-[var(--surface-hover)] flex items-center justify-center">
-                        <Envelope className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                        <Envelope className="w-4 h-4 text-[var(--text-secondary)]" />
                       </div>
                       <p className="text-sm text-[var(--text-secondary)]">{inv.invited_email}</p>
                     </div>
@@ -327,7 +327,7 @@ export default function BoardShareModal({ board, onClose }) {
                         aria-label={`Cancel invitation to ${inv.invited_email}`}
                         className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
                       >
-                        <X size={20} />
+                        <X />
                       </button>
                     )}
                   </div>

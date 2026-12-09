@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <div className="bg-[var(--surface-card)] border border-[var(--border-default)] rounded-xl p-6 shadow-sm text-center">
             <div className="w-12 h-12 rounded-full bg-[var(--accent-lime-wash)] flex items-center justify-center mx-auto mb-3">
-              <Envelope className="w-6 h-6 text-[var(--color-lime-dark)]" />
+              <Envelope className="w-8 h-8 text-[var(--color-lime-dark)]" />
             </div>
             <p className="text-sm text-[var(--text-secondary)] mb-4">
               We sent a password reset link to <span className="font-medium text-[var(--text-primary)]">{email}</span>. Click the link in the email to set a new password.
@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
               to="/"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               Back to sign in
             </Link>
           </div>

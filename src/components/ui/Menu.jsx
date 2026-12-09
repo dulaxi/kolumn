@@ -29,11 +29,11 @@ function MenuItem({
       className={mergeClassNames(
         'w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0',
         selected
-          ? 'bg-[var(--color-ink)] border-[var(--color-ink)]'
+          ? 'bg-[var(--ink)] border-[var(--ink)]'
           : 'border-[var(--border-default)]',
       )}
     >
-      {selected && <Check className="w-2.5 h-2.5 text-white" weight="bold" />}
+      {selected && <Check data-icon-exempt="tick" className="w-2.5 h-2.5 text-[var(--surface-card)]" />}
     </span>
   ) : icon
 
@@ -44,13 +44,13 @@ function MenuItem({
       onClick={onSelect}
       className={mergeClassNames(
         // claude.ai menu row (2026-12-07): h-7 / text-sm w450 / rounded-lg /
-        // px-2.5, hover on --surface-raised.
+        // px-2.5, hover on --fill-ghost-hover.
         'w-full flex items-center gap-2 h-7 px-2.5 text-sm font-[450] rounded-lg',
         'select-none transition-colors text-left cursor-pointer',
-        'focus:outline-none focus-visible:bg-[var(--surface-raised)]',
+        'focus:outline-none focus-visible:bg-[var(--fill-ghost-hover)]',
         destructive
           ? 'text-[var(--label-red-text)] hover:bg-[var(--label-red-bg)]'
-          : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]',
+          : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]',
         'disabled:opacity-50 disabled:pointer-events-none',
         className,
       )}
@@ -76,10 +76,10 @@ function MenuItem({
       {value && (
         <span className="shrink-0 text-[var(--text-muted)] truncate max-w-[9rem]">{value}</span>
       )}
-      {chevron && <CaretRight className="w-3.5 h-3.5 shrink-0 text-[var(--text-muted)]" />}
+      {chevron && <CaretRight className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" />}
       {/* Single-select checkmark trails the label */}
       {selected && !checkbox && (
-        <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" weight="bold" />
+        <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
       )}
       {shortcut && (
         <span className="ml-auto font-mono text-[10px] text-[var(--color-stone)] shrink-0">

@@ -124,10 +124,10 @@ describe('Button', () => {
     }
   })
 
-  test('keyboard focus is an ink outline offset 4px, never a lime ring', () => {
+  test('keyboard focus is an accent-blue outline offset 4px, never a lime ring', () => {
     render(<Button>Save</Button>)
     const cn = screen.getByRole('button').className
-    expect(cn).toContain('focus-visible:outline-[var(--border-focus)]')
+    expect(cn).toContain('focus-visible:outline-[var(--fill-accent)]')
     expect(cn).toContain('focus-visible:outline-offset-4')
     expect(cn).not.toMatch(/lime/)
   })

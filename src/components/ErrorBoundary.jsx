@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component {
       return (
         <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center px-6">
           <div className="w-12 h-12 rounded-full bg-[var(--color-copper-wash)] flex items-center justify-center mb-4">
-            <Warning className="w-6 h-6 text-[var(--color-copper)]" />
+            <Warning className="w-8 h-8 text-[var(--color-copper)]" />
           </div>
           <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1">Something went wrong</h2>
           <p className="text-sm text-[var(--text-secondary)] mb-4 max-w-md">

@@ -59,7 +59,7 @@ function ColorGrid({ value, onPick }) {
           onClick={() => onPick(c)}
           className={`w-7 h-7 rounded-md transition ${COLOR_DOT_CLASSES[c] || ''} ${
             c === value
-              ? 'ring-2 ring-[var(--text-primary)] ring-offset-2 ring-offset-[var(--surface-page)]'
+              ? 'ring-2 ring-[var(--ink)] ring-offset-2 ring-offset-[var(--surface-page)]'
               : 'hover:opacity-75'
           }`}
         />
@@ -241,7 +241,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             aria-label={`Options for ${l.text}`}
             className={`${ROW_ICON_BTN} -mr-1`}
           >
-            <DotsThreeVertical size={20} />
+            <DotsThreeVertical />
           </button>
         </Menu>
       </li>
@@ -270,7 +270,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             aria-label="Close"
             className={`${ICON_BTN} shrink-0 -mr-1 -my-1`}
           >
-            <X size={20} />
+            <X />
           </button>
         </div>
 
@@ -304,7 +304,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               type="button"
               onClick={() => setNewColorOpen((v) => !v)}
               aria-label="Choose a colour"
-              className={`size-7 shrink-0 rounded-lg bg-[var(--surface-raised)] flex items-center justify-center hover:bg-[var(--surface-hover)] transition-colors`}
+              className={`size-7 shrink-0 rounded-lg bg-[var(--fill-secondary)] flex items-center justify-center hover:bg-[var(--fill-secondary-hover)] transition-colors`}
             >
               <span className={`w-4 h-4 rounded ${COLOR_DOT_CLASSES[newColor] || ''}`} />
             </button>
@@ -336,7 +336,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               aria-expanded={archivedOpen}
               className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
-              <CaretRight className={`w-3 h-3 transition-transform ${archivedOpen ? 'rotate-90' : ''}`} />
+              <CaretRight className={`w-4 h-4 transition-transform ${archivedOpen ? 'rotate-90' : ''}`} />
               Archived ({archived.length})
             </button>
             {archivedOpen && (
@@ -377,7 +377,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
                     <button
                       type="button"
                       onClick={() => { mergeLabels(mergeFrom.id, l.id); setMergeFrom(null) }}
-                      className="w-full flex items-center gap-2 px-2 py-2 text-left hover:bg-[var(--surface-hover)] transition-colors rounded"
+                      className="w-full flex items-center gap-2 px-2 py-2 text-left hover:bg-[var(--fill-ghost-hover)] transition-colors rounded"
                     >
                       <LabelPill label={l} />
                     </button>

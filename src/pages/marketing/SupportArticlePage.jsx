@@ -118,7 +118,7 @@ export default function SupportArticlePage({ slug: slugProp }) {
                 <Link
                   key={rel.slug}
                   to={`/support/${rel.slug}`}
-                  className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors -mx-2 px-2 rounded-lg"
+                  className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors -mx-2 px-2 rounded-lg"
                 >
                   {rel.title}
                   <FileText size={18} className="shrink-0 text-[var(--text-muted)]" />

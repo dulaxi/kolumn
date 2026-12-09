@@ -146,12 +146,12 @@ export default function WorkspaceDropdown({
       ? 'Personal'
       : activeWorkspace?.name || 'All workspaces'
   const triggerGlyph = isAll
-    ? <CubeFocus className="w-5 h-5" weight="regular" />
+    ? <CubeFocus className="w-5 h-5" />
     : isPersonal
-      ? <Cube className="w-5 h-5" weight="regular" />
+      ? <Cube className="w-5 h-5" />
       : activeWorkspace
         ? <WorkspaceGlyph workspace={activeWorkspace} />
-        : <CubeFocus className="w-5 h-5" weight="regular" />
+        : <CubeFocus className="w-5 h-5" />
 
   // ── Panel content ──────────────────────────────────────────────
   const panel = (
@@ -159,7 +159,7 @@ export default function WorkspaceDropdown({
       {/* Search */}
       <div className="shrink-0 p-1.5">
         <div className="flex items-center gap-2 h-8 px-2 rounded-md bg-[var(--surface-raised)]">
-          <MagnifyingGlass className="w-4 h-4 text-[var(--text-muted)] shrink-0" weight="regular" />
+          <MagnifyingGlass className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
           <input
             ref={inputRef}
             value={search}
@@ -185,11 +185,11 @@ export default function WorkspaceDropdown({
             }`}
           >
             <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-              <CubeFocus className="w-5 h-5" weight="regular" />
+              <CubeFocus className="w-5 h-5" />
             </span>
             <span className="truncate flex-1">All workspaces</span>
             {isAll && (
-              <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" weight="bold" />
+              <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
             )}
           </button>
         )}
@@ -206,11 +206,11 @@ export default function WorkspaceDropdown({
             }`}
           >
             <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-              <Cube className="w-5 h-5" weight="regular" />
+              <Cube className="w-5 h-5" />
             </span>
             <span className="truncate flex-1">Personal</span>
             {isPersonal && (
-              <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" weight="bold" />
+              <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
             )}
           </button>
         )}
@@ -239,7 +239,7 @@ export default function WorkspaceDropdown({
                 </span>
                 <span className="truncate flex-1">{ws.name}</span>
                 {selected && (
-                  <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" weight="bold" />
+                  <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
                 )}
               </button>
             )
@@ -258,7 +258,7 @@ export default function WorkspaceDropdown({
           className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]`}
         >
           <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-            <UsersThree className="w-5 h-5" weight="regular" />
+            <UsersThree className="w-5 h-5" />
           </span>
           <span className="truncate flex-1">Manage workspaces</span>
           {invitationCount > 0 && (
@@ -276,7 +276,7 @@ export default function WorkspaceDropdown({
           className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]`}
         >
           <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-            <Plus className="w-5 h-5" weight="regular" />
+            <Plus className="w-5 h-5" />
           </span>
           <span className="truncate flex-1">Create workspace</span>
         </button>
@@ -309,7 +309,7 @@ export default function WorkspaceDropdown({
                   {invitationCount}
                 </span>
               )}
-              <CaretDown size={16} className="text-[var(--text-muted)] shrink-0" />
+              <CaretDown size={16} className="text-[var(--text-secondary)] shrink-0" />
             </>
           )}
         </button>
@@ -324,7 +324,7 @@ export default function WorkspaceDropdown({
           role="dialog"
           aria-label="Select workspace"
           style={{ position: 'fixed', top: position.top, left: position.left }}
-          className={`z-50 w-[18rem] bg-[var(--surface-card)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] ${
+          className={`z-50 w-[18rem] bg-[var(--surface-popover)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] ${
             exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown'
           } origin-top-left`}
         >

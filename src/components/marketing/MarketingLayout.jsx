@@ -28,7 +28,7 @@ export default function MarketingLayout() {
     <div className="landing-font min-h-screen bg-[var(--surface-page)] flex flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:border focus:border-[var(--border-default)] focus:bg-[var(--surface-card)] focus:text-[var(--text-primary)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:border focus:border-[var(--border-focus)] focus:bg-[var(--surface-card)] focus:text-[var(--text-primary)]"
       >
         Skip to content
       </a>

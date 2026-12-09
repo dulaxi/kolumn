@@ -176,13 +176,13 @@ function Markers() {
       </Row>
       <Row name="Rule + mark">
         <span className="flex items-center gap-3 w-full">
-          <Sparkle size={20} weight="fill" className="text-[var(--accent-lime-dark)] shrink-0" />
+          <Sparkle weight="fill" className="text-[var(--accent-lime-dark)] shrink-0" />
           <span className="h-px flex-1 bg-[var(--border-default)]" />
         </span>
       </Row>
       <Row name="Eyebrow">
         <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-          How it works <CaretRight size={12} />
+          How it works <CaretRight size={16} />
         </span>
       </Row>
       <Row name="Lime tick">

@@ -134,7 +134,7 @@ export default function IconPicker({ value, onChange, onClose }) {
         className={`flex flex-col overflow-hidden ${
           isMobile
             // Popover's phone sheet: 14px top corners, ring + overlay shadow, same handle.
-            ? 'fixed inset-x-0 bottom-0 bg-[var(--surface-card)] rounded-t-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
+            ? 'fixed inset-x-0 bottom-0 bg-[var(--surface-popover)] rounded-t-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] pb-[env(safe-area-inset-bottom)] max-h-[88vh]'
             : `${DIALOG_PANEL} w-[460px] h-[560px]`
         }`}
       >
@@ -148,7 +148,7 @@ export default function IconPicker({ value, onChange, onClose }) {
         {/* Pill search bar — iOS UISearchBar shape */}
         <div className="px-3 pt-3 pb-2">
           <div className="flex items-center gap-2 h-9 px-3 rounded-xl bg-[var(--surface-page)] border border-[var(--border-subtle)] focus-within:border-[var(--border-focus)] transition-colors">
-            <MagnifyingGlass className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+            <MagnifyingGlass className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
             <input
               ref={inputRef}
               value={search}
@@ -161,9 +161,9 @@ export default function IconPicker({ value, onChange, onClose }) {
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="shrink-0 w-5 h-5 rounded-full inline-flex items-center justify-center bg-[var(--text-muted)]/20 text-[var(--text-muted)] hover:bg-[var(--text-muted)]/30"
+                className="shrink-0 w-5 h-5 rounded-full inline-flex items-center justify-center bg-[var(--ink-soft)]/20 text-[var(--text-secondary)] hover:bg-[var(--ink-soft)]/30"
               >
-                <X className="w-3 h-3" weight="bold" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -205,7 +205,7 @@ export default function IconPicker({ value, onChange, onClose }) {
                       className={`shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                         activeCategory === tab.key
                           ? 'bg-[var(--surface-page)] border-[var(--border-subtle)] text-[var(--text-primary)]'
-                          : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                          : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <DynamicIcon name={tab.glyph} className="w-4 h-4" />

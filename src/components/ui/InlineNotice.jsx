@@ -5,7 +5,7 @@ function mergeClassNames(...parts) {
 }
 
 const VARIANTS = {
-  info: 'border-[var(--text-primary)] text-[var(--text-primary)] bg-[var(--surface-card)]',
+  info: 'border-[var(--ink)] text-[var(--text-primary)] bg-[var(--surface-card)]',
   error: 'border-[var(--color-copper)] text-[var(--notice-error-text)] bg-[var(--color-copper-wash)]',
   warn: 'border-[var(--color-honey)] text-[var(--notice-warn-text)] bg-[var(--color-honey-wash)]',
   danger: 'border-[var(--label-red-text)] text-[var(--label-red-text)] bg-[var(--label-red-bg)]',
@@ -40,7 +40,7 @@ export default function InlineNotice({
   className = '',
 }) {
   const DefaultIcon = DEFAULT_ICONS[variant] || Info
-  const iconNode = icon === false ? null : icon ?? <DefaultIcon size={18} className="shrink-0 mt-px" />
+  const iconNode = icon === false ? null : icon ?? <DefaultIcon size={20} className="shrink-0 mt-px" />
   const isAlert = variant === 'error' || variant === 'danger'
 
   return (
@@ -62,7 +62,7 @@ export default function InlineNotice({
           aria-label="Dismiss"
           className="shrink-0 -mr-1 -mt-0.5 p-0.5 leading-none opacity-70 hover:opacity-100 cursor-pointer"
         >
-          <X size={13} weight="bold" />
+          <X size={16} />
         </button>
       )}
     </div>

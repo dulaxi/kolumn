@@ -123,7 +123,7 @@ export default function DashboardPage() {
                   onClick={() => handleSubmit(prompt)}
                   className="!bg-[var(--surface-page)]"
                 >
-                  <Icon className="w-4 h-4 text-[var(--text-muted)] -ml-0.5" />
+                  <Icon className="w-4 h-4 text-[var(--text-secondary)] -ml-0.5" />
                   <span className="whitespace-nowrap">{label}</span>
                 </Button>
               </li>
@@ -149,7 +149,7 @@ export default function DashboardPage() {
               <TemplateCard
                 key={t.id}
                 title={t.name}
-                meta={<><Columns size={14} />{t.columns.length}</>}
+                meta={<><Columns size={16} />{t.columns.length}</>}
                 metaLabel={`${t.columns.length} columns`}
                 onClick={() => handleCreateFromTemplate(t)}
                 preview={
@@ -170,7 +170,7 @@ export default function DashboardPage() {
               onClick={handleNewBoard}
               preview={
                 <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
-                  <Plus size={20} />
+                  <Plus />
                 </div>
               }
             />

@@ -93,7 +93,7 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
                   aria-label="Cancel invitation"
                   className={ROW_ICON_BTN}
                 >
-                  <X size={20} />
+                  <X />
                 </button>
               </li>
             ))}

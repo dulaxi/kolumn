@@ -72,7 +72,7 @@ export default function WorkspacePage() {
                         Cube in its colour. (`icon` holds a colour name now —
                         DynamicIcon rendered nothing for it.) */}
                     <div className="h-10 w-10 shrink-0 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center">
-                      <Cube weight="fill" size={20} style={{ color: resolveWorkspaceColor(ws) }} />
+                      <Cube weight="fill" style={{ color: resolveWorkspaceColor(ws) }} />
                     </div>
                     <div className="flex flex-1 min-w-0 flex-col">
                       <span className="text-sm font-medium text-[var(--text-primary)] truncate">
@@ -90,7 +90,7 @@ export default function WorkspacePage() {
                           aria-label="Decline"
                           className={ROW_ICON_BTN}
                         >
-                          <X size={20} />
+                          <X />
                         </button>
                       </Tooltip>
                       <Button size="sm" onClick={() => acceptInvitation(inv.id)}>

@@ -43,7 +43,7 @@ export default function ComparisonsPage() {
             <Link
               key={COMPARISON.slug}
               to={`/compare/${COMPARISON.slug}`}
-              className="p-8 min-h-[200px] flex flex-col gap-3 hover:bg-[var(--surface-hover)] transition-colors"
+              className="p-8 min-h-[200px] flex flex-col gap-3 hover:bg-[var(--fill-ghost-hover)] transition-colors"
             >
               <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)]">Kolumn vs {COMPARISON.name}</h3>
               <p className="text-[15px] leading-6 text-[var(--text-secondary)] flex-1">{COMPARISON.hero.subhead}</p>

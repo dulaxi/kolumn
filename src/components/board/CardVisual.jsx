@@ -97,8 +97,8 @@ export default function CardVisual({
   const unselectedClasses = ghost
     ? 'bg-[var(--surface-card)] border-[var(--color-mist)]'
     : ghostArmed
-      ? 'bg-[var(--surface-page)] border-[var(--color-mist)] hover:bg-[var(--surface-card)] hover:shadow-none hover:border-[var(--text-muted)]'
-      : 'bg-[var(--surface-card)] border-[var(--color-mist)] hover:bg-[var(--surface-page)] hover:shadow-none hover:border-[var(--text-muted)]'
+      ? 'bg-[var(--surface-page)] border-[var(--color-mist)] hover:bg-[var(--surface-card)] hover:shadow-none hover:border-[var(--ink-soft)]'
+      : 'bg-[var(--surface-card)] border-[var(--color-mist)] hover:bg-[var(--surface-page)] hover:shadow-none hover:border-[var(--ink-soft)]'
 
   // Controls above the open button. Positioned siblings paint in DOM order,
   // so `relative` alone lifts them over it — no z-index needed.
@@ -109,7 +109,7 @@ export default function CardVisual({
       style={fontStyle}
       className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
-          ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
+          ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
       }${ghost ? ' border-dashed' : ''}`}
     >
@@ -236,7 +236,7 @@ export default function CardVisual({
             {(dueDateObj || dueDateLabel) && (
               <span className={CARD_CHIP}>
                 {/* The icon carries the overdue / today / later hue. */}
-                <CalendarDot size={14} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
+                <CalendarDot size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
                 {dueDateObj ? formatDueDateLabel(dueDateObj) : dueDateLabel}
               </span>
             )}
@@ -251,9 +251,9 @@ export default function CardVisual({
                     setChecklistOpen(!checklistOpen)
                   }}
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
                 >
-                  <CheckSquare size={14} weight="regular" className={`shrink-0 ${iconHue}`} />
+                  <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
                 </button>
               )
@@ -326,7 +326,7 @@ export default function CardVisual({
       {hasChecklist && checklistOpen && (
         <div className={`${ABOVE} -mx-1.5 -mb-1`}>
           {checklist.map((item, idx) => (
-            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--surface-hover)]">
+            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--fill-ghost-hover)]">
               <button
                 type="button"
                 onClick={() => toggleCheckItem(item)}
@@ -335,7 +335,7 @@ export default function CardVisual({
               >
                 {item.done
                   ? <CheckCircle size={16} weight="fill" className="text-[var(--color-lime-dark)]" />
-                  : <Circle size={16} className="text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors" />}
+                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
               </button>
               <span className={`text-[13px] break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
                 {item.text}

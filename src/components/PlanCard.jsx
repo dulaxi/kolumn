@@ -52,7 +52,7 @@ export default function PlanCard({
         plan.ghost
           ? 'bg-[var(--surface-page)] border-[var(--color-sand)]'
           : plan.primaryCta
-          ? 'bg-[var(--color-mauve-cream)] border-[var(--color-ink)]'
+          ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : 'bg-[var(--surface-card)] border-[var(--color-sand)]',
         className,
       ].filter(Boolean).join(' ')
@@ -65,8 +65,8 @@ export default function PlanCard({
     'mt-auto inline-flex items-center justify-center gap-2 font-medium transition-[color,background-color,border-color,box-shadow]',
     'h-10 px-6 rounded-lg text-[17px]',
     plan.primaryCta
-      ? 'bg-[var(--text-primary)] text-white hover:shadow-[0_0_0_2px_var(--text-primary)]'
-      : 'bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--color-sand)] hover:border-[var(--text-primary)]',
+      ? 'bg-[var(--ink)] text-white hover:shadow-[0_0_0_2px_var(--ink)]'
+      : 'bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--color-sand)] hover:border-[var(--ink)]',
     'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--surface-hover)]',
   ].join(' ')
 
@@ -74,10 +74,10 @@ export default function PlanCard({
   // tiers' icons stay ink.
   const pickerAccent = isPicker && plan.primaryCta
   const badgeClasses = pickerAccent
-    ? 'bg-[var(--label-blue-bg)] text-[var(--label-blue-text)]'
+    ? 'bg-[var(--label-blue-bg)] text-[var(--text-accent)]'
     : 'bg-[var(--accent-lime-wash)] text-[var(--accent-lime-text)]'
   const topIconClass = isPicker
-    ? (pickerAccent ? 'text-[var(--label-blue-text)]' : 'text-[var(--text-primary)]')
+    ? (pickerAccent ? 'text-[var(--text-accent)]' : 'text-[var(--text-primary)]')
     : plan.topIconClass
 
   return (
@@ -89,7 +89,7 @@ export default function PlanCard({
       )}
       {TopIcon && (
         <div className="mb-5">
-          <TopIcon size={56} weight="duotone" className={topIconClass} />
+          <TopIcon size={48} className={topIconClass} />
         </div>
       )}
 
@@ -120,8 +120,7 @@ export default function PlanCard({
         {plan.bullets.map((bullet) => (
           <li key={bullet} className="flex items-start gap-2">
             <Check
-              size={isPicker ? 14 : 16}
-              weight="bold"
+              size={16}
               className={`mt-1 shrink-0 ${isPicker ? 'text-[var(--text-secondary)]' : 'text-[var(--color-logo)]'}`}
             />
             <span>{bullet}</span>

@@ -225,15 +225,13 @@ export default function UseCaseShowcase() {
 
       <div
         data-usecase-board
-        /* --surface-lifted, not --surface-raised: raised (#F2EDE8) is a
-           heavy beige against the cream page, and this panel is mostly
-           empty space around a few cards. Lifted sits one step LIGHTER
-           than the page at the same warmth, so the board reads as raised
-           off the page rather than as a well cut into it, and the white
-           cards keep their separation via their own border + shadow-sm.
-           It theme-flips correctly too: in dark it is #232321 against
-           #262624 cards, so the panel still recedes behind them. */
-        className="mt-10 max-w-6xl mx-auto rounded-3xl border border-[var(--border-default)] bg-[var(--surface-lifted)] p-6 sm:p-8"
+        /* --surface-page, not --surface-raised: raised is a heavy grey
+           against the page, and this panel is mostly empty space around a
+           few cards. Sitting on the page colour with a hairline border keeps
+           the board quiet, and the cards keep their separation via their
+           own border + shadow-sm. It theme-flips correctly too: in dark the
+           panel is the darkest layer, so the cards still lift off it. */
+        className="mt-10 max-w-6xl mx-auto rounded-3xl border border-[var(--border-default)] bg-[var(--surface-page)] p-6 sm:p-8"
       >
         {/* Three layouts, by the width the 290px columns need: stacked under
             760, two columns per row from 760, all three in a row from 1096

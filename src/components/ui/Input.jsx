@@ -8,19 +8,19 @@ const BASE =
   'w-full text-[13px] bg-[var(--surface-card)] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] ' +
   'border border-[var(--border-default)] rounded-lg ' +
   'transition-colors duration-100 outline-none ' +
-  'hover:border-[var(--color-mist)] focus:border-[var(--border-focus)] ' +
+  'hover:border-[var(--color-mist)] focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed'
 
 const SIZE = 'h-9 px-3'
 
 // `filled` — claude.ai's settings control (2026-12-07): 28px, 14px text, a
-// raised fill instead of a border; focus still draws the 1px
-// --border-focus border.
+// field fill instead of a border; focus still draws the 1px
+// --fill-accent border + halo.
 const FILLED =
-  'h-7 px-3 !text-sm bg-[var(--surface-raised)] border-transparent hover:border-transparent'
+  'h-7 px-3 !text-sm bg-[var(--fill-field)] border-transparent hover:border-transparent'
 
 const ERROR =
-  'border-[var(--color-copper)] hover:border-[var(--color-copper)] focus:border-[var(--color-copper)]'
+  'border-[var(--color-copper)] hover:border-[var(--color-copper)] focus:border-[var(--color-copper)] focus:shadow-none'
 
 const Input = forwardRef(function Input(
   { error = false, variant = 'default', leadingIcon, className = '', wrapperClassName = '', type = 'text', ...rest },

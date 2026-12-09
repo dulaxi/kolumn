@@ -2,6 +2,8 @@ import { useEffect, useCallback, useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
+import { IconContext } from '@phosphor-icons/react'
+import { ICON_DEFAULTS, MARKETING_ICON_DEFAULTS } from './constants/icons'
 import AppLayout from './components/layout/AppLayout'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -65,15 +67,18 @@ export default function App() {
   const isMobile = useIsMobile()
 
   return (
+    <IconContext.Provider value={ICON_DEFAULTS}>
     <BrowserRouter>
       <ScrollToTop />
       <HeadMeta />
       <UndoListener />
 
-      <Suspense fallback={<div className="min-h-screen bg-[var(--surface-page)] flex items-center justify-center"><Spinner size={24} /></div>}>
+      <Suspense fallback={<div className="min-h-screen bg-[var(--surface-page)] flex items-center justify-center"><Spinner size={20} /></div>}>
         <Routes>
-          <Route path="/" element={<ErrorBoundary><LandingPage /></ErrorBoundary>} />
-          <Route element={<MarketingLayout />}>{marketingRouteElements()}</Route>
+          {/* Marketing is prerendered with no provider, so it opts out of the
+              product icon defaults to keep client and static markup identical. */}
+          <Route path="/" element={<IconContext.Provider value={MARKETING_ICON_DEFAULTS}><ErrorBoundary><LandingPage /></ErrorBoundary></IconContext.Provider>} />
+          <Route element={<IconContext.Provider value={MARKETING_ICON_DEFAULTS}><MarketingLayout /></IconContext.Provider>}>{marketingRouteElements()}</Route>
           {import.meta.env.DEV && (
             <Route path="/sandbox/asset-preview" element={<ErrorBoundary><AssetPreviewSandbox /></ErrorBoundary>} />
           )}
@@ -151,5 +156,6 @@ export default function App() {
         document.body,
       )}
     </BrowserRouter>
+    </IconContext.Provider>
   )
 }

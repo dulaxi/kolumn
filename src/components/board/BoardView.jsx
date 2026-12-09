@@ -213,7 +213,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
                   aria-label="Cancel"
                   className={ROW_ICON_BTN}
                 >
-                  <X size={20} />
+                  <X />
                 </button>
               </div>
             </div>
