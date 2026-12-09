@@ -103,6 +103,9 @@
    bounces past its ends (overscroll) and at sub-pixel edges. */
 html, body {
   background-color: var(--surface-page);
+  /* Safety net: text with no colour class inherits the warm ink, never
+     the browser's pure black/white (2026-12-09 audit). */
+  color: var(--text-primary);
 }
 
 /* Prevent horizontal overflow on mobile only */

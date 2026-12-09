@@ -50,7 +50,7 @@ const markdownComponents = {
     const codeEl = Array.isArray(children) ? children[0] : children
     const text = codeEl?.props?.children ?? children
     return (
-      <pre className="font-mono text-[14px] leading-6 text-[var(--text-primary)] bg-[var(--surface-input)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
+      <pre className="font-mono text-[14px] leading-6 text-[var(--text-primary)] bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
         {text}
       </pre>
     )

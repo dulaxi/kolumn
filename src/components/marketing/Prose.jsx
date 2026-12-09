@@ -56,7 +56,7 @@ function ListBlock({ items, ordered }) {
 
 function CodeBlock({ text }) {
   return (
-    <pre className="font-mono text-[14px] leading-6 text-[var(--text-primary)] bg-[var(--surface-input)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
+    <pre className="font-mono text-[14px] leading-6 text-[var(--text-primary)] bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
       {text}
     </pre>
   )
