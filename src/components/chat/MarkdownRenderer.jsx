@@ -62,7 +62,7 @@ const components = {
     const isBlock = Boolean(className) || text.includes('\n') || text.length === 0
     if (!isBlock) {
       return (
-        <code className="bg-[var(--surface-raised)] px-1.5 py-0.5 rounded text-[13px] font-mono">
+        <code className="bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[13px] font-mono">
           {children}
         </code>
       )

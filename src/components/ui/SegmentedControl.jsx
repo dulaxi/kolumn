@@ -69,9 +69,11 @@ export default function SegmentedControl({
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
       className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] max-w-full overflow-x-auto ${
-        // The shadow is buttonStyles' SHAPE verbatim — the track occupies a
-        // button's slot in the row, so it casts a button's shadow.
-        flush ? 'shadow-[0_1px_2px_rgba(27,27,24,0.05)]' : 'p-0.5'
+        // Flush drops the inset only. It used to carry buttonStyles' SHAPE
+        // shadow, a light-only rgba that vanished on dark; SHAPE itself lost
+        // its shadow when the toolbar matched claude.ai (nothing in that row
+        // casts one), so the track follows (2026-12-09 drift sweep).
+        flush ? '' : 'p-0.5'
       } ${className}`}
     >
       {thumb && (

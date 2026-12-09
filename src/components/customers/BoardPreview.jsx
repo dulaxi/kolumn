@@ -10,7 +10,7 @@ export default function BoardPreview({ columns, size = 'sm' }) {
     <div className={`flex gap-2 overflow-x-auto ${compact ? 'p-3' : 'p-5'}`}>
       {columns.map((col) => (
         <div key={col.title} className={`flex flex-col gap-1.5 shrink-0 ${compact ? 'w-24' : 'w-40'}`}>
-          <p className={`font-mono uppercase tracking-wide text-[var(--text-muted)] truncate ${compact ? 'text-[9px]' : 'text-[11px]'}`}>
+          <p className={`font-mono uppercase tracking-wide text-[var(--text-muted)] truncate text-[11px]`}>
             {col.title}
           </p>
           <div className="flex flex-col gap-1.5">

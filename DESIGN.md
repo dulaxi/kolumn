@@ -283,6 +283,11 @@ Named exceptions (allowed, don't spread):
   and buttons at `rounded-[0.6rem]` inside the 32px card — mirrors
   claude.com's own auth card (§0).
 - Checkboxes 4px; micro marks (audio bars, inline highlights) 1–3px.
+- Skeleton blocks that stand in for a larger surface (route loading shell,
+  board skeleton) set their radius with an inline `style`, not a class:
+  `Skeleton`'s `block` variant already carries `rounded-md`, and classes
+  are joined as plain strings, so a passed `rounded-2xl` could lose to it.
+  The values stay on this scale.
 
 Anything else is drift.
 
@@ -895,3 +900,26 @@ page types below).
 
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.
+- **Drift sweep, 2026-12-09** (`docs/design-sheets/kolumn-design-system.pdf`
+  lists every finding). Fixed: Avatar `xs` shows one initial at 11px; the
+  share dialog's 28px circle and BoardPreview's labels are 11px (both left
+  the guard's allow-list); the flush SegmentedControl lost its light-only
+  shadow; file chips and inline chat code are 6px; landing plan CTAs are
+  `Button size="cta"`; the marketing nav dropdown uses `--overlay-ring` +
+  `--shadow-overlay`; the landing cursor reads `--color-lime-dark`;
+  HeroAnimation names `var(--font-heading)` (the inline-font guard now
+  catches Clash Grotesk too). **Allowed, not drift:** the landing demo
+  tiles draw *other* apps (an email client, a notes app), so their whites,
+  greys and Google-blue avatar are illustration colours, not Kolumn tokens.
+  **Still open, owner to decide:**
+  - Sentient serif on the landing draft tile is a fourth typeface, recorded
+    only in `fonts.css` — keep (and list in §2) or drop.
+  - `--font-logo` (Clash 300) also sets the dashboard greeting and chat
+    headings/bold, beyond §2's "wordmark, pre-auth display".
+  - QuickAdd's 10% scrim vs every other dialog's 50%.
+  - `mergeClassNames` is copy-pasted across 8 `ui/` files and only joins
+    strings, so a later `py-0` loses to a base `py-16` (the workspaces
+    centring bug). One shared conflict-aware helper would end that class of
+    bug.
+  - FeaturePage's prompt box and HeroAnimation's tiles still carry a raw
+    `rgba(0,0,0,.035)` card shadow (light-only pages, no dark bug).

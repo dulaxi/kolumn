@@ -45,7 +45,7 @@ function NavMenu({ menu }) {
         open={open}
         onOpenChange={setOpen}
         placement="bottom-start"
-        panelClassName={`nav-menu-panel nav-menu-dim ${width} p-2 !rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] !shadow-[0_4px_24px_rgba(27,27,24,0.05)]`}
+        panelClassName={`nav-menu-panel nav-menu-dim ${width} p-2 !rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] !shadow-[var(--overlay-ring),var(--shadow-overlay)]`}
         panel={
           <>
           <p className="px-3 pt-2.5 pb-2 text-[12px] leading-[19px] text-[var(--text-muted)]">{menu.label}</p>

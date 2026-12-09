@@ -751,7 +751,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
         >
           <span
             className="text-center text-[var(--text-primary)] tracking-tight leading-none"
-            style={{ fontFamily: 'Clash Grotesk, system-ui, sans-serif', fontWeight: 400, fontSize: '28px' }}
+            style={{ fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: '28px' }}
           >
             Type how you’d say it.
           </span>
@@ -772,7 +772,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
           >
             <h2
               className="text-center text-[var(--text-primary)] tracking-tight leading-[1.05]"
-              style={{ fontFamily: 'Clash Grotesk, system-ui, sans-serif', fontWeight: 400, fontSize: 'clamp(40px, 6vw, 72px)' }}
+              style={{ fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: 'clamp(40px, 6vw, 72px)' }}
             >
               {captionText}
             </h2>
@@ -1030,7 +1030,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                   className="text-center text-[var(--text-primary)] tracking-tight leading-[1.1]"
-                  style={{ fontFamily: 'Clash Grotesk, system-ui, sans-serif', fontWeight: 400, fontSize: 'clamp(32px, 4.6vw, 54px)' }}
+                  style={{ fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: 'clamp(32px, 4.6vw, 54px)' }}
                 >
                   {OUTRO_TEXT}
                 </motion.h2>

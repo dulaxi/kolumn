@@ -259,7 +259,7 @@ export default function BoardShareModal({ board, onClose }) {
                     {m.profiles?.icon ? (
                       <DynamicIcon name={m.profiles.icon} className="w-3.5 h-3.5" />
                     ) : (
-                      <span className="text-[10px] font-medium">{getInitials(displayName)}</span>
+                      <span className="text-[11px] font-medium">{getInitials(displayName)}</span>
                     )}
                   </div>
                   <div className="min-w-0">

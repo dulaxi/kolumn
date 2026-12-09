@@ -104,13 +104,14 @@ describe('SegmentedControl', () => {
     const inset = render1({})
     const flush = render1({ flush: true })
 
-    // The track sits in a button's slot, so it casts a button's shadow —
-    // buttonStyles' SHAPE verbatim.
-    expect(flush.track).toContain('shadow-[0_1px_2px_rgba(27,27,24,0.05)]')
-    expect(inset.track).not.toContain('shadow-[0_1px_2px_rgba(27,27,24,0.05)]')
+    // The track sits in a button's slot, so it matches the buttons: they
+    // cast no shadow (claude.ai's toolbar), so neither does it. The old
+    // light-only rgba vanished on dark (2026-12-09 drift sweep).
+    expect(flush.track).not.toContain('shadow')
+    expect(flush.track).not.toContain('p-0.5')
+    expect(inset.track).toContain('p-0.5')
 
-    // The shadow belongs to the track, which is the object in the button's
-    // slot. The thumb sits inside it and casts nothing — a shadow nested in a
+    // The thumb sits inside the track and casts nothing — a shadow nested in a
     // shadow reads as two stacked surfaces where there is one. Same for the
     // border: white on --surface-raised separates them without an outline.
     expect(flush.thumb).not.toContain('shadow')

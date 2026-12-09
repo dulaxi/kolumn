@@ -46,18 +46,17 @@ describe('design-system guards', () => {
     expect(hits(/\btransition-all\b/)).toEqual([])
   })
   it('no font family named inline — use var(--font-*) (§2)', () => {
-    expect(hits(/(fontFamily|font-family|font-\[)\s*[:=(]?\s*['"`]?[^;}]*(JetBrains Mono|IBM Plex|SF Mono|Menlo|Consolas|Courier|Helvetica|Arial)/)).toEqual([])
+    expect(hits(/(fontFamily|font-family|font-\[)\s*[:=(]?\s*['"`]?[^;}]*(JetBrains Mono|IBM Plex|SF Mono|Menlo|Consolas|Courier|Helvetica|Arial|Clash Grotesk)/)).toEqual([])
   })
   it('no text under 11px outside avatar initials and marketing art (§3)', () => {
     // Avatar initials in 20–26px circles follow claude.ai (9px in a 20px
-    // avatar); BoardPreview is a miniature illustration on /customers.
+    // avatar). The share dialog's 28px circle and BoardPreview's labels
+    // left this list in the 2026-12-09 drift sweep (now 11px).
     const AVATARS = [
       'components/ui/Avatar.jsx',
       'components/board/CardVisual.jsx',
       'components/board/cardDetail/AssigneePicker.jsx',
       'components/board/PresenceBar.jsx',
-      'components/board/BoardShareModal.jsx',
-      'components/customers/BoardPreview.jsx',
     ]
     expect(hits(/text-\[(?:[0-9]|10)(?:\.\d+)?px\]/, { except: AVATARS })).toEqual([])
   })

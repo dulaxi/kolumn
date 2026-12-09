@@ -66,6 +66,11 @@ const FAQ = [
    Left window types out draft notes. Right window mirrors the text, fades it
    line-by-line bottom-to-top, then reveals AI-generated cards top-to-bottom. */
 
+// The demo tiles' shadow: Kolumn-owned chrome around the illustrations, one
+// value instead of four copies (2026-12-09 drift sweep). Landing is
+// light-only, so a light-tuned shadow is enough.
+const DEMO_TILE_SHADOW = { boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }
+
 const DRAFT_TITLE = 'launch landing page'
 const DRAFT_STATIC_LINE = 'for next week'
 const DRAFT_LINES = [
@@ -462,7 +467,7 @@ function CreamWindow({ className = '', children }) {
   return (
     <div
       className={`flex-1 rounded-lg overflow-hidden flex flex-col bg-[var(--surface-page)] border border-[var(--border-default)] ${className}`}
-      style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
+      style={DEMO_TILE_SHADOW}
     >
       <BrowserChrome />
       <div className="flex-1 overflow-hidden relative">{children}</div>
@@ -503,7 +508,7 @@ function DraftNotes({ elapsed }) {
               {cursorLineIdx === i && (
                 <span
                   className="inline-block align-middle ml-px"
-                  style={{ width: '2px', height: '1.1em', backgroundColor: '#A8BA32', animation: 'blink 1s steps(2) infinite' }}
+                  style={{ width: '2px', height: '1.1em', backgroundColor: 'var(--color-lime-dark)', animation: 'blink 1s steps(2) infinite' }}
                 />
               )}
             </p>
@@ -830,7 +835,7 @@ function SlackThreadDemo({ active = true }) {
               cream (--surface-page) so the chat demo reads visually differently. */}
           <div
             className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[#F2F4F7] border border-[var(--border-default)] aspect-[4/3] md:aspect-[4/4.5]"
-            style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
+            style={DEMO_TILE_SHADOW}
           >
             <SlackChrome />
             <div className="flex-1 overflow-hidden relative">
@@ -987,7 +992,7 @@ function TranscriptDemo({ active = true }) {
               live REC indicator, and blinking caret — not bg color. */}
           <div
             className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[var(--surface-page)] border border-[var(--border-default)] aspect-[4/3] md:aspect-[4/4.5]"
-            style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
+            style={DEMO_TILE_SHADOW}
           >
             <TranscriptChrome />
             <div className="flex-1 overflow-hidden relative">
@@ -1144,7 +1149,7 @@ function GmailThreadDemo({ active = true }) {
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
           <div
             className="flex-1 rounded-lg overflow-hidden flex flex-col bg-[var(--surface-page)] border border-[var(--border-default)] aspect-[4/3] md:aspect-[4/4.5]"
-            style={{ boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }}
+            style={DEMO_TILE_SHADOW}
           >
             <GmailChrome />
             <div className="flex-1 overflow-hidden relative">
