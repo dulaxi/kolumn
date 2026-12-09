@@ -125,7 +125,7 @@ export default function FeaturesPage() {
           <div className="flex flex-col items-center gap-4">
             <Link
               to={closing.cta.to}
-              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
+              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
             >
               {closing.cta.label}
             </Link>

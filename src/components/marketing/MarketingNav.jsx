@@ -147,7 +147,7 @@ export default function MarketingNav() {
       aria-expanded={menuOpen}
       aria-controls="marketing-mobile-menu"
       aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-      className={`w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer${menuOpen ? ' fixed top-[18px] sm:top-6 z-[70] bg-[var(--surface-page)]' : ''}`}
+      className={`w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors cursor-pointer${menuOpen ? ' fixed top-[18px] sm:top-6 z-[70] bg-[var(--surface-page)] hover:bg-[var(--surface-raised)]' : ' hover:bg-[var(--fill-ghost-hover)]'}`}
       style={menuOpen ? { right: 'var(--page-margin)' } : undefined}
     >
       {menuOpen ? <X size={20} /> : <List size={20} />}

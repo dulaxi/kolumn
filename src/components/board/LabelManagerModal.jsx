@@ -304,7 +304,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               type="button"
               onClick={() => setNewColorOpen((v) => !v)}
               aria-label="Choose a colour"
-              className={`size-7 shrink-0 rounded-lg bg-[var(--surface-raised)] flex items-center justify-center hover:bg-[var(--fill-ghost-hover)] transition-colors`}
+              className={`size-7 shrink-0 rounded-lg bg-[var(--fill-secondary)] flex items-center justify-center hover:bg-[var(--fill-secondary-hover)] transition-colors`}
             >
               <span className={`w-4 h-4 rounded ${COLOR_DOT_CLASSES[newColor] || ''}`} />
             </button>

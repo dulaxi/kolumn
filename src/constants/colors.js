@@ -20,7 +20,7 @@ export const COLOR_DOT_CLASSES = {
   orange: 'bg-[var(--label-orange-text)]',
   yellow: 'bg-[var(--label-yellow-text)]',
   green: 'bg-[var(--label-green-text)]',
-  blue: 'bg-[var(--text-accent)]',
+  blue: 'bg-[var(--label-blue-text)]',
   purple: 'bg-[var(--label-purple-text)]',
   pink: 'bg-[var(--label-pink-text)]',
   gray: 'bg-[var(--label-gray-text)]',

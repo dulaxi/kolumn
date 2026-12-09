@@ -33,7 +33,7 @@ function MenuItem({
           : 'border-[var(--border-default)]',
       )}
     >
-      {selected && <Check className="w-2.5 h-2.5 text-white" weight="bold" />}
+      {selected && <Check className="w-2.5 h-2.5 text-[var(--surface-card)]" weight="bold" />}
     </span>
   ) : icon
 

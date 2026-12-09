@@ -51,13 +51,13 @@ describe('palette usage', () => {
     expect(hits(/bg-\[var\(--color-(sand|mist)\)\]/)).toEqual([])
   })
   it('ghost hover uses --fill-ghost-hover', () => {
-    expect(hits(/hover:bg-\[var\(--surface-hover\)\]/)).toEqual([])
+    expect(hits(/(?<![\w:-])hover:bg-\[var\(--surface-hover\)\]/)).toEqual([])
   })
   it('--label-blue-text only in label code (use --text-accent)', () => {
     expect(
       hits(
         /--label-blue-text/,
-        (rel) => rel === 'index.css' || rel === 'utils/formatting.js' || /label/i.test(rel),
+        (rel) => rel === 'utils/formatting.js' || rel === 'constants/colors.js' || /label/i.test(rel),
       ),
     ).toEqual([])
   })

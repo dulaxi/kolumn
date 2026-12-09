@@ -67,7 +67,7 @@ export default function PlanCard({
     plan.primaryCta
       ? 'bg-[var(--ink)] text-white hover:shadow-[0_0_0_2px_var(--ink)]'
       : 'bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--color-sand)] hover:border-[var(--ink)]',
-    'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--fill-ghost-hover)]',
+    'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--surface-hover)]',
   ].join(' ')
 
   // Picker: Pro's accent is the blue upsell hue (DESIGN.md §1); the other

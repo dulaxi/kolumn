@@ -19,7 +19,8 @@ function Slot({ children, className, style, ...slotProps }) {
 // Hover follows claude.com (DESIGN.md → Buttons): solid fills never change
 // colour; they grow a 2px ring of their own colour. Secondary draws its
 // border as a 1px ring so hover can step it out (1px page gap + 1px mist)
-// without shifting layout. Ghost has no edge, so it keeps a fill hover.
+// without shifting layout. Secondary also steps its fill (--fill-secondary -> -hover); ghost has no
+// edge, so it keeps a fill hover only.
 const VARIANTS = {
   primary:
     'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] ' +
