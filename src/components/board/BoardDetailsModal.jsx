@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { X } from '@phosphor-icons/react'
 
 import Modal from '../ui/Modal'
@@ -28,6 +28,7 @@ export default function BoardDetailsModal({ board, onClose }) {
   const [name, setName] = useState(board.name)
   const [icon, setIcon] = useState(board.icon)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const iconBtnRef = useRef(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -86,6 +87,7 @@ export default function BoardDetailsModal({ board, onClose }) {
         <div className="mt-1.5 flex items-stretch gap-2">
           <button
             type="button"
+            ref={iconBtnRef}
             onClick={() => setPickerOpen(true)}
             aria-label="Change board icon"
             className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-primary)]"
@@ -116,6 +118,7 @@ export default function BoardDetailsModal({ board, onClose }) {
 
       {pickerOpen && (
         <IconPicker
+          anchorRef={iconBtnRef}
           value={icon}
           onChange={(next) => { setIcon(next); setPickerOpen(false) }}
           onClose={() => setPickerOpen(false)}

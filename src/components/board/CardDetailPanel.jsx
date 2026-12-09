@@ -98,6 +98,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   // Single openMenu value: 'menu' | 'priority' | 'due' | 'assignee' | 'icon' | null
   const [openMenu, setOpenMenu, toggleMenu] = useMenuState()
   const titleRef = useRef(null)
+  const iconBtnRef = useRef(null)
   const descriptionRef = useRef(null)
   const [showLabelForm, setShowLabelForm] = useState(false)
   const [showActivity, setShowActivity] = useState(false)
@@ -350,6 +351,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
           <div className="relative shrink-0" data-menu-root>
             <button
               type="button"
+              ref={iconBtnRef}
               onClick={() => toggleMenu('icon')}
               aria-label="Change icon"
               className={ICON_BTN}
@@ -359,7 +361,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                 : <FileText className="text-[var(--text-secondary)]" />}
             </button>
             {openMenu === 'icon' && (
-              <IconPicker value={card.icon} onChange={(icon) => { updateCard(cardId, { icon }); setOpenMenu(null) }} onClose={() => setOpenMenu(null)} />
+              <IconPicker anchorRef={iconBtnRef} value={card.icon} onChange={(icon) => { updateCard(cardId, { icon }); setOpenMenu(null) }} onClose={() => setOpenMenu(null)} />
             )}
           </div>
           <span

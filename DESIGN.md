@@ -211,6 +211,22 @@ Anything else is drift.
     grouped (boards answer from the first keystroke and list as recents
     when empty, cards from 2 characters); 36px rows; key-hint footer.
     Refined 2026-12-08 (round 2, below).
+  - **Icon picker** (`IconPicker`, claude.ai's project icon picker,
+    measured 2026-12-08): a 288px popover pinned under the button that
+    opened it (callers pass `anchorRef`; it slides up to stay on screen),
+    transparent backdrop, 12px radius, 12px padding, `--surface-popover`.
+    Search is `Input variant="filled"` with a 16px glyph 10px in and text
+    at 34px; it is focused on open (blue border + halo). Grid: 8 columns
+    of 29.5px cells, 4px apart, 8px radius, 16px glyphs, in a fixed 288px
+    scroller; muted at rest, `--fill-secondary` + ink on hover, mauve wash
+    + ink when selected; the name shows above a cell after 300ms. Kolumn
+    keeps its category tabs (owner's call; claude.ai has none): a row of
+    28px tabs under a hairline, mauve-cream when current, no scrollbar
+    (the wheel scrolls it sideways), shown even while searching. "Remove
+    icon" is claude.ai's full-width 28px reset row under a hairline, only
+    when an icon is set. **Every part is a fixed height** — the old phone
+    sheet shrank to fit short categories and jumped; the sheet is now
+    `min(560px, 85dvh)` tall.
   - Settings modal: 1024×800 max, 16px radius, 32px nav rows w450, 15px
     w550 section headings, `Input variant="filled"` (28px, `--fill-field` fill, no
     border until focus). Its shell and rows were redone 2026-12-08 (round 2,
@@ -544,7 +560,10 @@ Anything else is drift.
   - **Colour:** `--text-primary` by default; `--text-secondary` for meta and
     row-trailing icons; `--text-disabled` only when disabled; meaning colours
     only for meaning (accent, danger, warning, lime success). Never
-    `--text-muted` / `--text-faint` as an icon colour.
+    `--text-muted` / `--text-faint` as an icon colour. One named exception:
+    the icon picker, whose grid, tabs and search glyph are muted until
+    hovered or selected, as claude.ai's are (owner's pick, 2026-12-08;
+    `data-icon-exempt="picker-muted"`).
 - **Workspace icons:** `CubeFocus` = all workspaces · outline `Cube` =
   Personal · filled `Cube` in the workspace color = a real workspace.
 

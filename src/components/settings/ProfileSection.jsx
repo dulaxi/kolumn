@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { User } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import { PROFILE_COLORS, resolveProfileColor } from '../../constants/colors'
@@ -14,6 +14,7 @@ export default function ProfileSection() {
   const profile = useAuthStore((s) => s.profile)
   const updateProfile = useAuthStore((s) => s.updateProfile)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const iconBtnRef = useRef(null)
   const [nameError, setNameError] = useState('')
 
   const update = async (updates) => {
@@ -49,6 +50,7 @@ export default function ProfileSection() {
         <div className="relative">
           <button
             type="button"
+            ref={iconBtnRef}
             onClick={() => setPickerOpen((v) => !v)}
             aria-label="Change avatar icon"
             aria-expanded={pickerOpen}
@@ -65,6 +67,7 @@ export default function ProfileSection() {
           </button>
           {pickerOpen && (
             <IconPicker
+              anchorRef={iconBtnRef}
               value={profile?.icon}
               onChange={(iconName) => {
                 update({ icon: iconName })

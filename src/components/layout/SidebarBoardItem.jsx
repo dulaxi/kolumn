@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
@@ -31,6 +32,7 @@ export default function SidebarBoardItem({
   onCancelRename,
   onStartRename,
 }) {
+  const pickerAnchorRef = useRef(null)
   const iconColor = active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
   const iconWeight = active ? 'fill' : 'regular'
 
@@ -161,9 +163,13 @@ export default function SidebarBoardItem({
         </span>
       )}
 
+      {/* The picker pins itself under this zero-height marker at the row's
+          bottom-left edge. */}
+      <span ref={pickerAnchorRef} aria-hidden="true" className="absolute left-0 top-full w-0 h-0" />
       {iconPickerOpen && (
-        <div className="absolute left-0 top-full z-40" onClick={(e) => e.stopPropagation()}>
+        <div onClick={(e) => e.stopPropagation()}>
           <IconPicker
+            anchorRef={pickerAnchorRef}
             value={board.icon}
             onChange={(icon) => onUpdateIcon?.(board.id, icon)}
             onClose={() => onToggleIconPicker?.(null)}
