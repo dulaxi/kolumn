@@ -83,4 +83,30 @@ describe('LabelAutocomplete', () => {
     fireEvent.keyDown(screen.getByPlaceholderText('/label'), { key: 'Escape' })
     expect(onClose).toHaveBeenCalled()
   })
+
+  describe('menu variant (card dialog)', () => {
+    const menu = (props = {}) =>
+      render(<LabelAutocomplete variant="menu" boardId="B1" excludeIds={[]} onPick={() => {}} onCreate={() => {}} onManage={() => {}} {...props} />)
+
+    it('puts the search inside the panel and lists every label before typing', () => {
+      menu()
+      const input = screen.getByRole('textbox', { name: 'Search or create a label' })
+      expect(input.closest('[data-menu-root]')).toBe(screen.getByText('Manage labels').closest('[data-menu-root]'))
+      expect(screen.getByText('Frontend')).toBeTruthy()
+      expect(screen.getByText('Bug')).toBeTruthy()
+    })
+
+    it('creates with the first colour the board is not using, and shows no swatches', () => {
+      const onCreate = vi.fn()
+      menu({ onCreate })
+      const input = screen.getByRole('textbox', { name: 'Search or create a label' })
+      fireEvent.change(input, { target: { value: 'Launch' } })
+      expect(screen.queryByRole('button', { name: /^Use / })).toBeNull()
+      expect(screen.getByText('Create \u201cLaunch\u201d')).toBeTruthy()
+      fireEvent.keyDown(input, { key: 'Enter' })
+      const used = ['blue', 'green', 'red']
+      expect(onCreate).toHaveBeenCalledTimes(1)
+      expect(used).not.toContain(onCreate.mock.calls[0][1])
+    })
+  })
 })

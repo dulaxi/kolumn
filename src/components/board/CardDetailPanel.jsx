@@ -101,6 +101,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   const iconBtnRef = useRef(null)
   const descriptionRef = useRef(null)
   const [showLabelForm, setShowLabelForm] = useState(false)
+  const labelBtnRef = useRef(null)
   const [showActivity, setShowActivity] = useState(false)
   const [closing, setClosing] = useState(false)
   // Legacy assignee fallback preserved — formDataRef initialization below still needs this local
@@ -457,8 +458,27 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             placement="bottom-start"
           />
 
-          {showLabelForm ? (
+          {/* + stays a + and anchors a menu with search (owner's pick B2,
+              2026-12-09), like the assignee picker. mousedown is swallowed
+              while open so the search's blur closes the menu and the click
+              doesn't instantly reopen it. */}
+          <Tooltip content="Add label" disabled={showLabelForm}>
+            <button
+              ref={labelBtnRef}
+              type="button"
+              onMouseDown={(e) => { if (showLabelForm) e.preventDefault() }}
+              onClick={() => setShowLabelForm((v) => !v)}
+              aria-label="Add label"
+              aria-expanded={showLabelForm}
+              className={ICON_BTN}
+            >
+              <Plus size={16} className="text-[var(--text-secondary)]" />
+            </button>
+          </Tooltip>
+          {showLabelForm && (
             <LabelAutocomplete
+              variant="menu"
+              anchorRef={labelBtnRef}
               boardId={card.board_id}
               excludeIds={labels.map((l) => l.id)}
               onPick={(l) => { addLabelToCard(cardId, l.text, l.color); setShowLabelForm(false) }}
@@ -468,15 +488,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                 window.dispatchEvent(new CustomEvent('kolumn:open-label-manager'))
               }}
               onClose={() => setShowLabelForm(false)}
-              placeholder="Label"
-              inputClassName="h-7 w-32 px-2.5 rounded-lg bg-[var(--surface-raised)] text-sm text-[var(--text-primary)] lowercase focus:outline-none placeholder-[var(--text-faint)]"
             />
-          ) : (
-            <Tooltip content="Add label">
-              <button type="button" onClick={() => setShowLabelForm(true)} aria-label="Add label" className={ICON_BTN}>
-                <Plus size={16} className="text-[var(--text-secondary)]" />
-              </button>
-            </Tooltip>
           )}
         </div>
 

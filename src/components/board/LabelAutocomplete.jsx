@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, forwardRef, useImperativeHandle, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
-import { Tag } from '@phosphor-icons/react'
+import { MagnifyingGlass, Plus, Tag } from '@phosphor-icons/react'
 import { useBoardStore } from '../../store/boardStore'
 import { selectBoardLabels } from '../../store/selectors'
 import { LABEL_COLORS, COLOR_DOT_CLASSES } from '../../constants/colors'
@@ -19,14 +19,31 @@ function fuzzyScore(text, query) {
 // chip-shaped one so it sits in its property row.
 const DEFAULT_INPUT = 'text-xs text-[var(--text-secondary)] lowercase bg-transparent border-none focus:outline-none w-24 placeholder-[var(--text-faint)]'
 
+// The standard menu row (claude.ai's, as Menu.Item): 28px, 14px / 450, ink.
+const ROW = 'w-full flex items-center gap-2 h-7 px-2.5 text-sm font-[450] rounded-lg text-left text-[var(--text-primary)]'
+const DIVIDER = 'h-px bg-[var(--border-subtle)] my-1 mx-2.5'
+
+// `variant="menu"` (the card dialog, owner's pick B2 2026-12-09): the
+// caller keeps its + button and passes it as `anchorRef`; the search lives
+// inside the panel as the bare menu-with-search row, like the assignee
+// picker. New labels take the first colour the board isn't using yet — no
+// swatch row; recolour in Manage labels. The default "inline" variant is
+// the new-card editor's typed /label field and keeps its swatches.
 const LabelAutocomplete = forwardRef(function LabelAutocomplete(
-  { boardId, excludeIds = [], onPick, onCreate, onManage, onClose, inputClassName = DEFAULT_INPUT, placeholder = '/label' },
+  { boardId, excludeIds = [], onPick, onCreate, onManage, onClose, inputClassName = DEFAULT_INPUT, placeholder = '/label', variant = 'inline', anchorRef },
   ref,
 ) {
+  const isMenu = variant === 'menu'
   const [query, setQuery] = useState('')
   const [highlight, setHighlight] = useState(0)
-  const [newColor, setNewColor] = useState('blue')
   const allLabels = useBoardStore(selectBoardLabels(boardId))
+  const [pickedColor, setPickedColor] = useState(null)
+  const autoColor = useMemo(() => {
+    const used = new Set(allLabels.map((l) => l.color))
+    return LABEL_COLORS.find((c) => !used.has(c)) || LABEL_COLORS[allLabels.length % LABEL_COLORS.length]
+  }, [allLabels])
+  const newColor = pickedColor || (isMenu ? autoColor : 'blue')
+  const setNewColor = setPickedColor
   const inputRef = useRef(null)
 
   // The dropdown portals to body (fixed) so the column's scroll container
@@ -38,7 +55,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
   const PANEL_W = 220
 
   const updatePosition = useCallback(() => {
-    const a = wrapRef.current
+    const a = anchorRef?.current || wrapRef.current
     if (!a) return
     const r = a.getBoundingClientRect()
     const gap = 6
@@ -53,7 +70,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
     setCoords((prev) =>
       prev && prev.top === next.top && prev.bottom === next.bottom && prev.left === next.left ? prev : next
     )
-  }, [])
+  }, [anchorRef])
 
   useEffect(() => {
     const onMove = () => updatePosition()
@@ -138,97 +155,112 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
     },
   }), [filtered, highlight, query, newColor, exactMatch]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const showCreate = Boolean(query.trim() && !exactMatch)
+
+  const input = (
+    <input
+      ref={inputRef}
+      value={query}
+      onChange={(e) => { setQuery(e.target.value); setHighlight(0) }}
+      onBlur={handleBlur}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') { e.preventDefault(); handleEnter() }
+        else if (e.key === 'Escape') { e.preventDefault(); onClose?.() }
+        else if (e.key === 'ArrowDown') { setHighlight((h) => Math.min(h + 1, filtered.length - 1)) }
+        else if (e.key === 'ArrowUp')   { setHighlight((h) => Math.max(h - 1, 0)) }
+      }}
+      placeholder={isMenu ? 'Search or create a label' : placeholder}
+      aria-label={isMenu ? 'Search or create a label' : undefined}
+      autoFocus
+      className={isMenu
+        ? 'w-full h-7 pl-8 pr-2.5 text-sm bg-transparent border-0 focus:outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)]'
+        : inputClassName}
+    />
+  )
+
   return (
     <div ref={wrapRef} className="relative" data-menu-root>
-      <input
-        ref={inputRef}
-        value={query}
-        onChange={(e) => { setQuery(e.target.value); setHighlight(0) }}
-        onBlur={handleBlur}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') { e.preventDefault(); handleEnter() }
-          else if (e.key === 'Escape') { e.preventDefault(); onClose?.() }
-          else if (e.key === 'ArrowDown') { setHighlight((h) => Math.min(h + 1, filtered.length - 1)) }
-          else if (e.key === 'ArrowUp')   { setHighlight((h) => Math.max(h - 1, 0)) }
-        }}
-        placeholder={placeholder}
-        autoFocus
-        className={inputClassName}
-      />
+      {!isMenu && input}
       {/* Standard dropdown surface (PANEL_BASE in ui/Popover) — kept outside
           Popover because this combobox is "open while mounted" and its
-          blur/commit wiring owns the close lifecycle. Anatomy mirrors
-          WorkspaceDropdown: inset rounded rows, sectioned footer action.
-          Portaled to body: mounted off-screen until first measure so the
-          flip/clamp math always sees a real panel height. */}
+          blur/commit wiring owns the close lifecycle. Portaled to body:
+          mounted off-screen until first measure so the flip/clamp math
+          always sees a real panel height. */}
       {createPortal(
       <div
         ref={panelRef}
         data-menu-root
         style={{ position: 'fixed', ...(coords || { top: -9999, left: -9999 }) }}
-        className="z-50 w-[220px] bg-[var(--surface-popover)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden">
+        className={`z-50 ${isMenu ? 'w-[224px]' : 'w-[220px]'} p-1.5 bg-[var(--surface-popover)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden`}>
+        {isMenu && (
+          <div className={`relative -mx-1.5 px-1.5 pb-1.5 ${filtered.length || showCreate ? 'mb-1' : ''} border-b border-[var(--border-subtle)]`}>
+            <MagnifyingGlass size={16} data-icon-exempt="picker-muted" aria-hidden className="absolute left-4 top-1.5 text-[var(--text-muted)] pointer-events-none" />
+            {input}
+          </div>
+        )}
         {filtered.length > 0 && (
-          <div className="max-h-[224px] overflow-y-auto p-1">
+          <div className="max-h-[224px] overflow-y-auto subtle-scrollbar">
             {filtered.map((l, i) => (
               <button
                 key={l.id}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setHighlight(i)}
                 onClick={() => { onPick(l); setQuery(''); setHighlight(0) }}
-                className={`w-full flex items-center gap-2 h-8 px-2 text-sm rounded-lg text-left ${
-                  i === highlight ? 'bg-[var(--surface-raised)]' : 'hover:bg-[var(--surface-raised)]'
-                }`}
+                className={`${ROW} ${i === highlight ? 'bg-[var(--fill-ghost-hover)]' : ''}`}
               >
                 <span className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || ''}`} />
-                <span className="text-[var(--text-secondary)] lowercase truncate">{l.text}</span>
+                <span className="capitalize truncate">{l.text}</span>
               </button>
             ))}
           </div>
         )}
-        {query.trim() && !exactMatch && (
-          <div className={`p-1 ${filtered.length > 0 ? 'border-t border-[var(--border-subtle)]' : ''}`}>
+        {showCreate && (
+          <>
+            {filtered.length > 0 && <div role="separator" className={DIVIDER} />}
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => { onCreate(query.trim(), newColor); setQuery(''); setHighlight(0) }}
-              className="w-full flex items-center gap-2 h-8 px-2 text-sm rounded-lg text-left hover:bg-[var(--surface-raised)]"
+              className={`${ROW} hover:bg-[var(--fill-ghost-hover)]`}
             >
-              <span className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[newColor]}`} />
-              <span className="text-[var(--text-faint)] shrink-0">Create</span>
-              <span className="text-[var(--text-secondary)] lowercase truncate">/{query.trim()}</span>
+              {isMenu
+                ? <span className="w-4 h-4 flex items-center justify-center shrink-0"><Plus size={16} /></span>
+                : <span className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[newColor]}`} />}
+              <span className="truncate">Create “{query.trim()}”</span>
             </button>
-            <div className="flex items-center justify-start gap-1.5 px-2 pb-1.5 pt-1.5">
-              {LABEL_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={(e) => { e.stopPropagation(); setNewColor(c) }}
-                  aria-label={`Use ${c}`}
-                  className={`w-3 h-3 rounded-full ${COLOR_DOT_CLASSES[c]} ${
-                    newColor === c
-                      ? 'ring-1 ring-offset-1 ring-offset-[var(--surface-popover)] ring-[var(--ink)]'
-                      : ''
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
+            {!isMenu && (
+              <div className="flex items-center justify-start gap-1.5 px-2.5 pb-1.5 pt-1.5">
+                {LABEL_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => { e.stopPropagation(); setNewColor(c) }}
+                    aria-label={`Use ${c}`}
+                    className={`w-3 h-3 rounded-full ${COLOR_DOT_CLASSES[c]} ${
+                      newColor === c
+                        ? 'ring-1 ring-offset-1 ring-offset-[var(--surface-popover)] ring-[var(--ink)]'
+                        : ''
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
-        {/* Footer action — same shape as WorkspaceDropdown's "Manage workspaces" */}
-        <div className={`p-1 ${filtered.length > 0 || (query.trim() && !exactMatch) ? 'border-t border-[var(--border-subtle)]' : ''}`}>
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => onManage()}
-            className="w-full flex items-center gap-2 h-8 px-2 text-sm rounded-lg text-left text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
-          >
-            <span className="w-4 h-4 flex items-center justify-center shrink-0">
-              <Tag className="w-4 h-4" />
-            </span>
-            <span className="truncate">Manage labels</span>
-          </button>
-        </div>
+        {(filtered.length > 0 || showCreate) && <div role="separator" className={DIVIDER} />}
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onManage()}
+          className={`${ROW} hover:bg-[var(--fill-ghost-hover)]`}
+        >
+          <span className="w-4 h-4 flex items-center justify-center shrink-0">
+            <Tag size={16} />
+          </span>
+          <span className="truncate">Manage labels</span>
+        </button>
       </div>,
       document.body,
       )}

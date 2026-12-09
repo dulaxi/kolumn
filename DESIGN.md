@@ -337,6 +337,20 @@ Anything else is drift.
     from the rows by a hairline the panel's full width. Rows are menu rows
     (28px, 14px / 450, 10px side padding); the bottom action ("Clear all")
     is an ordinary ink row under a divider, not a grey one.
+  - The card's **label adder** is the same menu (owner's pick B2,
+    2026-12-09): the + stays a + and opens it; rows are a colour dot and
+    the label, then "Create “x”" and "Manage labels". A new label
+    takes the first colour the board isn't using — no swatch row; recolour
+    in the label manager. The new-card editor's typed `/label` field keeps
+    its inline input and swatches but uses the same menu rows.
+  - **Activity log** (owner's pick A2, 2026-12-09): type filters are the
+    28px soft-fill chips (`--fill-secondary`, 8px radius, 14px / 450),
+    mauve-cream when on, several at once; rows are 14px. claude.ai's
+    equivalent (Recents) uses single-select underline tabs — kept multi-select
+    on purpose. Times stay JetBrains Mono.
+  - Board filter menus and the label manager were checked against
+    claude.ai the same day and already match (shared Menu rows; the dialog
+    standard).
   - **Calendar** (`ui/Calendar`; claude.ai has none, so Kolumn's scales):
     weekday letters 12px, the smallest text step (were 10px); Clear and
     Today are `Button size="sm"` at their documented 450 (2026-12-09).

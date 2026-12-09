@@ -145,18 +145,20 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
           </button>
         </div>
 
-        {/* Type filter chips — multi-select, empty = all */}
-        <div className="flex items-center gap-1.5 flex-wrap mt-3 mb-2">
+        {/* Type filter chips — multi-select, empty = all. Kolumn's 28px
+            soft-fill chips; a chip that's on is mauve-cream (owner's pick
+            A2, 2026-12-09). */}
+        <div className="flex items-center gap-1 flex-wrap mt-3 mb-2">
           {ACTIVITY_GROUPS.map((g) => (
             <button
               key={g.key}
               type="button"
               onClick={() => toggleGroup(g.key)}
               aria-pressed={activeGroups.has(g.key)}
-              className={`h-6 px-2 rounded-full border text-xs transition-colors cursor-pointer ${
+              className={`h-7 px-2.5 rounded-lg text-sm font-[450] text-[var(--text-primary)] transition-colors cursor-pointer ${
                 activeGroups.has(g.key)
-                  ? 'bg-[var(--color-mauve-cream)] border-[var(--color-mauve)] text-[var(--text-primary)]'
-                  : 'border-[var(--color-sand)] text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:border-[var(--ink-soft)]'
+                  ? 'bg-[var(--color-mauve-cream)]'
+                  : 'bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)]'
               }`}
             >
               {g.label}
@@ -188,7 +190,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                     <span className="shrink-0 w-7 flex items-center justify-center text-[var(--text-muted)]">
                       <ActionIcon size={16} />
                     </span>
-                    <div className="flex-1 min-w-0 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                    <div className="flex-1 min-w-0 text-sm leading-relaxed text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{row.actor_name}</span>{' '}
                       {cardScope
                         ? (VERB_PHRASES[row.action] || row.action).replace(/ (of|to|on)$/, '')
