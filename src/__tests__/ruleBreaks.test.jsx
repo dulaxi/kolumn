@@ -85,6 +85,9 @@ describe('Task 8b fix · marketing nav height', () => {
     expect(css).toMatch(/@media \(min-width: 1104px\) \{\s*:root \{ --mk-nav-h: 88px; \}/)
     const nav = src('components/marketing/MarketingNav.jsx')
     expect(nav).toContain('py-4 sm:py-6')
+    // the open-menu toggle sits at the bar's padding, so it doesn't jump
+    expect(nav).toContain('fixed top-4 sm:top-6')
+    expect(nav).not.toContain('top-[18px]')
     expect(nav).toContain('top-(--mk-nav-h)')
     expect(src('components/marketing/CompareTable.jsx')).toContain('sticky top-(--mk-nav-h)')
   })
