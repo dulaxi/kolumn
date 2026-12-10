@@ -723,7 +723,8 @@ Anything else is drift.
 `src/components/ui/`: `Button`, `Input`, `Textarea`, `Select`, `Checkbox`,
 `Switch`, `Field`, `Kbd`, `Badge`, `ListRow`, `Card`, `Stack` / `Row`,
 `Modal`, `Popover`, `Menu`, `Tooltip`, `Skeleton`, `SegmentedControl`,
-`Avatar`, `InlineNotice`, `FieldError`, `EmptyState`, `NotFoundState`.
+`Avatar`, `InlineNotice`, `FieldError`, `EmptyState`, `NotFoundState`,
+`Tabs`, `Progress`, `Breadcrumb`, `CodeBlock`, `ScrollToLatest`.
 No `ui/` file imports a store or `src/lib/env.js`, and nothing it reaches
 imports `lib/env` or `lib/supabase` (prerender; `uiImportGraph.test.js`).
 A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
@@ -774,6 +775,54 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   24). Not the kanban card.
 - **`Stack` / `Row`** — flex column / centred row spaced by `--gap-xs…xl`
   (8 / 12 / 16 / 28 / 40); `as` sets the element.
+
+- **From the claude.ai sheet** (2026-12-10, measured in
+  `docs/design-sheets/claude-design-system.pdf`; gallery
+  `docs/design-sheets/parity/components-6b-*.png`):
+  - `Tabs` — claude.ai's underline tabs: 28px, 12px sides, 14px w450,
+    8px top corners, 2px apart. Selected = `--text-primary` over a 2px
+    `--ink` underline as wide as the label (claude.ai's capture), no fill;
+    idle = secondary, primary on hover. A `count` sits after the label in
+    secondary. Tablist with a roving tabindex: ← → select and wrap,
+    Home / End jump. Focus = the blue flush ring.
+  - `Progress` — claude.ai's usage meter: an 8px pill (`sm` 4px for a card
+    face), 1px `--border-subtle` inset ring. Neutral: `--fill-secondary`
+    track, `--ink` bar. `warning` (honey) and `danger` (red) put the bar on
+    a 12% `color-mix` tint of itself, as claude.ai does. claude.ai's blue
+    credit bar is not carried over (blue = links / focus). `label` is 13px
+    secondary after the bar and the bar's `aria-valuetext`. No fill
+    animation (width is not a motion property, §7).
+  - `Menu.Item description` — claude.ai's model picker row: 12px secondary
+    second line, the row grows to 46px (4px top / 6px bottom; claude.ai's
+    5px bottom is no step). Opt-in: a row without it is unchanged. The
+    chosen tick stays lime (claude.ai's is blue; blue is focus here).
+  - `Menu.Sub` — a row with a trailing caret that opens a nested panel
+    (the menu surface: `--surface-popover`, 14px, ring + overlay shadow) to
+    its right, flipping left at the viewport edge. Hover opens / leaving
+    closes after `SUBMENU_HOVER_MS` (150, = `--dur-overlay-in`); click
+    opens (never toggles shut under the pointer); → opens and focuses its first row, ↑ ↓ move, ← or Escape
+    close only the submenu and return focus to its row (Popover steps
+    aside while a submenu is open). Positioned inside the parent panel, so
+    it can't live in a scrolling list (Select).
+  - `Breadcrumb` — 14px; earlier crumbs secondary (primary on hover), "/"
+    secondary, the current page primary with `aria-current="page"`;
+    `trailing` holds the ⋯ menu at the crumb. The header's border and right
+    tools are the caller's.
+  - `CodeBlock` — claude.ai's code card on Kolumn's scales: 12px radius,
+    `--surface-card`, 1px `--border-subtle` (claude.ai 0.5px 8%); header =
+    language 12px secondary + a ghost 28px copy `Button` (16px icon, Check
+    in lime for `COPY_FEEDBACK_MS`; a failed copy is `showToast.error`);
+    body 13px JetBrains Mono, `leading-relaxed`, `--pad-md` sides
+    (claude.ai 14px). No syntax colours yet. `INLINE_CODE`: 13px mono,
+    `--fill-field`, 6px radius (claude.ai 4px → the smallest step), 4px /
+    1px padding. Not yet adopted by the chat's `MarkdownRenderer` (its
+    block has no header row, so a swap is a visible change — owner's call).
+  - `ScrollToLatest` — claude.ai's 36px round "jump to latest": the menu
+    surface (`--surface-popover` + `--overlay-ring` + `--shadow-overlay`;
+    claude.ai's is 80% page, translucent), 20px `ArrowDown`, hover
+    `--surface-raised`. Fades with `.animate-fade-in-overlay` /
+    `-out-overlay` (overlay durations; in both reduced-motion lists) and
+    unmounts after `OVERLAY_EXIT_MS`. It does not watch scroll.
 
 - **Buttons:** `primary` (ink) · `secondary` · `ghost` · `destructive` (red).
   No lime variant — it was removed and must not come back.

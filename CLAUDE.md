@@ -109,7 +109,7 @@ src/
 │   │   ├── Input.jsx               # Bordered field, leading-icon + error states
 │   │   ├── Modal.jsx               # Portal, focus trap, body scroll lock, stacked-modal aware
 │   │   ├── Popover.jsx             # Anchored overlay with click-outside + escape
-│   │   ├── Menu.jsx                # Popover + Item/Divider/Label sub-components
+│   │   ├── Menu.jsx                # Popover + Item/Divider/Label/Sub sub-components
 │   │   ├── Tooltip.jsx             # Hover/focus tip — replaces title= attributes
 │   │   ├── Skeleton.jsx            # Default + ai-shimmer tones
 │   │   └── SegmentedControl.jsx    # Radiogroup toggle, sliding thumb
@@ -210,7 +210,7 @@ rules they encoded live on in this file and the components themselves.)
 | `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |
 | `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `closeOnEscape`, `closeOnOutsideClick`. |
-| `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`), `Menu.Divider`, `Menu.Label`. |
+| `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`, `description` — opt-in 12px secondary second line), `Menu.Divider`, `Menu.Label`, `Menu.Sub` (`label`, `icon`, `disabled`; hover/click/→ opens, ←/Escape closes only it, flips left at the viewport edge; parent panel must not scroll). |
 | `Tooltip`  | `content`, `placement`, `delay` (default 300ms), `disabled`. Wraps a single child. |
 | `Skeleton` | `variant` (block/line/circle/pill), `tone` (default/ai), `width`, `height`. |
 | `SegmentedControl` | `options` (`[{value, label?, icon?, ariaLabel?}]`), `value`, `onChange`, `ariaLabel`. Radiogroup semantics, sliding thumb. |
@@ -226,6 +226,11 @@ rules they encoded live on in this file and the components themselves.)
 | `ListRow` | `icon?`, `title`, `description?`, `trailing?`, `onClick?`, `selected?`. 32px row, ghost hover, mauve-cream selected. |
 | `Card` | `variant` (surface / raised / outline), `padding` (sm / md / lg = `--pad-md/lg/xl`), `as`. 12px radius. Not the kanban card. |
 | `Stack` / `Row` | `gap` (xs…xl = `--gap-*`), `as`. Column / centred row. |
+| `Tabs` | `value`, `onValueChange`, `items` (`[{value,label,count?}]`), `ariaLabel`. claude.ai underline tabs: 28px, 2px ink underline under the label; tablist, roving tabindex, ←/→ (wrap), Home/End. |
+| `Progress` | `value`, `max` (100), `tone` (neutral/warning/danger), `size` (sm 4px / md 8px), `label?` (13px secondary, becomes `aria-valuetext`). `role="progressbar"`; name it with `aria-label`. |
+| `Breadcrumb` | `items` (`[{label, href?, onClick?}]`), `trailing?` (the ⋯ menu). `nav` + `ol`; earlier crumbs secondary, "/" secondary, last crumb primary `aria-current="page"`. |
+| `CodeBlock` | `code`, `language?`. 12px-radius card, language + ghost copy button (Copy → Check for `COPY_FEEDBACK_MS`, error toast on failure), 13px mono body. Also exports `INLINE_CODE` (class string for inline `<code>`). |
+| `ScrollToLatest` | `visible`, `onClick`, `label` ('Jump to latest'). 36px round floating button, fades on overlay tokens (reduced-motion aware). Presentational: the caller observes scroll and positions it. |
 
 ### Other shared helpers
 

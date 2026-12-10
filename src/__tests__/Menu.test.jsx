@@ -1,8 +1,10 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
 import { useState } from 'react'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Menu from '../components/ui/Menu'
+import { SUBMENU_HOVER_MS } from '../constants/motion'
+import { renderDark, hardcodedColours } from './uiDarkTheme'
 
 afterEach(() => cleanup())
 
@@ -87,5 +89,177 @@ describe('Menu', () => {
       />,
     )
     expect(screen.getByText('Section')).toBeTruthy()
+  })
+})
+
+// ---- Task 6b: two-line items (claude.ai model picker) and submenus --------
+// Appended; the tests above are unchanged.
+const tokens = (el) => el.className.split(/\s+/)
+
+describe('Menu.Item description', () => {
+  test('without description the row is the 28px one-line row', () => {
+    render(<MenuHarness panel={<Menu.Item onSelect={() => {}}>Plain</Menu.Item>} />)
+    const row = screen.getByText('Plain').closest('button')
+    expect(tokens(row)).toContain('h-control')
+    expect(row).not.toHaveAttribute('data-has-description')
+  })
+
+  test('description adds a 12px secondary second line and lets the row grow', () => {
+    render(
+      <MenuHarness
+        panel={<Menu.Item description="For complex work" onSelect={() => {}}>Opus</Menu.Item>}
+      />,
+    )
+    const row = screen.getByText('Opus').closest('button')
+    expect(tokens(row)).not.toContain('h-control')
+    expect(tokens(row)).toContain('min-h-control')
+    expect(row).toHaveAttribute('data-has-description')
+    const desc = screen.getByText('For complex work')
+    for (const k of ['text-caption', 'text-[var(--text-secondary)]']) expect(tokens(desc)).toContain(k)
+    expect(row).toContainElement(desc)
+  })
+})
+
+function SubHarness({ onPick = () => {} }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <Menu
+      open={open}
+      onOpenChange={setOpen}
+      panel={
+        <>
+          <Menu.Item onSelect={() => {}}>Rename</Menu.Item>
+          <Menu.Sub label="Move to">
+            <Menu.Item onSelect={() => onPick('todo')}>To do</Menu.Item>
+            <Menu.Item onSelect={() => onPick('done')}>Done</Menu.Item>
+          </Menu.Sub>
+        </>
+      }
+    >
+      <button type="button">Trigger</button>
+    </Menu>
+  )
+}
+
+describe('Menu.Sub', () => {
+  const subTrigger = () => screen.getByRole('button', { name: /Move to/ })
+
+  test('is a menu row with a trailing caret that announces a submenu, closed at rest', () => {
+    render(<SubHarness />)
+    const t = subTrigger()
+    expect(t).toHaveAttribute('aria-haspopup', 'menu')
+    expect(t).toHaveAttribute('aria-expanded', 'false')
+    expect(tokens(t)).toContain('h-control')
+    expect(t.querySelector('svg')).not.toBeNull()
+    expect(screen.queryByText('To do')).toBeNull()
+  })
+
+  test('hover opens after the hover delay, leaving closes', () => {
+    vi.useFakeTimers()
+    try {
+      render(<SubHarness />)
+      fireEvent.mouseEnter(subTrigger().parentElement)
+      expect(screen.queryByText('To do')).toBeNull()
+      act(() => { vi.advanceTimersByTime(SUBMENU_HOVER_MS) })
+      expect(screen.getByText('To do')).toBeInTheDocument()
+      expect(subTrigger()).toHaveAttribute('aria-expanded', 'true')
+      fireEvent.mouseLeave(subTrigger().parentElement)
+      act(() => { vi.advanceTimersByTime(SUBMENU_HOVER_MS) })
+      expect(screen.queryByText('To do')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('click opens it (and a second click keeps it open)', async () => {
+    render(<SubHarness />)
+    await userEvent.click(subTrigger())
+    expect(screen.getByText('To do')).toBeInTheDocument()
+    await userEvent.click(subTrigger())
+    expect(screen.getByText('To do')).toBeInTheDocument()
+  })
+
+  test('ArrowRight opens it and focuses its first item', () => {
+    render(<SubHarness />)
+    subTrigger().focus()
+    fireEvent.keyDown(subTrigger(), { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(screen.getByText('To do').closest('button'))
+  })
+
+  test('ArrowDown / ArrowUp move inside the submenu', () => {
+    render(<SubHarness />)
+    fireEvent.keyDown(subTrigger(), { key: 'ArrowRight' })
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(screen.getByText('Done').closest('button'))
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(screen.getByText('To do').closest('button'))
+  })
+
+  test('ArrowLeft closes only the submenu and returns focus to its row', () => {
+    render(<SubHarness />)
+    fireEvent.keyDown(subTrigger(), { key: 'ArrowRight' })
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowLeft' })
+    expect(screen.queryByText('To do')).toBeNull()
+    expect(screen.getByText('Rename')).toBeInTheDocument()
+    expect(document.activeElement).toBe(subTrigger())
+  })
+
+  test('Escape closes only the submenu; a second Escape closes the menu', () => {
+    render(<SubHarness />)
+    fireEvent.keyDown(subTrigger(), { key: 'ArrowRight' })
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    expect(screen.queryByText('To do')).toBeNull()
+    expect(screen.getByText('Rename')).toBeInTheDocument()
+    expect(document.activeElement).toBe(subTrigger())
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    // Popover's deferred unmount: the panel is on its way out.
+    expect(screen.getByText('Rename').closest('[role="dialog"]').className).toMatch(/animate-dropdown-out/)
+  })
+
+  test('an item in the submenu fires its onSelect', async () => {
+    const onPick = vi.fn()
+    render(<SubHarness onPick={onPick} />)
+    await userEvent.click(subTrigger())
+    await userEvent.click(screen.getByText('Done'))
+    expect(onPick).toHaveBeenCalledWith('done')
+  })
+
+  test('opens to the right, flipping left when the viewport has no room', () => {
+    render(<SubHarness />)
+    fireEvent.keyDown(subTrigger(), { key: 'ArrowRight' })
+    expect(tokens(screen.getByRole('menu'))).toContain('left-full')
+    cleanup()
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      left: window.innerWidth - 100, right: window.innerWidth - 10, top: 0, bottom: 28, width: 90, height: 28, x: 0, y: 0,
+    })
+    try {
+      render(<SubHarness />)
+      fireEvent.keyDown(subTrigger(), { key: 'ArrowRight' })
+      expect(tokens(screen.getByRole('menu'))).toContain('right-full')
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  test('the submenu panel is the menu surface: popover fill, 14px radius, ring + overlay shadow', () => {
+    render(<SubHarness />)
+    fireEvent.keyDown(subTrigger(), { key: 'ArrowRight' })
+    const c = tokens(screen.getByRole('menu'))
+    for (const k of ['bg-[var(--surface-popover)]', 'rounded-menu', 'shadow-[var(--overlay-ring),var(--shadow-overlay)]']) expect(c).toContain(k)
+  })
+
+  test('description and submenu have no hardcoded colour in the dark theme', () => {
+    const { theme } = renderDark(
+      <Menu open onOpenChange={() => {}} panel={
+        <>
+          <Menu.Item description="d" onSelect={() => {}}>A</Menu.Item>
+          <Menu.Sub label="More" icon={<span />}><Menu.Item onSelect={() => {}}>B</Menu.Item></Menu.Sub>
+        </>
+      }>
+        <button type="button">t</button>
+      </Menu>,
+    )
+    fireEvent.keyDown(screen.getByRole('button', { name: /More/ }), { key: 'ArrowRight' })
+    expect(hardcodedColours(theme)).toEqual([])
   })
 })

@@ -552,6 +552,15 @@ html, body {
   animation: dropdownOut var(--dur-overlay-out) ease-in forwards;
 }
 
+/* ScrollToLatest (and any small floating control) fades in / out on the
+   overlay durations. Opacity only. */
+.animate-fade-in-overlay {
+  animation: fadeIn var(--dur-overlay-in) ease-out;
+}
+.animate-fade-out-overlay {
+  animation: fadeOut var(--dur-overlay-out) ease-in forwards;
+}
+
 /* Marketing nav (DESIGN.md §9, claude.com, decided 2026-12-07).
    Dropdown: slides down 8px on open (enter only; exit keeps the shared
    dropdownOut), and the other links dim while one is hovered.
@@ -836,6 +845,7 @@ html, body {
   :root:not([data-motion="full"]) .drawer-motion { transition: none !important; }
   :root:not([data-motion="full"]) :is(
     .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
+    .animate-fade-in-overlay, .animate-fade-out-overlay,
     .ghost-slot, .animate-slide-in-right, .animate-rise-in,
     .animate-fade-through-out, .animate-fade-through-in,
     .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
@@ -851,6 +861,7 @@ html, body {
 :root[data-motion="reduced"] .drawer-motion { transition: none !important; }
 :root[data-motion="reduced"] :is(
   .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
+  .animate-fade-in-overlay, .animate-fade-out-overlay,
   .ghost-slot, .animate-slide-in-right, .animate-rise-in,
   .animate-fade-through-out, .animate-fade-through-in,
   .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
@@ -878,6 +889,8 @@ html, body {
 [data-sheet] [data-menu-item] {
   height: 40px; font-size: 15px; line-height: 22px; border-radius: 10px;
 }
+/* A two-line row (Menu.Item description) grows past the sheet's 40px. */
+[data-sheet] [data-menu-item][data-has-description] { height: auto; min-height: 40px; }
 
 @keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes sheetOut { from { transform: none; } to { transform: translateY(100%); } }
