@@ -183,7 +183,7 @@ function Plans({ plans }) {
             <div>
               <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{plan.body}</p>
               {plan.cta && (
-                <Button asChild size="md" className="mt-4">
+                <Button asChild size="marketing" className="mt-4">
                   <Link to={plan.cta.to}>{plan.cta.label}</Link>
                 </Button>
               )}

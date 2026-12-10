@@ -63,7 +63,7 @@ export default function WorkspaceHeader({
           disabled={!isOwner}
           // Icon tile: raised fill, no border (the card face's tile, at page
           // scale); the owner's hover deepens the fill.
-          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] ${
+          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[var(--focus-halo)] focus-visible:outline-[var(--border-focus)] ${
             isOwner ? 'hover:bg-[var(--fill-ghost-hover)] cursor-pointer' : ''
           }`}
           aria-label={isOwner ? 'Change workspace color' : 'Workspace color'}

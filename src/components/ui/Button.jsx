@@ -46,6 +46,9 @@ const SIZES = {
   // Marketing call to action (heroes, plan cards, closing bands): claude.com's
   // 40px button with 17px w500 text and 24px sides (DESIGN.md §9).
   cta: 'h-10 px-6 text-[17px] font-medium gap-2 rounded-lg',
+  // Marketing in-page action (pricing, features, support, connectors): the
+  // 36px button those pages were designed with before `md` became 28px.
+  marketing: 'h-9 px-3.5 text-[13px] font-medium gap-1.5 rounded-lg',
   'icon-sm': 'h-7 w-7 p-0 text-xs font-medium rounded-lg',
   'icon-md': 'h-9 w-9 p-0 font-medium rounded-lg',
   'icon-lg': 'h-10 w-10 p-0 font-medium rounded-lg',

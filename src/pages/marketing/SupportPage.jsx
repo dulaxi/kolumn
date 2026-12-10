@@ -109,7 +109,7 @@ export default function SupportPage() {
             <p className="text-sm text-[var(--text-secondary)]">Write to us and a person answers.</p>
           </div>
           <div className="flex items-center gap-4 shrink-0">
-            <Button asChild variant="secondary" size="md">
+            <Button asChild variant="secondary" size="marketing">
               <a href={`mailto:${SUPPORT_CONTACT}`}>Email support</a>
             </Button>
             <Link

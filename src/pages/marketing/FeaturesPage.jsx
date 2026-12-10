@@ -58,7 +58,7 @@ function PlanRow({ name, body, cta }) {
       <div>
         <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{body}</p>
         {cta && (
-          <Button asChild size="md" className="mt-4">
+          <Button asChild size="marketing" className="mt-4">
             <Link to={cta.to}>{cta.label}</Link>
           </Button>
         )}

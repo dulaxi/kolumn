@@ -46,7 +46,7 @@ export default function PricingPage() {
             <h2 className="font-heading font-[425] text-lg text-[var(--text-primary)] mb-1">{reassurance.heading}</h2>
             <p className="text-copy text-[var(--text-secondary)]">{reassurance.body}</p>
           </div>
-          <Button asChild size="md" className="shrink-0">
+          <Button asChild size="marketing" className="shrink-0">
             <Link to={reassurance.cta.to}>{reassurance.cta.label}</Link>
           </Button>
         </div>

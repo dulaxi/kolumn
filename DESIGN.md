@@ -683,6 +683,8 @@ Anything else is drift.
     16px text); icon buttons the same squares. All 8px radius. claude.ai has
     no 36px button, so the default `md` became 28px in the 2026-12-09 parity
     audit (icon-md keeps its 36px square).
+    Marketing pages' in-page actions use `size="marketing"` (36px / 13px
+    w500 — their pre-audit look); heroes and plan cards use `cta`.
   - **Hover:** every fill steps to its hover shade; nothing grows a ring
     (parity audit 2026-12-09 — the old 2px ring read as a size change and as
     a second focus outline). Primary → `--btn-primary-hover` (light #3D3D39,
@@ -958,6 +960,10 @@ pick sheets `pick-1.png` / `pick-2.png`). Of the ten visible differences:
 - **Kept, owner's call — don't re-propose:** grey menu highlight (not
   claude.ai's blue); the ⌘K search dialog's elevation and filled key caps;
   empty states keep their heading and primary button.
+- **Follow-up sweep:** marketing `size="md"` buttons moved to
+  `size="marketing"` (they had shrunk to 28px); the marketing nav's primary
+  takes the fill hover; template tiles and the workspace header icon take
+  the flush focus ring. The board card keeps its inset ring (scroll clip).
 - **Filled field re-confirmed** after a whole-app comparison against the old
   36px white bordered field (`fields-compare.png`): in-app fields stay
   filled; only the pre-sign-in pages are bordered.

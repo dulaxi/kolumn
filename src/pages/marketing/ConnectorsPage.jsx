@@ -109,7 +109,7 @@ export default function ConnectorsPage() {
             {INTEGRATIONS.eyebrow}
           </p>
           <p className="text-[15px] text-[var(--text-secondary)] leading-relaxed mb-6">{INTEGRATIONS.body}</p>
-          <Button asChild variant="secondary" size="md">
+          <Button asChild variant="secondary" size="marketing">
             <a href={INTEGRATIONS.cta.to}>{INTEGRATIONS.cta.label}</a>
           </Button>
         </div>

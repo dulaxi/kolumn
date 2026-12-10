@@ -117,7 +117,7 @@ describe('Button', () => {
 
   // DESIGN.md → Buttons (2026-12-07, claude.com structure).
   test('every size uses the 8px radius', () => {
-    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'icon-sm', 'icon-md', 'icon-lg']) {
+    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
       const { unmount } = render(<Button size={size}>x</Button>)
       expect(screen.getByRole('button')).toHaveClass('rounded-lg')
       unmount()
@@ -154,7 +154,7 @@ describe('Button', () => {
   })
 
   test('every size carries exactly one font weight (sm is 450)', () => {
-    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'icon-sm', 'icon-md', 'icon-lg']) {
+    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
       const { unmount } = render(<Button size={size}>x</Button>)
       const weights = screen.getByRole('button').className.split(/\s+/).filter((c) => /^font-(medium|semibold|bold|normal|\[\d+\])$/.test(c))
       expect(weights, size).toHaveLength(1)
@@ -176,5 +176,16 @@ describe('Button secondary hover', () => {
   test('secondary is fill only — no sand edge (2026-12-09)', () => {
     render(<Button variant="secondary">Cancel</Button>)
     expect(screen.getByRole('button').className).not.toMatch(/color-sand|shadow-\[0_0_0_1px/)
+  })
+})
+
+describe('Button sizes on marketing pages', () => {
+  test('marketing pages never take the 28px app default by name (2026-12-09)', async () => {
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const dir = path.resolve(__dirname, '../pages/marketing')
+    const hits = fs.readdirSync(dir).filter((f) => f.endsWith('.jsx'))
+      .filter((f) => /<Button\b[^>]*size="md"/s.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    expect(hits).toEqual([])
   })
 })
