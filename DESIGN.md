@@ -76,7 +76,8 @@ roles that must stay opaque.
 | `--fill-ghost-hover` | ink .05 | .075 | Hover on transparent rests |
 | `--fill-field` | ink .05 | .05 | Filled input rest |
 | `--fill-secondary` / `-hover` | .06 / .085 | .12 / .18 | Secondary button rest / hover |
-| `--switch-track-off` | ink .20 | .24 | `Switch` track when off (on = `--fill-accent`) |
+| `--switch-track-off` | ink .20 | .20 | `Switch` track when off (on = `--fill-accent`); claude.ai measured, pick 48 2026-12-10 (dark was .24) |
+| `--switch-track-off-hover` | ink .35 | .35 | `Switch` off track under the pointer (pick 48) |
 | `--tooltip-bg` / `--tooltip-fg` | `#1B1B18` / `#FFF` | `#33322F` / text-primary | Tooltip |
 | `--ink` / `--ink-soft` | `#1B1B18` / `#5C5C57` | `#E8E5E0` / `#B0ADA7` | **Opaque** ink for shapes (fills, dots, borders). The text tokens are text-only so translucency never stacks |
 | `--text-on-fill` | `#FFF` | `#FFF` | White text on a saturated fill (destructive button, count badge, the `Checkbox` tick). Theme-stable, declared once |
@@ -778,7 +779,8 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     (Enter doesn't). `label` (node, links allowed) makes the whole row a
     `<label>`; `labelClassName` replaces the label's default colour.
   - `Switch` — 32×18 track, 14px `--fill-on-accent` thumb inset 2px,
-    slides 14px; on = `--fill-accent`, off = `--switch-track-off`.
+    slides 14px; on = `--fill-accent`, off = `--switch-track-off` (20%),
+    off + hover = `--switch-track-off-hover` (35%) — claude.ai's values.
     `role="switch"`, Space toggles. Same `label` API as Checkbox.
   - Both draw Button's 1px blue ring + halo **1px out**
     (`outline-offset-1`): flush, the blue ring disappears into a blue
@@ -832,8 +834,9 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     credit bar is not carried over (blue = links / focus). `label` is 13px
     secondary after the bar and the bar's `aria-valuetext`. No fill
     animation (width is not a motion property, §7).
-  - `Menu.Item description` — claude.ai's model picker row: 12px secondary
-    second line, the row grows to 46px (4px top / 6px bottom; claude.ai's
+  - `Menu.Item description` — claude.ai's model picker row: 13px
+    (`text-footnote`, claude.ai's size; pick 50, 2026-12-10, was 12) secondary
+    second line, the row grows to 48px (4px top / 6px bottom; claude.ai's
     5px bottom is no step). Opt-in: a row without it is unchanged. The
     chosen tick is accent blue (`--fill-accent`, claude.ai's; pick 21,
     2026-12-10 — lime means success, and a choice is not one).
@@ -858,8 +861,10 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     body 13px JetBrains Mono, `leading-relaxed`, `--pad-md` sides
     (claude.ai 14px). No syntax colours yet. `INLINE_CODE`: 13px mono,
     `--fill-field`, 6px radius (claude.ai 4px → the smallest step), 4px /
-    1px padding. Not yet adopted by the chat's `MarkdownRenderer` (its
-    block has no header row, so a swap is a visible change — owner's call).
+    1px padding. The chat's `MarkdownRenderer` draws every fenced block
+    as a `CodeBlock` (pick 49, 2026-12-10), language from the fence,
+    trailing newline dropped, react-markdown's outer `<pre>` removed.
+    Chat inline code is unchanged (`--surface-raised` chip).
   - `ScrollToLatest` — claude.ai's 36px round "jump to latest": the menu
     surface (`--surface-popover` + `--overlay-ring` + `--shadow-overlay`;
     claude.ai's is 80% page, translucent), 20px `ArrowDown`, hover

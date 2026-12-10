@@ -1,11 +1,13 @@
-// Owner-picked rule-break fixes, rows 35–47 of pick sheet 2
+// Owner-picked rule-break fixes and calls, rows 35–50 of pick sheet 2
 // (Task 8b, 2026-12-10; DESIGN.md). The type/leading/spacing rows (35–38,
 // 40, 45–47) are pinned by the design-system guards: their allow-list
 // entries were removed, so any of those values coming back fails there.
 import { describe, test, expect, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { cleanup } from '@testing-library/react'
+import { render, screen, cleanup } from '@testing-library/react'
+import Switch from '../components/ui/Switch'
+import MarkdownRenderer from '../components/chat/MarkdownRenderer'
 import { ALLOW_LIST } from './designSystemAllowList'
 
 afterEach(() => cleanup())
@@ -17,8 +19,10 @@ const block = (sel) => {
   return css.slice(i, css.indexOf('\n}', i))
 }
 const tokenIn = (sel, name) => new RegExp(`${name}:\\s*([^;]+);`).exec(block(sel))?.[1].trim()
+const light = (n) => tokenIn(':root, [data-theme="light"]', n)
+const dark = (n) => tokenIn('[data-theme="dark"]', n)
 
-describe('Task 8b rule-break fixes', () => {
+describe('Task 8b rule-break fixes and calls', () => {
   test('41 · one --sidebar-w token sizes the sidebar and offsets the main column', () => {
     expect(tokenIn(':root', '--sidebar-w')).toBe('287px')
     for (const f of ['Sidebar', 'SidebarFallback', 'RouteLoadingShell']) {
@@ -37,6 +41,32 @@ describe('Task 8b rule-break fixes', () => {
       expect(s, f).toContain('bg-[var(--overlay-backdrop)]')
       expect(s, f).not.toContain('bg-black/50')
     }
+  })
+
+  test('48 · switch off track is 20% ink in both themes, 35% on hover', () => {
+    expect(light('--switch-track-off')).toBe('rgba(27, 27, 24, 0.20)')
+    expect(dark('--switch-track-off')).toBe('rgba(240, 237, 232, 0.20)')
+    expect(light('--switch-track-off-hover')).toBe('rgba(27, 27, 24, 0.35)')
+    expect(dark('--switch-track-off-hover')).toBe('rgba(240, 237, 232, 0.35)')
+    const { rerender } = render(<Switch checked={false} aria-label="s" />)
+    const track = screen.getByRole('switch')
+    expect(track.className).toContain('bg-[var(--switch-track-off)]')
+    expect(track.className).toContain('enabled:hover:bg-[var(--switch-track-off-hover)]')
+    rerender(<Switch checked aria-label="s" />)
+    expect(screen.getByRole('switch').className).not.toContain('--switch-track-off-hover')
+  })
+
+  test('49 · chat fenced code is a CodeBlock with its language; inline code is unchanged', () => {
+    const { container } = render(<MarkdownRenderer content={'Try `npm test`:\n\n```js\nconst x = 1\n```'} />)
+    expect(screen.getByText('js')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument()
+    const pres = container.querySelectorAll('pre')
+    expect(pres).toHaveLength(1)
+    expect(pres[0].textContent).toBe('const x = 1')
+    expect(pres[0].closest('.rounded-xl')).not.toBeNull()
+    const inline = screen.getByText('npm test')
+    expect(inline.tagName).toBe('CODE')
+    expect(inline.className).toContain('bg-[var(--surface-raised)]')
   })
 
   test('39/44/47 · no allow-list entry still waits on an owner pick', () => {

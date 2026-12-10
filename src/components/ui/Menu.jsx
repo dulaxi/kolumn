@@ -94,7 +94,7 @@ const MenuItem = forwardRef(function MenuItem({
       {description ? (
         <span className="flex-1 min-w-0 flex flex-col">
           <span className="truncate">{children}</span>
-          <span className="truncate text-caption font-normal text-[var(--text-secondary)]">{description}</span>
+          <span className="truncate text-footnote font-normal text-[var(--text-secondary)]">{description}</span>
         </span>
       ) : (
         <span className="flex-1 truncate">{children}</span>

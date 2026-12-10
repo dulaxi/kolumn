@@ -104,7 +104,7 @@ describe('Menu.Item description', () => {
     expect(row).not.toHaveAttribute('data-has-description')
   })
 
-  test('description adds a 12px secondary second line and lets the row grow', () => {
+  test('description adds a 13px (text-footnote) secondary second line and lets the row grow', () => {
     render(
       <MenuHarness
         panel={<Menu.Item description="For complex work" onSelect={() => {}}>Opus</Menu.Item>}
@@ -115,7 +115,8 @@ describe('Menu.Item description', () => {
     expect(tokens(row)).toContain('min-h-control')
     expect(row).toHaveAttribute('data-has-description')
     const desc = screen.getByText('For complex work')
-    for (const k of ['text-caption', 'text-[var(--text-secondary)]']) expect(tokens(desc)).toContain(k)
+    for (const k of ['text-footnote', 'text-[var(--text-secondary)]']) expect(tokens(desc)).toContain(k)
+    expect(tokens(desc)).not.toContain('text-caption')
     expect(row).toContainElement(desc)
   })
 })

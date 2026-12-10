@@ -6,7 +6,8 @@ function mergeClassNames(...parts) {
 
 // claude.ai's switch (2026-12-10): a 32×18 pill that turns the accent blue
 // when on; a 14px white thumb inset 2px slides 14px across. Off track is
-// --switch-track-off. Focus is Button's 1px blue ring + halo, 1px out so it
+// --switch-track-off (20% ink), --switch-track-off-hover (35%) under the
+// pointer (pick 48). Focus is Button's 1px blue ring + halo, 1px out so it
 // still shows against the blue track. Motion is transform +
 // colour only (DESIGN.md §7); the reduced-motion guard in index.css stops
 // `transition-*` on its own.
@@ -38,7 +39,7 @@ const Switch = forwardRef(function Switch(
       onClick={() => onCheckedChange?.(!checked)}
       className={mergeClassNames(
         TRACK,
-        checked ? 'bg-[var(--fill-accent)]' : 'bg-[var(--switch-track-off)]',
+        checked ? 'bg-[var(--fill-accent)]' : 'bg-[var(--switch-track-off)] enabled:hover:bg-[var(--switch-track-off-hover)]',
         label ? '' : className,
       )}
       {...rest}

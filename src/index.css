@@ -264,9 +264,10 @@ html, body {
   --fill-secondary: rgba(27, 27, 24, 0.06);
   --fill-secondary-hover: rgba(27, 27, 24, 0.085);
   --fill-secondary-active: rgba(27, 27, 24, 0.12);  /* secondary button held down (pick 15) */
-  /* Switch track when off (Task 6, 2026-12-10): ink at the strong-border
-     alpha, so the white thumb reads on it. On = --fill-accent. */
+  /* Switch track when off — claude.ai measured (pick 48, 2026-12-10):
+     ink at 20%, 35% on hover, in both themes. On = --fill-accent. */
   --switch-track-off: rgba(27, 27, 24, 0.20);
+  --switch-track-off-hover: rgba(27, 27, 24, 0.35);
 
   /* Opaque ink for fills, dots and borders where translucency must not stack. */
   --ink: #1B1B18;
@@ -386,7 +387,8 @@ html, body {
   --fill-secondary: rgba(240, 237, 232, 0.12);
   --fill-secondary-hover: rgba(240, 237, 232, 0.18);
   --fill-secondary-active: rgba(240, 237, 232, 0.24);
-  --switch-track-off: rgba(240, 237, 232, 0.24);
+  --switch-track-off: rgba(240, 237, 232, 0.20);
+  --switch-track-off-hover: rgba(240, 237, 232, 0.35);
 
   --ink: #E8E5E0;
   --ink-soft: #B0ADA7;
