@@ -510,7 +510,7 @@ function DetailsStep({
               <div className={AUTH_CARD}>
                 <div>
                   <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Email</label>
-                  <Input
+                  <Input variant="bordered"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -523,7 +523,7 @@ function DetailsStep({
 
                 <div>
                   <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Password</label>
-                  <Input
+                  <Input variant="bordered"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -536,7 +536,7 @@ function DetailsStep({
 
                 <div>
                   <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Confirm password</label>
-                  <Input
+                  <Input variant="bordered"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -712,7 +712,7 @@ function NameStep({ displayName, setDisplayName, error, loading, onSubmit }) {
 
         <form onSubmit={onSubmit} className="flex w-full flex-col gap-3">
           {/* Centered 40px field, paired with the 40px Button under it. */}
-          <Input
+          <Input variant="bordered"
             type="text"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}

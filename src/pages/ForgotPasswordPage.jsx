@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
 
             <div>
               <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Email</label>
-              <Input
+              <Input variant="bordered"
                 type="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError('') }}

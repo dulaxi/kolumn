@@ -67,8 +67,11 @@ describe('SegmentedControl', () => {
       <SegmentedControl options={opts} value="a" onChange={() => {}} ariaLabel="Inset" />,
     )
     const insetTrack = inset.querySelector('[role=radiogroup]').getAttribute('class')
-    expect(insetTrack).toMatch(/(^|\s)p-0\.5(\s|$)/)
-    expect(inset.querySelector('span[aria-hidden="true"]').getAttribute('class')).toContain('top-0.5')
+    // claude.ai's 28px track with a 1px inset (2026-12-09).
+    expect(insetTrack).toMatch(/(^|\s)p-px(\s|$)/)
+    expect(insetTrack).toMatch(/(^|\s)h-7(\s|$)/)
+    expect(insetTrack).toContain('bg-[var(--fill-field)]')
+    expect(inset.querySelector('span[aria-hidden="true"]').getAttribute('class')).toContain('top-px')
     unmount()
 
     const { container: flush } = render(
@@ -108,17 +111,19 @@ describe('SegmentedControl', () => {
     // cast no shadow (claude.ai's toolbar), so neither does it. The old
     // light-only rgba vanished on dark (2026-12-09 drift sweep).
     expect(flush.track).not.toContain('shadow')
-    expect(flush.track).not.toContain('p-0.5')
-    expect(inset.track).toContain('p-0.5')
+    expect(flush.track).not.toContain('p-px')
+    expect(inset.track).toContain('p-px')
 
     // The thumb sits inside the track and casts nothing — a shadow nested in a
     // shadow reads as two stacked surfaces where there is one. Same for the
     // border: white on --surface-raised separates them without an outline.
     expect(flush.thumb).not.toContain('shadow')
     expect(flush.thumb).not.toContain('border')
-    // Inset, the thumb really does float above the track, so it keeps both.
-    expect(inset.thumb).toContain('shadow-sm')
-    expect(inset.thumb).toContain('border')
+    // Inset, claude.ai's thumb: no border or drop shadow, only a faint 1px
+    // ring (2026-12-09).
+    expect(inset.thumb).toContain('shadow-[0_0_0_1px_var(--border-subtle)]')
+    expect(inset.thumb).not.toContain('shadow-sm')
+    expect(inset.thumb).not.toMatch(/(^|\s)border(\s|$)/)
 
     // Flush the thumb is a state wash, inset it is a raised surface — see the
     // wash test below for why.
@@ -167,8 +172,8 @@ describe('SegmentedControl', () => {
     // ...nor --surface-raised, which is the track's own colour in a toolbar.
     expect(thumbFor('a', { flush: true })).not.toContain('surface-raised')
 
-    // Inset marks a selection with a raised surface, so it keeps white and its
-    // border and shadow do the separating.
+    // Inset marks a selection with a raised surface, so it keeps white and a
+    // faint ring does the separating.
     expect(thumbFor('b')).toContain('bg-[var(--surface-card)]')
     expect(thumbFor('b')).not.toContain('mauve')
   })

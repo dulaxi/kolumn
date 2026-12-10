@@ -16,33 +16,31 @@ function Slot({ children, className, style, ...slotProps }) {
   })
 }
 
-// Hover follows claude.com (DESIGN.md → Buttons): solid fills never change
-// colour; they grow a 2px ring of their own colour. Secondary keeps its 1px
-// edge and only steps its fill (--fill-secondary -> -hover): its old hover
-// ring (page gap + mist) read as a keyboard-focus outline (owner's call
-// 2026-12-09). Ghost has no edge, so it keeps a fill hover only.
+// Hover follows claude.ai (parity audit, 2026-12-09, DESIGN.md → Buttons):
+// a solid fill steps to its hover shade and never grows a ring (a ring read
+// as a size change and as a second focus outline). Secondary is fill only —
+// its 1px sand edge went with the input borders, so filled controls sit
+// together. Ghost gets a fill on hover.
 const VARIANTS = {
   primary:
-    'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] ' +
-    'shadow-[0_0_0_0_var(--btn-primary-bg)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)]',
+    'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]',
   secondary:
-    'bg-[var(--fill-secondary)] text-[var(--text-primary)] hover:bg-[var(--fill-secondary-hover)] ' +
-    'shadow-[0_0_0_1px_var(--color-sand)]',
+    'bg-[var(--fill-secondary)] text-[var(--text-primary)] hover:bg-[var(--fill-secondary-hover)]',
   ghost:
-    'bg-transparent text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] focus-visible:shadow-[var(--focus-halo)]',
+    'bg-transparent text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]',
   destructive:
-    'bg-[var(--color-red)] text-[var(--text-on-fill)] ' +
-    'shadow-[0_0_0_0_var(--color-red)] hover:shadow-[0_0_0_2px_var(--color-red)]',
+    'bg-[var(--color-red)] text-[var(--text-on-fill)] hover:bg-[var(--color-red-dark)]',
 }
 
 // Each size owns its font weight: two weight classes on one element resolve
 // by stylesheet order, not class order, so a base font-medium silently beat
 // sm's 450 (found 2026-12-09).
-// Sizes follow claude.com (DESIGN.md → Radius / Buttons): 28 / 36 / 40px
-// tall, 8px radius at every size.
+// Sizes follow claude.ai: 28 / 40px tall, 8px radius at every size. claude.ai
+// has no 36px button, so the default `md` is the 28px row button (parity
+// audit, 2026-12-09); `sm` stays as its explicit name.
 const SIZES = {
   sm: 'h-7 px-2.5 text-sm font-[450] gap-1.5 rounded-lg',
-  md: 'h-9 px-3.5 text-[13px] font-medium gap-1.5 rounded-lg',
+  md: 'h-7 px-2.5 text-sm font-[450] gap-1.5 rounded-lg',
   lg: 'h-10 px-5 text-sm font-medium gap-2 rounded-lg',
   xl: 'h-10 px-5 text-base font-medium gap-2 rounded-lg',
   // Marketing call to action (heroes, plan cards, closing bands): claude.com's
@@ -53,15 +51,14 @@ const SIZES = {
   'icon-lg': 'h-10 w-10 p-0 font-medium rounded-lg',
 }
 
-// Focus: a real outline (survives forced-colors mode, unlike a ring drawn
-// with box-shadow), 2px in --fill-accent (blue), 4px off. Ghost has no shadow of its own, so
-// it also takes the --focus-halo glow; the other variants already carry a
-// hover shadow, so they keep the outline alone.
-// The box-shadow hover transition is DESIGN.md's named motion exception.
+// Focus: claude.ai's flush ring — a 1px --fill-accent outline on the edge
+// plus the --focus-halo glow, the same focus a text field shows. Drawn as an
+// outline (not a box-shadow ring) because an outline survives forced-colors
+// mode. Was a 2px outline 4px off (until 2026-12-09).
 const BASE =
   'inline-flex items-center justify-center select-none cursor-pointer ' +
   'transition-[color,background-color,box-shadow,transform] duration-200 ease-in-out ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fill-accent)] ' +
+  'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ' +
   'active:scale-[0.985]'
 

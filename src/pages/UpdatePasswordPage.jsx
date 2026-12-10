@@ -70,7 +70,7 @@ export default function UpdatePasswordPage() {
 
           <div>
             <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">New password</label>
-            <Input
+            <Input variant="bordered"
               type="password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError('') }}
@@ -85,7 +85,7 @@ export default function UpdatePasswordPage() {
 
           <div>
             <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Confirm password</label>
-            <Input
+            <Input variant="bordered"
               type="password"
               value={confirm}
               onChange={(e) => { setConfirm(e.target.value); if (confirmError) setConfirmError('') }}

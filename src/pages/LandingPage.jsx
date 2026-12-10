@@ -1395,7 +1395,7 @@ function HeroAuthCard() {
                   appears. The type attribute stays for the mobile keyboard;
                   the checking is ours. */}
               <div>
-                <Input
+                <Input variant="bordered"
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError('') }}
@@ -1434,7 +1434,7 @@ function HeroAuthCard() {
                   Change
                 </button>
               </div>
-              <Input
+              <Input variant="bordered"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

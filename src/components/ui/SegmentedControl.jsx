@@ -68,12 +68,12 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] max-w-full overflow-x-auto ${
+      className={`relative inline-flex h-7 items-stretch rounded-lg bg-[var(--fill-field)] max-w-full overflow-x-auto ${
         // Flush drops the inset only. It used to carry buttonStyles' SHAPE
         // shadow, a light-only rgba that vanished on dark; SHAPE itself lost
         // its shadow when the toolbar matched claude.ai (nothing in that row
         // casts one), so the track follows (2026-12-09 drift sweep).
-        flush ? '' : 'p-0.5'
+        flush ? '' : 'p-px'
       } ${className}`}
     >
       {thumb && (
@@ -115,7 +115,9 @@ export default function SegmentedControl({
             // float above its track, so there it keeps both.
             flush
               ? 'top-0 bottom-0 rounded-lg bg-[var(--color-mauve-cream)]'
-              : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm bg-[var(--surface-card)]'
+              // claude.ai's thumb (2026-12-09): no border or shadow, a faint
+              // 1px ring on the 28px track's 1px inset.
+              : 'top-px bottom-px rounded-[6px] shadow-[0_0_0_1px_var(--border-subtle)] bg-[var(--surface-card)]'
           }`}
           style={{ left: thumb.left, width: thumb.width }}
         />

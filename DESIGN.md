@@ -266,7 +266,7 @@ Tailwind class in the middle column.
 | px | Class | Use |
 |---|---|---|
 | **6** | `rounded-md` | Chips, badges, tags, segmented-control thumb |
-| **8** | `rounded-lg` | **Every `Button` size** (28 / 36 / 40px, icon buttons too); inputs, menu items |
+| **8** | `rounded-lg` | **Every `Button` size** (28 / 40px, icon buttons too); inputs, menu items |
 | **10** | `rounded-[10px]` | Toast, inline notice |
 | **14** | `rounded-[14px]` | Floating menus: `Popover`/`Menu`, workspace dropdown, label autocomplete — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer open and closed) — claude.ai's composer, remeasured 2026-12-09 |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel |
@@ -310,7 +310,9 @@ Anything else is drift.
   `--overlay-ring` (a 1px inset ring at ~5%) plus their shadow —
   `shadow-[var(--overlay-ring),var(--shadow-overlay)]`.
 - **Modals:** 50% black backdrop (`bg-black/50`, the same dim as phone sheets), **no backdrop blur**.
-- **Focus ring:** 2px `--fill-accent` plus `--focus-halo`. `Input` focus is a
+- **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
+  the control's edge (offset 0) plus `--focus-halo` (2026-12-09; was 2px, 4px
+  off). `Input` focus is a
   1px `--fill-accent` border + halo (the error variant keeps its copper
   border and suppresses the halo). No lime ring. Hover bumps the border
   sand → mist.
@@ -436,6 +438,11 @@ Anything else is drift.
     Simple dialogs are 400px wide.
   - `DIALOG_TITLE`: 20px / 550. `DIALOG_ACTIONS`: right-aligned, Cancel
     (`secondary`) before the action, both `Button size="sm"` (28px).
+  - **Default `Input`** (parity audit 2026-12-09) is claude.ai's text
+    field: 28px, 14px text, `--fill-field`, no border at rest; focus draws
+    the 1px blue border + halo. The pre-sign-in pages (landing sign-up,
+    onboarding, password pages, upgrade) pass `variant="bordered"` — the old
+    36px white field with a 1px `--border-default` edge.
   - Fields inside dialogs are `Input variant="filled"`. A dialog's one
     primary name field (Create board, Board details) is
     `Input variant="large"`: 40px, 15px text, 10px radius, `--fill-field`,
@@ -445,7 +452,7 @@ Anything else is drift.
   - Create board's column chips are 36px and filled (`--fill-field`, no
     rest border), like the fields around them (owner's pick, 2026-12-08).
   - Menu rows highlight with the grey `--fill-ghost-hover`. claude.ai uses a
-    solid blue focus fill with white text; the owner kept grey (2026-12-08).
+    solid blue focus fill with white text; the owner kept grey (2026-12-08); re-confirmed in the 2026-12-09 parity audit.
   - `Input` sets fill, rest border and radius per variant, never in its
     base: a second class for the same property loses by stylesheet order
     (the filled fields were opaque until 2026-12-08).
@@ -672,27 +679,32 @@ Anything else is drift.
 - **Buttons:** `primary` (ink) · `secondary` · `ghost` · `destructive` (red).
   No lime variant — it was removed and must not come back.
   Decided 2026-12-07 (claude.com structure, `/sandbox/buttons` comparison):
-  - **Sizes:** sm 28 · md 36 · lg/xl 40px tall (xl = lg with 16px text);
-    icon buttons the same squares. All 8px radius.
-  - **Hover:** solid fills (primary, destructive) never change colour — they
-    grow a 2px ring of their own colour (`box-shadow: 0 0 0 2px`).
-    Secondary draws its border as a 1px `--color-sand` ring and on hover
-    only steps its fill — no outer ring, which read as a keyboard-focus
-    outline (owner's call 2026-12-09). Ghost keeps a
-    `--fill-ghost-hover` fill hover (and takes `--focus-halo` on focus).
-    Secondary rests on `--fill-secondary`, hover `--fill-secondary-hover`.
+  - **Sizes:** sm = md 28px (14px / 450) · lg/xl 40px tall (xl = lg with
+    16px text); icon buttons the same squares. All 8px radius. claude.ai has
+    no 36px button, so the default `md` became 28px in the 2026-12-09 parity
+    audit (icon-md keeps its 36px square).
+  - **Hover:** every fill steps to its hover shade; nothing grows a ring
+    (parity audit 2026-12-09 — the old 2px ring read as a size change and as
+    a second focus outline). Primary → `--btn-primary-hover` (light #3D3D39,
+    claude.ai's ink #191919 → #3c3c3c; dark #D6D2CC), destructive →
+    `--color-red-dark`, secondary `--fill-secondary` → `--fill-secondary-hover`,
+    ghost transparent → `--fill-ghost-hover`.
+  - **Secondary has no edge** (2026-12-09): fill only, like claude.ai — the
+    1px sand ring went with the input borders, so filled controls sit
+    together.
   - **Press:** `scale(0.985)`.
-  - **Keyboard focus:** a real `outline`, 2px solid `--fill-accent` (blue in
-    both themes), offset 4px. Never a lime ring; never a
-    box-shadow ring (those vanish in forced-colors mode).
+  - **Keyboard focus:** claude.ai's flush ring — a real `outline`, 1px solid
+    `--fill-accent` (blue in both themes) at offset 0, plus `--focus-halo`.
+    Never a lime ring; the ring itself is never a box-shadow (those vanish
+    in forced-colors mode — only the halo is).
   - **Icon buttons outside `Button`** (decided 2026-12-07,
     `/sandbox/button-audit`, all B — measured on claude.ai's Search dialog,
     Recents rows and sidebar). Use the constants in `buttonStyles.js`; never
     size an icon button by padding (`p-1` / `p-1.5`).
     - `ICON_BTN` — 28px, 8px radius, bare, 20px glyph, primary ink: dialog
       close (X), standalone actions. Every dialog's X is this one button.
-      `ICON_BTN` and `ROW_ICON_BTN` carry Button's keyboard-focus outline
-      (2px blue `--border-focus`, 4px offset).
+      `ICON_BTN` and `ROW_ICON_BTN` carry Button's keyboard-focus ring
+      (1px blue `--border-focus` on the edge + `--focus-halo`).
     - `ROW_ICON_BTN` — the same 28px square in secondary ink, for actions
       inside content rows (column + / ⋯, member remove, archived restore,
       calendar month arrows, rename). 20px glyph. Destructive ones add a red
@@ -705,7 +717,13 @@ Anything else is drift.
     an 11–12px text link or a 24px mini-button. Ghost for quiet actions
     (Mark all read, Clear, Today, Remove icon, Leave), secondary for the
     second choice (Decline, Retry), primary for the one affirmative (Accept).
-- **Tooltips** replace `title=` attributes.
+- **Tooltips** replace `title=` attributes. claude.ai's style (2026-12-09):
+  13px / 400, `px-2 py-[3px]`, 6px radius, `shadow-sm`, **no arrow**; an
+  optional `shortcut` prop renders after the label in 12px at 57% opacity.
+- **Segmented control** (2026-12-09): the inset track is claude.ai's — 28px,
+  `--fill-field`, 1px inset; its white thumb has no border or drop shadow,
+  only a 1px `--border-subtle` ring. The flush variant (mauve-cream thumb)
+  is unchanged.
 - **Icons:** Phosphor only (`@phosphor-icons/react`; the `ph` icon font for
   DB-stored card icons). Prefer extending the vocabulary already in use.
   One icon language (2026-12-08; enforced by `iconRules.test.js`):
@@ -927,3 +945,16 @@ page types below).
     bug.
   - FeaturePage's prompt box and HeroAnimation's tiles still carry a raw
     `rgba(0,0,0,.035)` card shadow (light-only pages, no dark bug).
+
+### Parity audit 2026-12-09
+
+The whole-app comparison against claude.ai (`docs/design-sheets/parity/`,
+pick sheets `pick-1.png` / `pick-2.png`). Of the ten visible differences:
+
+- **Changed:** default `Input` (28px filled), secondary loses its sand edge,
+  solid-button hover steps the fill, keyboard focus is the flush 1px ring +
+  halo, tooltip (13px, shadow, no arrow, `shortcut` slot), segmented inset
+  track (28px faint, ringed thumb), default `Button` 28px.
+- **Kept, owner's call — don't re-propose:** grey menu highlight (not
+  claude.ai's blue); the ⌘K search dialog's elevation and filled key caps;
+  empty states keep their heading and primary button.

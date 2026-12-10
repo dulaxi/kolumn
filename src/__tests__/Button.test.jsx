@@ -124,19 +124,33 @@ describe('Button', () => {
     }
   })
 
-  test('keyboard focus is an accent-blue outline offset 4px, never a lime ring', () => {
+  test('keyboard focus is claude.ai\'s flush ring: 1px accent outline on the edge + halo', () => {
     render(<Button>Save</Button>)
     const cn = screen.getByRole('button').className
+    expect(cn).toContain('focus-visible:outline-1')
+    expect(cn).toContain('focus-visible:outline-offset-0')
     expect(cn).toContain('focus-visible:outline-[var(--fill-accent)]')
-    expect(cn).toContain('focus-visible:outline-offset-4')
-    expect(cn).not.toMatch(/lime/)
+    expect(cn).toContain('focus-visible:shadow-[var(--focus-halo)]')
+    expect(cn).not.toMatch(/lime|outline-offset-4/)
   })
 
-  test('solid buttons hover with a ring, not a darker fill', () => {
+  test('solid buttons hover by stepping the fill, never by growing a ring (2026-12-09)', () => {
+    render(<Button>Save</Button>)
+    let cn = screen.getByRole('button').className
+    expect(cn).toContain('hover:bg-[var(--btn-primary-hover)]')
+    expect(cn).not.toMatch(/hover:shadow-/)
+    cleanup()
+    render(<Button variant="destructive">Delete</Button>)
+    cn = screen.getByRole('button').className
+    expect(cn).toContain('hover:bg-[var(--color-red-dark)]')
+    expect(cn).not.toMatch(/hover:shadow-/)
+  })
+
+  test('the default size is claude.ai\'s 28px row button — there is no 36px button', () => {
     render(<Button>Save</Button>)
     const cn = screen.getByRole('button').className
-    expect(cn).toContain('hover:shadow-[0_0_0_2px_var(--btn-primary-bg)]')
-    expect(cn).not.toContain('hover:bg-')
+    expect(cn).toMatch(/\bh-7\b/)
+    expect(cn).not.toMatch(/\bh-9\b/)
   })
 
   test('every size carries exactly one font weight (sm is 450)', () => {
@@ -157,5 +171,10 @@ describe('Button secondary hover', () => {
     const cn = screen.getByRole('button').className
     expect(cn).toContain('hover:bg-[var(--fill-secondary-hover)]')
     expect(cn).not.toMatch(/hover:shadow-/)
+  })
+
+  test('secondary is fill only — no sand edge (2026-12-09)', () => {
+    render(<Button variant="secondary">Cancel</Button>)
+    expect(screen.getByRole('button').className).not.toMatch(/color-sand|shadow-\[0_0_0_1px/)
   })
 })

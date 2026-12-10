@@ -12,8 +12,17 @@ describe('Input', () => {
     const el = container.querySelector('input')
     expect(el).toBeTruthy()
     expect(el.getAttribute('type')).toBe('text')
-    expect(el.className).toMatch(/border/)
-    expect(el.className).toMatch(/h-9/)
+    // claude.ai's field (2026-12-09): 28px, filled, no border at rest.
+    expect(el.className).toMatch(/\bh-7\b/)
+    expect(el.className).toContain('bg-[var(--fill-field)]')
+    expect(el.className).toContain('border-transparent')
+  })
+
+  test('variant="bordered" keeps the 36px white bordered field (pre-sign-in pages)', () => {
+    const { container } = render(<Input variant="bordered" placeholder="Email" />)
+    const cn = container.querySelector('input').className
+    expect(cn).toMatch(/\bh-9\b/)
+    expect(cn).toContain('border-[var(--border-default)]')
   })
 
   test('forwards typed value via onChange', async () => {

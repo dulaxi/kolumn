@@ -36,7 +36,7 @@ export const TOOLBAR_ICON_BTN_GHOST =
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
 // the New chat / New build CTAs so they share the toolbar button behaviour.
 export const TOOLBAR_BTN_FILL_PRIMARY =
-  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow]'
+  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-[color,background-color,box-shadow]'
 
 // Card-scale chip (decided 2026-12-07, /sandbox/card-face): the card
 // dialog's 28px property chip shrunk to sit on a board card — 20px tall,
@@ -56,10 +56,11 @@ export const CARD_CHIP =
 //   SIDEBAR_ICON_BTN — buttons inside a sidebar row: 24px, 6px radius, 16px
 //                     icon (our sidebar's icon size). claude.ai's sidebar row ⋯.
 // Never size an icon button by padding (p-1) — the icon would set its size.
-// Keyboard focus: the same real outline as Button (DESIGN.md §5) — 2px
-// --border-focus, 4px off. An outline survives forced-colors mode.
+// Keyboard focus: the same flush ring as Button (DESIGN.md §5) — a 1px
+// --border-focus outline on the edge plus --focus-halo. An outline survives
+// forced-colors mode.
 const FOCUS_OUTLINE =
-  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]'
+  'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--border-focus)] focus-visible:shadow-[var(--focus-halo)]'
 export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLINE}`
 export const ROW_ICON_BTN =
   `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] ${FOCUS_OUTLINE}`

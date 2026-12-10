@@ -21,7 +21,15 @@ const FOCUS = 'focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)
 
 // Each variant: [box, rest border]. The rest border is dropped when `error`
 // draws its danger one, for the same one-class-per-property reason.
-const SIZE = [
+// Default — claude.ai's text field (parity audit, 2026-12-09): 28px, 14px
+// text, the --fill-field fill and no border at rest. Focus draws the 1px
+// --fill-accent border + halo.
+const SIZE = ['h-7 px-3 !text-sm rounded-lg bg-[var(--fill-field)]', 'border-transparent']
+
+// `bordered` — the pre-sign-in forms (landing sign-up, onboarding, password
+// pages, upgrade): the 36px white field with a 1px border. Those pages are
+// their own family, and claude.ai's own sign-in fields are not 28px.
+const BORDERED = [
   'h-9 px-3 rounded-lg bg-[var(--surface-card)]',
   'border-[var(--border-default)] hover:border-[var(--color-mist)]',
 ]
@@ -43,7 +51,8 @@ const Input = forwardRef(function Input(
   { error = false, variant = 'default', leadingIcon, className = '', wrapperClassName = '', type = 'text', ...rest },
   ref,
 ) {
-  const [box, restBorder] = variant === 'filled' ? FILLED : variant === 'large' ? LARGE : SIZE
+  const [box, restBorder] =
+    variant === 'filled' ? FILLED : variant === 'large' ? LARGE : variant === 'bordered' ? BORDERED : SIZE
   const inputClasses = mergeClassNames(
     BASE,
     box,

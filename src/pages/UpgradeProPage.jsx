@@ -107,7 +107,7 @@ export default function UpgradeProPage() {
               <label htmlFor="invoice-name" className="block text-sm text-[var(--text-secondary)] mb-2">
                 Use a different name on invoices (optional)
               </label>
-              <Input id="invoice-name" name="invoice-name" maxLength={255} autoComplete="off" />
+              <Input variant="bordered" id="invoice-name" name="invoice-name" maxLength={255} autoComplete="off" />
             </section>
 
             {/* ── Payment method (Stripe Elements goes here later) ── */}
