@@ -10,55 +10,54 @@ Last reconciled: 2026-12-10.
 
 ---
 
-## Building a new feature — the checklist
+## Building a new feature
 
-Follow these five steps and the UI needs no rework. The guards fail the
-build when a step is skipped.
+Five steps. The guards fail the build when one is skipped.
 
-1. **Compose from `src/components/ui/`.** Do not hand-roll these:
+1. **Compose from `src/components/ui/`.** Never hand-roll a button, field,
+   menu, dialog, row or tile. Find the part in **Reference → Components**.
+2. **Style with tokens.** Text: a role class (`text-body`…). Corners:
+   `rounded-lg`…. Heights: `h-control-xs` / `h-control` / `h-control-lg`.
+   Space: `--pad-*` / `--gap-*`. Colour: `var(--token)`. Every value is in
+   **Tokens** below.
+3. **Never:** a free-form `text-[13px]`, `rounded-[10px]`, `leading-[18px]`,
+   `p-[5px]` or inline `fontSize` / `borderRadius` / `lineHeight`; a raw
+   colour (hex, `rgb()`, `bg-white`); a native `<textarea>`, `<select>` or
+   checkbox; `transition-all`; text under 11px; a non-Phosphor icon.
+   **Reference → Guards** lists what is blocked and where.
+4. **A value is missing?** Do not invent one. Add the step to **Tokens** and
+   to `src/index.css` first, then use it. A one-off: ask the owner (§10).
+5. **Check it.** Add your component to `/sandbox/system` (dev only, both
+   themes). Run `npm run test`, `npm run lint`, `npm run visual`. A diff you
+   meant: `npm run visual:update`, committed with the change. A diff you did
+   not mean is a bug.
 
-   | Need | Use |
-   |---|---|
-   | An action | `Button` (primary / secondary / ghost / destructive); icon-only: `ICON_BTN` family in `buttonStyles.js` |
-   | One-line text field / many lines / a choice | `Input` / `Textarea` / `Select` (inside a `Field` for label, help, error) |
-   | On-off, tick | `Switch` (a setting) / `Checkbox` (a choice or an agreement) |
-   | Pick one of few | `SegmentedControl`; sections of a page: `Tabs`; a dropdown trigger: `FilterPill` |
-   | Floating menu, anchored panel | `Menu` (`Item`, `Divider`, `Label`, `Sub`, `description`) on `Popover` |
-   | Dialog | `Modal` + `DIALOG_PANEL` / `DIALOG_TITLE` / `DIALOG_ACTIONS` (`dialogStyles.js`) |
-   | Hint on hover | `Tooltip` (never `title=`) |
-   | Panel or tile | `Card` (`surface` / `raised` / `outline`) |
-   | List row | `ListRow` |
-   | Layout spacing | `Stack` / `Row` (gaps from `--gap-*`) |
-   | Small label / count / key | `Badge` / `Kbd` |
-   | Person | `Avatar` |
-   | Where am I | `Breadcrumb` |
-   | Day picker | `Calendar` |
-   | Usage meter | `Progress` |
-   | Code | `CodeBlock` (`INLINE_CODE` for inline) |
-   | Loading | `Skeleton` (shapes), `Spinner` (route), `LetterWave` / `ThinkingWave` (waiting words) |
-   | Nothing here / not found | `EmptyState` / `NotFoundState` |
-   | Jump to latest | `ScrollToLatest` |
-   | Feedback | `showToast.*` (passing), `InlineNotice` (staying), `FieldError` (one field) — §6 |
+### Reference
 
-2. **Style with tokens.** Text: a role class (`text-body`, `text-footnote`…).
-   Corners: the radius scale (`rounded-lg`…). Heights: `h-control-xs` /
-   `h-control` / `h-control-lg`. Space: `--pad-*` / `--gap-*` or Tailwind's
-   4px steps. Colour: `var(--token)` only. All values are in **Tokens** below.
-3. **Never:**
-   - a free-form `text-[13px]`, `rounded-[10px]`, `leading-[18px]`,
-     `p-[5px]` or an inline `fontSize` / `borderRadius` / `lineHeight`;
-   - a raw colour (hex, `rgb()`, `bg-white`, `text-gray-500`);
-   - a native `<textarea>`, `<select>` or checkbox;
-   - `transition-all`, a font family named inline, `react-hot-toast`
-     imported outside `utils/toast.js`, text under 11px;
-   - an icon that is not Phosphor, or one in `bold` / `duotone` / `light`.
-4. **A value is missing?** Do not invent one. Add the step to this file's
-   Tokens section and to `@theme` / the theme vars in `src/index.css`
-   first, then use it. If it is a one-off, ask the owner (§10).
-5. **Check it.** Open `/sandbox/system` (dev only, both themes) and add your
-   new or changed component there. Run `npm run test`, `npm run lint`, then
-   `npm run visual`. A diff you meant: `npm run visual:update` and commit the
-   new baselines **in the same commit**. A diff you did not mean is a bug.
+**Components** (`src/components/ui/`)
+
+| Need | Use |
+|---|---|
+| An action | `Button` (primary / secondary / ghost / destructive); icon-only: `ICON_BTN` family in `buttonStyles.js` |
+| One-line text field / many lines / a choice | `Input` / `Textarea` / `Select` (inside a `Field` for label, help, error) |
+| On-off, tick | `Switch` (a setting) / `Checkbox` (a choice or an agreement) |
+| Pick one of few | `SegmentedControl`; sections of a page: `Tabs`; a dropdown trigger: `FilterPill` |
+| Floating menu, anchored panel | `Menu` (`Item`, `Divider`, `Label`, `Sub`, `description`) on `Popover` |
+| Dialog | `Modal` + `DIALOG_PANEL` / `DIALOG_TITLE` / `DIALOG_ACTIONS` (`dialogStyles.js`) |
+| Hint on hover | `Tooltip` (never `title=`) |
+| Panel or tile | `Card` (`surface` / `raised` / `outline`) |
+| List row | `ListRow` |
+| Layout spacing | `Stack` / `Row` (gaps from `--gap-*`) |
+| Small label / count / key | `Badge` / `Kbd` |
+| Person | `Avatar` |
+| Where am I | `Breadcrumb` |
+| Day picker | `Calendar` |
+| Usage meter | `Progress` |
+| Code | `CodeBlock` (`INLINE_CODE` for inline) |
+| Loading | `Skeleton` (shapes), `Spinner` (route), `LetterWave` / `ThinkingWave` (waiting words) |
+| Nothing here / not found | `EmptyState` / `NotFoundState` |
+| Jump to latest | `ScrollToLatest` |
+| Feedback | `showToast.*` (passing), `InlineNotice` (staying), `FieldError` (one field) — §6 |
 
 **What blocks you** (all in `src/__tests__/`):
 
@@ -674,11 +673,9 @@ Anything else is drift.
     bottom line; controls centre on it (`PageHeader` in `headerSlot.jsx`).
     Narrow pages are `max-w-5xl` (1024, 960 of content).
   - **Control heights, spacing and layout widths are tokens** (2026-12-09;
-    table in Tokens). The docked sidebar's width is `--sidebar-w` (pick 41,
-    2026-12-10): Sidebar, SidebarFallback and RouteLoadingShell size by it and
-    AppLayout offsets the main column by it — never a literal 287. Tooltip
-    padding stays 3px / 8px, off the spacing scale, because it is claude.ai's
-    measured value (pick 39: no, 2026-12-10).
+    table in Tokens, incl. `--sidebar-w`, pick 41, 2026-12-10). Never a literal
+    287. Tooltip padding stays 3px / 8px, off the spacing scale: it is
+    claude.ai's measured value (pick 39: no, 2026-12-10).
   - **Every header control is 28px**, 8px radius, 14px / weight 450, **no
     shadow** (`buttonStyles.js`). Icon buttons are bare until hovered (fill
     only when active — mauve-cream), 20px glyphs, 4px apart. The one labelled
@@ -1301,7 +1298,7 @@ page types below).
 - **FAQ** (`FaqItem`): 32px row padding (28 phone), 19px heading-font
   question, 17px answer, 0.5px divider, plus ↔ minus. The list is a 640px
   column with no gap between rows.
-- **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`, so the bar is 68 / 84px, and 88px from 1104 where the inline links are 40px tall. `--mk-nav-h` (68 / 84 from 640 / 88 from 1104, measured 2026-12-10) mirrors that height; the menu sheet, its tablet scrim and CompareTable's sticky header sit at `top-(--mk-nav-h)` — never a literal bar height. Change the bar's padding and the token together.
+- **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`; the bar is 68 / 84 / 88px (from 640 / 1104). `--mk-nav-h` mirrors it (Tokens); the sheet, scrim and sticky headers sit at `top-(--mk-nav-h)`. Change the padding and the token together.
 - **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
   group title, the other links dim while one is hovered (`.nav-menu-dim`),
   slides down 8px on open (`.nav-menu-panel`).
@@ -1358,7 +1355,7 @@ page types below).
   - `--font-logo` (Clash 300) also sets the dashboard greeting and chat
     headings/bold, beyond §2's "wordmark, pre-auth display".
   - QuickAdd's 10% scrim vs every other backdrop's 40% (`--overlay-backdrop`).
-  - `mergeClassNames` is copy-pasted across the `ui/` files (10 and counting) and only joins
+  - `mergeClassNames` is copy-pasted into 23 files (`grep -rl mergeClassNames src`, 2026-12-10) and only joins
     strings, so a later `py-0` loses to a base `py-16` (the workspaces
     centring bug). One shared conflict-aware helper would end that class of
     bug.
