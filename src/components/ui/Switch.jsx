@@ -21,7 +21,9 @@ const THUMB =
   'shadow-[0_1px_2px_var(--border-default)] transition-transform duration-150 pointer-events-none'
 
 const Switch = forwardRef(function Switch(
-  { checked = false, onCheckedChange, disabled = false, label, id, className = '', labelClassName = '', ...rest },
+  // `error` (from Field) is aria-invalid only: DESIGN.md gives an invalid
+  // switch no look of its own, and either position is a valid answer.
+  { checked = false, onCheckedChange, disabled = false, error = false, label, id, className = '', labelClassName = '', ...rest },
   ref,
 ) {
   const track = (
@@ -31,6 +33,7 @@ const Switch = forwardRef(function Switch(
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-invalid={error || undefined}
       disabled={disabled}
       onClick={() => onCheckedChange?.(!checked)}
       className={mergeClassNames(

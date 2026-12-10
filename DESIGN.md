@@ -754,7 +754,11 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     the list only (never the dialog around it).
   - `Field` — label 13px w500 primary, 6px gap, the control, then a help
     line (12px secondary) or its `FieldError`; wires `aria-describedby`
-    and, on error, `aria-invalid` + the control's `error`.
+    and, on error, `aria-invalid` + the control's `error`. Every `ui/`
+    control takes `error` as a look + `aria-invalid`, never a DOM
+    attribute: `Input` / `Textarea` / `Select`'s trigger draw the red
+    border that survives focus; an unchecked `Checkbox` draws its box edge
+    red; `Switch` is `aria-invalid` only (either position is an answer).
 - **`Kbd`** — the one key chip (§2): 22px, `--fill-secondary`, 6px, 12px
   sans secondary. One per key.
 - **`Badge`** — 18px pill, 11px w500 sans. `neutral` (`--fill-secondary`

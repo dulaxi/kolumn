@@ -12,10 +12,15 @@ function mergeClassNames(...parts) {
 // is a Menu whose rows tick the chosen option.
 const TRIGGER =
   'w-full h-control pl-3 pr-2 flex items-center gap-2 text-left text-body rounded-lg ' +
-  'bg-[var(--fill-field)] border border-transparent cursor-pointer outline-none ' +
+  'bg-[var(--fill-field)] border cursor-pointer outline-none ' +
   'transition-colors duration-100 ' +
-  'focus-visible:border-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed'
+
+// Input's split: the blue focus border joins only a valid trigger; an
+// invalid one keeps its danger border while focused (DESIGN.md §6).
+const VALID = 'border-transparent focus-visible:border-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]'
+const INVALID =
+  'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus-visible:border-[var(--text-danger)] focus-visible:shadow-none'
 
 function setRefs(...refs) {
   return (node) => {
@@ -40,6 +45,9 @@ const Select = forwardRef(function Select(
     options = [],
     placeholder = 'Select…',
     disabled = false,
+    // Field passes `error` to its control; it is a look + aria-invalid,
+    // never a DOM attribute.
+    error = false,
     id,
     className = '',
     panelClassName = '',
@@ -153,7 +161,8 @@ const Select = forwardRef(function Select(
         onKeyDown={onKeyDown}
         // Space activates a native button on keyup; it is handled on keydown.
         onKeyUp={(e) => { if (e.key === ' ') e.preventDefault() }}
-        className={TRIGGER}
+        aria-invalid={error || undefined}
+        className={mergeClassNames(TRIGGER, error ? INVALID : VALID)}
         {...rest}
       >
         <span className={mergeClassNames('flex-1 truncate', selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-faint)]')}>

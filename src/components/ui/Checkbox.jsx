@@ -20,9 +20,12 @@ const BOX =
 
 const CHECKED = 'bg-[var(--fill-accent)] border-[var(--fill-accent)] text-[var(--text-on-fill)]'
 const UNCHECKED = 'bg-transparent border-[var(--border-default)] hover:border-[var(--color-mist)]'
+// Invalid (e.g. a required agreement left unticked): the field tier's red
+// edge (DESIGN.md §6), on the box's own border. A checked box is valid.
+const INVALID = 'bg-transparent border-[var(--text-danger)] hover:border-[var(--text-danger)]'
 
 const Checkbox = forwardRef(function Checkbox(
-  { checked = false, onCheckedChange, disabled = false, label, id, className = '', labelClassName = '', ...rest },
+  { checked = false, onCheckedChange, disabled = false, error = false, label, id, className = '', labelClassName = '', ...rest },
   ref,
 ) {
   const box = (
@@ -32,12 +35,13 @@ const Checkbox = forwardRef(function Checkbox(
       type="button"
       role="checkbox"
       aria-checked={checked}
+      aria-invalid={error || undefined}
       disabled={disabled}
       onClick={() => onCheckedChange?.(!checked)}
       // A checkbox toggles on Space only (WAI-ARIA); a native button would
       // also fire on Enter.
       onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }}
-      className={mergeClassNames(BOX, checked ? CHECKED : UNCHECKED, label ? 'mt-0.5' : className)}
+      className={mergeClassNames(BOX, checked ? CHECKED : error ? INVALID : UNCHECKED, label ? 'mt-0.5' : className)}
       {...rest}
     >
       {checked && <Check size={12} data-icon-exempt="tick" aria-hidden="true" />}
