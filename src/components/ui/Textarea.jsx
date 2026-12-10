@@ -12,11 +12,11 @@ function mergeClassNames(...parts) {
 const BASE =
   'block w-full placeholder:text-[var(--text-faint)] ' +
   'resize-none outline-none transition-colors duration-100 ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed'
+  'disabled:opacity-40 disabled:cursor-not-allowed'
 
 const FOCUS = 'focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]'
 const ERROR =
-  'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus:border-[var(--text-danger)] focus:shadow-none'
+  'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus:border-[var(--text-danger)] focus:shadow-[var(--focus-halo-danger)]'
 
 // Each variant: [box, rest border]. `default` and `filled` are the same
 // field today, as Input's are: claude.ai's 14px field on --fill-field with

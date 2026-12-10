@@ -16,7 +16,7 @@ const BOX =
   'shrink-0 w-4 h-4 p-0 inline-flex items-center justify-center rounded-md border cursor-pointer ' +
   'transition-colors duration-100 ' +
   'focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)] ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed'
+  'disabled:opacity-40 disabled:cursor-not-allowed'
 
 const CHECKED = 'bg-[var(--fill-accent)] border-[var(--fill-accent)] text-[var(--text-on-fill)]'
 const UNCHECKED = 'bg-transparent border-[var(--border-default)] hover:border-[var(--color-mist)]'
@@ -65,7 +65,7 @@ const Checkbox = forwardRef(function Checkbox(
         className={mergeClassNames(
           'text-body',
           labelClassName || 'text-[var(--text-primary)]',
-          disabled ? 'opacity-50' : '',
+          disabled ? 'opacity-40' : '',
         )}
       >{label}</span>
     </label>

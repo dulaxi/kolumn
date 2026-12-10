@@ -174,7 +174,7 @@ export default function BoardShareModal({ board, onClose }) {
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         {/* Header */}
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-heading font-[550] text-[var(--text-primary)] leading-6 truncate min-w-0">
+          <h2 className="text-heading font-[520] text-[var(--text-primary)] leading-6 truncate min-w-0">
             {isOwner ? 'Share board' : 'Board members'}
           </h2>
           <button

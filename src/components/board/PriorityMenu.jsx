@@ -31,7 +31,7 @@ export default function PriorityMenu({
           key={opt.value}
           selected={value === opt.value}
           onSelect={() => onChange(opt.value)}
-          icon={<Flag className="w-4 h-4" fill={opt.color} style={{ color: opt.color }} />}
+          icon={<Flag fill={opt.color} style={{ color: opt.color }} />}
         >
           {opt.label}
         </Menu.Item>

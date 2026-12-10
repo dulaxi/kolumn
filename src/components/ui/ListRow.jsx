@@ -15,7 +15,7 @@ const BASE =
 const INTERACTIVE =
   'cursor-pointer select-none ' +
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)] ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed'
+  'disabled:opacity-40 disabled:cursor-not-allowed'
 
 const ListRow = forwardRef(function ListRow(
   { icon, title, description, trailing, onClick, selected = false, className = '', ...rest },

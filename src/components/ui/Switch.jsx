@@ -14,7 +14,7 @@ const TRACK =
   'relative shrink-0 inline-block w-8 h-[18px] p-0 rounded-full cursor-pointer ' +
   'transition-colors duration-150 ' +
   'focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)] ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed'
+  'disabled:opacity-40 disabled:cursor-not-allowed'
 
 const THUMB =
   'absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-[var(--fill-on-accent)] ' +
@@ -68,7 +68,7 @@ const Switch = forwardRef(function Switch(
         className={mergeClassNames(
           'text-body',
           labelClassName || 'text-[var(--text-primary)]',
-          disabled ? 'opacity-50' : '',
+          disabled ? 'opacity-40' : '',
         )}
       >
         {label}

@@ -111,7 +111,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
         >
           {/* Header */}
           <div className="flex items-center gap-4 justify-between">
-            <h2 className="text-heading font-[550] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+            <h2 className="text-heading font-[520] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
               <span className="[overflow-wrap:anywhere]">Create a new board</span>
             </h2>
             <button

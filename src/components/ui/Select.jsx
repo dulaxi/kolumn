@@ -14,13 +14,13 @@ const TRIGGER =
   'w-full h-control pl-3 pr-2 flex items-center gap-2 text-left text-body rounded-lg ' +
   'bg-[var(--fill-field)] border cursor-pointer outline-none ' +
   'transition-colors duration-100 ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed'
+  'disabled:opacity-40 disabled:cursor-not-allowed'
 
 // Input's split: the blue focus border joins only a valid trigger; an
 // invalid one keeps its danger border while focused (DESIGN.md §6).
 const VALID = 'border-transparent focus-visible:border-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]'
 const INVALID =
-  'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus-visible:border-[var(--text-danger)] focus-visible:shadow-none'
+  'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus-visible:border-[var(--text-danger)] focus-visible:shadow-[var(--focus-halo-danger)]'
 
 function setRefs(...refs) {
   return (node) => {

@@ -132,7 +132,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
     >
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-heading font-[550] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+          <h2 className="text-heading font-[520] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
             {cardScope ? 'Card activity' : 'Activity'}
           </h2>
           <button

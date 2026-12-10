@@ -116,12 +116,14 @@ describe('Button', () => {
   })
 
   // DESIGN.md → Buttons (2026-12-07, claude.com structure).
-  test('every size uses the 8px radius', () => {
-    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
+  test('every size uses the 8px radius, except lg (claude.ai\'s 10px, pick 14)', () => {
+    for (const size of ['sm', 'md', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
       const { unmount } = render(<Button size={size}>x</Button>)
       expect(screen.getByRole('button')).toHaveClass('rounded-lg')
       unmount()
     }
+    render(<Button size="lg">x</Button>)
+    expect(screen.getByRole('button')).toHaveClass('rounded-field')
   })
 
   test('keyboard focus is claude.ai\'s flush ring: 1px accent outline on the edge + halo', () => {

@@ -65,7 +65,7 @@ export default function BoardDetailsModal({ board, onClose }) {
       >
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-heading font-[550] text-[var(--text-primary)] leading-7">Board details</h2>
+            <h2 className="text-heading font-[520] text-[var(--text-primary)] leading-7">Board details</h2>
             <p className="mt-1 text-body text-[var(--text-secondary)]">
               The name and icon shown in the sidebar.
             </p>

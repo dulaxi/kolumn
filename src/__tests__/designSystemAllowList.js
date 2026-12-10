@@ -75,7 +75,6 @@ export const ALLOW_LIST = [
   ...many('components/landing/HeroAnimation.jsx', 'colour', { '#28C840': 1, '#FEBC2E': 1, '#FF5F57': 1 }, TRAFFIC_LIGHTS),
   ...many('components/landing/HeroAnimation.jsx', 'colour', { '#D4B8C8': 1, 'rgba(0,0,0,0.035)': 1, 'rgba(0,0,0,0.25)': 1, 'rgba(224,219,213,0.6)': 1, 'rgba(244, 234, 240, 0.65)': 1, 'rgba(27,27,24,0.04)': 1, 'rgba(27,27,24,0.12)': 1, 'rgba(27,27,24,0.22)': 1, 'rgba(27,27,24,0.35)': 1, 'rgba(27,27,24,0.9)': 1 }, VIOLATION),
   ...many('components/layout/KolumnLogo.jsx', 'colour', { '#8BA32E': 1, '#C2D64A': 2 }, LOGO),
-  { file: 'components/ui/Modal.jsx', rule: 'colour', value: 'bg-black/50', count: 1, reason: VIOLATION },
   { file: 'components/ui/Popover.jsx', rule: 'colour', value: 'bg-black/50', count: 1, reason: VIOLATION },
   ...many('constants/colors.js', 'colour', { '#1B1B18': 2, '#5C5C57': 2, '#7A5C44': 2, '#8B7355': 2, '#8E8E89': 2, '#A8969E': 2, '#A8BA32': 2, '#C27A4A': 2, '#C2D64A': 2, '#D4A843': 2, '#E0DBD5': 2, '#E8E2DB': 2 }, PROFILE_SWATCH),
   ...many('constants/colors.js', 'colour', { '#1B1B18': 1, '#3A4030': 1, '#3c402b': 1, '#5C5C57': 1, '#7A5C44': 1, '#7A8A50': 1, '#8BA32E': 2, '#9C9A95': 1, '#A4B55B': 1, '#C49878': 1, '#E8E5E0': 1, '#a4b55b': 1, '#d2d6c5': 1 }, VIOLATION),

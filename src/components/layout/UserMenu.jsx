@@ -48,18 +48,18 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
       <p className="px-2.5 pt-1 pb-1.5 text-footnote leading-[17px] text-[var(--text-muted)] truncate">
         {profile?.email || profile?.display_name || ''}
       </p>
-      <Menu.Item icon={<Gear size={16} />} onSelect={() => { setOpen(false); window.dispatchEvent(new CustomEvent('kolumn:open-settings')) }}>
+      <Menu.Item icon={<Gear />} onSelect={() => { setOpen(false); window.dispatchEvent(new CustomEvent('kolumn:open-settings')) }}>
         Settings
       </Menu.Item>
       <Menu.Item
-        icon={<Keyboard size={16} />}
+        icon={<Keyboard />}
         shortcut="?"
         onSelect={() => { setOpen(false); window.dispatchEvent(new CustomEvent('kolumn:open-shortcuts')) }}
       >
         Keyboard shortcuts
       </Menu.Item>
       <Menu.Divider />
-      <Menu.Item icon={<SignOut size={16} />} onSelect={handleSignOut}>
+      <Menu.Item icon={<SignOut />} onSelect={handleSignOut}>
         Sign out
       </Menu.Item>
     </>

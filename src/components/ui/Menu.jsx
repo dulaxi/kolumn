@@ -67,7 +67,7 @@ const MenuItem = forwardRef(function MenuItem({
         destructive
           ? 'text-[var(--label-red-text)] hover:bg-[var(--label-red-bg)]'
           : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]',
-        'disabled:opacity-50 disabled:pointer-events-none',
+        'disabled:opacity-40 disabled:pointer-events-none',
         className,
       )}
       {...rest}
@@ -76,14 +76,17 @@ const MenuItem = forwardRef(function MenuItem({
           behind it. It was --color-stone, which read as muted next to ink text
           and made every menu item look half-disabled. The trailing `shortcut`
           below keeps stone deliberately: a keyboard hint IS secondary to the
-          action, whereas the icon is just the action again, in glyph form. */}
+          action, whereas the icon is just the action again, in glyph form.
+          20px, claude.ai's menu icon (owner pick 2026-12-10, DESIGN.md §5):
+          the slot sizes any glyph it is handed, so a caller can't drift. */}
       {leadingIcon && (
         <span
+          data-menu-icon
           className={mergeClassNames(
-            'shrink-0 flex items-center justify-center',
+            'shrink-0 flex items-center justify-center [&>svg]:size-5',
             destructive ? 'text-[var(--label-red-text)]' : 'text-[var(--text-primary)]',
           )}
-          style={{ width: 16, height: 16 }}
+          style={{ width: 20, height: 20 }}
         >
           {leadingIcon}
         </span>
@@ -100,9 +103,11 @@ const MenuItem = forwardRef(function MenuItem({
         <span className="shrink-0 text-[var(--text-muted)] truncate max-w-[9rem]">{value}</span>
       )}
       {chevron && <CaretRight className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" />}
-      {/* Single-select checkmark trails the label */}
+      {/* Single-select checkmark trails the label. Accent blue (pick 21,
+          2026-12-10): lime means success, and a choice is not one; blue
+          matches the checked Checkbox. */}
       {selected && !checkbox && (
-        <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
+        <Check className="w-4 h-4 text-[var(--fill-accent)] shrink-0" />
       )}
       {shortcut && (
         <span className="ml-auto text-caption text-[var(--text-muted)] shrink-0">
@@ -254,7 +259,8 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
 }
 
 function MenuDivider({ className = '' }) {
-  return <div className={mergeClassNames('h-px bg-[var(--border-subtle)] my-1 mx-2.5', className)} />
+  // claude.ai's separator, 10% ink (pick 20; was --border-subtle's 8%).
+  return <div className={mergeClassNames('h-px bg-[var(--border-divider)] my-1 mx-2.5', className)} />
 }
 
 function MenuLabel({ children, className = '' }) {
