@@ -12,6 +12,7 @@ export const COMPOSER_SHELL =
 export const COMPOSER_BAR =
   'rounded-menu bg-[var(--surface-card)] shadow-[var(--chat-input-shadow)]'
 
-// 15px on claude.ai's 21px line.
+// 15px on claude.ai's 21px line. Placeholder at claude.ai's 54% ink
+// (--text-faint; pick 31, 2026-12-10).
 export const COMPOSER_TEXT =
-  'w-full resize-none bg-transparent text-prose leading-[21px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1'
+  'w-full resize-none bg-transparent text-prose leading-[21px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1'

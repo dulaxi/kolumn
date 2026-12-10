@@ -45,16 +45,17 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle?.() }
       }}
-      // claude.ai section heading (2026-12-07): 12px w550 muted, 10px indent;
-      // 28px tall like claude.ai's (measured 2026-12-08).
-      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mb-px group/sec cursor-pointer select-none"
+      // claude.ai section heading (2026-12-07): 12px, 10px indent; 28px tall
+      // like claude.ai's (measured 2026-12-08). 2026-12-10 (pick 28): w520,
+      // 60% ink, 20px line and 12px above, so groups get more air.
+      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px group/sec cursor-pointer select-none"
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and
           dim even short labels. Two of this component's three call sites pass
           fixed strings ("Boards", "Shared with me") that never reach the fade;
           the third passes a workspace name, which can be any length. */}
-      <span className="text-caption font-[550] text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <span className="text-caption leading-5 font-[520] text-[var(--text-section-label)] flex-1 min-w-0 fade-out-right">{label}</span>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
         <span className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
@@ -238,7 +239,7 @@ export default function Sidebar() {
 
       {menuPane === 'sort' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
             Sort by
           </Menu.Item>
           <Menu.Divider />
@@ -256,7 +257,7 @@ export default function Sidebar() {
 
       {menuPane === 'show' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
             Show
           </Menu.Item>
           <Menu.Divider />

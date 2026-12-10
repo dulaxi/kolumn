@@ -15,7 +15,9 @@ function activeClasses(isActive) {
 }
 
 function layoutClasses(collapsed) {
-  return collapsed ? 'justify-center px-2' : 'gap-2 py-1.5 px-2'
+  // claude.ai's row padding, 0 4 0 8 (pick 29, 2026-12-10; was 6 / 8): the
+  // 32px height holds, only the right edge moves 4px out.
+  return collapsed ? 'justify-center px-2' : 'gap-2 pl-2 pr-1'
 }
 
 function IconSlot({ children, badge }) {

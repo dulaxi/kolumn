@@ -183,6 +183,32 @@ describe('icon rules', () => {
     expect(app).toMatch(/import\s*\{[^}]*ICON_DEFAULTS[^}]*\}\s*from\s*'\.\/constants\/icons'/)
     expect(app).toMatch(/<IconContext\.Provider value=\{ICON_DEFAULTS\}>/)
   })
+  // DESIGN.md §5 (owner pick 2026-12-10, sheet 2 rows 18 + 26): menus and
+  // the settings nav use 20px icons, as claude.ai's do; every other in-row
+  // icon stays 16px. Narrow on purpose: only these two surfaces move.
+  it('menus and settings nav use 20px icons; other in-row icons stay 16px', () => {
+    const menu = readFileSync(join(SRC, 'components/ui/Menu.jsx'), 'utf8')
+    expect(menu).toMatch(/\[&>svg\]:size-5/)
+    expect(menu).toMatch(/style=\{\{ width: 20, height: 20 \}\}/)
+    // No Menu.Item caller hands its icon a 16px size (the slot would win,
+    // but the source would lie about the size).
+    const small = /\bsize=\{16\}|\b(?:w|h)-4\b/
+    const out = []
+    for (const { p, rel } of files) {
+      const src = readFileSync(p, 'utf8')
+      for (const m of src.matchAll(/<Menu\.(?:Item|Sub)\b[^>]*?icon=\{(<[^}]*?\/>)\}/gs)) {
+        if (small.test(m[1])) out.push(`src/${rel}:${src.slice(0, m.index).split('\n').length}`)
+      }
+    }
+    const board = readFileSync(join(SRC, 'components/board/BoardSelector.jsx'), 'utf8')
+    const actions = board.slice(board.indexOf('const BOARD_MENU_ACTIONS'), board.indexOf('}\n', board.indexOf('const BOARD_MENU_ACTIONS')))
+    if (small.test(actions)) out.push('src/components/board/BoardSelector.jsx BOARD_MENU_ACTIONS')
+    expect(out).toEqual([])
+    const settings = readFileSync(join(SRC, 'components/settings/SettingsModal.jsx'), 'utf8')
+    expect(settings).toMatch(/<ActiveIcon weight=/)
+    // Other rows keep 16: ListRow's icon slot.
+    expect(readFileSync(join(SRC, 'components/ui/ListRow.jsx'), 'utf8')).toMatch(/shrink-0 w-4 h-4 flex items-center justify-center/)
+  })
   it('icons are never muted/faint coloured', () => {
     expect(hits((t) => /text-\[var\(--text-(muted|faint)\)\]/.test(t))).toEqual([])
   })
