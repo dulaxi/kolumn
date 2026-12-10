@@ -8,26 +8,28 @@
 
   /* Type roles (DESIGN.md §2, decided 2026-12-09). Tailwind's default
      text scale is cleared: every size names what the text is for, and a
-     role carries its own leading. An element's leading-* class still wins. */
+     role carries its own leading. An element's leading-* class still wins.
+     Leadings are ratios (line px / size px) that compute to the exact px,
+     so children of another size inherit a ratio, as with Tailwind's scale. */
   --text-*: initial;
   --text-micro: 11px;       /* badges, eyebrows */
-  --text-micro--line-height: 16px;
+  --text-micro--line-height: calc(16 / 11);
   --text-caption: 12px;     /* mono chrome, captions, second lines */
-  --text-caption--line-height: 16px;
+  --text-caption--line-height: calc(16 / 12);
   --text-footnote: 13px;    /* dense UI, tooltips, field errors */
-  --text-footnote--line-height: 18px;
+  --text-footnote--line-height: calc(18 / 13);
   --text-body: 14px;        /* default UI and body text */
-  --text-body--line-height: 20px;
+  --text-body--line-height: calc(20 / 14);
   --text-prose: 15px;       /* chat and long-form reading in the app */
-  --text-prose--line-height: 22px;
+  --text-prose--line-height: calc(22 / 15);
   --text-reading: 16px;     /* large controls, marketing small copy */
-  --text-reading--line-height: 24px;
+  --text-reading--line-height: calc(24 / 16);
   --text-heading: 20px;     /* section and dialog headings */
-  --text-heading--line-height: 28px;
+  --text-heading--line-height: calc(28 / 20);
   --text-page-title: 24px;  /* page titles */
-  --text-page-title--line-height: 32px;
+  --text-page-title--line-height: calc(32 / 24);
   --text-hero: 32px;        /* home greeting, big numbers */
-  --text-hero--line-height: 40px;
+  --text-hero--line-height: calc(40 / 32);
 
   /* Marketing page layout & type (DESIGN.md §9, claude.com structure,
      decided 2026-12-07). Fluid: clamp(min, min + slope·(100vw − 20rem), max)

@@ -40,7 +40,7 @@ function CodeCopyButton({ getText }) {
 
 const components = {
   h3: ({ children }) => (
-    <h3 className="text-reading text-[var(--text-primary)] mt-4 mb-1.5" style={{ fontFamily: 'var(--font-logo)', fontWeight: 500 }}>
+    <h3 className="text-reading leading-[inherit] text-[var(--text-primary)] mt-4 mb-1.5" style={{ fontFamily: 'var(--font-logo)', fontWeight: 500 }}>
       {children}
     </h3>
   ),
@@ -62,7 +62,7 @@ const components = {
     const isBlock = Boolean(className) || text.includes('\n') || text.length === 0
     if (!isBlock) {
       return (
-        <code className="bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-footnote font-mono">
+        <code className="bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-footnote leading-[inherit] font-mono">
           {children}
         </code>
       )
@@ -77,7 +77,7 @@ const components = {
     )
   },
   table: ({ children }) => (
-    <table className="w-full border-collapse my-3 text-footnote">{children}</table>
+    <table className="w-full border-collapse my-3 text-footnote leading-[inherit]">{children}</table>
   ),
   th: ({ children }) => (
     <th className="text-left font-semibold text-[var(--text-primary)] px-2.5 py-1.5 border-b border-[var(--border-default)]">

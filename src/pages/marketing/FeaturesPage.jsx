@@ -74,7 +74,7 @@ export default function FeaturesPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-(--section-gap) text-center`}>
-        <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption text-[var(--text-secondary)]">
+        <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption leading-[inherit] text-[var(--text-secondary)]">
           {eyebrow}
         </span>
         <h1 className="font-heading font-[425] text-mk-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5 max-w-3xl mx-auto">

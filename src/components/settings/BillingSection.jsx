@@ -56,7 +56,7 @@ export default function BillingSection({ onClose }) {
             className="shrink-0"
           />
           <div className="min-w-0">
-            <h3 className="text-prose font-[550] text-[var(--text-primary)]">{info.label} plan</h3>
+            <h3 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)]">{info.label} plan</h3>
             <p className="text-body text-[var(--text-primary)]">{info.includes}</p>
             <p className="text-body text-[var(--text-muted)]">
               {isPaid

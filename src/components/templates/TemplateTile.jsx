@@ -23,7 +23,7 @@ export default function TemplateTile({ template }) {
         {template.columns.map((col) => (
           <span
             key={col.title}
-            className="font-mono text-micro px-1.5 py-0.5 rounded-md bg-[var(--surface-raised)] text-[var(--text-secondary)] truncate max-w-[8rem]"
+            className="font-mono text-micro leading-[inherit] px-1.5 py-0.5 rounded-md bg-[var(--surface-raised)] text-[var(--text-secondary)] truncate max-w-[8rem]"
           >
             {col.title}
           </span>

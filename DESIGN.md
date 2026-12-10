@@ -164,7 +164,13 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   `fontSize` fails `typeRoles.test.js` unless it is in
   `src/__tests__/designSystemAllowList.js` with a reason (avatar initials,
   HeroAnimation's mock, glyph/logo sizing). An element's own `leading-*`
-  class still beats the role's leading. Off-scale sizes were mapped by the
+  class still beats the role's leading. Role leadings are stored as ratios
+  (`calc(20 / 14)`) that compute to the table's px, so a child of another
+  size (avatar initials) inherits a ratio exactly as under Tailwind's scale.
+  Where an element used to be a raw `text-[Npx]` with no leading and sat
+  under a custom or root line height (chat markdown under 1.7, settings
+  headings, marketing mocks), it carries `leading-[inherit]` so its old
+  line is kept; dropping that is a visible change and needs a pick. Off-scale sizes were mapped by the
   owner's picks (17→reading, 18/19/22→heading, 21→mk-lead, 26→page-title,
   28/30/36→hero, legal h1→mk-article, landing h1→mk-display, greeting→hero).
   The migration codemod is `scripts/codemods/type-roles.mjs`.

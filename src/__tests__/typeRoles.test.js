@@ -41,9 +41,13 @@ describe('type-role tokens', () => {
   it("clears Tailwind's default text scale", () => {
     expect(theme).toMatch(/^\s*--text-\*:\s*initial;/m)
   })
+  // Leadings are written as the ratio leading/size — calc(20 / 14) — so they
+  // compute to the exact px (14px text, 20px line) while children inherit a
+  // ratio, as Tailwind's own scale did. A px value would hand children of a
+  // different size the parent's px line (moved avatar initials and chips).
   it.each(Object.entries(ROLES))('text-%s has its exact size and leading', (name, [size, leading]) => {
     expect(token(`--text-${name}`)).toBe(size)
-    expect(token(`--text-${name}--line-height`)).toBe(leading)
+    expect(token(`--text-${name}--line-height`)).toBe(`calc(${parseInt(leading)} / ${parseInt(size)})`)
   })
   it.each(Object.entries(MARKETING))('text-%s keeps its fluid value', (name, [size, leading]) => {
     expect(token(`--text-${name}`)).toBe(size)

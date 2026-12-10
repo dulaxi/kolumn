@@ -74,7 +74,7 @@ function FooterLink({ link, tone }) {
 function FooterGroup({ group, tone }) {
   return (
     <div>
-      <h2 className={`font-mono text-micro uppercase tracking-[0.06em] ${tone.muted} mb-3`}>
+      <h2 className={`font-mono text-micro leading-[inherit] uppercase tracking-[0.06em] ${tone.muted} mb-3`}>
         {group.heading}
       </h2>
       <ul className="flex flex-col">
@@ -112,7 +112,7 @@ export default function MarketingFooter({ tone: toneName = 'ink' }) {
           <p className={`font-mono text-micro leading-[17px] ${tone.muted}`}>
             © {new Date().getFullYear()} Kolumn
           </p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className={`font-mono text-micro ${tone.muted} ${tone.hoverText} transition-colors`}>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={`font-mono text-micro leading-[inherit] ${tone.muted} ${tone.hoverText} transition-colors`}>
             {CONTACT_EMAIL}
           </a>
         </div>

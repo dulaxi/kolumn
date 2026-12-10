@@ -203,7 +203,7 @@ function TemplateCard({ title, meta, metaLabel, preview, onClick }) {
       <div className="h-[88px] bg-[var(--surface-raised)] px-3 pt-3">{preview}</div>
       <div className="flex h-10 items-center justify-between gap-2 px-3">
         <span className="min-w-0 truncate text-body text-[var(--text-primary)]">{title}</span>
-        {meta && <span aria-hidden="true" className="shrink-0 flex items-center gap-1 text-footnote tabular-nums text-[var(--text-muted)]">{meta}</span>}
+        {meta && <span aria-hidden="true" className="shrink-0 flex items-center gap-1 text-footnote leading-[inherit] tabular-nums text-[var(--text-muted)]">{meta}</span>}
       </div>
     </button>
   )

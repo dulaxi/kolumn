@@ -716,7 +716,7 @@ function SlackThread({ elapsed }) {
       <div className="pb-2 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-1.5">
           <ChatsCircle className="w-3.5 h-3.5 text-[#616061]" weight="regular" />
-          <span className="text-footnote font-semibold text-[#1D1C1D]">Team chat — prod incident</span>
+          <span className="text-footnote leading-[inherit] font-semibold text-[#1D1C1D]">Team chat — prod incident</span>
         </div>
       </div>
 
@@ -741,14 +741,14 @@ function SlackThread({ elapsed }) {
                 /* Circular letter avatar — chat-app convention (vs Notes's
                    square documents). Mauve-wash bg + ink letter, sender's
                    first character. */
-                <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center bg-[var(--color-mauve-wash)] text-[var(--text-primary)] text-micro font-semibold border border-[var(--border-default)]">
+                <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center bg-[var(--color-mauve-wash)] text-[var(--text-primary)] text-micro leading-[inherit] font-semibold border border-[var(--border-default)]">
                   {msg.sender.charAt(0)}
                 </div>
               )}
               <div className="flex-1 min-w-0 flex flex-col items-start">
                 {!isGrouped && (
                   <div className="flex items-baseline gap-2 mb-1">
-                    <span className="text-caption font-semibold text-[#1D1C1D]">{msg.sender}</span>
+                    <span className="text-caption leading-[inherit] font-semibold text-[#1D1C1D]">{msg.sender}</span>
                     <span className="text-micro text-[#616061]">{msg.timestamp}</span>
                   </div>
                 )}
@@ -808,7 +808,7 @@ function SlackChrome() {
       <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
       <div className="flex items-center gap-1.5 ml-3">
         <ClipboardText size={14} weight="regular" className="text-[#5F6368]" />
-        <span className="text-micro font-semibold text-[#5F6368] tracking-tight">Pasted chat</span>
+        <span className="text-micro leading-[inherit] font-semibold text-[#5F6368] tracking-tight">Pasted chat</span>
       </div>
     </div>
   )
@@ -899,7 +899,7 @@ function TranscriptChrome() {
       <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
       <div className="flex items-center gap-1.5 ml-3 text-[#5F6368]">
         <LiveAudioBars size={11} />
-        <span className="text-micro font-semibold tracking-tight">Live transcript</span>
+        <span className="text-micro leading-[inherit] font-semibold tracking-tight">Live transcript</span>
         <span className="w-1.5 h-1.5 rounded-full bg-[#E03B3B] animate-pulse ml-1" />
       </div>
     </div>
@@ -912,7 +912,7 @@ function TranscriptThread() {
       <div className="pb-2 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-1.5">
           <Microphone className="w-3.5 h-3.5 text-[#616061]" weight="regular" />
-          <span className="text-footnote font-semibold text-[#1D1C1D]">Marketing meeting · Q2 campaign</span>
+          <span className="text-footnote leading-[inherit] font-semibold text-[#1D1C1D]">Marketing meeting · Q2 campaign</span>
           <span className="w-1.5 h-1.5 rounded-full bg-[#E03B3B] animate-pulse ml-1.5" />
           <span className="text-micro font-semibold text-[#E03B3B] tracking-wide">REC</span>
         </div>
@@ -923,7 +923,7 @@ function TranscriptThread() {
           return (
             <div key={idx} className="flex flex-col">
               <div className="flex items-baseline gap-2 mb-1">
-                <span className="text-caption font-semibold text-[#1D1C1D]">{para.speaker}</span>
+                <span className="text-caption leading-[inherit] font-semibold text-[#1D1C1D]">{para.speaker}</span>
                 <span className="text-micro text-[#616061] font-mono">{para.timestamp}</span>
               </div>
               <p className="text-caption text-[#1D1C1D] leading-relaxed break-words">
@@ -1065,10 +1065,10 @@ function GmailEmailBody({ elapsed }) {
       <h3 className="text-prose font-normal text-[#202124] leading-tight">Board deck gaps — need tonight</h3>
       {/* Sender row */}
       <div className="flex items-start gap-2.5 pb-2 border-b border-[#E8E8E8]">
-        <span className="w-7 h-7 rounded-full bg-[#1A73E8] shrink-0 flex items-center justify-center text-micro font-semibold text-white">S</span>
+        <span className="w-7 h-7 rounded-full bg-[#1A73E8] shrink-0 flex items-center justify-center text-micro leading-[inherit] font-semibold text-white">S</span>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="text-caption font-semibold text-[#202124]">Sam Okoye</span>
+            <span className="text-caption leading-[inherit] font-semibold text-[#202124]">Sam Okoye</span>
             <span className="text-micro text-[#5F6368]">&lt;sam@northstar.co&gt;</span>
             <span className="ml-auto text-micro text-[#5F6368]">4:42 PM</span>
           </div>
@@ -1124,7 +1124,7 @@ function GmailChrome() {
       <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
       <div className="flex items-center gap-1.5 ml-3">
         <ClipboardText size={14} weight="regular" className="text-[#5F6368]" />
-        <span className="text-micro font-semibold text-[#5F6368] tracking-tight">Pasted email</span>
+        <span className="text-micro leading-[inherit] font-semibold text-[#5F6368] tracking-tight">Pasted email</span>
       </div>
     </div>
   )
@@ -1205,7 +1205,7 @@ function DemoSlider() {
                 style={{ color: idx === activeIdx ? 'var(--btn-primary-text)' : slide.color || 'var(--text-secondary)' }}
               />
             </div>
-            <span className={`text-micro font-medium transition-colors duration-200 ${
+            <span className={`text-micro leading-[inherit] font-medium transition-colors duration-200 ${
               idx === activeIdx ? 'text-[var(--text-primary)]' : 'text-[var(--color-stone)]'
             }`}>
               {slide.label}
@@ -1383,7 +1383,7 @@ function HeroAuthCard() {
 
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-[var(--surface-raised)]" />
-            <span className="text-micro tracking-[0.08em] uppercase text-[var(--text-muted)]">or</span>
+            <span className="text-micro leading-[inherit] tracking-[0.08em] uppercase text-[var(--text-muted)]">or</span>
             <div className="flex-1 h-px bg-[var(--surface-raised)]" />
           </div>
 

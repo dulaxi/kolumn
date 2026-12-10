@@ -225,7 +225,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
             <button
               type="button"
               onClick={() => setIsAddingColumn(true)}
-              className="flex items-center gap-2 w-full px-0.5 py-2 text-footnote text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
+              className="flex items-center gap-2 w-full px-0.5 py-2 text-footnote leading-[inherit] text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add section

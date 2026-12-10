@@ -103,7 +103,7 @@ export default function UpgradeProPage() {
 
             {/* ── Billing information ── */}
             <section>
-              <h2 className="text-prose font-[550] text-[var(--text-primary)] mb-3">Billing information</h2>
+              <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)] mb-3">Billing information</h2>
               <label htmlFor="invoice-name" className="block text-body text-[var(--text-secondary)] mb-2">
                 Use a different name on invoices (optional)
               </label>
@@ -112,7 +112,7 @@ export default function UpgradeProPage() {
 
             {/* ── Payment method (Stripe Elements goes here later) ── */}
             <section>
-              <h2 className="text-prose font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
+              <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
               <div className="flex items-start gap-3 p-4 bg-[var(--surface-raised)] rounded-xl border border-[var(--border-default)]">
                 <CreditCard className="text-[var(--text-secondary)] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="flex-1 text-body text-[var(--text-secondary)] leading-relaxed">

@@ -37,7 +37,7 @@ function GridIcon({ name, ...props }) {
 function Hero({ hero }) {
   return (
     <section className={`${SECTION} pt-(--hero-top) pb-6 text-center`}>
-      <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption text-[var(--text-secondary)]">
+      <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption leading-[inherit] text-[var(--text-secondary)]">
         {hero.tag}
       </span>
       <h1 className="font-heading font-[300] text-mk-title tracking-tight text-[var(--text-primary)] max-w-3xl mx-auto mb-5">
@@ -50,7 +50,7 @@ function Hero({ hero }) {
         <Button asChild size="cta">
           <Link to={hero.cta.to}>{hero.cta.label}</Link>
         </Button>
-        <p className="font-mono text-caption text-[var(--text-muted)]">
+        <p className="font-mono text-caption leading-[inherit] text-[var(--text-muted)]">
           {hero.availability}{' '}
           <Link to={hero.availabilityLink.to} className="underline underline-offset-2 hover:text-[var(--text-secondary)]">
             {hero.availabilityLink.label} →
@@ -69,13 +69,13 @@ function HeroDemo({ demo }) {
     <div className="max-w-2xl mx-auto rounded-3xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8 text-left">
       {isPill ? (
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
-          <div className="flex items-center gap-2 text-prose text-[var(--text-primary)] mb-3">
+          <div className="flex items-center gap-2 text-prose leading-[inherit] text-[var(--text-primary)] mb-3">
             <span className="flex-1">{demo.input}</span>
             <span className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]">
               <ArrowUp size={16} weight="bold" />
             </span>
           </div>
-          <div className="border-t border-[var(--border-subtle)] pt-3 flex flex-col gap-1.5 font-mono text-caption">
+          <div className="border-t border-[var(--border-subtle)] pt-3 flex flex-col gap-1.5 font-mono text-caption leading-[inherit]">
             {demo.rows.map((row) => (
               <div key={row.label} className="flex items-start gap-2 text-[var(--text-secondary)]">
                 <Check size={13} weight="bold" className="shrink-0 mt-[2px] text-[var(--accent-lime-dark)]" />
@@ -148,7 +148,7 @@ function TryIt({ tabs, slug }) {
             <div className={`${USER_BUBBLE} whitespace-pre-line`}>{tab.prompt}</div>
           </div>
         ) : (
-          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-body text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-body leading-[inherit] text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
             {tab.prompt}
           </div>
         )}

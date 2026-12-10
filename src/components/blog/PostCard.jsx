@@ -31,7 +31,7 @@ export default function PostCard({ post, index = 0 }) {
       <div className="p-5 flex flex-col gap-2">
         <h3 className="font-heading font-[425] text-heading leading-snug text-[var(--text-primary)] line-clamp-3">{post.title}</h3>
         <p className="text-body text-[var(--text-secondary)] line-clamp-2">{post.summary}</p>
-        <span className="font-mono text-micro px-2 h-6 inline-flex items-center w-fit rounded-md border border-[var(--border-default)] text-[var(--text-secondary)] mt-1">
+        <span className="font-mono text-micro leading-[inherit] px-2 h-6 inline-flex items-center w-fit rounded-md border border-[var(--border-default)] text-[var(--text-secondary)] mt-1">
           {tagLabel(post.tag)}
         </span>
       </div>

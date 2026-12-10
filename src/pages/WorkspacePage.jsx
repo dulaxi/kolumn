@@ -36,7 +36,7 @@ export default function WorkspacePage() {
   // Invitations show on both layouts.
   const invitationList = invitations.length > 0 && (
     <div className="flex w-full flex-col gap-2">
-      <h2 className="text-prose font-[550] text-[var(--text-primary)]">Pending invitations</h2>
+      <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)]">Pending invitations</h2>
       {invitations.map((inv) => {
         const ws = inv.workspaces
         const inviter = inv.inviter

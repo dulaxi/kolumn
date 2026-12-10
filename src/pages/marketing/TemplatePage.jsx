@@ -109,7 +109,7 @@ export default function TemplatePage({ slug: slugProp }) {
               {template.prompts.map((prompt) => (
                 <p
                   key={prompt}
-                  className="font-mono text-footnote text-[var(--text-primary)] bg-[var(--surface-raised)] rounded-lg px-3.5 py-2.5 w-fit"
+                  className="font-mono text-footnote leading-[inherit] text-[var(--text-primary)] bg-[var(--surface-raised)] rounded-lg px-3.5 py-2.5 w-fit"
                 >
                   &ldquo;{prompt}&rdquo;
                 </p>

@@ -48,7 +48,7 @@ const SIZES = {
   cta: 'h-10 px-6 text-reading font-medium gap-2 rounded-lg',
   // Marketing in-page action (pricing, features, support, connectors): the
   // 36px button those pages were designed with before `md` became 28px.
-  marketing: 'h-9 px-3.5 text-footnote font-medium gap-1.5 rounded-lg',
+  marketing: 'h-9 px-3.5 text-footnote leading-[inherit] font-medium gap-1.5 rounded-lg',
   'icon-sm': 'h-7 w-7 p-0 text-caption font-medium rounded-lg',
   'icon-md': 'h-9 w-9 p-0 font-medium rounded-lg',
   'icon-lg': 'h-10 w-10 p-0 font-medium rounded-lg',

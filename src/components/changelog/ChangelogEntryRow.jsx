@@ -26,7 +26,7 @@ export default function ChangelogEntryRow({ entry, large = false }) {
       <div className="font-mono text-caption text-[var(--text-muted)] md:pt-1">{formatDate(entry.date)}</div>
       <div className="md:pt-0.5">
         {/* A tag, so 6px corners (DESIGN.md §3), like a label on a card. */}
-        <span className={`font-mono text-micro h-6 px-2 inline-flex items-center rounded-md ${TAG_STYLE[entry.tag]}`}>
+        <span className={`font-mono text-micro leading-[inherit] h-6 px-2 inline-flex items-center rounded-md ${TAG_STYLE[entry.tag]}`}>
           {TAG_LABEL[entry.tag]}
         </span>
       </div>

@@ -95,7 +95,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
           row of section pills above the pane. */}
       <div className="relative flex flex-col h-[calc(100dvh-2rem)] max-h-[800px] w-[calc(100vw-2rem)] max-w-[1024px] overflow-hidden rounded-2xl bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)]">
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-[var(--border-default)] pl-4 pr-2">
-          <h2 className="text-prose font-[550] text-[var(--text-primary)]">Settings</h2>
+          <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)]">Settings</h2>
           <button type="button" onClick={handleClose} aria-label="Close settings" className={ICON_BTN}>
             <X />
           </button>

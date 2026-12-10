@@ -29,7 +29,7 @@ export default function CompareTable({ comparison }) {
               <th
                 key={name}
                 scope="col"
-                className="font-bold text-footnote sm:text-prose text-[var(--text-primary)] text-center py-4 px-2 sm:px-4 w-[18%] sm:w-[16%]"
+                className="font-bold text-footnote sm:text-prose leading-[inherit] sm:leading-[inherit] text-[var(--text-primary)] text-center py-4 px-2 sm:px-4 w-[18%] sm:w-[16%]"
               >
                 {name}
               </th>

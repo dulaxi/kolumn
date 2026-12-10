@@ -183,7 +183,7 @@ export default function ChatPage() {
             </div>
           </div>
           {firstUserText && (
-            <p className="text-prose text-[var(--text-secondary)] line-clamp-2 break-words">{firstUserText}</p>
+            <p className="text-prose leading-[inherit] text-[var(--text-secondary)] line-clamp-2 break-words">{firstUserText}</p>
           )}
         </div>
 

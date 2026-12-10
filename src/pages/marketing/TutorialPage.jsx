@@ -56,7 +56,7 @@ const markdownComponents = {
     )
   },
   code: ({ children }) => (
-    <code className="font-mono text-footnote bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+    <code className="font-mono text-footnote leading-[inherit] bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
       {children}
     </code>
   ),

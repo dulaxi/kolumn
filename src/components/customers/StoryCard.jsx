@@ -20,7 +20,7 @@ export default function StoryCard({ story }) {
       <div className="p-5 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <ScenarioTag kind={story.kind} />
-          <span className="font-mono text-micro text-[var(--text-muted)]">{story.persona}</span>
+          <span className="font-mono text-micro leading-[inherit] text-[var(--text-muted)]">{story.persona}</span>
         </div>
         <h3 className="font-heading font-[425] text-heading leading-snug text-[var(--text-primary)] line-clamp-2">{story.headline}</h3>
         <p className="text-body text-[var(--text-secondary)] line-clamp-2">{story.summary}</p>
