@@ -3,7 +3,7 @@
 // 40, 45–47) are pinned by the design-system guards: their allow-list
 // entries were removed, so any of those values coming back fails there.
 import { describe, test, expect, afterEach } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { render, screen, cleanup } from '@testing-library/react'
 import Switch from '../components/ui/Switch'
@@ -75,5 +75,27 @@ describe('Task 8b rule-break fixes and calls', () => {
     expect(tooltip.reason).toBe('claude.ai measured 3/8, owner 2026-12-10')
     const deferred = ALLOW_LIST.filter((e) => e.reason === 'deferred to marketing pass, owner 2026-12-10')
     expect(deferred.reduce((n, e) => n + e.count, 0)).toBe(17)
+  })
+})
+
+describe('Task 8b fix · marketing nav height', () => {
+  test('--mk-nav-h is the bar height (68 phone, 84 from 640, 88 from 1104) and both consumers use it', () => {
+    expect(tokenIn(':root', '--mk-nav-h')).toBe('68px')
+    expect(css).toMatch(/@media \(min-width: 640px\) \{\s*:root \{ --mk-nav-h: 84px; \}/)
+    expect(css).toMatch(/@media \(min-width: 1104px\) \{\s*:root \{ --mk-nav-h: 88px; \}/)
+    const nav = src('components/marketing/MarketingNav.jsx')
+    expect(nav).toContain('py-4 sm:py-6')
+    expect(nav).toContain('top-(--mk-nav-h)')
+    expect(src('components/marketing/CompareTable.jsx')).toContain('sticky top-(--mk-nav-h)')
+  })
+
+  test('no marketing file hard-codes the old bar height', () => {
+    const files = [
+      'components/marketing/MarketingNav.jsx',
+      'components/marketing/CompareTable.jsx',
+      ...readdirSync(resolve(__dirname, '..', 'components/marketing')).map((f) => `components/marketing/${f}`),
+      ...readdirSync(resolve(__dirname, '..', 'pages/marketing')).map((f) => `pages/marketing/${f}`),
+    ].filter((f) => /\.jsx?$/.test(f))
+    for (const f of files) expect(src(f), f).not.toMatch(/top-\[(72|84)px\]/)
   })
 })

@@ -214,6 +214,19 @@ html, body {
      the main column's offset (AppLayout) sits flush against it. Sidebar,
      its fallback, the route-loading shell and AppLayout all read this. */
   --sidebar-w: 287px;
+  /* Marketing nav bar height (Task 8b fix, 2026-12-10, measured): py-4 +
+     the 36px controls under 640px = 68; py-6 + 36 from sm = 84; from 1104
+     the inline h-10 links make it py-6 + 40 = 88. The bar's height comes from
+     its padding; this token mirrors it for what must sit flush under the
+     bar (the phone menu sheet, CompareTable's sticky header). Change the
+     bar's padding and this together. */
+  --mk-nav-h: 68px;
+}
+@media (min-width: 640px) {
+  :root { --mk-nav-h: 84px; }
+}
+@media (min-width: 1104px) {
+  :root { --mk-nav-h: 88px; }
 }
 
 /* ── Semantic theme tokens ── */

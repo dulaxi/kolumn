@@ -8,7 +8,7 @@ import { lockBodyScroll, unlockBodyScroll } from '../ui/Modal'
 import { NAV_LINKS, NAV_MENUS, PRIMARY_CTA, SIGN_IN } from '../../content/marketing-nav'
 import useMarketingUser from './useMarketingUser'
 
-// Chrome spec §3.1: 84px sticky bar (72px under 640), 1312px container at
+// Chrome spec §3.1: sticky bar 68 / 84 (from 640) / 88px (from 1104) = --mk-nav-h, 1312px container at
 // 1440, flat links + hover menus, Sign in (secondary) + Get started (ink).
 //
 // Breakpoints follow claude.com (DESIGN.md §9, 2026-12-07):
@@ -165,8 +165,9 @@ export default function MarketingNav() {
 
   return (
     <nav aria-label="Main" className="sticky top-0 z-50 bg-[var(--surface-page)]">
-      {/* One bar at every width — 72px under 640, 84px above (py + h-9
-          controls). What sits on the right depends on the breakpoint. */}
+      {/* One bar at every width — 68px under 640, 84px above (py + h-9
+          controls), 88px from 1104 (h-10 links) = --mk-nav-h; keep the
+          two in step. What sits on the right depends on the breakpoint. */}
       <div className={`flex items-center justify-between py-4 sm:py-6 ${CONTAINER}`} style={CONTAINER_STYLE}>
         <Link to="/" aria-label="Kolumn — home" className="flex items-center hover:opacity-90 transition-opacity">
           <KolumnLockup text={28} />
@@ -210,13 +211,13 @@ export default function MarketingNav() {
             <div
               aria-hidden="true"
               onClick={() => setMenuOpen(false)}
-              className="hidden min-[834px]:block min-[1104px]:hidden fixed inset-x-0 top-[84px] bottom-0 z-40 bg-[var(--color-ink)]/10"
+              className="hidden min-[834px]:block min-[1104px]:hidden fixed inset-x-0 top-(--mk-nav-h) bottom-0 z-40 bg-[var(--color-ink)]/10"
             />
             <div
               id="marketing-mobile-menu"
               role="dialog"
               aria-label="Menu"
-              className="min-[1104px]:hidden fixed inset-x-0 min-[834px]:left-auto min-[834px]:w-[480px] min-[834px]:border-l min-[834px]:border-[var(--border-subtle)] top-[72px] sm:top-[84px] bottom-0 z-50 bg-[var(--surface-page)] px-(--page-margin) flex flex-col animate-nav-sheet"
+              className="min-[1104px]:hidden fixed inset-x-0 min-[834px]:left-auto min-[834px]:w-[480px] min-[834px]:border-l min-[834px]:border-[var(--border-subtle)] top-(--mk-nav-h) bottom-0 z-50 bg-[var(--surface-page)] px-(--page-margin) flex flex-col animate-nav-sheet"
             >
               <ul className="flex-1 overflow-y-auto">
                 {NAV_LINKS.map((link, i) => (

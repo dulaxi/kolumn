@@ -1136,7 +1136,7 @@ page types below).
 - **FAQ** (`FaqItem`): 32px row padding (28 phone), 19px heading-font
   question, 17px answer, 0.5px divider, plus ↔ minus. The list is a 640px
   column with no gap between rows.
-- **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`.
+- **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`, so the bar is 68 / 84px, and 88px from 1104 where the inline links are 40px tall. `--mk-nav-h` (68 / 84 from 640 / 88 from 1104, measured 2026-12-10) mirrors that height; the menu sheet, its tablet scrim and CompareTable's sticky header sit at `top-(--mk-nav-h)` — never a literal bar height. Change the bar's padding and the token together.
 - **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
   group title, the other links dim while one is hovered (`.nav-menu-dim`),
   slides down 8px on open (`.nav-menu-panel`).
@@ -1192,7 +1192,7 @@ page types below).
     only in `fonts.css` — keep (and list in §2) or drop.
   - `--font-logo` (Clash 300) also sets the dashboard greeting and chat
     headings/bold, beyond §2's "wordmark, pre-auth display".
-  - QuickAdd's 10% scrim vs every other dialog's 50%.
+  - QuickAdd's 10% scrim vs every other backdrop's 40% (`--overlay-backdrop`).
   - `mergeClassNames` is copy-pasted across 8 `ui/` files and only joins
     strings, so a later `py-0` loses to a base `py-16` (the workspaces
     centring bug). One shared conflict-aware helper would end that class of
