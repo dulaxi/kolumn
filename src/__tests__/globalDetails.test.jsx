@@ -134,7 +134,7 @@ describe('A · global details', () => {
     expect(theme('--dur-skeleton-breathe')).toBe('2s')
     expect(css).toMatch(/@keyframes skeletonWait \{\s*from, to \{ opacity: 0; \}/)
     expect(css).toMatch(/@keyframes skeletonBreathe \{\s*0%, 100% \{ opacity: 1; \}\s*50% \{ opacity: 0\.6; \}/)
-    expect(css).toMatch(/\.animate-skeleton \{\s*animation:\s*skeletonWait var\(--dur-skeleton-wait\) linear,\s*skeletonBreathe var\(--dur-skeleton-breathe\) ease-in-out var\(--dur-skeleton-wait\) infinite;/)
+    expect(css).toMatch(/\.animate-skeleton \{\s*animation:\s*skeletonWait var\(--skeleton-wait, var\(--dur-skeleton-wait\)\) linear,\s*skeletonBreathe var\(--dur-skeleton-breathe\) ease-in-out var\(--skeleton-wait, var\(--dur-skeleton-wait\)\) infinite;/)
   })
 
   test('10 · the dashboard greeting fades in over 300ms', () => {

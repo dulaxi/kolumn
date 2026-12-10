@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { acquireSkeleton, releaseSkeleton, skeletonWaitLeft } from './skeletonClock'
+
 function mergeClassNames(...parts) {
   return parts.filter(Boolean).join(' ')
 }
@@ -27,7 +30,16 @@ export default function Skeleton({
   style: styleProp,
   ...rest
 }) {
+  const waits = (TONES[tone] || TONES.default) === TONES.default
+  // What is left of the load's shared 500ms wait, fixed at first render.
+  const [waitLeft] = useState(() => (waits ? skeletonWaitLeft() : null))
+  useEffect(() => {
+    if (!waits) return undefined
+    acquireSkeleton()
+    return releaseSkeleton
+  }, [waits])
   const style = {
+    ...(waitLeft != null ? { '--skeleton-wait': `${waitLeft}ms` } : null),
     ...(width != null ? { width: typeof width === 'number' ? `${width}px` : width } : null),
     ...(height != null ? { height: typeof height === 'number' ? `${height}px` : height } : null),
     ...styleProp,

@@ -993,7 +993,12 @@ message line.
   - Skeletons (`Skeleton`, default tone) are invisible for
     `--dur-skeleton-wait` (500ms), so a fast load never flashes grey, then
     breathe 1 → 0.6 → 1 over `--dur-skeleton-breathe` (2s, claude.ai's; was
-    Tailwind's pulse to 0.5) — `.animate-skeleton`.
+    Tailwind's pulse to 0.5) — `.animate-skeleton`. The wait is one shared
+    clock per load (`ui/skeletonClock.js`, mirrored as `SKELETON_WAIT_MS`):
+    skeletons from later loading stages wait only what is left of it, and
+    the start survives a stage handoff for `OVERLAY_EXIT_MS`, so a cold
+    board load (auth shell → page shell → board) shows its skeleton 500ms
+    after the first stage, not never.
   - The dashboard greeting fades in over `--dur-greeting-in` (300ms,
     `.animate-greeting-in`). The chat-message arrival waits for the AI rework.
   - An invalid `Input` shakes (§6).

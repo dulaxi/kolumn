@@ -897,7 +897,9 @@ html, body {
 
 /* Skeletons (picks 9 + 33): invisible for the first --dur-skeleton-wait, so
    a fast load shows no grey flash; then claude.ai's breathe, 1 → 0.6 → 1
-   over 2s (was Tailwind's pulse, 1 → 0.5). Opacity only. */
+   over 2s (was Tailwind's pulse, 1 → 0.5). Opacity only. `Skeleton` sets
+   --skeleton-wait to what is left of one shared wait (skeletonClock.js), so
+   a multi-stage load shows its skeleton 500ms after the first stage. */
 @keyframes skeletonWait {
   from, to { opacity: 0; }
 }
@@ -907,8 +909,8 @@ html, body {
 }
 .animate-skeleton {
   animation:
-    skeletonWait var(--dur-skeleton-wait) linear,
-    skeletonBreathe var(--dur-skeleton-breathe) ease-in-out var(--dur-skeleton-wait) infinite;
+    skeletonWait var(--skeleton-wait, var(--dur-skeleton-wait)) linear,
+    skeletonBreathe var(--dur-skeleton-breathe) ease-in-out var(--skeleton-wait, var(--dur-skeleton-wait)) infinite;
 }
 
 /* Dashboard greeting arrival (pick 10): fades in over 300ms. */
