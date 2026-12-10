@@ -114,13 +114,13 @@ Class carries its own line height. Faces: `--font-sans` Inter Variable,
 | **8** | `rounded-lg` | **Every `Button` size** (icon buttons too); inputs, menu items |
 | **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; code blocks; status banner; QuickAdd preview |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
-| **14** | `rounded-menu` | *Kept step.* Floating menus and popovers; every chat composer; mobile bottom-sheet tops (`rounded-t-menu`). Nowhere else |
+| **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers (`Popover`/`Menu`, workspace dropdown, label autocomplete) — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
 | **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone |
-| **18** | `rounded-bubble` | *Kept step.* The chat user bubble and its skeleton. Nowhere else |
+| **18** | `rounded-bubble` | *Kept step (owner, 2026-12-09).* The chat user bubble (`USER_BUBBLE`, with a `rounded-br-md` tail) and the loading skeleton that stands in for it. Nowhere else |
 | **20** | `rounded-sheet` | ⌘K search dialog; the landing hero's mock composer |
 | **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card |
-| **32** | `rounded-panel` | *Kept step.* Large marketing and auth panels, the landing sign-in card, onboarding's auth card. Nowhere else |
-| **9.6** | `rounded-auth` | *Kept step.* The 44px fields and buttons inside the sign-in card and onboarding's terms / details cards. Nowhere else |
+| **32** | `rounded-panel` | *Kept step (owner, 2026-12-09).* Large marketing and auth panels: feature and closing-CTA panels (from `md`), landing hero illustration frames, the landing sign-in card, onboarding's auth card. Nowhere else |
+| **9.6** | `rounded-auth` | *Kept step (owner, 2026-12-09).* The 44px fields and buttons inside the sign-in card and onboarding's terms / details cards — mirrors claude.com's own auth card (§0). Nowhere else |
 | full | `rounded-full` | Pills, avatars, dots; the scrollbar thumb |
 
 Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
@@ -1384,7 +1384,7 @@ page types below).
     dev, but its lazy chunk is still emitted in production builds (unrouted,
     never fetched). Drop it from the build when it matters.
 
-### Closed by the design-system foundation (this branch, 2026-12-09 → 12-10)
+### Closed by the design-system foundation (2026-12-09 → 12-10)
 
 Each is now enforced by a guard, so it cannot come back unnoticed:
 

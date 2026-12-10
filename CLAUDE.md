@@ -193,11 +193,12 @@ before removing.
 ## Design System
 
 > **Canonical: [DESIGN.md](DESIGN.md).** Building something new? Start at its
-> "Building a new feature" checklist, then its Tokens tables.
-> Colors and their meanings, typography (JetBrains Mono is the only mono face), the radius scale, borders/shadows,
-> feedback tiers, motion and the claude.ai reference all live there. If
-> anything in this file or a skill disagrees with DESIGN.md, DESIGN.md wins —
-> fix the other file. Token values live in `src/index.css`; never hardcode hex.
+> "Building a new feature" checklist, then its Tokens tables. Colors and
+> their meanings, typography (JetBrains Mono is the only mono face), the
+> radius scale, borders/shadows, feedback tiers, motion and the claude.ai
+> reference all live there. If anything in this file or a skill disagrees
+> with DESIGN.md, DESIGN.md wins — fix the other file. Token values live in
+> `src/index.css`; never hardcode hex.
 
 ### Primitives
 
@@ -214,17 +215,10 @@ rules they encoded live on in this file and the components themselves.)
 | `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |
 | `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `closeOnEscape`, `closeOnOutsideClick`. |
-| `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`, `description` — opt-in 12px secondary second line), `Menu.Divider`, `Menu.Label`, `Menu.Sub` (`label`, `icon`, `disabled`; hover/click/→ opens, ←/Escape closes only it, flips left at the viewport edge; parent panel must not scroll). |
+| `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`, `description` — opt-in 13px secondary second line), `Menu.Divider`, `Menu.Label`, `Menu.Sub` (`label`, `icon`, `disabled`; hover/click/→ opens, ←/Escape closes only it, flips left at the viewport edge; parent panel must not scroll). |
 | `Tooltip`  | `content`, `placement`, `delay` (default 300ms), `disabled`. Wraps a single child. |
 | `Skeleton` | `variant` (block/line/circle/pill), `tone` (default/ai), `width`, `height`. |
 | `SegmentedControl` | `options` (`[{value, label?, icon?, ariaLabel?}]`), `value`, `onChange`, `ariaLabel`. Radiogroup semantics, sliding thumb. |
-| `Textarea` / `Select` / `Checkbox` / `Switch` | Form controls on `Input`'s rules: `Textarea` (`default`/`filled`/`bare`, `autoGrow`), `Select` (filled trigger + `Menu`), `Checkbox`, `Switch` (both take `label`). All take `error`. |
-| `Field` | Label + control + help or `FieldError`; wires `aria-describedby` / `aria-invalid`. |
-| `Kbd` / `Badge` | `Kbd`: the one key chip. `Badge`: 18px pill, `neutral` or `accent`. |
-| `ListRow` / `Card` / `Stack`, `Row` | `ListRow`: 32px row (`selected`, `onClick`). `Card`: `surface`/`raised`/`outline`, `pad` sm/md/lg. `Stack`/`Row`: flex spaced by `--gap-*`. |
-| `Tabs` / `Breadcrumb` / `Progress` | Underline tabs (roving tabindex); crumb trail with `trailing`; usage meter (`warning`/`danger`, `sm`). |
-| `CodeBlock` / `ScrollToLatest` | Code card with copy (+ `INLINE_CODE`); round jump-to-latest button. |
-| `Menu.Item description` / `Menu.Sub` | Two-line menu row; nested submenu panel. |
 | `EmptyState` / `NotFoundState` / `Calendar` / `FilterPill` / `Spinner` | Empty and not-found screens, month picker, dropdown trigger, route loading. |
 | `InlineNotice` | The persistent tier of the feedback grammar (claude.ai's banner): no fill, 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. `variant` (info/error/warn/danger/success), `icon` (node or `false`), `action` (node, e.g. Retry), `onDismiss`. Errors/danger get `role="alert"`. |
 | `FieldError`   | Field tier: one input's validation line, 13px sans in `--text-danger`, no icon; pairs with `Input error` (whose red border survives focus). Self-guards on falsy children. |
