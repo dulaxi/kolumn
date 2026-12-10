@@ -958,3 +958,6 @@ pick sheets `pick-1.png` / `pick-2.png`). Of the ten visible differences:
 - **Kept, owner's call — don't re-propose:** grey menu highlight (not
   claude.ai's blue); the ⌘K search dialog's elevation and filled key caps;
   empty states keep their heading and primary button.
+- **Filled field re-confirmed** after a whole-app comparison against the old
+  36px white bordered field (`fields-compare.png`): in-app fields stay
+  filled; only the pre-sign-in pages are bordered.
