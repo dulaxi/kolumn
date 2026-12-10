@@ -29,7 +29,8 @@ Klay). The work is bringing every surface onto it:
   scales, and compare live in both themes. A value that fits no scale means
   the scale needs a new step — add it to DESIGN.md first.
 - Settle taste calls with a temporary dev-only `/sandbox/*` comparison page,
-  then delete it.
+  then delete it. The one permanent sandbox is `/sandbox/system`, the
+  catalog of every `ui/` primitive in both themes; `npm run visual` diffs it.
 - Every decision is recorded in DESIGN.md, not here. Clear its "Known debt"
   list as you go.
 
@@ -51,6 +52,8 @@ Bias: prefer extending an existing pattern over inventing a new one.
 npm run dev               # Vite dev server (port 5173)
 npm run build             # Production build (runs client build + build:prerender)
 npm run build:prerender   # SSR bundle + dist/<route>/index.html + sitemap.xml + robots.txt
+npm run visual            # Screenshot-diff /sandbox/system (both themes) against src/__tests__/__visual__/ baselines
+npm run visual:update     # Rewrite those baselines — only for an intended change, committed with it
 npm run og                # Regenerate public/og/*.png share images (renders /sandbox/asset-preview)
 npm run preview           # Preview production build (port 4173)
 npm run lint              # ESLint
@@ -189,8 +192,9 @@ before removing.
 
 ## Design System
 
-> **Canonical: [DESIGN.md](DESIGN.md).** Colors and their meanings, typography
-> (JetBrains Mono is the only mono face), the radius scale, borders/shadows,
+> **Canonical: [DESIGN.md](DESIGN.md).** Building something new? Start at its
+> "Building a new feature" checklist, then its Tokens tables.
+> Colors and their meanings, typography (JetBrains Mono is the only mono face), the radius scale, borders/shadows,
 > feedback tiers, motion and the claude.ai reference all live there. If
 > anything in this file or a skill disagrees with DESIGN.md, DESIGN.md wins —
 > fix the other file. Token values live in `src/index.css`; never hardcode hex.
@@ -214,6 +218,14 @@ rules they encoded live on in this file and the components themselves.)
 | `Tooltip`  | `content`, `placement`, `delay` (default 300ms), `disabled`. Wraps a single child. |
 | `Skeleton` | `variant` (block/line/circle/pill), `tone` (default/ai), `width`, `height`. |
 | `SegmentedControl` | `options` (`[{value, label?, icon?, ariaLabel?}]`), `value`, `onChange`, `ariaLabel`. Radiogroup semantics, sliding thumb. |
+| `Textarea` / `Select` / `Checkbox` / `Switch` | Form controls on `Input`'s rules: `Textarea` (`default`/`filled`/`bare`, `autoGrow`), `Select` (filled trigger + `Menu`), `Checkbox`, `Switch` (both take `label`). All take `error`. |
+| `Field` | Label + control + help or `FieldError`; wires `aria-describedby` / `aria-invalid`. |
+| `Kbd` / `Badge` | `Kbd`: the one key chip. `Badge`: 18px pill, `neutral` or `accent`. |
+| `ListRow` / `Card` / `Stack`, `Row` | `ListRow`: 32px row (`selected`, `onClick`). `Card`: `surface`/`raised`/`outline`, `pad` sm/md/lg. `Stack`/`Row`: flex spaced by `--gap-*`. |
+| `Tabs` / `Breadcrumb` / `Progress` | Underline tabs (roving tabindex); crumb trail with `trailing`; usage meter (`warning`/`danger`, `sm`). |
+| `CodeBlock` / `ScrollToLatest` | Code card with copy (+ `INLINE_CODE`); round jump-to-latest button. |
+| `Menu.Item description` / `Menu.Sub` | Two-line menu row; nested submenu panel. |
+| `EmptyState` / `NotFoundState` / `Calendar` / `FilterPill` / `Spinner` | Empty and not-found screens, month picker, dropdown trigger, route loading. |
 | `InlineNotice` | The persistent tier of the feedback grammar (claude.ai's banner): no fill, 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. `variant` (info/error/warn/danger/success), `icon` (node or `false`), `action` (node, e.g. Retry), `onDismiss`. Errors/danger get `role="alert"`. |
 | `FieldError`   | Field tier: one input's validation line, 13px sans in `--text-danger`, no icon; pairs with `Input error` (whose red border survives focus). Self-guards on falsy children. |
 | `Textarea` | `variant` (default / filled — Input's 14px `--fill-field` field / bare — inline editors), `error`, `autoGrow`. forwardRef. |

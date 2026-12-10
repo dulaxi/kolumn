@@ -6,7 +6,219 @@ any of them disagree with this file, this file wins and the other one is the
 bug. Token *values* live in `src/index.css`; this file says what they mean and
 when to use them.
 
-Last reconciled: 2026-12-08.
+Last reconciled: 2026-12-10.
+
+---
+
+## Building a new feature — the checklist
+
+Follow these five steps and the UI needs no rework. The guards fail the
+build when a step is skipped.
+
+1. **Compose from `src/components/ui/`.** Do not hand-roll these:
+
+   | Need | Use |
+   |---|---|
+   | An action | `Button` (primary / secondary / ghost / destructive); icon-only: `ICON_BTN` family in `buttonStyles.js` |
+   | One-line text field / many lines / a choice | `Input` / `Textarea` / `Select` (inside a `Field` for label, help, error) |
+   | On-off, tick | `Switch` (a setting) / `Checkbox` (a choice or an agreement) |
+   | Pick one of few | `SegmentedControl`; sections of a page: `Tabs`; a dropdown trigger: `FilterPill` |
+   | Floating menu, anchored panel | `Menu` (`Item`, `Divider`, `Label`, `Sub`, `description`) on `Popover` |
+   | Dialog | `Modal` + `DIALOG_PANEL` / `DIALOG_TITLE` / `DIALOG_ACTIONS` (`dialogStyles.js`) |
+   | Hint on hover | `Tooltip` (never `title=`) |
+   | Panel or tile | `Card` (`surface` / `raised` / `outline`) |
+   | List row | `ListRow` |
+   | Layout spacing | `Stack` / `Row` (gaps from `--gap-*`) |
+   | Small label / count / key | `Badge` / `Kbd` |
+   | Person | `Avatar` |
+   | Where am I | `Breadcrumb` |
+   | Day picker | `Calendar` |
+   | Usage meter | `Progress` |
+   | Code | `CodeBlock` (`INLINE_CODE` for inline) |
+   | Loading | `Skeleton` (shapes), `Spinner` (route), `LetterWave` / `ThinkingWave` (waiting words) |
+   | Nothing here / not found | `EmptyState` / `NotFoundState` |
+   | Jump to latest | `ScrollToLatest` |
+   | Feedback | `showToast.*` (passing), `InlineNotice` (staying), `FieldError` (one field) — §6 |
+
+2. **Style with tokens.** Text: a role class (`text-body`, `text-footnote`…).
+   Corners: the radius scale (`rounded-lg`…). Heights: `h-control-xs` /
+   `h-control` / `h-control-lg`. Space: `--pad-*` / `--gap-*` or Tailwind's
+   4px steps. Colour: `var(--token)` only. All values are in **Tokens** below.
+3. **Never:**
+   - a free-form `text-[13px]`, `rounded-[10px]`, `leading-[18px]`,
+     `p-[5px]` or an inline `fontSize` / `borderRadius` / `lineHeight`;
+   - a raw colour (hex, `rgb()`, `bg-white`, `text-gray-500`);
+   - a native `<textarea>`, `<select>` or checkbox;
+   - `transition-all`, a font family named inline, `react-hot-toast`
+     imported outside `utils/toast.js`, text under 11px;
+   - an icon that is not Phosphor, or one in `bold` / `duotone` / `light`.
+4. **A value is missing?** Do not invent one. Add the step to this file's
+   Tokens section and to `@theme` / the theme vars in `src/index.css`
+   first, then use it. If it is a one-off, ask the owner (§10).
+5. **Check it.** Open `/sandbox/system` (dev only, both themes) and add your
+   new or changed component there. Run `npm run test`, `npm run lint`, then
+   `npm run visual`. A diff you meant: `npm run visual:update` and commit the
+   new baselines **in the same commit**. A diff you did not mean is a bug.
+
+**What blocks you** (all in `src/__tests__/`):
+
+| Guard | Blocks |
+|---|---|
+| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours; free `leading-[…]`; `p/m/gap/space-[…]`; inline `lineHeight` / colour keywords; native textarea / select / checkbox |
+| `typeRoles.test.js` | raw `text-[Npx]`, Tailwind's `text-xs…6xl`, inline `fontSize` |
+| `radiusScale.test.js` | numeric `rounded-[…]`, `borderRadius: 18`, Tailwind's removed radii |
+| `iconRules.test.js` | non-Phosphor icons, wrong weight or size, muted / faint icon colour |
+
+`designSystemAllowList.js` is for **documented exceptions only**: one entry per
+file + value + exact count, each with a reason that says who decided and when.
+A fix is never a new entry. Entries that stop matching fail as stale. The main
+group left is owner-deferred landing art (below); the rest are avatar
+initials, brand marks, other apps' colours in landing demos, and data hex.
+
+---
+
+## Tokens
+
+The one table per scale. Values are read from `src/index.css` (`@theme` and
+the light / dark vars); a change goes in both places. The sections after this
+say *why* and *where*; this one says *what*.
+
+### Type roles
+
+Class carries its own line height. Faces: `--font-sans` Inter Variable,
+`--font-heading` Clash Grotesk 425, `--font-logo` Clash Grotesk 300,
+`--font-mono` JetBrains Mono. Rules and history: §2.
+
+| Class | Size / leading | Use |
+|---|---|---|
+| `text-micro` | 11 / 16 | badges, eyebrows, counts |
+| `text-caption` | 12 / 16 | mono chrome, captions, a row's second line |
+| `text-footnote` | 13 / 18 | dense UI, tooltips, field errors |
+| `text-body` | 14 / 20 | default UI and body text |
+| `text-prose` | 15 / 22 | chat and long reading in the app |
+| `text-reading` | 16 / 24 | large controls, marketing small copy |
+| `text-heading` | 20 / 28 | section and dialog headings, error/404 titles |
+| `text-page-title` | 24 / 32 | page titles |
+| `text-hero` | 32 / 40 | the home greeting, big numbers |
+| `text-mk-display` | 42 → 72 / 1.08 | marketing h1: landing, index pages |
+| `text-mk-title` | 38 → 64 / 1.1 | marketing h1: inner pages |
+| `text-mk-article` | 35 → 52 / 1.2 | marketing h1: posts, tutorials |
+| `text-mk-section` | 34 → 52 / 1.15 | marketing h2 |
+| `text-mk-lead` | 20 / 1.6 | lead under a marketing heading |
+| `text-mk-copy` | 17 / 1.6 | marketing section and card copy |
+
+### Radius
+
+| px | Class | Use |
+|---|---|---|
+| **6** | `rounded-md` | Chips, badges, tags, key chips, segmented-control thumb, checkboxes, the chat bubble's bottom-right tail (`rounded-br-md`), the landing transcript highlight |
+| **8** | `rounded-lg` | **Every `Button` size** (icon buttons too); inputs, menu items |
+| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; code blocks; status banner; QuickAdd preview |
+| **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
+| **14** | `rounded-menu` | *Kept step.* Floating menus and popovers; every chat composer; mobile bottom-sheet tops (`rounded-t-menu`). Nowhere else |
+| **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone |
+| **18** | `rounded-bubble` | *Kept step.* The chat user bubble and its skeleton. Nowhere else |
+| **20** | `rounded-sheet` | ⌘K search dialog; the landing hero's mock composer |
+| **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card |
+| **32** | `rounded-panel` | *Kept step.* Large marketing and auth panels, the landing sign-in card, onboarding's auth card. Nowhere else |
+| **9.6** | `rounded-auth` | *Kept step.* The 44px fields and buttons inside the sign-in card and onboarding's terms / details cards. Nowhere else |
+| full | `rounded-full` | Pills, avatars, dots; the scrollbar thumb |
+
+Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
+
+### Control heights and spacing
+
+| Token | Value | Use |
+|---|---|---|
+| `h-control-xs` (`--spacing-control-xs`) | 24px | sidebar-row buttons (`SIDEBAR_ICON_BTN`) |
+| `h-control` (`--spacing-control`) | 28px | the default: `Button` sm / md, header controls, filled `Input`, rows |
+| `h-control-lg` (`--spacing-control-lg`) | 40px | `Button` lg / xl / cta, `Input variant="large"` |
+| `--pad-xs … xl` | 6 / 8 / 12 / 16 / 24px | padding (`Card` sm / md / lg = `--pad-md` / `-lg` / `-xl`) |
+| `--gap-xs … xl` | 8 / 12 / 16 / 28 / 40px | gaps (`Stack` / `Row`) |
+| `--sidebar-w` | 287px | docked sidebar, border-box, 1px edge included; never a literal 287 |
+| `--mk-nav-h` | 68 / 84 (from 640) / 88px (from 1104) | marketing nav bar; what sits flush under it uses `top-(--mk-nav-h)` |
+| `--page-margin` | 32 → 64px fluid | marketing side margin |
+| `--section-gap` | 96 → 128px fluid | marketing section spacing |
+| `--hero-top` | 120 → 156px fluid | space above an inner page's h1 |
+
+### Colour — surfaces, text, borders, fills
+
+Light / dark. "ink" is warm ink `27 27 24` (light) / `240 237 232` (dark).
+Meanings (which hue says what): §1.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--surface-page`, `--surface-board` | `#FCFBF9` | `#1C1B19` | App background |
+| `--surface-sidebar` | `#F7F5F2` | `#22211F` | Sidebar |
+| `--surface-card` | `#FFFFFF` | `#22211F` | Cards, panels |
+| `--surface-popover` | `#FFFFFF` | `#33322F` | Menus, popovers, floating dialogs |
+| `--surface-raised` | `#F1F0EE` | `#292825` | Opaque raised tile: chips, code, bands; hover target on card / page rests |
+| `--surface-hover` | `#EBEAE8` | `#2C2B28` | Legacy opaque hover (prefer the fills below) |
+| `--text-primary` | ink .92 | ink .93 | Body text **and icons** |
+| `--text-secondary` / `--text-muted` | ink .62 | ink .60 | One secondary grey: meta, row-trailing icons |
+| `--text-section-label` | ink .60 | ink .60 | Sidebar section headings |
+| `--text-faint` | ink .54 | ink .455 | Placeholders and hints only (held to 3:1) |
+| `--text-disabled` | ink .35 | ink .35 | Disabled only |
+| `--border-subtle` | ink .08 | ink .06 | Dividers inside a surface |
+| `--border-default`, `--color-sand` | ink .12 | ink .12 | Every 1px border |
+| `--border-divider` | ink .10 | ink .10 | Menu separators |
+| `--color-mist` | ink .20 | ink .20 | Strong border, hover border |
+| `--fill-ghost-hover` | ink .05 | ink .075 | Hover on transparent rests |
+| `--fill-field` | ink .05 | ink .05 | Filled input rest |
+| `--fill-secondary` / `-hover` / `-active` | .06 / .085 / .12 | .12 / .18 / .24 | Secondary button rest / hover / pressed |
+| `--switch-track-off` / `-hover` | ink .20 / .35 | ink .20 / .35 | `Switch` track off / off under the pointer (claude.ai measured, pick 48, 2026-12-10; dark was .24) |
+| `--tooltip-bg` / `--tooltip-fg` | `#1B1B18` / `#FFF` | `#33322F` / text-primary | Tooltip |
+| `--ink` / `--ink-soft` | `#1B1B18` / `#5C5C57` | `#E8E5E0` / `#B0ADA7` | **Opaque** ink for shapes (fills, dots, borders). Text tokens are text-only so translucency never stacks |
+| `--text-on-fill` | `#FFF` | `#FFF` | White text on a saturated fill (destructive button, count badge, `Checkbox` tick) |
+| `--fill-on-accent` | `#FFF` | `#FFF` | White shape on an accent fill (`Switch` thumb) |
+| `--btn-primary-bg` / `-text` | `#1B1B18` / `#FFF` | `#EDEAE5` / `#1C1B19` | Primary button |
+| `--btn-primary-hover` / `-active` | `#3D3D39` / bg + 18% black | `#D6D2CC` / bg + 18% black | Primary button hover / pressed |
+| `--text-accent` | `#1757AC` | `#6AABF1` | Links and upsell text |
+| `--fill-accent`, `--border-focus` | `#257DE0` | `#257DE0` | Focus, accent fills |
+| `--text-danger` | `#A42528` | `#F49090` | Destructive and invalid-field text |
+| `--text-warning` | `#895902` | `#E49C06` | Warning, overdue, offline |
+| `--color-mauve-cream` | `#F0E8EB` | `#2E2832` | Selected / current |
+
+Hover rule: transparent rests hover to `--fill-ghost-hover`; an opaque raised
+rest uses `--fill-secondary` / `-hover`; a card or page rest hovers to
+`--surface-raised`. Selected is never a hover colour. Text tokens are never a
+fill or border; use `--ink` / `--ink-soft`.
+
+### Shadows, rings, overlays, focus
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--shadow-raised` | `0 4px 24px` ink .10 | `0 25px 50px -12px` black .35 + `0 2px 8px` .24 | Raised surfaces (the inline card editor) |
+| `--shadow-dialog` | `0 4px 8px` + `0 12px 28px -2px`, ink .08 each | = dark `--shadow-raised` | Dialogs (`DIALOG_PANEL`) |
+| `--shadow-settings` | `0 1px 3px` + `0 1px 2px -1px`, black .10 | = dark `--shadow-raised` | Settings sheet |
+| `--shadow-overlay` | `0 8px 24px` ink .12 + `0 2px 6px` .08 | `0 8px 24px` black .32 + `0 2px 6px` .20 | Menus, popovers, toasts |
+| `--overlay-ring` | inset 1px ink .08 | inset 1px white .05 | Edge of every floating surface (no outline) |
+| `--overlay-backdrop` | black .40 | black .40 | Dim behind a modal or sheet; no blur |
+| `--chat-input-shadow` | `0 4px 20px` black .035 + 1px `--border-default` | same | Every composer, never changes on hover or focus |
+| `--focus-halo` | `0 0 6px 1px` blue .12 | same | Soft glow beside a focus edge |
+| `--focus-halo-danger` | `0 0 6px 1px` `#A42528` .22 | `0 0 6px 1px` `#F49090` .22 | Halo on an invalid field |
+
+Focus ring: 1px `--fill-accent` / `--border-focus` outline at offset 0 plus
+`--focus-halo`; `Checkbox` / `Switch` / destructive `Button` draw it 1px out.
+Full rules: §4.
+
+### Motion
+
+Only `transform` and `opacity` animate (colour on hover); durations and
+easings from these tokens, mirrored for JS in `src/constants/motion.js`. §7.
+
+| Token | Value | Use |
+|---|---|---|
+| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Button hover colour |
+| `--dur-overlay-in` / `-out` | 150 / 120ms | Popover, menu, tooltip |
+| `--dur-modal-in` / `-out` | 200 / 150ms | Modal panel and backdrop |
+| `--dur-editor-in` | 120ms | Inline card editor |
+| `--dur-fade-through-out` / `-in` | 90 / 210ms | Fade-through panels |
+| `--dur-drawer` / `--dur-sheet-out` / `--ease-drawer` | 300 / 200ms / easeOutQuart | Phone drawer and bottom sheet |
+| `--dur-greeting-in` | 300ms | Dashboard greeting |
+| `--dur-shake` | 300ms | Invalid field shake |
+| `--dur-skeleton-wait` / `-breathe` | 500ms / 2s | Skeleton invisible wait, then breathe |
+| `--ease-enter` / `--ease-exit` | `cubic-bezier(0.16, 1, 0.3, 1)` / `(0.4, 0, 1, 1)` | Decelerate in, accelerate out |
 
 ---
 
@@ -58,36 +270,11 @@ borders and hover/field fills are **translucent** warm ink (`27 27 24` light,
 `240 237 232` dark). "Blend" means that alpha flattened onto the page, for
 roles that must stay opaque.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--surface-page`, `--surface-board` | `#FCFBF9` | `#1C1B19` | App background |
-| `--surface-sidebar` | `#F7F5F2` | `#22211F` | Sidebar |
-| `--surface-card` | `#FFFFFF` | `#22211F` | Cards, panels |
-| `--surface-popover` | `#FFFFFF` | `#33322F` | Menus, popovers, dialogs that float |
-| `--surface-raised` | `#F1F0EE` | `#292825` | Opaque raised tile: chips, code, bands; hover target on card/page rests |
-| `--surface-hover` | `#EBEAE8` | `#2C2B28` | Legacy opaque hover (prefer the fills below) |
-| `--text-primary` | ink .92 | .93 | Body text **and icons** |
-| `--text-secondary` / `--text-muted` | ink .62 | .60 | One secondary grey (muted = secondary): meta, row-trailing icons |
-| `--text-faint` | ink .54 | .455 | Placeholders and hints only (held to 3:1) |
-| `--text-disabled` | ink .35 | .35 | Disabled only |
-| `--border-subtle` | ink .08 | .06 | Dividers inside a surface |
-| `--border-default`, `--color-sand` | ink .12 | .12 | Every 1px border |
-| `--color-mist` | ink .20 | .20 | Strong border, hover border |
-| `--fill-ghost-hover` | ink .05 | .075 | Hover on transparent rests |
-| `--fill-field` | ink .05 | .05 | Filled input rest |
-| `--fill-secondary` / `-hover` | .06 / .085 | .12 / .18 | Secondary button rest / hover |
-| `--switch-track-off` | ink .20 | .20 | `Switch` track when off (on = `--fill-accent`); claude.ai measured, pick 48 2026-12-10 (dark was .24) |
-| `--switch-track-off-hover` | ink .35 | .35 | `Switch` off track under the pointer (pick 48) |
-| `--tooltip-bg` / `--tooltip-fg` | `#1B1B18` / `#FFF` | `#33322F` / text-primary | Tooltip |
-| `--ink` / `--ink-soft` | `#1B1B18` / `#5C5C57` | `#E8E5E0` / `#B0ADA7` | **Opaque** ink for shapes (fills, dots, borders). The text tokens are text-only so translucency never stacks |
-| `--text-on-fill` | `#FFF` | `#FFF` | White text on a saturated fill (destructive button, count badge, the `Checkbox` tick). Theme-stable, declared once |
-| `--fill-on-accent` | `#FFF` | `#FFF` | White **shape** on an accent fill (`Switch` thumb). Theme-stable, declared once |
+Every value (light and dark) is in the **Tokens** table at the top of this
+file; do not repeat them here.
 
-**Hover rule.** Transparent rests hover to `--fill-ghost-hover`; an element
-with an opaque raised rest uses `--fill-secondary` / `--fill-secondary-hover`;
-a card or page rest hovers to `--surface-raised`. Selected is never a hover
-colour — it stays `--color-mauve-cream`. Text tokens are never used as a
-fill or border colour; use `--ink` / `--ink-soft`.
+**Hover rule.** See Tokens → Colour. Selected is never a hover colour; it
+stays `--color-mauve-cream`.
 
 **Accent (blue — links and focus).** `--text-accent` (`#1757AC` / `#6AABF1`)
 for link and upsell text; `--fill-accent` and `--border-focus` (`#257DE0`) for
@@ -147,21 +334,10 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   text size is a named role that carries its own line height; the class
   says what the text is for. Tokens live in `src/index.css` `@theme`.
 
-  | Class | Size / leading | Use |
-  |---|---|---|
-  | `text-micro` | 11 / 16 | badges, eyebrows, counts |
-  | `text-caption` | 12 / 16 | mono chrome, captions, a row's second line |
-  | `text-footnote` | 13 / 18 | dense UI, tooltips, field errors |
-  | `text-body` | 14 / 20 | default UI and body text |
-  | `text-prose` | 15 / 22 | chat and long reading in the app |
-  | `text-reading` | 16 / 24 | large controls, marketing small copy |
-  | `text-heading` | 20 / 28 | section and dialog headings, error/404 titles |
-  | `text-page-title` | 24 / 32 | page titles |
-  | `text-hero` | 32 / 40 | the home greeting, big numbers |
+  The role table is in **Tokens → Type roles**.
 
-  Marketing keeps its fluid sizes under an `mk-` prefix (values unchanged):
-  `text-mk-display`, `text-mk-title`, `text-mk-article`, `text-mk-section`,
-  `text-mk-lead`, `text-mk-copy` (§9).
+  Marketing keeps its fluid sizes under an `mk-` prefix (values unchanged;
+  also in Tokens, §9).
 - **Tailwind's default text scale is cleared** (`--text-*: initial`):
   `text-xs`…`text-6xl` no longer exist, and a raw `text-[Npx]` or inline
   `fontSize` fails `typeRoles.test.js` unless it is in
@@ -314,25 +490,12 @@ the whole of `--radius-*` in `src/index.css` `@theme` (decided 2026-12-09):
 Tailwind's defaults are cleared, so `rounded-xs`, `rounded-sm`, bare
 `rounded` and `rounded-4xl` do not exist, and a numeric arbitrary radius
 (`rounded-[10px]`, inline `borderRadius: 18`) fails
-`src/__tests__/radiusScale.test.js`. Use the class in the middle column;
+`src/__tests__/radiusScale.test.js`. Use the class named in that table;
 corner forms (`rounded-t-menu`, `rounded-br-md`) and variant prefixes
 (`md:rounded-panel`) follow the same names. Non-numeric values stay legal:
 `rounded-[inherit]`, `rounded-[var(--plan-card-radius)]`, `rounded-full`.
 
-| px | Class | Use |
-|---|---|---|
-| **6** | `rounded-md` | Chips, badges, tags, key chips, segmented-control thumb, checkboxes (`Menu` checkbox, onboarding terms, upgrade-pro), the chat bubble's bottom-right tail (`rounded-br-md`), the landing transcript highlight |
-| **8** | `rounded-lg` | **Every `Button` size** (28 / 40px, icon buttons too); inputs, menu items |
-| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; code blocks; status banner; QuickAdd preview |
-| **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice |
-| **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers: `Popover`/`Menu`, workspace dropdown, label autocomplete — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer open and closed, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
-| **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal. Kanban card surfaces (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) — deliberate, don't "fix". Marketing: small tiles (connectors, comparison facts) and plan cards on a phone |
-| **18** | `rounded-bubble` | *Kept step (owner, 2026-12-09).* The chat user bubble (`USER_BUBBLE`, with a `rounded-br-md` tail) and the loading skeleton that stands in for it. Nowhere else |
-| **20** | `rounded-sheet` | ⌘K search dialog; the landing hero's mock composer |
-| **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card (feature, story, post, tutorial, support) — matches claude.com |
-| **32** | `rounded-panel` | *Kept step (owner, 2026-12-09).* Large marketing and auth panels: marketing feature panels and closing CTA panels (from `md`), landing hero illustration frames, the landing sign-in card and onboarding's auth card. Nowhere else |
-| **9.6** | `rounded-auth` | *Kept step (owner, 2026-12-09).* The 44px fields and buttons inside the sign-in card (landing) and onboarding's terms / details cards — mirrors claude.com's own auth card (§0). Nowhere else |
-| full | `rounded-full` | Pills, avatars, dots; micro marks (landing audio bars); the global scrollbar thumb |
+The scale and where each step is allowed is in **Tokens → Radius**.
 
 Notes:
 - The four kept steps (`menu`, `bubble`, `panel`, `auth`) are claude.ai /
@@ -510,7 +673,12 @@ Anything else is drift.
   - **Title row is 64px:** the 24px title (`text-page-title leading-8`) sits on its
     bottom line; controls centre on it (`PageHeader` in `headerSlot.jsx`).
     Narrow pages are `max-w-5xl` (1024, 960 of content).
-  - **Control heights are tokens** (2026-12-09): `h-control-xs` 24 / `h-control` 28 / `h-control-lg` 40 (`--spacing-control*`); layout rhythm is `--pad-xs…xl` 6/8/12/16/24 and `--gap-xs…xl` 8/12/16/28/40 (plain `:root` vars). The docked sidebar's width is `--sidebar-w` (287px, pick 41, 2026-12-10; border-box, so it includes the 1px edge): Sidebar, SidebarFallback and RouteLoadingShell size by it and AppLayout offsets the main column by it — never a literal 287. Tooltip padding stays 3px / 8px, off the spacing scale, because it is claude.ai's measured value (pick 39: no, 2026-12-10).
+  - **Control heights, spacing and layout widths are tokens** (2026-12-09;
+    table in Tokens). The docked sidebar's width is `--sidebar-w` (pick 41,
+    2026-12-10): Sidebar, SidebarFallback and RouteLoadingShell size by it and
+    AppLayout offsets the main column by it — never a literal 287. Tooltip
+    padding stays 3px / 8px, off the spacing scale, because it is claude.ai's
+    measured value (pick 39: no, 2026-12-10).
   - **Every header control is 28px**, 8px radius, 14px / weight 450, **no
     shadow** (`buttonStyles.js`). Icon buttons are bare until hovered (fill
     only when active — mauve-cream), 20px glyphs, 4px apart. The one labelled
@@ -767,11 +935,8 @@ Anything else is drift.
 
 ## 5. Components — reuse, never hand-roll
 
-`src/components/ui/`: `Button`, `Input`, `Textarea`, `Select`, `Checkbox`,
-`Switch`, `Field`, `Kbd`, `Badge`, `ListRow`, `Card`, `Stack` / `Row`,
-`Modal`, `Popover`, `Menu`, `Tooltip`, `Skeleton`, `SegmentedControl`,
-`Avatar`, `InlineNotice`, `FieldError`, `EmptyState`, `NotFoundState`,
-`Tabs`, `Progress`, `Breadcrumb`, `CodeBlock`, `ScrollToLatest`.
+`src/components/ui/` — the list, with a "use for" line each, is the
+checklist at the top of this file.
 No `ui/` file imports a store or `src/lib/env.js`, and nothing it reaches
 imports `lib/env` or `lib/supabase` (prerender; `uiImportGraph.test.js`).
 A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
@@ -1193,15 +1358,51 @@ page types below).
   - `--font-logo` (Clash 300) also sets the dashboard greeting and chat
     headings/bold, beyond §2's "wordmark, pre-auth display".
   - QuickAdd's 10% scrim vs every other backdrop's 40% (`--overlay-backdrop`).
-  - `mergeClassNames` is copy-pasted across 8 `ui/` files and only joins
+  - `mergeClassNames` is copy-pasted across the `ui/` files (10 and counting) and only joins
     strings, so a later `py-0` loses to a base `py-16` (the workspaces
     centring bug). One shared conflict-aware helper would end that class of
     bug.
-  - Landing art colours (owner pick 44: **later**, 2026-12-10): HeroAnimation
-    (10), LandingPage (6) and FeaturePage (1) still draw shadows and ink
-    with raw `rgba(27,27,24,…)` / `rgba(0,0,0,.035)` values. Allow-listed
-    "deferred to marketing pass"; map them to tokens there, with a
-    before/after of the landing page.
+  - **Landing art colours** (owner pick 44: **later**, 2026-12-10, "deferred
+    to a marketing pass"): HeroAnimation (10), LandingPage (6) and
+    FeaturePage (1) still draw shadows and ink with raw `rgba(27,27,24,…)` /
+    `rgba(0,0,0,.035)` values. Allow-listed in `designSystemAllowList.js`;
+    map them to tokens in that pass, with a before/after of the landing page.
+    This is the main group left in the allow-list.
+  - **Magic breakpoints 1104 / 834** in the marketing nav (`MarketingNav`'s
+    `DESKTOP_QUERY`, `min-[1104px]:` classes, the `--mk-nav-h` media query in
+    `index.css`) are literals that must change together. Give them tokens.
+  - **Top-level `Menu.Item` lacks `role="menuitem"`.** Only rows inside a
+    `Menu.Sub` carry it; the panel is `role="menu"`, so screen readers get
+    a menu of unnamed rows.
+  - **Submenus clip inside scrolling lists.** `Menu.Sub` positions inside its
+    parent panel, so it cannot live in a scrolling list (so `Select` has no
+    submenus). A portal would fix it.
+  - **Guards read literals only.** A style object built by spread or by a
+    function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`) is not
+    scanned, so a raw value can hide there.
+  - **OG images will drift.** `public/og/*.png` were drawn before the type and
+    radius changes; the next `npm run og` will change them. Regenerate on
+    purpose and review.
+  - **The `SystemCatalog` chunk ships.** `/sandbox/system` is only routed in
+    dev, but its lazy chunk is still emitted in production builds (unrouted,
+    never fetched). Drop it from the build when it matters.
+
+### Closed by the design-system foundation (this branch, 2026-12-09 → 12-10)
+
+Each is now enforced by a guard, so it cannot come back unnoticed:
+
+- Raw text sizes and Tailwind's default scale → type roles (`typeRoles.test.js`).
+- Free-form corners → the radius scale (`radiusScale.test.js`).
+- Free-form heights, `leading-[…]`, `p/m/gap-[…]`, raw colours, inline
+  `lineHeight` / colour, native textarea / select / checkbox
+  (`designSystemGuards.test.js`; the leftovers are counted in
+  `designSystemAllowList.js`, each with a reason).
+- Hand-rolled form controls, rows, tiles, tabs, meters, breadcrumbs, code
+  blocks → the `ui/` primitives (Task 6 / 6b).
+- Scattered backdrops → `--overlay-backdrop`; scattered widths → `--sidebar-w`
+  and `--mk-nav-h`; skeleton flashes → one shared wait clock.
+- "Compare by eye" → `/sandbox/system` and `npm run visual` (screenshot diff
+  of both themes).
 
 ### Parity audit 2026-12-09
 
