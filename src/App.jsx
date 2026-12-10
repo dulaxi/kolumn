@@ -33,6 +33,7 @@ const ChatPage = lazy(() => import('./pages/ChatPage'))
 const ChatListPage = lazy(() => import('./pages/ChatListPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const AssetPreviewSandbox = lazy(() => import('./pages/AssetPreviewSandbox'))
+const SystemCatalog = lazy(() => import('./pages/sandbox/SystemCatalog'))
 
 function UndoListener() {
   const handleClick = useCallback((e) => {
@@ -81,6 +82,9 @@ export default function App() {
           <Route element={<IconContext.Provider value={MARKETING_ICON_DEFAULTS}><MarketingLayout /></IconContext.Provider>}>{marketingRouteElements()}</Route>
           {import.meta.env.DEV && (
             <Route path="/sandbox/asset-preview" element={<ErrorBoundary><AssetPreviewSandbox /></ErrorBoundary>} />
+          )}
+          {import.meta.env.DEV && (
+            <Route path="/sandbox/system" element={<ErrorBoundary><SystemCatalog /></ErrorBoundary>} />
           )}
           {import.meta.env.DEV && (
             <Route path="/sandbox/upgrade-pro" element={<ErrorBoundary><UpgradeProPage /></ErrorBoundary>} />
