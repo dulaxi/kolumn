@@ -8,6 +8,11 @@
 // comparison `<theme>-actual.png` and `<theme>-diff.png` are written beside
 // them (gitignored — never commit those).
 //
+// Threshold: pixelmatch's per-pixel colour tolerance is 0.02 (library default
+// 0.1), plus a 0.1% differing-pixel budget. Kolumn's palette is mostly
+// near-neutrals, and at 0.1 a #FFFFFF -> #F0F0F0 surface change produced zero
+// diff; 0.02 catches that while identical renders still compare at 0 pixels.
+//
 // Server: if VISUAL_BASE_URL is set, that dev server is used as-is;
 // otherwise a throwaway Vite dev server is started (as og-generate.mjs does).
 //
@@ -28,7 +33,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const DIR = join(ROOT, 'src', '__tests__', '__visual__')
 const PORT = 5184
 const THEMES = ['light', 'dark']
-const THRESHOLD = 0.1 // pixelmatch per-pixel colour tolerance
+const THRESHOLD = 0.02 // pixelmatch per-pixel colour tolerance (see header)
 const MAX_DIFF_RATIO = 0.001 // fail above 0.1% differing pixels
 const UPDATE = process.argv.includes('--update')
 
