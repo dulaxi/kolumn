@@ -11,7 +11,9 @@
     "og": "node scripts/og-generate.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "visual": "node scripts/visual.mjs",
+    "visual:update": "node scripts/visual.mjs --update"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -54,7 +56,9 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^17.4.0",
     "jsdom": "^29.0.1",
+    "pixelmatch": "^8.0.0",
     "playwright-core": "^1.63.0",
+    "pngjs": "^7.0.0",
     "tailwindcss": "^4.2.1",
     "vite": "^7.3.1",
     "vitest": "^4.1.1"
