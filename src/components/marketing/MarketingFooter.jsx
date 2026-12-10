@@ -64,7 +64,7 @@ function groupFooterColumns(groups) {
 }
 
 function FooterLink({ link, tone }) {
-  const className = `inline-block py-1 text-footnote leading-[19px] ${tone.text} hover:underline underline-offset-[3px] ${tone.decoration}`
+  const className = `inline-block py-1 text-footnote ${tone.text} hover:underline underline-offset-[3px] ${tone.decoration}`
   if (link.to.startsWith('/#') || link.to.startsWith('mailto:')) {
     return <a href={link.to} className={className}>{link.label}</a>
   }
@@ -109,7 +109,7 @@ export default function MarketingFooter({ tone: toneName = 'ink' }) {
           ))}
         </div>
         <div className={`mt-12 pt-4 border-t ${tone.border} flex items-center justify-between gap-4 min-h-14`}>
-          <p className={`font-mono text-micro leading-[17px] ${tone.muted}`}>
+          <p className={`font-mono text-micro ${tone.muted}`}>
             © {new Date().getFullYear()} Kolumn
           </p>
           <a href={`mailto:${CONTACT_EMAIL}`} className={`font-mono text-micro leading-[inherit] ${tone.muted} ${tone.hoverText} transition-colors`}>

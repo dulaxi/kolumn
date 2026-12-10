@@ -25,7 +25,7 @@ export default function BlogPage() {
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-12`}>
         <p className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)] mb-3">Blog</p>
-        <h1 className="font-heading font-[425] text-mk-display tracking-tight leading-[1.08] max-w-3xl text-[var(--text-primary)]">
+        <h1 className="font-heading font-[425] text-mk-display tracking-tight max-w-3xl text-[var(--text-primary)]">
           Notes from building a kanban that stayed a kanban.
         </h1>
       </section>

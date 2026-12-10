@@ -176,6 +176,20 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   owner's picks (17→reading, 18/19/22→heading, 21→mk-lead, 26→page-title,
   28/30/36→hero, legal h1→mk-article, landing h1→mk-display, greeting→hero).
   The migration codemod is `scripts/codemods/type-roles.mjs`.
+- **An element takes its role's own line height** (owner picks 35–38, 45,
+  47, 2026-12-10). The free-form `leading-[1.15]` / `[1.4]` / `[21px]` /
+  `[13px]` / `[17px]`, the greeting's inline `lineHeight: 1.2`, and the
+  marketing `leading-[1.6]` / `[1.3]` / `[23px]` / `[26px]` / `[15px]` /
+  `[17px]` / `[19px]` / `[1.1]` are gone: hero headings (onboarding, plan
+  picker, upsell, greeting, support article) sit on 40px, card description
+  on prose 22, file tag on micro 16, account email on footnote 18, label
+  chips on caption 16, the Get-started item on footnote 18. A `leading-*`
+  that repeats the role's own value is deleted, not kept "for safety";
+  `InlineCardEditor`'s `leading-[18px]` stays because `Textarea` sets its
+  own leading. Ratio leadings lay out in 1/64px steps (13px footnote =
+  17.98px), the same as every other role use — no visible change. Where
+  the hero mock's inline-sized captions need a line height they borrow a
+  role's: `leading-(--text-mk-display--line-height)` / `-mk-title-`.
 - Copy voice: sentence case, no exclamation marks, short declaratives.
 - **Nothing under 11px** (2026-12-09 sweep, measured on claude.ai). Count
   badges are 11px w500 in an 18px pill (claude.ai's "Preview" badge); menu
@@ -224,7 +238,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Small things on the scale:* colour swatches and skeleton lines are
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
-    Modal backdrops are `--overlay-backdrop` (40%, 2026-12-10; loading backdrops still `bg-black/50` until Task 8b).
+    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42).
   - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
     icon; the names are in an ordinary menu ("On this board now"), each
     with a 20px avatar in their picked colour (hash colour otherwise).
@@ -362,8 +376,10 @@ Anything else is drift.
   + 12/28 −2 at 8% — and the settings sheet `--shadow-settings` — light
   1/3 + 1/2 −1 at 10% black; both equal `--shadow-raised` in dark.
 - **Modals:** 40% black backdrop, `--overlay-backdrop` (both themes; pick
-  24, 2026-12-10, was 50%), **no backdrop blur**. `Modal` uses it; the
-  other 50% backdrops move onto it in Task 8b.
+  24, 2026-12-10, was 50%), **no backdrop blur**. `Modal`, the phone
+  `Popover` sheet, `IconPicker`'s sheet and BoardsPage's loading fallback
+  all use it (pick 42); no `bg-black/*` backdrop remains (QuickAdd's 10%
+  scrim is the parked AI file's).
 - **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
   the control's edge (offset 0) plus `--focus-halo` (2026-12-09; was 2px, 4px
   off). `Input` focus is a
@@ -491,7 +507,7 @@ Anything else is drift.
   - **Title row is 64px:** the 24px title (`text-page-title leading-8`) sits on its
     bottom line; controls centre on it (`PageHeader` in `headerSlot.jsx`).
     Narrow pages are `max-w-5xl` (1024, 960 of content).
-  - **Control heights are tokens** (2026-12-09): `h-control-xs` 24 / `h-control` 28 / `h-control-lg` 40 (`--spacing-control*`); layout rhythm is `--pad-xs…xl` 6/8/12/16/24 and `--gap-xs…xl` 8/12/16/28/40 (plain `:root` vars).
+  - **Control heights are tokens** (2026-12-09): `h-control-xs` 24 / `h-control` 28 / `h-control-lg` 40 (`--spacing-control*`); layout rhythm is `--pad-xs…xl` 6/8/12/16/24 and `--gap-xs…xl` 8/12/16/28/40 (plain `:root` vars). The docked sidebar's width is `--sidebar-w` (287px, pick 41, 2026-12-10; border-box, so it includes the 1px edge): Sidebar, SidebarFallback and RouteLoadingShell size by it and AppLayout offsets the main column by it — never a literal 287. Tooltip padding stays 3px / 8px, off the spacing scale, because it is claude.ai's measured value (pick 39: no, 2026-12-10).
   - **Every header control is 28px**, 8px radius, 14px / weight 450, **no
     shadow** (`buttonStyles.js`). Icon buttons are bare until hovered (fill
     only when active — mauve-cream), 20px glyphs, 4px apart. The one labelled
@@ -1073,8 +1089,8 @@ page types below).
   card copy `text-mk-copy` (17/27); 15/24 stays for small print. Column / card
   titles `text-heading` (20; was 19, owner pick 2026-12-09) in the heading font.
 - **Articles** (`src/components/marketing/articleStyles.js`, shared by
-  `Prose` and the tutorial markdown map): body 20/32 (`text-heading` with its own `leading-[1.6]`; was 19 on a phone), h2 `text-hero` 32 at every width
-  (was 28 phone / 36; owner pick 2026-12-09) with 54 above and 18 below, h3 24, list items 10 apart, link
+  `Prose` and the tutorial markdown map): body 20/28 (`text-heading`'s own line; pick 45, 2026-12-10, was 20/32), h2 `text-hero` 32/40 at every width
+  (was 28 phone / 36; owner pick 2026-12-09) with 32 margin above (pick 46, was 34) and 18 below, h3 24/32, list items 10 apart, link
   underline offset 3, 640 column.
 - **Cards.** Content cards 24px corners, `p-6 sm:p-8`. Small tiles 16px,
   `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
@@ -1109,6 +1125,7 @@ page types below).
 - **FAQ** (`FaqItem`): 32px row padding (28 phone), 19px heading-font
   question, 17px answer, 0.5px divider, plus ↔ minus. The list is a 640px
   column with no gap between rows.
+- **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`.
 - **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
   group title, the other links dim while one is hovered (`.nav-menu-dim`),
   slides down 8px on open (`.nav-menu-panel`).
@@ -1169,8 +1186,11 @@ page types below).
     strings, so a later `py-0` loses to a base `py-16` (the workspaces
     centring bug). One shared conflict-aware helper would end that class of
     bug.
-  - FeaturePage's prompt box and HeroAnimation's tiles still carry a raw
-    `rgba(0,0,0,.035)` card shadow (light-only pages, no dark bug).
+  - Landing art colours (owner pick 44: **later**, 2026-12-10): HeroAnimation
+    (10), LandingPage (6) and FeaturePage (1) still draw shadows and ink
+    with raw `rgba(27,27,24,…)` / `rgba(0,0,0,.035)` values. Allow-listed
+    "deferred to marketing pass"; map them to tokens there, with a
+    before/after of the landing page.
 
 ### Parity audit 2026-12-09
 

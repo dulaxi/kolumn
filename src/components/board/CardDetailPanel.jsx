@@ -35,7 +35,7 @@ import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonS
 // The card dialog's controls borrow the page-header vocabulary: bare 28px
 // icon buttons (ICON_BTN, 20px glyphs) and 28px soft-fill property chips.
 const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
-const DESC_TEXT = 'text-prose leading-[21px] cursor-text whitespace-pre-wrap break-words'
+const DESC_TEXT = 'text-prose cursor-text whitespace-pre-wrap break-words'
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }
 
 export default memo(function CardDetailPanel({ cardId, onClose }) {

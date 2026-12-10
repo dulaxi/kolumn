@@ -26,10 +26,10 @@ const markdownComponents = {
     <h3 className="text-reading font-semibold text-[var(--text-primary)] mt-6 mb-2">{children}</h3>
   ),
   p: ({ children }) => (
-    <p className="text-prose leading-[23px] text-[var(--text-secondary)] mb-4">{children}</p>
+    <p className="text-prose text-[var(--text-secondary)] mb-4">{children}</p>
   ),
-  ul: ({ children }) => <ul className="list-disc pl-5 space-y-2 mb-4 text-prose leading-[23px] text-[var(--text-secondary)]">{children}</ul>,
-  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-2 mb-4 text-prose leading-[23px] text-[var(--text-secondary)]">{children}</ol>,
+  ul: ({ children }) => <ul className="list-disc pl-5 space-y-2 mb-4 text-prose text-[var(--text-secondary)]">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-2 mb-4 text-prose text-[var(--text-secondary)]">{children}</ol>,
   li: ({ children }) => <li>{children}</li>,
   strong: ({ children }) => <strong className="text-[var(--text-primary)] font-semibold">{children}</strong>,
   code: ({ children }) => (
@@ -82,7 +82,7 @@ export default function SupportArticlePage({ slug: slugProp }) {
       </section>
 
       <section className={`${SECTION} pt-6 pb-4`}>
-        <h1 className="font-heading font-[425] text-hero leading-[1.1] tracking-tight text-[var(--text-primary)] max-w-[812px] mb-2">
+        <h1 className="font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] max-w-[812px] mb-2">
           {article.title}
         </h1>
         {article.updated && (

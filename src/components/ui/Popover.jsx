@@ -188,7 +188,7 @@ export default function Popover({
     <>
       <div
         aria-hidden="true"
-        className={mergeClassNames('fixed inset-0 z-50 bg-black/50', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
+        className={mergeClassNames('fixed inset-0 z-50 bg-[var(--overlay-backdrop)]', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
       />
       <div
         ref={panelRef}

@@ -65,10 +65,10 @@ export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnam
           </div>
         </aside>
       ) : (
-        /* Expanded sidebar — mirrors Sidebar.jsx's w-[287px] */
+        /* Expanded sidebar — mirrors Sidebar.jsx's w-(--sidebar-w) */
         <aside
           aria-hidden="true"
-          className="hidden md:flex w-[287px] shrink-0 flex-col gap-3.5 border-r border-[var(--border-default)] bg-[var(--surface-sidebar)] px-2 pb-2"
+          className="hidden md:flex w-(--sidebar-w) shrink-0 flex-col gap-3.5 border-r border-[var(--border-default)] bg-[var(--surface-sidebar)] px-2 pb-2"
         >
           {/* Same logo row as Sidebar.jsx expanded: 45px, mark + wordmark */}
           <div className="flex h-[45px] items-center px-2">

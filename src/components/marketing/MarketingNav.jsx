@@ -24,8 +24,8 @@ const CONTAINER = 'max-w-[90rem] mx-auto'
 const CONTAINER_STYLE = { width: 'calc(100% - 2 * var(--page-margin))' }
 const DESKTOP_QUERY = '(min-width: 1104px)'
 const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-prose leading-6 font-normal text-[var(--text-primary)] hover:opacity-70 transition-opacity'
-const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose leading-[15px] font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
-const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose leading-[15px] font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] rounded-lg transition-[color,background-color,box-shadow]'
+const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
+const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] rounded-lg transition-[color,background-color,box-shadow]'
 
 function NavMenu({ menu }) {
   const [open, setOpen] = useState(false)
@@ -48,7 +48,7 @@ function NavMenu({ menu }) {
         panelClassName={`nav-menu-panel nav-menu-dim ${width} p-2 !rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] !shadow-[var(--overlay-ring),var(--shadow-overlay)]`}
         panel={
           <>
-          <p className="px-3 pt-2.5 pb-2 text-caption leading-[19px] text-[var(--text-muted)]">{menu.label}</p>
+          <p className="px-3 pt-2.5 pb-2 text-caption text-[var(--text-muted)]">{menu.label}</p>
           <div className={`grid gap-2 ${menu.columns.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {menu.columns.map((column, i) => (
               <ul key={i} className="flex flex-col">
@@ -167,7 +167,7 @@ export default function MarketingNav() {
     <nav aria-label="Main" className="sticky top-0 z-50 bg-[var(--surface-page)]">
       {/* One bar at every width — 72px under 640, 84px above (py + h-9
           controls). What sits on the right depends on the breakpoint. */}
-      <div className={`flex items-center justify-between py-[18px] sm:py-6 ${CONTAINER}`} style={CONTAINER_STYLE}>
+      <div className={`flex items-center justify-between py-4 sm:py-6 ${CONTAINER}`} style={CONTAINER_STYLE}>
         <Link to="/" aria-label="Kolumn — home" className="flex items-center hover:opacity-90 transition-opacity">
           <KolumnLockup text={28} />
         </Link>

@@ -54,7 +54,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
   return (
     <div className="flex w-full flex-1 flex-col items-center gap-9 px-4 py-10">
       <header className="flex flex-col gap-2 text-center max-w-2xl">
-        <h1 className="text-hero font-[425] text-[var(--text-primary)] font-logo leading-[1.15] tracking-tight">
+        <h1 className="text-hero font-[425] text-[var(--text-primary)] font-logo tracking-tight">
           Get more out of Kolumn with Pro
         </h1>
         <p className="text-body text-[var(--text-secondary)]">

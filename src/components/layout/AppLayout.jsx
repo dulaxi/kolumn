@@ -175,13 +175,9 @@ export default function AppLayout() {
           isDesktop
             ? workspaceSidebarOpen
               ? 'ml-[calc(3rem+280px)]'
-              // 287px isn't on the 4px spacing grid, but it must match
-              // Sidebar.jsx's `w-[287px]` exactly — box-sizing is
-              // border-box (Tailwind preflight), so that width already
-              // includes the 1px border and this offset sits flush
-              // against it with no gap or overlap. Keep both in sync if
-              // either changes.
-              : collapsed ? 'ml-12' : 'ml-[287px]'
+              // --sidebar-w is Sidebar.jsx's expanded width; border-box,
+              // so this offset sits flush against its 1px border.
+              : collapsed ? 'ml-12' : 'ml-(--sidebar-w)'
             : 'ml-0'
         }`}
       >

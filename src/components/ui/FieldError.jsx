@@ -9,7 +9,7 @@ export default function FieldError({ children, className = '', ...rest }) {
   return (
     <p
       role="alert"
-      className={`text-footnote leading-[18px] text-[var(--text-danger)] mt-1.5 ${className}`}
+      className={`text-footnote text-[var(--text-danger)] mt-1.5 ${className}`}
       {...rest}
     >
       {children}

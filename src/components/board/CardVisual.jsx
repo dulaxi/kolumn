@@ -202,7 +202,7 @@ export default function CardVisual({
                   <span
                     key={`${label.text}-${label.color}`}
                     onClick={onLabelClick}
-                    className={`${ABOVE} cursor-pointer text-caption font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
+                    className={`${ABOVE} cursor-pointer text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
                   >
                     {label.text}
                   </span>
@@ -224,7 +224,7 @@ export default function CardVisual({
 
       {/* Description */}
       {hasDescription && (
-        <p className="line-clamp-2 text-footnote leading-[18px] text-[var(--text-secondary)] break-words">
+        <p className="line-clamp-2 text-footnote text-[var(--text-secondary)] break-words">
           {description}
         </p>
       )}

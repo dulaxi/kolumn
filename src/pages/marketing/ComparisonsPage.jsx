@@ -17,7 +17,7 @@ export default function ComparisonsPage() {
       {/* Hero */}
       <section className={`${SECTION} pt-(--hero-top) pb-16 text-center`}>
         <p className="font-mono text-caption uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">Compare</p>
-        <h1 className="font-heading font-normal text-mk-display tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[40rem] mx-auto mb-5">
+        <h1 className="font-heading font-normal text-mk-display tracking-tight text-[var(--text-primary)] max-w-[40rem] mx-auto mb-5">
           How Kolumn compares
         </h1>
         <p className="text-heading leading-8 text-[var(--text-secondary)] max-w-[44rem] mx-auto mb-8">

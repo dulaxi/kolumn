@@ -35,7 +35,7 @@ export function SidebarListError({ onRetry }) {
 // Desktop only — on a phone the sidebar is an off-screen drawer.
 export function SidebarShellError({ onRetry, collapsed }) {
   return (
-    <aside className={`fixed top-0 left-0 h-dvh z-40 flex flex-col bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] ${collapsed ? 'w-12' : 'w-[287px]'}`}>
+    <aside className={`fixed top-0 left-0 h-dvh z-40 flex flex-col bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`}>
       <div className={`flex items-center shrink-0 ${collapsed ? 'justify-center h-12' : 'px-4 h-[45px]'}`}>
         {collapsed ? <KolumnLogo size={16} /> : <KolumnLockup text={20} />}
       </div>

@@ -219,7 +219,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
       initialFocusRef={inputRef}
       ariaLabel="Choose an icon"
       zIndex={60}
-      backdropClassName={sheet ? 'bg-black/50' : 'bg-transparent'}
+      backdropClassName={sheet ? 'bg-[var(--overlay-backdrop)]' : 'bg-transparent'}
       contentClassName={anchored ? '' : sheet ? '' : 'flex items-center justify-center'}
     >
       <div
@@ -244,7 +244,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search icons"
             aria-label="Search icons"
-            className={`!pl-[34px] ${search ? '!pr-8' : ''} placeholder:!text-[var(--text-muted)]`}
+            className={`!pl-8 ${search ? '!pr-8' : ''} placeholder:!text-[var(--text-muted)]`}
           />
           {search && (
             <button
@@ -305,7 +305,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
             <button
               type="button"
               onClick={() => { onChange(null); onClose() }}
-              className="w-full h-7 px-[9px] rounded-lg inline-flex items-center justify-center gap-2 text-body font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
+              className="w-full h-7 px-2 rounded-lg inline-flex items-center justify-center gap-2 text-body font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
             >
               <Prohibit size={16} />
               Remove icon

@@ -6,10 +6,10 @@ import {
   COLOR_DOT_CLASSES,
   PRIORITY_OPTIONS,
   PROFILE_COLORS,
-  SEGMENT_COLORS,
   DOT_COLORS,
   EVENT_ACCENT,
 } from '../constants/colors'
+import * as colors from '../constants/colors'
 
 // ─────────────────────────────────────────────
 // LABEL_COLORS
@@ -83,14 +83,12 @@ describe('PROFILE_COLORS', () => {
 })
 
 // ─────────────────────────────────────────────
-// SEGMENT_COLORS
+// Chart segment palettes (deleted, owner pick 43, 2026-12-10)
 // ─────────────────────────────────────────────
-describe('SEGMENT_COLORS', () => {
-  test('is a non-empty array of hex strings', () => {
-    expect(SEGMENT_COLORS.length).toBeGreaterThan(0)
-    for (const hex of SEGMENT_COLORS) {
-      expect(hex).toMatch(/^#[A-Fa-f0-9]{6}$/)
-    }
+describe('chart segment palettes', () => {
+  test('are gone: no chart renders them', () => {
+    expect(colors).not.toHaveProperty('SEGMENT_COLORS')
+    expect(colors).not.toHaveProperty('getSegmentColors')
   })
 })
 

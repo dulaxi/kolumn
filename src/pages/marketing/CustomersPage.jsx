@@ -23,7 +23,7 @@ export default function CustomersPage() {
       <section className={`${SECTION} pt-(--hero-top) pb-16`}>
         <div className="grid lg:grid-cols-[1fr_320px] gap-12 items-start">
           <div className="min-w-0">
-            <h1 className="font-heading font-[425] text-mk-display tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[640px] mb-5">
+            <h1 className="font-heading font-[425] text-mk-display tracking-tight text-[var(--text-primary)] max-w-[640px] mb-5">
               How people run their work on Kolumn
             </h1>
             <p className="text-heading leading-8 text-[var(--text-secondary)] max-w-[560px] mb-8">

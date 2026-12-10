@@ -40,14 +40,14 @@ function SectionBody({ body }) {
   return body.map((item, i) => {
     if (typeof item === 'string') {
       return (
-        <p key={i} className="mb-4 text-reading leading-[26px] text-[var(--text-primary)]">
+        <p key={i} className="mb-4 text-reading text-[var(--text-primary)]">
           {item}
         </p>
       )
     }
     if (item && Array.isArray(item.list)) {
       return (
-        <ul key={i} className="list-disc pl-5 mb-4 space-y-2 text-reading leading-[26px] text-[var(--text-primary)]">
+        <ul key={i} className="list-disc pl-5 mb-4 space-y-2 text-reading text-[var(--text-primary)]">
           {item.list.map((li, j) => (
             <li key={j}>{li}</li>
           ))}
@@ -64,7 +64,7 @@ export default function LegalDocPage({ doc }) {
 
   return (
     <div className="max-w-[640px] mx-auto px-6 sm:px-8 pt-14 sm:pt-20 pb-24">
-      <h1 className="font-heading font-[425] text-mk-article leading-[1.1] tracking-tight sm:leading-[1.08] text-[var(--text-primary)] mb-8">
+      <h1 className="font-heading font-[425] text-mk-article tracking-tight text-[var(--text-primary)] mb-8">
         {title}
       </h1>
 
@@ -100,7 +100,7 @@ export default function LegalDocPage({ doc }) {
           <section key={ids[i]} aria-labelledby={ids[i]}>
             <h2
               id={ids[i]}
-              className="font-heading font-[425] text-heading leading-[28px] text-[var(--text-primary)] mt-10 mb-3 scroll-mt-24"
+              className="font-heading font-[425] text-heading text-[var(--text-primary)] mt-10 mb-3 scroll-mt-24"
             >
               {s.heading}
             </h2>

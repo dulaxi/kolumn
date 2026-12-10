@@ -32,7 +32,7 @@ export default function ConnectorsPage() {
       </section>
 
       <section className={`${SECTION} pt-10 pb-16 text-center`}>
-        <h1 className="font-heading font-normal text-mk-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5">
+        <h1 className="font-heading font-normal text-mk-display text-[var(--text-primary)] tracking-tight mb-5">
           {HERO.h1}
         </h1>
         <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed mb-8">{HERO.subhead}</p>

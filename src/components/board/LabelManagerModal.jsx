@@ -35,7 +35,7 @@ import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
 function LabelPill({ label }) {
   return (
     <span
-      className={`inline-flex items-center text-caption font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize truncate ${
+      className={`inline-flex items-center text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize truncate ${
         LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray
       }`}
     >

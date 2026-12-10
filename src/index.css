@@ -209,6 +209,11 @@ html, body {
   --gap-md: 16px;
   --gap-lg: 28px;
   --gap-xl: 40px;
+  /* Expanded desktop sidebar width (pick 41, 2026-12-10). Off the 4px
+     grid on purpose: border-box, so it includes the 1px right border and
+     the main column's offset (AppLayout) sits flush against it. Sidebar,
+     its fallback, the route-loading shell and AppLayout all read this. */
+  --sidebar-w: 287px;
 }
 
 /* ── Semantic theme tokens ── */

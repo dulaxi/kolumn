@@ -60,7 +60,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
                   <div className="relative flex flex-row items-center gap-1 justify-between">
                     <div className="flex flex-row gap-1 shrink min-w-0">
                       <div className="min-w-0 h-[18px] flex flex-row items-center justify-center gap-0.5 px-1 rounded-md bg-[var(--surface-card)] font-medium">
-                        <p className="uppercase truncate text-[var(--text-secondary)] text-micro leading-[13px]">{ext}</p>
+                        <p className="uppercase truncate text-[var(--text-secondary)] text-micro">{ext}</p>
                       </div>
                     </div>
                   </div>

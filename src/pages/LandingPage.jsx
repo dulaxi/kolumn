@@ -574,7 +574,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
             {card.labels?.length > 0 && card.labels.map((label) => (
               <span
                 key={label.text}
-                className={`text-caption font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
+                className={`text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
               >
                 {label.text}
               </span>
@@ -598,13 +598,13 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
         <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             {card.dueDate && (
-              <span className="font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
+              <span className="font-medium flex items-center gap-1 rounded-full text-caption border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
                 <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
                 {card.dueDate}
               </span>
             )}
             {card.checklist && (
-              <span className={`font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 ${
+              <span className={`font-medium flex items-center gap-1 rounded-full text-caption border-[0.5px] py-px px-1.5 ${
                 checklistComplete
                   ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
                   : 'text-[var(--text-muted)] border-[var(--ink-soft)]/30'
@@ -1628,7 +1628,7 @@ export default function LandingPage() {
                   - Keep the h1 around 20 characters. The type scale here is
                     the original hero's; a longer line forces it down a step
                     and the hero loses its visual weight. */}
-              <h1 className="font-heading font-normal text-balance text-mk-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5">
+              <h1 className="font-heading font-normal text-balance text-mk-display text-[var(--text-primary)] tracking-tight mb-5">
                 Say what needs doing.
               </h1>
               {/* text-balance on both lines, and a non-breaking space inside

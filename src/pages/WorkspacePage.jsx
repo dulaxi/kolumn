@@ -131,7 +131,7 @@ export default function WorkspacePage() {
                       </span>
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate text-body font-[450] text-[var(--text-primary)]">{ws.name}</span>
-                        <span className="text-footnote leading-[18px] text-[var(--text-secondary)]">{n} board{n !== 1 ? 's' : ''}</span>
+                        <span className="text-footnote text-[var(--text-secondary)]">{n} board{n !== 1 ? 's' : ''}</span>
                       </span>
                     </button>
                   </li>

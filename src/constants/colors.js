@@ -137,20 +137,6 @@ export function resolveProfileColor(stored) {
   }
 }
 
-// Chart segment colors (dashboard pie/donut charts).
-// Order encodes "lightest → darkest" — preserved across themes so legend
-// position stays meaningful. SEGMENT_COLORS keeps the light palette as a
-// default export for back-compat; call getSegmentColors(theme) when
-// rendering charts so dark consumers get values tuned for dark surfaces.
-const SEGMENT_LIGHT = ['#d2d6c5', '#a4b55b', '#8BA32E', '#7A5C44', '#5C5C57', '#3c402b', '#1B1B18']
-const SEGMENT_DARK  = ['#3A4030', '#A4B55B', '#8BA32E', '#C49878', '#9C9A95', '#7A8A50', '#E8E5E0']
-
-export const SEGMENT_COLORS = SEGMENT_LIGHT
-
-export function getSegmentColors(theme = 'light') {
-  return theme === 'dark' ? SEGMENT_DARK : SEGMENT_LIGHT
-}
-
 // Calendar priority dot colors
 export const DOT_COLORS = {
   high: 'bg-[var(--color-bark)]',

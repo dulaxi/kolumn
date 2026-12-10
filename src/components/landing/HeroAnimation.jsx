@@ -145,7 +145,7 @@ function ExpandedComposer({ typed, showCaret }) {
             <>
               {typed}
               {showCaret && (
-                <span className="inline-block w-[2px] h-[1.05em] -mb-[2px] ml-[1px] align-middle bg-[var(--color-lime-dark)] animate-pulse" />
+                <span className="inline-block w-[2px] h-[1.05em] -mb-0.5 ml-px align-middle bg-[var(--color-lime-dark)] animate-pulse" />
               )}
             </>
           )}
@@ -315,7 +315,7 @@ const DemoCard = forwardRef(function DemoCard({
             {card.labels?.length > 0 && card.labels.map((label) => (
               <span
                 key={`${label.text}-${label.color}`}
-                className={`text-caption font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
+                className={`text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
               >
                 {label.text}
               </span>
@@ -336,13 +336,13 @@ const DemoCard = forwardRef(function DemoCard({
         <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             {card.due_date && (
-              <span className="font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
+              <span className="font-medium flex items-center gap-1 rounded-full text-caption border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
                 <CalendarDot size={16} weight="regular" className="shrink-0 -mt-px" />
                 {new Date(card.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
               </span>
             )}
             {hasChecklist && (
-              <span className={`font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 ${
+              <span className={`font-medium flex items-center gap-1 rounded-full text-caption border-[0.5px] py-px px-1.5 ${
                 checklistComplete
                   ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
                   : 'text-[var(--text-muted)] border-[var(--ink-soft)]/30'
@@ -771,7 +771,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
             className="absolute inset-0 z-30 flex items-center justify-center px-10 pointer-events-none"
           >
             <h2
-              className="text-center text-[var(--text-primary)] tracking-tight leading-[1.05]"
+              className="text-center text-[var(--text-primary)] tracking-tight leading-(--text-mk-display--line-height)"
               style={{ fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: 'clamp(40px, 6vw, 72px)' }}
             >
               {captionText}
@@ -1029,7 +1029,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-center text-[var(--text-primary)] tracking-tight leading-[1.1]"
+                  className="text-center text-[var(--text-primary)] tracking-tight leading-(--text-mk-title--line-height)"
                   style={{ fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: 'clamp(32px, 4.6vw, 54px)' }}
                 >
                   {OUTRO_TEXT}

@@ -24,7 +24,7 @@ export default function LabelFilter({ filters, setFilters, labels }) {
             onSelect={() => toggle(lbl.text)}
           >
             {/* Same outline chip the card renders (LABEL_OUTLINE style) */}
-            <span className={`inline-flex text-caption font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[lbl.color] || LABEL_OUTLINE.gray}`}>
+            <span className={`inline-flex text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[lbl.color] || LABEL_OUTLINE.gray}`}>
               {lbl.text}
             </span>
           </Menu.Item>

@@ -41,7 +41,7 @@ export default function FaqItem({ question, answer, index }) {
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">
-          <p className="pb-7 sm:pb-8 pr-10 text-reading leading-[1.6] text-[var(--text-secondary)]">
+          <p className="pb-7 sm:pb-8 pr-10 text-reading text-[var(--text-secondary)]">
             {answer}
           </p>
         </div>
