@@ -91,9 +91,10 @@ describe('type roles in source', () => {
     expect(stale).toEqual([])
   })
 
-  it('every allow-list entry has a file, rule, value and reason', () => {
+  it('every allow-list entry has a file, rule, value, count and reason', () => {
     for (const a of ALLOW_LIST) {
       expect(a.file && a.rule && a.value && a.reason, JSON.stringify(a)).toBeTruthy()
+      expect(Number.isInteger(a.count) && a.count > 0, JSON.stringify(a)).toBe(true)
     }
   })
 

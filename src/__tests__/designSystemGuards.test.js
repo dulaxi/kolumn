@@ -87,9 +87,18 @@ const GUARDS = [
   {
     rule: 'colour',
     find: findColours,
-    allowed: "text-[var(--text-primary)] bg-[var(--surface-card)] href=\"#add-card\" &#039; color-mix(in srgb, var(--ink) 8%, transparent) const url = 'https://kolumn.app/#faq'",
-    rejected: "text-[#1B1B18] fill=\"#fff\" shadow-[0_1px_2px_rgba(27,27,24,0.04)] color: 'rgb(0 0 0 / 10%)' hsl(40 20% 96%) #C2D64AFF",
-    expected: ['#1B1B18', '#fff', 'rgba(27,27,24,0.04)', 'rgb(0 0 0 / 10%)', 'hsl(40 20% 96%)', '#C2D64AFF'],
+    allowed:
+      "text-[var(--text-primary)] bg-[var(--surface-card)] href=\"#add-card\" &#039; color-mix(in srgb, var(--ink) 8%, transparent) const url = 'https://kolumn.app/#faq' " +
+      "fill=\"currentColor\" currentColor() getColor(id) label(x) bg-[var(--color-red)] text-whitespace bg-whiteish auto-white text-[var(--label-gray-text)]",
+    rejected:
+      "text-[#1B1B18] fill=\"#fff\" shadow-[0_1px_2px_rgba(27,27,24,0.04)] color: 'rgb(0 0 0 / 10%)' hsl(40 20% 96%) #C2D64AFF " +
+      'shadow-[0_0_0_1px_#fff] border-[1px_solid_#FFF] oklch(70% 0.1 120) color(display-p3 1 0 0) hwb(0 0% 0%) lab(50% 20 30) lch(50% 30 120) ' +
+      'bg-white hover:text-gray-500 border-black/10 !ring-sky-400/50 border-t-slate-200',
+    expected: [
+      '#1B1B18', '#fff', 'rgba(27,27,24,0.04)', 'rgb(0 0 0 / 10%)', 'hsl(40 20% 96%)', '#C2D64AFF',
+      '#fff', '#FFF', 'oklch(70% 0.1 120)', 'color(display-p3 1 0 0)', 'hwb(0 0% 0%)', 'lab(50% 20 30)', 'lch(50% 30 120)',
+      'bg-white', 'text-gray-500', 'border-black/10', 'ring-sky-400/50', 'border-t-slate-200',
+    ],
   },
   {
     rule: 'leading',
@@ -108,16 +117,21 @@ const GUARDS = [
   {
     rule: 'inline-style',
     find: findInlineStyles,
-    allowed: "style={{ lineHeight: 'var(--lh)', color: 'var(--text-primary)', background: 'linear-gradient(to bottom, var(--surface-card), transparent)', height: `${px}px`, lineHeight: `${size}px` }}",
-    rejected: "style={{ gap: '0.3em', lineHeight: 1.2 }} style={{\n  color: 'white',\n  backgroundColor: 'black' }}",
-    expected: ['lineHeight', 'color', 'backgroundColor'],
+    allowed:
+      "style={{ lineHeight: 'var(--lh)', color: 'var(--text-primary)', background: 'linear-gradient(to bottom, var(--surface-card), transparent)', height: `${px}px`, lineHeight: `${size}px` }} " +
+      "const LABELS = { color: 'red' } const boxStyle = { color: 'var(--ink)' } <div style={boxStyle} />",
+    rejected:
+      "style={{ gap: '0.3em', lineHeight: 1.2 }} style={{\n  color: 'white',\n  backgroundColor: 'black' }} " +
+      "style={ { lineHeight: 1.5 } } style={{ color: 'White' }} const cardStyle = { lineHeight: '18px' } " +
+      "const s = { fill: 'Black' }\n<div style={s} />",
+    expected: ['lineHeight', 'color', 'backgroundColor', 'lineHeight', 'color', 'lineHeight', 'fill'],
   },
   {
     rule: 'native-control',
     find: findNativeControls,
-    allowed: "<Textarea rows={3} /> <Checkbox checked /> <Select options={o} /> const textareaRef = useRef() 'textarea:not([disabled])'",
-    rejected: '<textarea rows={3} /> <input type="checkbox" /> <input type={\'checkbox\'} /> <select value={v}>',
-    expected: ['<textarea', 'type="checkbox"', 'type="checkbox"', '<select'],
+    allowed: "<Textarea rows={3} /> <Checkbox checked /> <Select options={o} /> const textareaRef = useRef() 'textarea:not([disabled])' type=\"text\"",
+    rejected: '<textarea rows={3} /> <input type="checkbox" /> <input type={\'checkbox\'} /> <input type = "checkbox" /> <select value={v}>',
+    expected: ['<textarea', 'type="checkbox"', 'type="checkbox"', 'type="checkbox"', '<select'],
     skip: (rel) => rel.startsWith('components/ui/'),
   },
 ]
@@ -135,5 +149,25 @@ describe.each(GUARDS)('guard: $rule', ({ rule, find, allowed, rejected, expected
   })
   it(`every ${rule} allow-list entry is still needed`, () => {
     expect(stale).toEqual([])
+  })
+})
+
+describe('allow-list counts', () => {
+  const files = [{ rel: 'a.jsx', src: 'px-[5px]\nmx-2 px-[5px]' }]
+  const entry = (count) => [{ file: 'a.jsx', rule: 'spacing', value: 'px-[5px]', count, reason: 'test' }]
+  const run = (count) => scanRule('spacing', findSpacings, { files, allowList: entry(count) })
+
+  it('an exact count passes', () => {
+    expect(run(2)).toEqual({ out: [], stale: [] })
+  })
+  it('more occurrences than allowed fail as a violation', () => {
+    expect(run(1).out).toEqual(['src/a.jsx:1,2 px-[5px] (2 found, 1 allowed)'])
+  })
+  it('fewer occurrences than allowed fail as stale', () => {
+    expect(run(3).stale).toEqual(['a.jsx px-[5px] (2 found, 3 allowed)'])
+  })
+  it('several entries for one value add up', () => {
+    const allowList = [...entry(1), ...entry(1)]
+    expect(scanRule('spacing', findSpacings, { files, allowList })).toEqual({ out: [], stale: [] })
   })
 })
