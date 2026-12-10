@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import SegmentedControl from '../../components/ui/SegmentedControl'
+import { USER_BUBBLE, ASSISTANT_TEXT, ASSISTANT_FONT } from '../../constants/chatStyles'
 import DynamicIcon from '../../components/board/DynamicIcon'
 import CardVisual from '../../components/board/CardVisual'
 import FaqItem from '../../components/marketing/FaqItem'
@@ -103,9 +104,10 @@ function HeroBoardPreview({ board }) {
 // The "how Kolumn helps" canvas — a static mock of the pill or chat doing
 // the vertical's job, per the active tab. kind: 'pill' | 'chat' | 'info'.
 function HelpCanvas({ help }) {
+  const chat = help.kind === 'chat'
   return (
-    <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8 min-h-[240px] grid gap-6 md:grid-cols-2 items-center">
-      <div className="min-w-0">
+    <div className={`rounded-3xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8 min-h-[240px] grid gap-6 items-center ${chat ? '' : 'md:grid-cols-2'}`}>
+      <div className={chat ? 'min-w-0 w-full max-w-[560px] mx-auto' : 'min-w-0'}>
         {help.kind === 'pill' && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-4 h-11 min-w-0">
             <DynamicIcon name={help.icon} className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
@@ -113,8 +115,15 @@ function HelpCanvas({ help }) {
           </div>
         )}
         {help.kind === 'chat' && (
-          <div className="rounded-xl rounded-bl-sm bg-[var(--surface-hover)] px-4 py-2.5 text-sm text-[var(--text-primary)] max-w-[85%]">
-            {help.prompt}
+          // The real chat thread (ChatMessage): your message right in the
+          // mauve bubble, the reply as plain text beneath it.
+          <div className="flex flex-col gap-4">
+            <div className="flex justify-end">
+              <div className={USER_BUBBLE}>{help.prompt}</div>
+            </div>
+            {help.result?.[0] && (
+              <div className={`${ASSISTANT_TEXT} pl-1`} style={ASSISTANT_FONT}>{help.result[0]}</div>
+            )}
           </div>
         )}
         {help.kind === 'info' && (
@@ -124,12 +133,7 @@ function HelpCanvas({ help }) {
           </div>
         )}
       </div>
-      <div className="min-w-0">
-        {help.kind === 'chat' && help.result?.[0] && (
-          <div className="rounded-xl rounded-br-sm bg-[var(--surface-page)] border border-[var(--border-default)] px-4 py-2.5 text-sm text-[var(--text-secondary)] max-w-[90%] ml-auto">
-            {help.result[0]}
-          </div>
-        )}
+      {!chat && <div className="min-w-0">
         {help.kind === 'pill' && help.result?.length > 0 && (
           <div className="flex flex-col gap-2 w-[290px] max-w-full">
             {help.result.map((card) => (
@@ -137,7 +141,7 @@ function HelpCanvas({ help }) {
             ))}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   )
 }

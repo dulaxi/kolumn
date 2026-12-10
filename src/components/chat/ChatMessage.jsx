@@ -4,6 +4,7 @@ import { useBoardStore } from '../../store/boardStore'
 import Card from '../board/Card'
 import MarkdownRenderer from './MarkdownRenderer'
 import InlineNotice from '../ui/InlineNotice'
+import { USER_BUBBLE, ASSISTANT_TEXT, ASSISTANT_FONT } from '../../constants/chatStyles'
 import { Check, Copy, MagnifyingGlass } from '@phosphor-icons/react'
 
 // Split assistant text at each activity's atChar. atChar always lands on a
@@ -65,7 +66,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
     return (
       <div className="flex justify-end mb-5">
         <div
-          className="max-w-[75%] px-3.5 py-2.5 rounded-[18px] rounded-br-[4px] text-[15px] leading-relaxed text-[var(--text-primary)] bg-[var(--color-mauve-wash)]"
+          className={USER_BUBBLE}
         >
           {message.text}
         </div>
@@ -81,8 +82,8 @@ export default function ChatMessage({ message, onRetry, busy }) {
   return (
     <div className="mb-5 pl-1 group">
       <div
-        className="text-[16px] leading-[1.7] text-[var(--text-secondary)]"
-        style={{ fontFamily: 'var(--font-logo)', fontWeight: 400 }}
+        className={ASSISTANT_TEXT}
+        style={ASSISTANT_FONT}
       >
         {activities.length === 0 ? (
           <MarkdownRenderer content={message.text} />

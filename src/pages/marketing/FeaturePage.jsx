@@ -7,6 +7,7 @@ import {
 } from '@phosphor-icons/react'
 import Button from '../../components/ui/Button'
 import SegmentedControl from '../../components/ui/SegmentedControl'
+import { USER_BUBBLE } from '../../constants/chatStyles'
 import FaqItem from '../../components/marketing/FaqItem'
 import { FEATURE_PAGES } from '../../content/features'
 
@@ -125,7 +126,7 @@ function HowItWorks({ rows }) {
   )
 }
 
-function TryIt({ tabs }) {
+function TryIt({ tabs, slug }) {
   const [active, setActive] = useState(tabs[0].key)
   const tab = tabs.find((t) => t.key === active) || tabs[0]
   return (
@@ -140,9 +141,17 @@ function TryIt({ tabs }) {
         />
       </div>
       <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16 max-w-4xl mx-auto">
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-[14px] text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
-          {tab.prompt}
-        </div>
+        {/* Chat's example is a sent message — the real chat's mauve bubble.
+            The pill's examples are commands, so they keep the mono box. */}
+        {slug === 'chat' ? (
+          <div className="flex justify-end mb-8">
+            <div className={`${USER_BUBBLE} whitespace-pre-line`}>{tab.prompt}</div>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-[14px] text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
+            {tab.prompt}
+          </div>
+        )}
         <div className="grid sm:grid-cols-2 gap-4 sm:gap-8">
           <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">{tab.h3}</h3>
           <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{tab.body}</p>
@@ -266,7 +275,7 @@ export default function FeaturePage({ slug: slugProp }) {
     <>
       <Hero hero={page.hero} />
       <HowItWorks rows={page.rows} />
-      <TryIt tabs={page.tabs} />
+      <TryIt tabs={page.tabs} slug={slug} />
       <WhatItCanDo grid={page.grid} />
       <Plans plans={page.plans} />
       <Faq faq={page.faq} />

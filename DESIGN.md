@@ -910,6 +910,13 @@ page types below).
 
 ---
 
+- **Chat mocks match the real chat** (2026-12-09): any marketing surface that
+  shows a sent chat message uses `USER_BUBBLE` from
+  `src/constants/chatStyles.js` (right-aligned mauve-wash bubble, 4px
+  bottom-right tail) — the same constant `ChatMessage` uses — and shows the
+  reply as `ASSISTANT_TEXT`, no bubble. Pill examples are commands, not chat,
+  and keep the mono box. Guarded by `chatBubble.test.js`.
+
 ## 10. How design decisions get made
 
 - Show options live (a dev-only `/sandbox/*` page or an in-app toggle), in
