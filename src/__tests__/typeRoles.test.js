@@ -3,11 +3,11 @@
 // says what the text is for. Raw sizes that stay are in
 // designSystemAllowList.js with a reason.
 import { describe, it, expect } from 'vitest'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { ALLOW_LIST } from './designSystemAllowList'
+import { SRC, scanRule, matchAll } from './designSystemScan'
 
-const SRC = resolve(__dirname, '..')
 const css = readFileSync(join(SRC, 'index.css'), 'utf8')
 const theme = css.match(/@theme\s*\{([\s\S]*?)\n\}/)[1]
 
@@ -62,18 +62,6 @@ describe('type-role tokens', () => {
 
 // ---- source scan -------------------------------------------------------
 
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name)
-    if (statSync(p).isDirectory()) {
-      if (name !== '__tests__') walk(p, out)
-    } else if (/\.jsx?$/.test(name)) out.push(p)
-  }
-  return out
-}
-
-const files = walk(SRC).map((p) => ({ rel: relative(SRC, p), src: readFileSync(p, 'utf8') }))
-
 const B = '(?<![\\w\\-\\[])' // a class starts here (not mid-word, not a var())
 const E = '(?![\\w\\-])'
 const RULES = [
@@ -86,43 +74,20 @@ const RULES = [
   { re: /\bfontSize\s*:|font-size\s*:/g, kind: 'inline' },
 ]
 
-function allowed(rel, tok) {
-  const value = tok.replace(/^!/, '').replace(/\s*:$/, '')
-  return ALLOW_LIST.some((a) => a.rule === 'type-size' && a.file === rel && a.value === value)
-}
-
-function scan() {
-  const out = []
-  const used = new Set()
-  for (const { rel, src } of files) {
-    src.split('\n').forEach((line, i) => {
-      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return // comments may name a class
-      for (const { re } of RULES) {
-        for (const m of line.matchAll(re)) {
-          const tok = m[0].replace(/\s+/g, '')
-          if (allowed(rel, tok)) {
-            used.add(`${rel}|${tok.replace(/^!/, '').replace(/:$/, '')}`)
-            continue
-          }
-          out.push(`src/${rel}:${i + 1} ${m[0]}`)
-        }
-      }
-    })
-  }
-  return { out, used }
+function findTypeSizes(src) {
+  return RULES.flatMap(({ re }) =>
+    matchAll(re, src, (m) => m[0].replace(/\s+/g, '').replace(/^!/, '').replace(/:$/, '')),
+  )
 }
 
 describe('type roles in source', () => {
-  const { out, used } = scan()
+  const { out, stale } = scanRule('type-size', findTypeSizes)
 
   it('no raw or named text size outside the allow-list', () => {
     expect(out).toEqual([])
   })
 
   it('every type-size allow-list entry is still needed', () => {
-    const stale = ALLOW_LIST.filter((a) => a.rule === 'type-size')
-      .filter((a) => !used.has(`${a.file}|${a.value}`))
-      .map((a) => `${a.file} ${a.value}`)
     expect(stale).toEqual([])
   })
 

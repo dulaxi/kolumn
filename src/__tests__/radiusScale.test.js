@@ -3,11 +3,10 @@
 // radius says where it belongs. Free-form corners that stay are in
 // designSystemAllowList.js (rule 'radius') with a reason.
 import { describe, it, expect } from 'vitest'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
-import { ALLOW_LIST } from './designSystemAllowList'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { SRC, scanRule, matchAll } from './designSystemScan'
 
-const SRC = resolve(__dirname, '..')
 const css = readFileSync(join(SRC, 'index.css'), 'utf8')
 const theme = css.match(/@theme\s*\{([\s\S]*?)\n\}/)[1]
 
@@ -48,26 +47,6 @@ describe('radius tokens', () => {
 
 // ---- source scan -------------------------------------------------------
 
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name)
-    if (statSync(p).isDirectory()) {
-      if (name !== '__tests__') walk(p, out)
-    } else if (/\.jsx?$/.test(name)) out.push(p)
-  }
-  return out
-}
-
-// Comments may describe a shape ("rounded rect", "rounded-[28px]"); blank
-// them out but keep line numbers.
-function stripComments(src) {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '))
-    .replace(/(^|[^:\w'"`])\/\/.*$/gm, '$1')
-}
-
-const files = walk(SRC).map((p) => ({ rel: relative(SRC, p), src: stripComments(readFileSync(p, 'utf8')) }))
-
 const B = '(?<![\\w\\-\\[])' // a class starts here (not mid-word, not inside [...])
 const E = '(?![\\w\\-])'
 const CORNER = '(?:-(?:[trblse]|[tb][lr]|s[se]|e[se]))?'
@@ -82,45 +61,22 @@ const RULES = [
   { re: /\bborderRadius\s*:\s*['"`]?[\d.]/g },
 ]
 
+function findRadius(src) {
+  return RULES.flatMap(({ re }) => matchAll(re, src, (m) => m[0].replace(/^!/, '')))
+}
+
 export function findRadiusViolations(line) {
-  const hits = []
-  for (const { re } of RULES) for (const m of line.matchAll(re)) hits.push(m[0])
-  return hits
-}
-
-function allowed(rel, tok) {
-  const value = tok.replace(/^!/, '')
-  return ALLOW_LIST.some((a) => a.rule === 'radius' && a.file === rel && a.value === value)
-}
-
-function scan() {
-  const out = []
-  const used = new Set()
-  for (const { rel, src } of files) {
-    src.split('\n').forEach((line, i) => {
-      for (const tok of findRadiusViolations(line)) {
-        if (allowed(rel, tok)) {
-          used.add(`${rel}|${tok.replace(/^!/, '')}`)
-          continue
-        }
-        out.push(`src/${rel}:${i + 1} ${tok}`)
-      }
-    })
-  }
-  return { out, used }
+  return findRadius(line).map((h) => h.value)
 }
 
 describe('radius scale in source', () => {
-  const { out, used } = scan()
+  const { out, stale } = scanRule('radius', findRadius)
 
   it('no free-form or removed radius outside the allow-list', () => {
     expect(out).toEqual([])
   })
 
   it('every radius allow-list entry is still needed', () => {
-    const stale = ALLOW_LIST.filter((a) => a.rule === 'radius')
-      .filter((a) => !used.has(`${a.file}|${a.value}`))
-      .map((a) => `${a.file} ${a.value}`)
     expect(stale).toEqual([])
   })
 
