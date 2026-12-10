@@ -67,7 +67,7 @@ export default function Calendar({ value, onChange }) {
               aria-label={format(day, 'PPPP')}
               aria-pressed={!!isSelected}
               className={[
-                'h-8 w-8 mx-auto rounded-md flex items-center justify-center text-footnote tabular-nums transition-colors cursor-pointer',
+                'h-8 w-8 mx-auto rounded-md flex items-center justify-center text-footnote tabular-nums transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer',
                 isSelected
                   ? 'bg-[var(--color-mauve-cream)] font-medium text-[var(--text-primary)]'
                   : today

@@ -79,7 +79,7 @@ export default function SegmentedControl({
       {thumb && (
         <span
           aria-hidden="true"
-          className={`absolute transition-[left,width] duration-150 motion-reduce:transition-none ${
+          className={`absolute transition-[left,width] duration-[var(--dur-toggle)] motion-reduce:transition-none ${
             // Flush, the thumb IS the track's full height, so it inherits the
             // track's radius; inset, it sits inside and takes the smaller one.
             //
@@ -142,7 +142,7 @@ export default function SegmentedControl({
             aria-label={opt.ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-body transition-colors ${
+            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-body transition-colors duration-[var(--dur-hover)] ease-hover ${
               flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-md'
             } ${
               selected

@@ -10,7 +10,7 @@ function mergeClassNames(...parts) {
 // silently (until 2026-12-08 the "filled" fields were opaque).
 const BASE =
   'w-full text-footnote text-[var(--text-primary)] placeholder:text-[var(--text-faint)] border ' +
-  'transition-colors duration-100 outline-none ' +
+  'transition-colors duration-[var(--dur-hover)] ease-hover outline-none ' +
   'disabled:opacity-40 disabled:cursor-not-allowed'
 
 // The blue focus border joins only a valid field. When it sat in BASE an

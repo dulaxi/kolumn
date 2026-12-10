@@ -11,7 +11,7 @@ function mergeClassNames(...parts) {
 // ring (DESIGN.md §5), never the selected look.
 const TAB =
   'relative h-control px-3 flex items-center rounded-t-lg text-body font-[450] whitespace-nowrap ' +
-  'cursor-pointer select-none transition-colors duration-100 ' +
+  'cursor-pointer select-none transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]'
 
 /**

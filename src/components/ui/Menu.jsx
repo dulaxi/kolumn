@@ -62,7 +62,7 @@ const MenuItem = forwardRef(function MenuItem({
         // 46px two-line item: 4px top, 6px bottom (claude.ai's p 4/10/5; 5px is no step).
         'w-full flex items-center gap-2 px-2.5 text-body font-[450] rounded-lg',
         description ? 'min-h-control pt-1 pb-1.5' : 'h-control',
-        'select-none transition-colors text-left cursor-pointer',
+        'select-none transition-colors duration-[var(--dur-hover)] ease-hover text-left cursor-pointer',
         'focus:outline-none focus-visible:bg-[var(--fill-ghost-hover)]',
         destructive
           ? 'text-[var(--label-red-text)] hover:bg-[var(--label-red-bg)]'

@@ -11,7 +11,7 @@ function mergeClassNames(...parts) {
 // caller's (one class per property, as in Input).
 const BASE =
   'block w-full placeholder:text-[var(--text-faint)] ' +
-  'resize-none outline-none transition-colors duration-100 ' +
+  'resize-none outline-none transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'disabled:opacity-40 disabled:cursor-not-allowed'
 
 const FOCUS = 'focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]'

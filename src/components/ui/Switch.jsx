@@ -9,17 +9,18 @@ function mergeClassNames(...parts) {
 // --switch-track-off (20% ink), --switch-track-off-hover (35%) under the
 // pointer (pick 48). Focus is Button's 1px blue ring + halo, 1px out so it
 // still shows against the blue track. Motion is transform +
-// colour only (DESIGN.md §7); the reduced-motion guard in index.css stops
-// `transition-*` on its own.
+// colour only (DESIGN.md §7): the track's colour on --dur-hover, the
+// thumb's travel on --dur-toggle. The thumb does not yet stop under
+// reduced motion (DESIGN.md §11).
 const TRACK =
   'relative shrink-0 inline-block w-8 h-[18px] p-0 rounded-full cursor-pointer ' +
-  'transition-colors duration-150 ' +
+  'transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)] ' +
   'disabled:opacity-40 disabled:cursor-not-allowed'
 
 const THUMB =
   'absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-[var(--fill-on-accent)] ' +
-  'shadow-[0_1px_2px_var(--border-default)] transition-transform duration-150 pointer-events-none'
+  'shadow-[0_1px_2px_var(--border-default)] transition-transform duration-[var(--dur-toggle)] pointer-events-none'
 
 const Switch = forwardRef(function Switch(
   // `error` (from Field) is aria-invalid only: DESIGN.md gives an invalid

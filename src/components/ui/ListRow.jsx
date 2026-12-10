@@ -10,7 +10,7 @@ function mergeClassNames(...parts) {
 // selected is never a hover colour, never blue). Icons 16px, ink.
 const BASE =
   'w-full min-h-8 px-2 py-1 flex items-center gap-2 rounded-lg text-left text-body text-[var(--text-primary)] ' +
-  'transition-colors duration-100'
+  'transition-colors duration-[var(--dur-hover)] ease-hover'
 
 const INTERACTIVE =
   'cursor-pointer select-none ' +

@@ -147,6 +147,7 @@
   /* Global details (DESIGN.md §7, owner picks 2026-12-10, pick sheet 2). */
   --dur-hover: 60ms;           /* claude.ai's button hover: colour only, 60ms */
   --ease-hover: cubic-bezier(0.165, 0.84, 0.44, 1);  /* easeOutQuart, as claude.ai */
+  --dur-toggle: 150ms;         /* a control's moving part: Switch / SegmentedControl thumb, FilterPill caret */
   --dur-greeting-in: 300ms;    /* dashboard greeting fades in */
   --dur-shake: 300ms;          /* invalid submit shakes the field ±4px */
   --dur-skeleton-wait: 500ms;  /* a skeleton stays invisible this long */

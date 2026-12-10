@@ -7,7 +7,7 @@ function mergeClassNames(...parts) {
 // secondary, the current page primary. The header's bottom border and right
 // tools belong to the caller; `trailing` holds the ⋯ menu at the crumb.
 const CRUMB_ACTION =
-  'rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-100 cursor-pointer ' +
+  'rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer ' +
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]'
 
 export default function Breadcrumb({ items = [], trailing, className = '', ...rest }) {

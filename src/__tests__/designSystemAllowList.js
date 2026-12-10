@@ -9,10 +9,15 @@
 //            (leading-[<n>]), 'spacing' (p/m/gap/space-[<n>]),
 //            'inline-style' (literal lineHeight / colour keyword in a style
 //            object), 'native-control' (<textarea, <select, type="checkbox"
-//            outside components/ui/)
+//            outside components/ui/), 'height' (h / min-h / size-[<n>px|rem|em]),
+//            'motion' (duration-N, delay-N, ease-in|out|linear, ease-[…],
+//            animate-[…Nms…], or a transition / animation style string with
+//            a literal time). Font weights and fractional steps have no
+//            entries: their guards check against a fixed set.
 //   value  — the exact token allowed in that file (a class such as
 //            'text-[10px]', a colour such as '#C2D64A', a property such as
-//            'fontSize' / 'lineHeight', or '<textarea' / 'type="checkbox"')
+//            'fontSize' / 'lineHeight' / 'transition', or '<textarea' /
+//            'type="checkbox"')
 //   count  — exactly how many times it occurs there. More fails as a
 //            violation, fewer fails as stale. One value may have several
 //            entries with different reasons; their counts add up. Line
@@ -46,6 +51,28 @@ const GOOGLE = "Google 'G' logo brand colours (sign-in button)"
 const DEFERRED_MARKETING = 'deferred to marketing pass, owner 2026-12-10'
 const CLAUDE_MEASURED = 'claude.ai measured 3/8, owner 2026-12-10'
 const TEXTAREA_LEADING = 'not redundant: the Textarea primitive sets its own leading, so text-footnote alone would be 1px off (Task 6); kept by owner pick 47'
+// Heights outside h-control* (final-review fix I1, 2026-12-10)
+const BAR_45 = 'the 45px bar: sidebar logo row, desktop page header, sidebar footer (DESIGN.md §5, 2026-12-07; was 64). One height in five files; a token is Known debt'
+const PRIMITIVE_18 = 'primitive geometry measured on claude.ai: Badge 18px pill (DESIGN.md §2) / Switch 32×18 track (§5)'
+const KBD_22 = 'Kbd primitive: the 22px key chip (DESIGN.md §5, 2026-12-10)'
+const COUNT_PILL = "hand-rolled count pill at Badge's 18px; should become <Badge> (Known debt)"
+const ICON_BOX = 'w/h pair sizing a glyph or radio, not a control: card tick 18, card icon 22, payment radio 18, 3px dot'
+const FILE_TAG = 'file-type tag on a file tile, 18px (DESIGN.md §5 card files)'
+const LAYOUT_FLOOR = 'layout box, not a control: a fixed frame or a min-height floor for its content'
+const ICON_GRID = "IconPicker's fixed 288px grid viewport (DESIGN.md §5, claude.ai measured 2026-12-08)"
+const SEARCH_FOOTER = '⌘K dialog footer bar, 42px (DESIGN.md §5 search dialog)'
+const BOARD_TILE = "dashboard board tile's 88px preview band (DESIGN.md §5)"
+const MK_FLOOR = 'marketing card / hero min-height, a layout floor; marketing pass'
+const LANDING_MOCK = 'landing mock art: the mock composer line and live carets'
+// Motion literals outside ui/ (final-review fix I3, 2026-12-10). ui/ is on
+// the --dur-* tokens; these move when their surface is next worked on.
+const ROW_HOVER_75 = 'sidebar / picker row hover at 75ms, outside ui/; to --dur-hover in a sidebar pass (final review I3)'
+const SIDEBAR_COLLAPSE = 'desktop sidebar collapse: width / margin over 200ms; no token yet'
+const BOARD_NAME = "BoardSelector's name reveal: max-width 320ms + opacity 180ms in a style string; no token yet"
+const CHECKLIST_BAR = 'Get-started progress bar fill, 300ms ease-out; no token yet'
+const UPSELL_FADE = 'onboarding upsell illustration cross-fade, 500ms; no token yet'
+const MK_MOTION = 'marketing hover / disclosure motion; marketing pass'
+const LANDING_MOTION = 'landing page art and demo motion; marketing pass'
 
 // many('a.jsx', 'colour', { '#fff': 2, '#000': 1 }, WHY) → one entry per value
 const many = (file, rule, counts, reason) =>
@@ -96,6 +123,67 @@ export const ALLOW_LIST = [
   { file: 'pages/LandingPage.jsx', rule: 'spacing', value: 'px-[2px]', count: 1, reason: GMAIL },
 
   // ---- inline-style ------------------------------------------------
+
+  // ---- height ------------------------------------------------------
+  { file: 'components/ErrorBoundary.jsx', rule: 'height', value: 'min-h-[300px]', count: 1, reason: LAYOUT_FLOOR },
+  { file: 'components/SearchDialog.jsx', rule: 'height', value: 'h-[42px]', count: 1, reason: SEARCH_FOOTER },
+  { file: 'components/UpsellStep.jsx', rule: 'height', value: 'h-[170px]', count: 1, reason: LAYOUT_FLOOR },
+  { file: 'components/board/CardDetailPanel.jsx', rule: 'height', value: 'h-[22px]', count: 1, reason: ICON_BOX },
+  { file: 'components/board/CardVisual.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: ICON_BOX },
+  { file: 'components/board/Column.jsx', rule: 'height', value: 'min-h-[80px]', count: 1, reason: LAYOUT_FLOOR },
+  { file: 'components/board/IconPicker.jsx', rule: 'height', value: 'h-[288px]', count: 1, reason: ICON_GRID },
+  { file: 'components/board/InlineCardEditor.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: ICON_BOX },
+  { file: 'components/board/cardDetail/CardFiles.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: FILE_TAG },
+  ...many('components/landing/HeroAnimation.jsx', 'height', { 'h-[1.05em]': 1, 'min-h-[1.5rem]': 1 }, LANDING_MOCK),
+  { file: 'components/layout/FreePlanPill.jsx', rule: 'height', value: 'h-[3px]', count: 1, reason: ICON_BOX },
+  { file: 'components/layout/Header.jsx', rule: 'height', value: 'min-h-[45px]', count: 1, reason: BAR_45 },
+  { file: 'components/layout/RouteLoadingShell.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
+  { file: 'components/layout/Sidebar.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
+  { file: 'components/layout/SidebarBottom.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
+  { file: 'components/layout/SidebarFallback.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
+  { file: 'components/layout/SidebarNav.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: COUNT_PILL },
+  { file: 'components/layout/WorkspaceDropdown.jsx', rule: 'height', value: 'h-[18px]', count: 2, reason: COUNT_PILL },
+  { file: 'components/ui/Badge.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: PRIMITIVE_18 },
+  { file: 'components/ui/Kbd.jsx', rule: 'height', value: 'h-[22px]', count: 1, reason: KBD_22 },
+  { file: 'components/ui/Switch.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: PRIMITIVE_18 },
+  { file: 'constants/composer.js', rule: 'height', value: 'min-h-[1.5rem]', count: 1, reason: AI },
+  { file: 'pages/AssetPreviewSandbox.jsx', rule: 'height', value: 'h-[3px]', count: 3, reason: SANDBOX },
+  { file: 'pages/ChatListPage.jsx', rule: 'height', value: 'h-[53px]', count: 1, reason: AI },
+  { file: 'pages/DashboardPage.jsx', rule: 'height', value: 'h-[88px]', count: 1, reason: BOARD_TILE },
+  { file: 'pages/LandingPage.jsx', rule: 'height', value: 'h-[1em]', count: 1, reason: LANDING_MOCK },
+  { file: 'pages/UpgradeProPage.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: ICON_BOX },
+  { file: 'pages/marketing/CareersPage.jsx', rule: 'height', value: 'min-h-[72px]', count: 1, reason: MK_FLOOR },
+  { file: 'pages/marketing/ComparisonsPage.jsx', rule: 'height', value: 'min-h-[200px]', count: 1, reason: MK_FLOOR },
+  { file: 'pages/marketing/SolutionPage.jsx', rule: 'height', value: 'min-h-[240px]', count: 1, reason: MK_FLOOR },
+  { file: 'pages/marketing/SolutionsPage.jsx', rule: 'height', value: 'min-h-[220px]', count: 1, reason: MK_FLOOR },
+  { file: 'pages/marketing/TutorialPage.jsx', rule: 'height', value: 'min-h-[240px]', count: 1, reason: MK_FLOOR },
+
+  // ---- motion ------------------------------------------------------
+  { file: 'components/UpsellStep.jsx', rule: 'motion', value: 'duration-500', count: 3, reason: UPSELL_FADE },
+  { file: 'components/blog/PostCard.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
+  ...many('components/board/BoardSelector.jsx', 'motion', { transition: 1, 'ease-out': 1 }, BOARD_NAME),
+  { file: 'components/board/IconPicker.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
+  ...many('components/board/QuickAddBar.jsx', 'motion', {
+    'duration-300': 1, 'duration-200': 1,
+    'animate-[pill-bounce-out_175ms_ease-in_forwards]': 1,
+    'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]': 1,
+  }, AI),
+  { file: 'components/customers/StoryCard.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
+  { file: 'components/layout/AppLayout.jsx', rule: 'motion', value: 'duration-200', count: 1, reason: SIDEBAR_COLLAPSE },
+  { file: 'components/layout/Sidebar.jsx', rule: 'motion', value: 'duration-200', count: 1, reason: SIDEBAR_COLLAPSE },
+  { file: 'components/layout/Sidebar.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
+  { file: 'components/layout/SidebarBoardItem.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
+  ...many('components/layout/SidebarChecklist.jsx', 'motion', { 'duration-300': 1, 'ease-out': 1 }, CHECKLIST_BAR),
+  { file: 'components/layout/SidebarNav.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
+  { file: 'components/layout/WorkspaceDropdown.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
+  { file: 'components/layout/WorkspaceSidebar.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
+  ...many('components/marketing/FaqItem.jsx', 'motion', { 'duration-300': 1, 'ease-out': 1 }, MK_MOTION),
+  { file: 'components/tutorials/TutorialCard.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
+  ...many('pages/LandingPage.jsx', 'motion', {
+    animation: 4, transition: 1, 'duration-200': 4, 'duration-300': 1, 'duration-500': 2,
+    'ease-[cubic-bezier(0.4,0,0.2,1)]': 1,
+  }, LANDING_MOTION),
+  { file: 'pages/marketing/CustomersPage.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
 
   // ---- native-control ----------------------------------------------
   { file: 'components/board/QuickAddBar.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: AI },

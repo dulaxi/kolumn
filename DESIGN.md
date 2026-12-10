@@ -12,19 +12,23 @@ Last reconciled: 2026-12-10.
 
 ## Building a new feature
 
-Five steps. The guards fail the build when one is skipped.
+Five steps. The guards (`npm run test`) fail when one is skipped.
 
 1. **Compose from `src/components/ui/`.** Never hand-roll a button, field,
    menu, dialog, row or tile. Find the part in **Reference → Components**.
-2. **Style with tokens.** Text: a role class (`text-body`…). Corners:
-   `rounded-lg`…. Heights: `h-control-xs` / `h-control` / `h-control-lg`.
-   Space: `--pad-*` / `--gap-*`. Colour: `var(--token)`. Every value is in
-   **Tokens** below.
-3. **Never:** a free-form `text-[13px]`, `rounded-[10px]`, `leading-[18px]`,
-   `p-[5px]` or inline `fontSize` / `borderRadius` / `lineHeight`; a raw
-   colour (hex, `rgb()`, `bg-white`); a native `<textarea>`, `<select>` or
-   checkbox; `transition-all`; text under 11px; a non-Phosphor icon.
-   **Reference → Guards** lists what is blocked and where.
+2. **Style with tokens.** Text: a role class (`text-body`…), a weight
+   from **Tokens → Font weights**. Corners: `rounded-lg`…. Heights:
+   `h-control-xs` / `h-control` / `h-control-lg`. Space: `--pad-*` /
+   `--gap-*`. Motion: `--dur-*` / `--ease-*`. Colour: `var(--token)`.
+   Every value is in **Tokens** below.
+3. **Never:** a free-form `text-[13px]`, `rounded-[10px]`, `h-[30px]`,
+   `leading-[18px]`, `p-[5px]`, `p-1.25`, `font-[460]` or `duration-150`;
+   inline `fontSize` / `borderRadius` / `lineHeight`; a raw colour (hex,
+   `rgb()`, `bg-white`); a native `<textarea>`, `<select>` or checkbox;
+   `transition-all`; text under 11px; a non-Phosphor icon. **Not guarded
+   yet, so hold the line by hand** (§11): a `leading-*` that overrides a
+   role's line height, spacing or weight in a `style={{…}}` object, and
+   any value in a `.css` file. **What blocks you** below lists the rest.
 4. **A value is missing?** Do not invent one. Add the step to **Tokens** and
    to `src/index.css` first, then use it. A one-off: ask the owner (§10).
 5. **Check it.** Add your component to `/sandbox/system` (dev only, both
@@ -63,7 +67,8 @@ Five steps. The guards fail the build when one is skipped.
 
 | Guard | Blocks |
 |---|---|
-| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours; free `leading-[…]`; `p/m/gap/space-[…]`; inline `lineHeight` / colour keywords; native textarea / select / checkbox |
+| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours; free `leading-[…]`; `p/m/gap/space-[…]`; off-scale fractional steps (`p-1.25`, `leading-4.5`); free `h/min-h/size-[…px/rem/em]`; `font-[N]` outside the weight set; raw `duration-N` / `delay-N` / `ease-*` / `animate-[…ms…]` and timed transition strings; a `ui/` transition without a `--dur-*` token; inline `lineHeight` / colour keywords; native textarea / select / checkbox |
+| *(nothing)* | `leading-*` overrides of a role's line height (`leading-6`, `leading-relaxed`); spacing, weight or motion inside `style={{…}}`; anything in `src/**/*.css` (§11) |
 | `typeRoles.test.js` | raw `text-[Npx]`, Tailwind's `text-xs…6xl`, inline `fontSize` |
 | `radiusScale.test.js` | numeric `rounded-[…]`, `borderRadius: 18`, Tailwind's removed radii |
 | `iconRules.test.js` | non-Phosphor icons, wrong weight or size, muted / faint icon colour |
@@ -106,6 +111,22 @@ Class carries its own line height. Faces: `--font-sans` Inter Variable,
 | `text-mk-lead` | 20 / 1.6 | lead under a marketing heading |
 | `text-mk-copy` | 17 / 1.6 | marketing section and card copy |
 
+### Font weights
+
+Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
+`font-semibold` 600 — dialog and settings titles, `font-light` 300,
+`font-bold` 700). Arbitrary weights are this set and no other; a new
+`font-[N]` fails `designSystemGuards.test.js` (rule `weight`, list in
+`designSystemScan.js` `FONT_WEIGHTS`).
+
+| Class | Use |
+|---|---|
+| `font-[300]` | Clash Grotesk light on a marketing h1 (FeaturePage) |
+| `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings |
+| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips |
+| `font-[520]` | Section labels: sidebar section headings, `Menu.Label` |
+| `font-[550]` | Settings-vocabulary section headings on full pages (Workspace, Upgrade) |
+
 ### Radius
 
 | px | Class | Use |
@@ -132,6 +153,7 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 | `h-control-xs` (`--spacing-control-xs`) | 24px | sidebar-row buttons (`SIDEBAR_ICON_BTN`) |
 | `h-control` (`--spacing-control`) | 28px | the default: `Button` sm / md, header controls, filled `Input`, rows |
 | `h-control-lg` (`--spacing-control-lg`) | 40px | `Button` lg / xl / cta, `Input variant="large"` |
+| `size-control*` | same three | square icon buttons (`ICON_BTN`, `SIDEBAR_ICON_BTN`) |
 | `--pad-xs … xl` | 6 / 8 / 12 / 16 / 24px | padding (`Card` sm / md / lg = `--pad-md` / `-lg` / `-xl`) |
 | `--gap-xs … xl` | 8 / 12 / 16 / 28 / 40px | gaps (`Stack` / `Row`) |
 | `--sidebar-w` | 287px | docked sidebar, border-box, 1px edge included; never a literal 287 |
@@ -139,6 +161,14 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 | `--page-margin` | 32 → 64px fluid | marketing side margin |
 | `--section-gap` | 96 → 128px fluid | marketing section spacing |
 | `--hero-top` | 120 → 156px fluid | space above an inner page's h1 |
+
+A free-form `h-[Npx]` / `min-h-[…rem]` / `size-[…em]` fails the `height`
+guard; the existing ones (the 45px bar, primitive geometry such as `Badge`
+18 and `Kbd` 22, layout floors) are counted in the allow-list with a
+reason. Viewport and percentage heights (`h-[65vh]`) and `max-h-*` caps
+are layout and stay legal. Spacing uses Tailwind's steps (integers and
+0.5 / 1.5 / 2.5 / 3.5); any other fraction (`p-1.25`) and any fractional
+`leading-*` fails the `fraction` guard.
 
 ### Colour — surfaces, text, borders, fills
 
@@ -205,10 +235,17 @@ Full rules: §4.
 
 Only `transform` and `opacity` animate (colour on hover); durations and
 easings from these tokens, mirrored for JS in `src/constants/motion.js`. §7.
+Write them as `duration-[var(--dur-hover)] ease-hover` or
+`duration-(--dur-drawer) ease-(--ease-drawer)`. A raw `duration-150`,
+`delay-N`, `ease-out` / `ease-in-out` / `ease-linear`, `ease-[…]`,
+`animate-[… 175ms …]` or a style string such as `transition: 'opacity
+200ms'` fails the `motion` guard; every transition in `src/components/ui/`
+names a `--dur-*` token (no Tailwind 150ms default).
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Button hover colour |
+| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track |
+| `--dur-toggle` | 150ms | A control's moving part: `Switch` and `SegmentedControl` thumbs, `FilterPill` caret |
 | `--dur-overlay-in` / `-out` | 150 / 120ms | Popover, menu, tooltip |
 | `--dur-modal-in` / `-out` | 200 / 150ms | Modal panel and backdrop |
 | `--dur-editor-in` | 120ms | Inline card editor |
@@ -1172,7 +1209,14 @@ message line.
 ## 7. Motion
 
 - Durations/easings only from `--dur-*` / `--ease-*` tokens; JS timers mirror
-  them in `src/constants/motion.js` — keep the pair in sync.
+  them in `src/constants/motion.js` — keep the pair in sync. Guarded by the
+  `motion` rule (Tokens → Motion).
+- **One hover feel.** Every hover / colour transition in `src/components/ui/`
+  and `buttonStyles.js` runs `--dur-hover` / `--ease-hover` (claude.ai's
+  60ms); moving parts (`Switch` / `SegmentedControl` thumbs, `FilterPill`
+  caret) run `--dur-toggle` (150ms, unchanged). Before 2026-12-10 the
+  primitives ran 75 (icon buttons), 100 (fields, rows, tabs), 150 (Switch,
+  menu items, calendar days) and 60 (`Button`).
 - Animate only `transform` and `opacity`. (`Button`'s old `box-shadow`
   exception is gone: since 2026-12-10 it transitions colour only, 60ms.)
 - Reduced motion has two triggers (OS setting + Settings → Accessibility).
@@ -1377,6 +1421,33 @@ page types below).
   - **Guards read literals only.** A style object built by spread or by a
     function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`) is not
     scanned, so a raw value can hide there.
+  - **Unguarded: `leading-*` overrides of a role** (final review I2,
+    2026-12-10). A role carries its line height, but `leading-6` /
+    `leading-relaxed` / `leading-snug` (over 100 uses) still override it and no
+    guard reads them; only `leading-[…]` and fractional steps are blocked.
+    Allow-list or clear `--leading-*` in `@theme` in a later pass.
+  - **Unguarded: spacing, weight and motion in style objects.** The
+    inline-style guard reads `lineHeight`, `fontSize`, `borderRadius` and
+    colour keywords only; `style={{ gap: '0.3em', fontWeight: 400 }}`
+    (`DashboardPage`) or `padding: 5` passes.
+  - **Unguarded: `.css` files.** `index.css` rules, `fonts.css` and `@apply`
+    are outside every guard, so `.x { font-size: 15px; border-radius: 7px;
+    color: #333 }` passes. Scan `src/**/*.css` outside the token blocks.
+  - **framer-motion numbers are unscanned.** `transition={{ duration: 0.5 }}`
+    is a JS number; the motion guard reads classes and CSS strings. Only
+    the landing `HeroAnimation` uses `motion` today.
+  - **Motion outside `ui/` is allow-listed, not tokenised** (final review
+    I3): sidebar / picker rows hover at 75ms (`ui/` is 60ms), the sidebar
+    collapse (200ms), `BoardSelector`'s name reveal, the Get-started bar,
+    the upsell fade and marketing hovers. Move each to a `--dur-*` token
+    when its surface is next touched.
+  - **The 45px bar has no token.** Sidebar logo row, page header and
+    sidebar footer each write `h-[45px]` (allow-listed); `SidebarNav` and
+    `WorkspaceDropdown` hand-roll Badge's 18px count pill. Give the bar a
+    `--spacing-*` step and use `Badge`.
+  - **The `Switch` thumb ignores reduced motion.** Its 150ms travel
+    (`--dur-toggle`) is not in index.css's reduced-motion lists;
+    `SegmentedControl`'s thumb opts out with `motion-reduce:`.
   - **OG images will drift.** `public/og/*.png` were drawn before the type and
     radius changes; the next `npm run og` will change them. Regenerate on
     purpose and review.
@@ -1390,10 +1461,13 @@ Each is now enforced by a guard, so it cannot come back unnoticed:
 
 - Raw text sizes and Tailwind's default scale → type roles (`typeRoles.test.js`).
 - Free-form corners → the radius scale (`radiusScale.test.js`).
-- Free-form heights, `leading-[…]`, `p/m/gap-[…]`, raw colours, inline
-  `lineHeight` / colour, native textarea / select / checkbox
-  (`designSystemGuards.test.js`; the leftovers are counted in
-  `designSystemAllowList.js`, each with a reason).
+- Free-form `h/min-h/size-[…]`, `leading-[…]`, `p/m/gap-[…]`, off-scale
+  fractional steps, `font-[N]` outside the weight set, raw durations and
+  easings, raw colours, inline `lineHeight` / colour, native textarea /
+  select / checkbox (`designSystemGuards.test.js`; the leftovers are
+  counted in `designSystemAllowList.js`, each with a reason). Not closed:
+  `leading-*` overrides, style-object spacing / weight, `.css` files
+  (Known debt above).
 - Hand-rolled form controls, rows, tiles, tabs, meters, breadcrumbs, code
   blocks → the `ui/` primitives (Task 6 / 6b).
 - Scattered backdrops → `--overlay-backdrop`; scattered widths → `--sidebar-w`

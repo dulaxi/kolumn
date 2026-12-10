@@ -107,6 +107,7 @@ const DURATIONS = [
   '--dur-overlay-out',
   '--dur-overlay-in',
   '--dur-modal-out',
+  '--dur-toggle',
   '--dur-fade-through-in',
   '--dur-modal-in',
   '--dur-sheet-out',

@@ -132,6 +132,53 @@ const SPACING = new RegExp(
 )
 export const findSpacings = (src) => matchAll(SPACING, src, bare)
 
+// Fractional Tailwind steps off the classic scale. v4 accepts any multiple
+// of 0.25rem, so p-1.25 (5px) or leading-4.5 (18px) slip past the
+// arbitrary-value guards. Spacing may use .5 on steps 0–3 (0.5 / 1.5 /
+// 2.5 / 3.5, Tailwind's own); every other fraction, and any fractional
+// leading, is off the scale.
+const FRACTION = new RegExp(
+  `${B}!?-?(?:(?:[pm][xytrblse]?|gap(?:-[xy])?|space-[xy])-(\\d+\\.\\d+)|leading-\\d+\\.\\d+)(?![\\w.])`,
+  'g',
+)
+const ON_SCALE = new Set(['0.5', '1.5', '2.5', '3.5'])
+export const findFractionalSteps = (src) =>
+  [...src.matchAll(FRACTION)]
+    .filter((m) => m[1] === undefined || !ON_SCALE.has(m[1])) // m[1]: a spacing step; none: leading
+    .map((m) => ({ index: m.index, value: bare(m) }))
+
+// Free-form heights: h-[30px], min-h-[1.5rem], size-[22px]. Controls take
+// h-control-xs / h-control / h-control-lg; anything else is a named
+// exception in the allow-list. Viewport and percentage heights (h-[65vh],
+// max-h-[85dvh]) are layout, not a scale, and stay legal; so do max-h-*
+// caps and var()/calc() values.
+const HEIGHT = new RegExp(`${B}!?(?:min-h|h|size)-\\[[\\d.]+(?:px|r?em)\\]`, 'g')
+export const findHeights = (src) => matchAll(HEIGHT, src, bare)
+
+// Font weights: Tailwind's named weights (font-normal / medium / semibold
+// …) or one of the arbitrary weights in DESIGN.md Tokens → Font weights.
+// Any other font-[N] is a new weight and fails.
+export const FONT_WEIGHTS = ['300', '425', '450', '520', '550']
+const WEIGHT = new RegExp(`${B}!?font-\\[(\\d+)\\]`, 'g')
+export const findWeights = (src) =>
+  [...src.matchAll(WEIGHT)]
+    .filter((m) => !FONT_WEIGHTS.includes(m[1]))
+    .map((m) => ({ index: m.index, value: bare(m) }))
+
+// Motion literals: Tailwind's raw duration-N / delay-N / ease-in|out|
+// in-out|linear and arbitrary duration-[…ms] / ease-[cubic-bezier(…)];
+// arbitrary animate-[… 175ms …]; and a CSS transition / animation string
+// with a literal time (style={{ transition: 'opacity 200ms' }}). Durations and
+// easings come from the --dur-* / --ease-* tokens: duration-[var(--dur-hover)]
+// or duration-(--dur-drawer), ease-hover / ease-enter / ease-exit /
+// ease-drawer.
+const MOTION = new RegExp(
+  `${B}!?(?:(?:duration|delay)-(?:\\d+|\\[[\\d.]+m?s\\])|ease-(?:linear|in|out|in-out|\\[[^\\]\\s]+\\])|animate-\\[[^\\]\\s]*\\d+m?s[^\\]\\s]*\\])(?![\\w-])` +
+    `|\\b(transition|animation)(?:Duration)?\\s*:\\s*['"\`][^'"\`]*?\\d+m?s\\b`,
+  'g',
+)
+export const findMotion = (src) => matchAll(MOTION, src, (m) => m[1] || bare(m))
+
 // Inline style objects: a literal lineHeight, or a colour property set to
 // a CSS colour keyword (any case). Hex/rgb/hsl there are caught by the
 // colour guard; templates (`${size}px`) and var(...) are fine. Objects are

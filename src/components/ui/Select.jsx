@@ -13,7 +13,7 @@ function mergeClassNames(...parts) {
 const TRIGGER =
   'w-full h-control pl-3 pr-2 flex items-center gap-2 text-left text-body rounded-lg ' +
   'bg-[var(--fill-field)] border cursor-pointer outline-none ' +
-  'transition-colors duration-100 ' +
+  'transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'disabled:opacity-40 disabled:cursor-not-allowed'
 
 // Input's split: the blue focus border joins only a valid trigger; an

@@ -12,6 +12,12 @@ import {
   findSpacings,
   findInlineStyles,
   findNativeControls,
+  findHeights,
+  findWeights,
+  findFractionalSteps,
+  findMotion,
+  FONT_WEIGHTS,
+  sourceFiles,
 } from './designSystemScan'
 
 const SRC = resolve(__dirname, '..')
@@ -115,6 +121,44 @@ const GUARDS = [
     expected: ['px-[5px]', 'pl-[34px]', '-mb-[2px]', 'gap-x-[18px]', 'space-y-[3px]', 'mt-[1.375rem]', 'p-[.5rem]'],
   },
   {
+    rule: 'height',
+    find: findHeights,
+    allowed:
+      'h-control h-control-xs size-control-lg min-h-0 h-8 size-4 h-[65vh] max-h-[85dvh] h-[100%] max-h-[224px] min-w-[22px] w-[18px] ' +
+      'h-[var(--x)] min-h-[calc(100vh-2rem)] line-h-[3px]',
+    rejected: 'h-[30px] !min-h-[1.5rem] size-[22px] sm:h-[42px] min-h-[.5em]',
+    expected: ['h-[30px]', 'min-h-[1.5rem]', 'size-[22px]', 'h-[42px]', 'min-h-[.5em]'],
+  },
+  {
+    rule: 'weight',
+    find: findWeights,
+    allowed: 'font-[425] font-[450] !font-[450] font-[520] font-[550] font-[300] font-medium font-semibold font-[var(--w)] font-heading',
+    rejected: 'font-[460] !font-[400] hover:font-[600]',
+    expected: ['font-[460]', 'font-[400]', 'font-[600]'],
+  },
+  {
+    rule: 'fraction',
+    find: findFractionalSteps,
+    allowed: 'p-0.5 gap-1.5 px-2.5 -mx-3.5 py-3 leading-6 leading-none h-4.5 w-1.25 top-0.25',
+    rejected: 'p-1.25 gap-0.75 !mt-4.5 -mx-1.25 space-y-2.25 leading-4.5 sm:leading-5.5',
+    expected: ['p-1.25', 'gap-0.75', 'mt-4.5', '-mx-1.25', 'space-y-2.25', 'leading-4.5', 'leading-5.5'],
+  },
+  {
+    rule: 'motion',
+    find: findMotion,
+    allowed:
+      "duration-[var(--dur-hover)] duration-(--dur-drawer) ease-hover ease-enter ease-(--ease-drawer) transition-colors animate-shake " +
+      "style={{ transition: 'none', transitionDuration: 'var(--dur-hover)' }} const easeIn = 1 animate-[spin_var(--dur-x)_linear]",
+    rejected:
+      "duration-100 !duration-75 delay-150 ease-out ease-in-out hover:ease-linear ease-[cubic-bezier(0.4,0,0.2,1)] duration-[250ms] " +
+      "animate-[pill-bounce-out_175ms_ease-in_forwards] style={{ transition: 'opacity 200ms ease' }} " +
+      "transition:\n  'max-width 320ms cubic-bezier(0.4, 0, 0.2, 1)' style={{ animationDuration: '1.2s' }}",
+    expected: [
+      'duration-100', 'duration-75', 'delay-150', 'ease-out', 'ease-in-out', 'ease-linear', 'ease-[cubic-bezier(0.4,0,0.2,1)]', 'duration-[250ms]',
+      'animate-[pill-bounce-out_175ms_ease-in_forwards]', 'transition', 'transition', 'animation',
+    ],
+  },
+  {
     rule: 'inline-style',
     find: findInlineStyles,
     allowed:
@@ -149,6 +193,44 @@ describe.each(GUARDS)('guard: $rule', ({ rule, find, allowed, rejected, expected
   })
   it(`every ${rule} allow-list entry is still needed`, () => {
     expect(stale).toEqual([])
+  })
+})
+
+// The weight set lives in two places: FONT_WEIGHTS (the guard) and
+// DESIGN.md Tokens → Font weights (what each is for). Keep them equal.
+describe('font weights', () => {
+  const design = readFileSync(resolve(SRC, '..', 'DESIGN.md'), 'utf8')
+  const table = design.split('### Font weights')[1].split('\n### ')[0]
+  it('DESIGN.md documents exactly the guarded set', () => {
+    expect([...table.matchAll(/^\| `font-\[(\d+)\]`/gm)].map((m) => m[1])).toEqual(FONT_WEIGHTS)
+  })
+  it('every documented weight is still in use', () => {
+    const all = sourceFiles().map((f) => f.src).join('\n')
+    for (const w of FONT_WEIGHTS) expect(all, `font-[${w}]`).toContain(`font-[${w}]`)
+  })
+})
+
+// One hover feel (DESIGN.md Tokens → Motion): every transition in a ui/
+// primitive names its duration token in the same class string, so none
+// falls back to Tailwind's 150ms default.
+describe('ui/ transitions name a --dur-* token', () => {
+  const ui = files.filter(({ rel }) => rel.startsWith('components/ui/'))
+  const QUOTE = /['"`]/
+  const bareTransitions = (src) =>
+    [...src.matchAll(/(?<![\w-])transition-(?!none\b)[\w[\],-]+/g)].filter((m) => {
+      let a = m.index
+      while (a > 0 && !QUOTE.test(src[a - 1])) a--
+      let b = m.index
+      while (b < src.length && !QUOTE.test(src[b])) b++
+      return !/duration-(?:\[var\(|\()--dur-/.test(src.slice(a, b))
+    })
+  it('accepts a token and rejects the default', () => {
+    expect(bareTransitions("'transition-colors duration-[var(--dur-hover)] ease-hover' `transition-transform duration-(--dur-toggle) ${x}` 'transition-none'")).toHaveLength(0)
+    expect(bareTransitions("'transition-colors cursor-pointer' 'transition-[left,width] duration-150'")).toHaveLength(2)
+  })
+  it('in src/components/ui/', () => {
+    const out = ui.flatMap(({ rel, src }) => bareTransitions(src.replace(/^\s*\/\/.*$/gm, '')).map((m) => `src/${rel} ${m[0]}`))
+    expect(out).toEqual([])
   })
 })
 

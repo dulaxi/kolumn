@@ -16,7 +16,7 @@ function mergeClassNames(...parts) {
 const BASE =
   'size-9 shrink-0 grid place-items-center rounded-full cursor-pointer ' +
   'bg-[var(--surface-popover)] hover:bg-[var(--surface-raised)] text-[var(--text-primary)] ' +
-  'shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-colors duration-100 ' +
+  'shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--fill-accent)]'
 
 export default function ScrollToLatest({ visible, onClick, label = 'Jump to latest', className = '', ...rest }) {

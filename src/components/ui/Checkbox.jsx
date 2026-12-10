@@ -14,7 +14,7 @@ function mergeClassNames(...parts) {
 // links.
 const BOX =
   'shrink-0 w-4 h-4 p-0 inline-flex items-center justify-center rounded-md border cursor-pointer ' +
-  'transition-colors duration-100 ' +
+  'transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)] ' +
   'disabled:opacity-40 disabled:cursor-not-allowed'
 
