@@ -125,12 +125,12 @@ function ContentSkeleton({ pathname }) {
 function ChatThreadSkeleton() {
   return (
     <div data-testid="skeleton-chat" className="mx-auto flex h-full max-w-2xl flex-col gap-5 pt-2">
-      <Skeleton variant="block" height={44} className="w-3/5 self-end" style={{ borderRadius: 18 }} />
-      <Skeleton variant="block" height={72} className="w-4/5" style={{ borderRadius: 12 }} />
-      <Skeleton variant="block" height={44} className="w-1/2 self-end" style={{ borderRadius: 18 }} />
-      <Skeleton variant="block" height={56} className="w-3/4" style={{ borderRadius: 12 }} />
+      <Skeleton variant="block" height={44} className="w-3/5 self-end" style={{ borderRadius: 'var(--radius-bubble)' }} />
+      <Skeleton variant="block" height={72} className="w-4/5" style={{ borderRadius: 'var(--radius-xl)' }} />
+      <Skeleton variant="block" height={44} className="w-1/2 self-end" style={{ borderRadius: 'var(--radius-bubble)' }} />
+      <Skeleton variant="block" height={56} className="w-3/4" style={{ borderRadius: 'var(--radius-xl)' }} />
       <div className="mt-auto pb-2">
-        <Skeleton variant="block" height={52} className="w-full" style={{ borderRadius: 16 }} />
+        <Skeleton variant="block" height={52} className="w-full" style={{ borderRadius: 'var(--radius-2xl)' }} />
       </div>
     </div>
   )
@@ -141,7 +141,7 @@ function DashboardSkeleton() {
   return (
     <div data-testid="skeleton-dashboard" className="mx-auto flex h-full max-w-3xl flex-col items-center justify-center gap-6">
       <Skeleton variant="line" width={320} height={28} />
-      <Skeleton variant="block" height={88} className="w-full" style={{ borderRadius: 24 }} />
+      <Skeleton variant="block" height={88} className="w-full" style={{ borderRadius: 'var(--radius-3xl)' }} />
       <div className="flex flex-wrap justify-center gap-3">
         <Skeleton variant="pill" width={112} height={32} />
         <Skeleton variant="pill" width={100} height={32} />
@@ -150,7 +150,7 @@ function DashboardSkeleton() {
       </div>
       <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} variant="block" height={72} className="w-full" style={{ borderRadius: 12 }} />
+          <Skeleton key={i} variant="block" height={72} className="w-full" style={{ borderRadius: 'var(--radius-xl)' }} />
         ))}
       </div>
     </div>
@@ -163,7 +163,7 @@ function PageSkeleton() {
     <div data-testid="skeleton-page" className="mx-auto flex max-w-2xl flex-col gap-4 pt-2">
       <Skeleton variant="line" width={160} height={22} className="mb-3" />
       {[64, 64, 96, 64].map((h, i) => (
-        <Skeleton key={i} variant="block" height={h} className="w-full" style={{ borderRadius: 12 }} />
+        <Skeleton key={i} variant="block" height={h} className="w-full" style={{ borderRadius: 'var(--radius-xl)' }} />
       ))}
     </div>
   )

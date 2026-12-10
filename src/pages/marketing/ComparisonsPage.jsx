@@ -69,7 +69,7 @@ export default function ComparisonsPage() {
 
       {/* CTA band */}
       <section className={`${SECTION} pb-(--section-gap)`}>
-        <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-8 md:p-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
+        <div className="rounded-3xl md:rounded-panel border border-[var(--border-default)] bg-[var(--surface-card)] p-8 md:p-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
           <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)]">
             Still not sure? Start on Free and see for yourself.
           </h2>

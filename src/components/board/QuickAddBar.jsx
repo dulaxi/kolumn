@@ -173,7 +173,7 @@ export default function QuickAddBar({ boardId, hidden = false }) {
     >
     <div className={`w-full max-w-2xl px-4 origin-bottom ${collapsing ? 'animate-[pill-bounce-out_175ms_ease-in_forwards]' : 'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]'}`}>
       {progress.length > 0 && (
-        <div className="mb-2 px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] font-mono text-caption leading-relaxed flex flex-col gap-1">
+        <div className="mb-2 px-3.5 py-2 rounded-field border border-[var(--border-default)] bg-[var(--surface-card)] font-mono text-caption leading-relaxed flex flex-col gap-1">
           {progress.map((row, i) => (
             <div key={i} className={`flex items-start gap-2 ${row.ok ? 'text-[var(--text-secondary)]' : 'text-[var(--color-copper)]'}`}>
               <span className="shrink-0 mt-[1px]">

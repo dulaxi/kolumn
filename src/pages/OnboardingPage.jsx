@@ -32,9 +32,9 @@ import { useAppTheme } from '../hooks/useAppTheme'
 // §3's named exception, shared with the landing sign-in card: a 32px card,
 // 44px fields and buttons at 0.6rem. The later steps use the app's own
 // scale (40px Button, 8px fields, 12px tiles).
-const AUTH_CARD = 'rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-7 space-y-4'
-const AUTH_FIELD = '!h-11 !rounded-[0.6rem] !text-reading'
-const AUTH_BUTTON = 'w-full !h-11 !text-reading !rounded-[0.6rem]'
+const AUTH_CARD = 'rounded-panel border border-[var(--border-default)] bg-[var(--surface-card)] p-7 space-y-4'
+const AUTH_FIELD = '!h-11 !rounded-auth !text-reading'
+const AUTH_BUTTON = 'w-full !h-11 !text-reading !rounded-auth'
 
 export default function OnboardingPage() {
   const location = useLocation()
@@ -405,9 +405,9 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
                     data-testid="terms-acceptance"
                     className="sr-only peer"
                   />
-                  {/* 4px checkbox (named exception); ink fill + paper tick in
+                  {/* 6px checkbox (rounded-md, owner pick 2026-12-09); ink fill + paper tick in
                       both themes, real outline on keyboard focus. */}
-                  <div className="shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center border rounded transition-colors duration-100 border-[var(--border-default)] text-[var(--btn-primary-text)] peer-checked:border-[var(--btn-primary-bg)] peer-checked:bg-[var(--btn-primary-bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]">
+                  <div className="shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center border rounded-md transition-colors duration-100 border-[var(--border-default)] text-[var(--btn-primary-text)] peer-checked:border-[var(--btn-primary-bg)] peer-checked:bg-[var(--btn-primary-bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]">
                     {agreed && (
                       <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                         <path d="M1.5 5L4 7.5L8.5 2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

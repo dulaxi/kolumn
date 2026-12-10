@@ -5,12 +5,12 @@
 // caret is the focus cue. A state change here once made the chat page (which
 // autofocuses) look darker than the dashboard's identical box.
 export const COMPOSER_SHELL =
-  'flex flex-col bg-[var(--surface-card)] rounded-[14px] shadow-[var(--chat-input-shadow)]'
+  'flex flex-col bg-[var(--surface-card)] rounded-menu shadow-[var(--chat-input-shadow)]'
 
 // The collapsed board bar wears the same shell, so it reads as the composer
 // folded up rather than a separate control.
 export const COMPOSER_BAR =
-  'rounded-[14px] bg-[var(--surface-card)] shadow-[var(--chat-input-shadow)]'
+  'rounded-menu bg-[var(--surface-card)] shadow-[var(--chat-input-shadow)]'
 
 // 15px on claude.ai's 21px line.
 export const COMPOSER_TEXT =

@@ -140,7 +140,7 @@ function TryIt({ tabs, slug }) {
           onChange={setActive}
         />
       </div>
-      <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16 max-w-4xl mx-auto">
+      <div className="rounded-3xl md:rounded-panel border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16 max-w-4xl mx-auto">
         {/* Chat's example is a sent message — the real chat's mauve bubble.
             The pill's examples are commands, so they keep the mono box. */}
         {slug === 'chat' ? (

@@ -117,7 +117,7 @@ export default function SegmentedControl({
               ? 'top-0 bottom-0 rounded-lg bg-[var(--color-mauve-cream)]'
               // claude.ai's thumb (2026-12-09): no border or shadow, a faint
               // 1px ring on the 28px track's 1px inset.
-              : 'top-px bottom-px rounded-[6px] shadow-[0_0_0_1px_var(--border-subtle)] bg-[var(--surface-card)]'
+              : 'top-px bottom-px rounded-md shadow-[0_0_0_1px_var(--border-subtle)] bg-[var(--surface-card)]'
           }`}
           style={{ left: thumb.left, width: thumb.width }}
         />
@@ -143,7 +143,7 @@ export default function SegmentedControl({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
             className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-body transition-colors ${
-              flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-[6px]'
+              flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-md'
             } ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'

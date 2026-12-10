@@ -43,7 +43,7 @@ export default function CareersPage() {
       </section>
 
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
-        <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16">
+        <div className="rounded-3xl md:rounded-panel border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16">
           <h2 className={`${H2} mb-8`}>{VALUES.heading}</h2>
           <div className="grid sm:grid-cols-2 gap-x-10 gap-y-8">
             {VALUES.items.map((item) => (

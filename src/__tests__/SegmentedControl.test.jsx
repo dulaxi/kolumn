@@ -85,7 +85,7 @@ describe('SegmentedControl', () => {
     // Filling the track, the thumb takes the track's radius rather than the
     // smaller one meant for a shape sitting inside it.
     expect(thumb).toContain('rounded-lg')
-    expect(thumb).not.toContain('rounded-[6px]')
+    expect(thumb).not.toContain('rounded-md')
   })
 
   test('flush also matches the skin of the buttons beside it', () => {

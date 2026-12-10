@@ -14,7 +14,7 @@ export default function BoardSkeleton() {
         <div key={i} className="flex flex-col gap-2.5 w-[calc(100vw-3.5rem)] sm:w-[260px] lg:w-[290px] shrink-0">
           <Skeleton variant="line" width={col.title} className="mb-1" />
           {col.cards.map((cardHeight, j) => (
-            <Skeleton key={j} variant="block" height={cardHeight} className="w-full" style={{ borderRadius: 16 }} />
+            <Skeleton key={j} variant="block" height={cardHeight} className="w-full" style={{ borderRadius: 'var(--radius-2xl)' }} />
           ))}
         </div>
       ))}

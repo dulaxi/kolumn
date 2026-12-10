@@ -326,7 +326,7 @@ export default function WorkspaceDropdown({
           role="dialog"
           aria-label="Select workspace"
           style={{ position: 'fixed', top: position.top, left: position.left }}
-          className={`z-50 w-[18rem] bg-[var(--surface-popover)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] ${
+          className={`z-50 w-[18rem] bg-[var(--surface-popover)] rounded-menu shadow-[var(--overlay-ring),var(--shadow-overlay)] ${
             exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown'
           } origin-top-left`}
         >

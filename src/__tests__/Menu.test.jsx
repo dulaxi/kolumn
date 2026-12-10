@@ -55,7 +55,7 @@ describe('Menu', () => {
       />,
     )
     // The checkbox span gets a 14px square with a border
-    const checkbox = container.querySelector('.w-3\\.5.h-3\\.5.rounded.border')
+    const checkbox = container.querySelector('.w-3\\.5.h-3\\.5.rounded-md.border')
     expect(checkbox).toBeTruthy()
   })
 

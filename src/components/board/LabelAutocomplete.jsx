@@ -191,7 +191,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
         ref={panelRef}
         data-menu-root
         style={{ position: 'fixed', ...(coords || { top: -9999, left: -9999 }) }}
-        className={`z-50 ${isMenu ? 'w-[224px]' : 'w-[220px]'} p-1.5 bg-[var(--surface-popover)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden`}>
+        className={`z-50 ${isMenu ? 'w-[224px]' : 'w-[220px]'} p-1.5 bg-[var(--surface-popover)] rounded-menu shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden`}>
         {isMenu && (
           <div className={`relative -mx-1.5 px-1.5 pb-1.5 ${filtered.length || showCreate ? 'mb-1' : ''} border-b border-[var(--border-subtle)]`}>
             <MagnifyingGlass size={16} data-icon-exempt="picker-muted" aria-hidden className="absolute left-4 top-1.5 text-[var(--text-muted)] pointer-events-none" />

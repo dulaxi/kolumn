@@ -113,7 +113,7 @@ function Cursor() {
 /* Collapsed pill — mirrors QuickAddBar.jsx collapsed state */
 function CollapsedPill() {
   return (
-    <div className="flex items-center gap-1 h-12 px-2 rounded-[14px] bg-[var(--surface-card)] border border-[var(--color-mist)]">
+    <div className="flex items-center gap-1 h-12 px-2 rounded-menu bg-[var(--surface-card)] border border-[var(--color-mist)]">
       <div className="flex items-center justify-center w-9 h-9 rounded-full">
         <Sparkle size={20} weight="fill" className="text-[#D4B8C8]" />
       </div>
@@ -132,7 +132,7 @@ function CollapsedPill() {
 function ExpandedComposer({ typed, showCaret }) {
   return (
     <div
-      className="flex flex-col bg-[var(--surface-card)] rounded-[20px] border border-transparent w-[640px]"
+      className="flex flex-col bg-[var(--surface-card)] rounded-sheet border border-transparent w-[640px]"
       style={{ boxShadow: '0 0.25rem 1.25rem rgba(0,0,0,0.035), 0 0 0 0.5px rgba(224,219,213,0.6)' }}
     >
       <div className="flex flex-col m-3.5 gap-3">

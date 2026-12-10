@@ -292,34 +292,44 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 
 ## 3. Radius — the scale
 
-Radius grows with the size of the thing (claude.ai's rule). Use the named
-Tailwind class in the middle column.
+Radius grows with the size of the thing (claude.ai's rule). The scale is
+the whole of `--radius-*` in `src/index.css` `@theme` (decided 2026-12-09):
+Tailwind's defaults are cleared, so `rounded-xs`, `rounded-sm`, bare
+`rounded` and `rounded-4xl` do not exist, and a numeric arbitrary radius
+(`rounded-[10px]`, inline `borderRadius: 18`) fails
+`src/__tests__/radiusScale.test.js`. Use the class in the middle column;
+corner forms (`rounded-t-menu`, `rounded-br-md`) and variant prefixes
+(`md:rounded-panel`) follow the same names. Non-numeric values stay legal:
+`rounded-[inherit]`, `rounded-[var(--plan-card-radius)]`, `rounded-full`.
 
 | px | Class | Use |
 |---|---|---|
-| **6** | `rounded-md` | Chips, badges, tags, segmented-control thumb |
+| **6** | `rounded-md` | Chips, badges, tags, key chips, segmented-control thumb, checkboxes (`Menu` checkbox, onboarding terms, upgrade-pro), the chat bubble's bottom-right tail (`rounded-br-md`), the landing transcript highlight |
 | **8** | `rounded-lg` | **Every `Button` size** (28 / 40px, icon buttons too); inputs, menu items |
-| **10** | `rounded-[10px]` | Toast, inline notice |
-| **14** | `rounded-[14px]` | Floating menus: `Popover`/`Menu`, workspace dropdown, label autocomplete — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer open and closed) — claude.ai's composer, remeasured 2026-12-09 |
-| **12** | `rounded-xl` | Panels, tiles, nav dropdown panel |
+| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; code blocks; status banner; QuickAdd preview |
+| **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice |
+| **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers: `Popover`/`Menu`, workspace dropdown, label autocomplete — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer open and closed, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
 | **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal. Kanban card surfaces (`Card`, `AICardSkeleton`, `InlineCardEditor`, `CardDetailPanel`) — deliberate, don't "fix". Marketing: small tiles (connectors, comparison facts) and plan cards on a phone |
-| **20** | `rounded-[20px]` | ⌘K search dialog |
+| **18** | `rounded-bubble` | *Kept step (owner, 2026-12-09).* The chat user bubble (`USER_BUBBLE`, with a `rounded-br-md` tail) and the loading skeleton that stands in for it. Nowhere else |
+| **20** | `rounded-sheet` | ⌘K search dialog; the landing hero's mock composer |
 | **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card (feature, story, post, tutorial, support) — matches claude.com |
-| **32** | `rounded-[2rem]` | Marketing feature panels and closing CTA panels (from `md`), landing hero illustration frames |
+| **32** | `rounded-panel` | *Kept step (owner, 2026-12-09).* Large marketing and auth panels: marketing feature panels and closing CTA panels (from `md`), landing hero illustration frames, the landing sign-in card and onboarding's auth card. Nowhere else |
+| **9.6** | `rounded-auth` | *Kept step (owner, 2026-12-09).* The 44px fields and buttons inside the sign-in card (landing) and onboarding's terms / details cards — mirrors claude.com's own auth card (§0). Nowhere else |
+| full | `rounded-full` | Pills, avatars, dots; micro marks (landing audio bars); the global scrollbar thumb |
 
-Named exceptions (allowed, don't spread):
-- Chat bubble: `rounded-[18px]` with a `rounded-br-[4px]` tail.
-- Collapsed QuickAdd pill: `rounded-[14px]`.
-- Landing hero illustration frames: 24px / 28px.
-- Landing sign-in card and onboarding's terms / details cards: 44px fields
-  and buttons at `rounded-[0.6rem]` inside the 32px card — mirrors
-  claude.com's own auth card (§0).
-- Checkboxes 4px; micro marks (audio bars, inline highlights) 1–3px.
+Notes:
+- The four kept steps (`menu`, `bubble`, `panel`, `auth`) are claude.ai /
+  claude.com measurements that fall between steps; their names say where
+  each is allowed. Don't reach for one outside its row.
 - Skeleton blocks that stand in for a larger surface (route loading shell,
   board skeleton) set their radius with an inline `style`, not a class:
   `Skeleton`'s `block` variant already carries `rounded-md`, and classes
   are joined as plain strings, so a passed `rounded-2xl` could lose to it.
-  The values stay on this scale.
+  The style names a token var (`borderRadius: 'var(--radius-bubble)'`),
+  never a number. `showToast`'s style object does the same.
+- Anything that must stay free-form goes in
+  `src/__tests__/designSystemAllowList.js` (rule `radius`) with a reason.
+  There are none today.
 
 Anything else is drift.
 

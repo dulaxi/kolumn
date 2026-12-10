@@ -90,7 +90,7 @@ export default function BoardDetailsModal({ board, onClose }) {
             ref={iconBtnRef}
             onClick={() => setPickerOpen(true)}
             aria-label="Change board icon"
-            className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-primary)]"
+            className="size-10 shrink-0 flex items-center justify-center rounded-field bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-primary)]"
           >
             <DynamicIcon name={icon} className="w-4 h-4" />
           </button>

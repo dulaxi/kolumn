@@ -27,7 +27,7 @@ function MenuItem({
   const leadingIcon = checkbox ? (
     <span
       className={mergeClassNames(
-        'w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0',
+        'w-3.5 h-3.5 rounded-md border flex items-center justify-center shrink-0',
         selected
           ? 'bg-[var(--ink)] border-[var(--ink)]'
           : 'border-[var(--border-default)]',

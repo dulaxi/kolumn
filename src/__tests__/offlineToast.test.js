@@ -31,7 +31,7 @@ const NEUTRAL_CARD = {
   background: 'var(--surface-popover)',
   color: 'var(--text-primary)',
   border: '1px solid var(--border-default)',
-  borderRadius: '12px',
+  borderRadius: 'var(--radius-xl)',
   fontFamily: 'var(--font-sans)',
   fontSize: '14px',
   boxShadow: 'var(--shadow-overlay)',

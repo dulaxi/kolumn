@@ -70,7 +70,7 @@ const components = {
     return (
       <div className="relative group/code my-3">
         <CodeCopyButton getText={() => text} />
-        <pre className="bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-4 py-3.5 rounded-[10px] text-footnote font-mono leading-relaxed overflow-x-auto">
+        <pre className="bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-4 py-3.5 rounded-field text-footnote font-mono leading-relaxed overflow-x-auto">
           <code className={className}>{children}</code>
         </pre>
       </div>

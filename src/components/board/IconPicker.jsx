@@ -208,7 +208,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
 
   const panelClass = sheet
     // Phone: Popover's bottom sheet, but a fixed height so it never resizes.
-    ? 'fixed inset-x-0 bottom-0 h-[min(560px,85dvh)] rounded-t-[14px] px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] animate-sheet-in'
+    ? 'fixed inset-x-0 bottom-0 h-[min(560px,85dvh)] rounded-t-menu px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] animate-sheet-in'
     : `w-[288px] rounded-xl p-3 animate-dropdown ${anchored ? 'fixed' : ''}`
 
   return (

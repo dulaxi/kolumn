@@ -42,7 +42,7 @@ const FILLED = ['h-7 px-3 !text-body rounded-lg bg-[var(--fill-field)]', 'border
 // `large` — claude.ai's dialog name field ("New project", measured
 // 2026-12-08): 40px, 15px text, 10px radius, the same field fill as
 // `filled`. For a dialog's one primary field; the rest stay `filled`.
-const LARGE = ['h-10 px-4 !text-prose rounded-[10px] bg-[var(--fill-field)]', 'border-transparent']
+const LARGE = ['h-10 px-4 !text-prose rounded-field bg-[var(--fill-field)]', 'border-transparent']
 
 const ERROR =
   'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus:border-[var(--text-danger)] focus:shadow-none'

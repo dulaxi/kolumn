@@ -675,7 +675,7 @@ function EveryDetailDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        className="relative overflow-hidden w-full rounded-panel bg-[var(--color-mauve-wash)]"
         style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
@@ -827,7 +827,7 @@ function SlackThreadDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        className="relative overflow-hidden w-full rounded-panel bg-[var(--color-mauve-wash)]"
         style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
@@ -876,15 +876,15 @@ function LiveAudioBars({ className = '', size = 14 }) {
       aria-hidden="true"
     >
       <span
-        className="audio-bar bg-current rounded-[1px] block"
+        className="audio-bar bg-current rounded-full block"
         style={{ width: barW, height: size, animationDuration: '0.9s', animationDelay: '0s' }}
       />
       <span
-        className="audio-bar bg-current rounded-[1px] block"
+        className="audio-bar bg-current rounded-full block"
         style={{ width: barW, height: size, animationDuration: '1.1s', animationDelay: '-0.25s' }}
       />
       <span
-        className="audio-bar bg-current rounded-[1px] block"
+        className="audio-bar bg-current rounded-full block"
         style={{ width: barW, height: size, animationDuration: '0.7s', animationDelay: '-0.45s' }}
       />
     </span>
@@ -982,7 +982,7 @@ function TranscriptDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        className="relative overflow-hidden w-full rounded-panel bg-[var(--color-mauve-wash)]"
         style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
@@ -1032,7 +1032,7 @@ function GmailEmailBody({ elapsed }) {
       return (
         <span
           key={partIdx}
-          className="rounded-[3px] px-[2px]"
+          className="rounded-md px-[2px]"
           style={{ backgroundColor: `rgba(200, 160, 200, ${alpha * 0.4})`, transition: 'background-color 30ms linear' }}
         >
           {innerParts.map((inner, iIdx) =>
@@ -1143,7 +1143,7 @@ function GmailThreadDemo({ active = true }) {
   return (
     <div className="w-full max-w-5xl">
       <div
-        className="relative overflow-hidden w-full rounded-[2rem] bg-[var(--color-mauve-wash)]"
+        className="relative overflow-hidden w-full rounded-panel bg-[var(--color-mauve-wash)]"
         style={{ boxShadow: 'inset 0 0 0 1px var(--color-sand)' }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 p-4 md:p-8">
@@ -1365,7 +1365,7 @@ function HeroAuthCard() {
 
   return (
     <div className="mx-4 sm:mx-auto w-full max-w-md min-w-[20rem]">
-      <div className="bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-[2rem] p-7 shadow-[0_4px_24px_0_rgba(0,0,0,0.04),0_2px_64px_0_rgba(0,0,0,0.02)] space-y-5">
+      <div className="bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-panel p-7 shadow-[0_4px_24px_0_rgba(0,0,0,0.04),0_2px_64px_0_rgba(0,0,0,0.02)] space-y-5">
         {error && (
           <InlineNotice variant="error">{error}</InlineNotice>
         )}
@@ -1375,7 +1375,7 @@ function HeroAuthCard() {
             type="button"
             onClick={handleGoogle}
             disabled={googleSubmitting || submitting}
-            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-[0.6rem] text-reading font-normal border-[0.5px] border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-auth text-reading font-normal border-[0.5px] border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <GoogleGlyph />
             {googleSubmitting ? 'Redirecting…' : 'Continue with Google'}
@@ -1404,7 +1404,7 @@ function HeroAuthCard() {
                   disabled={checking}
                   error={!!emailError}
                   aria-invalid={!!emailError}
-                  className={`!h-11 !rounded-[0.6rem] !text-reading transition-shadow duration-300 ${
+                  className={`!h-11 !rounded-auth !text-reading transition-shadow duration-300 ${
                     highlighted
                       ? 'ring-2 ring-[var(--color-olive)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : ''
@@ -1417,14 +1417,14 @@ function HeroAuthCard() {
                 size="lg"
                 loading={checking}
                 loadingText="Checking"
-                className="w-full !h-11 !text-reading !rounded-[0.6rem]"
+                className="w-full !h-11 !text-reading !rounded-auth"
               >
                 Continue with email
               </Button>
             </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex items-center gap-2 h-11 px-3 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[0.6rem] text-reading text-[var(--text-secondary)]">
+              <div className="flex items-center gap-2 h-11 px-3 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-auth text-reading text-[var(--text-secondary)]">
                 <span className="truncate flex-1">{email}</span>
                 <button
                   type="button"
@@ -1441,14 +1441,14 @@ function HeroAuthCard() {
                 placeholder="Enter your password"
                 required
                 autoFocus
-                className="!h-11 !rounded-[0.6rem] !text-reading"
+                className="!h-11 !rounded-auth !text-reading"
               />
               <Button
                 type="submit"
                 loading={submitting}
                 loadingText="Signing in"
                 size="lg"
-                className="w-full !h-11 !text-reading !rounded-[0.6rem]"
+                className="w-full !h-11 !text-reading !rounded-auth"
               >
                 Sign in
               </Button>
@@ -1535,13 +1535,13 @@ function ScaledHero() {
       {/* Layer 2 — outer card (frame + shadow). Cream bg is barely visible
           (the inner tile fills it entirely) but the rounded clip + shadow
           live on this layer so the inner border can sit cleanly inside. */}
-      <div className="relative w-full h-full rounded-[2rem] bg-[var(--surface-card)] shadow-[0_4px_20px_0_rgba(27,27,24,0.04)] flex justify-center items-center">
+      <div className="relative w-full h-full rounded-panel bg-[var(--surface-card)] shadow-[0_4px_20px_0_rgba(27,27,24,0.04)] flex justify-center items-center">
         {/* Layer 3 — inner bordered tile (the "screen"). Mauve bg preserves
             the existing brand vibe for captions/brand lockup that sit
             directly on this layer during phases 0-8. */}
         <div
           ref={ref}
-          className="relative w-full h-full overflow-hidden rounded-[2rem] border border-[var(--color-sand)] bg-[var(--color-mauve-wash)] font-sans"
+          className="relative w-full h-full overflow-hidden rounded-panel border border-[var(--color-sand)] bg-[var(--color-mauve-wash)] font-sans"
         >
           <div
             className="absolute top-0 left-0 origin-top-left"

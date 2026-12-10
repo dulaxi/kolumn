@@ -28,7 +28,7 @@ const PANEL_VISUAL =
   // claude.ai menu structure (2026-12-07): r14, p6, no border — an inset
   // ring + a theme-aware shadow (DESIGN.md §4).
   'z-50 min-w-[200px] p-1.5 ' +
-  'bg-[var(--surface-popover)] rounded-[14px] ' +
+  'bg-[var(--surface-popover)] rounded-menu ' +
   'shadow-[var(--overlay-ring),var(--shadow-overlay)]'
 
 export default function Popover({
@@ -194,7 +194,7 @@ export default function Popover({
         data-sheet
         className={mergeClassNames(
           'fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto',
-          'rounded-t-[14px] bg-[var(--surface-popover)] px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]',
+          'rounded-t-menu bg-[var(--surface-popover)] px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]',
           'shadow-[var(--overlay-ring),var(--shadow-overlay)]',
           exiting ? 'animate-sheet-out pointer-events-none' : 'animate-sheet-in',
         )}

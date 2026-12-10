@@ -31,6 +31,23 @@
   --text-hero: 32px;        /* home greeting, big numbers */
   --text-hero--line-height: calc(40 / 32);
 
+  /* Radius scale (DESIGN.md §4, decided 2026-12-09). Tailwind's default
+     radius scale is cleared: every corner is a named step (rounded-xs, -sm,
+     bare rounded and -4xl no longer exist). menu/bubble/auth/panel are
+     owner-kept steps whose names say where each is allowed. */
+  --radius-*: initial;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-field: 10px;
+  --radius-xl: 12px;
+  --radius-menu: 14px;      /* floating menus, popovers, composers, mobile sheet tops */
+  --radius-2xl: 16px;
+  --radius-bubble: 18px;    /* chat user bubble and its skeleton */
+  --radius-sheet: 20px;
+  --radius-3xl: 24px;
+  --radius-panel: 2rem;     /* large marketing / auth panels (32) */
+  --radius-auth: 0.6rem;    /* sign-in card fields and buttons (9.6) */
+
   /* Marketing page layout & type (DESIGN.md §9, claude.com structure,
      decided 2026-12-07). Fluid: clamp(min, min + slope·(100vw − 20rem), max)
      interpolates between 320px and 1440px wide; slope = Δpx / 1120. */
@@ -861,7 +878,7 @@ html, body {
 
 ::-webkit-scrollbar-thumb {
   background: transparent;
-  border-radius: 3px;
+  border-radius: 9999px;  /* rounded-full (owner pick 18) */
   transition: background 0.2s;
 }
 

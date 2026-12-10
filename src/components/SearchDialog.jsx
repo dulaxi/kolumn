@@ -149,7 +149,7 @@ export default function SearchDialog({ open, onClose }) {
           a 42px footer of label + key-chip hints. 24px left gutter
           throughout; rows inset 10px. */}
       <div
-        className="relative w-full max-w-2xl mx-4 bg-[var(--surface-card)] rounded-[20px] shadow-[var(--overlay-ring),var(--shadow-raised)] overflow-hidden"
+        className="relative w-full max-w-2xl mx-4 bg-[var(--surface-card)] rounded-sheet shadow-[var(--overlay-ring),var(--shadow-raised)] overflow-hidden"
       >
         <div className="flex items-center gap-3 pl-6 pr-3 pt-3 pb-2">
           <input

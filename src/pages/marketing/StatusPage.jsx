@@ -30,7 +30,7 @@ export default function StatusPage() {
         <div
           role="status"
           aria-live="polite"
-          className={`max-w-[850px] rounded-[10px] border border-[var(--border-default)] px-5 py-3.5 flex items-center gap-3 ${state.washClass}`}
+          className={`max-w-[850px] rounded-field border border-[var(--border-default)] px-5 py-3.5 flex items-center gap-3 ${state.washClass}`}
         >
           <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${state.dotClass}`} aria-hidden="true" />
           <span className="font-heading font-[425] text-heading text-[var(--text-primary)] flex-1">{state.heading}</span>

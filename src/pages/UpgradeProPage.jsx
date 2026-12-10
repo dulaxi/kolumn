@@ -179,7 +179,7 @@ export default function UpgradeProPage() {
                 <span
                   aria-hidden="true"
                   className={[
-                    'shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center rounded-[4px] border transition-colors',
+                    'shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center rounded-md border transition-colors',
                     'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]',
                     agreed
                       ? 'bg-[var(--ink)] border-[var(--ink)]'
