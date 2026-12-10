@@ -596,7 +596,11 @@ Anything else is drift.
   so a component's own ring always wins; elements with `outline-none` /
   `outline-hidden` are skipped (their focus is drawn elsewhere). The board
   card's sortable wrapper carries the card's 16px radius so the ring
-  follows the card's corners.
+  follows the card's corners. **An own ring wins only for what it sets:**
+  an outline-only `focus-visible:outline-…` ring still gets the fallback's
+  `--focus-halo` box-shadow under it. So a ring of your own is outline +
+  shadow (`focus-visible:shadow-[var(--focus-halo)]` or `shadow-none`), or
+  opt out with `outline-none` and draw focus elsewhere.
 
 - **App chrome** (decided 2026-12-07, `/sandbox/inside-match`, all B —
   claude.ai's signed-in structure, Kolumn's colours):
@@ -1451,9 +1455,6 @@ page types below).
   - **OG images will drift.** `public/og/*.png` were drawn before the type and
     radius changes; the next `npm run og` will change them. Regenerate on
     purpose and review.
-  - **The `SystemCatalog` chunk ships.** `/sandbox/system` is only routed in
-    dev, but its lazy chunk is still emitted in production builds (unrouted,
-    never fetched). Drop it from the build when it matters.
 
 ### Closed by the design-system foundation (2026-12-09 → 12-10)
 

@@ -6,7 +6,7 @@
   --font-mono: 'JetBrains Mono', Menlo, monospace;
   --font-logo: 'Clash Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
-  /* Type roles (DESIGN.md §2, decided 2026-12-09). Tailwind's default
+  /* Type roles (DESIGN.md Tokens → Type roles, §2; decided 2026-12-09). Tailwind's default
      text scale is cleared: every size names what the text is for, and a
      role carries its own leading. An element's leading-* class still wins.
      Leadings are ratios (line px / size px) that compute to the exact px,
@@ -31,11 +31,11 @@
   --text-hero: 32px;        /* home greeting, big numbers */
   --text-hero--line-height: calc(40 / 32);
 
-  /* Radius scale (DESIGN.md §4, decided 2026-12-09). Tailwind's default
+  /* Radius scale (DESIGN.md Tokens → Radius, §3; decided 2026-12-09). Tailwind's default
      radius scale is cleared: every corner is a named step (rounded-xs, -sm,
      bare rounded and -4xl no longer exist). menu/bubble/auth/panel are
      owner-kept steps whose names say where each is allowed. */
-  /* Control heights (DESIGN.md §5): h-control-xs / h-control / h-control-lg. */
+  /* Control heights (DESIGN.md Tokens → Control heights): h-control-xs / h-control / h-control-lg. */
   --spacing-control-xs: 24px;
   --spacing-control: 28px;
   --spacing-control-lg: 40px;

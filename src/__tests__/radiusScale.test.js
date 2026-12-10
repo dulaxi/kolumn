@@ -1,4 +1,4 @@
-// Radius scale (DESIGN.md §4, plan 2026-12-09 Task 3). Tailwind's default
+// Radius scale (DESIGN.md Tokens → Radius, §3; plan 2026-12-09 Task 3). Tailwind's default
 // radius scale is cleared in @theme; every corner is a named step, so a
 // radius says where it belongs. Free-form corners that stay are in
 // designSystemAllowList.js (rule 'radius') with a reason.

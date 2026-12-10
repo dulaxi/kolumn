@@ -44,8 +44,10 @@ export default function ScrollToLatest({ visible, onClick, label = 'Jump to late
       type="button"
       aria-label={label}
       onClick={onClick}
+      // Exiting: out of the tab order and unclickable for OVERLAY_EXIT_MS,
+      // then unmounted. Not aria-hidden: the button may still hold focus,
+      // and Chrome blocks aria-hidden on a focused element.
       tabIndex={exiting ? -1 : undefined}
-      aria-hidden={exiting || undefined}
       className={mergeClassNames(
         BASE,
         exiting ? 'animate-fade-out-overlay pointer-events-none' : 'animate-fade-in-overlay',

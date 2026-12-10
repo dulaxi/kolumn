@@ -96,7 +96,7 @@ function useShake(inputRef, error) {
 }
 
 const Input = forwardRef(function Input(
-  { error = false, variant = 'default', leadingIcon, className = '', wrapperClassName = '', type = 'text', ...rest },
+  { error = false, variant = 'default', leadingIcon, className = '', wrapperClassName = '', type = 'text', onAnimationEnd, ...rest },
   ref,
 ) {
   const innerRef = useRef(null)
@@ -125,12 +125,18 @@ const Input = forwardRef(function Input(
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none flex items-center justify-center">
           {leadingIcon}
         </span>
-        <input ref={setRef} type={type} className={inputClasses} {...rest} />
+        <input ref={setRef} type={type} className={inputClasses} onAnimationEnd={onAnimationEnd} {...rest} />
       </div>
     )
   }
 
-  return <input ref={setRef} type={type} className={inputClasses} onAnimationEnd={shake.onAnimationEnd} {...rest} />
+  // A caller's onAnimationEnd runs as well as the shake reset, never instead
+  // of it (otherwise animate-shake would stick and never replay).
+  const handleAnimationEnd = (e) => {
+    shake.onAnimationEnd(e)
+    onAnimationEnd?.(e)
+  }
+  return <input ref={setRef} type={type} className={inputClasses} {...rest} onAnimationEnd={handleAnimationEnd} />
 })
 
 export default Input

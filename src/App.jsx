@@ -32,8 +32,11 @@ const WorkspacePage = lazy(() => import('./pages/WorkspacePage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const ChatListPage = lazy(() => import('./pages/ChatListPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
-const AssetPreviewSandbox = lazy(() => import('./pages/AssetPreviewSandbox'))
-const SystemCatalog = lazy(() => import('./pages/sandbox/SystemCatalog'))
+// Dev-only pages: the import() sits behind import.meta.env.DEV so a
+// production build drops the chunks entirely (the routes below are DEV-gated
+// too). `npm run og` and `npm run visual` run on the dev server.
+const AssetPreviewSandbox = import.meta.env.DEV ? lazy(() => import('./pages/AssetPreviewSandbox')) : null
+const SystemCatalog = import.meta.env.DEV ? lazy(() => import('./pages/sandbox/SystemCatalog')) : null
 
 function UndoListener() {
   const handleClick = useCallback((e) => {
