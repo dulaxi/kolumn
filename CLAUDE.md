@@ -108,7 +108,7 @@ src/
 ├── components/
 │   ├── ui/                         # Design-system primitives — see Design System → Primitives
 │   │   ├── Avatar.jsx              # Initials avatar, hash-derived color, 4 sizes
-│   │   ├── Button.jsx              # 4 variants × 6 sizes, loading + asChild support
+│   │   ├── Button.jsx              # 4 variants × 9 sizes, loading + asChild support
 │   │   ├── Input.jsx               # Bordered field, leading-icon + error states
 │   │   ├── Modal.jsx               # Portal, focus trap, body scroll lock, stacked-modal aware
 │   │   ├── Popover.jsx             # Anchored overlay with click-outside + escape
@@ -210,9 +210,9 @@ rules they encoded live on in this file and the components themselves.)
 
 | Primitive  | API surface                                                       |
 |------------|-------------------------------------------------------------------|
-| `Avatar`   | `name`, `size` (xs/sm/md/lg), `ring`. Hash-derived color.         |
-| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md/lg + icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
-| `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
+| `Avatar`   | `name`, `size` (xs/sm/md/lg), `ringed`, `ringColor`. Hash-derived color. |
+| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md — 28px, lg/xl — 40px, marketing cta/marketing, icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
+| `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field / bordered — 36px white bordered field, pre-sign-in pages only), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |
 | `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `closeOnEscape`, `closeOnOutsideClick`. |
 | `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`, `description` — opt-in 13px secondary second line), `Menu.Divider`, `Menu.Label`, `Menu.Sub` (`label`, `icon`, `disabled`; hover/click/→ opens, ←/Escape closes only it, flips left at the viewport edge; parent panel must not scroll). |
@@ -249,8 +249,8 @@ rules they encoded live on in this file and the components themselves.)
 These are the rules that make the app feel like one app. Don't violate them
 without a deliberate reason discussed with the user.
 
-- **Icons: Phosphor only.** `@phosphor-icons/react` is canonical. `IconContext` in `App.jsx` sets `ICON_DEFAULTS` (regular weight, 20px; `src/constants/icons.js`); use 16 for in-row icons, never muted/faint as an icon colour (DESIGN.md §5, `iconRules.test.js`). `DynamicIcon` has a `LEGACY_ICON_REMAP` table that translates old lucide-style names persisted in DB rows — leave it in place, do not extend it.
-- **Visual rules (color meanings, buttons, inputs, modals, toasts, radius, shadows) live in [DESIGN.md](DESIGN.md).** Summary: tokens only, neutrals = Claude structure with Kolumn warmth (opaque surfaces, translucent text/borders/fills), ink = affirmative on primary buttons only, blue = focus/link, red = destructive, copper = failure, honey = warning, lime = success state (never a button), mauve-cream = selected/current (never converges with blue focus); radius follows the DESIGN.md scale (6/8/10/12/16/20/24) which mirrors claude.ai.
+- **Icons: Phosphor only.** `@phosphor-icons/react` is canonical. `IconContext` in `App.jsx` sets `ICON_DEFAULTS` (regular weight, 20px; `src/constants/icons.js`); 20 in buttons, menu items and the settings nav, 16 for other in-row icons, never muted/faint as an icon colour (DESIGN.md §5, `iconRules.test.js`). `DynamicIcon` has a `LEGACY_ICON_REMAP` table that translates old lucide-style names persisted in DB rows — leave it in place, do not extend it.
+- **Visual rules (color meanings, buttons, inputs, modals, toasts, radius, shadows) live in [DESIGN.md](DESIGN.md).** Summary: tokens only, neutrals = Claude structure with Kolumn warmth (opaque surfaces, translucent text/borders/fills), ink = affirmative on primary buttons only, blue = focus/link, red = destructive, copper = failure, honey = warning, lime = success state (never a button), mauve-cream = selected/current (never converges with blue focus); radius follows the DESIGN.md Tokens → Radius table (6/8/10/12/16/20/24, which mirror claude.ai, plus the owner-kept 9.6 `rounded-auth`, 14 `rounded-menu`, 18 `rounded-bubble` and 32 `rounded-panel`, each allowed only where that table says).
 - **Motion: tokens + `transform`/`opacity` only (2026-07-28 motion pass).** Durations/easings live as `--dur-*`/`--ease-*` tokens in `@theme`; JS deferred-unmount timers mirror them via `src/constants/motion.js` (`OVERLAY_EXIT_MS`/`MODAL_EXIT_MS`) — keep the pair in sync. `Modal` animates via `data-state`/`data-animated` (opt out with `animated={false}` for bespoke animation, e.g. QuickAddBar's pill-bounce). Reduced motion is two-trigger: OS `prefers-reduced-motion` + the Settings → Accessibility `motion` preference stamped as `data-motion` on `<html>` (`src/utils/motion.js`); every new keyframe/animation class must be added to BOTH selector lists in index.css's reduced-motion guard, and JS-driven animation (sprite loops, dnd drop) must consult `useReducedMotion()`.
 - **Card field names are snake_case** (DB columns). See Key Data Shapes.
 - **Workspace icon vocabulary.** The workspace dropdown uses a tight three-icon typology — re-use it for any future workspace-adjacent surface so the visual language stays consistent:

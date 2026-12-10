@@ -34,7 +34,8 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
 5. **Check it.** Add your component to `/sandbox/system` (dev only, both
    themes). Run `npm run test`, `npm run lint`, `npm run visual`. A diff you
    meant: `npm run visual:update`, committed with the change. A diff you did
-   not mean is a bug.
+   not mean is a bug. Baselines are macOS + Chrome font rendering, not
+   run in CI: a Linux or CI run can differ with no drift.
 
 ### Reference
 
@@ -133,7 +134,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 |---|---|---|
 | **6** | `rounded-md` | Chips, badges, tags, key chips, segmented-control thumb, checkboxes, the chat bubble's bottom-right tail (`rounded-br-md`), the landing transcript highlight |
 | **8** | `rounded-lg` | **Every `Button` size** (icon buttons too); inputs, menu items |
-| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; code blocks; status banner; QuickAdd preview |
+| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner; QuickAdd preview |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
 | **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers (`Popover`/`Menu`, workspace dropdown, label autocomplete) — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
 | **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone |
@@ -693,7 +694,8 @@ Anything else is drift.
   - **Sidebar rows: 20px icon, 8px gap, label** (claude.ai's x16 / x44).
   - **Chrome icons come in two sizes, one weight (regular):** 20 in buttons
     (sidebar toggle, bell, header actions), 16 for small in-row affordances
-    (section +, chevrons, pin, trash, leave) and menu items.
+    (section +, chevrons, pin, trash, leave); menu items and the settings
+    nav are 20 (§5 Icons → Sizes).
 - **Borders and text greys are translucent warm ink in both themes**
   (decided 2026-12-07, `/sandbox/border-match` and `/sandbox/text-contrast`;
   values replaced 2026-12-08 by the Claude palette, §1 table): borders
@@ -1455,6 +1457,55 @@ page types below).
   - **OG images will drift.** `public/og/*.png` were drawn before the type and
     radius changes; the next `npm run og` will change them. Regenerate on
     purpose and review.
+- **Final-review triage, 2026-12-10** (deferred, not merge blockers; ids
+  and detail in
+  `.superpowers/sdd/2026-12-09-design-system-foundation/final-review.md`):
+  - Build prints 2 CSS-optimiser warnings: Tailwind scans `docs/` and
+    `.superpowers/` and emits classes named in prose; add `@source not`.
+  - Board column `.scroll-fade` masks the edge card's focus ring and hover
+    shadow inside the 20px fade band (drag is unaffected).
+  - Chat inline `<code>` (`MarkdownRenderer`) keeps its own classes, not
+    `INLINE_CODE`; fix with the AI rework.
+  - `lib/env.js` reaches the SSR bundle via ErrorBoundary → observability
+    (pre-existing); the build passes only because `.env.local` exists.
+  - Allow-list entries are keyed by file + value, so a move within a file
+    is invisible (count-exact limits the risk).
+  - The type-role codemod's collapse regex is generic; one-off, don't reuse.
+  - The 32px home greeting may overflow a phone with a long name (pick 13).
+  - Token tests: block placement, `size-control*` coverage, and a
+    `^:root` regex that takes the first match only (T4).
+  - Colour guard false positives: `href="#abc"` and `rgb(var(--x))`.
+  - `Select`: no `aria-labelledby` / `panelRole`, typeahead,
+    scroll-into-view of the active option or portal (no product caller yet).
+  - Handler spread order in `Select` / `Checkbox` / `Switch`; `Checkbox` /
+    `Switch` are controlled-only (undocumented); `Textarea autoGrow` does
+    not re-measure on a width change.
+  - Menus (T6b): no submenu safe-triangle; focus loss on hover-close;
+    double Escape; `SUBMENU_HOVER_MS` has no sync list; untested paths.
+  - `CodeBlock`'s copy timer can run after unmount; `ScrollToLatest`'s
+    outline-only ring picks up the fallback halo; the overlay fades use
+    `ease-out` / `ease-in` keywords in index.css, not `--ease-*`.
+  - `useScrollEdges` does not re-measure when the scroller's children grow.
+  - Shake on an asynchronously cleared error (T8a #3); skeleton pop
+    0 → 1 (T8a #4); Android pull-to-refresh is off
+    (`overscroll-behavior-y: none`).
+  - Checkbox-menu labels moved 4px in Task 8a without an owner sheet.
+  - Some intermediate branch commits are not test-green (bisect with care;
+    say so in the merge commit).
+  - Legal h1 1.1 → 1.2 and hero caption 1.05 → 1.08 line heights changed
+    with the type roles (owner told).
+  - `Switch` hover does not reach its label text (`group` on the label).
+  - `CodeBlock`: empty language header; a `mt-px` icon offset.
+  - `/sandbox/system`: its theme toggle persists the theme; tests hard-code
+    `toHaveLength(10)`, check Block presence only, and keep identity class
+    maps.
+  - `scripts/visual.mjs`: SIGINT / SIGTERM can orphan its vite; it trusts a
+    foreign server on 5184; stdout is not drained; stale `-actual` /
+    `-diff` PNGs stay; a diff under budget is still written; the theme is
+    clicked before the freeze stylesheet. The full-page capture repeats
+    the catalog's top below its real end (the baseline is 12,979px for
+    about 8,190px of page), so that band is compared twice.
+  - CLAUDE.md's opening blockquote is one long line.
 
 ### Closed by the design-system foundation (2026-12-09 → 12-10)
 
