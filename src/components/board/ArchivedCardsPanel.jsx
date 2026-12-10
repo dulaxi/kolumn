@@ -17,7 +17,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
     >
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-heading font-[520] text-[var(--text-primary)] leading-6">Archived tasks</h2>
+          <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6">Archived tasks</h2>
           <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
             <X />
           </button>

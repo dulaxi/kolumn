@@ -436,7 +436,9 @@ Anything else is drift.
     `min(560px, 85dvh)` tall.
   - Settings modal: 1024×800 max, 16px radius, 28px nav rows w450 (4px
     top / bottom, 20px icons; picks 26 + 27, 2026-12-10, were 32px / 16px),
-    15px section headings on a 20px line at w520 (were 22.5 / w550), `Input variant="filled"` (28px, `--fill-field` fill, no
+    15px section headings on a 20px line at **w600** (`font-semibold`; owner
+    2026-12-10, 600 after real-font comparison — 520 from pick 27 read too
+    light in real Inter; were 22.5 / w550), `Input variant="filled"` (28px, `--fill-field` fill, no
     border until focus). Its shell and rows were redone 2026-12-08 (round 2,
     below) — claude.ai had changed.
 - **Phones and tablets** (decided 2026-12-07, `/sandbox/mobile-match`, all B
@@ -522,7 +524,11 @@ Anything else is drift.
   - `DIALOG_PANEL`: the card surface, 16px radius, no border — inset
     `--overlay-ring` + `--shadow-raised`. 24px padding (20 on a phone).
     Simple dialogs are 400px wide.
-  - `DIALOG_TITLE`: 20px / 550. `DIALOG_ACTIONS`: right-aligned, Cancel
+  - `DIALOG_TITLE`: 20px / **600** (`font-semibold`), on every dialog title
+    (owner 2026-12-10, 600 after real-font comparison: pick 23's 520 was
+    judged on a crop rendered in fallback fonts; with Inter and antialiasing
+    it read too light — `docs/design-sheets/parity/row23-weights.png`; was
+    550). `DIALOG_ACTIONS`: right-aligned, Cancel
     (`secondary`) before the action, both `Button size="sm"` (28px).
   - **Default `Input`** (parity audit 2026-12-09) is claude.ai's text
     field: 28px, 14px text, `--fill-field`, no border at rest; focus draws
@@ -647,7 +653,7 @@ Anything else is drift.
     rows are 8px-radius with a hover fill and no dividers; 14px body with
     names in primary ink, 12px muted meta, 16px icons; section labels 12px
     muted sentence case. Unread is the dot alone — no tinted row fill.
-  - **Settings shell:** a 44px header bar (15px / 550 "Settings" left, 16px
+  - **Settings shell:** a 44px header bar (15px / 600 "Settings" left, 16px
     in; `ICON_BTN` ✕ right) over a hairline. The 212px nav sits on
     `--surface-sidebar` with a hairline on its right; the pane is the card
     surface, 16px in. On phones the nav loses its fill and border.

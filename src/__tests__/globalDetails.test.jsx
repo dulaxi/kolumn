@@ -274,13 +274,15 @@ describe('B · claude.ai parity rows', () => {
     expect(tick.getAttribute('class')).not.toContain('lime')
   })
 
-  test('22, 23 · dialogs: light two-layer shadow, title weight 520', () => {
+  test('22, 23 · dialogs: light two-layer shadow, title weight 600 (owner, real-font comparison)', () => {
     expect(DIALOG_PANEL).toContain('shadow-[var(--overlay-ring),var(--shadow-dialog)]')
     expect(light('--shadow-dialog')).toBe('0 4px 8px rgba(27, 27, 24, 0.08), 0 12px 28px -2px rgba(27, 27, 24, 0.08)')
     expect(dark('--shadow-dialog')).toBe('0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24)')
-    expect(DIALOG_TITLE).toContain('font-[520]')
-    for (const f of ['ArchivedCardsPanel', 'BoardActivityModal', 'BoardDetailsModal', 'BoardShareModal', 'CreateBoardModal', 'LabelManagerModal']) {
-      expect(src(`components/board/${f}.jsx`), f).not.toContain('text-heading font-[550]')
+    expect(DIALOG_TITLE).toContain('font-semibold')
+    for (const f of ['board/ArchivedCardsPanel', 'board/BoardActivityModal', 'board/BoardDetailsModal', 'board/BoardShareModal', 'board/CreateBoardModal', 'board/LabelManagerModal', 'ShortcutsSheet']) {
+      const s = src(`components/${f}.jsx`)
+      expect(s, f).toContain('text-heading font-semibold')
+      expect(s, f).not.toMatch(/text-heading font-\[(520|550)\]/)
     }
   })
 
@@ -306,11 +308,11 @@ describe('B · claude.ai parity rows', () => {
     expect(m).not.toMatch(/<ActiveIcon size=/)
   })
 
-  test('27 · settings section headings are 15 / 20 at 520', () => {
+  test('27 · settings section headings are 15 / 20 at 600 (owner, real-font comparison)', () => {
     for (const f of ['SettingsSection', 'SettingsModal', 'BillingSection']) {
       const s = src(`components/settings/${f}.jsx`)
-      expect(s, f).toContain('text-prose leading-5 font-[520]')
-      expect(s, f).not.toContain('font-[550]')
+      expect(s, f).toContain('text-prose leading-5 font-semibold')
+      expect(s, f).not.toMatch(/font-\[(520|550)\]/)
     }
   })
 

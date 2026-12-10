@@ -26,7 +26,7 @@ export default function ShortcutsSheet({ open, onClose }) {
     <Modal open={open} onClose={onClose} contentClassName="flex items-center justify-center">
       <div className={`${DIALOG_PANEL} w-full max-w-md mx-4 p-6`}>
         <div className="flex items-start justify-between mb-3">
-          <h2 className="text-heading font-[520] text-[var(--text-primary)] leading-6">Keyboard shortcuts</h2>
+          <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6">Keyboard shortcuts</h2>
           <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
             <X />
           </button>
