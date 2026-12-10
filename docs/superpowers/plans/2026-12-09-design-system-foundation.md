@@ -130,8 +130,29 @@ Marketing fluid tokens renamed: `text-display`→`text-mk-display`, `text-title`
 - [ ] **Step 5:** Swap duplicates: `ShortcutsSheet` + `SearchDialog` key chips → `Kbd`; `OnboardingPage` + `UpgradeProPage` checkboxes → `Checkbox`; `WorkspaceCreateModal` + `InlineCardEditor` textareas → `Textarea` (ChatInput, QuickAddBar are AI files — leave, keep allow-listed). Remove the swapped files from the allow-list. Before/after of each swapped screen to owner.
 - [ ] **Step 6:** Suite/lint/build; add the new rows to CLAUDE.md's primitives table; commit `feat(ui): checkbox, switch, select, textarea, field, kbd, badge, list row, card, stack`.
 
+### Task 6b: Components from the claude.ai sheet (owner-approved 2026-12-10)
+
+Source: docs/design-sheets/claude-design-system.pdf (side session "Claude.ai design-system sheet + sitemap PDF"), components marked partial/missing. Measured values live in that sheet's build source /private/tmp/claude-501/s/323434676470/scratchpad/cds/build.py (comp(...) entries: Underline tabs, Progress / usage meter, Model picker (two-line menu), Menu (nested submenus), Breadcrumb header, Code block + inline code, icon buttons "jump to latest").
+
+**Files:** Create in `src/components/ui/`: `Tabs.jsx`, `Progress.jsx`, `Breadcrumb.jsx`, `CodeBlock.jsx`, `ScrollToLatest.jsx`; Modify `Menu.jsx` (Item `description` prop; `Menu.Sub` submenu). Tests `src/__tests__/<Name>.test.jsx`; catalog-ready (Task 9 lists every ui/ file).
+
+**Interfaces (produce):**
+- `Tabs({ value, onValueChange, items: [{value,label,count?}], ariaLabel })` — underline tabs, `role="tablist"`, arrow keys move, active = text-primary + 2px underline (claude.ai), inactive text-secondary.
+- `Progress({ value, max=100, tone: 'neutral'|'warning'|'danger', label?, size: 'sm'|'md' })` — track --fill-secondary, bar --text-primary (neutral); `role="progressbar"` + aria-valuenow/max.
+- `Menu.Item description="…"` — second line text-caption secondary (claude.ai model picker); row grows to two lines.
+- `Menu.Sub({ label, icon, children })` — opens on hover/ArrowRight, closes on ArrowLeft/Escape, caret-right icon.
+- `Breadcrumb({ items: [{label, href?, onClick?}], trailing? })` — "/" separators in text-secondary, last item text-primary, trailing slot for ⋯ menu.
+- `CodeBlock({ code, language? })` — header row (language label text-caption + copy Button ghost icon-sm with Copy→Check swap), mono 13 body; inline `code` style exported as constant.
+- `ScrollToLatest({ visible, onClick, label='Jump to latest' })` — round 36px floating ghost-surface button with ArrowDown, --shadow-overlay, fades in/out with motion tokens (reduced-motion aware).
+
+- [ ] Step 1: tests first per component (render, variants, keyboard, dark render, a11y roles).
+- [ ] Step 2: FAIL → implement → PASS; guards green with no new allow-list entries.
+- [ ] Step 3: Adopt where mechanical with no visible change: MarkdownRenderer code blocks → CodeBlock only if it looks the same (else list for owner); otherwise components are for new code.
+- [ ] Step 4: Gallery image light+dark to owner; CLAUDE.md primitives table + DESIGN.md entries; suite/lint/build; commit `feat(ui): tabs, progress, breadcrumb, code block, scroll-to-latest, menu descriptions and submenus`.
+
 ### Task 7: Pick sheet — claude.ai global details (OWNER GATE)
 
+- [ ] **Step 0:** Also on the sheet (owner-approved 2026-12-10): the 21 subtle rows of the parity audit (/private/tmp/claude-501/s/832429709304/scratchpad/ds/parity/parity.md) and every allow-list entry with reason "violation — fix pending owner pick" (Task 5), grouped by value.
 - [ ] **Step 1:** For each of the 13 details in spec §4, shoot current | proposed in Kolumn (CSS injected, no code), light + dark; for motion details (arrival, shake, delayed reveal, scroll fades, drop ring) show 3 frames.
 - [ ] **Step 2:** Send the numbered sheet; ask which to adopt. **STOP.** Record answers in the ledger.
 
