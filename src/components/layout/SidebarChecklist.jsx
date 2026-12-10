@@ -41,7 +41,7 @@ export default function SidebarChecklist() {
 
         <div className="flex items-center gap-2 pr-5">
           <h2 className="text-caption font-medium text-[var(--text-primary)] truncate flex-1">Get started</h2>
-          <span aria-hidden="true" className="font-mono text-caption text-[var(--text-muted)] whitespace-nowrap group-hover:opacity-0 transition-opacity">
+          <span aria-hidden="true" className="font-mono tabular-nums text-caption text-[var(--text-muted)] whitespace-nowrap group-hover:opacity-0 transition-opacity">
             {doneCount} / {ONBOARDING_STEPS.length}
           </span>
           <span className="sr-only">{doneCount} of {ONBOARDING_STEPS.length} steps complete</span>

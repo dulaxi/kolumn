@@ -224,7 +224,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Small things on the scale:* colour swatches and skeleton lines are
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
-    Modal and loading backdrops are `bg-black/50`.
+    Modal backdrops are `--overlay-backdrop` (40%, 2026-12-10; loading backdrops still `bg-black/50` until Task 8b).
   - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
     icon; the names are in an ordinary menu ("On this board now"), each
     with a 20px avatar in their picked colour (hash colour otherwise).
@@ -346,26 +346,49 @@ Anything else is drift.
   on a dark page, so dark redefines each one much heavier (claude.ai does
   the same). `--shadow-raised` for dialogs/modals; `--shadow-overlay` for
   menus and popovers. Composers use the one `--chat-input-shadow` (soft
-  4/20 at .075 + a 1px `--border-default` ring) and never change on hover
+  4/20 at .035 — claude.ai's, pick 30, 2026-12-10, was .075 — + a 1px
+  `--border-default` ring; placeholder `--text-faint`, 54% ink, pick 31) and never change on hover
   or focus — the caret is the cue. A focus state once made the chat page,
   which autofocuses, look darker than the dashboard's identical box.
 - **Floating surfaces have no outline** (decided 2026-12-07): menus,
   popovers, the search dialog and the settings modal draw their edge with
-  `--overlay-ring` (a 1px inset ring at ~5%) plus their shadow —
+  `--overlay-ring` (a 1px inset ring) plus their shadow —
   `shadow-[var(--overlay-ring),var(--shadow-overlay)]`.
-- **Modals:** 50% black backdrop (`bg-black/50`, the same dim as phone sheets), **no backdrop blur**.
+- **claude.ai's light edges** (owner picks 19, 22, 25, 2026-12-10; claude.ai
+  dark was not measured, so dark keeps its own heavier values):
+  `--overlay-ring` is 8% ink in light (was 6%; dark stays white 5%);
+  `--shadow-overlay` (menus, popovers, toasts) is 8/24 at 12% + 2/6 at 8%
+  in light. Dialogs (`DIALOG_PANEL`) use `--shadow-dialog` — light 4/8 at 8%
+  + 12/28 −2 at 8% — and the settings sheet `--shadow-settings` — light
+  1/3 + 1/2 −1 at 10% black; both equal `--shadow-raised` in dark.
+- **Modals:** 40% black backdrop, `--overlay-backdrop` (both themes; pick
+  24, 2026-12-10, was 50%), **no backdrop blur**. `Modal` uses it; the
+  other 50% backdrops move onto it in Task 8b.
 - **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
   the control's edge (offset 0) plus `--focus-halo` (2026-12-09; was 2px, 4px
   off). `Input` focus is a
-  1px `--fill-accent` border + halo (the error variant keeps its copper
-  border and suppresses the halo). No lime ring. Hover bumps the border
-  sand → mist.
+  1px `--fill-accent` border + halo. An invalid field keeps its red border
+  while focused and takes `--focus-halo-danger` (the halo in
+  `--text-danger` at 22%); a focused destructive `Button` draws a 1px
+  `--text-danger` ring **1px out** (flush, it vanishes into the red fill)
+  plus the danger halo (pick 13, 2026-12-10). No lime ring. Hover bumps
+  the border sand → mist.
+- **Global focus fallback** (pick 3, 2026-12-10): anything focusable that
+  draws no ring of its own gets Kolumn's ring (1px `--border-focus` +
+  `--focus-halo`) from a `:where(:focus-visible…)` rule in `@layer base`, in
+  place of Chrome's two-tone default. Zero specificity under every utility,
+  so a component's own ring always wins; elements with `outline-none` /
+  `outline-hidden` are skipped (their focus is drawn elsewhere). The board
+  card's sortable wrapper carries the card's 16px radius so the ring
+  follows the card's corners.
 
 - **App chrome** (decided 2026-12-07, `/sandbox/inside-match`, all B —
   claude.ai's signed-in structure, Kolumn's colours):
   - Sidebar logo row and the desktop page header are **45px** (were 64).
-  - Sidebar rows 32px, 14px **w450**; section headings 12px w550 muted,
-    indented 10px, **28px tall** (claude.ai, measured 2026-12-08;
+  - Sidebar rows 32px, 14px **w450**, padded 0 4 0 8 (claude.ai's; pick
+    29, 2026-12-10, was 6 / 8); section headings 12px **w520 on a 20px
+    line in `--text-section-label` (60% ink)** with 12px above (pick 28,
+    2026-12-10; were w550 muted on 16px), indented 10px, **28px tall** (claude.ai, measured 2026-12-08;
     no hover fill — the owner's call, unlike claude.ai); their + and sort buttons and the row trash are
     `SIDEBAR_ICON_BTN` (24px). Selected stays `--color-mauve-cream` (identity, not
     structure).
@@ -394,8 +417,9 @@ Anything else is drift.
     when an icon is set. **Every part is a fixed height** — the old phone
     sheet shrank to fit short categories and jumped; the sheet is now
     `min(560px, 85dvh)` tall.
-  - Settings modal: 1024×800 max, 16px radius, 32px nav rows w450, 15px
-    w550 section headings, `Input variant="filled"` (28px, `--fill-field` fill, no
+  - Settings modal: 1024×800 max, 16px radius, 28px nav rows w450 (4px
+    top / bottom, 20px icons; picks 26 + 27, 2026-12-10, were 32px / 16px),
+    15px section headings on a 20px line at w520 (were 22.5 / w550), `Input variant="filled"` (28px, `--fill-field` fill, no
     border until focus). Its shell and rows were redone 2026-12-08 (round 2,
     below) — claude.ai had changed.
 - **Phones and tablets** (decided 2026-12-07, `/sandbox/mobile-match`, all B
@@ -795,7 +819,8 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   - `Menu.Item description` — claude.ai's model picker row: 12px secondary
     second line, the row grows to 46px (4px top / 6px bottom; claude.ai's
     5px bottom is no step). Opt-in: a row without it is unchanged. The
-    chosen tick stays lime (claude.ai's is blue; blue is focus here).
+    chosen tick is accent blue (`--fill-accent`, claude.ai's; pick 21,
+    2026-12-10 — lime means success, and a choice is not one).
   - `Menu.Sub` — a row with a trailing caret that opens a nested panel
     (the menu surface: `--surface-popover`, 14px, ring + overlay shadow) to
     its right, flipping left at the viewport edge. Hover opens / leaving
@@ -826,11 +851,16 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     `-out-overlay` (overlay durations; in both reduced-motion lists) and
     unmounts after `OVERLAY_EXIT_MS`. It does not watch scroll.
 
+- **Menus** (owner picks 18, 20, 2026-12-10): `Menu.Item`'s icon slot is
+  20px and sizes whatever glyph it is handed (`[&>svg]:size-5`); dividers
+  are `--border-divider` (10% ink; was `--border-subtle`'s 8%).
 - **Buttons:** `primary` (ink) · `secondary` · `ghost` · `destructive` (red).
   No lime variant — it was removed and must not come back.
   Decided 2026-12-07 (claude.com structure, `/sandbox/buttons` comparison):
-  - **Sizes:** sm = md 28px (14px / 450) · lg/xl 40px tall (xl = lg with
-    16px text); icon buttons the same squares. All 8px radius. claude.ai has
+  - **Sizes:** sm = md 28px (14px / 450) · lg/xl 40px tall; icon buttons
+    the same squares. 8px radius, except `lg`: claude.ai's large button —
+    16px sides, 10px (`rounded-field`), 15 / 22 text (pick 14, 2026-12-10;
+    was 20px / 8px / 14 — `xl` keeps 20px, 8px, 16px text). claude.ai has
     no 36px button, so the default `md` became 28px in the 2026-12-09 parity
     audit (icon-md keeps its 36px square).
     Marketing pages' in-page actions use `size="marketing"` (36px / 13px
@@ -844,7 +874,15 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   - **Secondary has no edge** (2026-12-09): fill only, like claude.ai — the
     1px sand ring went with the input borders, so filled controls sit
     together.
-  - **Press:** `scale(0.985)`.
+  - **Hover speed:** colour only, `--dur-hover` (60ms) `--ease-hover`
+    (easeOutQuart) — claude.ai's; was 200ms ease-in-out (pick 16).
+  - **Press:** the fill darkens, no shrink (pick 15, 2026-12-10; was
+    `scale(0.985)`): primary → `--btn-primary-active`, destructive →
+    `--btn-destructive-active` (each the resting fill mixed with 18% black),
+    secondary → `--fill-secondary-active` (12% / 24%), ghost →
+    `--fill-secondary`.
+  - **Disabled:** 40% opacity (claude.ai's; pick 17, was 50%) — Button and
+    every `ui/` control.
   - **Keyboard focus:** claude.ai's flush ring — a real `outline`, 1px solid
     `--fill-accent` (blue in both themes) at offset 0, plus `--focus-halo`.
     Never a lime ring; the ring itself is never a box-shadow (those vanish
@@ -888,8 +926,9 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     active/selected state that already toggles (pin, filter on, current nav)
     and brand marks (workspace `Cube`, sparkle). No `bold`, `duotone` or
     `light` in product UI; marketing illustrations may keep theirs.
-  - **Sizes:** 20 (buttons, sidebar rows, header), 16 (in-row affordances,
-    menu items, chips), `1em` beside text; display icons 32 or 48. No
+  - **Sizes:** 20 (buttons, sidebar rows, header, **menu items and the
+    settings nav** — owner pick 2026-12-10, sheet 2 rows 18 + 26), 16 (other
+    in-row affordances, chips, `ListRow`), `1em` beside text; display icons 32 or 48. No
     11/12/13/14/18/22/24/28. In-box ticks (checkbox check, tiny remove X)
     are exempt via `data-icon-exempt="tick"`.
   - **Colour:** `--text-primary` by default; `--text-secondary` for meta and
@@ -928,7 +967,7 @@ and destructive receipts, `--text-warning` for warnings and time, plain
 |---|---|---|
 | Transient | `showToast.*` (`src/utils/toast.js`) | `--surface-popover` card, 1px `--border-default`, `--shadow-overlay`, 12px radius, 14px sans, 420px, top-centre. Pick the most specific intent (`delete` not `error`) — it picks the icon and its hue. Never roll your own. |
 | Persistent | `InlineNotice` | No fill: 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. |
-| Field | `FieldError` + `Input error` | The input's border turns `--text-danger` and **stays red while focused** (no blue focus border on an invalid field). Under it, a 13px sans line in `--text-danger`, no icon. claude.ai shows the ring only; we keep the line so the reason is readable. |
+| Field | `FieldError` + `Input error` | The input's border turns `--text-danger` and **stays red while focused**, with the red `--focus-halo-danger` (no blue focus border on an invalid field). Under it, a 13px sans line in `--text-danger`, no icon. claude.ai shows the ring only; we keep the line so the reason is readable. When an `Input` turns invalid, and on every submit of its form that leaves it invalid, it shakes ±4px once (`.animate-shake`, `--dur-shake` 300ms; pick 12). |
 
 **Retired 2026-12-09:** the saturated toast fills (lime / copper / red /
 amber with an ink border), the mono 12px / 11px feedback type and the
@@ -945,11 +984,34 @@ message line.
 
 - Durations/easings only from `--dur-*` / `--ease-*` tokens; JS timers mirror
   them in `src/constants/motion.js` — keep the pair in sync.
-- Animate only `transform` and `opacity`. One named exception: `Button`'s
-  hover ring transitions `box-shadow` (200ms) — don't spread it.
+- Animate only `transform` and `opacity`. (`Button`'s old `box-shadow`
+  exception is gone: since 2026-12-10 it transitions colour only, 60ms.)
 - Reduced motion has two triggers (OS setting + Settings → Accessibility).
   Every new animation class goes in **both** selector lists in `index.css`;
   JS animation checks `useReducedMotion()`.
+- **Global details** (owner picks, pick sheet 2, 2026-12-10):
+  - Skeletons (`Skeleton`, default tone) are invisible for
+    `--dur-skeleton-wait` (500ms), so a fast load never flashes grey, then
+    breathe 1 → 0.6 → 1 over `--dur-skeleton-breathe` (2s, claude.ai's; was
+    Tailwind's pulse to 0.5) — `.animate-skeleton`.
+  - The dashboard greeting fades in over `--dur-greeting-in` (300ms,
+    `.animate-greeting-in`). The chat-message arrival waits for the AI rework.
+  - An invalid `Input` shakes (§6).
+  - Scroll-edge fades: a board column's list fades its top / bottom 20px
+    only while cards sit past that edge (`.scroll-fade` + `data-fade-top` /
+    `data-fade-bottom`, stamped by `useScrollEdges`).
+  - The card dialog draws a 1px `--border-default` hairline under its
+    header only once the body has scrolled (`useScrollEdges`).
+  - Changing counts use `tabular-nums` (column count, card checklist chip,
+    Get-started counter, `Progress`).
+  - Text is antialiased (`-webkit-font-smoothing: antialiased`, grayscale on
+    Firefox/macOS) and the page never rubber-bands
+    (`overscroll-behavior-y: none` on `html, body`).
+  - Headings (`h1`–`h4`, `.text-hero`, `.text-page-title`) balance; body text
+    wraps `pretty` — the `text-wrap-style` longhand, so an inherited nowrap
+    survives.
+  - Not adopted: `font-synthesis: none` (no Inter italic is loaded — it
+    would erase every italic), the drop-target ring, always-on scrollbars.
 
 ---
 

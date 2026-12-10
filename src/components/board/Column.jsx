@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { nanoid } from 'nanoid'
 import { DotsSixVertical, DotsThree, Gauge, Pencil, Plus, Trash } from '@phosphor-icons/react'
 import { useDroppable } from '@dnd-kit/core'
@@ -18,6 +18,7 @@ import Input from '../ui/Input'
 import Menu from '../ui/Menu'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
+import useScrollEdges from '../../hooks/useScrollEdges'
 
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
 
@@ -81,6 +82,10 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
   const updateColumnWipLimit = useBoardStore((s) => s.updateColumnWipLimit)
 
   const { setNodeRef: setDroppableRef } = useDroppable({ id: column.id })
+  // Scroll-edge fades (pick 7): the list fades its top / bottom 20px while
+  // cards sit past that edge, so a column says it scrolls without a bar.
+  const [setEdgesRef, edges] = useScrollEdges()
+  const setListRef = useCallback((node) => { setDroppableRef(node); setEdgesRef(node) }, [setDroppableRef, setEdgesRef])
 
   // Apply filters then sort (keep columnCards intact for DnD)
   const filteredCards = useMemo(() => {
@@ -194,7 +199,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             className={
               overWip
                 ? 'shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro leading-4 text-[var(--label-red-text)]'
-                : 'text-caption text-[var(--text-muted)]'
+                : 'text-caption tabular-nums text-[var(--text-muted)]'
             }
           >
             {columnCards.length}{wipLimit ? `/${wipLimit}` : ''}
@@ -206,7 +211,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             onClick={handleCreateCard}
             disabled={creating}
             aria-label="Add task"
-            className={`${ROW_ICON_BTN} disabled:opacity-50`}
+            className={`${ROW_ICON_BTN} disabled:opacity-40`}
           >
             <Plus />
           </button>
@@ -218,7 +223,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             panel={
               <>
                 <Menu.Item
-                  icon={<Pencil size={16} />}
+                  icon={<Pencil />}
                   onSelect={() => {
                     setMenuOpen(false)
                     setIsRenaming(true)
@@ -228,7 +233,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
                   Rename
                 </Menu.Item>
                 <Menu.Item
-                  icon={<Gauge size={16} />}
+                  icon={<Gauge />}
                   onSelect={() => {
                     setMenuOpen(false)
                     setEditingWip(true)
@@ -239,7 +244,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
                 </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item
-                  icon={<Trash size={16} />}
+                  icon={<Trash />}
                   destructive
                   onSelect={() => {
                     setMenuOpen(false)
@@ -279,7 +284,9 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
 
       {/* Cards list */}
       <div
-        ref={setDroppableRef}
+        ref={setListRef}
+        data-fade-top={edges.top ? '' : undefined}
+        data-fade-bottom={edges.bottom ? '' : undefined}
         /* -mr-2 pr-2: the scroll container reaches 8px past the column's
            right edge and pads its content back by the same 8px, so the cards
            keep the column's full width while the scrollbar rides in the
@@ -296,7 +303,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
            and the bar simply floats over whatever is beneath it. The gutter
            stays for classic scrollbars on Windows and Linux, where it stops
            the list shifting sideways the moment it becomes scrollable. */
-        className="flex-1 overflow-y-auto subtle-scrollbar [scrollbar-gutter:stable] -mx-2.5 px-2.5 pb-2 space-y-2 min-h-[80px]"
+        className="scroll-fade flex-1 overflow-y-auto subtle-scrollbar [scrollbar-gutter:stable] -mx-2.5 px-2.5 pb-2 space-y-2 min-h-[80px]"
       >
         <SortableContext
           items={allCardIds}

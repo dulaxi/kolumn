@@ -5,6 +5,7 @@ import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import { useMenuState } from '../../hooks/useMenuState'
+import useScrollEdges from '../../hooks/useScrollEdges'
 import { useCardEditState, cardAssigneeRefs } from '../../hooks/useCardEditState'
 import { useBoardMembers } from '../../hooks/useBoardMemberNames'
 import IconPicker from './IconPicker'
@@ -104,6 +105,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   const labelBtnRef = useRef(null)
   const [showActivity, setShowActivity] = useState(false)
   const [closing, setClosing] = useState(false)
+  const [setBodyRef, bodyEdges] = useScrollEdges()
   // Legacy assignee fallback preserved — formDataRef initialization below still needs this local
   const initialAssignees = cardAssigneeRefs(card)
   const members = useBoardMembers(card)
@@ -268,13 +270,13 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               panel={
                 <>
                   <Menu.Item
-                    icon={<Copy size={16} />}
+                    icon={<Copy />}
                     onSelect={() => { duplicateCard(cardId); showToast.success('Duplicated'); setOpenMenu(null) }}
                   >
                     Duplicate
                   </Menu.Item>
                   <Menu.Item
-                    icon={<Bookmark size={16} />}
+                    icon={<Bookmark />}
                     onSelect={() => {
                       addTemplate({
                         name: card.title,
@@ -293,7 +295,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                     Template
                   </Menu.Item>
                   <Menu.Item
-                    icon={<ClockCounterClockwise size={16} />}
+                    icon={<ClockCounterClockwise />}
                     onSelect={() => { setShowActivity(true); setOpenMenu(null) }}
                   >
                     Activity
@@ -303,7 +305,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                       delete toast carries Undo, so no confirm step. */}
                   <Menu.Item
                     destructive
-                    icon={<Trash size={16} />}
+                    icon={<Trash />}
                     onSelect={() => {
                       // Clear dirty flag first so the cleanup effect skips the
                       // save-on-unmount and doesn't fight the optimistic delete.
@@ -495,7 +497,15 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         {/* Content. -mx-2 px-2: list rows (checklist, files) bleed 8px past
             the text edge so their hover fill has room for its rounded
             corners; without it overflow-x-hidden clips them square. */}
-        <div className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar overflow-x-hidden mt-5 -mx-2 px-2">
+        <div ref={setBodyRef} className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar overflow-x-hidden mt-5 -mx-2 px-2">
+          {/* Header hairline (pick 8, 2026-12-10): a 1px line under the
+              title block only once the body has scrolled under it. Sticky
+              at the scroller's top, full scroller width; -mb-px gives back
+              its 1px so nothing moves when it appears. */}
+          <div
+            aria-hidden="true"
+            className={`sticky top-0 z-10 h-0 -mx-2 -mb-px border-t ${bodyEdges.top ? 'border-[var(--border-default)]' : 'border-transparent'}`}
+          />
           {/* Description — same DOM element across view + edit modes so the
               box never shifts on click; all three share one footprint. */}
           {editingDescription ? (

@@ -90,8 +90,8 @@ export default function DashboardPage() {
       <FreePlanPill />
       <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-6 max-sm:flex-[1_0_auto]">
 
-        {/* Greeting */}
-        <div className="w-full flex justify-center">
+        {/* Greeting — fades in over 300ms (pick 10, 2026-12-10). */}
+        <div className="animate-greeting-in w-full flex justify-center">
           <div className="flex items-center text-hero text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400, lineHeight: 1.2 }}>
             {/* 1em: the mark is the greeting's own size at every width (claude.ai). */}
             <Sparkle size="1em" weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />

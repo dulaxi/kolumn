@@ -144,6 +144,13 @@
   --dur-drawer: 300ms;
   --dur-sheet-out: 200ms;   /* ↔ SHEET_EXIT_MS in src/constants/motion.js */
   --ease-drawer: cubic-bezier(0.165, 0.84, 0.44, 1);
+  /* Global details (DESIGN.md §7, owner picks 2026-12-10, pick sheet 2). */
+  --dur-hover: 60ms;           /* claude.ai's button hover: colour only, 60ms */
+  --ease-hover: cubic-bezier(0.165, 0.84, 0.44, 1);  /* easeOutQuart, as claude.ai */
+  --dur-greeting-in: 300ms;    /* dashboard greeting fades in */
+  --dur-shake: 300ms;          /* invalid submit shakes the field ±4px */
+  --dur-skeleton-wait: 500ms;  /* a skeleton stays invisible this long */
+  --dur-skeleton-breathe: 2s;  /* then breathes 1 → 0.6 → 1 (claude.ai) */
 }
 
 /* The canvas under everything follows the theme — it shows wherever the page
@@ -153,6 +160,34 @@ html, body {
   /* Safety net: text with no colour class inherits the warm ink, never
      the browser's pure black/white (2026-12-09 audit). */
   color: var(--text-primary);
+  /* claude.ai's text rendering (pick 1): grayscale smoothing, so strokes
+     stop reading bold and blurry on dark. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* No page rubber-band (pick 4): an app shell does not bounce. Lists
+     inside still scroll and bounce on their own. */
+  overscroll-behavior-y: none;
+}
+
+/* Base layer, so any utility (text-balance, outline-*, shadow-*) wins. */
+@layer base {
+  /* Balanced headings, pretty paragraphs (pick 5). The text-wrap-style
+     longhand only: the text-wrap shorthand would also reset the wrap mode
+     and undo an inherited nowrap. */
+  body { text-wrap-style: pretty; }
+  :where(h1, h2, h3, h4, .text-hero, .text-page-title) { text-wrap-style: balance; }
+
+  /* Global focus fallback (pick 3): anything focusable that draws no ring
+     of its own gets Kolumn's ring — 1px flush --border-focus + --focus-halo
+     (DESIGN.md §4) — instead of Chrome's two-tone default. :where() keeps it
+     at zero specificity and the layer keeps it under every utility, so a
+     component's own ring always wins; an element that opts out with
+     outline-none / outline-hidden is left alone (its focus is elsewhere). */
+  :where(:focus-visible:not([class*="outline-none"], [class*="outline-hidden"])) {
+    outline: 1px solid var(--border-focus);
+    outline-offset: 0;
+    box-shadow: var(--focus-halo);
+  }
 }
 
 /* Prevent horizontal overflow on mobile only */
@@ -181,8 +216,18 @@ html, body {
   /* Floating overlays (menus, popovers, dialogs) — claude.ai structure,
      2026-12-07: no outline, a faint inset ring + a real shadow. Dark gets a
      much heavier shadow, because a light-tuned one vanishes on a dark page. */
-  --shadow-overlay: 0 8px 24px rgba(27, 27, 24, 0.10), 0 2px 6px rgba(27, 27, 24, 0.06);
-  --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.06);
+  /* Light menus: claude.ai's edge (pick 19) — 8% ring, deeper shadow. */
+  --shadow-overlay: 0 8px 24px rgba(27, 27, 24, 0.12), 0 2px 6px rgba(27, 27, 24, 0.08);
+  /* Dialogs (pick 22) and the settings sheet (pick 25): claude.ai's light
+     shadows under the 8% ring. Dark keeps --shadow-raised's values (claude.ai
+     dark not measured). */
+  --shadow-dialog: 0 4px 8px rgba(27, 27, 24, 0.08), 0 12px 28px -2px rgba(27, 27, 24, 0.08);
+  --shadow-settings: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
+  /* The dim behind a modal (pick 24): 40% black, both themes. */
+  --overlay-backdrop: rgba(0, 0, 0, 0.40);
+  /* Menu separator (pick 20): 10% ink. */
+  --border-divider: rgba(27, 27, 24, 0.10);
+  --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.08);
   /* Scrollbar thumb (themed) */
   --scrollbar-thumb: rgba(27, 27, 24, 0.12);
   --scrollbar-thumb-hover: rgba(27, 27, 24, 0.25);
@@ -206,11 +251,14 @@ html, body {
   --text-muted: rgba(27, 27, 24, 0.62);
   --text-faint: rgba(27, 27, 24, 0.54);
   --text-disabled: rgba(27, 27, 24, 0.35);
+  /* Sidebar section headers ("Boards"), claude.ai's 60% ink (pick 28). */
+  --text-section-label: rgba(27, 27, 24, 0.60);
 
   --fill-ghost-hover: rgba(27, 27, 24, 0.05);
   --fill-field: rgba(27, 27, 24, 0.05);
   --fill-secondary: rgba(27, 27, 24, 0.06);
   --fill-secondary-hover: rgba(27, 27, 24, 0.085);
+  --fill-secondary-active: rgba(27, 27, 24, 0.12);  /* secondary button held down (pick 15) */
   /* Switch track when off (Task 6, 2026-12-10): ink at the strong-border
      alpha, so the white thumb reads on it. On = --fill-accent. */
   --switch-track-off: rgba(27, 27, 24, 0.20);
@@ -225,6 +273,9 @@ html, body {
   --text-accent: #1757AC;
   --fill-accent: #257DE0;
   --focus-halo: 0 0 6px 1px rgba(37, 125, 224, 0.12);
+  /* Focus on an invalid field or a destructive button (pick 13): the halo
+     in --text-danger, so the focus colour agrees with what the control does. */
+  --focus-halo-danger: 0 0 6px 1px rgba(164, 37, 40, 0.22);
   --text-danger: #A42528;
   --text-warning: #895902;
 
@@ -237,6 +288,9 @@ html, body {
   --btn-primary-bg: #1B1B18;
   --btn-primary-text: #FFFFFF;
   --btn-primary-hover: #3D3D39;  /* claude.ai lightens its ink button on hover (#191919 → #3c3c3c) */
+  /* Held down (pick 15): the resting fill darkens 18% instead of shrinking. */
+  --btn-primary-active: color-mix(in srgb, var(--btn-primary-bg) 82%, black);
+  --btn-destructive-active: color-mix(in srgb, var(--color-red) 82%, black);
   /* Theme-stable light-on-ink text for dark marketing sections (footer).
      Defined once; the dark block intentionally does not override them. */
   --text-on-ink: #F2EDE8;
@@ -290,13 +344,17 @@ html, body {
   /* Chat composer — claude.ai's (measured 2026-12-09): a soft 4/20 shadow
      plus a 1px hairline ring, identical at rest, hover and focus. The ring
      is the theme's border token, so dark mode follows on its own. */
-  --chat-input-shadow: 0 4px 20px rgba(0, 0, 0, 0.075), 0 0 0 1px var(--border-default);
+  --chat-input-shadow: 0 4px 20px rgba(0, 0, 0, 0.035), 0 0 0 1px var(--border-default);
 }
 
 [data-theme="dark"] {
   --shadow-raised: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.20);
   --overlay-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-dialog: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-settings: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --overlay-backdrop: rgba(0, 0, 0, 0.40);
+  --border-divider: rgba(240, 237, 232, 0.10);
   --surface-page: #1C1B19;
   --surface-board: #1C1B19;
   --surface-card: #22211F;
@@ -316,11 +374,13 @@ html, body {
   --text-muted: rgba(240, 237, 232, 0.60);
   --text-faint: rgba(240, 237, 232, 0.455);
   --text-disabled: rgba(240, 237, 232, 0.35);
+  --text-section-label: rgba(240, 237, 232, 0.60);
 
   --fill-ghost-hover: rgba(240, 237, 232, 0.075);
   --fill-field: rgba(240, 237, 232, 0.05);
   --fill-secondary: rgba(240, 237, 232, 0.12);
   --fill-secondary-hover: rgba(240, 237, 232, 0.18);
+  --fill-secondary-active: rgba(240, 237, 232, 0.24);
   --switch-track-off: rgba(240, 237, 232, 0.24);
 
   --ink: #E8E5E0;
@@ -332,6 +392,7 @@ html, body {
   --text-accent: #6AABF1;
   --fill-accent: #257DE0;
   --focus-halo: 0 0 6px 1px rgba(37, 125, 224, 0.12);
+  --focus-halo-danger: 0 0 6px 1px rgba(244, 144, 144, 0.22);
   --text-danger: #F49090;
   --text-warning: #E49C06;
 
@@ -344,6 +405,9 @@ html, body {
   --btn-primary-bg: #EDEAE5;     /* cream button: strongest-contrast CTA in dark, distinct from lime accent */
   --btn-primary-text: #1C1B19;
   --btn-primary-hover: #D6D2CC;  /* the cream button steps one shade toward the page */
+  /* Restated so the mix resolves against this theme's fills. */
+  --btn-primary-active: color-mix(in srgb, var(--btn-primary-bg) 82%, black);
+  --btn-destructive-active: color-mix(in srgb, var(--color-red) 82%, black);
 
   /* Dark-theme labels — text lifted to ~70% L for legibility on dark
      surfaces, bg deepened to ~17% L with reduced saturation. Hues match
@@ -423,7 +487,7 @@ html, body {
 
   /* Chat composer — same recipe as light; restated so the ring resolves
      against this theme's --border-default. */
-  --chat-input-shadow: 0 4px 20px rgba(0, 0, 0, 0.075), 0 0 0 1px var(--border-default);
+  --chat-input-shadow: 0 4px 20px rgba(0, 0, 0, 0.035), 0 0 0 1px var(--border-default);
 }
 
 [data-theme="dark"] {
@@ -831,6 +895,49 @@ html, body {
   background-size: 200% 100%;
 }
 
+/* Skeletons (picks 9 + 33): invisible for the first --dur-skeleton-wait, so
+   a fast load shows no grey flash; then claude.ai's breathe, 1 → 0.6 → 1
+   over 2s (was Tailwind's pulse, 1 → 0.5). Opacity only. */
+@keyframes skeletonWait {
+  from, to { opacity: 0; }
+}
+@keyframes skeletonBreathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.animate-skeleton {
+  animation:
+    skeletonWait var(--dur-skeleton-wait) linear,
+    skeletonBreathe var(--dur-skeleton-breathe) ease-in-out var(--dur-skeleton-wait) infinite;
+}
+
+/* Dashboard greeting arrival (pick 10): fades in over 300ms. */
+.animate-greeting-in {
+  animation: fadeIn var(--dur-greeting-in) ease-out both;
+}
+
+/* Invalid submit (pick 12): the field shakes ±4px once (Input.jsx). */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 50% { transform: translateX(-4px); }
+  25%, 75% { transform: translateX(4px); }
+}
+.animate-shake {
+  animation: shake var(--dur-shake) ease-in-out;
+}
+
+/* Scroll-edge fades (pick 7): a scroller fades its top / bottom 20px only
+   while more content sits past that edge. useScrollEdges stamps the
+   data attributes; with neither, no mask (no stacking context either). */
+.scroll-fade:is([data-fade-top], [data-fade-bottom]) {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
+}
+.scroll-fade[data-fade-top] { --fade-top: 20px; }
+.scroll-fade[data-fade-bottom] { --fade-bottom: 20px; }
+
 /* ── Reduced motion ──────────────────────────────────────────────
    Two triggers, one list:
    1. OS-level prefers-reduced-motion, unless the user explicitly chose
@@ -852,6 +959,7 @@ html, body {
     .animate-nav-sheet, .animate-nav-row,
     .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
     .ai-skeleton-block, [class*="pill-bounce"],
+    .animate-skeleton, .animate-greeting-in, .animate-shake,
     [data-modal-backdrop][data-animated],
     [data-modal-backdrop][data-animated] > [role] > *
   ) {
@@ -868,6 +976,7 @@ html, body {
   .animate-nav-sheet, .animate-nav-row,
   .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
   .ai-skeleton-block, [class*="pill-bounce"],
+  .animate-skeleton, .animate-greeting-in, .animate-shake,
   [data-modal-backdrop][data-animated],
   [data-modal-backdrop][data-animated] > [role] > *
 ) {

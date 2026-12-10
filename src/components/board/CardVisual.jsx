@@ -251,7 +251,7 @@ export default function CardVisual({
                     setChecklistOpen(!checklistOpen)
                   }}
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
+                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
                 >
                   <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}

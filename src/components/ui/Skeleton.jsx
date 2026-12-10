@@ -10,8 +10,10 @@ const VARIANTS = {
 }
 
 const TONES = {
-  // Default subtle: surface-raised pulsing
-  default: 'bg-[var(--surface-raised)] animate-pulse',
+  // Default subtle: surface-raised. .animate-skeleton (index.css) keeps it
+  // invisible for the first 500ms, so a fast load never flashes grey
+  // (pick 9), then breathes 1 → 0.6 over 2s like claude.ai's (pick 33).
+  default: 'bg-[var(--surface-raised)] animate-skeleton',
   // AI tone: lime/cream shimmer (matches the existing ai-skeleton-block)
   ai: 'ai-skeleton-block',
 }
