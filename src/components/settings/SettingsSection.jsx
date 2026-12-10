@@ -5,8 +5,8 @@
 export default function SettingsSection({ title, description, as: Heading = 'h3', children }) {
   return (
     <section className="mb-10 last:mb-0">
-      <Heading className={`${description ? 'mb-0.5' : 'mb-2'} text-[15px] font-[550] text-[var(--text-primary)]`}>{title}</Heading>
-      {description && <p className="mb-2 text-sm text-[var(--text-muted)]">{description}</p>}
+      <Heading className={`${description ? 'mb-0.5' : 'mb-2'} text-prose font-[550] text-[var(--text-primary)]`}>{title}</Heading>
+      {description && <p className="mb-2 text-body text-[var(--text-muted)]">{description}</p>}
       <div>{children}</div>
     </section>
   )

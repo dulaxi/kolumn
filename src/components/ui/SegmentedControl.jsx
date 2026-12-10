@@ -142,7 +142,7 @@ export default function SegmentedControl({
             aria-label={opt.ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors ${
+            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-body transition-colors ${
               flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-[6px]'
             } ${
               selected

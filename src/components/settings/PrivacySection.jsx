@@ -25,7 +25,7 @@ export default function PrivacySection() {
         <SettingsRow title="Privacy Policy" description="How Kolumn handles your data.">
           <a
             href="/privacy"
-            className="text-sm text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
+            className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
           >
             Privacy Policy
           </a>

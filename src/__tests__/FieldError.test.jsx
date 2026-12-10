@@ -8,7 +8,7 @@ describe('FieldError', () => {
     const el = screen.getByRole('alert')
     expect(el).toHaveTextContent('Already invited')
     expect(el.className).not.toContain('font-mono')
-    expect(el.className).toContain('text-[13px]')
+    expect(el.className).toContain('text-footnote')
     expect(el.className).toContain('text-[var(--text-danger)]')
     expect(container.querySelector('svg')).toBeNull()
   })

@@ -54,9 +54,9 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
           dim even short labels. Two of this component's three call sites pass
           fixed strings ("Boards", "Shared with me") that never reach the fade;
           the third passes a workspace name, which can be any length. */}
-      <span className="text-xs font-[550] text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <span className="text-caption font-[550] text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <span className="text-xs text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
+        <span className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
         </span>
 
@@ -478,7 +478,7 @@ export default function Sidebar() {
                 <NavLink
                   to="/boards"
                   className={({ isActive }) =>
-                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-sm transition-colors duration-75 overflow-hidden ${
+                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-75 overflow-hidden ${
                       isActive
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                         : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'

@@ -9,18 +9,18 @@ import { HERO, WHAT_IT_IS, TEAM, VALUES, DETAILS, CTA } from '../../content/abou
 
 const SECTION = 'page-container'
 const SPLIT = 'grid md:grid-cols-[5fr_7fr] gap-10'
-const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
+const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight'
 
 export default function AboutPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-16`}>
         <div className={SPLIT}>
-          <h1 className="font-heading font-[425] text-title text-[var(--text-primary)] tracking-tight">
+          <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight">
             {HERO.heading}
           </h1>
           <div>
-            <p className="text-lead text-[var(--text-secondary)] mb-6">{HERO.subhead}</p>
+            <p className="text-mk-lead text-[var(--text-secondary)] mb-6">{HERO.subhead}</p>
             <Button asChild size="cta">
               <Link to={HERO.cta.to}>{HERO.cta.label}</Link>
             </Button>
@@ -32,13 +32,13 @@ export default function AboutPage() {
         <div className={SPLIT}>
           <div>
             <h2 className={`${H2} mb-3`}>{WHAT_IT_IS.heading}</h2>
-            <p className="text-xl text-[var(--text-secondary)] leading-snug">{WHAT_IT_IS.lede}</p>
+            <p className="text-heading text-[var(--text-secondary)] leading-snug">{WHAT_IT_IS.lede}</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-x-8 gap-y-10">
             {WHAT_IT_IS.items.map((item) => (
               <div key={item.title}>
-                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
-                <p className="text-copy text-[var(--text-secondary)]">{item.body}</p>
+                <h3 className="text-heading font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
+                <p className="text-mk-copy text-[var(--text-secondary)]">{item.body}</p>
               </div>
             ))}
           </div>
@@ -49,15 +49,15 @@ export default function AboutPage() {
         <div className={SPLIT}>
           <h2 className={H2}>{TEAM.heading}</h2>
           <div>
-            <p className="text-copy text-[var(--text-secondary)] max-w-[60ch]">{TEAM.body}</p>
+            <p className="text-mk-copy text-[var(--text-secondary)] max-w-[60ch]">{TEAM.body}</p>
             {TEAM.members.length > 0 && (
               <div className="mt-8 grid sm:grid-cols-2 gap-x-8 gap-y-6">
                 {TEAM.members.map((m) => (
                   <div key={m.name} className="flex items-center gap-3">
                     <Avatar name={m.name} size="lg" />
                     <div>
-                      <p className="text-sm font-medium text-[var(--text-primary)]">{m.name}</p>
-                      <p className="text-xs font-mono text-[var(--text-muted)]">{m.role}</p>
+                      <p className="text-body font-medium text-[var(--text-primary)]">{m.name}</p>
+                      <p className="text-caption font-mono text-[var(--text-muted)]">{m.role}</p>
                     </div>
                   </div>
                 ))}
@@ -71,14 +71,14 @@ export default function AboutPage() {
         <div className={SPLIT}>
           <div>
             <h2 className={`${H2} mb-3`}>{VALUES.heading}</h2>
-            <p className="text-copy text-[var(--text-secondary)]">{VALUES.lede}</p>
+            <p className="text-mk-copy text-[var(--text-secondary)]">{VALUES.lede}</p>
           </div>
           <div className="grid md:grid-cols-2 gap-x-10 gap-y-8">
             {VALUES.items.map((item) => (
               <div key={item.index}>
-                <p className="font-mono text-xs text-[var(--text-muted)] mb-1">{item.index}</p>
-                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
-                <p className="text-copy text-[var(--text-secondary)]">{item.body}</p>
+                <p className="font-mono text-caption text-[var(--text-muted)] mb-1">{item.index}</p>
+                <h3 className="text-heading font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
+                <p className="text-mk-copy text-[var(--text-secondary)]">{item.body}</p>
               </div>
             ))}
           </div>
@@ -88,7 +88,7 @@ export default function AboutPage() {
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <div className={SPLIT}>
           <h2 className={H2}>{DETAILS.heading}</h2>
-          <dl className="font-mono text-sm">
+          <dl className="font-mono text-body">
             {DETAILS.rows.map((row) => (
               <div key={row.label} className="flex justify-between gap-4 py-3 border-b border-[var(--border-subtle)]">
                 <dt className="text-[var(--text-muted)]">{row.label}</dt>
@@ -101,7 +101,7 @@ export default function AboutPage() {
 
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-24 text-center max-w-2xl`}>
-          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-3">
             {CTA.heading}
           </h2>
           <p className="text-[var(--text-secondary)] mb-8">{CTA.body}</p>
@@ -111,7 +111,7 @@ export default function AboutPage() {
             </Button>
             <Link
               to={CTA.secondary.to}
-              className="text-sm text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
+              className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
             >
               {CTA.secondary.label} →
             </Link>

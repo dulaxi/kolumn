@@ -32,7 +32,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
     <div className="w-full mt-6">
       {/* Section label — same 14px secondary label as Checklist; no rule. */}
       <div className="flex items-center h-7 mb-1">
-        <h3 className="text-sm font-normal text-[var(--text-secondary)]">Files</h3>
+        <h3 className="text-body font-normal text-[var(--text-secondary)]">Files</h3>
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3 mt-1">
         {attachmentItems.map((file) => {
@@ -47,11 +47,11 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
                 aria-label={`${file.file_name}, ${ext}`}
               >
                 <div className="flex flex-col gap-1 min-h-0">
-                  <h3 className="text-[12px] break-words text-[var(--text-primary)] line-clamp-3">
+                  <h3 className="text-caption break-words text-[var(--text-primary)] line-clamp-3">
                     {file.file_name}
                   </h3>
                   {file.file_size > 0 && (
-                    <p className="text-xs line-clamp-1 break-words text-[var(--text-muted)]">
+                    <p className="text-caption line-clamp-1 break-words text-[var(--text-muted)]">
                       {formatFileSize(file.file_size)}
                     </p>
                   )}
@@ -60,7 +60,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
                   <div className="relative flex flex-row items-center gap-1 justify-between">
                     <div className="flex flex-row gap-1 shrink min-w-0">
                       <div className="min-w-0 h-[18px] flex flex-row items-center justify-center gap-0.5 px-1 rounded-md bg-[var(--surface-card)] font-medium">
-                        <p className="uppercase truncate text-[var(--text-secondary)] text-[11px] leading-[13px]">{ext}</p>
+                        <p className="uppercase truncate text-[var(--text-secondary)] text-micro leading-[13px]">{ext}</p>
                       </div>
                     </div>
                   </div>

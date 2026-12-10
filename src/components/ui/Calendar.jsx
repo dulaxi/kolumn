@@ -31,7 +31,7 @@ export default function Calendar({ value, onChange }) {
         >
           <CaretLeft />
         </button>
-        <span className="text-sm font-medium text-[var(--text-primary)]">
+        <span className="text-body font-medium text-[var(--text-primary)]">
           {format(viewMonth, 'MMMM yyyy')}
         </span>
         <button
@@ -47,7 +47,7 @@ export default function Calendar({ value, onChange }) {
       {/* Weekday labels */}
       <div className="grid grid-cols-7 mb-1">
         {days.slice(0, 7).map((d) => (
-          <span key={d.toISOString()} className="h-6 flex items-center justify-center text-xs font-medium uppercase tracking-wide text-[var(--text-faint)]">
+          <span key={d.toISOString()} className="h-6 flex items-center justify-center text-caption font-medium uppercase tracking-wide text-[var(--text-faint)]">
             {format(d, 'EEEEEE')}
           </span>
         ))}
@@ -67,7 +67,7 @@ export default function Calendar({ value, onChange }) {
               aria-label={format(day, 'PPPP')}
               aria-pressed={!!isSelected}
               className={[
-                'h-8 w-8 mx-auto rounded-md flex items-center justify-center text-[13px] tabular-nums transition-colors cursor-pointer',
+                'h-8 w-8 mx-auto rounded-md flex items-center justify-center text-footnote tabular-nums transition-colors cursor-pointer',
                 isSelected
                   ? 'bg-[var(--color-mauve-cream)] font-medium text-[var(--text-primary)]'
                   : today

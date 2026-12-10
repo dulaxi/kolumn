@@ -12,7 +12,7 @@ import KolumnLockup from './KolumnLockup'
 function Message({ text, onRetry }) {
   return (
     <div role="alert" className="px-2">
-      <p className="text-sm text-[var(--text-muted)]">{text}</p>
+      <p className="text-body text-[var(--text-muted)]">{text}</p>
       <Button variant="secondary" size="sm" onClick={onRetry} className="mt-2">
         Try again
       </Button>

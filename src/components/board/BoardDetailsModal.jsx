@@ -65,8 +65,8 @@ export default function BoardDetailsModal({ board, onClose }) {
       >
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-7">Board details</h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <h2 className="text-heading font-[550] text-[var(--text-primary)] leading-7">Board details</h2>
+            <p className="mt-1 text-body text-[var(--text-secondary)]">
               The name and icon shown in the sidebar.
             </p>
           </div>
@@ -80,7 +80,7 @@ export default function BoardDetailsModal({ board, onClose }) {
           </button>
         </div>
 
-        <label htmlFor="board-name" className="mt-5 block text-sm font-medium text-[var(--text-secondary)]">
+        <label htmlFor="board-name" className="mt-5 block text-body font-medium text-[var(--text-secondary)]">
           Name
         </label>
         {/* Same row as Create board: icon button beside the field. */}

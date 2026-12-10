@@ -58,7 +58,7 @@ describe('InlineNotice grammar upgrade', () => {
       const { container, unmount } = render(<InlineNotice variant={v}>X</InlineNotice>)
       const cn = container.querySelector('[role]').className
       expect(cn).toContain('border-[var(--border-default)]')
-      expect(cn).toContain('text-sm')
+      expect(cn).toContain('text-body')
       expect(cn).toContain('text-[var(--text-secondary)]')
       expect(cn).not.toMatch(/\bbg-|font-mono/)
       unmount()

@@ -17,17 +17,17 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
     >
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-6">Archived tasks</h2>
+          <h2 className="text-heading font-[550] text-[var(--text-primary)] leading-6">Archived tasks</h2>
           <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
             <X />
           </button>
         </div>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        <p className="mt-1 text-body text-[var(--text-secondary)]">
           Hidden from the board. Restore puts a task back in its column.
         </p>
 
         {archivedCards.length === 0 ? (
-          <p className="mt-6 mb-2 text-sm text-[var(--text-muted)] text-center">No archived tasks.</p>
+          <p className="mt-6 mb-2 text-body text-[var(--text-muted)] text-center">No archived tasks.</p>
         ) : (
           <ul className="mt-4 -mx-2.5 flex flex-col gap-0.5 max-h-[60vh] overflow-y-auto subtle-scrollbar">
             {archivedCards.map((card) => (
@@ -36,8 +36,8 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                 className="group flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-[var(--fill-ghost-hover)] focus-within:bg-[var(--fill-ghost-hover)]"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-[450] text-[var(--text-primary)] truncate">{card.title}</p>
-                  <p className="text-xs text-[var(--text-muted)] truncate">
+                  <p className="text-body font-[450] text-[var(--text-primary)] truncate">{card.title}</p>
+                  <p className="text-caption text-[var(--text-muted)] truncate">
                     {columns[card.column_id]?.title || 'Unknown section'}
                   </p>
                 </div>

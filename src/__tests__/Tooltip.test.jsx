@@ -98,7 +98,7 @@ describe('Tooltip — claude.ai style (2026-12-09)', () => {
     fireEvent.mouseEnter(screen.getByRole('button'))
     act(() => { vi.advanceTimersByTime(10) })
     const tip = screen.getByRole('tooltip')
-    expect(tip.className).toContain('text-[13px]')
+    expect(tip.className).toContain('text-footnote')
     expect(tip.className).toContain('font-normal')
     expect(tip.className).toContain('shadow-sm')
     expect(tip.querySelector('[aria-hidden]')).toBeNull()

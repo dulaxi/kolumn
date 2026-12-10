@@ -40,7 +40,7 @@ function CodeCopyButton({ getText }) {
 
 const components = {
   h3: ({ children }) => (
-    <h3 className="text-[16px] text-[var(--text-primary)] mt-4 mb-1.5" style={{ fontFamily: 'var(--font-logo)', fontWeight: 500 }}>
+    <h3 className="text-reading text-[var(--text-primary)] mt-4 mb-1.5" style={{ fontFamily: 'var(--font-logo)', fontWeight: 500 }}>
       {children}
     </h3>
   ),
@@ -62,7 +62,7 @@ const components = {
     const isBlock = Boolean(className) || text.includes('\n') || text.length === 0
     if (!isBlock) {
       return (
-        <code className="bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[13px] font-mono">
+        <code className="bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-footnote font-mono">
           {children}
         </code>
       )
@@ -70,14 +70,14 @@ const components = {
     return (
       <div className="relative group/code my-3">
         <CodeCopyButton getText={() => text} />
-        <pre className="bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-4 py-3.5 rounded-[10px] text-[13px] font-mono leading-relaxed overflow-x-auto">
+        <pre className="bg-[var(--surface-raised)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-4 py-3.5 rounded-[10px] text-footnote font-mono leading-relaxed overflow-x-auto">
           <code className={className}>{children}</code>
         </pre>
       </div>
     )
   },
   table: ({ children }) => (
-    <table className="w-full border-collapse my-3 text-[13px]">{children}</table>
+    <table className="w-full border-collapse my-3 text-footnote">{children}</table>
   ),
   th: ({ children }) => (
     <th className="text-left font-semibold text-[var(--text-primary)] px-2.5 py-1.5 border-b border-[var(--border-default)]">

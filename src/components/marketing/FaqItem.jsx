@@ -24,7 +24,7 @@ export default function FaqItem({ question, answer, index }) {
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between gap-4 py-7 sm:py-8 text-left group cursor-pointer"
       >
-        <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] tracking-tight leading-snug">
+        <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] tracking-tight leading-snug">
           {question}
         </h3>
         <span
@@ -41,7 +41,7 @@ export default function FaqItem({ question, answer, index }) {
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">
-          <p className="pb-7 sm:pb-8 pr-10 text-[17px] leading-[1.6] text-[var(--text-secondary)]">
+          <p className="pb-7 sm:pb-8 pr-10 text-reading leading-[1.6] text-[var(--text-secondary)]">
             {answer}
           </p>
         </div>

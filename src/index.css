@@ -6,6 +6,29 @@
   --font-mono: 'JetBrains Mono', Menlo, monospace;
   --font-logo: 'Clash Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
+  /* Type roles (DESIGN.md §2, decided 2026-12-09). Tailwind's default
+     text scale is cleared: every size names what the text is for, and a
+     role carries its own leading. An element's leading-* class still wins. */
+  --text-*: initial;
+  --text-micro: 11px;       /* badges, eyebrows */
+  --text-micro--line-height: 16px;
+  --text-caption: 12px;     /* mono chrome, captions, second lines */
+  --text-caption--line-height: 16px;
+  --text-footnote: 13px;    /* dense UI, tooltips, field errors */
+  --text-footnote--line-height: 18px;
+  --text-body: 14px;        /* default UI and body text */
+  --text-body--line-height: 20px;
+  --text-prose: 15px;       /* chat and long-form reading in the app */
+  --text-prose--line-height: 22px;
+  --text-reading: 16px;     /* large controls, marketing small copy */
+  --text-reading--line-height: 24px;
+  --text-heading: 20px;     /* section and dialog headings */
+  --text-heading--line-height: 28px;
+  --text-page-title: 24px;  /* page titles */
+  --text-page-title--line-height: 32px;
+  --text-hero: 32px;        /* home greeting, big numbers */
+  --text-hero--line-height: 40px;
+
   /* Marketing page layout & type (DESIGN.md §9, claude.com structure,
      decided 2026-12-07). Fluid: clamp(min, min + slope·(100vw − 20rem), max)
      interpolates between 320px and 1440px wide; slope = Δpx / 1120. */
@@ -14,21 +37,21 @@
   /* Space between the nav and an inner page's first heading. The landing
      page has its own hero and does not use it. */
   --hero-top: clamp(7.5rem, calc(7.5rem + (100vw - 20rem) * 0.03214), 9.75rem); /* 120 → 156 */
-  /* h1 by page type: display = landing + index pages, title = inner pages,
-     article = blog posts and tutorials. Help articles stay at a fixed 36. */
-  --text-display: clamp(2.625rem, calc(2.625rem + (100vw - 20rem) * 0.02679), 4.5rem); /* 42 → 72 */
-  --text-display--line-height: 1.08;
-  --text-title: clamp(2.375rem, calc(2.375rem + (100vw - 20rem) * 0.02321), 4rem); /* 38 → 64 */
-  --text-title--line-height: 1.1;
-  --text-article: clamp(2.1875rem, calc(2.1875rem + (100vw - 20rem) * 0.01518), 3.25rem); /* 35 → 52 */
-  --text-article--line-height: 1.2;
-  --text-section: clamp(2.125rem, calc(2.125rem + (100vw - 20rem) * 0.01607), 3.25rem); /* h2 34 → 52 */
-  --text-section--line-height: 1.15;
+  /* Marketing type (text-mk-*). h1 by page type: display = landing + index pages, title = inner pages,
+     article = blog posts and tutorials. Help articles use the app's text-hero (32; owner pick 2026-12-09). */
+  --text-mk-display: clamp(2.625rem, calc(2.625rem + (100vw - 20rem) * 0.02679), 4.5rem); /* 42 → 72 */
+  --text-mk-display--line-height: 1.08;
+  --text-mk-title: clamp(2.375rem, calc(2.375rem + (100vw - 20rem) * 0.02321), 4rem); /* 38 → 64 */
+  --text-mk-title--line-height: 1.1;
+  --text-mk-article: clamp(2.1875rem, calc(2.1875rem + (100vw - 20rem) * 0.01518), 3.25rem); /* 35 → 52 */
+  --text-mk-article--line-height: 1.2;
+  --text-mk-section: clamp(2.125rem, calc(2.125rem + (100vw - 20rem) * 0.01607), 3.25rem); /* h2 34 → 52 */
+  --text-mk-section--line-height: 1.15;
   /* Marketing running text: lead under a heading, and section copy. */
-  --text-lead: 1.25rem;     /* 20 */
-  --text-lead--line-height: 1.6;
-  --text-copy: 1.0625rem;   /* 17 */
-  --text-copy--line-height: 1.6;
+  --text-mk-lead: 1.25rem;     /* 20 */
+  --text-mk-lead--line-height: 1.6;
+  --text-mk-copy: 1.0625rem;   /* 17 */
+  --text-mk-copy--line-height: 1.6;
   /* Plan cards scale like claude.com's: radius 16.5 (390) → 24 (1440),
      padding 24 (600) → 32 (1440). */
   --plan-card-radius: clamp(1.03125rem, calc(1.03125rem + (100vw - 24.375rem) * 0.00714), 1.5rem);

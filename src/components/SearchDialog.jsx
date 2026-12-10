@@ -160,7 +160,7 @@ export default function SearchDialog({ open, onClose }) {
             onKeyDown={handleKeyDown}
             placeholder="Search"
             aria-label="Search boards and cards"
-            className="flex-1 h-7 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-sm"
+            className="flex-1 h-7 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-body"
           />
           <button type="button" onClick={onClose} aria-label="Close search" className={ICON_BTN}>
             <X />
@@ -175,7 +175,7 @@ export default function SearchDialog({ open, onClose }) {
               role="tab"
               aria-selected={scope === value}
               onClick={() => { setScope(value); inputRef.current?.focus() }}
-              className={`h-7 px-2.5 rounded-lg text-sm font-[450] cursor-pointer transition-colors ${
+              className={`h-7 px-2.5 rounded-lg text-body font-[450] cursor-pointer transition-colors ${
                 scope === value
                   ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                   : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
@@ -211,13 +211,13 @@ export default function SearchDialog({ open, onClose }) {
               )}
             </>
           ) : (
-            <div className="text-center py-8 text-sm text-[var(--text-muted)]">
+            <div className="text-center py-8 text-body text-[var(--text-muted)]">
               {query.trim().length >= 2 || scope === 'boards' ? 'No results found' : 'Type to search cards'}
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-5 pl-6 pr-4 h-[42px] border-t border-[var(--border-default)] text-xs text-[var(--text-muted)]">
+        <div className="flex items-center gap-5 pl-6 pr-4 h-[42px] border-t border-[var(--border-default)] text-caption text-[var(--text-muted)]">
           <Hint label="Close"><Kbd>Esc</Kbd></Hint>
           <Hint label="Change type"><Kbd>←</Kbd><Kbd>→</Kbd></Hint>
           <Hint label="Navigate"><Kbd>↑</Kbd><Kbd>↓</Kbd></Hint>
@@ -232,7 +232,7 @@ export default function SearchDialog({ open, onClose }) {
 // --fill-secondary, 6px radius, no border. Was a 4px outlined box.
 function Kbd({ children }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-[var(--fill-secondary)] px-[5px] font-sans text-xs leading-none text-[var(--text-secondary)]">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-[var(--fill-secondary)] px-[5px] font-sans text-caption leading-none text-[var(--text-secondary)]">
       {children}
     </kbd>
   )
@@ -245,7 +245,7 @@ function Hint({ label, children }) {
 function ResultGroup({ label, children }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="px-3.5 pt-3 pb-2 text-xs text-[var(--text-muted)]">{label}</div>
+      <div className="px-3.5 pt-3 pb-2 text-caption text-[var(--text-muted)]">{label}</div>
       {children}
     </div>
   )
@@ -256,7 +256,7 @@ function ResultRow({ selected, onClick, icon, meta, children }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full h-9 text-left px-3 rounded-lg flex items-center gap-3 cursor-pointer text-sm ${
+      className={`w-full h-9 text-left px-3 rounded-lg flex items-center gap-3 cursor-pointer text-body ${
         selected
           ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
           : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
@@ -265,7 +265,7 @@ function ResultRow({ selected, onClick, icon, meta, children }) {
       {/* Ink at 20px like claude.ai's rows (and DESIGN.md §5: never a muted icon). */}
       <span className="shrink-0 text-[var(--text-primary)] flex">{icon}</span>
       <span className="truncate flex-1 min-w-0">{children}</span>
-      {meta && <span className="text-sm text-[var(--text-muted)] shrink-0">{meta}</span>}
+      {meta && <span className="text-body text-[var(--text-muted)] shrink-0">{meta}</span>}
       {selected && <Kbd>↵</Kbd>}
     </button>
   )

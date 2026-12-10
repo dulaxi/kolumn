@@ -3,10 +3,10 @@ import { avatarColorClasses, getInitials } from '../../utils/formatting'
 const SIZE_CLASSES = {
   // xs is 16px: two letters would need 8px, under the 11px floor, so it
   // shows one initial at 11px (2026-12-09 drift sweep).
-  xs: 'w-4 h-4 text-[11px]',
+  xs: 'w-4 h-4 text-micro',
   sm: 'w-5 h-5 text-[9px]',
   md: 'w-6 h-6 text-[10px]',
-  lg: 'w-8 h-8 text-xs',
+  lg: 'w-8 h-8 text-caption',
 }
 
 export default function Avatar({ name, size = 'sm', className = '', children, ringed = false, ringColor = 'ring-[var(--surface-card)]' }) {

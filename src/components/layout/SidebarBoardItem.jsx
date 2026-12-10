@@ -54,7 +54,7 @@ export default function SidebarBoardItem({
   return (
     <div
       onClick={() => onSelect?.(board.id)}
-      className={`touch-row flex items-center justify-between w-full h-8 py-1.5 px-2 rounded-lg text-sm font-[450] transition-colors duration-75 group cursor-pointer overflow-hidden relative ${
+      className={`touch-row flex items-center justify-between w-full h-8 py-1.5 px-2 rounded-lg text-body font-[450] transition-colors duration-75 group cursor-pointer overflow-hidden relative ${
         active
           ? 'text-[var(--text-primary)] bg-[var(--color-mauve-cream)]'
           : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
@@ -96,7 +96,7 @@ export default function SidebarBoardItem({
             }}
             onBlur={onCommitRename}
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 text-sm bg-[var(--surface-card)] border border-[var(--border-default)] rounded-md px-1.5 py-0.5 focus:outline-none focus:border-[var(--border-focus)] min-w-0"
+            className="flex-1 text-body bg-[var(--surface-card)] border border-[var(--border-default)] rounded-md px-1.5 py-0.5 focus:outline-none focus:border-[var(--border-focus)] min-w-0"
           />
         ) : (
           /* The mask goes on this wrapper, not on the text. The wrapper is

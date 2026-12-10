@@ -59,8 +59,8 @@ export default function UpdatePasswordPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="flex justify-center mb-3"><KolumnLockup text={20} /></div>
-          <h1 className="text-[26px] font-light tracking-tight text-[var(--text-primary)] font-logo">Set new password</h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">Enter your new password below</p>
+          <h1 className="text-page-title font-light tracking-tight text-[var(--text-primary)] font-logo">Set new password</h1>
+          <p className="text-body text-[var(--text-secondary)] mt-1">Enter your new password below</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-[var(--surface-card)] border border-[var(--border-default)] rounded-xl p-6 shadow-sm space-y-4">
@@ -69,7 +69,7 @@ export default function UpdatePasswordPage() {
           )}
 
           <div>
-            <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">New password</label>
+            <label className="text-caption font-medium text-[var(--text-secondary)] mb-1 block">New password</label>
             <Input variant="bordered"
               type="password"
               value={password}
@@ -84,7 +84,7 @@ export default function UpdatePasswordPage() {
           </div>
 
           <div>
-            <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Confirm password</label>
+            <label className="text-caption font-medium text-[var(--text-secondary)] mb-1 block">Confirm password</label>
             <Input variant="bordered"
               type="password"
               value={confirm}

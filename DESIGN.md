@@ -140,8 +140,34 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 - Readability beats character for body text. Personality lives in the
   headings, the mono chrome and the palette — not the body face. Test any
   typeface change at dense 13px UI first.
-- Common UI sizes: 11px (micro / eyebrow), 12px (mono chrome, captions),
-  13px (default UI), 14–15px (body, chat).
+- **Type roles** (decided 2026-12-09, design-system foundation). Every
+  text size is a named role that carries its own line height; the class
+  says what the text is for. Tokens live in `src/index.css` `@theme`.
+
+  | Class | Size / leading | Use |
+  |---|---|---|
+  | `text-micro` | 11 / 16 | badges, eyebrows, counts |
+  | `text-caption` | 12 / 16 | mono chrome, captions, a row's second line |
+  | `text-footnote` | 13 / 18 | dense UI, tooltips, field errors |
+  | `text-body` | 14 / 20 | default UI and body text |
+  | `text-prose` | 15 / 22 | chat and long reading in the app |
+  | `text-reading` | 16 / 24 | large controls, marketing small copy |
+  | `text-heading` | 20 / 28 | section and dialog headings, error/404 titles |
+  | `text-page-title` | 24 / 32 | page titles |
+  | `text-hero` | 32 / 40 | the home greeting, big numbers |
+
+  Marketing keeps its fluid sizes under an `mk-` prefix (values unchanged):
+  `text-mk-display`, `text-mk-title`, `text-mk-article`, `text-mk-section`,
+  `text-mk-lead`, `text-mk-copy` (§9).
+- **Tailwind's default text scale is cleared** (`--text-*: initial`):
+  `text-xs`…`text-6xl` no longer exist, and a raw `text-[Npx]` or inline
+  `fontSize` fails `typeRoles.test.js` unless it is in
+  `src/__tests__/designSystemAllowList.js` with a reason (avatar initials,
+  HeroAnimation's mock, glyph/logo sizing). An element's own `leading-*`
+  class still beats the role's leading. Off-scale sizes were mapped by the
+  owner's picks (17→reading, 18/19/22→heading, 21→mk-lead, 26→page-title,
+  28/30/36→hero, legal h1→mk-article, landing h1→mk-display, greeting→hero).
+  The migration codemod is `scripts/codemods/type-roles.mjs`.
 - Copy voice: sentence case, no exclamation marks, short declaratives.
 - **Nothing under 11px** (2026-12-09 sweep, measured on claude.ai). Count
   badges are 11px w500 in an 18px pill (claude.ai's "Preview" badge); menu
@@ -239,12 +265,12 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     13px board count. Claude's own header-row version was built first and
     replaced the same day.
   - *404 follows claude.ai's* (measured 2026-12-09, light only): the logo
-    pinned 24px from the top, no "404" eyebrow, 22/28 display-font title,
+    pinned 24px from the top, no "404" eyebrow, 20/28 (`text-heading`; 22 until the type-role picks) display-font title,
     14/20 secondary body at 448px, one 40px "Back to Dashboard" button.
     Klay stays where Claude draws a compass.
   - *The error screen is the 404's family* (`ErrorBoundary`, owner's pick
     "option C", 2026-12-09): Klay's `sweep` where the copper alert circle
-    was, the same 22/28 display title and 14/20 secondary body, and two
+    was, the same 20/28 display title and 14/20 secondary body, and two
     40px buttons — Try again, and a ghost "Back to Dashboard" that is a
     plain link (a full load also clears the broken state, and it works
     outside the router). Copper stays the failure colour for toasts and
@@ -420,7 +446,7 @@ Anything else is drift.
 - **Page headers and toolbar controls** (decided 2026-12-07,
   `/sandbox/header-match`, all B — claude.ai Projects / Recents / Artifacts /
   Scheduled / Plugins at 1440):
-  - **Title row is 64px:** the 24px title (`text-2xl leading-8`) sits on its
+  - **Title row is 64px:** the 24px title (`text-page-title leading-8`) sits on its
     bottom line; controls centre on it (`PageHeader` in `headerSlot.jsx`).
     Narrow pages are `max-w-5xl` (1024, 960 of content).
   - **Every header control is 28px**, 8px radius, 14px / weight 450, **no
@@ -495,7 +521,7 @@ Anything else is drift.
     left; attach · ⋮ · close on the right as bare 28px icon buttons with
     20px glyphs. No hairline dividers, no back arrow. Delete sits in the ⋮
     menu as a destructive item (its toast carries Undo).
-  - Title 24px (`text-2xl leading-8`, Clash 425) beside a bare 28px icon
+  - Title 24px (`text-page-title leading-8`, Clash 425) beside a bare 28px icon
     button (`ICON_BTN`, claude.ai's project-icon size; was 32 until
     2026-12-08) — no bordered icon tile.
   - **One property row** under the title: labels, deadline, priority,
@@ -589,7 +615,7 @@ Anything else is drift.
     colour name and drew nothing), decline is `ROW_ICON_BTN`. The create
     dialog uses `DIALOG_TITLE` and filled fields (the description
     textarea matches); colour swatches are round in both pickers.
-  - **`EmptyState`:** title in the heading face, 22px / 425, 28px line;
+  - **`EmptyState`:** title in the heading face, 20px (`text-heading`, 22 before the type-role picks) / 425, 28px line;
     body 14px muted up to 448px; the action 20px below (claude.ai's empty /
     not-found screen).
   - **A muted ghost link:** `Button variant="ghost"` sets its own ink, and
@@ -823,7 +849,7 @@ uses `page-container` — the same box as the nav and footer: max 1440, side
 margin `--page-margin` fluid 32 → 64. Sections are separated by
 `--section-gap` (fluid 96 → 128, as bottom padding: `pb-(--section-gap)`);
 the first section starts `pt-(--hero-top)`. Headings scale with the
-viewport, no breakpoint jumps; section h2 is `text-section` (34 → 52). All
+viewport, no breakpoint jumps; section h2 is `text-mk-section` (34 → 52). All
 are `clamp()` tokens in `@theme`, interpolating between 320 and 1440 wide.
 Full-bleed ink bands use `py-(--section-gap) px-(--page-margin)`.
 Measurements: `docs/design-reference/claude-com-landing.md` (§6 for the
@@ -832,19 +858,19 @@ page types below).
 **Everything else (decided 2026-12-07, all claude.com, picked on
 `/sandbox/match`):**
 
-- **h1 by page type.** `text-display` (42 → 72) on the landing and index
+- **h1 by page type.** `text-mk-display` (42 → 72) on the landing and index
   pages (blog, customers, features, solutions, templates, tutorials,
-  comparisons, support, connectors). `text-title` (38 → 64) on inner pages
+  comparisons, support, connectors). `text-mk-title` (38 → 64) on inner pages
   (pricing, a feature, a solution, a comparison, a template, a customer
-  story, about, careers, security, status, changelog). `text-article`
-  (35 → 52) on blog posts and tutorials. Help articles keep their fixed 36.
+  story, about, careers, security, status, changelog). `text-mk-article`
+  (35 → 52) on blog posts and tutorials. Help articles use `text-hero` (32; owner pick 2026-12-09, was 36).
 - **Space above the h1** on every page but the landing: `--hero-top`,
   120 → 156 below the nav. (The landing has its own hero.)
 - **Landing page** (picked A/B on the live page): the hero keeps its own
   design (headline, sign-in card, animation) inside `max-w-6xl` with
   `px-(--page-margin)`, so its edge lines up with the logo on phones and
   tablets. Every section below it uses the same system as the inner pages:
-  `page-container`, `--section-gap`, `text-section` h2s, `text-lead` intros.
+  `page-container`, `--section-gap`, `text-mk-section` h2s, `text-mk-lead` intros.
   The demo and FAQ sections are `band`s.
 - **Example boards** (landing use cases, solution pages) keep the app's
   290px column and wrap by the width the columns actually need — landing:
@@ -852,12 +878,12 @@ page types below).
   690 → 4 at 1336. Work a new board's switch points out from columns ×
   290 + gaps + padding + `--page-margin`; a stock breakpoint overflowed
   both of these.
-- **Running text.** Lead under a heading `text-lead` (20/32); section and
-  card copy `text-copy` (17/27); 15/24 stays for small print. Column / card
-  titles `text-[19px]` in the heading font.
+- **Running text.** Lead under a heading `text-mk-lead` (20/32); section and
+  card copy `text-mk-copy` (17/27); 15/24 stays for small print. Column / card
+  titles `text-heading` (20; was 19, owner pick 2026-12-09) in the heading font.
 - **Articles** (`src/components/marketing/articleStyles.js`, shared by
-  `Prose` and the tutorial markdown map): body 20/32 (19 on a phone), h2 36
-  (28 phone) with 54 above and 18 below, h3 24, list items 10 apart, link
+  `Prose` and the tutorial markdown map): body 20/32 (`text-heading` with its own `leading-[1.6]`; was 19 on a phone), h2 `text-hero` 32 at every width
+  (was 28 phone / 36; owner pick 2026-12-09) with 54 above and 18 below, h3 24, list items 10 apart, link
   underline offset 3, 640 column.
 - **Cards.** Content cards 24px corners, `p-6 sm:p-8`. Small tiles 16px,
   `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan

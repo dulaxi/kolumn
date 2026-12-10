@@ -493,12 +493,12 @@ function DraftNotes({ elapsed }) {
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
       {/* Serif on purpose: this tile imitates a third-party notes app, not Kolumn. */}
       <h3
-        className="text-lg sm:text-xl text-[#1B1B18] tracking-tight leading-tight"
+        className="text-heading text-[#1B1B18] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300 }}
       >
         {DRAFT_TITLE}
       </h3>
-      <div className="flex flex-col gap-1.5 text-xs sm:text-sm text-[var(--text-secondary)] font-sans">
+      <div className="flex flex-col gap-1.5 text-caption sm:text-body text-[var(--text-secondary)] font-sans">
         <p className="leading-snug">{DRAFT_STATIC_LINE}</p>
         {linesTyped.map((text, i) => {
           if (!text) return null
@@ -523,12 +523,12 @@ function MirrorNotes({ lineOpacities }) {
   return (
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
       <h3
-        className="text-lg sm:text-xl text-[#1B1B18] tracking-tight leading-tight"
+        className="text-heading text-[#1B1B18] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300, opacity: lineOpacities[0] }}
       >
         {DRAFT_TITLE}
       </h3>
-      <div className="flex flex-col gap-1.5 text-xs sm:text-sm text-[var(--text-secondary)] font-sans">
+      <div className="flex flex-col gap-1.5 text-caption sm:text-body text-[var(--text-secondary)] font-sans">
         <p className="leading-snug" style={{ opacity: lineOpacities[1] }}>{DRAFT_STATIC_LINE}</p>
         {DRAFT_LINES.map((line, i) => (
           <p key={i} className="leading-snug" style={{ opacity: lineOpacities[2 + i] }}>{line}</p>
@@ -563,18 +563,18 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
         <div className="flex min-w-0 grow flex-col gap-0.5">
           <div className="flex min-w-0 items-center gap-1.5">
             <span
-              className="text-sm font-medium flex-1 ai-shimmer-reveal"
+              className="text-body font-medium flex-1 ai-shimmer-reveal"
               style={{ '--reveal': revealVar }}
             >
               {card.title}
             </span>
             <CheckCircle className={`w-4 h-4 shrink-0 ${checkColor}`} />
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+          <div className="flex items-center gap-1.5 text-caption text-[var(--text-muted)]">
             {card.labels?.length > 0 && card.labels.map((label) => (
               <span
                 key={label.text}
-                className={`text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
+                className={`text-caption font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
               >
                 {label.text}
               </span>
@@ -586,7 +586,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
       {/* Description */}
       {card.description && (
         <p
-          className="line-clamp-2 text-xs leading-relaxed ai-shimmer-reveal"
+          className="line-clamp-2 text-caption leading-relaxed ai-shimmer-reveal"
           style={{ '--reveal': revealVar }}
         >
           {card.description}
@@ -595,16 +595,16 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
 
       {/* Bottom metadata row */}
       {(card.dueDate || card.checklist || card.assignee) && (
-        <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             {card.dueDate && (
-              <span className="font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
+              <span className="font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
                 <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
                 {card.dueDate}
               </span>
             )}
             {card.checklist && (
-              <span className={`font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 ${
+              <span className={`font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 ${
                 checklistComplete
                   ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
                   : 'text-[var(--text-muted)] border-[var(--ink-soft)]/30'
@@ -628,8 +628,8 @@ function AIGeneratedCards({ cardStates }) {
     <div className="pt-5 px-4 flex justify-center select-none">
       <div className="flex flex-col w-full max-w-[290px]">
         <div className="flex items-baseline gap-2 px-0.5 pb-3">
-          <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">to do</h3>
-          <span className="text-xs text-[var(--text-muted)]">{AI_CARDS.length}</span>
+          <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+          <span className="text-caption text-[var(--text-muted)]">{AI_CARDS.length}</span>
         </div>
         <div className="flex flex-col gap-2">
           {AI_CARDS.map((card, idx) => (
@@ -716,7 +716,7 @@ function SlackThread({ elapsed }) {
       <div className="pb-2 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-1.5">
           <ChatsCircle className="w-3.5 h-3.5 text-[#616061]" weight="regular" />
-          <span className="text-[13px] font-semibold text-[#1D1C1D]">Team chat — prod incident</span>
+          <span className="text-footnote font-semibold text-[#1D1C1D]">Team chat — prod incident</span>
         </div>
       </div>
 
@@ -741,22 +741,22 @@ function SlackThread({ elapsed }) {
                 /* Circular letter avatar — chat-app convention (vs Notes's
                    square documents). Mauve-wash bg + ink letter, sender's
                    first character. */
-                <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center bg-[var(--color-mauve-wash)] text-[var(--text-primary)] text-[11px] font-semibold border border-[var(--border-default)]">
+                <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center bg-[var(--color-mauve-wash)] text-[var(--text-primary)] text-micro font-semibold border border-[var(--border-default)]">
                   {msg.sender.charAt(0)}
                 </div>
               )}
               <div className="flex-1 min-w-0 flex flex-col items-start">
                 {!isGrouped && (
                   <div className="flex items-baseline gap-2 mb-1">
-                    <span className="text-[12px] font-semibold text-[#1D1C1D]">{msg.sender}</span>
-                    <span className="text-[10px] text-[#616061]">{msg.timestamp}</span>
+                    <span className="text-caption font-semibold text-[#1D1C1D]">{msg.sender}</span>
+                    <span className="text-micro text-[#616061]">{msg.timestamp}</span>
                   </div>
                 )}
                 {/* Chat bubble — rounded rect with sharper top-left corner
                     (tail-style toward the avatar). Light sand fill makes
                     the panel feel like a chat app, not a notes/email feed. */}
                 <div className="inline-block max-w-full bg-white border border-[#E8E4DD] rounded-2xl rounded-tl-md px-3 py-2 shadow-[0_1px_2px_rgba(27,27,24,0.04)]">
-                  <p className="text-[12px] text-[#1D1C1D] leading-relaxed break-words">
+                  <p className="text-caption text-[#1D1C1D] leading-relaxed break-words">
                     {renderMessageText(msg.text, msg.mentions)}
                   </p>
                 </div>
@@ -776,8 +776,8 @@ function SlackExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">to do</h3>
-            <span className="text-xs text-[var(--text-muted)]">{CHAT_AI_CARDS.length}</span>
+            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <span className="text-caption text-[var(--text-muted)]">{CHAT_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
             {CHAT_AI_CARDS.map((card, idx) => (
@@ -808,7 +808,7 @@ function SlackChrome() {
       <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
       <div className="flex items-center gap-1.5 ml-3">
         <ClipboardText size={14} weight="regular" className="text-[#5F6368]" />
-        <span className="text-[11px] font-semibold text-[#5F6368] tracking-tight">Pasted chat</span>
+        <span className="text-micro font-semibold text-[#5F6368] tracking-tight">Pasted chat</span>
       </div>
     </div>
   )
@@ -899,7 +899,7 @@ function TranscriptChrome() {
       <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
       <div className="flex items-center gap-1.5 ml-3 text-[#5F6368]">
         <LiveAudioBars size={11} />
-        <span className="text-[11px] font-semibold tracking-tight">Live transcript</span>
+        <span className="text-micro font-semibold tracking-tight">Live transcript</span>
         <span className="w-1.5 h-1.5 rounded-full bg-[#E03B3B] animate-pulse ml-1" />
       </div>
     </div>
@@ -912,9 +912,9 @@ function TranscriptThread() {
       <div className="pb-2 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-1.5">
           <Microphone className="w-3.5 h-3.5 text-[#616061]" weight="regular" />
-          <span className="text-[13px] font-semibold text-[#1D1C1D]">Marketing meeting · Q2 campaign</span>
+          <span className="text-footnote font-semibold text-[#1D1C1D]">Marketing meeting · Q2 campaign</span>
           <span className="w-1.5 h-1.5 rounded-full bg-[#E03B3B] animate-pulse ml-1.5" />
-          <span className="text-[10px] font-semibold text-[#E03B3B] tracking-wide">REC</span>
+          <span className="text-micro font-semibold text-[#E03B3B] tracking-wide">REC</span>
         </div>
       </div>
       <div className="flex flex-col gap-3 pt-1">
@@ -923,10 +923,10 @@ function TranscriptThread() {
           return (
             <div key={idx} className="flex flex-col">
               <div className="flex items-baseline gap-2 mb-1">
-                <span className="text-[12px] font-semibold text-[#1D1C1D]">{para.speaker}</span>
-                <span className="text-[10px] text-[#616061] font-mono">{para.timestamp}</span>
+                <span className="text-caption font-semibold text-[#1D1C1D]">{para.speaker}</span>
+                <span className="text-micro text-[#616061] font-mono">{para.timestamp}</span>
               </div>
-              <p className="text-[12px] text-[#1D1C1D] leading-relaxed break-words">
+              <p className="text-caption text-[#1D1C1D] leading-relaxed break-words">
                 {renderMessageText(para.text, para.mentions)}
                 {isLast && (
                   /* Live-transcription caret — sits at the end of the last
@@ -949,8 +949,8 @@ function TranscriptExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">to do</h3>
-            <span className="text-xs text-[var(--text-muted)]">{TRANSCRIPT_AI_CARDS.length}</span>
+            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <span className="text-caption text-[var(--text-muted)]">{TRANSCRIPT_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
             {TRANSCRIPT_AI_CARDS.map((card, idx) => (
@@ -1062,21 +1062,21 @@ function GmailEmailBody({ elapsed }) {
   return (
     <div className="px-5 sm:px-6 pt-4 sm:pt-5 flex flex-col gap-3 select-none h-full">
       {/* Subject line */}
-      <h3 className="text-[15px] font-normal text-[#202124] leading-tight">Board deck gaps — need tonight</h3>
+      <h3 className="text-prose font-normal text-[#202124] leading-tight">Board deck gaps — need tonight</h3>
       {/* Sender row */}
       <div className="flex items-start gap-2.5 pb-2 border-b border-[#E8E8E8]">
-        <span className="w-7 h-7 rounded-full bg-[#1A73E8] shrink-0 flex items-center justify-center text-[11px] font-semibold text-white">S</span>
+        <span className="w-7 h-7 rounded-full bg-[#1A73E8] shrink-0 flex items-center justify-center text-micro font-semibold text-white">S</span>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="text-[12px] font-semibold text-[#202124]">Sam Okoye</span>
-            <span className="text-[10px] text-[#5F6368]">&lt;sam@northstar.co&gt;</span>
-            <span className="ml-auto text-[10px] text-[#5F6368]">4:42 PM</span>
+            <span className="text-caption font-semibold text-[#202124]">Sam Okoye</span>
+            <span className="text-micro text-[#5F6368]">&lt;sam@northstar.co&gt;</span>
+            <span className="ml-auto text-micro text-[#5F6368]">4:42 PM</span>
           </div>
-          <div className="text-[10px] text-[#5F6368]">to me, jamie, aaron</div>
+          <div className="text-micro text-[#5F6368]">to me, jamie, aaron</div>
         </div>
       </div>
       {/* Email body */}
-      <div className="flex flex-col gap-2 text-[12px] text-[#202124] leading-relaxed">
+      <div className="flex flex-col gap-2 text-caption text-[#202124] leading-relaxed">
         <p>Hey team,</p>
         <p className="leading-relaxed">{renderedParts}</p>
         <p className="text-[#5F6368]">— Sam</p>
@@ -1092,8 +1092,8 @@ function GmailExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">to do</h3>
-            <span className="text-xs text-[var(--text-muted)]">{GMAIL_AI_CARDS.length}</span>
+            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <span className="text-caption text-[var(--text-muted)]">{GMAIL_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
             {GMAIL_AI_CARDS.map((card, idx) => (
@@ -1124,7 +1124,7 @@ function GmailChrome() {
       <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
       <div className="flex items-center gap-1.5 ml-3">
         <ClipboardText size={14} weight="regular" className="text-[#5F6368]" />
-        <span className="text-[11px] font-semibold text-[#5F6368] tracking-tight">Pasted email</span>
+        <span className="text-micro font-semibold text-[#5F6368] tracking-tight">Pasted email</span>
       </div>
     </div>
   )
@@ -1205,7 +1205,7 @@ function DemoSlider() {
                 style={{ color: idx === activeIdx ? 'var(--btn-primary-text)' : slide.color || 'var(--text-secondary)' }}
               />
             </div>
-            <span className={`text-[11px] font-medium transition-colors duration-200 ${
+            <span className={`text-micro font-medium transition-colors duration-200 ${
               idx === activeIdx ? 'text-[var(--text-primary)]' : 'text-[var(--color-stone)]'
             }`}>
               {slide.label}
@@ -1375,7 +1375,7 @@ function HeroAuthCard() {
             type="button"
             onClick={handleGoogle}
             disabled={googleSubmitting || submitting}
-            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-[0.6rem] text-[17px] font-normal border-[0.5px] border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-[0.6rem] text-reading font-normal border-[0.5px] border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <GoogleGlyph />
             {googleSubmitting ? 'Redirecting…' : 'Continue with Google'}
@@ -1383,7 +1383,7 @@ function HeroAuthCard() {
 
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-[var(--surface-raised)]" />
-            <span className="text-[11px] tracking-[0.08em] uppercase text-[var(--text-muted)]">or</span>
+            <span className="text-micro tracking-[0.08em] uppercase text-[var(--text-muted)]">or</span>
             <div className="flex-1 h-px bg-[var(--surface-raised)]" />
           </div>
 
@@ -1404,7 +1404,7 @@ function HeroAuthCard() {
                   disabled={checking}
                   error={!!emailError}
                   aria-invalid={!!emailError}
-                  className={`!h-11 !rounded-[0.6rem] !text-base transition-shadow duration-300 ${
+                  className={`!h-11 !rounded-[0.6rem] !text-reading transition-shadow duration-300 ${
                     highlighted
                       ? 'ring-2 ring-[var(--color-olive)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : ''
@@ -1417,19 +1417,19 @@ function HeroAuthCard() {
                 size="lg"
                 loading={checking}
                 loadingText="Checking"
-                className="w-full !h-11 !text-[17px] !rounded-[0.6rem]"
+                className="w-full !h-11 !text-reading !rounded-[0.6rem]"
               >
                 Continue with email
               </Button>
             </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex items-center gap-2 h-11 px-3 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[0.6rem] text-base text-[var(--text-secondary)]">
+              <div className="flex items-center gap-2 h-11 px-3 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-[0.6rem] text-reading text-[var(--text-secondary)]">
                 <span className="truncate flex-1">{email}</span>
                 <button
                   type="button"
                   onClick={() => { setMode('email'); setPassword(''); setError('') }}
-                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] shrink-0"
+                  className="text-caption text-[var(--text-muted)] hover:text-[var(--text-secondary)] shrink-0"
                 >
                   Change
                 </button>
@@ -1441,18 +1441,18 @@ function HeroAuthCard() {
                 placeholder="Enter your password"
                 required
                 autoFocus
-                className="!h-11 !rounded-[0.6rem] !text-base"
+                className="!h-11 !rounded-[0.6rem] !text-reading"
               />
               <Button
                 type="submit"
                 loading={submitting}
                 loadingText="Signing in"
                 size="lg"
-                className="w-full !h-11 !text-[17px] !rounded-[0.6rem]"
+                className="w-full !h-11 !text-reading !rounded-[0.6rem]"
               >
                 Sign in
               </Button>
-              <p className="text-center text-xs text-[var(--text-muted)] pt-1">
+              <p className="text-center text-caption text-[var(--text-muted)] pt-1">
                 Don't have an account?{' '}
                 <Link
                   to="/onboarding"
@@ -1466,7 +1466,7 @@ function HeroAuthCard() {
           )}
         </div>
 
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+        <p className="text-caption text-[var(--text-muted)] leading-relaxed">
           By continuing, you acknowledge Kolumn's{' '}
           <a
             href="/privacy"
@@ -1577,7 +1577,7 @@ export default function LandingPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[var(--surface-page)] flex items-center justify-center">
-        <div className="text-sm text-[var(--text-muted)]">Loading...</div>
+        <div className="text-body text-[var(--text-muted)]">Loading...</div>
       </div>
     )
   }
@@ -1628,13 +1628,13 @@ export default function LandingPage() {
                   - Keep the h1 around 20 characters. The type scale here is
                     the original hero's; a longer line forces it down a step
                     and the hero loses its visual weight. */}
-              <h1 className="font-heading font-normal text-balance text-5xl sm:text-6xl lg:text-[3.5rem] xl:text-6xl text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5">
+              <h1 className="font-heading font-normal text-balance text-mk-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5">
                 Say what needs doing.
               </h1>
               {/* text-balance on both lines, and a non-breaking space inside
                   "To do" — without it the phone breaks the column name in
                   half ("... columns — To / do, Doing, Done."). */}
-              <p className="text-balance text-base sm:text-lg text-[var(--text-secondary)] max-w-lg mb-8 leading-relaxed">
+              <p className="text-balance text-reading sm:text-heading text-[var(--text-secondary)] max-w-lg mb-8 leading-relaxed">
                 Kolumn turns it into cards in columns — To&nbsp;do, Doing, Done.
               </p>
               <HeroAuthCard />
@@ -1669,10 +1669,10 @@ export default function LandingPage() {
       <section className="page-container band py-(--section-gap)">
         {/* Heading + intro centered */}
         <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-4">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-4">
             Notes in, tasks out
           </h2>
-          <p className="text-lead text-[var(--text-secondary)]">
+          <p className="text-mk-lead text-[var(--text-secondary)]">
             Type how you think. Kolumn reads notes, threads, and emails — then drops
             structured tasks on the board.
           </p>
@@ -1689,10 +1689,10 @@ export default function LandingPage() {
           1 → 2 → 3 per row (PlanGrid). */}
       <section className="page-container py-(--section-gap)">
         <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-4">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-4">
             Compare plans
           </h2>
-          <p className="text-lead text-[var(--text-secondary)]">
+          <p className="text-mk-lead text-[var(--text-secondary)]">
             Free for solo and small teams. Pro when you want unlimited AI.
           </p>
         </div>
@@ -1702,7 +1702,7 @@ export default function LandingPage() {
       {/* ─── FAQ ─── */}
       <section className="page-container band py-(--section-gap)">
         <div className="text-center mb-12">
-          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight">
             Frequently asked questions
           </h2>
         </div>

@@ -24,7 +24,7 @@ export default function CustomerStoryPage({ slug: slugProp }) {
   if (!story) {
     return (
       <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
-        <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Story not found</h1>
+        <h1 className="font-heading font-[425] text-hero text-[var(--text-primary)] mb-3">Story not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That story doesn&rsquo;t exist, or the link is wrong.</p>
         <Button asChild size="cta">
           <Link to="/customers">Back to all scenarios</Link>
@@ -39,18 +39,18 @@ export default function CustomerStoryPage({ slug: slugProp }) {
   return (
     <>
       <section className={`${SECTION} pt-16 text-center`}>
-        <nav aria-label="Breadcrumb" className="font-mono text-xs text-[var(--text-muted)] mb-6">
+        <nav aria-label="Breadcrumb" className="font-mono text-caption text-[var(--text-muted)] mb-6">
           <Link to="/customers" className="hover:text-[var(--text-primary)] transition-colors">Customers</Link>
           <span className="mx-1.5">/</span>
           <span className="text-[var(--text-primary)]">{story.name}</span>
         </nav>
 
         <ScenarioTag kind={story.kind} persona={story.persona} className="mb-4" />
-        <h1 className="font-heading font-[425] text-title tracking-tight text-[var(--text-primary)] max-w-[880px] mx-auto mb-4">
+        <h1 className="font-heading font-[425] text-mk-title tracking-tight text-[var(--text-primary)] max-w-[880px] mx-auto mb-4">
           {story.headline}
         </h1>
         {isScenario && (
-          <p className="font-mono text-xs text-[var(--text-muted)] max-w-[560px] mx-auto mb-6">
+          <p className="font-mono text-caption text-[var(--text-muted)] max-w-[560px] mx-auto mb-6">
             This is an illustrative scenario — a composite of how people use Kolumn, not a named customer.
           </p>
         )}
@@ -64,7 +64,7 @@ export default function CustomerStoryPage({ slug: slugProp }) {
 
         <div className="grid md:grid-cols-3 gap-6 mt-8 text-left">
           <div className="border-l border-[var(--border-subtle)] pl-6 py-3">
-            <dl className="font-mono text-xs flex flex-col gap-2">
+            <dl className="font-mono text-caption flex flex-col gap-2">
               <div className="flex justify-between gap-4"><dt className="text-[var(--text-primary)]">Team</dt><dd className="text-[var(--text-muted)]">{story.teamSize}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-[var(--text-primary)]">Work</dt><dd className="text-[var(--text-muted)] text-right">{story.role}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-[var(--text-primary)]">Plan</dt><dd className="text-[var(--text-muted)]">{story.plan}</dd></div>
@@ -73,8 +73,8 @@ export default function CustomerStoryPage({ slug: slugProp }) {
           </div>
           {story.setup.map((item) => (
             <div key={item.label} className="border-l border-[var(--border-subtle)] pl-6 py-3">
-              <p className="font-mono text-xs text-[var(--text-muted)] mb-1">{item.label}</p>
-              <p className="text-[15px] text-[var(--text-primary)] leading-snug">{item.text}</p>
+              <p className="font-mono text-caption text-[var(--text-muted)] mb-1">{item.label}</p>
+              <p className="text-prose text-[var(--text-primary)] leading-snug">{item.text}</p>
             </div>
           ))}
         </div>
@@ -88,7 +88,7 @@ export default function CustomerStoryPage({ slug: slugProp }) {
 
       {related.length > 0 && (
         <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
-          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight text-center mb-8">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight text-center mb-8">
             More scenarios
           </h2>
           <div className={`grid gap-6 ${relatedGridCols(related.length)}`}>
@@ -101,10 +101,10 @@ export default function CustomerStoryPage({ slug: slugProp }) {
 
       <section className="border-t border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-20 text-center`}>
-          <h2 className="font-heading font-[425] text-section tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
+          <h2 className="font-heading font-[425] text-mk-section tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
             Try it on a board of your own
           </h2>
-          <p className="text-lead text-[var(--text-secondary)] mb-8">
+          <p className="text-mk-lead text-[var(--text-secondary)] mb-8">
             Free tier, no card, a board in under a minute. Type the first three tasks into the pill and see what it
             does with them.
           </p>

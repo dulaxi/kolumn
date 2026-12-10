@@ -60,7 +60,7 @@ export default function ChatInput({ onSend, onStop, autoFocus = false, docked = 
         />
         <div className="flex items-center gap-2">
           {blockedHint && (
-            <span aria-live="polite" className="font-mono text-[11px] text-[var(--text-muted)]">
+            <span aria-live="polite" className="font-mono text-micro text-[var(--text-muted)]">
               Waiting for the current reply…
             </span>
           )}

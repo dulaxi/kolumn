@@ -11,7 +11,7 @@ import { TEMPLATES, TEMPLATE_FAQ } from '../../content/templates'
 // Chip row replaces the source's 304px filter rail (12 tiles don't justify one).
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
+const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight'
 
 const CHIP_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -30,10 +30,10 @@ export default function TemplatesPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-10 text-center`}>
-        <h1 className="font-heading font-[425] text-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4">
+        <h1 className="font-heading font-[425] text-mk-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4">
           Boards that start with the right columns
         </h1>
-        <p className="text-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
           Pick a template, get a board with columns and a few starter cards already on it. Rename anything, delete
           anything — it&rsquo;s a normal board from the first second.
         </p>
@@ -42,7 +42,7 @@ export default function TemplatesPage() {
       <section className={`${SECTION} pb-(--section-gap)`} id="gallery">
         <h2 className="sr-only">Templates</h2>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-          <span className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)]">
+          <span className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)]">
             Templates · {TEMPLATES.length}
           </span>
           <SegmentedControl ariaLabel="Filter by use" options={CHIP_OPTIONS} value={use} onChange={setUse} />
@@ -70,11 +70,11 @@ export default function TemplatesPage() {
 
       <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="max-w-3xl mx-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-8">
-          <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)] mb-2">Don&rsquo;t see yours?</p>
-          <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] mb-3">
+          <p className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)] mb-2">Don&rsquo;t see yours?</p>
+          <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)] mb-3">
             Start blank and let the AI lay it out
           </h2>
-          <p className="text-[15px] text-[var(--text-secondary)] leading-relaxed mb-6">
+          <p className="text-prose text-[var(--text-secondary)] leading-relaxed mb-6">
             Type &ldquo;set up a board for a podcast launch&rdquo; into the pill on any board and Kolumn adds the
             first cards for you. Templates are just a head start.
           </p>

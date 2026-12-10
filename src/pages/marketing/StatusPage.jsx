@@ -17,10 +17,10 @@ export default function StatusPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-8`}>
-        <h1 className="font-heading font-[425] text-title text-[var(--text-primary)] tracking-tight mb-4 max-w-xl">
+        <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight mb-4 max-w-xl">
           Kolumn status
         </h1>
-        <p className="text-lead text-[var(--text-secondary)] max-w-xl leading-relaxed">
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl leading-relaxed">
           Kolumn does not yet have live monitoring connected. This page lists what Kolumn depends on so you can tell
           what might be affected — it can&rsquo;t yet tell you whether any of it is actually up.
         </p>
@@ -33,7 +33,7 @@ export default function StatusPage() {
           className={`max-w-[850px] rounded-[10px] border border-[var(--border-default)] px-5 py-3.5 flex items-center gap-3 ${state.washClass}`}
         >
           <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${state.dotClass}`} aria-hidden="true" />
-          <span className="font-heading font-[425] text-xl text-[var(--text-primary)] flex-1">{state.heading}</span>
+          <span className="font-heading font-[425] text-heading text-[var(--text-primary)] flex-1">{state.heading}</span>
         </div>
       </section>
 
@@ -45,10 +45,10 @@ export default function StatusPage() {
             return (
               <div key={component.id} className="px-5 py-4 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-base font-medium text-[var(--text-primary)]">{component.name}</p>
-                  <p className="text-[13px] text-[var(--text-secondary)]">{component.description}</p>
+                  <p className="text-reading font-medium text-[var(--text-primary)]">{component.name}</p>
+                  <p className="text-footnote text-[var(--text-secondary)]">{component.description}</p>
                 </div>
-                <span className="font-mono text-xs text-[var(--text-muted)] shrink-0 flex items-center gap-1.5">
+                <span className="font-mono text-caption text-[var(--text-muted)] shrink-0 flex items-center gap-1.5">
                   <span className={`h-1.5 w-1.5 rounded-full ${componentState.dotClass}`} aria-hidden="true" />
                   {componentState.statusLabel}
                 </span>
@@ -59,21 +59,21 @@ export default function StatusPage() {
       </section>
 
       <section className={`${SECTION} pb-(--section-gap)`}>
-        <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mb-4">
+        <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)] tracking-tight mb-4">
           Past incidents
         </h2>
-        <p className="text-sm text-[var(--text-secondary)] max-w-[850px]">
+        <p className="text-body text-[var(--text-secondary)] max-w-[850px]">
           No incident history is tracked yet. Once a status provider is connected, incidents will be listed here as
           they happen.
         </p>
       </section>
 
       <section className={`${SECTION} pb-16`}>
-        <div className="max-w-[850px] border-t border-[var(--border-subtle)] pt-4 flex items-center justify-between gap-4 text-sm text-[var(--text-muted)]">
+        <div className="max-w-[850px] border-t border-[var(--border-subtle)] pt-4 flex items-center justify-between gap-4 text-body text-[var(--text-muted)]">
           <Link to="/support" className="hover:text-[var(--text-primary)] transition-colors">
             Something else wrong? Visit support
           </Link>
-          <span className="font-mono text-xs">No status provider connected</span>
+          <span className="font-mono text-caption">No status provider connected</span>
         </div>
       </section>
     </>

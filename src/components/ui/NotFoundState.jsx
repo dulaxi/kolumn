@@ -43,7 +43,7 @@ export default function NotFoundState({
       <PixelKlay animation="look" px={klayPx} label="Klay looking around" />
 
       {eyebrow && (
-        <span className="font-mono text-xs tracking-[0.14em] text-[var(--text-muted)] mt-4">
+        <span className="font-mono text-caption tracking-[0.14em] text-[var(--text-muted)] mt-4">
           {eyebrow}
         </span>
       )}
@@ -51,8 +51,8 @@ export default function NotFoundState({
       <h1
         className={
           isPage
-            ? 'font-heading text-[22px] leading-7 font-[425] text-[var(--text-primary)] mt-5 mb-2'
-            : 'text-[15px] font-medium text-[var(--text-primary)] mt-2.5 mb-1'
+            ? 'font-heading text-heading leading-7 font-[425] text-[var(--text-primary)] mt-5 mb-2'
+            : 'text-prose font-medium text-[var(--text-primary)] mt-2.5 mb-1'
         }
       >
         {title}
@@ -61,7 +61,7 @@ export default function NotFoundState({
       {body && (
         <p
           className={`text-balance ${
-            isPage ? 'text-sm leading-5 text-[var(--text-secondary)] mb-6 max-w-[448px]' : 'text-[13px] text-[var(--text-muted)] mb-3.5 max-w-sm'
+            isPage ? 'text-body leading-5 text-[var(--text-secondary)] mb-6 max-w-[448px]' : 'text-footnote text-[var(--text-muted)] mb-3.5 max-w-sm'
           }`}
         >
           {body}

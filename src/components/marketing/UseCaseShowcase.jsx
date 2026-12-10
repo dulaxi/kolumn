@@ -122,7 +122,7 @@ function BoardColumn({ title, cards }) {
       {/* Not a heading. This section has no h2 of its own, so an <h3> here
           would skip a level from the page's h1 — and a fake board's column
           names are part of an illustration, not the document outline. */}
-      <p className="mb-3 font-sans text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+      <p className="mb-3 font-sans text-body font-semibold text-[var(--text-primary)]">{title}</p>
       {/* labelStyle="alt" is the outlined colour pill. The default style
           renders a label as faint lowercase "/catering" text, which reads as a
           path fragment rather than a tag, and loses the colour that makes each
@@ -191,7 +191,7 @@ export default function UseCaseShowcase() {
   return (
     <section className="page-container pb-(--section-gap)">
       <div className="max-w-3xl mx-auto text-center">
-        <p className="font-heading font-[425] text-2xl sm:text-3xl text-[var(--text-primary)] tracking-tight leading-snug">
+        <p className="font-heading font-[425] text-page-title sm:text-hero text-[var(--text-primary)] tracking-tight leading-snug">
           {USE_CASES.map((item, i) => (
             <span key={item.to}>
               <Link
@@ -218,7 +218,7 @@ export default function UseCaseShowcase() {
             </span>
           ))}
         </p>
-        <p className="mt-4 text-copy text-[var(--text-secondary)]">
+        <p className="mt-4 text-mk-copy text-[var(--text-secondary)]">
           If it is a list of things that need doing, it goes on a board.
         </p>
       </div>

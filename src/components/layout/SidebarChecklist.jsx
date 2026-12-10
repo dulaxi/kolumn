@@ -40,8 +40,8 @@ export default function SidebarChecklist() {
         </button>
 
         <div className="flex items-center gap-2 pr-5">
-          <h2 className="text-xs font-medium text-[var(--text-primary)] truncate flex-1">Get started</h2>
-          <span aria-hidden="true" className="font-mono text-xs text-[var(--text-muted)] whitespace-nowrap group-hover:opacity-0 transition-opacity">
+          <h2 className="text-caption font-medium text-[var(--text-primary)] truncate flex-1">Get started</h2>
+          <span aria-hidden="true" className="font-mono text-caption text-[var(--text-muted)] whitespace-nowrap group-hover:opacity-0 transition-opacity">
             {doneCount} / {ONBOARDING_STEPS.length}
           </span>
           <span className="sr-only">{doneCount} of {ONBOARDING_STEPS.length} steps complete</span>
@@ -73,12 +73,12 @@ export default function SidebarChecklist() {
                     <span aria-hidden="true" className="shrink-0 mt-px w-4 h-4 rounded-full border border-[var(--border-default)]" />
                   )}
                   <span className="flex flex-col min-w-0 leading-[1.4]">
-                    <span className={`text-[13px] ${done ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'}`}>
+                    <span className={`text-footnote ${done ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'}`}>
                       {done && <span className="sr-only">Completed: </span>}
                       {step.title}
                     </span>
                     {!done && (
-                      <span className="text-xs text-[var(--text-secondary)]">{step.subtitle}</span>
+                      <span className="text-caption text-[var(--text-secondary)]">{step.subtitle}</span>
                     )}
                   </span>
                 </button>

@@ -148,10 +148,10 @@ anything below. These are the marketing-specific highlights.
   test asserts this programmatically.
 - **Layout rhythm**: sections `page-container` (same box as nav/footer),
   first section `pt-(--hero-top)`, every section `pb-(--section-gap)`.
-  Page h1 by type: `text-display` (landing, index pages), `text-title`
-  (inner pages), `text-article` (blog posts, tutorials); section h2
-  `text-section` (all fluid, no `sm:` steps). Copy is `text-lead` /
-  `text-copy`. FAQs use `FaqItem` in a `max-w-[40rem]` column, inside a
+  Page h1 by type: `text-mk-display` (landing, index pages), `text-mk-title`
+  (inner pages), `text-mk-article` (blog posts, tutorials); section h2
+  `text-mk-section` (all fluid, no `sm:` steps). Copy is `text-mk-lead` /
+  `text-mk-copy`. FAQs use `FaqItem` in a `max-w-[40rem]` column, inside a
   `band` section. Prose columns (legal text) narrow to `max-w-2xl`.
   See DESIGN.md §9.
 - **Voice**: sentence case headings, no exclamation marks, short

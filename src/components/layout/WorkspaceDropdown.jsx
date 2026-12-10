@@ -8,7 +8,7 @@ import { resolveWorkspaceColor } from '../../constants/colors'
 import { OVERLAY_EXIT_MS } from '../../constants/motion'
 import WorkspaceCreateModal from '../workspace/WorkspaceCreateModal'
 
-const ROW_BASE = 'flex items-center h-8 rounded-lg text-sm transition-colors duration-75 overflow-hidden'
+const ROW_BASE = 'flex items-center h-8 rounded-lg text-body transition-colors duration-75 overflow-hidden'
 
 // All workspaces render with the Cube glyph; identity is via color.
 // resolveWorkspaceColor handles both new (color-name) and legacy
@@ -167,7 +167,7 @@ export default function WorkspaceDropdown({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search workspaces"
-            className="flex-1 text-sm bg-transparent border-none focus:outline-none placeholder-[var(--text-muted)] text-[var(--text-primary)]"
+            className="flex-1 text-body bg-transparent border-none focus:outline-none placeholder-[var(--text-muted)] text-[var(--text-primary)]"
           />
         </div>
       </div>
@@ -219,7 +219,7 @@ export default function WorkspaceDropdown({
 
         {/* Real workspaces */}
         {filtered.length === 0 && !personalMatchesSearch ? (
-          <div className="px-2 py-2 text-xs text-[var(--text-faint)] select-none">
+          <div className="px-2 py-2 text-caption text-[var(--text-faint)] select-none">
             {workspaceList.length === 0 ? 'No workspaces yet.' : 'No matches.'}
           </div>
         ) : filtered.length === 0 ? null : (
@@ -264,7 +264,7 @@ export default function WorkspaceDropdown({
           </span>
           <span className="truncate flex-1">Manage workspaces</span>
           {invitationCount > 0 && (
-            <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
+            <span className="inline-flex items-center h-[18px] text-micro font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
               {invitationCount}
             </span>
           )}
@@ -307,7 +307,7 @@ export default function WorkspaceDropdown({
             <>
               <span className="truncate flex-1 text-left">{triggerLabel}</span>
               {invitationCount > 0 && (
-                <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
+                <span className="inline-flex items-center h-[18px] text-micro font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
                   {invitationCount}
                 </span>
               )}

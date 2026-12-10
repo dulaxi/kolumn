@@ -64,7 +64,7 @@ function groupFooterColumns(groups) {
 }
 
 function FooterLink({ link, tone }) {
-  const className = `inline-block py-1 text-[13px] leading-[19px] ${tone.text} hover:underline underline-offset-[3px] ${tone.decoration}`
+  const className = `inline-block py-1 text-footnote leading-[19px] ${tone.text} hover:underline underline-offset-[3px] ${tone.decoration}`
   if (link.to.startsWith('/#') || link.to.startsWith('mailto:')) {
     return <a href={link.to} className={className}>{link.label}</a>
   }
@@ -74,7 +74,7 @@ function FooterLink({ link, tone }) {
 function FooterGroup({ group, tone }) {
   return (
     <div>
-      <h2 className={`font-mono text-[11px] uppercase tracking-[0.06em] ${tone.muted} mb-3`}>
+      <h2 className={`font-mono text-micro uppercase tracking-[0.06em] ${tone.muted} mb-3`}>
         {group.heading}
       </h2>
       <ul className="flex flex-col">
@@ -96,7 +96,7 @@ export default function MarketingFooter({ tone: toneName = 'ink' }) {
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:grid-cols-12">
           <div className="col-span-2 sm:col-span-3 lg:col-span-4 flex flex-col">
             <KolumnLockup text={32} wordClassName={tone.wordClassName} />
-            <p className={`mt-3 text-sm ${tone.muted}`}>{FOOTER_TAGLINE}</p>
+            <p className={`mt-3 text-body ${tone.muted}`}>{FOOTER_TAGLINE}</p>
           </div>
           {FOOTER_COLUMNS.map((columnGroups) => (
             <div key={columnGroups[0].heading} className="lg:col-span-2">
@@ -109,10 +109,10 @@ export default function MarketingFooter({ tone: toneName = 'ink' }) {
           ))}
         </div>
         <div className={`mt-12 pt-4 border-t ${tone.border} flex items-center justify-between gap-4 min-h-14`}>
-          <p className={`font-mono text-[11px] leading-[17px] ${tone.muted}`}>
+          <p className={`font-mono text-micro leading-[17px] ${tone.muted}`}>
             © {new Date().getFullYear()} Kolumn
           </p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className={`font-mono text-[11px] ${tone.muted} ${tone.hoverText} transition-colors`}>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={`font-mono text-micro ${tone.muted} ${tone.hoverText} transition-colors`}>
             {CONTACT_EMAIL}
           </a>
         </div>

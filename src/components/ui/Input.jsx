@@ -9,7 +9,7 @@ function mergeClassNames(...parts) {
 // order, not by the order here — a variant's bg in addition to BASE's lost
 // silently (until 2026-12-08 the "filled" fields were opaque).
 const BASE =
-  'w-full text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] border ' +
+  'w-full text-footnote text-[var(--text-primary)] placeholder:text-[var(--text-faint)] border ' +
   'transition-colors duration-100 outline-none ' +
   'disabled:opacity-50 disabled:cursor-not-allowed'
 
@@ -24,7 +24,7 @@ const FOCUS = 'focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)
 // Default — claude.ai's text field (parity audit, 2026-12-09): 28px, 14px
 // text, the --fill-field fill and no border at rest. Focus draws the 1px
 // --fill-accent border + halo.
-const SIZE = ['h-7 px-3 !text-sm rounded-lg bg-[var(--fill-field)]', 'border-transparent']
+const SIZE = ['h-7 px-3 !text-body rounded-lg bg-[var(--fill-field)]', 'border-transparent']
 
 // `bordered` — the pre-sign-in forms (landing sign-up, onboarding, password
 // pages, upgrade): the 36px white field with a 1px border. Those pages are
@@ -37,12 +37,12 @@ const BORDERED = [
 // `filled` — claude.ai's settings control (2026-12-07): 28px, 14px text, a
 // field fill instead of a border; focus still draws the 1px
 // --fill-accent border + halo.
-const FILLED = ['h-7 px-3 !text-sm rounded-lg bg-[var(--fill-field)]', 'border-transparent']
+const FILLED = ['h-7 px-3 !text-body rounded-lg bg-[var(--fill-field)]', 'border-transparent']
 
 // `large` — claude.ai's dialog name field ("New project", measured
 // 2026-12-08): 40px, 15px text, 10px radius, the same field fill as
 // `filled`. For a dialog's one primary field; the rest stay `filled`.
-const LARGE = ['h-10 px-4 !text-[15px] rounded-[10px] bg-[var(--fill-field)]', 'border-transparent']
+const LARGE = ['h-10 px-4 !text-prose rounded-[10px] bg-[var(--fill-field)]', 'border-transparent']
 
 const ERROR =
   'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus:border-[var(--text-danger)] focus:shadow-none'

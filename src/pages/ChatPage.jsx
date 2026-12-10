@@ -119,10 +119,10 @@ export default function ChatPage() {
                 }}
                 onBlur={commitRename}
                 aria-label="Rename conversation"
-                className="mt-0.5 min-w-0 flex-1 border-b border-[var(--border-focus)] bg-transparent font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)] focus:outline-none"
+                className="mt-0.5 min-w-0 flex-1 border-b border-[var(--border-focus)] bg-transparent font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] focus:outline-none"
               />
             ) : (
-              <h1 className="mt-0.5 min-w-0 font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)] line-clamp-2 break-words">
+              <h1 className="mt-0.5 min-w-0 font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] line-clamp-2 break-words">
                 {conversation.title}
               </h1>
             )}
@@ -183,7 +183,7 @@ export default function ChatPage() {
             </div>
           </div>
           {firstUserText && (
-            <p className="text-[15px] text-[var(--text-secondary)] line-clamp-2 break-words">{firstUserText}</p>
+            <p className="text-prose text-[var(--text-secondary)] line-clamp-2 break-words">{firstUserText}</p>
           )}
         </div>
 

@@ -5,9 +5,9 @@
 // USER_BUBBLE — a sent message: right-aligned by its row, mauve-wash fill,
 // 18px corners with a 4px bottom-right tail, 15px primary text.
 export const USER_BUBBLE =
-  'max-w-[75%] px-3.5 py-2.5 rounded-[18px] rounded-br-[4px] text-[15px] leading-relaxed text-[var(--text-primary)] bg-[var(--color-mauve-wash)]'
+  'max-w-[75%] px-3.5 py-2.5 rounded-[18px] rounded-br-[4px] text-prose leading-relaxed text-[var(--text-primary)] bg-[var(--color-mauve-wash)]'
 
 // ASSISTANT_TEXT — a reply: no bubble, 16px secondary text in the logo face
 // (style object, because the face is a font-family var, not a class).
-export const ASSISTANT_TEXT = 'text-[16px] leading-[1.7] text-[var(--text-secondary)]'
+export const ASSISTANT_TEXT = 'text-reading leading-[1.7] text-[var(--text-secondary)]'
 export const ASSISTANT_FONT = { fontFamily: 'var(--font-logo)', fontWeight: 400 }

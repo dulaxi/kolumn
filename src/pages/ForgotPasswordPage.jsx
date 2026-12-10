@@ -47,8 +47,8 @@ export default function ForgotPasswordPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="flex justify-center mb-3"><KolumnLockup text={20} /></div>
-          <h1 className="text-[26px] font-light tracking-tight text-[var(--text-primary)] font-logo">Reset password</h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">
+          <h1 className="text-page-title font-light tracking-tight text-[var(--text-primary)] font-logo">Reset password</h1>
+          <p className="text-body text-[var(--text-secondary)] mt-1">
             {sent ? 'Check your email for a reset link' : 'Enter your email to receive a reset link'}
           </p>
         </div>
@@ -58,12 +58,12 @@ export default function ForgotPasswordPage() {
             <div className="w-12 h-12 rounded-full bg-[var(--accent-lime-wash)] flex items-center justify-center mx-auto mb-3">
               <Envelope className="w-8 h-8 text-[var(--color-lime-dark)]" />
             </div>
-            <p className="text-sm text-[var(--text-secondary)] mb-4">
+            <p className="text-body text-[var(--text-secondary)] mb-4">
               We sent a password reset link to <span className="font-medium text-[var(--text-primary)]">{email}</span>. Click the link in the email to set a new password.
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)]"
+              className="inline-flex items-center gap-1.5 text-body font-medium text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)]"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to sign in
@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
             )}
 
             <div>
-              <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Email</label>
+              <label className="text-caption font-medium text-[var(--text-secondary)] mb-1 block">Email</label>
               <Input variant="bordered"
                 type="email"
                 value={email}
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        <p className="text-center text-sm text-[var(--text-secondary)] mt-4">
+        <p className="text-center text-body text-[var(--text-secondary)] mt-4">
           <Link to="/" className="text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)] font-medium">
             Back to sign in
           </Link>

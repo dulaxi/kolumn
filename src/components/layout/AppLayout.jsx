@@ -195,7 +195,7 @@ export default function AppLayout() {
         {!['/dashboard', '/workspace', '/boards', '/build', '/chat'].includes(basePath) && (
           <div className="shrink-0 px-4 sm:px-8 w-full max-w-5xl mx-auto">
             <header className="flex items-end h-9 md:h-9 shrink-0 mb-6">
-              <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
+              <h1 className="font-heading font-[425] text-page-title leading-8 tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
                 <span className="truncate">{title}</span>
               </h1>
             </header>
@@ -209,8 +209,8 @@ export default function AppLayout() {
           {showMigration && (
             <InlineNotice variant="success" className="mb-4 justify-between">
               <div className="flex-1">
-                <p className="text-sm font-medium text-[var(--text-primary)]">Local data detected</p>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                <p className="text-body font-medium text-[var(--text-primary)]">Local data detected</p>
+                <p className="text-caption text-[var(--text-secondary)] mt-0.5">
                   Import your existing boards and notes into your account?
                 </p>
               </div>

@@ -76,7 +76,7 @@ export default function UpgradeProPage() {
 
       {/* Page title: the app's 24px heading (DESIGN.md → page headers). */}
       <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8">
-        <h1 className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] mb-8">
+        <h1 className="font-heading font-[425] text-page-title leading-8 text-[var(--text-primary)] mb-8">
           Configure your plan
         </h1>
 
@@ -103,8 +103,8 @@ export default function UpgradeProPage() {
 
             {/* ── Billing information ── */}
             <section>
-              <h2 className="text-[15px] font-[550] text-[var(--text-primary)] mb-3">Billing information</h2>
-              <label htmlFor="invoice-name" className="block text-sm text-[var(--text-secondary)] mb-2">
+              <h2 className="text-prose font-[550] text-[var(--text-primary)] mb-3">Billing information</h2>
+              <label htmlFor="invoice-name" className="block text-body text-[var(--text-secondary)] mb-2">
                 Use a different name on invoices (optional)
               </label>
               <Input variant="bordered" id="invoice-name" name="invoice-name" maxLength={255} autoComplete="off" />
@@ -112,10 +112,10 @@ export default function UpgradeProPage() {
 
             {/* ── Payment method (Stripe Elements goes here later) ── */}
             <section>
-              <h2 className="text-[15px] font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
+              <h2 className="text-prose font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
               <div className="flex items-start gap-3 p-4 bg-[var(--surface-raised)] rounded-xl border border-[var(--border-default)]">
                 <CreditCard className="text-[var(--text-secondary)] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="flex-1 text-sm text-[var(--text-secondary)] leading-relaxed">
+                <div className="flex-1 text-body text-[var(--text-secondary)] leading-relaxed">
                   <span className="font-medium text-[var(--text-primary)]">Early access — no card required yet.</span>{' '}
                   Activate Pro now and we'll email you before any charge when billing launches. You can keep all features in the meantime.
                 </div>
@@ -127,9 +127,9 @@ export default function UpgradeProPage() {
           <aside className="min-w-0 md:sticky md:top-8 md:self-start">
             {/* Upsell card: 24px radius, 1px border, no resting shadow. */}
             <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8">
-              <h2 className="font-heading font-[425] text-[22px] text-[var(--text-primary)]">Pro plan</h2>
+              <h2 className="font-heading font-[425] text-heading text-[var(--text-primary)]">Pro plan</h2>
 
-              <div className="flex flex-col gap-2 pt-6 text-sm text-[var(--text-secondary)]">
+              <div className="flex flex-col gap-2 pt-6 text-body text-[var(--text-secondary)]">
                 <div className="flex justify-between w-full">
                   <span>Pro {period}</span>
                   <span className="tabular-nums">${price.amount}.00</span>
@@ -159,7 +159,7 @@ export default function UpgradeProPage() {
               </div>
 
               {/* ── Renewal info ── */}
-              <div className="flex items-start gap-3 p-4 my-5 border border-[var(--border-default)] bg-[var(--surface-raised)] rounded-xl text-sm text-[var(--text-secondary)]">
+              <div className="flex items-start gap-3 p-4 my-5 border border-[var(--border-default)] bg-[var(--surface-raised)] rounded-xl text-body text-[var(--text-secondary)]">
                 <Info className="text-[var(--text-secondary)] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="leading-relaxed">
                   {trial
@@ -188,7 +188,7 @@ export default function UpgradeProPage() {
                 >
                   {agreed && <Check size={12} data-icon-exempt="tick" className="text-[var(--surface-page)]" />}
                 </span>
-                <span className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                <span className="text-body text-[var(--text-secondary)] leading-relaxed">
                   You agree that Kolumn may charge your card in the amount above on the renewal
                   date once billing launches, on a recurring basis until you cancel. You can
                   cancel anytime in your account settings.
@@ -246,14 +246,14 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
 
         {badge && (
           // Upsell accent: blue, mono badge chrome (DESIGN.md §1–2).
-          <span className="px-1.5 py-0.5 font-mono text-xs rounded-md bg-[var(--label-blue-bg)] text-[var(--text-accent)]">
+          <span className="px-1.5 py-0.5 font-mono text-caption rounded-md bg-[var(--label-blue-bg)] text-[var(--text-accent)]">
             {badge}
           </span>
         )}
       </div>
-      <span className="text-[var(--text-primary)] font-medium text-base leading-6">{label}</span>
+      <span className="text-[var(--text-primary)] font-medium text-reading leading-6">{label}</span>
       <span className="text-[var(--text-primary)] tabular-nums mt-2">{amount}</span>
-      <span className="text-[var(--text-muted)] text-sm">{sub}</span>
+      <span className="text-[var(--text-muted)] text-body">{sub}</span>
     </button>
   )
 }

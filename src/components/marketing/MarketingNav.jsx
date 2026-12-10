@@ -23,9 +23,9 @@ import useMarketingUser from './useMarketingUser'
 const CONTAINER = 'max-w-[90rem] mx-auto'
 const CONTAINER_STYLE = { width: 'calc(100% - 2 * var(--page-margin))' }
 const DESKTOP_QUERY = '(min-width: 1104px)'
-const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-[15px] leading-6 font-normal text-[var(--text-primary)] hover:opacity-70 transition-opacity'
-const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-[15px] leading-[15px] font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
-const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-[15px] leading-[15px] font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] rounded-lg transition-[color,background-color,box-shadow]'
+const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-prose leading-6 font-normal text-[var(--text-primary)] hover:opacity-70 transition-opacity'
+const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose leading-[15px] font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
+const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose leading-[15px] font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] rounded-lg transition-[color,background-color,box-shadow]'
 
 function NavMenu({ menu }) {
   const [open, setOpen] = useState(false)
@@ -48,7 +48,7 @@ function NavMenu({ menu }) {
         panelClassName={`nav-menu-panel nav-menu-dim ${width} p-2 !rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] !shadow-[var(--overlay-ring),var(--shadow-overlay)]`}
         panel={
           <>
-          <p className="px-3 pt-2.5 pb-2 text-[12px] leading-[19px] text-[var(--text-muted)]">{menu.label}</p>
+          <p className="px-3 pt-2.5 pb-2 text-caption leading-[19px] text-[var(--text-muted)]">{menu.label}</p>
           <div className={`grid gap-2 ${menu.columns.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {menu.columns.map((column, i) => (
               <ul key={i} className="flex flex-col">
@@ -57,7 +57,7 @@ function NavMenu({ menu }) {
                     <Link
                       to={link.to}
                       onClick={() => setOpen(false)}
-                      className="flex items-center h-9 px-3 rounded-lg text-[15px] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
+                      className="flex items-center h-9 px-3 rounded-lg text-prose text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -93,7 +93,7 @@ function MobileAccordion({ menu, index }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between h-14 text-[17px] text-[var(--text-primary)] cursor-pointer"
+        className="w-full flex items-center justify-between h-14 text-reading text-[var(--text-primary)] cursor-pointer"
       >
         {menu.label}
         {open ? <Minus size={20} weight="light" /> : <Plus size={20} weight="light" />}
@@ -102,7 +102,7 @@ function MobileAccordion({ menu, index }) {
         <ul className="pb-2">
           {menu.columns.flat().map((link) => (
             <li key={link.to}>
-              <Link to={link.to} className="flex items-center h-11 text-[15px] text-[var(--text-secondary)]">
+              <Link to={link.to} className="flex items-center h-11 text-prose text-[var(--text-secondary)]">
                 {link.label}
               </Link>
             </li>
@@ -221,7 +221,7 @@ export default function MarketingNav() {
               <ul className="flex-1 overflow-y-auto">
                 {NAV_LINKS.map((link, i) => (
                   <li key={link.to} className="border-b border-[var(--border-subtle)] animate-nav-row" style={{ '--i': i }}>
-                    <Link to={link.to} className="flex items-center h-14 text-[17px] text-[var(--text-primary)]">
+                    <Link to={link.to} className="flex items-center h-14 text-reading text-[var(--text-primary)]">
                       {link.label}
                     </Link>
                   </li>
@@ -231,7 +231,7 @@ export default function MarketingNav() {
                 ))}
                 {!user && (
                   <li className="border-b border-[var(--border-subtle)] animate-nav-row min-[834px]:hidden" style={{ '--i': NAV_LINKS.length + NAV_MENUS.length }}>
-                    <a href={SIGN_IN.to} className="flex items-center h-14 text-[17px] text-[var(--text-primary)]">
+                    <a href={SIGN_IN.to} className="flex items-center h-14 text-reading text-[var(--text-primary)]">
                       {SIGN_IN.label}
                     </a>
                   </li>

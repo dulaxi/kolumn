@@ -12,7 +12,7 @@ export default function AssigneeFilter({ filters, setFilters, assignees }) {
   return (
     <FilterPill label="Assignee" active={!!selected}>
       {assignees.length === 0 ? (
-        <div className="px-2.5 py-2 text-xs text-[var(--text-muted)]">No assignees</div>
+        <div className="px-2.5 py-2 text-caption text-[var(--text-muted)]">No assignees</div>
       ) : (
         assignees.map((name) => (
           <Menu.Item

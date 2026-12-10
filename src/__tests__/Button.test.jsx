@@ -112,7 +112,7 @@ describe('Button', () => {
 
   test('renders xl size for full-width flow CTAs', () => {
     render(<Button size="xl">Continue</Button>)
-    expect(screen.getByRole('button')).toHaveClass('h-10', 'text-base')
+    expect(screen.getByRole('button')).toHaveClass('h-10', 'text-reading')
   })
 
   // DESIGN.md → Buttons (2026-12-07, claude.com structure).

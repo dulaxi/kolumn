@@ -263,7 +263,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Task name"
-              className="flex-1 min-w-0 text-sm font-[450] text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
+              className="flex-1 min-w-0 text-body font-[450] text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
             />
             {/* Priority check circle — cycles priority on click */}
             <PriorityMenu
@@ -289,7 +289,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               the "Label" chip in the bottom row (owner's pick 2026-12-09):
               the lone + that used to sit here read as a stray glyph. */}
           {displayedLabels.length > 0 && (
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] flex-wrap">
+            <div className="flex items-center gap-1.5 text-caption text-[var(--text-secondary)] flex-wrap">
             {displayedLabels.map((d) => (
               <span key={d.key} className="relative inline-flex items-center group/label">
                 <span className="text-[var(--text-secondary)] lowercase">/{d.text}</span>
@@ -317,11 +317,11 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Add a description…"
         rows={1}
-        className="w-full text-[13px] leading-[18px] text-[var(--text-secondary)] bg-transparent border-none focus:outline-none resize-none overflow-hidden placeholder-[var(--text-faint)]"
+        className="w-full text-footnote leading-[18px] text-[var(--text-secondary)] bg-transparent border-none focus:outline-none resize-none overflow-hidden placeholder-[var(--text-faint)]"
       />
 
       {/* Bottom row: date pill / checklist / assignee */}
-      <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+      <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
         <div className="flex items-center gap-1">
           {/* Date */}
           <Popover

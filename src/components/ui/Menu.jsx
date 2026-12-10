@@ -43,9 +43,9 @@ function MenuItem({
       data-menu-item
       onClick={onSelect}
       className={mergeClassNames(
-        // claude.ai menu row (2026-12-07): h-7 / text-sm w450 / rounded-lg /
+        // claude.ai menu row (2026-12-07): h-7 / text-body w450 / rounded-lg /
         // px-2.5, hover on --fill-ghost-hover.
-        'w-full flex items-center gap-2 h-7 px-2.5 text-sm font-[450] rounded-lg',
+        'w-full flex items-center gap-2 h-7 px-2.5 text-body font-[450] rounded-lg',
         'select-none transition-colors text-left cursor-pointer',
         'focus:outline-none focus-visible:bg-[var(--fill-ghost-hover)]',
         destructive
@@ -82,7 +82,7 @@ function MenuItem({
         <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
       )}
       {shortcut && (
-        <span className="ml-auto text-xs text-[var(--text-muted)] shrink-0">
+        <span className="ml-auto text-caption text-[var(--text-muted)] shrink-0">
           {shortcut}
         </span>
       )}
@@ -96,7 +96,7 @@ function MenuDivider({ className = '' }) {
 
 function MenuLabel({ children, className = '' }) {
   return (
-    <div className={mergeClassNames('px-2.5 pt-1.5 pb-1 text-xs font-[520] text-[var(--text-muted)]', className)}>
+    <div className={mergeClassNames('px-2.5 pt-1.5 pb-1 text-caption font-[520] text-[var(--text-muted)]', className)}>
       {children}
     </div>
   )

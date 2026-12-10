@@ -30,7 +30,7 @@ const NOTIFICATION_ICONS = {
 
 function SectionLabel({ children }) {
   return (
-    <p className="px-2.5 pt-2 pb-1 text-xs text-[var(--text-muted)]">
+    <p className="px-2.5 pt-2 pb-1 text-caption text-[var(--text-muted)]">
       {children}
     </p>
   )
@@ -60,7 +60,7 @@ function InvitationRow({ icon, body, onAccept, onDecline }) {
     <div className={ROW_BASE}>
       <div className={ICON_BASE}>{icon}</div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm leading-5 text-[var(--text-secondary)]">{body}</p>
+        <p className="text-body leading-5 text-[var(--text-secondary)]">{body}</p>
         <div className="flex items-center gap-1.5 mt-2">
           <AcceptButton onClick={onAccept} />
           <DeclineButton onClick={onDecline} />
@@ -110,7 +110,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
     <div className="w-[360px]">
       {/* Header — one 36px line, no divider (claude.ai menus). */}
       <div className="flex items-center justify-between h-9 pl-2.5">
-        <span className="text-sm font-medium text-[var(--text-primary)]">Notifications</span>
+        <span className="text-body font-medium text-[var(--text-primary)]">Notifications</span>
         {unreadCount > 0 && (
           <Button variant="ghost" size="sm" onClick={markAllAsRead}>
             Mark all read
@@ -158,11 +158,11 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                     <Users className={`${ICON_SIZE} text-[var(--text-secondary)]`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm leading-5 text-[var(--text-secondary)]">
+                    <p className="text-body leading-5 text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{inviter}</span> invited you to the{' '}
                       <span className="font-medium text-[var(--text-primary)]">{wsName}</span> workspace
                     </p>
-                    <p className="inline-flex items-center gap-1 mt-0.5 text-xs text-[var(--text-muted)]">
+                    <p className="inline-flex items-center gap-1 mt-0.5 text-caption text-[var(--text-muted)]">
                       Manage in Workspace
                       <ArrowRight className="w-4 h-4" />
                     </p>
@@ -203,14 +203,14 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                 >
                   <div className={ICON_BASE}>{icon}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm leading-5 text-[var(--text-secondary)]">
+                    <p className="text-body leading-5 text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{n.actor_name || 'Someone'}</span>{' '}
                       {n.title}
                     </p>
                     {n.body && (
-                      <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">{n.body}</p>
+                      <p className="text-caption text-[var(--text-muted)] truncate mt-0.5">{n.body}</p>
                     )}
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    <p className="text-caption text-[var(--text-muted)] mt-0.5">
                       {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                     </p>
                   </div>
@@ -225,7 +225,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
 
         {/* Empty state — only when both sections are empty */}
         {isEmpty && (
-          <p className="px-2.5 py-8 text-sm text-[var(--text-muted)] text-center">No notifications yet</p>
+          <p className="px-2.5 py-8 text-body text-[var(--text-muted)] text-center">No notifications yet</p>
         )}
       </div>
     </div>

@@ -14,7 +14,7 @@ function Cell({ value }) {
   if (value === false) {
     return <Minus size={16} weight="light" aria-label="Not included" className="inline-block text-[var(--text-faint)]" />
   }
-  return <span className="font-mono text-xs sm:text-sm text-[var(--text-secondary)]">{value}</span>
+  return <span className="font-mono text-caption sm:text-body text-[var(--text-secondary)]">{value}</span>
 }
 
 export default function CompareTable({ comparison }) {
@@ -29,7 +29,7 @@ export default function CompareTable({ comparison }) {
               <th
                 key={name}
                 scope="col"
-                className="font-bold text-[13px] sm:text-[15px] text-[var(--text-primary)] text-center py-4 px-2 sm:px-4 w-[18%] sm:w-[16%]"
+                className="font-bold text-footnote sm:text-prose text-[var(--text-primary)] text-center py-4 px-2 sm:px-4 w-[18%] sm:w-[16%]"
               >
                 {name}
               </th>
@@ -39,7 +39,7 @@ export default function CompareTable({ comparison }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.label} className="border-b border-[var(--border-subtle)]">
-              <th scope="row" className="text-left font-normal text-xs sm:text-sm text-[var(--text-primary)] py-4 pr-2 sm:pr-4">
+              <th scope="row" className="text-left font-normal text-caption sm:text-body text-[var(--text-primary)] py-4 pr-2 sm:pr-4">
                 {row.label}
               </th>
               {row.cells.map((cell, i) => (
@@ -51,7 +51,7 @@ export default function CompareTable({ comparison }) {
           ))}
         </tbody>
       </table>
-      {note && <p className="mt-3 text-xs text-[var(--text-muted)]">{note}</p>}
+      {note && <p className="mt-3 text-caption text-[var(--text-muted)]">{note}</p>}
     </div>
   )
 }

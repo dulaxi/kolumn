@@ -5,5 +5,5 @@
 // Every Modal-hosted dialog uses these so they cannot drift apart again.
 export const DIALOG_PANEL =
   'bg-[var(--surface-card)] rounded-2xl shadow-[var(--overlay-ring),var(--shadow-raised)]'
-export const DIALOG_TITLE = 'text-xl font-[550] leading-7 text-[var(--text-primary)]'
+export const DIALOG_TITLE = 'text-heading font-[550] leading-7 text-[var(--text-primary)]'
 export const DIALOG_ACTIONS = 'flex items-center justify-end gap-2'

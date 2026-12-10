@@ -182,10 +182,10 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={handleRenameKeyDown}
               onBlur={handleRename}
-              className="flex-1 min-w-0 mr-2 text-sm font-semibold px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)]"
+              className="flex-1 min-w-0 mr-2 text-body font-semibold px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)]"
             />
           ) : (
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h3 className="text-body font-semibold text-[var(--text-primary)]">
               {column.title}
             </h3>
           )}
@@ -193,8 +193,8 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
           <span
             className={
               overWip
-                ? 'shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-[11px] leading-4 text-[var(--label-red-text)]'
-                : 'text-xs text-[var(--text-muted)]'
+                ? 'shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro leading-4 text-[var(--label-red-text)]'
+                : 'text-caption text-[var(--text-muted)]'
             }
           >
             {columnCards.length}{wipLimit ? `/${wipLimit}` : ''}
@@ -344,7 +344,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + 20)}
-            className="w-full py-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-colors"
+            className="w-full py-1.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-colors"
           >
             Show {Math.min(filteredCards.length - visibleCount, 20)} more ({filteredCards.length - visibleCount} remaining)
           </button>
@@ -370,7 +370,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
       >
         <div className={`${DIALOG_PANEL} w-full max-w-xs mx-4 p-6`}>
             <h3 className={`${DIALOG_TITLE} mb-1`}>WIP limit</h3>
-            <p className="text-sm text-[var(--text-secondary)] mb-4">Maximum number of tasks in "{column.title}". Leave empty for no limit.</p>
+            <p className="text-body text-[var(--text-secondary)] mb-4">Maximum number of tasks in "{column.title}". Leave empty for no limit.</p>
             <Input
               type="number"
               min="0"

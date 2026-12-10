@@ -34,7 +34,7 @@ import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonS
 // The card dialog's controls borrow the page-header vocabulary: bare 28px
 // icon buttons (ICON_BTN, 20px glyphs) and 28px soft-fill property chips.
 const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
-const DESC_TEXT = 'text-[15px] leading-[21px] cursor-text whitespace-pre-wrap break-words'
+const DESC_TEXT = 'text-prose leading-[21px] cursor-text whitespace-pre-wrap break-words'
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }
 
 export default memo(function CardDetailPanel({ cardId, onClose }) {
@@ -234,7 +234,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
       >
         {/* Where the card lives, then its actions: attach · ⋮ · close. */}
         <div className="shrink-0 flex items-center justify-between gap-3 h-7 mb-4">
-          <span className="min-w-0 truncate text-sm text-[var(--text-secondary)]">
+          <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">
             {boardName}
             {columnTitle && <><span className="text-[var(--text-faint)]"> / </span>{columnTitle}</>}
           </span>
@@ -339,7 +339,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
           const lead = alsoHere[0]
           const { style } = resolveProfileColor(lead.color)
           return (
-            <div className="shrink-0 flex items-center gap-1.5 mb-2 text-xs text-[var(--text-secondary)]">
+            <div className="shrink-0 flex items-center gap-1.5 mb-2 text-caption text-[var(--text-secondary)]">
               <span className="w-2 h-2 rounded-full" style={style} />
               <span><b className="font-medium text-[var(--text-primary)]">{lead.name}</b>
                 {alsoHere.length > 1 ? ` +${alsoHere.length - 1}` : ''} {alsoHere.length > 1 ? 'are' : 'is'} here</span>
@@ -374,7 +374,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             onBlur={() => scheduleSave()}
             // Inline edit — no border, no focus box. Same look viewing or
             // editing; the text caret is the only affordance.
-            className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] cursor-text focus:outline-none break-words min-w-0 flex-1"
+            className="font-heading font-[425] text-page-title leading-8 text-[var(--text-primary)] cursor-text focus:outline-none break-words min-w-0 flex-1"
           >
             {card?.title || 'Untitled task'}
           </span>

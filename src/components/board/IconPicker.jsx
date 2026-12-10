@@ -264,7 +264,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
           className={`mt-2 overflow-y-auto subtle-scrollbar -mr-1 pr-1 ${sheet ? 'flex-1 min-h-0' : 'h-[288px] shrink-0'}`}
         >
           {searchResults && searchResults.length === 0 ? (
-            <p className="py-12 text-center text-sm text-[var(--text-muted)]">
+            <p className="py-12 text-center text-body text-[var(--text-muted)]">
               No icons match &ldquo;{search}&rdquo;
             </p>
           ) : (
@@ -305,7 +305,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
             <button
               type="button"
               onClick={() => { onChange(null); onClose() }}
-              className="w-full h-7 px-[9px] rounded-lg inline-flex items-center justify-center gap-2 text-sm font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
+              className="w-full h-7 px-[9px] rounded-lg inline-flex items-center justify-center gap-2 text-body font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
             >
               <Prohibit size={16} />
               Remove icon
@@ -317,7 +317,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
       {hover && (
         <span
           role="tooltip"
-          className="fixed z-[70] pointer-events-none -translate-x-1/2 -translate-y-full px-2 py-1 text-[11px] font-medium text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md whitespace-nowrap animate-dropdown"
+          className="fixed z-[70] pointer-events-none -translate-x-1/2 -translate-y-full px-2 py-1 text-micro font-medium text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md whitespace-nowrap animate-dropdown"
           style={{ left: hover.x, top: hover.y - 6 }}
         >
           {iconLabel(hover.name)}

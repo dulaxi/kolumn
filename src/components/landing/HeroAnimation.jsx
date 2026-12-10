@@ -138,7 +138,7 @@ function ExpandedComposer({ typed, showCaret }) {
       <div className="flex flex-col m-3.5 gap-3">
         {/* Single-line: long typed strings never wrap to a second row;
             text grows to the right and any overflow is clipped. */}
-        <div className="text-[15px] text-[var(--text-primary)] min-h-[1.5rem] pl-1.5 pt-1 leading-snug whitespace-nowrap overflow-hidden">
+        <div className="text-prose text-[var(--text-primary)] min-h-[1.5rem] pl-1.5 pt-1 leading-snug whitespace-nowrap overflow-hidden">
           {typed.length === 0 ? (
             <span className="text-[var(--text-muted)]">Type a task or paste notes…</span>
           ) : (
@@ -307,15 +307,15 @@ const DemoCard = forwardRef(function DemoCard({
               text={card.title}
               startSec={titleStart}
               instant={isStatic}
-              className="text-sm font-medium flex-1 text-[var(--text-primary)]"
+              className="text-body font-medium flex-1 text-[var(--text-primary)]"
             />
             <CheckCircle className={`w-4 h-4 shrink-0 ${checkColor}`} />
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+          <div className="flex items-center gap-1.5 text-caption text-[var(--text-muted)]">
             {card.labels?.length > 0 && card.labels.map((label) => (
               <span
                 key={`${label.text}-${label.color}`}
-                className={`text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
+                className={`text-caption font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray}`}
               >
                 {label.text}
               </span>
@@ -326,23 +326,23 @@ const DemoCard = forwardRef(function DemoCard({
 
       {/* Description — token-streams in AFTER the title finishes */}
       {card.description && (
-        <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+        <p className="line-clamp-2 text-caption leading-relaxed text-[var(--text-muted)]">
           <TokenReveal text={card.description} startSec={descStart} instant={isStatic} />
         </p>
       )}
 
       {/* Bottom metadata row */}
       {(card.due_date || hasChecklist || card.assignee_name) && (
-        <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             {card.due_date && (
-              <span className="font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
+              <span className="font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
                 <CalendarDot size={16} weight="regular" className="shrink-0 -mt-px" />
                 {new Date(card.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
               </span>
             )}
             {hasChecklist && (
-              <span className={`font-medium flex items-center gap-1 rounded-full text-xs leading-[1.4] border-[0.5px] py-px px-1.5 ${
+              <span className={`font-medium flex items-center gap-1 rounded-full text-caption leading-[1.4] border-[0.5px] py-px px-1.5 ${
                 checklistComplete
                   ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
                   : 'text-[var(--text-muted)] border-[var(--ink-soft)]/30'
@@ -370,12 +370,12 @@ function MiniColumn({ col, cards, count, indexOffset = 0, cardOverrides = {}, ca
     <div className="flex flex-col w-[290px] shrink-0">
       <div className="flex items-center justify-between px-0.5 pb-3">
         <h3
-          className="text-sm font-semibold text-[var(--text-primary)]"
+          className="text-body font-semibold text-[var(--text-primary)]"
           style={{ fontFamily: 'var(--font-sans)' }}
         >
           {col.title}
         </h3>
-        <span className="text-xs text-[var(--text-muted)]">{count ?? cards.length}</span>
+        <span className="text-caption text-[var(--text-muted)]">{count ?? cards.length}</span>
       </div>
       <div className="flex flex-col gap-2 flex-1">
         {cards.map((card, i) => {
@@ -1038,7 +1038,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.45, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="inline-flex items-center gap-2 px-5 h-11 rounded-full bg-[var(--ink)] text-[var(--surface-card)] text-[14px] font-medium tracking-tight"
+                  className="inline-flex items-center gap-2 px-5 h-11 rounded-full bg-[var(--ink)] text-[var(--surface-card)] text-body font-medium tracking-tight"
                   style={{ boxShadow: '0 8px 24px -8px rgba(27,27,24,0.35)' }}
                 >
                   Try Kolumn

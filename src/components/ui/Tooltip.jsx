@@ -111,10 +111,10 @@ export default function Tooltip({
         >
           <span
             role="tooltip"
-            className={`relative flex items-center gap-2 px-2 py-[3px] text-[13px] leading-[18px] font-normal text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md shadow-sm whitespace-nowrap ${exiting ? 'animate-dropdown-out' : 'animate-dropdown'}`}
+            className={`relative flex items-center gap-2 px-2 py-[3px] text-footnote leading-[18px] font-normal text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md shadow-sm whitespace-nowrap ${exiting ? 'animate-dropdown-out' : 'animate-dropdown'}`}
           >
             {content}
-            {shortcut && <span className="text-xs opacity-[0.57]">{shortcut}</span>}
+            {shortcut && <span className="text-caption opacity-[0.57]">{shortcut}</span>}
           </span>
         </span>,
         document.body,

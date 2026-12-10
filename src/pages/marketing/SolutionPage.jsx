@@ -18,7 +18,7 @@ const noop = () => {}
 // nothing to render yet; nothing here fakes a quote in the meantime.
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-section tracking-tight text-[var(--text-primary)]'
+const H2 = 'font-heading font-[425] text-mk-section tracking-tight text-[var(--text-primary)]'
 
 // A checklist on solution content is a count ({ done, total }), not the
 // product's item array — synthesize placeholder items so CardVisual's real
@@ -88,7 +88,7 @@ function HeroBoardPreview({ board }) {
             key={col.title}
             className="flex flex-col gap-2 w-[290px] max-w-full shrink-0"
           >
-            <div className="font-sans text-sm font-semibold text-[var(--text-secondary)] truncate px-0.5">{col.title}</div>
+            <div className="font-sans text-body font-semibold text-[var(--text-secondary)] truncate px-0.5">{col.title}</div>
             <div className="flex flex-col gap-2">
               {col.cards.slice(0, 3).map((card) => (
                 <BoardCard key={card.title} card={card} />
@@ -111,7 +111,7 @@ function HelpCanvas({ help }) {
         {help.kind === 'pill' && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-4 h-11 min-w-0">
             <DynamicIcon name={help.icon} className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
-            <span className="text-sm text-[var(--text-primary)] truncate min-w-0">{help.prompt}</span>
+            <span className="text-body text-[var(--text-primary)] truncate min-w-0">{help.prompt}</span>
           </div>
         )}
         {help.kind === 'chat' && (
@@ -129,7 +129,7 @@ function HelpCanvas({ help }) {
         {help.kind === 'info' && (
           <div className="flex items-center gap-3 text-[var(--text-secondary)]">
             <DynamicIcon name={help.icon} className="w-6 h-6 shrink-0" />
-            <span className="text-sm">No prompt needed — this is how the board behaves.</span>
+            <span className="text-body">No prompt needed — this is how the board behaves.</span>
           </div>
         )}
       </div>
@@ -158,11 +158,11 @@ export default function SolutionPage({ solution }) {
       {/* Hero */}
       <section className={`${SECTION} pt-(--hero-top) pb-10 grid md:grid-cols-2 gap-10 items-center`}>
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">{hero.eyebrow}</p>
-          <h1 className="font-heading font-normal text-title tracking-tight text-[var(--text-primary)] max-w-[42rem] mb-5">
+          <p className="font-mono text-caption uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">{hero.eyebrow}</p>
+          <h1 className="font-heading font-normal text-mk-title tracking-tight text-[var(--text-primary)] max-w-[42rem] mb-5">
             {hero.h1}
           </h1>
-          <p className="text-xl leading-8 text-[var(--text-secondary)] max-w-[44rem] mb-8">{hero.subhead}</p>
+          <p className="text-heading leading-8 text-[var(--text-secondary)] max-w-[44rem] mb-8">{hero.subhead}</p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button asChild variant="primary" size="cta">
               <Link to={onboardingHref}>Start free</Link>
@@ -186,9 +186,9 @@ export default function SolutionPage({ solution }) {
             >
               <div className="flex items-start gap-2">
                 <DynamicIcon name={pain.icon} className="w-5 h-5 text-[var(--text-muted)] mt-0.5 shrink-0" />
-                <h3 className="font-heading font-[425] text-[19px] leading-snug text-[var(--text-primary)]">{pain.title}</h3>
+                <h3 className="font-heading font-[425] text-heading leading-snug text-[var(--text-primary)]">{pain.title}</h3>
               </div>
-              <p className="text-copy text-[var(--text-secondary)]">{pain.body}</p>
+              <p className="text-mk-copy text-[var(--text-secondary)]">{pain.body}</p>
             </div>
           ))}
         </div>
@@ -198,7 +198,7 @@ export default function SolutionPage({ solution }) {
       <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="text-center mb-10">
           <h2 className={`${H2} mb-3`}>How Kolumn helps</h2>
-          <p className="text-copy text-[var(--text-secondary)] max-w-2xl mx-auto">{helpIntro}</p>
+          <p className="text-mk-copy text-[var(--text-secondary)] max-w-2xl mx-auto">{helpIntro}</p>
         </div>
         <div className="flex justify-center mb-8">
           <SegmentedControl
@@ -214,14 +214,14 @@ export default function SolutionPage({ solution }) {
         </div>
         <HelpCanvas help={activeHelp} />
         <div className="grid md:grid-cols-2 gap-8 max-w-[54rem] mx-auto mt-8">
-          <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">{activeHelp.title}</h3>
+          <h3 className="font-heading font-[425] text-page-title text-[var(--text-primary)]">{activeHelp.title}</h3>
           <div>
-            <p className="text-copy text-[var(--text-secondary)]">{activeHelp.body}</p>
+            <p className="text-mk-copy text-[var(--text-secondary)]">{activeHelp.body}</p>
             {activeHelp.pro && (
-              <p className="font-mono text-xs text-[var(--text-muted)] mt-2">{TIER_STRINGS.pillPro}</p>
+              <p className="font-mono text-caption text-[var(--text-muted)] mt-2">{TIER_STRINGS.pillPro}</p>
             )}
             {activeHelp.kind === 'chat' && (
-              <p className="font-mono text-xs text-[var(--text-muted)] mt-2">{TIER_STRINGS.chatReadTools}</p>
+              <p className="font-mono text-caption text-[var(--text-muted)] mt-2">{TIER_STRINGS.chatReadTools}</p>
             )}
           </div>
         </div>
@@ -236,12 +236,12 @@ export default function SolutionPage({ solution }) {
       <section id="board" className="page-container pb-(--section-gap)">
         <div className="text-center mb-10">
           <h2 className={`${H2} mb-2`}>{board.name}</h2>
-          <p className="text-copy text-[var(--text-secondary)]">An example board. Start with it, then make it yours.</p>
+          <p className="text-mk-copy text-[var(--text-secondary)]">An example board. Start with it, then make it yours.</p>
         </div>
         <div className="grid grid-cols-[minmax(0,290px)] justify-center gap-x-4 gap-y-8 min-[690px]:grid-cols-[repeat(2,290px)] min-[1336px]:grid-cols-[repeat(4,290px)]">
           {board.columns.map((col) => (
             <div key={col.title} className="min-w-0 flex flex-col gap-3">
-              <div className="font-sans text-sm font-semibold text-[var(--text-secondary)]">{col.title}</div>
+              <div className="font-sans text-body font-semibold text-[var(--text-secondary)]">{col.title}</div>
               <div className="flex flex-col gap-2">
                 {col.cards.map((card) => (
                   <BoardCard key={card.title} card={card} />
@@ -275,7 +275,7 @@ export default function SolutionPage({ solution }) {
       {/* CTA band */}
       <section className={`${SECTION} py-(--section-gap)`}>
         <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-8 md:p-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
-          <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">{cta.heading}</h2>
+          <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)]">{cta.heading}</h2>
           <div className="flex flex-col sm:flex-row gap-3 justify-center shrink-0">
             <Button asChild variant="secondary" size="cta">
               <Link to="/pricing">See pricing</Link>

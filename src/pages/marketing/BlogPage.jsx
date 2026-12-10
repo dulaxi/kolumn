@@ -24,8 +24,8 @@ export default function BlogPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-12`}>
-        <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)] mb-3">Blog</p>
-        <h1 className="font-heading font-[425] text-display tracking-tight leading-[1.08] max-w-3xl text-[var(--text-primary)]">
+        <p className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)] mb-3">Blog</p>
+        <h1 className="font-heading font-[425] text-mk-display tracking-tight leading-[1.08] max-w-3xl text-[var(--text-primary)]">
           Notes from building a kanban that stayed a kanban.
         </h1>
       </section>
@@ -44,7 +44,7 @@ export default function BlogPage() {
 
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-raised)]">
         <div className={`${SECTION} py-20 text-center`}>
-          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-3">
             Try the thing the posts are about.
           </h2>
           <p className="text-[var(--text-secondary)] mb-8 max-w-xl mx-auto">

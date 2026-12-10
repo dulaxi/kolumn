@@ -15,7 +15,7 @@
 const SHAPE =
   'rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995]'
 
-export const TOOLBAR_BTN = `flex items-center gap-1.5 h-7 px-2.5 text-sm font-[450] ${SHAPE}`
+export const TOOLBAR_BTN = `flex items-center gap-1.5 h-7 px-2.5 text-body font-[450] ${SHAPE}`
 export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center size-7 ${SHAPE}`
 export const TOOLBAR_BTN_FILL =
   'bg-[var(--fill-secondary)] text-[var(--text-primary)] hover:bg-[var(--fill-secondary-hover)]'
@@ -43,7 +43,7 @@ export const TOOLBAR_BTN_FILL_PRIMARY =
 // 6px radius, soft fill, 12px / 450. Any hue (overdue, done) goes on the
 // 14px icon, never the chip. Used by CardVisual and InlineCardEditor.
 export const CARD_CHIP =
-  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--fill-secondary)] text-xs font-[450] text-[var(--text-secondary)]'
+  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--fill-secondary)] text-caption font-[450] text-[var(--text-secondary)]'
 
 // Icon buttons outside the toolbar (button audit, decided 2026-12-07,
 // /sandbox/button-audit — every value measured on claude.ai). Pair with a

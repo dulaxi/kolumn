@@ -70,11 +70,11 @@ export default function SessionsList() {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-body">
         <thead>
           <tr>
             {['Device', 'Location', 'Created', 'Last active'].map((h) => (
-              <th key={h} className="pb-2 pr-4 text-left text-xs font-medium text-[var(--text-muted)]">
+              <th key={h} className="pb-2 pr-4 text-left text-caption font-medium text-[var(--text-muted)]">
                 {h}
               </th>
             ))}
@@ -93,19 +93,19 @@ export default function SessionsList() {
                   </Tooltip>
                   {s.current && (
                     // Current state = mauve-cream ("you are here"), 6px chip radius.
-                    <span className="shrink-0 rounded-md bg-[var(--color-mauve-cream)] px-1.5 py-0.5 text-xs text-[var(--text-secondary)]">
+                    <span className="shrink-0 rounded-md bg-[var(--color-mauve-cream)] px-1.5 py-0.5 text-caption text-[var(--text-secondary)]">
                       Current
                     </span>
                   )}
                 </div>
               </td>
-              <td className="max-w-36 truncate py-2 pr-4 text-sm text-[var(--text-secondary)]">
+              <td className="max-w-36 truncate py-2 pr-4 text-body text-[var(--text-secondary)]">
                 {s.location}
               </td>
-              <td className="whitespace-nowrap py-2 pr-4 text-sm text-[var(--text-secondary)]">
+              <td className="whitespace-nowrap py-2 pr-4 text-body text-[var(--text-secondary)]">
                 {format(new Date(s.created_at), DATE_FMT)}
               </td>
-              <td className="whitespace-nowrap py-2 pr-4 text-sm text-[var(--text-secondary)]">
+              <td className="whitespace-nowrap py-2 pr-4 text-body text-[var(--text-secondary)]">
                 {format(new Date(s.last_active_at), DATE_FMT)}
               </td>
               <td className="py-1 text-right">

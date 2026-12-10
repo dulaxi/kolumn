@@ -92,7 +92,7 @@ export default function DashboardPage() {
 
         {/* Greeting */}
         <div className="w-full flex justify-center">
-          <div className="flex items-center text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400, lineHeight: 1.2, fontSize: 'clamp(1.75rem, 1.2rem + 1.5vw, 2rem)' }}>
+          <div className="flex items-center text-hero text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400, lineHeight: 1.2 }}>
             {/* 1em: the mark is the greeting's own size at every width (claude.ai). */}
             <Sparkle size="1em" weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />
             <span className="whitespace-nowrap select-none">{pickGreeting(slot)}, <span className="text-[var(--color-logo)]">{firstName}</span></span>
@@ -147,7 +147,7 @@ export default function DashboardPage() {
             a 40px row of 14px title + 13px muted meta. */}
         <section className="w-full mt-6" aria-labelledby="dash-templates">
           <div className="flex items-center justify-between h-7 mb-2">
-            <h2 id="dash-templates" className="text-sm font-[450] text-[var(--text-muted)]">Start a board</h2>
+            <h2 id="dash-templates" className="text-body font-[450] text-[var(--text-muted)]">Start a board</h2>
             <Button variant="ghost" size="sm" className="-mr-2.5" onClick={() => navigate('/boards')}>
               {/* Muted like claude.ai's "View all"; the span wins over the
                   ghost variant's ink without a CSS-order fight. */}
@@ -202,8 +202,8 @@ function TemplateCard({ title, meta, metaLabel, preview, onClick }) {
     >
       <div className="h-[88px] bg-[var(--surface-raised)] px-3 pt-3">{preview}</div>
       <div className="flex h-10 items-center justify-between gap-2 px-3">
-        <span className="min-w-0 truncate text-sm text-[var(--text-primary)]">{title}</span>
-        {meta && <span aria-hidden="true" className="shrink-0 flex items-center gap-1 text-[13px] tabular-nums text-[var(--text-muted)]">{meta}</span>}
+        <span className="min-w-0 truncate text-body text-[var(--text-primary)]">{title}</span>
+        {meta && <span aria-hidden="true" className="shrink-0 flex items-center gap-1 text-footnote tabular-nums text-[var(--text-muted)]">{meta}</span>}
       </div>
     </button>
   )

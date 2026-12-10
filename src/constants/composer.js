@@ -14,4 +14,4 @@ export const COMPOSER_BAR =
 
 // 15px on claude.ai's 21px line.
 export const COMPOSER_TEXT =
-  'w-full resize-none bg-transparent text-[15px] leading-[21px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1'
+  'w-full resize-none bg-transparent text-prose leading-[21px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1'
