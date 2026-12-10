@@ -43,9 +43,9 @@ function MenuItem({
       data-menu-item
       onClick={onSelect}
       className={mergeClassNames(
-        // claude.ai menu row (2026-12-07): h-7 / text-body w450 / rounded-lg /
+        // claude.ai menu row (2026-12-07): h-control / text-body w450 / rounded-lg /
         // px-2.5, hover on --fill-ghost-hover.
-        'w-full flex items-center gap-2 h-7 px-2.5 text-body font-[450] rounded-lg',
+        'w-full flex items-center gap-2 h-control px-2.5 text-body font-[450] rounded-lg',
         'select-none transition-colors text-left cursor-pointer',
         'focus:outline-none focus-visible:bg-[var(--fill-ghost-hover)]',
         destructive

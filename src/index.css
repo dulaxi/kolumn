@@ -35,6 +35,11 @@
      radius scale is cleared: every corner is a named step (rounded-xs, -sm,
      bare rounded and -4xl no longer exist). menu/bubble/auth/panel are
      owner-kept steps whose names say where each is allowed. */
+  /* Control heights (DESIGN.md §5): h-control-xs / h-control / h-control-lg. */
+  --spacing-control-xs: 24px;
+  --spacing-control: 28px;
+  --spacing-control-lg: 40px;
+
   --radius-*: initial;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -155,6 +160,20 @@ html, body {
   html, body {
     overflow-x: clip;
   }
+}
+
+/* ── Layout rhythm (theme-independent) ── */
+:root {
+  --pad-xs: 6px;
+  --pad-sm: 8px;
+  --pad-md: 12px;
+  --pad-lg: 16px;
+  --pad-xl: 24px;
+  --gap-xs: 8px;
+  --gap-sm: 12px;
+  --gap-md: 16px;
+  --gap-lg: 28px;
+  --gap-xl: 40px;
 }
 
 /* ── Semantic theme tokens ── */

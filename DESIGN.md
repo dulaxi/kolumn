@@ -465,6 +465,7 @@ Anything else is drift.
   - **Title row is 64px:** the 24px title (`text-page-title leading-8`) sits on its
     bottom line; controls centre on it (`PageHeader` in `headerSlot.jsx`).
     Narrow pages are `max-w-5xl` (1024, 960 of content).
+  - **Control heights are tokens** (2026-12-09): `h-control-xs` 24 / `h-control` 28 / `h-control-lg` 40 (`--spacing-control*`); layout rhythm is `--pad-xs…xl` 6/8/12/16/24 and `--gap-xs…xl` 8/12/16/28/40 (plain `:root` vars).
   - **Every header control is 28px**, 8px radius, 14px / weight 450, **no
     shadow** (`buttonStyles.js`). Icon buttons are bare until hovered (fill
     only when active — mauve-cream), 20px glyphs, 4px apart. The one labelled

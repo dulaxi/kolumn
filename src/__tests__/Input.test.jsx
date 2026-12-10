@@ -13,7 +13,7 @@ describe('Input', () => {
     expect(el).toBeTruthy()
     expect(el.getAttribute('type')).toBe('text')
     // claude.ai's field (2026-12-09): 28px, filled, no border at rest.
-    expect(el.className).toMatch(/\bh-7\b/)
+    expect(el.className).toMatch(/h-control(?!-)/)
     expect(el.className).toContain('bg-[var(--fill-field)]')
     expect(el.className).toContain('border-transparent')
   })

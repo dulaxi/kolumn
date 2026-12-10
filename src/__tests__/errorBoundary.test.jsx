@@ -118,7 +118,7 @@ describe('ErrorBoundary', () => {
     expect(title.className).toContain('font-heading')
     const home = screen.getByRole('link', { name: 'Back to Dashboard' })
     expect(home).toHaveAttribute('href', '/dashboard')
-    expect(home.className).toContain('h-10')
+    expect(home.className).toContain('h-control-lg')
     shouldThrow = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(screen.getByText('Recovered')).toBeInTheDocument()

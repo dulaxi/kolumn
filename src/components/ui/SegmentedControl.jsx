@@ -68,7 +68,7 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={`relative inline-flex h-7 items-stretch rounded-lg bg-[var(--fill-field)] max-w-full overflow-x-auto ${
+      className={`relative inline-flex h-control items-stretch rounded-lg bg-[var(--fill-field)] max-w-full overflow-x-auto ${
         // Flush drops the inset only. It used to carry buttonStyles' SHAPE
         // shadow, a light-only rgba that vanished on dark; SHAPE itself lost
         // its shadow when the toolbar matched claude.ai (nothing in that row

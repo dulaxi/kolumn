@@ -112,7 +112,7 @@ describe('Button', () => {
 
   test('renders xl size for full-width flow CTAs', () => {
     render(<Button size="xl">Continue</Button>)
-    expect(screen.getByRole('button')).toHaveClass('h-10', 'text-reading')
+    expect(screen.getByRole('button')).toHaveClass('h-control-lg', 'text-reading')
   })
 
   // DESIGN.md → Buttons (2026-12-07, claude.com structure).
@@ -149,7 +149,7 @@ describe('Button', () => {
   test('the default size is claude.ai\'s 28px row button — there is no 36px button', () => {
     render(<Button>Save</Button>)
     const cn = screen.getByRole('button').className
-    expect(cn).toMatch(/\bh-7\b/)
+    expect(cn).toMatch(/h-control(?!-)/)
     expect(cn).not.toMatch(/\bh-9\b/)
   })
 

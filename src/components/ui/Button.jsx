@@ -39,19 +39,19 @@ const VARIANTS = {
 // has no 36px button, so the default `md` is the 28px row button (parity
 // audit, 2026-12-09); `sm` stays as its explicit name.
 const SIZES = {
-  sm: 'h-7 px-2.5 text-body font-[450] gap-1.5 rounded-lg',
-  md: 'h-7 px-2.5 text-body font-[450] gap-1.5 rounded-lg',
-  lg: 'h-10 px-5 text-body font-medium gap-2 rounded-lg',
-  xl: 'h-10 px-5 text-reading font-medium gap-2 rounded-lg',
+  sm: 'h-control px-2.5 text-body font-[450] gap-1.5 rounded-lg',
+  md: 'h-control px-2.5 text-body font-[450] gap-1.5 rounded-lg',
+  lg: 'h-control-lg px-5 text-body font-medium gap-2 rounded-lg',
+  xl: 'h-control-lg px-5 text-reading font-medium gap-2 rounded-lg',
   // Marketing call to action (heroes, plan cards, closing bands): claude.com's
   // 40px button with 17px w500 text and 24px sides (DESIGN.md §9).
-  cta: 'h-10 px-6 text-reading font-medium gap-2 rounded-lg',
+  cta: 'h-control-lg px-6 text-reading font-medium gap-2 rounded-lg',
   // Marketing in-page action (pricing, features, support, connectors): the
   // 36px button those pages were designed with before `md` became 28px.
   marketing: 'h-9 px-3.5 text-footnote leading-[inherit] font-medium gap-1.5 rounded-lg',
-  'icon-sm': 'h-7 w-7 p-0 text-caption font-medium rounded-lg',
+  'icon-sm': 'h-control w-control p-0 text-caption font-medium rounded-lg',
   'icon-md': 'h-9 w-9 p-0 font-medium rounded-lg',
-  'icon-lg': 'h-10 w-10 p-0 font-medium rounded-lg',
+  'icon-lg': 'h-control-lg w-control-lg p-0 font-medium rounded-lg',
 }
 
 // Focus: claude.ai's flush ring — a 1px --fill-accent outline on the edge

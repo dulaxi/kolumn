@@ -69,7 +69,7 @@ describe('SegmentedControl', () => {
     const insetTrack = inset.querySelector('[role=radiogroup]').getAttribute('class')
     // claude.ai's 28px track with a 1px inset (2026-12-09).
     expect(insetTrack).toMatch(/(^|\s)p-px(\s|$)/)
-    expect(insetTrack).toMatch(/(^|\s)h-7(\s|$)/)
+    expect(insetTrack).toMatch(/(^|\s)h-control(\s|$)/)
     expect(insetTrack).toContain('bg-[var(--fill-field)]')
     expect(inset.querySelector('span[aria-hidden="true"]').getAttribute('class')).toContain('top-px')
     unmount()
