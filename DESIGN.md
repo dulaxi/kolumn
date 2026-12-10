@@ -629,7 +629,8 @@ Anything else is drift.
     inline rename fields (column, sidebar board), which move 4px → 6px.
   - Board share dialog's "Owner" is 12px muted text, like the workspace
     page (no capitals badge).
-  - The delete toast's injected Undo button reads `--toast-paper`.
+  - The delete toast's injected Undo button reads `--toast-paper`
+    (`--text-secondary` since the 2026-12-09 feedback restyle).
   - Landing carousel tabs, arrows and illustration frames use palette
     tokens instead of the same hex (pixel-identical; the landing is light).
   - Deliberately left: hex inside the landing / hero illustrations (they
@@ -744,26 +745,29 @@ Anything else is drift.
 
 ## 6. Feedback — three tiers
 
-| Tier | Component | When |
-|---|---|---|
-| Transient | `showToast.*` (`src/utils/toast.js`) | Something just happened. Top-center, 420px, 10px radius, 1px ink border, mono 12px. Pick the most specific intent (`delete` not `error`, `restore` not `success`). Never roll your own. |
-| Persistent | `InlineNotice` | An error/warning that stays on screen. Wash fill, mono 12px, 10px radius. |
-| Field | `FieldError` | One input's validation line. Mono 11px, no box. |
+Follows claude.ai (measured 2026-12-09; captures in
+`docs/design-sheets/claude-design-system.pdf`). claude.ai does not use
+colour to signal feedback: its toast, usage banner and error popover are
+all neutral surfaces, and red appears only as the ring on an invalid
+field. So every tier here is a neutral surface in the body font, and
+**meaning lives in the icon's colour alone**: `--text-danger` for failure
+and destructive receipts, `--text-warning` for warnings and time, plain
+`--text-primary` for everything else.
 
-**Toast colours are tokens** (2026-12-08; was Known debt). `toast.js`
-names no hex: every fill, text colour, border and the shadow is a
-`--toast-*` token in `index.css`. Two kinds:
-- **Theme-stable** — `--toast-success-bg` (lime), `--toast-error-bg`
-  (copper), `--toast-delete-bg` (red), `--toast-warn-bg` (amber, brighter
-  than honey on purpose), `--toast-ink` (border + dark text),
-  `--toast-paper` (light text on copper/red), `--toast-shadow`. Declared
-  once; the dark block must not redeclare them — a saturated fill with an
-  ink border reads on both pages.
-- **Themed** — the two pale fills: `--toast-info-*`, `--toast-archive-*`,
-  and `--toast-pale-border` (ink in light, near-white in dark).
-The move was verified pixel-identical: every variant screenshotted in both
-themes before and after (max channel difference 1/255, the same noise two
-identical runs show).
+| Tier | Component | Look |
+|---|---|---|
+| Transient | `showToast.*` (`src/utils/toast.js`) | `--surface-popover` card, 1px `--border-default`, `--shadow-overlay`, 12px radius, 14px sans, 420px, top-centre. Pick the most specific intent (`delete` not `error`) — it picks the icon and its hue. Never roll your own. |
+| Persistent | `InlineNotice` | No fill: 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. |
+| Field | `FieldError` + `Input error` | The input's border turns `--text-danger` and **stays red while focused** (no blue focus border on an invalid field). Under it, a 13px sans line in `--text-danger`, no icon. claude.ai shows the ring only; we keep the line so the reason is readable. |
+
+**Retired 2026-12-09:** the saturated toast fills (lime / copper / red /
+amber with an ink border), the mono 12px / 11px feedback type and the
+wash-filled notices, along with every `--toast-*` token. The decision
+records in `docs/design-mockups/error-style-decisions*.html` are history.
+
+**Deliberate differences from claude.ai:** toasts stay top-centre
+(claude.ai's sit top-right, 56px down, 16px in) and the field keeps its
+message line.
 
 ---
 

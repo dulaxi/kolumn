@@ -68,7 +68,7 @@ export function undoableDelete(message) {
         if (c.textContent.includes(message) && !c.querySelector(`[data-undo-id]`)) {
           const btn = document.createElement('button')
           btn.setAttribute('data-undo-id', id)
-          btn.style.cssText = 'color:var(--toast-paper);background:none;border:none;cursor:pointer;margin-left:auto;display:flex;align-items:center;opacity:0.8'
+          btn.style.cssText = 'color:var(--text-secondary);background:none;border:none;cursor:pointer;margin-left:auto;display:flex;align-items:center;opacity:0.8'
           btn.onmouseenter = () => { btn.style.opacity = 1 }
           btn.onmouseleave = () => { btn.style.opacity = 0.8 }
           const ico = document.createElement('i')

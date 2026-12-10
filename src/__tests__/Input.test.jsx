@@ -23,10 +23,18 @@ describe('Input', () => {
     expect(onChange).toHaveBeenCalled()
   })
 
-  test('error prop applies copper border classes', () => {
+  test('error prop applies the danger border, which focus keeps', () => {
     const { container } = render(<Input error placeholder="x" />)
     const cn = container.querySelector('input').className
-    expect(cn).toMatch(/border-\[var\(--color-copper\)\]/)
+    expect(cn).toMatch(/focus:border-\[var\(--text-danger\)\]/)
+    // The blue focus border must not ride along: two focus borders resolve
+    // by stylesheet order, and blue won (the error vanished on focus).
+    expect(cn).not.toContain('focus:border-[var(--fill-accent)]')
+  })
+
+  test('a valid field gets the blue focus border', () => {
+    const { container } = render(<Input placeholder="x" />)
+    expect(container.querySelector('input').className).toContain('focus:border-[var(--fill-accent)]')
   })
 
   test('leadingIcon wraps input in a relative div with the icon at left', () => {

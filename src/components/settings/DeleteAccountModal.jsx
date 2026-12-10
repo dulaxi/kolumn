@@ -65,7 +65,7 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
 
         {blockers && (
           <InlineNotice variant="danger">
-            <strong className="block font-semibold">Transfer or delete these first</strong>
+            <strong className="block font-semibold text-[var(--text-primary)]">Transfer or delete these first</strong>
             <span className="text-[var(--text-secondary)]">
               You still own shared items other people are using:{' '}
               {blockers.map((b) => `${b.name} (${b.type})`).join(', ')}

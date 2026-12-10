@@ -183,30 +183,9 @@ html, body {
   --notice-warn-text: #8A6B1F;   /* dark honey: readable on honey-wash */
   --accent-lime-text: #4C6A1E;   /* dark lime: AA text on lime-wash (5.4:1) — the lime accents themselves fail there */
 
-  /* Toast pale-fill theming (decision: error-style-decisions-3.html, 2B).
-     Saturated toast fills (lime/copper/red/honey) are theme-stable and keep
-     the ink border everywhere; only these two pale fills theme, with the
-     border brightness they need to separate from the page. */
-  --toast-pale-border: #1B1B18;
-  /* Theme-stable toast tokens (DESIGN.md §6). The saturated fills, their
-     ink / paper text, the ink border and the shadow look the same on both
-     pages, so the dark block deliberately does not redeclare them. The
-     warning fill is amber, brighter than --color-honey: the mustard read as
-     muddy at toast size (owner call, 2026-07-24). */
-  --toast-ink: #1B1B18;
-  --toast-paper: #FAF8F6;
   /* White text on a saturated fill (destructive button, count badge) —
-     theme-stable, declared once like the toast fills. */
+     theme-stable, declared once. */
   --text-on-fill: #FFFFFF;
-  --toast-success-bg: #C2D64A;
-  --toast-error-bg: #C27A4A;
-  --toast-delete-bg: #B53333;
-  --toast-warn-bg: #F2B33D;
-  --toast-shadow: 0 4px 24px rgba(27, 27, 24, 0.10);
-  --toast-info-bg: #FAF8F6;
-  --toast-info-text: #5C5C57;
-  --toast-archive-bg: #A8969E;
-  --toast-archive-text: #E8DDE2;
   --label-orange-bg: #F8DDC8; --label-orange-text: #AD5A1F;
   --label-yellow-bg: #F9EDD0; --label-yellow-text: #BD910F;
   --label-green-bg: #DEEED4;  --label-green-text: #2F7613;
@@ -304,11 +283,6 @@ html, body {
   --notice-warn-text: #D4B86A;
   --accent-lime-text: #BDD255;   /* bright lime: readable on the dark lime-wash */
 
-  --toast-pale-border: #E8E5E0;
-  --toast-info-bg: #2E2E2B;
-  --toast-info-text: #B0ADA7;
-  --toast-archive-bg: #3A3040;
-  --toast-archive-text: #C4A0B8;
   --label-orange-bg: #3B291C; --label-orange-text: #D9AC8C;
   --label-yellow-bg: #3D3318; --label-yellow-text: #E0C070;
   --label-green-bg: #1F3318;  --label-green-text: #A0C880;

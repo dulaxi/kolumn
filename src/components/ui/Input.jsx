@@ -11,11 +11,16 @@ function mergeClassNames(...parts) {
 const BASE =
   'w-full text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] border ' +
   'transition-colors duration-100 outline-none ' +
-  'focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)] ' +
   'disabled:opacity-50 disabled:cursor-not-allowed'
 
+// The blue focus border joins only a valid field. When it sat in BASE an
+// invalid field carried both focus borders and the stylesheet's order
+// picked blue, so the error vanished the moment you clicked in to fix it
+// (found 2026-12-09). claude.ai keeps the red ring while focused.
+const FOCUS = 'focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]'
+
 // Each variant: [box, rest border]. The rest border is dropped when `error`
-// draws its copper one, for the same one-class-per-property reason.
+// draws its danger one, for the same one-class-per-property reason.
 const SIZE = [
   'h-9 px-3 rounded-lg bg-[var(--surface-card)]',
   'border-[var(--border-default)] hover:border-[var(--color-mist)]',
@@ -32,7 +37,7 @@ const FILLED = ['h-7 px-3 !text-sm rounded-lg bg-[var(--fill-field)]', 'border-t
 const LARGE = ['h-10 px-4 !text-[15px] rounded-[10px] bg-[var(--fill-field)]', 'border-transparent']
 
 const ERROR =
-  'border-[var(--color-copper)] hover:border-[var(--color-copper)] focus:border-[var(--color-copper)] focus:shadow-none'
+  'border-[var(--text-danger)] hover:border-[var(--text-danger)] focus:border-[var(--text-danger)] focus:shadow-none'
 
 const Input = forwardRef(function Input(
   { error = false, variant = 'default', leadingIcon, className = '', wrapperClassName = '', type = 'text', ...rest },
@@ -42,7 +47,7 @@ const Input = forwardRef(function Input(
   const inputClasses = mergeClassNames(
     BASE,
     box,
-    error ? ERROR : restBorder,
+    error ? ERROR : `${restBorder} ${FOCUS}`,
     leadingIcon ? 'pl-9' : '',
     className,
   )

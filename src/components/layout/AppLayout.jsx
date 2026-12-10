@@ -207,7 +207,7 @@ export default function AppLayout() {
         <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${basePath === '/dashboard' ? 'max-sm:pb-0' : ''} ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
           {/* Migration banner */}
           {showMigration && (
-            <InlineNotice variant="success" className="mb-4 justify-between font-sans">
+            <InlineNotice variant="success" className="mb-4 justify-between">
               <div className="flex-1">
                 <p className="text-sm font-medium text-[var(--text-primary)]">Local data detected</p>
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">

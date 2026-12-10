@@ -1,22 +1,30 @@
 import toast from 'react-hot-toast'
 import { createElement } from 'react'
 
+// claude.ai's toast (measured 2026-12-09, DESIGN.md §6): one neutral
+// popover card for every kind — hairline border, overlay shadow, 14px
+// body sans, 12px radius. Meaning lives in the icon's colour alone, so a
+// toast never outweighs the page it sits on. Every value is a token.
 const BASE = {
-  fontFamily: 'var(--font-mono)',
-  fontSize: '12px',
-  borderRadius: '10px',
+  fontFamily: 'var(--font-sans)',
+  fontSize: '14px',
+  lineHeight: '20px',
+  borderRadius: '12px',
   padding: '10px 14px',
-  boxShadow: 'var(--toast-shadow)',
+  boxShadow: 'var(--shadow-overlay)',
   width: '420px',
   maxWidth: '420px',
-  border: '1px solid var(--toast-ink)',
+  border: '1px solid var(--border-default)',
+  background: 'var(--surface-popover)',
+  color: 'var(--text-primary)',
 }
 
-// Every colour is a token in index.css (DESIGN.md §6). The saturated fills,
-// ink, paper and shadow are theme-stable (declared once, not redeclared in
-// dark); only the two pale fills and their border theme.
-const INK = 'var(--toast-ink)'
-const PAPER = 'var(--toast-paper)'
+// Icon hue = meaning: danger for failure and destructive receipts, warning
+// for warnings and time, plain text colour for everything else.
+const NEUTRAL = 'var(--text-primary)'
+const DANGER = 'var(--text-danger)'
+const WARNING = 'var(--text-warning)'
+const DISMISS = 'var(--text-secondary)'
 
 function phIcon(name, color) {
   return createElement('i', {
@@ -30,7 +38,7 @@ function phIcon(name, color) {
   })
 }
 
-function dismissBtn(id, color) {
+function dismissBtn(id) {
   return createElement('button', {
     onClick: () => toast.dismiss(id),
     style: {
@@ -46,26 +54,25 @@ function dismissBtn(id, color) {
     },
     onMouseEnter: (e) => { e.currentTarget.style.opacity = 1 },
     onMouseLeave: (e) => { e.currentTarget.style.opacity = 0.7 },
-  }, phIcon('x', color))
+  }, phIcon('x', DISMISS))
 }
 
-function render(message, iconName, colors, t) {
+function render(message, iconName, iconColor, t) {
   return createElement('div', {
     style: { display: 'flex', alignItems: 'center', gap: '10px', width: '100%' },
   },
-    phIcon(iconName, colors.color),
+    phIcon(iconName, iconColor),
     createElement('span', { style: { flex: 1, textAlign: 'left' } }, message),
-    dismissBtn(t.id, colors.color),
+    dismissBtn(t.id),
   )
 }
 
-function make(iconName, bg, color, duration, styleOverride) {
-  const colors = { color }
+function make(iconName, iconColor, duration) {
   return (message, opts) =>
-    toast((t) => render(message, iconName, colors, t), {
+    toast((t) => render(message, iconName, iconColor, t), {
       duration,
       ...opts,
-      style: { ...BASE, background: bg, color, ...styleOverride },
+      style: BASE,
     })
 }
 
@@ -104,36 +111,26 @@ function offlineToast(message) {
       createElement(
         'div',
         { style: { display: 'flex', alignItems: 'center', gap: '10px', width: '100%' } },
-        createElement('span', { className: 'toast-pulse-dot' }),
-        wifiSlashIcon(INK),
+        createElement('span', { className: 'toast-pulse-dot', style: { color: WARNING } }),
+        wifiSlashIcon(WARNING),
         createElement('span', { style: { flex: 1, textAlign: 'left' } }, message),
       ),
     {
       duration: Infinity,
-      style: { ...BASE, background: 'var(--toast-warn-bg)', color: INK },
+      style: BASE,
     },
   )
 }
 
-// Hue = meaning (decision: error-style-decisions-3.html, 1B):
-// lime = positive, copper = failure, red = destructive receipt,
-// honey = warning/time. Saturated fills are theme-stable with the ink
-// border in both themes (the fill separates itself); the two pale fills
-// (info, archive) theme via --toast-* tokens, incl. the brighter border
-// they need to separate from a dark page. CSS vars resolve fine inside
-// react-hot-toast's inline styles.
-const PALE = { border: '1px solid var(--toast-pale-border)' }
-
 export const showToast = {
-  success: make('check-circle',   'var(--toast-success-bg)', INK, 3000),
-  error:   make('warning-circle', 'var(--toast-error-bg)', PAPER, 4000),
-  delete:  make('trash',          'var(--toast-delete-bg)', PAPER, 5000),
-  archive: make('archive', 'var(--toast-archive-bg)', 'var(--toast-archive-text)', 3000, PALE),
-  restore: make('arrow-counter-clockwise', 'var(--toast-success-bg)', INK, 3000),
-  info:    make('info', 'var(--toast-info-bg)', 'var(--toast-info-text)', 3000, PALE),
-  // Warning fill is amber, brighter than --color-honey (see the token).
-  warn:    make('warning',         'var(--toast-warn-bg)', INK, 4000),
-  overdue: make('alarm',           'var(--toast-warn-bg)', INK, 5000),
+  success: make('check-circle',            NEUTRAL, 3000),
+  error:   make('warning-circle',          DANGER,  4000),
+  delete:  make('trash',                   DANGER,  5000),
+  archive: make('archive',                 NEUTRAL, 3000),
+  restore: make('arrow-counter-clockwise', NEUTRAL, 3000),
+  info:    make('info',                    NEUTRAL, 3000),
+  warn:    make('warning',                 WARNING, 4000),
+  overdue: make('alarm',                   WARNING, 5000),
   offline: offlineToast,
   dismiss: (id) => toast.dismiss(id),
 }

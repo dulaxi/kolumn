@@ -25,43 +25,45 @@ describe('showToast.offline', () => {
   })
 })
 
-// Toast colours are tokens (DESIGN.md §6). The hue meanings are pinned twice:
-// toast.js must name the right token, and index.css must give that token the
-// right theme-stable value.
-const css = fs.readFileSync(path.resolve(__dirname, '../index.css'), 'utf8')
-const lightBlock = css.slice(css.indexOf(':root, [data-theme="light"]'), css.indexOf('[data-theme="dark"]'))
-const darkBlocks = css.slice(css.indexOf('[data-theme="dark"]'))
-const tokenValue = (name) => lightBlock.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim()
+// Toasts follow claude.ai (DESIGN.md §6, 2026-12-09): one neutral popover
+// card for every kind; only the icon carries meaning.
+const NEUTRAL_CARD = {
+  background: 'var(--surface-popover)',
+  color: 'var(--text-primary)',
+  border: '1px solid var(--border-default)',
+  borderRadius: '12px',
+  fontFamily: 'var(--font-sans)',
+  fontSize: '14px',
+  boxShadow: 'var(--shadow-overlay)',
+}
 
-describe('toast hue semantics (error-style-decisions-3, 1B + 2B)', () => {
-  it('delete is red (destructive receipt), no longer copper', () => {
-    showToast.delete('Task deleted — undo?')
-    const opts = toast.mock.calls.at(-1)[1]
-    expect(opts.style.background).toBe('var(--toast-delete-bg)')
-    expect(opts.style.border).toBe('1px solid var(--toast-ink)')
-    expect(tokenValue('--toast-delete-bg')).toBe('#B53333')
-    expect(tokenValue('--toast-ink')).toBe('#1B1B18')
+// The toast body is a render function; render it and read the icon's colour.
+function iconColor() {
+  const [renderFn] = toast.mock.calls.at(-1)
+  const el = renderFn({ id: 'x' })
+  return el.props.children[0].props.style.color
+}
+
+describe('toast style (claude.ai neutral card)', () => {
+  it.each(['success', 'error', 'delete', 'archive', 'restore', 'info', 'warn', 'overdue'])(
+    '%s is the neutral card',
+    (kind) => {
+      showToast[kind]('msg')
+      expect(toast.mock.calls.at(-1)[1].style).toMatchObject(NEUTRAL_CARD)
+    },
+  )
+
+  it('offline is the neutral card too', () => {
+    showToast.offline("You're offline")
+    expect(toast.mock.calls.at(-1)[1].style).toMatchObject(NEUTRAL_CARD)
   })
 
-  it('overdue is honey with ink text (time warning), no longer copper', () => {
-    showToast.overdue('Card is overdue')
-    const opts = toast.mock.calls.at(-1)[1]
-    expect(opts.style.background).toBe('var(--toast-warn-bg)')
-    expect(opts.style.color).toBe('var(--toast-ink)')
-    expect(tokenValue('--toast-warn-bg')).toBe('#F2B33D')
-  })
-
-  it('error stays copper (failure hue)', () => {
-    showToast.error('Failed')
-    expect(toast.mock.calls.at(-1)[1].style.background).toBe('var(--toast-error-bg)')
-    expect(tokenValue('--toast-error-bg')).toBe('#C27A4A')
-  })
-
-  it('saturated fills, ink, paper and shadow are theme-stable (not redeclared in dark)', () => {
-    for (const t of ['--toast-ink', '--toast-paper', '--toast-success-bg', '--toast-error-bg', '--toast-delete-bg', '--toast-warn-bg', '--toast-shadow']) {
-      expect(tokenValue(t)).toBeTruthy()
-      expect(darkBlocks).not.toMatch(new RegExp(`${t}:`))
-    }
+  it('icon hue = meaning: danger for failure and delete, warning for warn and overdue', () => {
+    showToast.error('Failed'); expect(iconColor()).toBe('var(--text-danger)')
+    showToast.delete('Deleted'); expect(iconColor()).toBe('var(--text-danger)')
+    showToast.warn('Careful'); expect(iconColor()).toBe('var(--text-warning)')
+    showToast.overdue('Overdue'); expect(iconColor()).toBe('var(--text-warning)')
+    showToast.success('Saved'); expect(iconColor()).toBe('var(--text-primary)')
   })
 
   it('toast.js names no hex colour', () => {
@@ -69,15 +71,8 @@ describe('toast hue semantics (error-style-decisions-3, 1B + 2B)', () => {
     expect(src).not.toMatch(/#[0-9A-Fa-f]{3,8}\b/)
   })
 
-  it('pale fills (info, archive) theme via tokens including the border', () => {
-    showToast.info('Syncing')
-    let opts = toast.mock.calls.at(-1)[1]
-    expect(opts.style.background).toBe('var(--toast-info-bg)')
-    expect(opts.style.border).toBe('1px solid var(--toast-pale-border)')
-
-    showToast.archive('Task archived')
-    opts = toast.mock.calls.at(-1)[1]
-    expect(opts.style.background).toBe('var(--toast-archive-bg)')
-    expect(opts.style.border).toBe('1px solid var(--toast-pale-border)')
+  it('the old saturated toast tokens are gone', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../index.css'), 'utf8')
+    expect(css).not.toMatch(/--toast-/)
   })
 })

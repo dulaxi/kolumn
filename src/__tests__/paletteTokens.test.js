@@ -132,9 +132,4 @@ describe('Claude palette tokens', () => {
       }
     }
   })
-
-  it('toasts untouched', () => {
-    expect(tok('light', '--toast-delete-bg')).toBe('#B53333')
-    expect(tok('light', '--toast-paper')).toBe('#FAF8F6')
-  })
 })
