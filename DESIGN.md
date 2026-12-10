@@ -76,9 +76,11 @@ roles that must stay opaque.
 | `--fill-ghost-hover` | ink .05 | .075 | Hover on transparent rests |
 | `--fill-field` | ink .05 | .05 | Filled input rest |
 | `--fill-secondary` / `-hover` | .06 / .085 | .12 / .18 | Secondary button rest / hover |
+| `--switch-track-off` | ink .20 | .24 | `Switch` track when off (on = `--fill-accent`) |
 | `--tooltip-bg` / `--tooltip-fg` | `#1B1B18` / `#FFF` | `#33322F` / text-primary | Tooltip |
 | `--ink` / `--ink-soft` | `#1B1B18` / `#5C5C57` | `#E8E5E0` / `#B0ADA7` | **Opaque** ink for shapes (fills, dots, borders). The text tokens are text-only so translucency never stacks |
-| `--text-on-fill` | `#FFF` | `#FFF` | White text on a saturated fill (destructive button, count badge). Theme-stable, declared once |
+| `--text-on-fill` | `#FFF` | `#FFF` | White text on a saturated fill (destructive button, count badge, the `Checkbox` tick). Theme-stable, declared once |
+| `--fill-on-accent` | `#FFF` | `#FFF` | White **shape** on an accent fill (`Switch` thumb). Theme-stable, declared once |
 
 **Hover rule.** Transparent rests hover to `--fill-ghost-hover`; an element
 with an opaque raised rest uses `--fill-secondary` / `--fill-secondary-hover`;
@@ -594,8 +596,10 @@ Anything else is drift.
     caret through typed text. Not taken: Claude's light-mode panel shadow
     (25/50 at .25) is deeper than ours, but ours is the shared dialog
     `--shadow-raised`; changing it would change every dialog.
-  - **Key chips** (`Kbd` in `SearchDialog.jsx`): 18px tall, 18px min width,
-    12px sans, 1px `--border-default`, 4px radius, 3px side padding, muted.
+  - **Key chips** are `Kbd` (`src/components/ui/Kbd.jsx`, 2026-12-10): the
+    shortcuts sheet's 22px filled chip (see "Key chips are one style
+    everywhere" in §2). Was a local 18px outlined `Kbd`, then a 20px filled
+    one, in `SearchDialog.jsx`.
   - **Notifications** follow the menu vocabulary (claude.ai has no
     notification panel): 360px panel with Popover's 6px padding; a 36px
     one-line header (14px / 500 title, ghost "Mark all read"), no divider;
@@ -671,8 +675,9 @@ Anything else is drift.
     performing at turns `--label-blue-bg/-text` (was lime). Card borders
     and dividers are `--border-default`, no resting shadow. Klay's art and
     geometry are untouched (station positions measured identical).
-  - Checkbox ticks use `--btn-primary-text` on `--btn-primary-bg`, so they
-    read in dark too; focus is the real 2px outline.
+  - The terms checkbox is the shared `Checkbox` (2026-12-10): accent blue
+    with a white tick, focus ring 1px out (§5). It was ink with a paper
+    tick and a 2px outline 2px out.
 - **Sweep** (2026-12-08):
   - `Input`'s focus border is `--border-focus` (blue since 2026-12-08), not
     `--color-ink` (ink is not themed, so dark-theme focus was invisible). Same token on the
@@ -715,9 +720,56 @@ Anything else is drift.
 
 ## 5. Components — reuse, never hand-roll
 
-`src/components/ui/`: `Button`, `Input`, `Modal`, `Popover`, `Menu`,
-`Tooltip`, `Skeleton`, `SegmentedControl`, `Avatar`, `InlineNotice`,
-`FieldError`, `EmptyState`, `NotFoundState`.
+`src/components/ui/`: `Button`, `Input`, `Textarea`, `Select`, `Checkbox`,
+`Switch`, `Field`, `Kbd`, `Badge`, `ListRow`, `Card`, `Stack` / `Row`,
+`Modal`, `Popover`, `Menu`, `Tooltip`, `Skeleton`, `SegmentedControl`,
+`Avatar`, `InlineNotice`, `FieldError`, `EmptyState`, `NotFoundState`.
+No `ui/` file imports a store or `src/lib/env.js`, and nothing it reaches
+imports `lib/env` or `lib/supabase` (prerender; `uiImportGraph.test.js`).
+A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
+`designSystemGuards.test.js` — use these.
+
+- **Form controls** (2026-12-10, claude.ai's; every one is tested in
+  `data-theme="dark"` for hardcoded colour):
+  - `Checkbox` — 16px box, 6px (`rounded-md`; claude.ai measures 5px),
+    1px `--border-default` → mist on hover; checked = `--fill-accent` with a
+    white (`--text-on-fill`) 12px tick. `role="checkbox"`, Space toggles
+    (Enter doesn't). `label` (node, links allowed) makes the whole row a
+    `<label>`; `labelClassName` replaces the label's default colour.
+  - `Switch` — 32×18 track, 14px `--fill-on-accent` thumb inset 2px,
+    slides 14px; on = `--fill-accent`, off = `--switch-track-off`.
+    `role="switch"`, Space toggles. Same `label` API as Checkbox.
+  - Both draw Button's 1px blue ring + halo **1px out**
+    (`outline-offset-1`): flush, the blue ring disappears into a blue
+    checked fill.
+  - `Textarea` — Input's rules for many lines: `default` / `filled` are
+    the 14px `--fill-field` field, blue border + halo on focus, `error`
+    keeps its red border while focused. `bare` is the inline editors'
+    field (no box, fill or focus border; caller sets type and colour).
+    `autoGrow` fits the content; the caller owns overflow / `max-h-*`.
+  - `Select` — the trigger is `Input variant="filled"` with a 16px
+    `CaretDown`; the list is a `Menu` whose chosen row ticks. Select-only
+    combobox: focus stays on the trigger; Enter / Space / ↓ open on the
+    current value, ↑ ↓ Home End move, Enter / Space choose, Escape closes
+    the list only (never the dialog around it).
+  - `Field` — label 13px w500 primary, 6px gap, the control, then a help
+    line (12px secondary) or its `FieldError`; wires `aria-describedby`
+    and, on error, `aria-invalid` + the control's `error`.
+- **`Kbd`** — the one key chip (§2): 22px, `--fill-secondary`, 6px, 12px
+  sans secondary. One per key.
+- **`Badge`** — 18px pill, 11px w500 sans. `neutral` (`--fill-secondary`
+  / secondary text) or `accent` (`--label-blue-bg` / `--text-accent`, the
+  upsell blue). For text rows; on an icon it is a dot (§2).
+- **`ListRow`** — 32px min, 8px radius, 16px ink icon, 14px title, 12px
+  secondary description, secondary trailing slot. A button only with
+  `onClick` (hover `--fill-ghost-hover`); `selected` = mauve-cream, kept on
+  hover, `aria-current`. Never blue.
+- **`Card`** — a panel or tile, 12px radius: `surface` (`--surface-card` +
+  1px border), `raised` (`--surface-raised`, no edge), `outline` (border
+  only). Padding `sm` / `md` / `lg` = `--pad-md` / `-lg` / `-xl` (12 / 16 /
+  24). Not the kanban card.
+- **`Stack` / `Row`** — flex column / centred row spaced by `--gap-xs…xl`
+  (8 / 12 / 16 / 28 / 40); `as` sets the element.
 
 - **Buttons:** `primary` (ink) · `secondary` · `ghost` · `destructive` (red).
   No lime variant — it was removed and must not come back.

@@ -7,6 +7,7 @@ import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
+import Textarea from '../ui/Textarea'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
@@ -116,28 +117,24 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
           <FieldError>{nameError}</FieldError>
         </div>
 
-        {/* Description — auto-growing textarea via grid trick.
-            UI-only for now; not persisted (createWorkspace doesn't take it).
-            Styled as the filled field: raised fill, 8px, border on focus. */}
+        {/* Description — the filled Textarea, growing to 124px then
+            scrolling. UI-only for now; not persisted (createWorkspace
+            doesn't take it). */}
         <div className="flex flex-col gap-1 mt-3">
           <label htmlFor="ws-desc" className="text-body font-medium text-[var(--text-secondary)]">
             Description <span className="text-[var(--text-faint)] font-normal">(optional)</span>
           </label>
-          <div className="grid">
-            <div
-              aria-hidden="true"
-              className="border border-transparent px-3 py-1.5 leading-5 rounded-lg whitespace-pre-wrap resize-none row-start-1 row-end-2 col-start-1 col-end-2 min-w-0 break-words text-body max-h-[124px] overflow-y-auto pointer-events-none invisible"
-            >{description || ' '}</div>
-            <textarea
-              id="ws-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              maxLength={500}
-              placeholder="What this workspace is for. Who's in it. What gets worked on here."
-              className="bg-[var(--surface-raised)] text-[var(--text-primary)] border border-transparent focus:border-[var(--border-focus)] transition-colors placeholder:text-[var(--text-faint)] px-3 py-1.5 leading-5 rounded-lg whitespace-pre-wrap resize-none row-start-1 row-end-2 col-start-1 col-end-2 min-w-0 break-words text-body max-h-[124px] overflow-y-auto focus:outline-none"
-            />
-          </div>
+          <Textarea
+            id="ws-desc"
+            variant="filled"
+            autoGrow
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            maxLength={500}
+            placeholder="What this workspace is for. Who's in it. What gets worked on here."
+            className="max-h-[124px] overflow-y-auto"
+          />
         </div>
 
         {/* Color picker — 2 rows × 5 cols, exact Anthropic palette */}

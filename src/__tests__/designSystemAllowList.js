@@ -31,7 +31,6 @@ const UNDO_GLYPH = 'Phosphor undo-icon glyph in a DOM-built toast button, not te
 const SANDBOX = 'dev-only OG-image sandbox renders the lockup at sample sizes'
 // Out of scope by plan
 const AI = 'parked AI file'
-const TASK_6 = 'swapped in Task 6'
 const KLAY = 'Klay sprite palette; Klay art frozen (klayFrozen.test.js)'
 const LOGO = 'brand mark artwork: the lime/olive pixel K, same in both themes'
 // Data, not styling
@@ -129,7 +128,6 @@ export const ALLOW_LIST = [
   { file: 'pages/marketing/TemplatesPage.jsx', rule: 'leading', value: 'leading-[1.08]', count: 1, reason: REDUNDANT_MK_DISPLAY },
 
   // ---- spacing -----------------------------------------------------
-  { file: 'components/SearchDialog.jsx', rule: 'spacing', value: 'px-[5px]', count: 1, reason: VIOLATION },
   ...many('components/board/IconPicker.jsx', 'spacing', { 'pl-[34px]': 1, 'px-[9px]': 1 }, VIOLATION),
   { file: 'components/board/QuickAddBar.jsx', rule: 'spacing', value: 'mt-[1px]', count: 1, reason: AI },
   { file: 'components/chat/CardRail.jsx', rule: 'spacing', value: 'px-[1.375rem]', count: 2, reason: AI },
@@ -146,10 +144,6 @@ export const ALLOW_LIST = [
   { file: 'pages/DashboardPage.jsx', rule: 'inline-style', value: 'lineHeight', count: 1, reason: VIOLATION },
 
   // ---- native-control ----------------------------------------------
-  { file: 'components/board/InlineCardEditor.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: TASK_6 },
   { file: 'components/board/QuickAddBar.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: AI },
   { file: 'components/chat/ChatInput.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: AI },
-  { file: 'components/workspace/WorkspaceCreateModal.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: TASK_6 },
-  { file: 'pages/OnboardingPage.jsx', rule: 'native-control', value: 'type="checkbox"', count: 1, reason: TASK_6 },
-  { file: 'pages/UpgradeProPage.jsx', rule: 'native-control', value: 'type="checkbox"', count: 1, reason: TASK_6 },
 ]

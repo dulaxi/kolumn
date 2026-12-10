@@ -8,6 +8,7 @@ import Input from '../components/ui/Input'
 import Tooltip from '../components/ui/Tooltip'
 import InlineNotice from '../components/ui/InlineNotice'
 import FieldError from '../components/ui/FieldError'
+import Checkbox from '../components/ui/Checkbox'
 import PlanPicker from '../components/PlanPicker'
 import KolumnLockup from '../components/layout/KolumnLockup'
 import UpsellStep from '../components/UpsellStep'
@@ -397,24 +398,13 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
               )}
 
               <div className={AUTH_CARD}>
-                <label className="flex flex-row gap-3 cursor-pointer text-left items-start select-none">
-                  <input
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    data-testid="terms-acceptance"
-                    className="sr-only peer"
-                  />
-                  {/* 6px checkbox (rounded-md, owner pick 2026-12-09); ink fill + paper tick in
-                      both themes, real outline on keyboard focus. */}
-                  <div className="shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center border rounded-md transition-colors duration-100 border-[var(--border-default)] text-[var(--btn-primary-text)] peer-checked:border-[var(--btn-primary-bg)] peer-checked:bg-[var(--btn-primary-bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]">
-                    {agreed && (
-                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                        <path d="M1.5 5L4 7.5L8.5 2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </div>
-                  <span className="text-body text-[var(--text-secondary)] leading-snug">
+                <Checkbox
+                  checked={agreed}
+                  onCheckedChange={setAgreed}
+                  data-testid="terms-acceptance"
+                  className="text-left"
+                  labelClassName="text-[var(--text-secondary)] leading-snug"
+                  label={<>
                     I agree to Kolumn&rsquo;s{' '}
                     <a
                       href="/terms"
@@ -434,8 +424,8 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
                       Privacy Policy
                     </a>{' '}
                     and confirm that I am at least 18 years of age.
-                  </span>
-                </label>
+                  </>}
+                />
 
                 <Button
                   type="submit"

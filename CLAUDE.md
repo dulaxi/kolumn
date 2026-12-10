@@ -199,7 +199,7 @@ before removing.
 
 `src/components/ui/` is the design-system layer. **Always reach for these
 primitives before hand-rolling — they encode the coherency rules.** Tests live
-in `src/__tests__/{Button,Input,Menu,Popover,Tooltip}.test.jsx`. (The
+in `src/__tests__/<Name>.test.jsx` (each new primitive also renders in `data-theme="dark"` via `uiDarkTheme.jsx`), plus `uiImportGraph.test.js` (no store / `lib/env` in `ui/`). (The
 button/input/menu/ghost-button decision mockups were pruned 2026-07-24; the
 rules they encoded live on in this file and the components themselves.)
 
@@ -216,6 +216,16 @@ rules they encoded live on in this file and the components themselves.)
 | `SegmentedControl` | `options` (`[{value, label?, icon?, ariaLabel?}]`), `value`, `onChange`, `ariaLabel`. Radiogroup semantics, sliding thumb. |
 | `InlineNotice` | The persistent tier of the feedback grammar (claude.ai's banner): no fill, 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. `variant` (info/error/warn/danger/success), `icon` (node or `false`), `action` (node, e.g. Retry), `onDismiss`. Errors/danger get `role="alert"`. |
 | `FieldError`   | Field tier: one input's validation line, 13px sans in `--text-danger`, no icon; pairs with `Input error` (whose red border survives focus). Self-guards on falsy children. |
+| `Textarea` | `variant` (default / filled — Input's 14px `--fill-field` field / bare — inline editors), `error`, `autoGrow`. forwardRef. |
+| `Select` | `value`, `onValueChange`, `options` (`[{value,label}]`), `placeholder`, `disabled`. Filled-Input trigger + `Menu` list; select-only combobox keyboard (Enter/Space/arrows/Home/End, Escape closes the list only). |
+| `Checkbox` | `checked`, `onCheckedChange`, `disabled`, `label?` (node), `labelClassName`, `id`. 16px, 6px radius, accent blue + white tick when checked; `role="checkbox"`, Space toggles. |
+| `Switch` | `checked`, `onCheckedChange`, `disabled`, `label?`. 32×18, accent blue when on; `role="switch"`. |
+| `Field` | `label`, `htmlFor`, `help`, `error`, one child control. 13px w500 label, 12px help, `FieldError`; wires `aria-describedby` / `aria-invalid`. |
+| `Kbd` | One key chip: 22px `--fill-secondary`, 6px, 12px sans. |
+| `Badge` | `tone` (neutral / accent). 18px pill, 11px w500. |
+| `ListRow` | `icon?`, `title`, `description?`, `trailing?`, `onClick?`, `selected?`. 32px row, ghost hover, mauve-cream selected. |
+| `Card` | `variant` (surface / raised / outline), `padding` (sm / md / lg = `--pad-md/lg/xl`), `as`. 12px radius. Not the kanban card. |
+| `Stack` / `Row` | `gap` (xs…xl = `--gap-*`), `as`. Column / centred row. |
 
 ### Other shared helpers
 

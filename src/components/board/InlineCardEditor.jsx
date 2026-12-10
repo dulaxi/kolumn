@@ -18,6 +18,7 @@ import PriorityMenu from './PriorityMenu'
 import Popover from '../ui/Popover'
 import Tooltip from '../ui/Tooltip'
 import Button from '../ui/Button'
+import Textarea from '../ui/Textarea'
 import { selectCardLabels } from '../../store/selectors'
 import { usePresenceStore } from '../../store/presenceStore'
 import { deleteCardOnUnload } from '../../lib/deleteCardOnUnload'
@@ -67,14 +68,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
 
   // Description is always present as a one-line field that grows with
   // content — no reveal toggle, so nothing jumps on click.
-  const descRef = useRef(null)
   const iconBtnRef = useRef(null)
-  useEffect(() => {
-    const el = descRef.current
-    if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${el.scrollHeight}px`
-  }, [description])
   const members = useBoardMembers(card)
   // useMenuState fires onClose synchronously before unmount, so we can
   // hand control to LabelAutocomplete here to flush its typed text
@@ -311,13 +305,14 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
       </div>
 
       {/* Description — always one line, auto-grows with content */}
-      <textarea
-        ref={descRef}
+      <Textarea
+        variant="bare"
+        autoGrow
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Add a description…"
         rows={1}
-        className="w-full text-footnote leading-[18px] text-[var(--text-secondary)] bg-transparent border-none focus:outline-none resize-none overflow-hidden placeholder-[var(--text-faint)]"
+        className="text-footnote leading-[18px] text-[var(--text-secondary)] overflow-hidden"
       />
 
       {/* Bottom row: date pill / checklist / assignee */}

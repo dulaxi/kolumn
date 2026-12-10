@@ -211,6 +211,9 @@ html, body {
   --fill-field: rgba(27, 27, 24, 0.05);
   --fill-secondary: rgba(27, 27, 24, 0.06);
   --fill-secondary-hover: rgba(27, 27, 24, 0.085);
+  /* Switch track when off (Task 6, 2026-12-10): ink at the strong-border
+     alpha, so the white thumb reads on it. On = --fill-accent. */
+  --switch-track-off: rgba(27, 27, 24, 0.20);
 
   /* Opaque ink for fills, dots and borders where translucency must not stack. */
   --ink: #1B1B18;
@@ -248,6 +251,9 @@ html, body {
   /* White text on a saturated fill (destructive button, count badge) —
      theme-stable, declared once. */
   --text-on-fill: #FFFFFF;
+  /* White shape on an accent fill (Switch thumb) — theme-stable like
+     --text-on-fill, which stays text-only (the checkbox tick). */
+  --fill-on-accent: #FFFFFF;
   --label-orange-bg: #F8DDC8; --label-orange-text: #AD5A1F;
   --label-yellow-bg: #F9EDD0; --label-yellow-text: #BD910F;
   --label-green-bg: #DEEED4;  --label-green-text: #2F7613;
@@ -315,6 +321,7 @@ html, body {
   --fill-field: rgba(240, 237, 232, 0.05);
   --fill-secondary: rgba(240, 237, 232, 0.12);
   --fill-secondary-hover: rgba(240, 237, 232, 0.18);
+  --switch-track-off: rgba(240, 237, 232, 0.24);
 
   --ink: #E8E5E0;
   --ink-soft: #B0ADA7;

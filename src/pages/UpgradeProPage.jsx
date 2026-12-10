@@ -4,9 +4,10 @@ import { addDays, addMonths, addYears, format } from 'date-fns'
 
 import { useAuthStore } from '../store/authStore'
 import { showToast } from '../utils/toast'
-import { ArrowLeft, Check, CreditCard, Info } from '@phosphor-icons/react'
+import { ArrowLeft, CreditCard, Info } from '@phosphor-icons/react'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
+import Checkbox from '../components/ui/Checkbox'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { PRICING } from '../content/pricing'
 import { useAppTheme } from '../hooks/useAppTheme'
@@ -169,31 +170,19 @@ export default function UpgradeProPage() {
               </div>
 
               {/* ── Terms agreement ── */}
-              <label className="flex items-start gap-3 mb-4 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                />
-                <span
-                  aria-hidden="true"
-                  className={[
-                    'shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center rounded-md border transition-colors',
-                    'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]',
-                    agreed
-                      ? 'bg-[var(--ink)] border-[var(--ink)]'
-                      : 'bg-[var(--surface-card)] border-[var(--border-default)] hover:border-[var(--color-mist)]',
-                  ].join(' ')}
-                >
-                  {agreed && <Check size={12} data-icon-exempt="tick" className="text-[var(--surface-page)]" />}
-                </span>
-                <span className="text-body text-[var(--text-secondary)] leading-relaxed">
-                  You agree that Kolumn may charge your card in the amount above on the renewal
-                  date once billing launches, on a recurring basis until you cancel. You can
-                  cancel anytime in your account settings.
-                </span>
-              </label>
+              <Checkbox
+                checked={agreed}
+                onCheckedChange={setAgreed}
+                className="mb-4"
+                labelClassName="text-[var(--text-secondary)] leading-relaxed"
+                label={
+                  <>
+                    You agree that Kolumn may charge your card in the amount above on the renewal
+                    date once billing launches, on a recurring basis until you cancel. You can
+                    cancel anytime in your account settings.
+                  </>
+                }
+              />
 
               {/* ── Subscribe CTA ── */}
               <Button

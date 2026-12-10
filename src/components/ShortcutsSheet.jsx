@@ -1,5 +1,6 @@
 import { X } from '@phosphor-icons/react'
 import Modal from './ui/Modal'
+import Kbd from './ui/Kbd'
 import { DIALOG_PANEL } from '../constants/dialogStyles'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { isMacPlatform } from '../hooks/useKeyboardShortcuts'
@@ -37,12 +38,7 @@ export default function ShortcutsSheet({ open, onClose }) {
               <span className="flex-1 truncate">{desc}</span>
               <span className="flex gap-1">
                 {keys.map((k) => (
-                  <kbd
-                    key={k}
-                    className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-md bg-[var(--fill-secondary)] text-caption font-sans text-[var(--text-secondary)]"
-                  >
-                    {k === 'mod' ? mod : k}
-                  </kbd>
+                  <Kbd key={k}>{k === 'mod' ? mod : k}</Kbd>
                 ))}
               </span>
             </li>
