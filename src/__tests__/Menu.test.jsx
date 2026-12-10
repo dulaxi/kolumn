@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
 import { useState } from 'react'
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, act, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Menu from '../components/ui/Menu'
 import { SUBMENU_HOVER_MS } from '../constants/motion'
@@ -261,5 +261,61 @@ describe('Menu.Sub', () => {
     )
     fireEvent.keyDown(screen.getByRole('button', { name: /More/ }), { key: 'ArrowRight' })
     expect(hardcodedColours(theme)).toEqual([])
+  })
+})
+
+// ---- Task 6b fix round 1: disabled Sub, submenu roles ---------------------
+describe('Menu.Sub — disabled and roles', () => {
+  function DisabledSub() {
+    return (
+      <Menu open onOpenChange={() => {}} panel={
+        <Menu.Sub label="Label" disabled><Menu.Item onSelect={() => {}}>Red</Menu.Item></Menu.Sub>
+      }>
+        <button type="button">t</button>
+      </Menu>
+    )
+  }
+
+  test('a disabled Sub never opens on hover', () => {
+    vi.useFakeTimers()
+    try {
+      render(<DisabledSub />)
+      const row = screen.getByRole('button', { name: /Label/ })
+      fireEvent.mouseEnter(row.parentElement)
+      act(() => { vi.advanceTimersByTime(SUBMENU_HOVER_MS * 3) })
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(screen.queryByText('Red')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('a disabled Sub ignores ArrowRight and click', () => {
+    render(<DisabledSub />)
+    const row = screen.getByRole('button', { name: /Label/ })
+    expect(row).toBeDisabled()
+    fireEvent.keyDown(row, { key: 'ArrowRight' })
+    fireEvent.click(row)
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  test('submenu rows are menuitems; top-level rows are unchanged buttons', () => {
+    render(<SubHarness />)
+    fireEvent.keyDown(screen.getByRole('button', { name: /Move to/ }), { key: 'ArrowRight' })
+    const menu = screen.getByRole('menu')
+    expect(within(menu).getAllByRole('menuitem').map((el) => el.textContent)).toEqual(['To do', 'Done'])
+    expect(screen.getByText('Rename').closest('button')).not.toHaveAttribute('role')
+  })
+
+  test('the Sub row points at its open panel with aria-controls', () => {
+    render(<SubHarness />)
+    const row = screen.getByRole('button', { name: /Move to/ })
+    expect(row).toHaveAttribute('aria-haspopup', 'menu')
+    expect(row).not.toHaveAttribute('aria-controls')
+    fireEvent.keyDown(row, { key: 'ArrowRight' })
+    expect(row).toHaveAttribute('aria-expanded', 'true')
+    const id = row.getAttribute('aria-controls')
+    expect(id).toBeTruthy()
+    expect(document.getElementById(id)).toBe(screen.getByRole('menu'))
   })
 })

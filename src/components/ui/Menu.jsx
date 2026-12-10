@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, forwardRef, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Check, CaretRight } from '@phosphor-icons/react'
 import Popover, { PANEL_SURFACE } from './Popover'
 import { SUBMENU_HOVER_MS } from '../../constants/motion'
@@ -6,6 +6,10 @@ import { SUBMENU_HOVER_MS } from '../../constants/motion'
 function mergeClassNames(...parts) {
   return parts.filter(Boolean).join(' ')
 }
+
+// True inside a Menu.Sub panel (role="menu"), whose rows are menuitems.
+// Top-level rows stay plain buttons (unchanged; see Task 6b report).
+const InSubmenu = createContext(false)
 
 const MenuItem = forwardRef(function MenuItem({
   icon,
@@ -29,6 +33,7 @@ const MenuItem = forwardRef(function MenuItem({
   children,
   ...rest
 }, ref) {
+  const inSubmenu = useContext(InSubmenu)
   // Multi-select checkbox replaces the leading icon slot
   const leadingIcon = checkbox ? (
     <span
@@ -47,6 +52,7 @@ const MenuItem = forwardRef(function MenuItem({
     <button
       ref={ref}
       type="button"
+      role={inSubmenu ? 'menuitem' : undefined}
       data-menu-item
       data-has-description={description ? '' : undefined}
       onClick={onSelect}
@@ -132,8 +138,12 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
     // Only this submenu's own rows, not a nested submenu's.
     .filter((el) => el.closest('[data-submenu-panel]') === panelRef.current)
 
+  const panelId = useId()
+
   const later = (next) => {
     clearTimeout(timer.current)
+    // A disabled row never opens; leaving may still close a stale panel.
+    if (disabled && next) return
     timer.current = setTimeout(() => setOpen(next), SUBMENU_HOVER_MS)
   }
   const openNow = (withFocus) => {
@@ -177,6 +187,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
   }, [open])
 
   const onRowKeyDown = (e) => {
+    if (disabled) return
     if (e.key === 'ArrowRight') {
       e.preventDefault()
       openNow(true)
@@ -213,6 +224,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
         disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
         // Click only opens: a hover may already have opened it, and a toggle
         // would shut it under the pointer.
         onSelect={() => openNow(false)}
@@ -221,9 +233,10 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
       >
         {label}
       </MenuItem>
-      {open && (
+      {open && !disabled && (
         <div
           ref={panelRef}
+          id={panelId}
           role="menu"
           data-submenu-panel
           onKeyDown={onPanelKeyDown}
@@ -233,7 +246,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
             flip ? 'right-full mr-1.5 origin-top-right' : 'left-full ml-1.5 origin-top-left',
           )}
         >
-          {children}
+          <InSubmenu.Provider value>{children}</InSubmenu.Provider>
         </div>
       )}
     </div>

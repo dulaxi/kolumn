@@ -802,7 +802,9 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     closes after `SUBMENU_HOVER_MS` (150, = `--dur-overlay-in`); click
     opens (never toggles shut under the pointer); → opens and focuses its first row, ↑ ↓ move, ← or Escape
     close only the submenu and return focus to its row (Popover steps
-    aside while a submenu is open). Positioned inside the parent panel, so
+    aside while a submenu is open). The panel is `role="menu"` with
+    `menuitem` rows, linked from its row by `aria-controls`; `disabled`
+    blocks hover, click and →. Positioned inside the parent panel, so
     it can't live in a scrolling list (Select).
   - `Breadcrumb` — 14px; earlier crumbs secondary (primary on hover), "/"
     secondary, the current page primary with `aria-current="page"`;
