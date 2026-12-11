@@ -4,6 +4,7 @@ import { OVERLAY_EXIT_MS, SHEET_EXIT_MS } from '../../constants/motion'
 import { useIsTouchPhone } from '../../hooks/useMediaQuery'
 import { cn } from '../../utils/cn'
 import { PopoverLayers } from './popoverLayers'
+import { focusFirstRow, handleMenuKeyDown } from './menuKeys'
 
 // Anchor-relative positioning for the default (inline) panel.
 const PLACEMENT = {
@@ -53,6 +54,20 @@ export default function Popover({
   const [coords, setCoords] = useState(null)
   const layersRef = useRef(null)
   if (!layersRef.current) layersRef.current = new Set()
+  const isMenu = panelRole === 'menu'
+  // Set when the trigger opens the panel from the keyboard (Enter, Space,
+  // ↓): a menu then focuses its first row. A pointer open leaves focus on
+  // the trigger, as before.
+  const keyboardOpen = useRef(false)
+
+  // The trigger: the anchor's first focusable element outside the panel.
+  const focusTrigger = useCallback(() => {
+    const candidates = anchorRef.current?.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    ) || []
+    const trigger = Array.from(candidates).find((el) => !panelRef.current?.contains(el))
+    trigger?.focus()
+  }, [])
   // On a phone with a finger every popover becomes a bottom sheet
   // (claude.ai, 2026-12-07) — full width, grab handle, dimmed page.
   const sheet = useIsTouchPhone()
@@ -95,10 +110,13 @@ export default function Popover({
         // only itself and hands focus back to its row).
         if (panelRef.current?.querySelector('[data-submenu-open]')) return
         e.stopPropagation()
-        // Blur whatever is focused (typically the trigger button) so the
-        // keyboard-modality flip from Escape doesn't surface a :focus-visible
-        // ring on the trigger after the popover closes.
-        if (document.activeElement instanceof HTMLElement) {
+        if (isMenu && panelRef.current?.contains(document.activeElement)) {
+          // Keyboard use inside a menu: focus goes back to its trigger.
+          focusTrigger()
+        } else if (document.activeElement instanceof HTMLElement) {
+          // Blur whatever is focused (typically the trigger button) so the
+          // keyboard-modality flip from Escape doesn't surface a
+          // :focus-visible ring on the trigger after the popover closes.
           document.activeElement.blur()
         }
         onOpenChange?.(false)
@@ -109,7 +127,41 @@ export default function Popover({
     // popover sits in (one Escape = close the innermost layer).
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [open, closeOnEscape, onOpenChange])
+  }, [open, closeOnEscape, onOpenChange, isMenu, focusTrigger])
+
+  // A keyboard-opened menu focuses its first row once the panel is in the
+  // DOM (a portalled one waits for its coordinates) — unless something in
+  // it already took focus (a search box's autoFocus).
+  useEffect(() => {
+    if (!open) {
+      keyboardOpen.current = false
+      return
+    }
+    if (!isMenu || !keyboardOpen.current || !rendered || (portal && !sheet && !coords)) return
+    keyboardOpen.current = false
+    if (!panelRef.current?.contains(document.activeElement)) focusFirstRow(panelRef.current)
+  }, [open, isMenu, rendered, portal, sheet, coords])
+
+  const onAnchorKeyDown = (e) => {
+    if (!isMenu || panelRef.current?.contains(e.target)) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      keyboardOpen.current = true
+    } else if (e.key === 'ArrowDown' && !open) {
+      e.preventDefault()
+      keyboardOpen.current = true
+      onOpenChange?.(true)
+    }
+  }
+
+  // Inside a menu panel: ↑ ↓ Home End move between rows (menuKeys.js); Tab
+  // leaves the menu, closing it and continuing from its trigger.
+  const onPanelKeyDown = (e) => {
+    if (handleMenuKeyDown(e, panelRef.current)) return
+    if (e.key === 'Tab') {
+      focusTrigger()
+      onOpenChange?.(false)
+    }
+  }
 
   // Fixed-position the portaled panel from the anchor's rect, and keep it
   // pinned as ancestors scroll (e.g. a scrollable modal list) or the window
@@ -171,6 +223,7 @@ export default function Popover({
     <div
       ref={panelRef}
       role={panelRole}
+      onKeyDown={isMenu ? onPanelKeyDown : undefined}
       data-menu-root
       style={portal ? { position: 'fixed', ...coords } : undefined}
       className={
@@ -196,6 +249,7 @@ export default function Popover({
       <div
         ref={panelRef}
         role={panelRole}
+        onKeyDown={isMenu ? onPanelKeyDown : undefined}
         data-menu-root
         data-sheet
         className={cn(
@@ -215,7 +269,13 @@ export default function Popover({
 
   return (
     <PopoverLayers.Provider value={layersRef.current}>
-      <div ref={anchorRef} data-menu-root className={cn('relative', className)}>
+      <div
+        ref={anchorRef}
+        data-menu-root
+        className={cn('relative', className)}
+        onKeyDown={isMenu ? onAnchorKeyDown : undefined}
+        onPointerDown={isMenu ? () => { keyboardOpen.current = false } : undefined}
+      >
         {children}
         {sheet && rendered && createPortal(sheetNode, document.body)}
         {!sheet && !portal && rendered && panelNode}

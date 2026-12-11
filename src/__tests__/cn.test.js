@@ -49,7 +49,10 @@ describe('cn', () => {
   })
 
   it('knows the shadows and easings', () => {
-    expect(cn('shadow-overlay', 'shadow-dialog')).toBe('shadow-dialog')
+    expect(cn('shadow-raised', 'shadow-none')).toBe('shadow-none')
+    expect(cn('shadow-[var(--overlay-ring),var(--shadow-dialog)]', 'shadow-none')).toBe('shadow-none')
+    expect(cn('shadow-none', 'shadow-[var(--focus-halo)]')).toBe('shadow-[var(--focus-halo)]')
+    expect(split(cn('shadow-[var(--overlay-ring),var(--shadow-overlay)]', 'shadow-[color:var(--x)]'))).toHaveLength(2)
     expect(cn('ease-hover', 'ease-enter')).toBe('ease-enter')
   })
 

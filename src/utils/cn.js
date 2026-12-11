@@ -10,7 +10,8 @@ import { extendTailwindMerge, validators } from 'tailwind-merge'
 //   - text roles (--text-*): without them `text-body` reads as a colour and
 //     would knock out `text-[var(--text-primary)]`.
 //   - radius steps (--radius-*), spacing steps (--spacing-control*, -bar),
-//     shadows and easings.
+//     the one theme shadow and the easings; Kolumn's var() shadows are
+//     shadows, not shadow colours.
 // Two Kolumn rules on top of the defaults:
 //   - An arbitrary `text-[…]` is a colour when it names a colour variable
 //     (`var(--text-*)`, `var(--color-*)`, …) or carries a `color:` label, and
@@ -28,7 +29,7 @@ const RADII = [
   'md', 'lg', 'field', 'xl', 'menu', '2xl', 'bubble', 'sheet', '3xl', 'panel', 'auth',
 ]
 const SPACING = ['control-xs', 'control', 'control-lg', 'bar']
-const SHADOWS = ['raised', 'overlay', 'dialog', 'settings']
+const SHADOWS = ['raised'] // the only --shadow-* in @theme; the rest are var() values
 const EASES = ['enter', 'exit', 'drawer', 'hover', 'standard', 'fade', 'decelerate']
 const BREAKPOINTS = ['nav-tablet', 'nav-desktop']
 
@@ -43,6 +44,13 @@ export function isArbitraryTextColour(value) {
   if (m[1]) return m[1] === 'color'
   return COLOUR_VALUE.test(m[2])
 }
+
+// `shadow-[var(--overlay-ring),var(--shadow-overlay)]`, `shadow-[var(--focus-halo)]`:
+// Kolumn's shadow variables. tailwind-merge would read a bare var() as a
+// shadow colour; Tailwind emits them as box-shadow, so `shadow-none` must
+// replace them.
+const SHADOW_VAR = /^\[var\(--(?:shadow|overlay-ring|focus-halo)[\w-]*\)(?:,var\(--[\w-]+\))*\]$/
+const isShadowVar = (value) => SHADOW_VAR.test(value)
 
 function isArbitraryTextSize(value) {
   return validators.isArbitraryLength(value) && !isArbitraryTextColour(value)
@@ -59,6 +67,7 @@ const twMerge = extendTailwindMerge({
     },
     classGroups: {
       'text-color': [{ text: [isArbitraryTextColour] }],
+      shadow: [{ shadow: [isShadowVar] }],
     },
   },
   override: {

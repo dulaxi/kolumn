@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Check, CaretRight } from '@phosphor-icons/react'
 import Popover, { PANEL_SURFACE } from './Popover'
 import { PopoverLayers } from './popoverLayers'
+import { focusFirstRow, handleMenuKeyDown } from './menuKeys'
 import { SUBMENU_HOVER_MS } from '../../constants/motion'
 import { cn } from '../../utils/cn'
 
@@ -17,8 +18,9 @@ const MenuItem = forwardRef(function MenuItem({
   value,
   chevron = false,
   destructive = false,
-  // A boolean `selected` on a non-checkbox row makes it one choice of a
-  // single-select list (menuitemradio); leave it out on plain action rows.
+  // Any `selected` on a non-checkbox row (even false, or a falsy `a && b`)
+  // makes it one choice of a single-select list (menuitemradio); leave it
+  // out on plain action rows.
   selected,
   checkbox = false,
   // Second line under the label (claude.ai's model picker, 2026-12-10):
@@ -31,9 +33,9 @@ const MenuItem = forwardRef(function MenuItem({
   ...rest
 }, ref) {
   // Rows are menuitems (the panel is role="menu"): a checkbox row is a
-  // menuitemcheckbox, a row with a boolean `selected` a menuitemradio. A
+  // menuitemcheckbox, a row given `selected` at all a menuitemradio. A
   // caller's own `role` (Select's "option") wins.
-  const role = rest.role ?? (checkbox ? 'menuitemcheckbox' : typeof selected === 'boolean' ? 'menuitemradio' : 'menuitem')
+  const role = rest.role ?? (checkbox ? 'menuitemcheckbox' : selected !== undefined ? 'menuitemradio' : 'menuitem')
   const checkable = role === 'menuitemcheckbox' || role === 'menuitemradio'
   // Multi-select checkbox replaces the leading icon slot
   const leadingIcon = checkbox ? (
@@ -120,7 +122,6 @@ const MenuItem = forwardRef(function MenuItem({
   )
 })
 
-const SUB_ITEMS = '[data-menu-item]:not(:disabled)'
 // The submenu's offset from its row: 6px past the parent panel's edge
 // (the row sits 6px inside it) and 6px above, so the first row lines up.
 const SUB_GAP = 6
@@ -147,10 +148,6 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
   const layers = useContext(PopoverLayers)
 
   useEffect(() => () => clearTimeout(timer.current), [])
-
-  const items = () => Array.from(panelRef.current?.querySelectorAll(SUB_ITEMS) || [])
-    // Only this submenu's own rows, not a nested submenu's.
-    .filter((el) => el.closest('[data-submenu-panel]') === panelRef.current)
 
   const panelId = useId()
 
@@ -192,7 +189,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
     place()
     if (focusFirst.current) {
       focusFirst.current = false
-      items()[0]?.focus()
+      focusFirstRow(panelRef.current)
     }
   }, [open, place])
 
@@ -238,18 +235,14 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
     }
   }
 
+  // ← closes back to the row; ↑ ↓ Home End are the shared menu keys.
   const onPanelKeyDown = (e) => {
-    const list = items()
-    const i = list.indexOf(document.activeElement)
     if (e.key === 'ArrowLeft') {
       e.preventDefault()
       e.stopPropagation()
       closeToRow()
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      e.stopPropagation()
-      const step = e.key === 'ArrowDown' ? 1 : -1
-      list[(i + step + list.length) % list.length]?.focus()
+    } else {
+      handleMenuKeyDown(e, panelRef.current)
     }
   }
 

@@ -149,6 +149,8 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           onOpenChange={(v) => setColor(l.id, v)}
           placement="bottom-start"
           portal
+          // A colour radiogroup, not a list of menu actions.
+          panelRole="dialog"
           panel={
             <ColorGrid
               value={l.color}
@@ -299,6 +301,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             onOpenChange={setNewColorOpen}
             placement="bottom-end"
             portal
+            panelRole="dialog"
             panel={<ColorGrid value={newColor} onPick={(c) => { setNewColor(c); setNewColorOpen(false) }} />}
           >
             <button

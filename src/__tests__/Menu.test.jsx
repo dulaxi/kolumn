@@ -351,6 +351,11 @@ describe('Menu roles', () => {
     expect(within(menu).getByRole('separator')).toBeInTheDocument()
   })
 
+  test('a falsy non-boolean selected still makes a radio, unchecked', () => {
+    render(<MenuHarness panel={<Menu.Item selected={''} onSelect={() => {}}>Name</Menu.Item>} />)
+    expect(screen.getByRole('menuitemradio', { name: 'Name' })).toHaveAttribute('aria-checked', 'false')
+  })
+
   test("a caller's own role wins (Select's options) and gets no aria-checked", () => {
     render(<MenuHarness panel={<Menu.Item role="option" selected aria-selected onSelect={() => {}}>A</Menu.Item>} />)
     const opt = screen.getByRole('option', { name: 'A' })
@@ -503,5 +508,141 @@ describe('Menu.Sub — portalled panel', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+// ---- Fix round 1: the ARIA menu keyboard pattern on top-level menus --------
+describe('Menu keyboard', () => {
+  const rows = (
+    <>
+      <Menu.Label>Board</Menu.Label>
+      <Menu.Item onSelect={() => {}}>Rename</Menu.Item>
+      <Menu.Item disabled onSelect={() => {}}>Archive</Menu.Item>
+      <Menu.Divider />
+      <Menu.Item onSelect={() => {}}>Pin</Menu.Item>
+      <Menu.Item destructive onSelect={() => {}}>Delete</Menu.Item>
+    </>
+  )
+  const row = (name) => screen.getByRole('menuitem', { name })
+  const trigger = () => screen.getByRole('button', { name: 'Trigger' })
+
+  test('↓ ↑ move between rows, skip disabled ones and wrap; Home / End jump', () => {
+    render(<MenuHarness panel={rows} />)
+    row('Rename').focus()
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(row('Pin')) // Archive is disabled
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(row('Delete'))
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(row('Rename')) // wraps
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(row('Delete')) // wraps back
+    fireEvent.keyDown(document.activeElement, { key: 'Home' })
+    expect(document.activeElement).toBe(row('Rename'))
+    fireEvent.keyDown(document.activeElement, { key: 'End' })
+    expect(document.activeElement).toBe(row('Delete'))
+  })
+
+  test('Enter on the trigger opens the menu with its first row focused', async () => {
+    render(<MenuHarness panel={rows} initialOpen={false} />)
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(row('Rename'))
+  })
+
+  test('Space on the trigger does too', async () => {
+    render(<MenuHarness panel={rows} initialOpen={false} />)
+    trigger().focus()
+    await userEvent.keyboard(' ')
+    expect(document.activeElement).toBe(row('Rename'))
+  })
+
+  test('↓ on a closed trigger opens the menu on its first row', () => {
+    render(<MenuHarness panel={rows} initialOpen={false} />)
+    trigger().focus()
+    fireEvent.keyDown(trigger(), { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(row('Rename'))
+  })
+
+  test('a pointer open leaves focus where it was', async () => {
+    render(<MenuHarness panel={rows} initialOpen={false} />)
+    await userEvent.click(trigger())
+    expect(row('Rename')).toBeInTheDocument()
+    expect(document.activeElement).toBe(trigger())
+  })
+
+  test('a keyboard-opened portalled menu focuses its first row once placed', async () => {
+    function Portalled() {
+      const [open, setOpen] = useState(false)
+      return (
+        <Menu open={open} onOpenChange={setOpen} portal panel={rows}>
+          <button type="button" onClick={() => setOpen((v) => !v)}>Trigger</button>
+        </Menu>
+      )
+    }
+    render(<Portalled />)
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+    expect(row('Rename').closest('[role="menu"]').parentElement).toBe(document.body)
+    expect(document.activeElement).toBe(row('Rename'))
+  })
+
+  test('Escape from a row closes the menu and returns focus to the trigger', async () => {
+    render(<MenuHarness panel={rows} initialOpen={false} />)
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    expect(document.activeElement).toBe(trigger())
+    expect(row('Rename').closest('[role="menu"]').className).toMatch(/animate-dropdown-out/)
+  })
+
+  test('Tab from a row closes the menu and continues from the trigger', async () => {
+    render(<MenuHarness panel={rows} initialOpen={false} />)
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+    fireEvent.keyDown(document.activeElement, { key: 'Tab' })
+    expect(document.activeElement).toBe(trigger())
+    expect(row('Rename').closest('[role="menu"]').className).toMatch(/animate-dropdown-out/)
+  })
+
+  test('↓ inside a submenu stays in the submenu (the parent does not also move)', () => {
+    render(<SubHarness />)
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: /Move to/ }), { key: 'ArrowRight' })
+    fireEvent.keyDown(document.activeElement, { key: 'End' })
+    expect(document.activeElement).toBe(screen.getByText('Done').closest('button'))
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(screen.getByText('To do').closest('button'))
+  })
+
+  test('non-button rows: Enter activates; a search box keeps Home / End and ↓ steps into the rows', () => {
+    const pick = vi.fn()
+    render(
+      <MenuHarness panel={
+        <>
+          <input aria-label="Search" />
+          <div role="menuitem" tabIndex={-1} onClick={pick}>Ana</div>
+          <div role="menuitem" tabIndex={-1} onClick={() => {}}>Ben</div>
+        </>
+      } />,
+    )
+    const search = screen.getByRole('textbox', { name: 'Search' })
+    search.focus()
+    fireEvent.keyDown(search, { key: 'Home' })
+    expect(document.activeElement).toBe(search)
+    fireEvent.keyDown(search, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(screen.getByText('Ana'))
+    fireEvent.keyDown(document.activeElement, { key: 'Enter' })
+    expect(pick).toHaveBeenCalledTimes(1)
+  })
+
+  test('a dialog-role Popover gets none of this', () => {
+    render(
+      <Menu open onOpenChange={() => {}} panelRole="dialog" panel={<><button type="button">A</button><button type="button">B</button></>}>
+        <button type="button">t</button>
+      </Menu>,
+    )
+    screen.getByRole('button', { name: 'A' }).focus()
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'A' }))
   })
 })

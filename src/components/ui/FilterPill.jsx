@@ -86,6 +86,9 @@ export default function FilterPill({
       // off the window edge.
       placement={placement}
       portal={portal}
+      // Its children are always Menu.Items, so the panel is a menu (roles,
+      // arrow keys, first row focused when opened from the keyboard).
+      panelRole="menu"
       panel={children}
     >
       {tooltip ? <Tooltip content={tooltip}>{button}</Tooltip> : button}

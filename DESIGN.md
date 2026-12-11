@@ -1094,11 +1094,24 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     (`PopoverLayers`), so a click inside it is not an outside click.
   - Menu roles (2026-12-10): a `Menu` panel is `role="menu"` and every
     `Menu.Item` a `menuitem` — `menuitemcheckbox` with `checkbox`,
-    `menuitemradio` when `selected` is a boolean (a single-select list),
+    `menuitemradio` when given `selected` at all (a single-select list),
     both with `aria-checked`; `Menu.Divider` is a `separator`. A panel
     that is not a list of actions passes `panelRole="dialog"` (Select's
-    listbox, PresenceBar's list of names); a caller's own `role` on a row
-    wins (Select's `option`).
+    listbox, PresenceBar's list of names, the label colour grids); a
+    caller's own `role` on a row wins (Select's `option`, the multi-select
+    Priority / Label filters' `menuitemcheckbox`). `FilterPill` and
+    `AssigneePicker` panels are menus too. An empty menu shows a disabled
+    row ("No labels"), never an empty `role="menu"`.
+    `menuSemantics.test.jsx` checks every menu surface it can render.
+  - Menu keyboard (2026-12-10, `ui/menuKeys.js`, shared by every
+    `role="menu"` panel and `Menu.Sub`): ↑ ↓ move and wrap, Home / End
+    jump, disabled rows are skipped, Enter / Space activate a non-button
+    row; in a search box Home / End stay with the caret and ↓ steps into
+    the rows. Opened from the keyboard (Enter, Space, ↓ on the trigger) a
+    menu focuses its first row, unless something in it took focus
+    (`autoFocus`); a pointer open leaves focus on the trigger. Escape from
+    inside returns focus to the trigger; Tab closes the menu and continues
+    from the trigger. No type-ahead.
   - `Breadcrumb` — 14px; earlier crumbs secondary (primary on hover), "/"
     secondary, the current page primary with `aria-current="page"`;
     `trailing` holds the ⋯ menu at the crumb. The header's border and right
@@ -1486,6 +1499,11 @@ page types below).
   - **OG images will drift.** `public/og/*.png` were drawn before the type and
     radius changes; the next `npm run og` will change them. Regenerate on
     purpose and review.
+  - **Portalled `Menu.Sub` limits** (no product caller yet): it sits at
+    z-50 on `body`, so inside a deliberately nested modal (z-60+) it would
+    sit under that modal (Popover's `portal` mode has the same limit); and
+    Tab from inside it closes the whole menu back to the trigger rather
+    than stepping to the parent's next row.
 - **Final-review triage, 2026-12-10** (deferred, not merge blockers; ids
   and detail in
   `.superpowers/sdd/2026-12-09-design-system-foundation/final-review.md`):

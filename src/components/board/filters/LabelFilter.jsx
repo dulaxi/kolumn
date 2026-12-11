@@ -15,11 +15,13 @@ export default function LabelFilter({ filters, setFilters, labels }) {
   return (
     <FilterPill label="Label" active={selected.length > 0}>
       {labels.length === 0 ? (
-        <div className="px-2.5 py-2 text-caption text-[var(--text-muted)]">No labels</div>
+        // A disabled row, so the menu is never an empty role="menu".
+        <div role="menuitem" aria-disabled="true" className="px-2.5 py-2 text-caption text-[var(--text-muted)]">No labels</div>
       ) : (
         labels.map((lbl) => (
           <Menu.Item
             key={lbl.text}
+            role="menuitemcheckbox"
             selected={selected.includes(lbl.text)}
             onSelect={() => toggle(lbl.text)}
           >
