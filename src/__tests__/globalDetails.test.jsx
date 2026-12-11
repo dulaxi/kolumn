@@ -91,7 +91,7 @@ describe('A · global details', () => {
   })
 
   test('7 · a column list fades the edge that has more past it', () => {
-    expect(css).toMatch(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\):not\(:has\(:is\(button, a\):focus-visible\)\) \{[^}]*mask-image: linear-gradient\(to bottom, transparent, black var\(--fade-top\), black calc\(100% - var\(--fade-bottom\)\), transparent\);/)
+    expect(css).toMatch(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\):not\(:has\(:focus-visible:not\(input, textarea, \[contenteditable\]\)\)\) \{[^}]*mask-image: linear-gradient\(to bottom, transparent, black var\(--fade-top\), black calc\(100% - var\(--fade-bottom\)\), transparent\);/)
     expect(css).toContain('.scroll-fade[data-fade-top] { --fade-top: 20px; }')
     expect(css).toContain('.scroll-fade[data-fade-bottom] { --fade-bottom: 20px; }')
     const col = src('components/board/Column.jsx')
@@ -149,9 +149,22 @@ describe('A · global details', () => {
     expect(d).toContain('<span className="min-w-0 select-none">{pickGreeting(slot)}, <span className="inline-block max-w-full truncate align-top text-[var(--color-logo)]">{firstName}</span></span>')
   })
 
-  test('a keyboard-focused button or link in a column lifts the fade', () => {
+  test('any keyboard-focused tab stop in a column lifts the fade; a text field does not', () => {
     expect(css).toContain('.scroll-fade { --fade-top: 0px; --fade-bottom: 0px; }')
-    expect(css).toContain('.scroll-fade:is([data-fade-top], [data-fade-bottom]):not(:has(:is(button, a):focus-visible)) {')
+    const rule = css.match(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\):not\(:has\(:focus-visible:not\(([^)]*)\)\)\) \{/)
+    expect(rule).not.toBeNull()
+    // The focus target the rule lifts for: everything but the listed text fields.
+    const lifts = `:not(${rule[1]})`
+    document.body.innerHTML = `
+      <div id="wrapper" role="button" tabindex="0"></div>
+      <button id="open"></button><a id="link" href="#x"></a>
+      <input id="in"><textarea id="ta"></textarea><div id="ce" contenteditable="true"></div>`
+    const el = (id) => document.getElementById(id)
+    // The dnd-kit sortable wrapper (SortableCard: div role=button tabIndex=0) is covered.
+    expect(src('components/board/SortableCard.jsx')).toMatch(/<div ref=\{setNodeRef\} style=\{style\} \{\.\.\.attributes\}/)
+    for (const id of ['wrapper', 'open', 'link']) expect(el(id).matches(lifts)).toBe(true)
+    for (const id of ['in', 'ta', 'ce']) expect(el(id).matches(lifts)).toBe(false)
+    document.body.innerHTML = ''
   })
 
   test('12 · an invalid field shakes ±4px when it turns invalid and on each invalid submit', async () => {

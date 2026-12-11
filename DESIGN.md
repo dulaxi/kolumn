@@ -1268,9 +1268,12 @@ message line.
   - An invalid `Input` shakes (§6).
   - Scroll-edge fades: a board column's list fades its top / bottom 20px
     only while cards sit past that edge (`.scroll-fade` + `data-fade-top` /
-    `data-fade-bottom`, stamped by `useScrollEdges`). The mask lifts while a
-    button or link in the list has keyboard focus, so a card in the band
-    shows its whole focus ring (cards have no hover shadow to protect).
+    `data-fade-bottom`, stamped by `useScrollEdges`). The mask lifts while
+    anything in the list but a text field has keyboard focus (the card's
+    sortable wrapper, its open button, any tab stop), so a card in the band
+    shows its whole focus ring and the fade holds still while you tab
+    (cards have no hover shadow to protect). Text fields are left out: they
+    match `:focus-visible` on a click. A pointer drag keeps the fade.
   - The card dialog draws a 1px `--border-default` hairline under its
     header only once the body has scrolled (`useScrollEdges`).
   - Changing counts use `tabular-nums` (column count, card checklist chip,
