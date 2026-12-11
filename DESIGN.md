@@ -1503,9 +1503,6 @@ page types below).
     art and demo timings, `motion` / `motion-js`); tokenise in the
     marketing pass. The rest of the motion outside `ui/` is on named
     tokens since 2026-12-10 (Tokens → Motion).
-  - **OG images will drift.** `public/og/*.png` were drawn before the type and
-    radius changes; the next `npm run og` will change them. Regenerate on
-    purpose and review.
   - **Portalled `Menu.Sub` limits** (no product caller yet): it sits at
     z-50 on `body`, so inside a deliberately nested modal (z-60+) it would
     sit under that modal (Popover's `portal` mode has the same limit); and
