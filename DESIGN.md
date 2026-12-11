@@ -1489,8 +1489,6 @@ page types below).
 - **Final-review triage, 2026-12-10** (deferred, not merge blockers; ids
   and detail in
   `.superpowers/sdd/2026-12-09-design-system-foundation/final-review.md`):
-  - Build prints 2 CSS-optimiser warnings: Tailwind scans `docs/` and
-    `.superpowers/` and emits classes named in prose; add `@source not`.
   - Chat inline `<code>` (`MarkdownRenderer`) keeps its own classes, not
     `INLINE_CODE`; fix with the AI rework.
   - Allow-list entries are keyed by file + value, so a move within a file

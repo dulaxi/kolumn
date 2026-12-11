@@ -1,4 +1,15 @@
 @import "tailwindcss";
+/* Tailwind scans every non-gitignored file for class names. Prose and
+   scratch areas name classes in passing (`text-[var(--text-*)]` in a plan
+   is not a valid rule and made the CSS optimiser warn), and they are not
+   app source: keep them out. */
+@source not "../docs";
+@source not "../.superpowers";
+@source not "../.claude";
+@source not "../klay-fm";
+@source not "../DESIGN.md";
+@source not "../CLAUDE.md";
+@source not "../README.md";
 
 @theme {
   --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
