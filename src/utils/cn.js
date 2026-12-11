@@ -6,7 +6,8 @@ import { extendTailwindMerge, validators } from 'tailwind-merge'
 //
 // tailwind-merge only knows Tailwind's default scales. Kolumn's @theme
 // (src/index.css) replaces several of them, so the merger is taught each
-// custom step here; keep these lists in step with @theme:
+// custom step here. These lists must match @theme exactly —
+// cnThemeSync.test.js fails if a token is added or removed on one side only:
 //   - text roles (--text-*): without them `text-body` reads as a colour and
 //     would knock out `text-[var(--text-primary)]`.
 //   - radius steps (--radius-*), spacing steps (--spacing-control*, -bar),
@@ -20,18 +21,18 @@ import { extendTailwindMerge, validators } from 'tailwind-merge'
 //     `leading-*` beats the role's own line height whatever the class order,
 //     and Kolumn uses that on purpose (the allow-listed leading overrides).
 
-const TEXT_ROLES = [
+export const TEXT_ROLES = [
   'micro', 'caption', 'footnote', 'body', 'prose', 'reading', 'heading',
   'page-title', 'hero',
   'mk-display', 'mk-title', 'mk-article', 'mk-section', 'mk-lead', 'mk-copy',
 ]
-const RADII = [
+export const RADII = [
   'md', 'lg', 'field', 'xl', 'menu', '2xl', 'bubble', 'sheet', '3xl', 'panel', 'auth',
 ]
-const SPACING = ['control-xs', 'control', 'control-lg', 'bar']
-const SHADOWS = ['raised'] // the only --shadow-* in @theme; the rest are var() values
-const EASES = ['enter', 'exit', 'drawer', 'hover', 'standard', 'fade', 'decelerate']
-const BREAKPOINTS = ['nav-tablet', 'nav-desktop']
+export const SPACING = ['control-xs', 'control', 'control-lg', 'bar']
+export const SHADOWS = ['raised'] // the only --shadow-* in @theme; the rest are var() values
+export const EASES = ['enter', 'exit', 'drawer', 'hover', 'standard', 'fade', 'decelerate']
+export const BREAKPOINTS = ['nav-tablet', 'nav-desktop']
 
 // `text-[var(--text-primary)]`, `text-[var(--color-ink)]`,
 // `text-[var(--accent-sparkle)]`, `text-[color:…]`, `text-[#fff]`, `text-[rgba(…)]`.
