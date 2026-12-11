@@ -387,9 +387,19 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 |---|---|---|
 | `--font-sans` | **Inter Variable** | All body and UI text |
 | `--font-heading` | **Clash Grotesk 425** | Page titles; every h1/h2 on marketing pages |
-| `--font-logo` | **Clash Grotesk 300** | The "Kolumn" wordmark, pre-auth display |
+| `--font-logo` | **Clash Grotesk** (variable 200–700; each use sets its weight) | The "Kolumn" wordmark (500); pre-auth display (300 on the password pages, 425 on onboarding and the plan picker); the home greeting (400); the chat voice — `ASSISTANT_FONT` (`src/constants/chatStyles.js`) sets the whole reply body at 400, `MarkdownRenderer`'s `###` headings and bold at 500 |
 | `--font-mono` | **JetBrains Mono** (400/500/600) | Small system chrome: toasts, notices, badges, counters, IDs, code, eyebrows |
+| *(illustration only)* | **Sentient 300** (`src/fonts.css`, 24 KB, landing only) | The landing's draft-notes demo tile and its mirror (`LandingPage.jsx`, `MirrorNotes`): it imitates someone else's notes app, so its title is serif. Never product UI or landing chrome; no token |
 
+- `--font-logo` and `--font-heading` are the same face; they differ only
+  in weight, so the greeting and the chat voice keep `--font-logo`
+  (owner pick 2, 2026-12-10: on `--font-heading` the greeting looked the
+  same and chat headings read weaker). The token carries no weight — the
+  old "Clash Grotesk 300" here was the password pages' weight, not the
+  token's.
+- Sentient is an illustration face, not a fourth product face (owner
+  pick 1, 2026-12-10): in Inter or Clash the notes tile read as Kolumn UI
+  and the notes → cards story blurred.
 - JetBrains Mono is the **only** mono face. IBM Plex Mono was removed
   2026-12-06; SF Mono before that. Anything mono reads `var(--font-mono)` —
   never name the family inline.
@@ -1460,10 +1470,6 @@ page types below).
   tiles draw *other* apps (an email client, a notes app), so their whites,
   greys and Google-blue avatar are illustration colours, not Kolumn tokens.
   **Still open, owner to decide:**
-  - Sentient serif on the landing draft tile is a fourth typeface, recorded
-    only in `fonts.css` — keep (and list in §2) or drop.
-  - `--font-logo` (Clash 300) also sets the dashboard greeting and chat
-    headings/bold, beyond §2's "wordmark, pre-auth display".
   - QuickAdd's 10% scrim vs every other backdrop's 40% (`--overlay-backdrop`).
   - **Landing art colours** (owner pick 44: **later**, 2026-12-10, "deferred
     to a marketing pass"): HeroAnimation (10), LandingPage (6) and
