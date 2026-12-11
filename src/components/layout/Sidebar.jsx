@@ -2,7 +2,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useRef, useMemo } from 'react'
 
 import { useSettingsStore } from '../../store/settingsStore'
-import { pinnedBoardIds } from '../../store/pins'
+import { pinnedBoardIds, visiblePins } from '../../store/pins'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
@@ -14,6 +14,9 @@ import SidebarNav from './SidebarNav'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarListError } from './SidebarFallback'
 import SidebarBoardItem from './SidebarBoardItem'
+import SidebarProjectItem from './SidebarProjectItem'
+import { selectedRow } from './sidebarSelection'
+import { useProjectsStore } from '../../store/projectsStore'
 import SidebarBottom from './SidebarBottom'
 import SidebarChecklist from './SidebarChecklist'
 import DynamicIcon from '../board/DynamicIcon'
@@ -190,6 +193,12 @@ export default function Sidebar() {
   const pins = useSettingsStore((s) => s.pins)
   const pinnedIds = useMemo(() => pinnedBoardIds(pins), [pins])
 
+  const togglePin = useSettingsStore((s) => s.togglePin)
+  const projects = useProjectsStore((s) => s.projects)
+  const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
+  const shownPins = useMemo(() => visiblePins(pins, { projects, boards: allBoards }), [pins, projects, allBoards])
+  const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins })
+
   const boardSort = useSettingsStore((s) => s.boardSort)
   const boardShow = useSettingsStore((s) => s.boardShow)
   const setBoardSort = useSettingsStore((s) => s.setBoardSort)
@@ -311,7 +320,7 @@ export default function Sidebar() {
   // Per-row prop-builder so each row gets the right rename / icon-picker context
   const itemPropsFor = (board, { editable, deletable, leavable = false }) => ({
     board,
-    active: isBoardsActive && activeBoardId === board.id,
+    active: selection?.kind === 'board' && selection.id === board.id,
     pinned: pinnedIds.includes(board.id),
     editable,
     deletable,
@@ -388,12 +397,49 @@ export default function Sidebar() {
             navigate={navigate}
             closeMobileMenu={closeMobileMenu}
             invitationCount={invitationCount}
+            projectsActive={selection?.kind === 'nav'}
           />
 
           {/* The board lists are the part that reads live data; if they
               crash, only they are swapped out (owner's pick 2026-12-09). */}
           <InlineErrorBoundary name="boards" fallback={(retry) => (showCollapsed ? null : <SidebarListError onRetry={retry} />)}>
           <RenderInside>{() => (<>
+          {/* ── Pinned section ── projects and boards in pin order; no plus or
+              menu, and gone with the sidebar's other lists when collapsed. */}
+          {!showCollapsed && shownPins.length > 0 && (
+            <div className="flex flex-col pt-4">
+              <SectionHeader label="Pinned" collapsed={pinnedCollapsed} onToggle={() => setPinnedCollapsed((c) => !c)} />
+              <div className={`flex flex-col gap-px ${pinnedCollapsed ? 'hidden' : ''}`}>
+                {shownPins.map((pin) => {
+                  if (pin.kind === 'project') {
+                    const project = projects[pin.id]
+                    return (
+                      <SidebarProjectItem
+                        key={`project:${pin.id}`}
+                        project={project}
+                        active={selection?.kind === 'pin' && selection.id === pin.id}
+                        onSelect={(id) => { navigate(`/projects/${id}`); closeMobileMenu() }}
+                        onUnpin={(id) => togglePin('project', id)}
+                      />
+                    )
+                  }
+                  const board = allBoards[pin.id]
+                  return (
+                    <div key={`board:${pin.id}`} data-testid="pinned-row">
+                      <SidebarBoardItem
+                        board={board}
+                        active={selection?.kind === 'board' && selection.id === board.id}
+                        pinned
+                        onSelect={handleSelectBoard}
+                        onUnpin={(id) => togglePin('board', id)}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           {/* ── Boards section ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showPersonalBoards && (
             <div className="flex flex-col pt-4">

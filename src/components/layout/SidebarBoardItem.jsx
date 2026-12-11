@@ -20,6 +20,7 @@ export default function SidebarBoardItem({
   deletable = false,
   leavable = false,
   onSelect,
+  onUnpin,
   onUpdateIcon,
   onDelete,
   onLeave,
@@ -132,16 +133,28 @@ export default function SidebarBoardItem({
       {(pinned || deletable) && (
         <span data-row-actions className="flex items-center justify-center size-6 -mr-1 shrink-0">
           {pinned ? (
-            <Tooltip content="Pinned to the top">
-              <PushPin
-                weight="fill"
-                aria-label="Pinned"
-                // Ink, not muted. The pin is a state the board is in, and a
-                // greyed state marker reads as disabled — the muted grey on this row
-                // is for the hover-revealed actions beside it (trash, leave),
-                // which are quiet until you reach for them.
-                className="w-4 h-4 text-[var(--text-primary)]"
-              />
+            <Tooltip content={onUnpin ? 'Unpin' : 'Pinned to the top'}>
+              {onUnpin ? (
+                // In the Pinned section the pin is also the way out: click to unpin.
+                <button
+                  type="button"
+                  aria-label={`Unpin ${board.name}`}
+                  className={SIDEBAR_ICON_BTN}
+                  onClick={(e) => { e.stopPropagation(); onUnpin(board.id) }}
+                >
+                  <PushPin weight="fill" aria-label="Pinned" className="w-4 h-4 text-[var(--text-primary)]" />
+                </button>
+              ) : (
+                <PushPin
+                  weight="fill"
+                  aria-label="Pinned"
+                  // Ink, not muted. The pin is a state the board is in, and a
+                  // greyed state marker reads as disabled — the muted grey on this row
+                  // is for the hover-revealed actions beside it (trash, leave),
+                  // which are quiet until you reach for them.
+                  className="w-4 h-4 text-[var(--text-primary)]"
+                />
+              )}
             </Tooltip>
           ) : deletable ? (
             // claude.ai's sidebar row button: a 24px box, not a bare glyph.
