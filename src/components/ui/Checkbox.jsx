@@ -1,9 +1,6 @@
 import { forwardRef } from 'react'
 import { Check } from '@phosphor-icons/react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's checkbox (measured 2026-12-10): a 16px box, 5px radius → our
 // 6px `rounded-md`. Checked fills with the accent blue and a white tick;
@@ -41,7 +38,7 @@ const Checkbox = forwardRef(function Checkbox(
       // A checkbox toggles on Space only (WAI-ARIA); a native button would
       // also fire on Enter.
       onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }}
-      className={mergeClassNames(BOX, checked ? CHECKED : error ? INVALID : UNCHECKED, label ? 'mt-0.5' : className)}
+      className={cn(BOX, checked ? CHECKED : error ? INVALID : UNCHECKED, label ? 'mt-0.5' : className)}
       {...rest}
     >
       {checked && <Check size={12} data-icon-exempt="tick" aria-hidden="true" />}
@@ -52,7 +49,7 @@ const Checkbox = forwardRef(function Checkbox(
 
   return (
     <label
-      className={mergeClassNames(
+      className={cn(
         'flex items-start gap-3 select-none',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         className,
@@ -62,7 +59,7 @@ const Checkbox = forwardRef(function Checkbox(
       <span
         // labelClassName replaces the default colour (one class per
         // property); disabled dims the whole label instead of recolouring it.
-        className={mergeClassNames(
+        className={cn(
           'text-body',
           labelClassName || 'text-[var(--text-primary)]',
           disabled ? 'opacity-40' : '',

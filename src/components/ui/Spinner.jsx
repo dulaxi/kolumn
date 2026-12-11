@@ -1,8 +1,5 @@
 import { CircleNotch } from '@phosphor-icons/react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 /**
  * Spinner — small animated loading indicator (Phosphor CircleNotch, spun).
@@ -18,7 +15,7 @@ export default function Spinner({ size = 20, className = '' }) {
     <CircleNotch
       size={size}
       aria-label="Loading"
-      className={mergeClassNames('animate-spin text-[var(--text-secondary)]', className)}
+      className={cn('animate-spin text-[var(--text-secondary)]', className)}
     />
   )
 }

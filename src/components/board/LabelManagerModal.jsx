@@ -149,6 +149,8 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           onOpenChange={(v) => setColor(l.id, v)}
           placement="bottom-start"
           portal
+          // A colour radiogroup, not a list of menu actions.
+          panelRole="dialog"
           panel={
             <ColorGrid
               value={l.color}
@@ -260,7 +262,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-7">Labels</h2>
+            <h2 className="text-heading font-semibold text-[var(--text-primary)]">Labels</h2>
             <p className="mt-1 text-body text-[var(--text-secondary)]">
               Rename, recolour and tidy up this board&rsquo;s labels.
             </p>
@@ -299,6 +301,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             onOpenChange={setNewColorOpen}
             placement="bottom-end"
             portal
+            panelRole="dialog"
             panel={<ColorGrid value={newColor} onPick={(c) => { setNewColor(c); setNewColorOpen(false) }} />}
           >
             <button

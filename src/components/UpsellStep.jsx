@@ -76,7 +76,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                     <span
                       // The tag of the card Klay is performing at lights up in
                       // the blue upsell accent (DESIGN.md §1).
-                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-caption font-medium border border-transparent transition-colors duration-500 ${
+                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-caption font-medium border border-transparent transition-colors duration-(--dur-crossfade) ${
                         active
                           ? 'bg-[var(--label-blue-bg)] text-[var(--text-accent)]'
                           : 'bg-[var(--surface-raised)] text-[var(--text-secondary)]'
@@ -85,7 +85,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                       {f.tag}
                     </span>
                     {f.comingSoon && (
-                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-micro leading-4 uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
+                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-micro uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
                         Coming soon
                       </span>
                     )}
@@ -94,7 +94,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                   <p className="text-[var(--text-secondary)] mt-2 text-body leading-normal">{f.body}</p>
                 </div>
                 <div
-                  className={`relative h-[170px] w-full overflow-hidden mt-2 transition-opacity duration-500 ${
+                  className={`relative h-[170px] w-full overflow-hidden mt-2 transition-opacity duration-(--dur-crossfade) ${
                     active ? 'opacity-100' : 'opacity-70'
                   }`}
                   aria-hidden="true"
@@ -128,7 +128,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                       w={UPSELL_CANVAS.w}
                       h={UPSELL_CANVAS.h}
                       px={KLAY_PX}
-                      className={active ? 'opacity-0 transition-opacity duration-500' : 'opacity-100'}
+                      className={active ? 'opacity-0 transition-opacity duration-(--dur-crossfade)' : 'opacity-100'}
                     />
                   </div>
                 </div>

@@ -69,7 +69,7 @@ const FAQ = [
 // The demo tiles' shadow: Kolumn-owned chrome around the illustrations, one
 // value instead of four copies (2026-12-09 drift sweep). Landing is
 // light-only, so a light-tuned shadow is enough.
-const DEMO_TILE_SHADOW = { boxShadow: '0 8px 24px -8px rgba(27, 27, 24, 0.10)' }
+const DEMO_TILE_SHADOW = { boxShadow: 'var(--shadow-raised)' }
 
 const DRAFT_TITLE = 'launch landing page'
 const DRAFT_STATIC_LINE = 'for next week'
@@ -493,7 +493,7 @@ function DraftNotes({ elapsed }) {
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
       {/* Serif on purpose: this tile imitates a third-party notes app, not Kolumn. */}
       <h3
-        className="text-heading text-[#1B1B18] tracking-tight leading-tight"
+        className="text-heading text-[var(--color-ink)] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300 }}
       >
         {DRAFT_TITLE}
@@ -523,7 +523,7 @@ function MirrorNotes({ lineOpacities }) {
   return (
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
       <h3
-        className="text-heading text-[#1B1B18] tracking-tight leading-tight"
+        className="text-heading text-[var(--color-ink)] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300, opacity: lineOpacities[0] }}
       >
         {DRAFT_TITLE}
@@ -1365,7 +1365,7 @@ function HeroAuthCard() {
 
   return (
     <div className="mx-4 sm:mx-auto w-full max-w-md min-w-[20rem]">
-      <div className="bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-panel p-7 shadow-[0_4px_24px_0_rgba(0,0,0,0.04),0_2px_64px_0_rgba(0,0,0,0.02)] space-y-5">
+      <div className="bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-panel p-7 shadow-[var(--shadow-raised)] space-y-5">
         {error && (
           <InlineNotice variant="error">{error}</InlineNotice>
         )}
@@ -1404,7 +1404,7 @@ function HeroAuthCard() {
                   disabled={checking}
                   error={!!emailError}
                   aria-invalid={!!emailError}
-                  className={`!h-11 !rounded-auth !text-reading transition-shadow duration-300 ${
+                  className={`!h-11 !rounded-auth !text-reading transition-shadow ${
                     highlighted
                       ? 'ring-2 ring-[var(--color-olive)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : ''
@@ -1535,7 +1535,7 @@ function ScaledHero() {
       {/* Layer 2 — outer card (frame + shadow). Cream bg is barely visible
           (the inner tile fills it entirely) but the rounded clip + shadow
           live on this layer so the inner border can sit cleanly inside. */}
-      <div className="relative w-full h-full rounded-panel bg-[var(--surface-card)] shadow-[0_4px_20px_0_rgba(27,27,24,0.04)] flex justify-center items-center">
+      <div className="relative w-full h-full rounded-panel bg-[var(--surface-card)] shadow-[var(--shadow-raised)] flex justify-center items-center">
         {/* Layer 3 — inner bordered tile (the "screen"). Mauve bg preserves
             the existing brand vibe for captions/brand lockup that sit
             directly on this layer during phases 0-8. */}

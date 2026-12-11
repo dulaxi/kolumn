@@ -198,7 +198,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
           <span
             className={
               overWip
-                ? 'shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro leading-4 text-[var(--label-red-text)]'
+                ? 'shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro text-[var(--label-red-text)]'
                 : 'text-caption tabular-nums text-[var(--text-muted)]'
             }
           >

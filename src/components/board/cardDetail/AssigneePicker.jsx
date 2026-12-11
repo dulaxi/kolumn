@@ -129,6 +129,7 @@ export default function AssigneePicker({
           <div
             key={`ext-${ref.id || ref.name}`}
             role="menuitem"
+            tabIndex={-1}
             onClick={() => removeRef(ref)}
             className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]"
           >
@@ -147,6 +148,7 @@ export default function AssigneePicker({
             <div
               key={member.id}
               role="menuitem"
+              tabIndex={-1}
               onClick={() => toggleMember(member)}
               className={`h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]`}
             >
@@ -165,6 +167,7 @@ export default function AssigneePicker({
             <div role="separator" className="h-px bg-[var(--border-subtle)] my-1 mx-2.5" />
             <div
               role="menuitem"
+              tabIndex={-1}
               onClick={() => { toggleFreeText(trimmed); setSearch('') }}
               className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]"
             >
@@ -182,6 +185,7 @@ export default function AssigneePicker({
             <div role="separator" className="h-px bg-[var(--border-subtle)] my-1 mx-2.5" />
             <div
               role="menuitem"
+              tabIndex={-1}
               onClick={() => commit([])}
               className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]"
             >
@@ -202,7 +206,8 @@ export default function AssigneePicker({
       onOpenChange={setOpen}
       placement={placement}
       className="shrink-0"
-      panelClassName="min-w-[14rem]"
+      // Its rows are menuitems: ↑ ↓ from the search box step into them.
+      panelRole="menu"
       panel={panel}
     >
       <Tooltip content={assignees.length === 0 ? 'Assign someone' : assignees.map((a) => a.name).join(', ')}>

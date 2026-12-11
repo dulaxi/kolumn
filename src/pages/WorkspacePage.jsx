@@ -110,9 +110,9 @@ export default function WorkspacePage() {
             // With cards below, drop EmptyState's 64px above and below: the
             // grid sits the column's 40px gap under the button, and the
             // hero + grid centre as one block (64px on one side only put
-            // it 32px off centre). Single-side classes, because EmptyState
-            // joins strings and a later-generated py-16 would beat py-0.
-            className={workspaceList.length > 0 ? 'pt-0 pb-0' : ''}
+            // it 32px off centre). EmptyState merges with cn(), so py-0
+            // replaces its py-16.
+            className={workspaceList.length > 0 ? 'py-0' : ''}
           />
 
           {workspaceList.length > 0 && (

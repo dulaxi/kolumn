@@ -148,7 +148,7 @@ function TryIt({ tabs, slug }) {
             <div className={`${USER_BUBBLE} whitespace-pre-line`}>{tab.prompt}</div>
           </div>
         ) : (
-          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-body leading-[inherit] text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-body leading-[inherit] text-[var(--text-primary)] whitespace-pre-line shadow-[var(--shadow-raised)]">
             {tab.prompt}
           </div>
         )}

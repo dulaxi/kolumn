@@ -16,8 +16,12 @@ import {
   findWeights,
   findFractionalSteps,
   findMotion,
+  findCss,
+  findLeadingOverrides,
+  findMotionJs,
   FONT_WEIGHTS,
   sourceFiles,
+  cssFiles,
 } from './designSystemScan'
 
 const SRC = resolve(__dirname, '..')
@@ -95,15 +99,19 @@ const GUARDS = [
     find: findColours,
     allowed:
       "text-[var(--text-primary)] bg-[var(--surface-card)] href=\"#add-card\" &#039; color-mix(in srgb, var(--ink) 8%, transparent) const url = 'https://kolumn.app/#faq' " +
-      "fill=\"currentColor\" currentColor() getColor(id) label(x) bg-[var(--color-red)] text-whitespace bg-whiteish auto-white text-[var(--label-gray-text)]",
+      "fill=\"currentColor\" currentColor() getColor(id) label(x) bg-[var(--color-red)] text-whitespace bg-whiteish auto-white text-[var(--label-gray-text)] " +
+      "href=\"#abc\" href='#fade' to=\"#beef\" href={'#add'} querySelector('#cafe') '/#dead' rgb(var(--ink)) rgba(var(--ink), 0.5) hsl(var(--h))",
     rejected:
       "text-[#1B1B18] fill=\"#fff\" shadow-[0_1px_2px_rgba(27,27,24,0.04)] color: 'rgb(0 0 0 / 10%)' hsl(40 20% 96%) #C2D64AFF " +
       'shadow-[0_0_0_1px_#fff] border-[1px_solid_#FFF] oklch(70% 0.1 120) color(display-p3 1 0 0) hwb(0 0% 0%) lab(50% 20 30) lch(50% 30 120) ' +
-      'bg-white hover:text-gray-500 border-black/10 !ring-sky-400/50 border-t-slate-200',
+      'bg-white hover:text-gray-500 border-black/10 !ring-sky-400/50 border-t-slate-200 ' +
+      "fill: '#abc' rgba(0, 0, 0, var(--a)) x.to = '#fff' el.href='#abc'",
     expected: [
       '#1B1B18', '#fff', 'rgba(27,27,24,0.04)', 'rgb(0 0 0 / 10%)', 'hsl(40 20% 96%)', '#C2D64AFF',
       '#fff', '#FFF', 'oklch(70% 0.1 120)', 'color(display-p3 1 0 0)', 'hwb(0 0% 0%)', 'lab(50% 20 30)', 'lch(50% 30 120)',
       'bg-white', 'text-gray-500', 'border-black/10', 'ring-sky-400/50', 'border-t-slate-200',
+      '#abc', 'rgba(0, 0, 0, var(--a)', // a colour function's value ends at its first ')'
+      '#fff', '#abc',
     ],
   },
   {
@@ -148,14 +156,18 @@ const GUARDS = [
     find: findMotion,
     allowed:
       "duration-[var(--dur-hover)] duration-(--dur-drawer) ease-hover ease-enter ease-(--ease-drawer) transition-colors animate-shake " +
-      "style={{ transition: 'none', transitionDuration: 'var(--dur-hover)' }} const easeIn = 1 animate-[spin_var(--dur-x)_linear]",
+      "style={{ transition: 'none', transitionDuration: 'var(--dur-hover)' }} const easeIn = 1 animate-[spin_var(--dur-x)_linear] " +
+      "style={{ transitionDelay: 'var(--dur-hover)', transitionTimingFunction: 'var(--ease-hover)', animationDelay: `${i * 90}ms` }}",
     rejected:
       "duration-100 !duration-75 delay-150 ease-out ease-in-out hover:ease-linear ease-[cubic-bezier(0.4,0,0.2,1)] duration-[250ms] " +
       "animate-[pill-bounce-out_175ms_ease-in_forwards] style={{ transition: 'opacity 200ms ease' }} " +
-      "transition:\n  'max-width 320ms cubic-bezier(0.4, 0, 0.2, 1)' style={{ animationDuration: '1.2s' }}",
+      "transition:\n  'max-width 320ms cubic-bezier(0.4, 0, 0.2, 1)' style={{ animationDuration: '1.2s' }} " +
+      "style={{ transitionDelay: '100ms', animationDelay: '0.2s', transitionProperty: 'opacity 150ms' }} " +
+      "style={{ transitionTimingFunction: 'ease-in-out', animationTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)', transitionTimingFunction: 'linear' }}",
     expected: [
       'duration-100', 'duration-75', 'delay-150', 'ease-out', 'ease-in-out', 'ease-linear', 'ease-[cubic-bezier(0.4,0,0.2,1)]', 'duration-[250ms]',
       'animate-[pill-bounce-out_175ms_ease-in_forwards]', 'transition', 'transition', 'animation',
+      'transition', 'animation', 'transition', 'transition', 'animation', 'transition',
     ],
   },
   {
@@ -163,12 +175,87 @@ const GUARDS = [
     find: findInlineStyles,
     allowed:
       "style={{ lineHeight: 'var(--lh)', color: 'var(--text-primary)', background: 'linear-gradient(to bottom, var(--surface-card), transparent)', height: `${px}px`, lineHeight: `${size}px` }} " +
-      "const LABELS = { color: 'red' } const boxStyle = { color: 'var(--ink)' } <div style={boxStyle} />",
+      "const LABELS = { color: 'red' } const boxStyle = { color: 'var(--ink)' } <div style={boxStyle} /> " +
+      "style={{ transform: CSS.Transform.toString(t), transition, width: `${w}px`, padding: 'var(--pad-md)', margin: 0, gap: '0px', " +
+      "marginTop: 'auto', fontWeight: 'var(--w)', paddingInline: `${x}px`, transitionDuration: 'var(--dur-hover)', animationDelay: `${i * 90}ms` }} " +
+      "const opts = { duration: 4000, padding: 4 }",
     rejected:
       "style={{ gap: '0.3em', lineHeight: 1.2 }} style={{\n  color: 'white',\n  backgroundColor: 'black' }} " +
       "style={ { lineHeight: 1.5 } } style={{ color: 'White' }} const cardStyle = { lineHeight: '18px' } " +
-      "const s = { fill: 'Black' }\n<div style={s} />",
-    expected: ['lineHeight', 'color', 'backgroundColor', 'lineHeight', 'color', 'lineHeight', 'fill'],
+      "const s = { fill: 'Black' }\n<div style={s} /> " +
+      "style={{ padding: 5, marginTop: -4, paddingInline: '4px 8px', rowGap: 6, columnGap: '1rem', fontWeight: 400, " +
+      "transitionDuration: 200, animationDelay: .5, margin: '0 auto' }}",
+    expected: [
+      'gap', 'lineHeight', 'color', 'backgroundColor', 'lineHeight', 'color', 'lineHeight', 'fill',
+      'padding', 'marginTop', 'paddingInline', 'rowGap', 'columnGap', 'fontWeight', 'transitionDuration', 'animationDelay', 'margin',
+    ],
+  },
+  {
+    // .css files under src/: everything outside the token blocks (@theme,
+    // plain :root / [data-theme=…] selectors) and @font-face.
+    rule: 'css',
+    find: findCss,
+    files: cssFiles(),
+    allowed:
+      '@theme {\n  --text-body: 14px;\n  --radius-lg: 8px;\n  --color-ink: #1B1B18;\n}\n' +
+      ':root { --pad-md: 12px; color: #fff; }\n@media (min-width: 640px) { :root { --mk-nav-h: 84px; } }\n' +
+      ':root, [data-theme="light"] { --x: rgba(0, 0, 0, 0.1); }\n[data-theme="dark"] { --x: #000; }\n' +
+      "@font-face { font-family: 'X'; font-weight: 300; }\n" +
+      '/* .x { font-size: 15px; color: #333 } */\n' +
+      '.a { font-size: var(--text-body); border-radius: var(--radius-lg); border-radius: 0; color: var(--ink); background: rgb(var(--x)); ' +
+      'transition: opacity var(--dur-hover) var(--ease-hover); animation: fadeIn var(--dur-modal-in); padding: var(--pad-md); margin: 0; ' +
+      '-webkit-mask-image: linear-gradient(to right, black, transparent); font-weight: 450; line-height: inherit; }\n' +
+      '@keyframes k { 0%, 50% { opacity: 1; } 100% { transform: translateY(4px); } }\n' +
+      '.b { @apply text-body rounded-lg px-2 duration-(--dur-hover); }',
+    rejected:
+      '.x { font-size: 15px; border-radius: 7px; color: #333; }\n' +
+      '[data-theme="dark"] ::selection { background: rgba(194, 214, 74, 0.3); }\n' +
+      '.y { line-height: 22px; border-top-left-radius: .5rem; font-weight: 600; color: White; transition: color 0.2s ease; ' +
+      'animation-delay: calc(var(--i) * 90ms); padding: 4px 8px; margin-bottom: 8px; gap: 6px; }\n' +
+      ':root:not([data-motion]) .z { border-radius: 50%; }\n' +
+      '.c { @apply text-[13px] rounded-[10px] p-[5px] bg-white duration-150 font-[460] leading-[18px] h-[30px] p-1.25; }',
+    expected: [
+      'font-size: 15px', 'border-radius: 7px', '#333',
+      'rgba(194, 214, 74, 0.3)',
+      'line-height: 22px', 'border-top-left-radius: .5rem', 'font-weight: 600', 'color: White', 'transition: 0.2s',
+      'animation-delay: 90ms', 'padding: 4px 8px', 'margin-bottom: 8px', 'gap: 6px',
+      'border-radius: 50%',
+      'text-[13px]', 'rounded-[10px]', 'p-[5px]', 'bg-white', 'duration-150', 'font-[460]', 'leading-[18px]', 'h-[30px]', 'p-1.25',
+    ],
+  },
+  {
+    // A role carries its own line height; a named leading-* beside it in
+    // one class list overrides it.
+    rule: 'leading-override',
+    find: findLeadingOverrides,
+    allowed:
+      '<p className="text-body">a</p> <p className="leading-6">b</p> <p className="text-body leading-[var(--x)]">c</p> ' +
+      "<p className={cn('text-caption', open && 'mt-2')}>d</p> const A = 'leading-tight' const B = 'text-hero' " +
+      '<p className="text-body leading-4.5">e</p> <p className="text-[var(--text-primary)] leading-6">f</p>',
+    rejected:
+      '<p className="text-body leading-6">a</p> <h1 className="md:text-hero sm:leading-tight">b</h1> ' +
+      "<p className={`text-footnote ${x} leading-relaxed`}>c</p> <p className={cn('text-caption', 'leading-none')}>d</p> " +
+      "const T = 'text-mk-lead !leading-snug' <p className={open ? 'text-prose leading-loose' : 'x'}>e</p> " +
+      '<p className="text-page-title leading-normal leading-10">f</p>',
+    expected: ['leading-6', 'leading-tight', 'leading-relaxed', 'leading-none', 'leading-snug', 'leading-loose', 'leading-normal', 'leading-10'],
+  },
+  {
+    // framer-motion timing is a JS number the class / string motion guard
+    // cannot read: literal duration / delay inside transition={{…}} or a
+    // transition: {…} key, in files that import motion.
+    rule: 'motion-js',
+    find: findMotionJs,
+    allowed:
+      "import { motion } from 'motion/react'\n" +
+      "showToast.success('x', { duration: 4000 }) toast('y', { delay: 200 }) " +
+      '<motion.div transition={{ duration: DUR, delay: i * 0.08, ease: EASE }} /> <motion.div transition={spring} /> ' +
+      'const v = { show: { opacity: 1 } } setTimeout(f, 300)',
+    rejected:
+      "import { motion, AnimatePresence } from 'motion/react'\n" +
+      '<motion.div transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }} ' +
+      'exit={{ opacity: 0, transition: { duration: 0.25 } }} transition={{ layout: { duration: 0.4 } }} ' +
+      'transition={{\n  delay: 0.05,\n  duration: .6,\n}} /> const variants = { show: { transition: { delay: 0.5 + i } } }',
+    expected: ['duration', 'duration', 'duration', 'delay', 'duration', 'delay'],
   },
   {
     rule: 'native-control',
@@ -180,14 +267,14 @@ const GUARDS = [
   },
 ]
 
-describe.each(GUARDS)('guard: $rule', ({ rule, find, allowed, rejected, expected, skip }) => {
+describe.each(GUARDS)('guard: $rule', ({ rule, find, allowed, rejected, expected, skip, files }) => {
   it('accepts the allowed fixture', () => {
     expect(values(find, allowed)).toEqual([])
   })
   it('rejects the rejected fixture', () => {
     expect(values(find, rejected)).toEqual(expected)
   })
-  const { out, stale } = scanRule(rule, find, { skip })
+  const { out, stale } = scanRule(rule, find, { skip, ...(files && { files }) })
   it(`no ${rule} value outside the allow-list`, () => {
     expect(out).toEqual([])
   })
@@ -231,6 +318,13 @@ describe('ui/ transitions name a --dur-* token', () => {
   it('in src/components/ui/', () => {
     const out = ui.flatMap(({ rel, src }) => bareTransitions(src.replace(/^\s*\/\/.*$/gm, '')).map((m) => `src/${rel} ${m[0]}`))
     expect(out).toEqual([])
+  })
+})
+
+describe('guard: motion-js reads motion files only', () => {
+  it('ignores a transition prop in a file that does not import motion', () => {
+    expect(values(findMotionJs, '<Foo transition={{ duration: 0.5 }} />')).toEqual([])
+    expect(values(findMotionJs, "import { motion } from 'framer-motion'\n<Foo transition={{ duration: 0.5 }} />")).toEqual(['duration'])
   })
 })
 

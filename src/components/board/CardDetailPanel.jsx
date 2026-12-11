@@ -376,7 +376,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             onBlur={() => scheduleSave()}
             // Inline edit — no border, no focus box. Same look viewing or
             // editing; the text caret is the only affordance.
-            className="font-heading font-[425] text-page-title leading-8 text-[var(--text-primary)] cursor-text focus:outline-none break-words min-w-0 flex-1"
+            className="font-heading font-[425] text-page-title text-[var(--text-primary)] cursor-text focus:outline-none break-words min-w-0 flex-1"
           >
             {card?.title || 'Untitled task'}
           </span>

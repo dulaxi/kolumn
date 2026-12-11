@@ -2,10 +2,9 @@ import { useEffect, useState, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { OVERLAY_EXIT_MS, SHEET_EXIT_MS } from '../../constants/motion'
 import { useIsTouchPhone } from '../../hooks/useMediaQuery'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
+import { PopoverLayers } from './popoverLayers'
+import { focusFirstRow, handleMenuKeyDown } from './menuKeys'
 
 // Anchor-relative positioning for the default (inline) panel.
 const PLACEMENT = {
@@ -40,6 +39,8 @@ export default function Popover({
   closeOnEscape = true,
   closeOnOutsideClick = true,
   className = '',
+  // The panel's ARIA role. Menu passes "menu"; a plain popover is a dialog.
+  panelRole = 'dialog',
   // When true the panel renders in a body-level portal, positioned `fixed`
   // from the anchor's rect. Use inside a clipping/scrolling container (e.g. a
   // scrollable modal list) where an `absolute` panel would be cut off.
@@ -51,6 +52,22 @@ export default function Popover({
   const anchorRef = useRef(null)
   const panelRef = useRef(null)
   const [coords, setCoords] = useState(null)
+  const layersRef = useRef(null)
+  if (!layersRef.current) layersRef.current = new Set()
+  const isMenu = panelRole === 'menu'
+  // Set when the trigger opens the panel from the keyboard (Enter, Space,
+  // ↓): a menu then focuses its first row. A pointer open leaves focus on
+  // the trigger, as before.
+  const keyboardOpen = useRef(false)
+
+  // The trigger: the anchor's first focusable element outside the panel.
+  const focusTrigger = useCallback(() => {
+    const candidates = anchorRef.current?.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    ) || []
+    const trigger = Array.from(candidates).find((el) => !panelRef.current?.contains(el))
+    trigger?.focus()
+  }, [])
   // On a phone with a finger every popover becomes a bottom sheet
   // (claude.ai, 2026-12-07) — full width, grab handle, dimmed page.
   const sheet = useIsTouchPhone()
@@ -78,6 +95,7 @@ export default function Popover({
     const onDown = (e) => {
       if (anchorRef.current?.contains(e.target)) return
       if (panelRef.current?.contains(e.target)) return
+      for (const node of layersRef.current) if (node.contains(e.target)) return
       onOpenChange?.(false)
     }
     document.addEventListener('mousedown', onDown)
@@ -92,10 +110,13 @@ export default function Popover({
         // only itself and hands focus back to its row).
         if (panelRef.current?.querySelector('[data-submenu-open]')) return
         e.stopPropagation()
-        // Blur whatever is focused (typically the trigger button) so the
-        // keyboard-modality flip from Escape doesn't surface a :focus-visible
-        // ring on the trigger after the popover closes.
-        if (document.activeElement instanceof HTMLElement) {
+        if (isMenu && panelRef.current?.contains(document.activeElement)) {
+          // Keyboard use inside a menu: focus goes back to its trigger.
+          focusTrigger()
+        } else if (document.activeElement instanceof HTMLElement) {
+          // Blur whatever is focused (typically the trigger button) so the
+          // keyboard-modality flip from Escape doesn't surface a
+          // :focus-visible ring on the trigger after the popover closes.
           document.activeElement.blur()
         }
         onOpenChange?.(false)
@@ -106,7 +127,45 @@ export default function Popover({
     // popover sits in (one Escape = close the innermost layer).
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [open, closeOnEscape, onOpenChange])
+  }, [open, closeOnEscape, onOpenChange, isMenu, focusTrigger])
+
+  // A keyboard-opened menu focuses its first row once the panel is in the
+  // DOM (a portalled one waits for its coordinates) — unless something in
+  // it already took focus (a search box's autoFocus).
+  useEffect(() => {
+    if (!open) {
+      keyboardOpen.current = false
+      return
+    }
+    if (!isMenu || !keyboardOpen.current || !rendered || (portal && !sheet && !coords)) return
+    keyboardOpen.current = false
+    if (!panelRef.current?.contains(document.activeElement)) focusFirstRow(panelRef.current)
+  }, [open, isMenu, rendered, portal, sheet, coords])
+
+  const onAnchorKeyDown = (e) => {
+    if (!isMenu || panelRef.current?.contains(e.target)) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      keyboardOpen.current = true
+    } else if (e.key === 'ArrowDown' && !open) {
+      e.preventDefault()
+      keyboardOpen.current = true
+      onOpenChange?.(true)
+    }
+  }
+
+  // Inside a menu panel: ↑ ↓ Home End move between rows (menuKeys.js); Tab
+  // leaves the menu, closing it and continuing from its trigger (APG): focus
+  // moves to the trigger and the browser's own Tab then moves on from there.
+  // That works because the closing panel is `inert` (below) — an inline panel
+  // is the trigger's next DOM sibling, so without it Tab would land on a row
+  // of the fading panel, which then unmounts and drops focus to <body>.
+  const onPanelKeyDown = (e) => {
+    if (handleMenuKeyDown(e, panelRef.current)) return
+    if (e.key === 'Tab') {
+      focusTrigger()
+      onOpenChange?.(false)
+    }
+  }
 
   // Fixed-position the portaled panel from the anchor's rect, and keep it
   // pinned as ancestors scroll (e.g. a scrollable modal list) or the window
@@ -163,17 +222,23 @@ export default function Popover({
   }, [open, portal, rendered, updatePosition])
 
   const animClass = exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown'
+  // A closing panel is inert: keyed off `open` (not `exiting`) so it is set
+  // in the same render the closing keydown triggers, before the browser runs
+  // Tab's default action.
+  const inert = !open || undefined
 
   const panelNode = (
     <div
       ref={panelRef}
-      role="dialog"
+      role={panelRole}
+      inert={inert}
+      onKeyDown={isMenu ? onPanelKeyDown : undefined}
       data-menu-root
       style={portal ? { position: 'fixed', ...coords } : undefined}
       className={
         portal
-          ? mergeClassNames(PANEL_VISUAL, animClass, ORIGIN[placement] || ORIGIN['bottom-start'], panelClassName)
-          : mergeClassNames('absolute', PANEL_VISUAL, animClass, PLACEMENT[placement] || PLACEMENT['bottom-start'], panelClassName)
+          ? cn(PANEL_VISUAL, animClass, ORIGIN[placement] || ORIGIN['bottom-start'], panelClassName)
+          : cn('absolute', PANEL_VISUAL, animClass, PLACEMENT[placement] || PLACEMENT['bottom-start'], panelClassName)
       }
     >
       {panel}
@@ -188,14 +253,16 @@ export default function Popover({
     <>
       <div
         aria-hidden="true"
-        className={mergeClassNames('fixed inset-0 z-50 bg-[var(--overlay-backdrop)]', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
+        className={cn('fixed inset-0 z-50 bg-[var(--overlay-backdrop)]', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
       />
       <div
         ref={panelRef}
-        role="dialog"
+        role={panelRole}
+        inert={inert}
+        onKeyDown={isMenu ? onPanelKeyDown : undefined}
         data-menu-root
         data-sheet
-        className={mergeClassNames(
+        className={cn(
           'fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto',
           'rounded-t-menu bg-[var(--surface-popover)] px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]',
           'shadow-[var(--overlay-ring),var(--shadow-overlay)]',
@@ -211,11 +278,19 @@ export default function Popover({
   )
 
   return (
-    <div ref={anchorRef} data-menu-root className={mergeClassNames('relative', className)}>
-      {children}
-      {sheet && rendered && createPortal(sheetNode, document.body)}
-      {!sheet && !portal && rendered && panelNode}
-      {!sheet && portal && rendered && coords && createPortal(panelNode, document.body)}
-    </div>
+    <PopoverLayers.Provider value={layersRef.current}>
+      <div
+        ref={anchorRef}
+        data-menu-root
+        className={cn('relative', className)}
+        onKeyDown={isMenu ? onAnchorKeyDown : undefined}
+        onPointerDown={isMenu ? () => { keyboardOpen.current = false } : undefined}
+      >
+        {children}
+        {sheet && rendered && createPortal(sheetNode, document.body)}
+        {!sheet && !portal && rendered && panelNode}
+        {!sheet && portal && rendered && coords && createPortal(panelNode, document.body)}
+      </div>
+    </PopoverLayers.Provider>
   )
 }

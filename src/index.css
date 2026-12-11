@@ -1,4 +1,15 @@
 @import "tailwindcss";
+/* Tailwind scans every non-gitignored file for class names. Prose and
+   scratch areas name classes in passing (`text-[var(--text-*)]` in a plan
+   is not a valid rule and made the CSS optimiser warn), and they are not
+   app source: keep them out. */
+@source not "../docs";
+@source not "../.superpowers";
+@source not "../.claude";
+@source not "../klay-fm";
+@source not "../DESIGN.md";
+@source not "../CLAUDE.md";
+@source not "../README.md";
 
 @theme {
   --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -39,6 +50,15 @@
   --spacing-control-xs: 24px;
   --spacing-control: 28px;
   --spacing-control-lg: 40px;
+  /* The 45px bar (claude.ai's header height, 2026-12-07): h-bar on the
+     sidebar logo row, the desktop page header and the sidebar footer. */
+  --spacing-bar: 45px;
+
+  /* Marketing nav breakpoints (claude.com's, DESIGN.md §9): nav-tablet: and
+     nav-desktop: variants. JS mirror: src/constants/breakpoints.js (pinned
+     by test). px, like the arbitrary min-[…px] they replace. */
+  --breakpoint-nav-tablet: 834px;
+  --breakpoint-nav-desktop: 1104px;
 
   --radius-*: initial;
   --radius-md: 6px;
@@ -98,7 +118,19 @@
   --color-red-dark: #9C2929;
   --color-honey: #D4A843;
   --color-honey-wash: #F5EDCF;
+}
+
+/* Theme vars that no utility or var() in a scanned file names yet.
+   Tailwind drops an unused @theme var; `static` keeps it, so the catalog
+   (/sandbox/system builds its var() names at runtime) still shows it and
+   the dark override below has a light base. The block sits mid-palette so
+   the catalog, which lists tokens in file order, keeps its order. */
+/* Split @theme: tests that read only the first @theme block won't see tokens after it. */
+@theme static {
   --color-walnut: #8B7355;
+}
+
+@theme {
   --color-bark: #7A5C44;
   --color-olive: #A8BA32;
   --color-mauve: #A8969E;
@@ -152,6 +184,20 @@
   --dur-shake: 300ms;          /* invalid submit shakes the field ±4px */
   --dur-skeleton-wait: 500ms;  /* a skeleton stays invisible this long */
   --dur-skeleton-breathe: 2s;  /* then breathes 1 → 0.6 → 1 (claude.ai) */
+  /* Motion outside ui/ (design debt, 2026-12-10; merged by kind, fix
+     round 1). Named for the KIND of motion, never the surface: one token
+     per kind + value + easing; a new one only when one of the three
+     differs (DESIGN.md Tokens → Motion). Today's values, unchanged. */
+  --dur-hover-long: 150ms;     /* hover, colour (+1px lift), standard ease: marketing cards */
+  --dur-layout: 200ms;         /* layout: the shell resizes (sidebar width + main column margin) */
+  --dur-expand: 300ms;         /* expand, with --ease-decelerate: a box grows to its new extent (progress fill, FAQ answer) */
+  --dur-reveal: 320ms;         /* reveal, with --ease-standard: a hidden strip slides open (board filter drawer) */
+  --dur-reveal-fade: 180ms;    /* … its contents fade in, with --ease-fade */
+  --dur-reveal-fade-delay: 80ms;  /* … after this */
+  --dur-crossfade: 500ms;      /* crossfade: the active item's highlight and art swap (onboarding upsell) */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);  /* Tailwind's default ease, spelled out: reveal */
+  --ease-fade: ease-out;       /* CSS's ease-out keyword: reveal fade */
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);  /* Tailwind's old ease-out: expand */
 }
 
 /* The canvas under everything follows the theme — it shows wherever the page
@@ -226,8 +272,9 @@ html, body {
 @media (min-width: 640px) {
   :root { --mk-nav-h: 84px; }
 }
-@media (min-width: 1104px) {
-  :root { --mk-nav-h: 88px; }
+/* nav-desktop = --breakpoint-nav-desktop (1104px); @variant reads the token. */
+:root {
+  @variant nav-desktop { --mk-nav-h: 88px; }
 }
 
 /* ── Semantic theme tokens ── */
@@ -244,6 +291,9 @@ html, body {
   --shadow-settings: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
   /* The dim behind a modal (pick 24): 40% black, both themes. */
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
+  /* QuickAdd's lighter dim (owner pick 3, 2026-12-10): 10% black, both
+     themes — the cards being typed land on the board behind it. */
+  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   /* Menu separator (pick 20): 10% ink. */
   --border-divider: rgba(27, 27, 24, 0.10);
   --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.08);
@@ -374,6 +424,7 @@ html, body {
   --shadow-dialog: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --shadow-settings: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
+  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   --border-divider: rgba(240, 237, 232, 0.10);
   --surface-page: #1C1B19;
   --surface-board: #1C1B19;
@@ -951,10 +1002,15 @@ html, body {
 
 /* Scroll-edge fades (pick 7): a scroller fades its top / bottom 20px only
    while more content sits past that edge. useScrollEdges stamps the
-   data attributes; with neither, no mask (no stacking context either). */
-.scroll-fade:is([data-fade-top], [data-fade-bottom]) {
-  --fade-top: 0px;
-  --fade-bottom: 0px;
+   data attributes; with neither, no mask (no stacking context either).
+   While anything inside has keyboard focus the mask lifts, so a card in
+   the fade band still shows its whole focus ring: the open button, the
+   dnd-kit sortable wrapper (div role=button tabIndex=0), any tab stop.
+   Text fields are left out (they match :focus-visible on a click, and
+   the new-task editor would drop the fade while you type). A pointer
+   drag never sets :focus-visible, so a drag keeps the fade. */
+.scroll-fade { --fade-top: 0px; --fade-bottom: 0px; }
+.scroll-fade:is([data-fade-top], [data-fade-bottom]):not(:has(:focus-visible:not(input, textarea, [contenteditable]))) {
   -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
   mask-image: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
 }
@@ -969,10 +1025,11 @@ html, body {
       of OS. applyMotion() in src/utils/motion.js stamps the attribute;
       'system' means no attribute, so the media query live-follows the OS.
    Hover transition-colors is exempt (not motion in the vestibular
-   sense). Deferred-unmount timers still run — with animation:none the
+   sense). Transitions that move something (the drawer, the Switch
+   thumb) are in the transition: none rule above each list. Deferred-unmount timers still run — with animation:none the
    closing surface stays visible but inert for ≤150ms, then unmounts. */
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion="full"]) .drawer-motion { transition: none !important; }
+  :root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb) { transition: none !important; }
   :root:not([data-motion="full"]) :is(
     .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
     .animate-fade-in-overlay, .animate-fade-out-overlay,
@@ -989,7 +1046,7 @@ html, body {
     animation: none !important;
   }
 }
-:root[data-motion="reduced"] .drawer-motion { transition: none !important; }
+:root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb) { transition: none !important; }
 :root[data-motion="reduced"] :is(
   .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
   .animate-fade-in-overlay, .animate-fade-out-overlay,

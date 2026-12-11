@@ -1,8 +1,5 @@
 import { useRef } from 'react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's underline tabs (Recents, Artifacts, Scheduled — measured
 // 2026-12-10): 28px, 12px sides, 14px w450, 8px top corners, 2px apart.
@@ -48,7 +45,7 @@ export default function Tabs({ value, onValueChange, items = [], ariaLabel, clas
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={mergeClassNames('flex items-end gap-0.5', className)}
+      className={cn('flex items-end gap-0.5', className)}
       {...rest}
     >
       {items.map((it, i) => {
@@ -63,7 +60,7 @@ export default function Tabs({ value, onValueChange, items = [], ariaLabel, clas
             aria-selected={selected}
             tabIndex={stop ? 0 : -1}
             onClick={() => onValueChange?.(it.value)}
-            className={mergeClassNames(
+            className={cn(
               TAB,
               selected
                 ? 'text-[var(--text-primary)]'

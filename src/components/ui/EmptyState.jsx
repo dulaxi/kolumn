@@ -1,8 +1,5 @@
 import PixelKlay from '../klay/PixelKlay'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 /**
  * EmptyState — centered illustration + title + optional body + optional action.
@@ -23,7 +20,7 @@ function mergeClassNames(...parts) {
 export default function EmptyState({ icon: Icon, klay, klayLabel, title, body, action, className = '' }) {
   return (
     <div
-      className={mergeClassNames(
+      className={cn(
         'flex flex-col items-center justify-center text-center gap-1 py-16',
         className,
       )}
@@ -37,7 +34,7 @@ export default function EmptyState({ icon: Icon, klay, klayLabel, title, body, a
       )}
       {/* claude.ai empty state (measured 2026-12-07): 22px display title,
           14px muted body up to 448px wide, the action 20px below. */}
-      {title && <h3 className="font-heading font-[425] text-heading leading-7 text-[var(--text-primary)]">{title}</h3>}
+      {title && <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)]">{title}</h3>}
       {body && <p className="mt-1 text-body text-[var(--text-muted)] max-w-md">{body}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>

@@ -1,8 +1,5 @@
 import { forwardRef } from 'react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // A panel or tile: 12px radius (DESIGN.md §3 "Panels, tiles"), 1px
 // --border-default edges (§4), no resting shadow. Not the kanban card
@@ -29,7 +26,7 @@ const Card = forwardRef(function Card(
   return (
     <Tag
       ref={ref}
-      className={mergeClassNames('rounded-xl', VARIANTS[variant] || VARIANTS.surface, PADDING[padding] || PADDING.md, className)}
+      className={cn('rounded-xl', VARIANTS[variant] || VARIANTS.surface, PADDING[padding] || PADDING.md, className)}
       {...rest}
     >
       {children}

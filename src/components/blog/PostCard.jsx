@@ -23,7 +23,7 @@ export default function PostCard({ post, index = 0 }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-150"
+      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-(--dur-hover-long)"
     >
       <div className={`aspect-[3/2] ${wash.bg} flex items-center justify-center`}>
         <DynamicIcon name={post.icon} className={`w-12 h-12 ${wash.text}`} />

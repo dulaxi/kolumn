@@ -30,6 +30,8 @@ const isColour = (v) => /^(#|rgba?\(|hsla?\(|color-mix\()/.test(v)
 // Non-component helper files in ui/, exempt by name and for a stated reason.
 const HELPER_FILES = {
   'skeletonClock.js': 'module-state clock shared by Skeleton; no UI of its own',
+  'menuKeys.js': 'the ARIA menu keyboard pattern shared by Popover menus and Menu.Sub; no UI of its own',
+  'popoverLayers.js': "context Popover provides so Menu.Sub's portalled panel counts as inside; no UI of its own",
 }
 
 let root
@@ -68,8 +70,8 @@ describe('system catalog', () => {
     for (const n of names(/^--radius-[a-z0-9]+$/)) expect(has('data-token', n), n).not.toBeNull()
   })
 
-  it('shows every control height', () => {
-    for (const n of names(/^--spacing-control/)) expect(has('data-token', n), n).not.toBeNull()
+  it('shows every control height and the bar', () => {
+    for (const n of names(/^--spacing-(control|bar)/)) expect(has('data-token', n), n).not.toBeNull()
   })
 
   it('shows every pad and gap step', () => {

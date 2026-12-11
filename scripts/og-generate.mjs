@@ -32,6 +32,33 @@ const OUT_DIR = join(ROOT, 'public', 'og')
 const PORT = 5183
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
+// Faces the OG layouts paint with: Inter (body), JetBrains Mono (eyebrows),
+// Clash Grotesk (headlines) and the Phosphor icon font (layout B's card
+// icon). A card shot with a fallback face is wrong and gets committed, so
+// any font that 4xxs or fails to load stops the run (as scripts/visual.mjs).
+const REQUIRED_FONTS = ['Inter Variable', 'JetBrains Mono', 'Clash Grotesk', 'Phosphor']
+const isFontUrl = (url) => /\.(woff2?|ttf|otf)(\?|$)/.test(url)
+
+// Loads every declared face, then throws unless each required family has a
+// loaded face, no face errored and no font request failed.
+async function assertFontsLoaded(page, fontFailures, where) {
+  const faces = await page.evaluate(async () => {
+    await Promise.allSettled([...document.fonts].map((f) => f.load()))
+    await document.fonts.ready
+    return [...document.fonts].map((f) => ({ family: f.family.replace(/^["']|["']$/g, ''), weight: f.weight, status: f.status }))
+  })
+  const failed = faces.filter((f) => f.status !== 'loaded').map((f) => `${f.family} ${f.weight} (${f.status})`)
+  const missing = REQUIRED_FONTS.filter((fam) => !faces.some((f) => f.family === fam && f.status === 'loaded'))
+  if (failed.length || missing.length || fontFailures.length) {
+    throw new Error(
+      `[og] fonts did not load on ${where} — refusing to write images with fallback fonts.\n` +
+        `  required but not loaded: ${missing.join(', ') || 'none'}\n` +
+        `  faces not loaded: ${failed.join(', ') || 'none'}\n` +
+        `  font requests: ${fontFailures.join(', ') || 'none'}`,
+    )
+  }
+}
+
 function waitForServer(url, timeoutMs = 30000) {
   const deadline = Date.now() + timeoutMs
   return new Promise((resolve, reject) => {
@@ -62,71 +89,82 @@ async function main() {
   const killServer = () => { vite.kill('SIGTERM') }
   process.on('exit', killServer)
 
+  let browser
   try {
-    await waitForServer(`${BASE_URL}/sandbox/asset-preview`)
-  } catch (err) {
-    console.error(viteError)
-    throw err
-  }
-
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
-  const ctx = await browser.newContext({ viewport: { width: 1300, height: 730 }, deviceScaleFactor: 1 })
-  const page = await ctx.newPage()
-
-  // Pull the route registry out of the dev server's own module graph — see
-  // header comment for why this runs in-browser rather than in Node.
-  await page.goto(`${BASE_URL}/sandbox/asset-preview`, { waitUntil: 'networkidle' })
-  const routes = await page.evaluate(async () => {
-    const mod = await import('/src/content/marketing-routes.js')
-    return mod.MARKETING_ROUTES.map((r) => ({ path: r.path, title: r.title, description: r.description }))
-  })
-  console.log(`[og] ${routes.length} routes in the registry`)
-
-  let count = 0
-  for (const route of routes) {
-    const layout = ogLayoutForPath(route.path)
-    const eyebrow = ogSectionForPath(route.path)
-    const title = ogHeadlineForRoute(route, eyebrow)
-    const params = new URLSearchParams({ layout, title })
-    if (layout === 'A' || layout === 'C') params.set('eyebrow', eyebrow)
-    if (layout === 'B') {
-      params.set('subhead', route.description)
-      // each B page gets its own card, so shares of / and /pricing differ
-      const c = ogCardForPath(route.path)
-      params.set('card', c.title)
-      params.set('cardIcon', c.icon)
-      params.set('cardLabel', c.label)
-      params.set('cardCheck', c.checklist.join('/'))
+    try {
+      await waitForServer(`${BASE_URL}/sandbox/asset-preview`)
+    } catch (err) {
+      console.error(viteError)
+      throw err
     }
 
-    const url = `${BASE_URL}/sandbox/asset-preview?${params.toString()}`
-    await page.goto(url, { waitUntil: 'networkidle' })
-    await page.evaluate(() => document.fonts.ready)
+    browser = await chromium.launch({ channel: 'chrome', headless: true })
+    const ctx = await browser.newContext({ viewport: { width: 1300, height: 730 }, deviceScaleFactor: 1 })
+    const page = await ctx.newPage()
+    const fontFailures = []
+    page.on('response', (r) => {
+      if (isFontUrl(r.url()) && r.status() >= 400) fontFailures.push(`${r.status()} ${r.url()}`)
+    })
+    page.on('requestfailed', (r) => {
+      if (isFontUrl(r.url())) fontFailures.push(`failed ${r.url()}`)
+    })
 
-    const slug = ogSlugForPath(route.path)
-    const file = join(OUT_DIR, `${slug}.png`)
-    await page.locator('[data-og-card]').screenshot({ path: file })
-    count++
-    console.log(`[og] ${route.path} (${layout}) → public/og/${slug}.png`)
-  }
+    // Pull the route registry out of the dev server's own module graph — see
+    // header comment for why this runs in-browser rather than in Node.
+    await page.goto(`${BASE_URL}/sandbox/asset-preview`, { waitUntil: 'networkidle' })
+    const routes = await page.evaluate(async () => {
+      const mod = await import('/src/content/marketing-routes.js')
+      return mod.MARKETING_ROUTES.map((r) => ({ path: r.path, title: r.title, description: r.description }))
+    })
+    console.log(`[og] ${routes.length} routes in the registry`)
 
-  await browser.close()
-  killServer()
-  process.off('exit', killServer)
+    let count = 0
+    for (const route of routes) {
+      const layout = ogLayoutForPath(route.path)
+      const eyebrow = ogSectionForPath(route.path)
+      const title = ogHeadlineForRoute(route, eyebrow)
+      const params = new URLSearchParams({ layout, title })
+      if (layout === 'A' || layout === 'C') params.set('eyebrow', eyebrow)
+      if (layout === 'B') {
+        params.set('subhead', route.description)
+        // each B page gets its own card, so shares of / and /pricing differ
+        const c = ogCardForPath(route.path)
+        params.set('card', c.title)
+        params.set('cardIcon', c.icon)
+        params.set('cardLabel', c.label)
+        params.set('cardCheck', c.checklist.join('/'))
+      }
 
-  // Remove stale images for routes that no longer exist.
-  const expected = new Set(routes.map((r) => `${ogSlugForPath(r.path)}.png`))
-  for (const file of readdirSync(OUT_DIR)) {
-    if (file.endsWith('.png') && !expected.has(file)) {
-      unlinkSync(join(OUT_DIR, file))
-      console.log(`[og] removed stale public/og/${file}`)
+      const url = `${BASE_URL}/sandbox/asset-preview?${params.toString()}`
+      await page.goto(url, { waitUntil: 'networkidle' })
+      await assertFontsLoaded(page, fontFailures, route.path)
+
+      const slug = ogSlugForPath(route.path)
+      const file = join(OUT_DIR, `${slug}.png`)
+      await page.locator('[data-og-card]').screenshot({ path: file })
+      count++
+      console.log(`[og] ${route.path} (${layout}) → public/og/${slug}.png`)
     }
-  }
 
-  console.log(`[og] done — ${count} images written to public/og/`)
+    // Remove stale images for routes that no longer exist.
+    const expected = new Set(routes.map((r) => `${ogSlugForPath(r.path)}.png`))
+    for (const file of readdirSync(OUT_DIR)) {
+      if (file.endsWith('.png') && !expected.has(file)) {
+        unlinkSync(join(OUT_DIR, file))
+        console.log(`[og] removed stale public/og/${file}`)
+      }
+    }
+
+    console.log(`[og] done — ${count} images written to public/og/`)
+  } finally {
+    // Always release the browser and the vite server, success or failure.
+    await browser?.close().catch(() => {})
+    killServer()
+    process.off('exit', killServer)
+  }
 }
 
 main().catch((err) => {
   console.error('[og] failed:', err)
-  process.exitCode = 1
+  process.exit(1)
 })

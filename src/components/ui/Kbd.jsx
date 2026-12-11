@@ -1,6 +1,4 @@
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 /**
  * Kbd — one key of a keyboard shortcut. The single key-chip style (DESIGN.md
@@ -11,7 +9,7 @@ function mergeClassNames(...parts) {
 export default function Kbd({ children, className = '', ...rest }) {
   return (
     <kbd
-      className={mergeClassNames(
+      className={cn(
         'inline-flex h-[22px] min-w-[22px] items-center justify-center px-1.5 rounded-md',
         'bg-[var(--fill-secondary)] font-sans text-caption text-[var(--text-secondary)]',
         className,

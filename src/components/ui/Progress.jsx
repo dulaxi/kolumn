@@ -1,6 +1,4 @@
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's usage meter (Settings → Usage, measured 2026-12-10): an 8px
 // pill whose track is the bar's own colour at 12% plus a faint inset ring,
@@ -49,7 +47,7 @@ export default function Progress({
       aria-valuemax={safeMax}
       aria-valuenow={clamped}
       aria-valuetext={typeof label === 'string' ? label : undefined}
-      className={mergeClassNames(
+      className={cn(
         'relative w-full overflow-hidden rounded-full shadow-[inset_0_0_0_1px_var(--border-subtle)]',
         SIZES[size] || SIZES.md,
         t.track,
@@ -57,13 +55,13 @@ export default function Progress({
       )}
       {...rest}
     >
-      <div data-progress-fill className={mergeClassNames('h-full rounded-full', t.bar)} style={{ width: `${pct}%` }} />
+      <div data-progress-fill className={cn('h-full rounded-full', t.bar)} style={{ width: `${pct}%` }} />
     </div>
   )
 
   if (label == null) return bar
   return (
-    <div className={mergeClassNames('flex items-center gap-[var(--gap-sm)]', className)}>
+    <div className={cn('flex items-center gap-[var(--gap-sm)]', className)}>
       {bar}
       <span className="shrink-0 text-footnote tabular-nums text-[var(--text-secondary)]">{label}</span>
     </div>

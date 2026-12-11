@@ -49,7 +49,7 @@ export default function SidebarChecklist() {
 
         <div aria-hidden="true" className="mt-2 mb-1 p-0.5 rounded-full bg-[var(--surface-raised)] w-full">
           <div
-            className="h-1 min-w-1 rounded-full bg-[var(--fill-accent)] transition-[width] duration-300 ease-out"
+            className="h-1 min-w-1 rounded-full bg-[var(--fill-accent)] transition-[width] duration-(--dur-expand) ease-decelerate"
             style={{ width: `${(doneCount / ONBOARDING_STEPS.length) * 100}%` }}
           />
         </div>

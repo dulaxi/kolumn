@@ -91,7 +91,7 @@ describe('A · global details', () => {
   })
 
   test('7 · a column list fades the edge that has more past it', () => {
-    expect(css).toMatch(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\) \{[^}]*mask-image: linear-gradient\(to bottom, transparent, black var\(--fade-top\), black calc\(100% - var\(--fade-bottom\)\), transparent\);/)
+    expect(css).toMatch(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\):not\(:has\(:focus-visible:not\(input, textarea, \[contenteditable\]\)\)\) \{[^}]*mask-image: linear-gradient\(to bottom, transparent, black var\(--fade-top\), black calc\(100% - var\(--fade-bottom\)\), transparent\);/)
     expect(css).toContain('.scroll-fade[data-fade-top] { --fade-top: 20px; }')
     expect(css).toContain('.scroll-fade[data-fade-bottom] { --fade-bottom: 20px; }')
     const col = src('components/board/Column.jsx')
@@ -143,6 +143,30 @@ describe('A · global details', () => {
     expect(src('pages/DashboardPage.jsx')).toContain('className="animate-greeting-in w-full flex justify-center"')
   })
 
+  test('a long name truncates the greeting instead of overflowing a phone', () => {
+    const d = src('pages/DashboardPage.jsx')
+    expect(d).toContain('className="flex items-center max-w-full min-w-0 text-hero')
+    expect(d).toContain('<span className="min-w-0 select-none">{pickGreeting(slot)}, <span className="inline-block max-w-full truncate align-top text-[var(--color-logo)]">{firstName}</span></span>')
+  })
+
+  test('any keyboard-focused tab stop in a column lifts the fade; a text field does not', () => {
+    expect(css).toContain('.scroll-fade { --fade-top: 0px; --fade-bottom: 0px; }')
+    const rule = css.match(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\):not\(:has\(:focus-visible:not\(([^)]*)\)\)\) \{/)
+    expect(rule).not.toBeNull()
+    // The focus target the rule lifts for: everything but the listed text fields.
+    const lifts = `:not(${rule[1]})`
+    document.body.innerHTML = `
+      <div id="wrapper" role="button" tabindex="0"></div>
+      <button id="open"></button><a id="link" href="#x"></a>
+      <input id="in"><textarea id="ta"></textarea><div id="ce" contenteditable="true"></div>`
+    const el = (id) => document.getElementById(id)
+    // The dnd-kit sortable wrapper (SortableCard: div role=button tabIndex=0) is covered.
+    expect(src('components/board/SortableCard.jsx')).toMatch(/<div ref=\{setNodeRef\} style=\{style\} \{\.\.\.attributes\}/)
+    for (const id of ['wrapper', 'open', 'link']) expect(el(id).matches(lifts)).toBe(true)
+    for (const id of ['in', 'ta', 'ce']) expect(el(id).matches(lifts)).toBe(false)
+    document.body.innerHTML = ''
+  })
+
   test('12 · an invalid field shakes ±4px when it turns invalid and on each invalid submit', async () => {
     expect(theme('--dur-shake')).toBe('300ms')
     expect(css).toMatch(/@keyframes shake \{[^@]*translateX\(-4px\)[^@]*translateX\(4px\)/)
@@ -191,6 +215,37 @@ describe('A · global details', () => {
     for (const list of reducedLists()) {
       for (const cls of ['.animate-skeleton', '.animate-greeting-in', '.animate-shake']) expect(list).toContain(cls)
     }
+  })
+
+  test('the Switch thumb stops sliding under BOTH reduced-motion triggers', () => {
+    expect(css).toContain(':root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb) { transition: none !important; }')
+    expect(css).toContain(':root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb) { transition: none !important; }')
+    expect(src('components/ui/Switch.jsx')).toMatch(/'switch-thumb /)
+  })
+
+  test('motion outside ui/ runs on kind-named tokens at today’s values', () => {
+    expect(theme('--dur-hover-long')).toBe('150ms')
+    expect(theme('--dur-layout')).toBe('200ms')
+    expect(theme('--dur-expand')).toBe('300ms')
+    expect(theme('--dur-reveal')).toBe('320ms')
+    expect(theme('--dur-reveal-fade')).toBe('180ms')
+    expect(theme('--dur-reveal-fade-delay')).toBe('80ms')
+    expect(theme('--dur-crossfade')).toBe('500ms')
+    expect(theme('--ease-standard')).toBe('cubic-bezier(0.4, 0, 0.2, 1)')
+    expect(theme('--ease-fade')).toBe('ease-out')
+    expect(theme('--ease-decelerate')).toBe('cubic-bezier(0, 0, 0.2, 1)')
+  })
+
+  test('one token per kind + value + easing: the progress fill and the FAQ share --dur-expand', () => {
+    expect(src('components/layout/SidebarChecklist.jsx')).toContain('transition-[width] duration-(--dur-expand) ease-decelerate')
+    expect(src('components/marketing/FaqItem.jsx')).toContain('transition-[grid-template-rows] duration-(--dur-expand) ease-decelerate')
+    // Inside the outside-ui/ block no two durations repeat a value (a repeat is a merge).
+    const block = css.slice(css.indexOf('/* Motion outside ui/'), css.indexOf('}', css.indexOf('/* Motion outside ui/')))
+    const vals = [...block.matchAll(/--dur-[\w-]+: ([^;]+);/g)].map((m) => m[1])
+    expect(vals.length).toBe(7) // --dur-hover-mid folded into --dur-hover (owner pick 5)
+    expect(new Set(vals).size).toBe(vals.length)
+    // The surface-named tokens are gone.
+    expect(css).not.toMatch(/--dur-(row|sidebar|filter-[\w-]+|progress|upsell-fade|card-hover|disclosure):/)
   })
 })
 

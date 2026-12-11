@@ -1,9 +1,6 @@
 import { forwardRef, cloneElement, isValidElement } from 'react'
 import LetterWave from './LetterWave'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 function Slot({ children, className, style, ...slotProps }) {
   if (!isValidElement(children)) return null
@@ -11,7 +8,7 @@ function Slot({ children, className, style, ...slotProps }) {
   return cloneElement(children, {
     ...slotProps,
     ...childProps,
-    className: mergeClassNames(className, childProps.className),
+    className: cn(className, childProps.className),
     style: { ...style, ...childProps.style },
   })
 }
@@ -93,7 +90,7 @@ const Button = forwardRef(function Button(
   },
   ref,
 ) {
-  const classes = mergeClassNames(
+  const classes = cn(
     BASE,
     VARIANTS[variant] || VARIANTS.primary,
     variant === 'destructive' ? FOCUS_DANGER : FOCUS_ACCENT,

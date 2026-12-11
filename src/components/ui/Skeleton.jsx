@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { acquireSkeleton, releaseSkeleton, skeletonWaitLeft } from './skeletonClock'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 const VARIANTS = {
   block: 'rounded-md',
@@ -47,7 +44,7 @@ export default function Skeleton({
   return (
     <span
       aria-hidden="true"
-      className={mergeClassNames(
+      className={cn(
         'block',
         VARIANTS[variant] || VARIANTS.block,
         TONES[tone] || TONES.default,

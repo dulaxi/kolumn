@@ -342,7 +342,7 @@ export default function Sidebar() {
       <aside
         className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
-            ? `border-r border-[var(--border-default)] transition-[width] duration-200 ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
+            ? `border-r border-[var(--border-default)] transition-[width] duration-(--dur-layout) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
             // Slides on `translate` only, 300ms easeOutQuart — claude.ai's
             // drawer motion. `invisible` when shut keeps it out of the tab order.
             : `drawer-motion w-full sm:w-[288px] sm:shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-[translate,visibility] duration-(--dur-drawer) ease-(--ease-drawer) ${
@@ -351,7 +351,7 @@ export default function Sidebar() {
         }`}
       >
         {/* Logo — clicks to Home. In the drawer a ✕ sits before it (claude.ai). */}
-        <div className={`flex items-center shrink-0 ${showCollapsed ? 'justify-center px-1 h-12' : isDesktop ? 'px-4 h-[45px]' : 'gap-1 px-2.5 h-12'}`}>
+        <div className={`flex items-center shrink-0 ${showCollapsed ? 'justify-center px-1 h-12' : isDesktop ? 'px-4 h-bar' : 'gap-1 px-2.5 h-12'}`}>
           {!isDesktop && (
             <button
               type="button"
@@ -479,7 +479,7 @@ export default function Sidebar() {
                 <NavLink
                   to="/boards"
                   className={({ isActive }) =>
-                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-75 overflow-hidden ${
+                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden ${
                       isActive
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                         : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'

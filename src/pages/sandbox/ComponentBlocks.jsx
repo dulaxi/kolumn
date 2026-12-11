@@ -423,8 +423,8 @@ function FeedbackBlocks() {
 
       <Block name="EmptyState">
         <Demo label="icon · Klay" className="items-start">
-          <EmptyState icon={Tray} title="Nothing here yet" body="Create a board to get started." action={<Button>New board</Button>} className="w-72 py-6" />
-          <EmptyState klay="converse" title="Looking to start a chat?" body="Ask about your boards." className="w-72 py-6" />
+          <EmptyState icon={Tray} title="Nothing here yet" body="Create a board to get started." action={<Button>New board</Button>} className="w-72" />
+          <EmptyState klay="converse" title="Looking to start a chat?" body="Ask about your boards." className="w-72" />
         </Demo>
       </Block>
 

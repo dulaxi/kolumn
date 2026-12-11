@@ -4,9 +4,10 @@ import { useAuthStore } from '../../store/authStore'
 import WorkspaceDropdown from './WorkspaceDropdown'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
+import Badge from '../ui/Badge'
 
 // `touch-row` grows to 44px / 15px on a phone with a finger (index.css).
-const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-75 overflow-hidden'
+const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
 
 function activeClasses(isActive) {
   return isActive
@@ -66,9 +67,7 @@ export default function SidebarNav({
   invitationCount = 0,
 }) {
   const invBadge = invitationCount > 0 ? (
-    <span className="inline-flex items-center h-[18px] text-micro font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full">
-      {invitationCount}
-    </span>
+    <Badge>{invitationCount}</Badge>
   ) : null
 
   // Builder is a paid surface — free tier sees a dimmed row that routes to
@@ -76,7 +75,7 @@ export default function SidebarNav({
   const tier = useAuthStore((s) => s.profile?.tier)
   const builderLocked = tier === 'free'
   const upgradeBadge = (
-    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro leading-4 text-[var(--text-accent)]">
+    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro text-[var(--text-accent)]">
       Upgrade
     </span>
   )

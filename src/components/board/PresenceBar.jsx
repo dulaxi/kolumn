@@ -41,6 +41,8 @@ export default function PresenceBar() {
       open={open}
       onOpenChange={setOpen}
       placement="bottom-end"
+      // A list of who is here, not a menu of actions.
+      panelRole="dialog"
       panel={
         <div className="w-60">
           <Menu.Label>On this board now</Menu.Label>

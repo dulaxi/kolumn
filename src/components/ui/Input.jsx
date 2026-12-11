@@ -1,8 +1,5 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // Fill, border colour and radius live in each variant, never in BASE: two
 // classes setting the same property are resolved by Tailwind's stylesheet
@@ -103,7 +100,7 @@ const Input = forwardRef(function Input(
   const shake = useShake(innerRef, error)
   const [box, restBorder] =
     variant === 'filled' ? FILLED : variant === 'large' ? LARGE : variant === 'bordered' ? BORDERED : SIZE
-  const inputClasses = mergeClassNames(
+  const inputClasses = cn(
     BASE,
     box,
     error ? ERROR : `${restBorder} ${FOCUS}`,
@@ -121,7 +118,7 @@ const Input = forwardRef(function Input(
   // yourself at the call site.
   if (leadingIcon) {
     return (
-      <div className={mergeClassNames('relative', shake.className, wrapperClassName)} onAnimationEnd={shake.onAnimationEnd}>
+      <div className={cn('relative', shake.className, wrapperClassName)} onAnimationEnd={shake.onAnimationEnd}>
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none flex items-center justify-center">
           {leadingIcon}
         </span>

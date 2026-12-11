@@ -84,11 +84,13 @@ const HEIGHTS = [
   ['--spacing-control-xs', 'h-control-xs'],
   ['--spacing-control', 'h-control'],
   ['--spacing-control-lg', 'h-control-lg'],
+  ['--spacing-bar', 'h-bar'],
 ]
 const HEIGHT_CLASS = {
   'h-control-xs': 'h-control-xs',
   'h-control': 'h-control',
   'h-control-lg': 'h-control-lg',
+  'h-bar': 'h-bar',
 }
 const SPACING = ['xs', 'sm', 'md', 'lg', 'xl']
 const SHADOWS = [
@@ -116,8 +118,16 @@ const DURATIONS = [
   '--dur-shake',
   '--dur-skeleton-wait',
   '--dur-skeleton-breathe',
+  // Outside ui/ (design debt, 2026-12-10; one per kind + value + easing)
+  '--dur-hover-long',
+  '--dur-layout',
+  '--dur-expand',
+  '--dur-reveal',
+  '--dur-reveal-fade',
+  '--dur-reveal-fade-delay',
+  '--dur-crossfade',
 ]
-const EASES = ['--ease-enter', '--ease-exit', '--ease-drawer', '--ease-hover']
+const EASES = ['--ease-enter', '--ease-exit', '--ease-drawer', '--ease-hover', '--ease-standard', '--ease-fade', '--ease-decelerate']
 
 const val = (name) => TOKENS.get(name) ?? ''
 

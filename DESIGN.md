@@ -25,10 +25,13 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
    `leading-[18px]`, `p-[5px]`, `p-1.25`, `font-[460]` or `duration-150`;
    inline `fontSize` / `borderRadius` / `lineHeight`; a raw colour (hex,
    `rgb()`, `bg-white`); a native `<textarea>`, `<select>` or checkbox;
-   `transition-all`; text under 11px; a non-Phosphor icon. **Not guarded
-   yet, so hold the line by hand** (§11): a `leading-*` that overrides a
-   role's line height, spacing or weight in a `style={{…}}` object, and
-   any value in a `.css` file. **What blocks you** below lists the rest.
+   `transition-all`; text under 11px; a non-Phosphor icon; a `leading-*`
+   beside a role class (the role carries its line height); a literal
+   padding, margin, gap, weight or timing in a `style={{…}}` object or a
+   framer-motion `transition`; a raw size, corner, spacing, time or colour
+   in a `.css` rule outside the token blocks. **Not guarded, so hold the
+   line by hand** (§11): a style object built by spread or a function.
+   **What blocks you** below lists the rest.
 4. **A value is missing?** Do not invent one. Add the step to **Tokens** and
    to `src/index.css` first, then use it. A one-off: ask the owner (§10).
 5. **Check it.** Add your component to `/sandbox/system` (dev only, both
@@ -68,8 +71,9 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
 
 | Guard | Blocks |
 |---|---|
-| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours; free `leading-[…]`; `p/m/gap/space-[…]`; off-scale fractional steps (`p-1.25`, `leading-4.5`); free `h/min-h/size-[…px/rem/em]`; `font-[N]` outside the weight set; raw `duration-N` / `delay-N` / `ease-*` / `animate-[…ms…]` and timed transition strings; a `ui/` transition without a `--dur-*` token; inline `lineHeight` / colour keywords; native textarea / select / checkbox |
-| *(nothing)* | `leading-*` overrides of a role's line height (`leading-6`, `leading-relaxed`); spacing, weight or motion inside `style={{…}}`; anything in `src/**/*.css` (§11) |
+| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours (not `href="#abc"` anchors or `rgb(var(--x))` channels); free `leading-[…]`; `p/m/gap/space-[…]`; off-scale fractional steps (`p-1.25`, `leading-4.5`); free `h/min-h/size-[…px/rem/em]`; `font-[N]` outside the weight set; raw `duration-N` / `delay-N` / `ease-*` / `animate-[…ms…]`, timed `transition*` / `animation*` strings (`transitionDelay: '100ms'`) and easing literals on `*TimingFunction` keys; a `ui/` transition without a `--dur-*` token; inline `lineHeight` / colour keywords / literal `padding*` / `margin*` / `gap` / `rowGap` / `columnGap` / `fontWeight` / numeric `transition*` / `animation*` (`inline-style`); a named `leading-*` (`leading-6`, `leading-relaxed`) in one class list with a type role (`leading-override`); a literal `duration` / `delay` in a framer-motion `transition` (`motion-js`); in `src/**/*.css` outside `@theme`, `@font-face` and plain `:root` / `[data-theme]` token blocks, a literal `font-size` / `line-height` / radius / padding / margin / gap, a `font-weight` outside the set, a time in `transition` / `animation`, a colour keyword or raw colour, and the class guards inside `@apply` (`css`); native textarea / select / checkbox |
+| *(nothing)* | a style object built by spread or a function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`); a framer-motion duration that starts with an identifier (`isClick ? 0.32 : 1.05`); a conditional or named framer-motion transition (`transition={cond ? {…} : undefined}`, `transition={t}`) (§11) |
+| `controlTokens.test.jsx` | `--spacing-control*` outside `@theme` or declared twice; `--pad-*` / `--gap-*` anywhere but one plain `:root` (a theme or `@media` copy fails); a `h/w/size-control-*` class with no declared step; icon buttons off `size-control*` |
 | `typeRoles.test.js` | raw `text-[Npx]`, Tailwind's `text-xs…6xl`, inline `fontSize` |
 | `radiusScale.test.js` | numeric `rounded-[…]`, `borderRadius: 18`, Tailwind's removed radii |
 | `iconRules.test.js` | non-Phosphor icons, wrong weight or size, muted / faint icon colour |
@@ -87,6 +91,11 @@ initials, brand marks, other apps' colours in landing demos, and data hex.
 The one table per scale. Values are read from `src/index.css` (`@theme` and
 the light / dark vars); a change goes in both places. The sections after this
 say *why* and *where*; this one says *what*.
+
+Tailwind drops an `@theme` var that no scanned file uses. A token only the
+catalog (`/sandbox/system`) shows — `--color-walnut` today — goes in
+index.css's `@theme static { … }` block, which is always emitted; never keep
+one alive by naming it in a string somewhere.
 
 ### Type roles
 
@@ -155,16 +164,18 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 | `h-control` (`--spacing-control`) | 28px | the default: `Button` sm / md, header controls, filled `Input`, rows |
 | `h-control-lg` (`--spacing-control-lg`) | 40px | `Button` lg / xl / cta, `Input variant="large"` |
 | `size-control*` | same three | square icon buttons (`ICON_BTN`, `SIDEBAR_ICON_BTN`) |
+| `h-bar` (`--spacing-bar`) | 45px | the bar: sidebar logo row, desktop page header (`min-h-bar`), sidebar footer |
 | `--pad-xs … xl` | 6 / 8 / 12 / 16 / 24px | padding (`Card` sm / md / lg = `--pad-md` / `-lg` / `-xl`) |
 | `--gap-xs … xl` | 8 / 12 / 16 / 28 / 40px | gaps (`Stack` / `Row`) |
 | `--sidebar-w` | 287px | docked sidebar, border-box, 1px edge included; never a literal 287 |
-| `--mk-nav-h` | 68 / 84 (from 640) / 88px (from 1104) | marketing nav bar; what sits flush under it uses `top-(--mk-nav-h)` |
+| `--mk-nav-h` | 68 / 84 (from 640) / 88px (from `nav-desktop`) | marketing nav bar; what sits flush under it uses `top-(--mk-nav-h)` |
+| `--breakpoint-nav-tablet` / `-desktop` | 834 / 1104px | marketing nav breakpoints, the `nav-tablet:` / `nav-desktop:` variants (`@variant nav-desktop` in CSS). JS mirror: `src/constants/breakpoints.js`, pinned by `breakpoints.test.js`. Px, so they sort before Tailwind's rem `sm:` … `2xl:`: never mix the two on one property (§11) |
 | `--page-margin` | 32 → 64px fluid | marketing side margin |
 | `--section-gap` | 96 → 128px fluid | marketing section spacing |
 | `--hero-top` | 120 → 156px fluid | space above an inner page's h1 |
 
 A free-form `h-[Npx]` / `min-h-[…rem]` / `size-[…em]` fails the `height`
-guard; the existing ones (the 45px bar, primitive geometry such as `Badge`
+guard; the existing ones (primitive geometry such as `Badge`
 18 and `Kbd` 22, layout floors) are counted in the allow-list with a
 reason. Viewport and percentage heights (`h-[65vh]`) and `max-h-*` caps
 are layout and stay legal. Spacing uses Tailwind's steps (integers and
@@ -224,6 +235,7 @@ fill or border; use `--ink` / `--ink-soft`.
 | `--shadow-overlay` | `0 8px 24px` ink .12 + `0 2px 6px` .08 | `0 8px 24px` black .32 + `0 2px 6px` .20 | Menus, popovers, toasts |
 | `--overlay-ring` | inset 1px ink .08 | inset 1px white .05 | Edge of every floating surface (no outline) |
 | `--overlay-backdrop` | black .40 | black .40 | Dim behind a modal or sheet; no blur |
+| `--overlay-scrim-soft` | black .10 | black .10 | QuickAdd's lighter dim only: the cards being typed land on the board behind it (owner pick 3, 2026-12-10) |
 | `--chat-input-shadow` | `0 4px 20px` black .035 + 1px `--border-default` | same | Every composer, never changes on hover or focus |
 | `--focus-halo` | `0 0 6px 1px` blue .12 | same | Soft glow beside a focus edge |
 | `--focus-halo-danger` | `0 0 6px 1px` `#A42528` .22 | `0 0 6px 1px` `#F49090` .22 | Halo on an invalid field |
@@ -245,7 +257,7 @@ names a `--dur-*` token (no Tailwind 150ms default).
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track |
+| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track; and the sidebar, workspace-dropdown, workspace-sidebar and icon-picker rows (owner pick 5, 2026-12-10: was 75ms, standard ease) |
 | `--dur-toggle` | 150ms | A control's moving part: `Switch` and `SegmentedControl` thumbs, `FilterPill` caret |
 | `--dur-overlay-in` / `-out` | 150 / 120ms | Popover, menu, tooltip |
 | `--dur-modal-in` / `-out` | 200 / 150ms | Modal panel and backdrop |
@@ -256,6 +268,28 @@ names a `--dur-*` token (no Tailwind 150ms default).
 | `--dur-shake` | 300ms | Invalid field shake |
 | `--dur-skeleton-wait` / `-breathe` | 500ms / 2s | Skeleton invisible wait, then breathe |
 | `--ease-enter` / `--ease-exit` | `cubic-bezier(0.16, 1, 0.3, 1)` / `(0.4, 0, 1, 1)` | Decelerate in, accelerate out |
+
+**Naming rule (2026-12-10).** A motion token is named for the *kind* of
+motion — hover, toggle, overlay, drawer, layout, expand, reveal, crossfade,
+… — never for the surface that uses it. Same kind + same value + same
+easing → one shared token; add a token only when the kind, the value or the
+easing differs (a second token of a kind gets a qualifier: `--dur-hover-long`,
+`--dur-reveal-fade`). Some older `ui/` tokens predate the rule and still
+carry a surface name (`--dur-modal-*`, `--dur-editor-in`,
+`--dur-greeting-in`, `--dur-skeleton-*`); rename them when next touched.
+
+Outside `ui/` (2026-12-10): today's values, merged by that rule. Folding any
+of them into a `ui/` token changes a value, so it is an owner pick, not a
+cleanup (the 75ms sidebar rows were folded into `--dur-hover` that way, pick 5).
+
+| Token | Value | Kind · use |
+|---|---|---|
+| `--dur-hover-long` | 150ms (standard ease) | Hover · marketing cards (blog, customers, tutorials) |
+| `--dur-layout` | 200ms (standard ease) | Layout · the shell resizes: desktop sidebar width + main column margin |
+| `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer |
+| `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width) |
+| `--dur-reveal-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | Reveal · …its contents fade in |
+| `--dur-crossfade` | 500ms (standard ease) | Crossfade · onboarding upsell: the active feature's tag and art swap |
 
 ---
 
@@ -358,9 +392,19 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 |---|---|---|
 | `--font-sans` | **Inter Variable** | All body and UI text |
 | `--font-heading` | **Clash Grotesk 425** | Page titles; every h1/h2 on marketing pages |
-| `--font-logo` | **Clash Grotesk 300** | The "Kolumn" wordmark, pre-auth display |
+| `--font-logo` | **Clash Grotesk** (variable 200–700; each use sets its weight) | The "Kolumn" wordmark (500); pre-auth display (300 on the password pages, 425 on onboarding and the plan picker); the home greeting (400); the chat voice — `ASSISTANT_FONT` (`src/constants/chatStyles.js`) sets the whole reply body at 400, `MarkdownRenderer`'s `###` headings and bold at 500 |
 | `--font-mono` | **JetBrains Mono** (400/500/600) | Small system chrome: toasts, notices, badges, counters, IDs, code, eyebrows |
+| *(illustration only)* | **Sentient 300** (`src/fonts.css`, 24 KB, landing only) | The landing's draft-notes demo tile and its mirror (`LandingPage.jsx`, `MirrorNotes`): it imitates someone else's notes app, so its title is serif. Never product UI or landing chrome; no token |
 
+- `--font-logo` and `--font-heading` are the same face; they differ only
+  in weight, so the greeting and the chat voice keep `--font-logo`
+  (owner pick 2, 2026-12-10: on `--font-heading` the greeting looked the
+  same and chat headings read weaker). The token carries no weight — the
+  old "Clash Grotesk 300" here was the password pages' weight, not the
+  token's.
+- Sentient is an illustration face, not a fourth product face (owner
+  pick 1, 2026-12-10): in Inter or Clash the notes tile read as Kolumn UI
+  and the notes → cards story blurred.
 - JetBrains Mono is the **only** mono face. IBM Plex Mono was removed
   2026-12-06; SF Mono before that. Anything mono reads `var(--font-mono)` —
   never name the family inline.
@@ -452,7 +496,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Small things on the scale:* colour swatches and skeleton lines are
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
-    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42).
+    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). The one exception is QuickAdd's composer, which dims 10% with `--overlay-scrim-soft` so the board it writes to stays readable (owner pick 3).
   - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
     icon; the names are in an ordinary menu ("On this board now"), each
     with a 20px avatar in their picked colour (hash colour otherwise).
@@ -605,7 +649,7 @@ Anything else is drift.
 
 - **App chrome** (decided 2026-12-07, `/sandbox/inside-match`, all B —
   claude.ai's signed-in structure, Kolumn's colours):
-  - Sidebar logo row and the desktop page header are **45px** (were 64).
+  - Sidebar logo row and the desktop page header are **45px** (were 64), `h-bar`.
   - Sidebar rows 32px, 14px **w450**, padded 0 4 0 8 (claude.ai's; pick
     29, 2026-12-10, was 6 / 8); section headings 12px **w520 on a 20px
     line in `--text-section-label` (60% ink)** with 12px above (pick 28,
@@ -613,7 +657,7 @@ Anything else is drift.
     no hover fill — the owner's call, unlike claude.ai); their + and sort buttons and the row trash are
     `SIDEBAR_ICON_BTN` (24px). Selected stays `--color-mauve-cream` (identity, not
     structure).
-  - Sidebar footer 45px, hairline top border, 28px controls; the user button
+  - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
   - Menus: 14px radius, 6px padding, 28px rows at px-10 w450, hairline
     dividers inset 10px. Account menu is 272px, headed by the email alone,
@@ -1017,7 +1061,9 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   sans secondary. One per key.
 - **`Badge`** — 18px pill, 11px w500 sans. `neutral` (`--fill-secondary`
   / secondary text) or `accent` (`--label-blue-bg` / `--text-accent`, the
-  upsell blue). For text rows; on an icon it is a dot (§2).
+  upsell blue). For text rows; on an icon it is a dot (§2). At least 18px
+  wide, so a one-digit count is a circle; the sidebar's and workspace
+  dropdown's invitation counts use it (owner pick 7, 2026-12-10).
 - **`ListRow`** — 32px min, 8px radius, 16px ink icon, 14px title, 12px
   secondary description, secondary trailing slot. A button only with
   `onClick` (hover `--fill-ghost-hover`); `selected` = mauve-cream, kept on
@@ -1059,8 +1105,31 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     close only the submenu and return focus to its row (Popover steps
     aside while a submenu is open). The panel is `role="menu"` with
     `menuitem` rows, linked from its row by `aria-controls`; `disabled`
-    blocks hover, click and →. Positioned inside the parent panel, so
-    it can't live in a scrolling list (Select).
+    blocks hover, click and →. It renders in a body-level portal, fixed
+    to its row (6px past the parent panel's edge, 6px above the row), so a
+    scrolling parent cannot clip it; it registers with its Popover
+    (`PopoverLayers`), so a click inside it is not an outside click.
+  - Menu roles (2026-12-10): a `Menu` panel is `role="menu"` and every
+    `Menu.Item` a `menuitem` — `menuitemcheckbox` with `checkbox`,
+    `menuitemradio` when given `selected` at all (a single-select list),
+    both with `aria-checked`; `Menu.Divider` is a `separator`. A panel
+    that is not a list of actions passes `panelRole="dialog"` (Select's
+    listbox, PresenceBar's list of names, the label colour grids); a
+    caller's own `role` on a row wins (Select's `option`, the multi-select
+    Priority / Label filters' `menuitemcheckbox`). `FilterPill` and
+    `AssigneePicker` panels are menus too. An empty menu shows a disabled
+    row ("No labels"), never an empty `role="menu"`.
+    `menuSemantics.test.jsx` checks every menu surface it can render.
+  - Menu keyboard (2026-12-10, `ui/menuKeys.js`, shared by every
+    `role="menu"` panel and `Menu.Sub`): ↑ ↓ move and wrap, Home / End
+    jump, disabled rows are skipped, Enter / Space activate a non-button
+    row; in a search box Home / End stay with the caret and ↓ steps into
+    the rows. Opened from the keyboard (Enter, Space, ↓ on the trigger) a
+    menu focuses its first row, unless something in it took focus
+    (`autoFocus`); a pointer open leaves focus on the trigger. Escape from
+    inside returns focus to the trigger; Tab closes the menu and continues
+    from the trigger, landing where Tab from the trigger would (a closing
+    panel is `inert`, so the browser's Tab skips it). No type-ahead.
   - `Breadcrumb` — 14px; earlier crumbs secondary (primary on hover), "/"
     secondary, the current page primary with `aria-current="page"`;
     `trailing` holds the ⋯ menu at the crumb. The header's border and right
@@ -1227,6 +1296,8 @@ message line.
   exception is gone: since 2026-12-10 it transitions colour only, 60ms.)
 - Reduced motion has two triggers (OS setting + Settings → Accessibility).
   Every new animation class goes in **both** selector lists in `index.css`;
+  a transition that moves something (`.drawer-motion`, the `Switch`'s
+  `.switch-thumb`) goes in the `transition: none` rule beside each list.
   JS animation checks `useReducedMotion()`.
 - **Global details** (owner picks, pick sheet 2, 2026-12-10):
   - Skeletons (`Skeleton`, default tone) are invisible for
@@ -1239,11 +1310,18 @@ message line.
     board load (auth shell → page shell → board) shows its skeleton 500ms
     after the first stage, not never.
   - The dashboard greeting fades in over `--dur-greeting-in` (300ms,
-    `.animate-greeting-in`). The chat-message arrival waits for the AI rework.
+    `.animate-greeting-in`). Too wide for the screen, it wraps before
+    the name, and a name too long for its own line truncates, so nothing
+    runs off a phone. The chat-message arrival waits for the AI rework.
   - An invalid `Input` shakes (§6).
   - Scroll-edge fades: a board column's list fades its top / bottom 20px
     only while cards sit past that edge (`.scroll-fade` + `data-fade-top` /
-    `data-fade-bottom`, stamped by `useScrollEdges`).
+    `data-fade-bottom`, stamped by `useScrollEdges`). The mask lifts while
+    anything in the list but a text field has keyboard focus (the card's
+    sortable wrapper, its open button, any tab stop), so a card in the band
+    shows its whole focus ring and the fade holds still while you tab
+    (cards have no hover shadow to protect). Text fields are left out: they
+    match `:focus-visible` on a click. A pointer drag keeps the fade.
   - The card dialog draws a 1px `--border-default` hairline under its
     header only once the body has scrolled (`useScrollEdges`).
   - Changing counts use `tabular-nums` (column count, card checklist chip,
@@ -1352,7 +1430,7 @@ page types below).
 - **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
   group title, the other links dim while one is hovered (`.nav-menu-dim`),
   slides down 8px on open (`.nav-menu-panel`).
-- **Nav breakpoints:** full bar from 1104. From 834 to 1104 the links hide,
+- **Nav breakpoints** (`nav-desktop:` / `nav-tablet:`, Tokens): full bar from 1104. From 834 to 1104 the links hide,
   Sign in / Get started stay, and the menu is a 480px sheet from the right
   over a light ink scrim. Under 834 it is a full-width sheet: fold-open
   sections, buttons pinned at the bottom. Bar and sheet use
@@ -1399,91 +1477,62 @@ page types below).
   catches Clash Grotesk too). **Allowed, not drift:** the landing demo
   tiles draw *other* apps (an email client, a notes app), so their whites,
   greys and Google-blue avatar are illustration colours, not Kolumn tokens.
-  **Still open, owner to decide:**
-  - Sentient serif on the landing draft tile is a fourth typeface, recorded
-    only in `fonts.css` — keep (and list in §2) or drop.
-  - `--font-logo` (Clash 300) also sets the dashboard greeting and chat
-    headings/bold, beyond §2's "wordmark, pre-auth display".
-  - QuickAdd's 10% scrim vs every other backdrop's 40% (`--overlay-backdrop`).
-  - `mergeClassNames` is copy-pasted into 23 files (`grep -rl mergeClassNames src`, 2026-12-10) and only joins
-    strings, so a later `py-0` loses to a base `py-16` (the workspaces
-    centring bug). One shared conflict-aware helper would end that class of
-    bug.
-  - **Landing art colours** (owner pick 44: **later**, 2026-12-10, "deferred
-    to a marketing pass"): HeroAnimation (10), LandingPage (6) and
-    FeaturePage (1) still draw shadows and ink with raw `rgba(27,27,24,…)` /
-    `rgba(0,0,0,.035)` values. Allow-listed in `designSystemAllowList.js`;
-    map them to tokens in that pass, with a before/after of the landing page.
-    This is the main group left in the allow-list.
-  - **Magic breakpoints 1104 / 834** in the marketing nav (`MarketingNav`'s
-    `DESKTOP_QUERY`, `min-[1104px]:` classes, the `--mk-nav-h` media query in
-    `index.css`) are literals that must change together. Give them tokens.
-  - **Top-level `Menu.Item` lacks `role="menuitem"`.** Only rows inside a
-    `Menu.Sub` carry it; the panel is `role="menu"`, so screen readers get
-    a menu of unnamed rows.
-  - **Submenus clip inside scrolling lists.** `Menu.Sub` positions inside its
-    parent panel, so it cannot live in a scrolling list (so `Select` has no
-    submenus). A portal would fix it.
+  Kolumn's own landing art — the hero animation's cursor, composer, lifted
+  card, browser stage, outro scrim and CTA, the demo tiles, sign-up card,
+  hero frame and the feature page's command box — is on tokens since owner
+  pick 4 (2026-12-10): soft shadows → `--shadow-raised`, lifted / CTA →
+  `--shadow-overlay`, stage → `--shadow-dialog`, composer →
+  `--chat-input-shadow`, scrim → mauve-cream 65%.
+  **Still open:**
   - **Guards read literals only.** A style object built by spread or by a
     function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`) is not
-    scanned, so a raw value can hide there.
-  - **Unguarded: `leading-*` overrides of a role** (final review I2,
-    2026-12-10). A role carries its line height, but `leading-6` /
-    `leading-relaxed` / `leading-snug` (over 100 uses) still override it and no
-    guard reads them; only `leading-[…]` and fractional steps are blocked.
-    Allow-list or clear `--leading-*` in `@theme` in a later pass.
-  - **Unguarded: spacing, weight and motion in style objects.** The
-    inline-style guard reads `lineHeight`, `fontSize`, `borderRadius` and
-    colour keywords only; `style={{ gap: '0.3em', fontWeight: 400 }}`
-    (`DashboardPage`) or `padding: 5` passes.
-  - **Unguarded: `.css` files.** `index.css` rules, `fonts.css` and `@apply`
-    are outside every guard, so `.x { font-size: 15px; border-radius: 7px;
-    color: #333 }` passes. Scan `src/**/*.css` outside the token blocks.
-  - **framer-motion numbers are unscanned.** `transition={{ duration: 0.5 }}`
-    is a JS number; the motion guard reads classes and CSS strings. Only
-    the landing `HeroAnimation` uses `motion` today.
-  - **Motion outside `ui/` is allow-listed, not tokenised** (final review
-    I3): sidebar / picker rows hover at 75ms (`ui/` is 60ms), the sidebar
-    collapse (200ms), `BoardSelector`'s name reveal, the Get-started bar,
-    the upsell fade and marketing hovers. Move each to a `--dur-*` token
-    when its surface is next touched.
-  - **The 45px bar has no token.** Sidebar logo row, page header and
-    sidebar footer each write `h-[45px]` (allow-listed); `SidebarNav` and
-    `WorkspaceDropdown` hand-roll Badge's 18px count pill. Give the bar a
-    `--spacing-*` step and use `Badge`.
-  - **The `Switch` thumb ignores reduced motion.** Its 150ms travel
-    (`--dur-toggle`) is not in index.css's reduced-motion lists;
-    `SegmentedControl`'s thumb opts out with `motion-reduce:`.
-  - **OG images will drift.** `public/og/*.png` were drawn before the type and
-    radius changes; the next `npm run og` will change them. Regenerate on
-    purpose and review.
-- **Final-review triage, 2026-12-10** (deferred, not merge blockers; ids
-  and detail in
-  `.superpowers/sdd/2026-12-09-design-system-foundation/final-review.md`):
-  - Build prints 2 CSS-optimiser warnings: Tailwind scans `docs/` and
-    `.superpowers/` and emits classes named in prose; add `@source not`.
-  - Board column `.scroll-fade` masks the edge card's focus ring and hover
-    shadow inside the 20px fade band (drag is unaffected).
+    scanned, so a raw value can hide there. Likewise a framer-motion
+    `duration` that starts with an identifier (`isClick ? 0.32 : 1.05`)
+    passes `motion-js`, and `motion-js` reads only a literal
+    `transition={{ … }}` object or a `transition: { … }` key: a
+    conditional (`transition={cond ? { … } : undefined}`) or a named one
+    (`transition={t}`) is not read. No static check is planned; review by
+    hand.
+  - **Allow-listed, not fixed** (guard holes closed 2026-12-10): 79
+    `leading-*` overrides of a role in 46 files (`leading-override`; the
+    24 that only restated the role's own line height went 2026-12-10, so
+    each left is a real override), the dashboard greeting's inline `gap` /
+    `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
+    ghost / slide / stagger timings and phone touch sizes (`css`). Each
+    entry says why; clear them as their surfaces are touched.
+  - **Landing motion is allow-listed** (`LandingPage`, `HeroAnimation`:
+    art and demo timings, `motion` / `motion-js`); tokenise in the
+    marketing pass. So is QuickAddBar's (AI, parked: `duration-300`,
+    `duration-200` and its two arbitrary `pill-bounce` animations);
+    tokenise with the AI rework. The rest of the motion outside `ui/` is
+    on named tokens since 2026-12-10 (Tokens → Motion).
+  - **Px breakpoints sort before Tailwind's rem ones.** `nav-tablet` /
+    `nav-desktop` are declared in px (834 / 1104), Tailwind's `sm` … `2xl`
+    in rem, and Tailwind v4 emits the px media queries first. So on the
+    same property a later `sm:` / `md:` / `lg:` beats `nav-desktop:` even
+    above 1104px (`nav-desktop:px-8 lg:px-4` stays `px-4`). Rule: a
+    property a `nav-*:` variant sets takes only `nav-*:` variants (plus
+    the unprefixed base); never mix them with `sm:` … `2xl:` on it. The
+    other fix, declaring the two in rem (52.125rem / 69rem), is open.
+  - **Portalled `Menu.Sub` limits** (no product caller yet): it sits at
+    z-50 on `body`, so inside a deliberately nested modal (z-60+) it would
+    sit under that modal (Popover's `portal` mode has the same limit); and
+    Tab from inside it closes the whole menu back to the trigger rather
+    than stepping to the parent's next row.
+- **Deferred review items** (small, not blockers; each is self-contained):
   - Chat inline `<code>` (`MarkdownRenderer`) keeps its own classes, not
     `INLINE_CODE`; fix with the AI rework.
-  - `lib/env.js` reaches the SSR bundle via ErrorBoundary → observability
-    (pre-existing); the build passes only because `.env.local` exists.
   - Allow-list entries are keyed by file + value, so a move within a file
     is invisible (count-exact limits the risk).
   - The type-role codemod's collapse regex is generic; one-off, don't reuse.
-  - The 32px home greeting may overflow a phone with a long name (pick 13).
-  - Token tests: block placement, `size-control*` coverage, and a
-    `^:root` regex that takes the first match only (T4).
-  - Colour guard false positives: `href="#abc"` and `rgb(var(--x))`.
-  - `Select`: no `aria-labelledby` / `panelRole`, typeahead,
-    scroll-into-view of the active option or portal (no product caller yet).
+  - `Select`: no `aria-labelledby`, typeahead, scroll-into-view of the
+    active option or portal (no product caller yet).
   - Handler spread order in `Select` / `Checkbox` / `Switch`; `Checkbox` /
     `Switch` are controlled-only (undocumented); `Textarea autoGrow` does
     not re-measure on a width change.
   - Menus (T6b): no submenu safe-triangle; focus loss on hover-close;
     double Escape; `SUBMENU_HOVER_MS` has no sync list; untested paths.
-  - `CodeBlock`'s copy timer can run after unmount; `ScrollToLatest`'s
-    outline-only ring picks up the fallback halo; the overlay fades use
+  - `ScrollToLatest`'s outline-only ring picks up the fallback halo; the overlay fades use
     `ease-out` / `ease-in` keywords in index.css, not `--ease-*`.
   - `useScrollEdges` does not re-measure when the scroller's children grow.
   - Shake on an asynchronously cleared error (T8a #3); skeleton pop
@@ -1505,7 +1554,33 @@ page types below).
     clicked before the freeze stylesheet. The full-page capture repeats
     the catalog's top below its real end (the baseline is 12,979px for
     about 8,190px of page), so that band is compared twice.
-  - CLAUDE.md's opening blockquote is one long line.
+  - Top-level menus have no type-ahead.
+  - `Popover`'s `keyboardOpen` is also set by Enter / Space bubbling from a
+    portalled `Menu.Sub`, so a mouse-opened menu can take keyboard focus.
+  - framer-motion transitions behind a conditional or a variable are not
+    read by `motion-js` (see "Guards read literals only").
+  - Surface-named motion tokens in `ui/` (`--dur-modal-*`,
+    `--dur-editor-in`, `--dur-greeting-in`, `--dur-skeleton-*`) should be
+    renamed to kinds when next touched.
+  - `npm run og` must run from the main checkout: in a worktree the font
+    requests 403 and the script (correctly) stops.
+  - **Final review of `feat/design-debt` (2026-12-10), triaged as debt:**
+    - Sidebar sort / show `FilterPill` (`Sidebar.jsx`): choosing "Sort by"
+      / "Show" from the keyboard unmounts the focused row, so focus falls
+      to `<body>` and ↑ ↓ stop until the pill is reopened. Fix:
+      `focusFirstRow` after the pane switch. Predates the branch, but menus
+      now promise arrow keys.
+    - ↓ on the trigger of an already-open (mouse-opened) menu does nothing
+      (`Popover.jsx` `onAnchorKeyDown`); APG says it focuses the first row.
+    - The custom breakpoints emit inert `.container` steps;
+      `breakpoints.test.js` misses `@media (width >= …)` literals (so they
+      escape the breakpoint ban); `redundantLeading.test.js` hard-codes
+      `--spacing` as 4px.
+    - Three classes Task 4 removed as dead were author intent: the phone
+      header's 32px buttons, the filter panels' 160px width and the
+      assignee picker's 224px width. Offer them to the owner as picks.
+    - `tailwind-merge` was copied into the parent checkout's
+      `node_modules` by hand; run `npm ci` there after the merge.
 
 ### Closed by the design-system foundation (2026-12-09 → 12-10)
 
@@ -1517,9 +1592,14 @@ Each is now enforced by a guard, so it cannot come back unnoticed:
   fractional steps, `font-[N]` outside the weight set, raw durations and
   easings, raw colours, inline `lineHeight` / colour, native textarea /
   select / checkbox (`designSystemGuards.test.js`; the leftovers are
-  counted in `designSystemAllowList.js`, each with a reason). Not closed:
-  `leading-*` overrides, style-object spacing / weight, `.css` files
-  (Known debt above).
+  counted in `designSystemAllowList.js`, each with a reason). Since the
+  2026-12-10 design-debt pass also: `leading-*` overrides of a role,
+  literal spacing / weight / timing in style objects, framer-motion
+  timings and `src/**/*.css` outside the token blocks (same allow-list).
+- `cn()`'s scale lists drifting from `@theme` (a new `--text-*` role or
+  `--radius-*` step cn doesn't know breaks every primitive's className
+  merge) → `cnThemeSync.test.js` pins them, both directions, across every
+  `@theme` block.
 - Hand-rolled form controls, rows, tiles, tabs, meters, breadcrumbs, code
   blocks → the `ui/` primitives (Task 6 / 6b).
 - Scattered backdrops → `--overlay-backdrop`; scattered widths → `--sidebar-w`

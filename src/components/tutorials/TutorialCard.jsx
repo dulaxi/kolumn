@@ -12,7 +12,7 @@ export default function TutorialCard({ tutorial, index = 0 }) {
   return (
     <Link
       to={`/tutorials/${tutorial.slug}`}
-      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] hover:-translate-y-px transition-[border-color,transform] duration-150"
+      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] hover:-translate-y-px transition-[border-color,transform] duration-(--dur-hover-long)"
     >
       <div className={`aspect-[2.73/1] ${wash} flex items-center justify-center`}>
         <Sparkle size={32} className="text-[var(--text-primary)]/60" />

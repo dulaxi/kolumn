@@ -37,7 +37,7 @@ export default function ChatListPage() {
     <div className="w-full py-6">
       {/* Header — desktop: portaled into the 45px bar; mobile: inline here */}
       <PageHeader align="narrow">
-        <h1 className="font-heading font-[425] text-page-title leading-8 tracking-tight text-[var(--text-primary)]">Chat</h1>
+        <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Chat</h1>
         <div className="flex items-center gap-1 shrink-0">
           <Tooltip content="Search">
             <button
@@ -99,7 +99,7 @@ export default function ChatListPage() {
                 variant="ghost"
                 size="icon-sm"
                 onClick={(e) => { e.stopPropagation(); setConfirmDelete(conv) }}
-                className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-[var(--text-faint)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
+                className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
                 aria-label="Delete conversation"
               >
                 <X className="w-3.5 h-3.5" />
