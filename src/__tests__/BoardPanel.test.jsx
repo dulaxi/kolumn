@@ -207,4 +207,61 @@ describe('the board panel', () => {
     fireEvent.click(target)
     await waitFor(() => expect(setBoardProject).toHaveBeenCalledWith('b1', 'p1'))
   })
+
+  it('a cold load honours ?board= over the restored board and keeps panel and chat', async () => {
+    useChatStore.setState((s) => ({
+      conversations: { ...s.conversations, t1: { id: 't1', title: 'Thread on b2', boardId: 'b2', updated_at: '2026-01-05T00:00:00Z' } },
+    }))
+    const all = useBoardStore.getState().boards
+    // Empty store, still loading: what a new tab sees before fetchBoards lands.
+    useBoardStore.setState({ boards: {}, activeBoardId: null, loading: true })
+    renderAt('/boards?board=b2&panel=1&chat=t1')
+    // fetchBoards: boards, the localStorage-restored active board and
+    // loading:false arrive in one set().
+    act(() => { useBoardStore.setState({ boards: all, activeBoardId: 'b1', loading: false }) })
+    await waitFor(() => expect(useBoardStore.getState().activeBoardId).toBe('b2'))
+    expect(setActiveBoard.mock.calls.map((c) => c[0])).toEqual(['b2'])
+    expect(where()).toContain('board=b2')
+    expect(where()).toContain('panel=1')
+    expect(where()).toContain('chat=t1')
+    expect(screen.getByText('Thread on b2')).toBeTruthy()
+  })
+
+  it('a cold load without a loading phase still honours ?board=', async () => {
+    const all = useBoardStore.getState().boards
+    useBoardStore.setState({ boards: {}, activeBoardId: null, loading: false })
+    renderAt('/boards?board=b2&panel=1')
+    act(() => { useBoardStore.setState({ boards: all, activeBoardId: 'b1' }) })
+    await waitFor(() => expect(useBoardStore.getState().activeBoardId).toBe('b2'))
+    expect(setActiveBoard.mock.calls.map((c) => c[0])).toEqual(['b2'])
+    expect(where()).toContain('board=b2')
+    expect(where()).toContain('panel=1')
+  })
+
+  it('a board change from the store is mirrored into the URL', () => {
+    renderAt('/boards?board=b1&panel=1')
+    act(() => { useBoardStore.setState({ activeBoardId: 'b2' }) })
+    expect(where()).toContain('board=b2')
+    expect(setActiveBoard).not.toHaveBeenCalled()
+  })
+
+  it('a member who does not own the board cannot edit its instructions', () => {
+    setBoard({ owner_id: 'someone', instructions: 'Keep titles short.' })
+    renderAt('/boards?board=b1&panel=1')
+    expect(screen.getByText('Keep titles short.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+  })
+
+  it('the owner can', () => {
+    renderAt('/boards?board=b1&panel=1')
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
+  })
+
+  it('ignores ?chat= for a chat on another board', () => {
+    renderAt('/boards?board=b1&panel=1&chat=c2')
+    expect(screen.queryByRole('button', { name: 'Back to chats' })).toBeNull()
+    expect(screen.getByText('Chats')).toBeTruthy()
+    expect(screen.queryByText('Another board chat')).toBeNull()
+  })
+
 })

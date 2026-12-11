@@ -9,6 +9,7 @@ import BoardChatPeek from './BoardChatPeek'
 import { useBoardStore } from '../../store/boardStore'
 import { useProjectsStore } from '../../store/projectsStore'
 import { useChatStore } from '../../store/chatStore'
+import { useAuthStore } from '../../store/authStore'
 import { chatsForBoard } from '../../store/chatPlace'
 import { fetchContextFiles } from '../../lib/contextFiles'
 
@@ -53,6 +54,7 @@ export default function BoardPanel({ boardId, onClose }) {
   const project = useProjectsStore((s) => (board?.project_id ? s.projects[board.project_id] : null))
   const conversations = useChatStore((s) => s.conversations)
   const createConversation = useChatStore((s) => s.createConversation)
+  const userId = useAuthStore((s) => s.user?.id)
   const chats = useMemo(() => chatsForBoard(conversations, boardId), [conversations, boardId])
 
   const projectId = project?.id
@@ -90,7 +92,12 @@ export default function BoardPanel({ boardId, onClose }) {
     navigate(`/chat/${id}`)
   }
 
-  if (peekId && conversations[peekId]) {
+  // Boards UPDATE is owner-only in RLS, so only the owner edits its context.
+  const canEdit = !!userId && board.owner_id === userId
+  // A ?chat= that isn't one of this board's chats is ignored: show the list.
+  const peekable = !!peekId && conversations[peekId]?.boardId === boardId
+
+  if (peekable) {
     return (
       <aside aria-label="Board details" className={`${SHELL} flex flex-col overflow-hidden`}>
         <BoardChatPeek
@@ -136,7 +143,7 @@ export default function BoardPanel({ boardId, onClose }) {
           scope={{ boardId }}
           instructions={board.instructions || ''}
           onSaveInstructions={(text) => setBoardInstructions(boardId, text)}
-          canEdit
+          canEdit={canEdit}
         />
       </section>
 
@@ -158,9 +165,9 @@ export default function BoardPanel({ boardId, onClose }) {
                 <button
                   type="button"
                   onClick={() => openPeek(c.id)}
-                  aria-current={c.id === peekId ? 'true' : undefined}
+                  aria-current={peekable && c.id === peekId ? 'true' : undefined}
                   className={`w-full h-9 px-2 flex items-center gap-3 rounded-lg text-left transition-colors ${
-                    c.id === peekId ? 'bg-[var(--color-mauve-cream)]' : 'hover:bg-[var(--fill-ghost-hover)]'
+                    peekable && c.id === peekId ? 'bg-[var(--color-mauve-cream)]' : 'hover:bg-[var(--fill-ghost-hover)]'
                   }`}
                 >
                   <span className="flex-1 min-w-0 truncate text-body text-[var(--text-primary)]">{c.title}</span>

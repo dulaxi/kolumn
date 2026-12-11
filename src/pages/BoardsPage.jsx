@@ -42,30 +42,32 @@ export default function BoardsPage() {
   const boardParam = searchParams.get('board')
   const panelOpen = isRealBoard && searchParams.get('panel') === '1'
 
+  // One effect decides which side is the source, so they can't ping-pong:
+  // - URL → store when ?board= is new (first run, Back/Forward, a link) or
+  //   has just become valid (boards arrived). A cold load lands boards, the
+  //   localStorage-restored activeBoardId and loading:false in one set(), and
+  //   a valid ?board= must win over that restored board.
+  // - store → URL otherwise (a sidebar click), or when ?board= is missing or
+  //   names a board you can't see. Switching boards drops ?chat=.
+  const paramValid = boardParam === '__all__' || !!(boardParam && boards[boardParam])
+  const lastSync = useRef({ param: undefined, valid: false })
   useEffect(() => {
-    if (!boardParam || boardParam === activeBoardId) return
-    if (boardParam === '__all__' || boards[boardParam]) setActiveBoard(boardParam)
-    // Only a new param (or the board arriving) should switch boards; the
-    // active board changing is the other effect's job.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [boardParam, !!boards[boardParam]])
-
-  // Mirror the active board into ?board= when it changes, or when the param
-  // is missing or names a board you can't see.
-  const lastActive = useRef(activeBoardId)
-  const staleParam = !!boardParam && !boardsLoading && boardParam !== '__all__' && !boards[boardParam]
-  useEffect(() => {
-    const changed = lastActive.current !== activeBoardId
-    lastActive.current = activeBoardId
-    if (!activeBoardId || boardParam === activeBoardId) return
-    if (!changed && boardParam && !staleParam) return
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
+    const prev = lastSync.current
+    lastSync.current = { param: boardParam, valid: paramValid }
+    if (boardsLoading || boardParam === activeBoardId) return
+    const urlEvent = prev.param !== boardParam || (paramValid && !prev.valid)
+    if (urlEvent && paramValid) {
+      setActiveBoard(boardParam)
+      return
+    }
+    if (!activeBoardId) return
+    setSearchParams((p) => {
+      const next = new URLSearchParams(p)
       next.set('board', activeBoardId)
       next.delete('chat')
       return next
     }, { replace: true })
-  }, [activeBoardId, boardParam, staleParam, setSearchParams])
+  }, [boardParam, paramValid, activeBoardId, boardsLoading, setActiveBoard, setSearchParams])
 
   const setPanelOpen = useCallback((open) => {
     setSearchParams((prev) => {
