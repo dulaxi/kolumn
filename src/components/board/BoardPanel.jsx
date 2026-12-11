@@ -14,6 +14,7 @@ import { useAuthStore } from '../../store/authStore'
 import { chatsForBoard } from '../../store/chatPlace'
 import { fetchContextFiles } from '../../lib/contextFiles'
 import useReducedMotion from '../../hooks/useReducedMotion'
+import { readReturningFromChat, clearReturningFromChat } from '../../lib/chatPlaceCrumbs'
 import { EXPAND_MS, EASE_DECELERATE } from '../../constants/motion'
 
 // Back from the chat page, the panel settles in from a touch larger: the
@@ -80,16 +81,18 @@ export default function BoardPanel({ boardId, onClose }) {
     return () => { live = false; setProjectFiles(0) }
   }, [projectId])
 
-  // Arrived by the chat page's way back ({ fromChat }): play the shrink once
-  // (not under reduced motion), then drop the flag from history so a refresh
-  // or Back/Forward doesn't replay it.
+  // Back from the chat page (Esc, its crumb or the browser's Back): the chat
+  // page left a marker naming its thread. Mounting on that thread's peek,
+  // play the shrink once (not under reduced motion). The marker is read in
+  // the initializer (pure, so StrictMode's double call agrees) and consumed
+  // by the mount effect, matched or not, so it never replays.
   const reducedMotion = useReducedMotion()
-  const fromChat = !!location.state?.fromChat
-  const [shrinkIn, setShrinkIn] = useState(() => fromChat && !reducedMotion)
-  const hasBoard = !!board
+  const [shrinkIn, setShrinkIn] = useState(
+    () => !reducedMotion && !!peekId && readReturningFromChat() === peekId,
+  )
   useEffect(() => {
-    if (fromChat && hasBoard) navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
-  }, [fromChat, hasBoard, navigate, location.pathname, location.search])
+    clearReturningFromChat()
+  }, [])
   const entry = shrinkIn ? { ...SHRINK_IN, onAnimationComplete: () => setShrinkIn(false) } : {}
 
   if (!board) return null

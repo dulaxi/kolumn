@@ -22,7 +22,7 @@ import { useSettingsStore } from '../store/settingsStore'
 
 function Where() {
   const l = useLocation()
-  return <div data-testid="where" data-state={JSON.stringify(l.state)}>{l.pathname}{l.search}</div>
+  return <div data-testid="where">{l.pathname}{l.search}</div>
 }
 
 // StrictMode, as in main.jsx: effects run twice on mount, which is exactly
@@ -180,13 +180,34 @@ describe('the board panel', () => {
     expect(where()).toBe('/chat/c1')
   })
 
-  it.each(['reduced', 'full'])('back from the chat page (motion %s) lands on the peek and drops fromChat from history', async (motion) => {
-    useSettingsStore.setState({ motion })
-    renderAt({ pathname: '/boards', search: '?board=b1&panel=1&chat=c1', state: { fromChat: true } })
-    expect(screen.getByRole('complementary', { name: 'Board details' })).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Open chat' }).length).toBeGreaterThan(0)
-    await waitFor(() => expect(screen.getByTestId('where').dataset.state).toBe('null'))
-    expect(where()).toBe('/boards?board=b1&panel=1&chat=c1')
+  describe('back from the chat page', () => {
+    const KEY = 'kolumn:returning-from-chat'
+    const aside = () => screen.getByRole('complementary', { name: 'Board details' })
+    beforeEach(() => sessionStorage.clear())
+
+    it('plays the entry shrink when the marker matches the peek, and clears it', () => {
+      useSettingsStore.setState({ motion: 'full' })
+      sessionStorage.setItem(KEY, 'c1')
+      renderAt('/boards?board=b1&panel=1&chat=c1')
+      expect(aside().style.opacity).toBe('0')
+      expect(aside().style.transform).toContain('scale(1.04)')
+      expect(sessionStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('not under reduced motion (the marker is still cleared)', () => {
+      useSettingsStore.setState({ motion: 'reduced' })
+      sessionStorage.setItem(KEY, 'c1')
+      renderAt('/boards?board=b1&panel=1&chat=c1')
+      expect(aside().style.opacity).toBe('')
+      expect(sessionStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('not for a marker naming another chat', () => {
+      useSettingsStore.setState({ motion: 'full' })
+      sessionStorage.setItem(KEY, 'other')
+      renderAt('/boards?board=b1&panel=1&chat=c1')
+      expect(aside().style.opacity).toBe('')
+    })
   })
 
   it('"New chat" creates a board chat and opens it', () => {

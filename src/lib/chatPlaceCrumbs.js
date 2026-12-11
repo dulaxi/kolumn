@@ -51,3 +51,21 @@ export function placeCrumbs(thread, { boards = {}, projects = {} } = {}, { onBac
 
   return NONE
 }
+
+// The way back's motion marker. The chat page sets it (to its thread id) as
+// it unmounts, whichever way you leave: Esc, the board crumb or the browser's
+// Back. The board panel reads it when it mounts peeking that thread, plays
+// its shrink, and clears it. sessionStorage, so it never outlives the tab.
+export const RETURNING_FROM_CHAT_KEY = 'kolumn:returning-from-chat'
+
+export function markReturningFromChat(threadId) {
+  try { sessionStorage.setItem(RETURNING_FROM_CHAT_KEY, threadId) } catch { /* storage off */ }
+}
+
+export function readReturningFromChat() {
+  try { return sessionStorage.getItem(RETURNING_FROM_CHAT_KEY) } catch { return null }
+}
+
+export function clearReturningFromChat() {
+  try { sessionStorage.removeItem(RETURNING_FROM_CHAT_KEY) } catch { /* storage off */ }
+}

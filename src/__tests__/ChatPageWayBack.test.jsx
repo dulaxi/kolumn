@@ -1,17 +1,27 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { MemoryRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 
 // The conversation body is out of scope: only the top row and Esc matter.
-vi.mock('../components/chat/ChatInput', () => ({ default: () => <div data-testid="composer" /> }))
+// The composer is a bare textarea, as ChatInput's is.
+vi.mock('../components/chat/ChatInput', () => ({ default: () => <textarea aria-label="Message" /> }))
 vi.mock('../components/chat/CardRail', () => ({ default: () => null }))
 vi.mock('../components/chat/ChatMessage', () => ({ default: () => null }))
+// The grow's keyframes are asserted on a spy; the real motion.div stays.
+const animateSpy = vi.fn()
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useAnimate: () => [useRef(null), animateSpy],
+}))
 
 import ChatPage from '../pages/ChatPage'
 import { useChatStore } from '../store/chatStore'
 import { useBoardStore } from '../store/boardStore'
 import { useProjectsStore } from '../store/projectsStore'
 import { useSettingsStore } from '../store/settingsStore'
+import { RETURNING_FROM_CHAT_KEY } from '../lib/chatPlaceCrumbs'
+import { EXPAND_MS, EASE_DECELERATE } from '../constants/motion'
 
 function Where() {
   const l = useLocation()
@@ -19,15 +29,25 @@ function Where() {
     <>
       <div data-testid="where">{l.pathname}{l.search}</div>
       <div data-testid="state">{JSON.stringify(l.state)}</div>
+      <div data-testid="nav-type">{useNavigationType()}</div>
     </>
   )
 }
 
-const renderAt = (entry) =>
+// Stands in for BoardPanel: reads the return marker while rendering, as
+// BoardPanel's useState initializer does, before any effect of the commit.
+function BoardProbe() {
+  const [marker] = useState(() => sessionStorage.getItem(RETURNING_FROM_CHAT_KEY))
+  return <div data-testid="marker-at-mount">{marker ?? 'none'}</div>
+}
+const markerAtMount = () => screen.getByTestId('marker-at-mount').textContent
+
+const renderAt = (entry, before = []) =>
   render(
-    <MemoryRouter initialEntries={[entry]}>
+    <MemoryRouter initialEntries={[...before, entry]} initialIndex={before.length}>
       <Routes>
         <Route path="/chat/:id" element={<ChatPage />} />
+        <Route path="/boards" element={<BoardProbe />} />
         <Route path="*" element={null} />
       </Routes>
       <Where />
@@ -37,6 +57,11 @@ const renderAt = (entry) =>
 const where = () => screen.getByTestId('where').textContent
 const state = () => JSON.parse(screen.getByTestId('state').textContent)
 const esc = () => fireEvent.keyDown(window, { key: 'Escape' })
+const navType = () => screen.getByTestId('nav-type').textContent
+const BACK_TO = '/boards?board=b1&panel=1&chat=t1'
+const RECT = { x: 900, y: 80, width: 340, height: 600 }
+// Opened from the board panel's peek: the board + peek entry sits behind it.
+const fromPeek = () => renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } }, [BACK_TO])
 
 function thread(extra = {}) {
   return { id: 't1', title: 'Plan the week', starred: false, updated_at: '2026-12-01T00:00:00Z', ...extra }
@@ -44,6 +69,8 @@ function thread(extra = {}) {
 
 describe('the chat page way back', () => {
   beforeEach(() => {
+    animateSpy.mockClear()
+    sessionStorage.clear()
     useSettingsStore.setState({ motion: 'reduced' })
     useChatStore.setState({
       conversations: { t1: thread({ boardId: 'b1' }) },
@@ -69,18 +96,67 @@ describe('the chat page way back', () => {
     expect(screen.getByText('Esc')).toBeInTheDocument()
   })
 
-  it('Esc with no layer open goes back to the board panel, peeking this chat', () => {
+  it('a deep link: Esc pushes the board panel, peeking this chat, and marks the return', () => {
     renderAt('/chat/t1')
     esc()
-    expect(where()).toBe('/boards?board=b1&panel=1&chat=t1')
-    expect(state()).toEqual({ fromChat: true })
+    expect(where()).toBe(BACK_TO)
+    expect(navType()).toBe('PUSH')
+    expect(markerAtMount()).toBe('t1')
   })
 
-  it('the board crumb goes back the same way', () => {
+  it('a deep link: the board crumb pushes the same way', () => {
     renderAt('/chat/t1')
     fireEvent.click(screen.getByRole('button', { name: /Launch board/ }))
-    expect(where()).toBe('/boards?board=b1&panel=1&chat=t1')
-    expect(state()).toEqual({ fromChat: true })
+    expect(where()).toBe(BACK_TO)
+    expect(navType()).toBe('PUSH')
+  })
+
+  it('opened from the peek, Esc steps back (navigate -1) instead of pushing', async () => {
+    fromPeek()
+    await waitFor(() => expect(state()).toEqual({ fromBoard: true }))
+    esc()
+    expect(where()).toBe(BACK_TO)
+    expect(navType()).toBe('POP')
+    expect(markerAtMount()).toBe('t1')
+  })
+
+  it("the browser's Back marks the return before the board renders", () => {
+    renderAt('/chat/t1')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    expect(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY)).toBe('t1')
+  })
+
+  it('a placeless chat never marks a return', () => {
+    useChatStore.setState({ conversations: { t1: thread() } })
+    renderAt('/chat/t1')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    expect(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY)).toBeNull()
+  })
+
+  it('opened from the peek, the board crumb steps back too', async () => {
+    fromPeek()
+    await waitFor(() => expect(state()).toEqual({ fromBoard: true }))
+    fireEvent.click(screen.getByRole('button', { name: /Launch board/ }))
+    expect(where()).toBe(BACK_TO)
+    expect(navType()).toBe('POP')
+  })
+
+  it('Esc in the empty composer (whitespace counts) goes back', () => {
+    renderAt('/chat/t1')
+    const composer = screen.getByRole('textbox', { name: 'Message' })
+    composer.focus()
+    fireEvent.change(composer, { target: { value: '  \n ' } })
+    fireEvent.keyDown(composer, { key: 'Escape' })
+    expect(where()).toBe(BACK_TO)
+  })
+
+  it('Esc in a composer with text stays', () => {
+    renderAt('/chat/t1')
+    const composer = screen.getByRole('textbox', { name: 'Message' })
+    composer.focus()
+    fireEvent.change(composer, { target: { value: 'half a thought' } })
+    fireEvent.keyDown(composer, { key: 'Escape' })
+    expect(where()).toBe('/chat/t1')
   })
 
   it('the project crumb opens the project in-app', () => {
@@ -144,11 +220,42 @@ describe('the chat page way back', () => {
     modal.remove()
   })
 
-  it.each(['reduced', 'full'])('clears the grow rect after mount (motion %s), so a refresh does not replay it', async (motion) => {
+  it.each(['reduced', 'full'])('swaps the grow rect for fromBoard after mount (motion %s), so a refresh does not replay it', async (motion) => {
     useSettingsStore.setState({ motion })
-    renderAt({ pathname: '/chat/t1', state: { fromRect: { x: 900, y: 80, width: 340, height: 600 } } })
-    await waitFor(() => expect(state()).toBeNull())
+    renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+    await waitFor(() => expect(state()).toEqual({ fromBoard: true }))
     expect(where()).toBe('/chat/t1')
     expect(screen.getByRole('heading', { name: 'Plan the week' })).toBeInTheDocument()
+  })
+
+  describe('the grow', () => {
+    let rectSpy
+    beforeEach(() => {
+      rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        x: 240, y: 0, top: 0, left: 240, width: 1000, height: 2000, right: 1240, bottom: 2000,
+      })
+    })
+    afterEach(() => rectSpy.mockRestore())
+
+    it('scales uniformly (panel width / page width) from the panel\'s top-left, opacity 0.6 → 1, on --dur-expand', () => {
+      useSettingsStore.setState({ motion: 'full' })
+      renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+      expect(animateSpy).toHaveBeenCalledTimes(1)
+      const [, keyframes, options] = animateSpy.mock.calls[0]
+      expect(keyframes).toEqual({
+        x: [900 - 240, 0],
+        y: [80 - 0, 0],
+        scale: [340 / 1000, 1],
+        opacity: [0.6, 1],
+      })
+      expect(keyframes).not.toHaveProperty('scaleX')
+      expect(keyframes).not.toHaveProperty('scaleY')
+      expect(options).toEqual({ duration: EXPAND_MS / 1000, ease: EASE_DECELERATE })
+    })
+
+    it('does not play under reduced motion', () => {
+      renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+      expect(animateSpy).not.toHaveBeenCalled()
+    })
   })
 })
