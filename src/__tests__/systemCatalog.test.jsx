@@ -68,8 +68,8 @@ describe('system catalog', () => {
     for (const n of names(/^--radius-[a-z0-9]+$/)) expect(has('data-token', n), n).not.toBeNull()
   })
 
-  it('shows every control height', () => {
-    for (const n of names(/^--spacing-control/)) expect(has('data-token', n), n).not.toBeNull()
+  it('shows every control height and the bar', () => {
+    for (const n of names(/^--spacing-(control|bar)/)) expect(has('data-token', n), n).not.toBeNull()
   })
 
   it('shows every pad and gap step', () => {

@@ -38,7 +38,7 @@ export default function FaqItem({ question, answer, index }) {
         id={panelId}
         role="region"
         aria-labelledby={headerId}
-        className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        className={`grid transition-[grid-template-rows] duration-(--dur-disclosure) ease-decelerate ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">
           <p className="pb-7 sm:pb-8 pr-10 text-reading text-[var(--text-secondary)]">

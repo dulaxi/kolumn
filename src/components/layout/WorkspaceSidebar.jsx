@@ -101,7 +101,7 @@ export default function WorkspaceSidebar() {
                 setActiveWorkspace(ws.id)
                 if (location.pathname !== '/workspace') navigate('/workspace')
               }}
-              className={`flex items-center rounded-lg text-body transition-colors duration-75 gap-3 px-4 py-1.5 ${
+              className={`flex items-center rounded-lg text-body transition-colors duration-(--dur-row) gap-3 px-4 py-1.5 ${
                 isActive
                   ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                   : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'

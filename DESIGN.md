@@ -262,6 +262,21 @@ names a `--dur-*` token (no Tailwind 150ms default).
 | `--dur-skeleton-wait` / `-breathe` | 500ms / 2s | Skeleton invisible wait, then breathe |
 | `--ease-enter` / `--ease-exit` | `cubic-bezier(0.16, 1, 0.3, 1)` / `(0.4, 0, 1, 1)` | Decelerate in, accelerate out |
 
+Outside `ui/` (2026-12-10): today's values on tokens named for their use.
+Folding any of them into a `ui/` token (75 → 60ms rows, say) is an owner
+pick, not a cleanup.
+
+| Token | Value | Use |
+|---|---|---|
+| `--dur-row` | 75ms | Sidebar, workspace-sidebar and icon-picker row hover |
+| `--dur-sidebar` | 200ms | Desktop sidebar collapse (its width, the main column's margin) |
+| `--dur-filter-drawer` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | `BoardSelector`'s filter drawer opening (max-width) |
+| `--dur-filter-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | …its pills fading in |
+| `--dur-progress` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Get-started progress fill |
+| `--dur-upsell-fade` | 500ms | Onboarding upsell: the active feature's tag and art |
+| `--dur-card-hover` | 150ms | Marketing cards (blog, customers, tutorials) hover |
+| `--dur-disclosure` / `--ease-decelerate` | 300ms / as above | Marketing FAQ answer open / close |
+
 ---
 
 ## 0. The reference: claude.ai
@@ -1232,6 +1247,8 @@ message line.
   exception is gone: since 2026-12-10 it transitions colour only, 60ms.)
 - Reduced motion has two triggers (OS setting + Settings → Accessibility).
   Every new animation class goes in **both** selector lists in `index.css`;
+  a transition that moves something (`.drawer-motion`, the `Switch`'s
+  `.switch-thumb`) goes in the `transition: none` rule beside each list.
   JS animation checks `useReducedMotion()`.
 - **Global details** (owner picks, pick sheet 2, 2026-12-10):
   - Skeletons (`Skeleton`, default tone) are invisible for
@@ -1445,19 +1462,15 @@ page types below).
     `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
     ghost / slide / stagger timings and phone touch sizes (`css`). Each
     entry says why; clear them as their surfaces are touched.
-  - **Motion outside `ui/` is allow-listed, not tokenised** (final review
-    I3): sidebar / picker rows hover at 75ms (`ui/` is 60ms), the sidebar
-    collapse (200ms), `BoardSelector`'s name reveal, the Get-started bar,
-    the upsell fade and marketing hovers. Move each to a `--dur-*` token
-    when its surface is next touched.
+  - **Landing motion is allow-listed** (`LandingPage`, `HeroAnimation`:
+    art and demo timings, `motion` / `motion-js`); tokenise in the
+    marketing pass. The rest of the motion outside `ui/` is on named
+    tokens since 2026-12-10 (Tokens → Motion).
   - **Hand-rolled count pills.** `SidebarNav` and `WorkspaceDropdown`
     draw the invitation count as an 18px pill without `Badge`'s
     `min-w-[18px]`, so a "1" is 16.6px wide where `Badge` is 18
     (measured 2026-12-10). Swapping in `Badge` is a visible change; owner
     to pick. (The 45px bar is `h-bar` since 2026-12-10.)
-  - **The `Switch` thumb ignores reduced motion.** Its 150ms travel
-    (`--dur-toggle`) is not in index.css's reduced-motion lists;
-    `SegmentedControl`'s thumb opts out with `motion-reduce:`.
   - **OG images will drift.** `public/og/*.png` were drawn before the type and
     radius changes; the next `npm run og` will change them. Regenerate on
     purpose and review.

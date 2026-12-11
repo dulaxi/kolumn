@@ -71,14 +71,8 @@ const SEARCH_FOOTER = '⌘K dialog footer bar, 42px (DESIGN.md §5 search dialog
 const BOARD_TILE = "dashboard board tile's 88px preview band (DESIGN.md §5)"
 const MK_FLOOR = 'marketing card / hero min-height, a layout floor; marketing pass'
 const LANDING_MOCK = 'landing mock art: the mock composer line and live carets'
-// Motion literals outside ui/ (final-review fix I3, 2026-12-10). ui/ is on
-// the --dur-* tokens; these move when their surface is next worked on.
-const ROW_HOVER_75 = 'sidebar / picker row hover at 75ms, outside ui/; to --dur-hover in a sidebar pass (final review I3)'
-const SIDEBAR_COLLAPSE = 'desktop sidebar collapse: width / margin over 200ms; no token yet'
-const BOARD_NAME = "BoardSelector's name reveal: max-width 320ms + opacity 180ms in a style string; no token yet"
-const CHECKLIST_BAR = 'Get-started progress bar fill, 300ms ease-out; no token yet'
-const UPSELL_FADE = 'onboarding upsell illustration cross-fade, 500ms; no token yet'
-const MK_MOTION = 'marketing hover / disclosure motion; marketing pass'
+// Motion literals outside ui/: only the landing page's are left (the rest
+// moved onto named --dur-* tokens, design-debt Task 3, 2026-12-10).
 const LANDING_MOTION = 'landing page art and demo motion; marketing pass'
 // Guard holes closed (design-debt Task 2, 2026-12-10): what each new rule
 // found on day one.
@@ -180,31 +174,15 @@ export const ALLOW_LIST = [
   { file: 'pages/marketing/TutorialPage.jsx', rule: 'height', value: 'min-h-[240px]', count: 1, reason: MK_FLOOR },
 
   // ---- motion ------------------------------------------------------
-  { file: 'components/UpsellStep.jsx', rule: 'motion', value: 'duration-500', count: 3, reason: UPSELL_FADE },
-  { file: 'components/blog/PostCard.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
-  ...many('components/board/BoardSelector.jsx', 'motion', { transition: 1, 'ease-out': 1 }, BOARD_NAME),
-  { file: 'components/board/IconPicker.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
   ...many('components/board/QuickAddBar.jsx', 'motion', {
     'duration-300': 1, 'duration-200': 1,
     'animate-[pill-bounce-out_175ms_ease-in_forwards]': 1,
     'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]': 1,
   }, AI),
-  { file: 'components/customers/StoryCard.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
-  { file: 'components/layout/AppLayout.jsx', rule: 'motion', value: 'duration-200', count: 1, reason: SIDEBAR_COLLAPSE },
-  { file: 'components/layout/Sidebar.jsx', rule: 'motion', value: 'duration-200', count: 1, reason: SIDEBAR_COLLAPSE },
-  { file: 'components/layout/Sidebar.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
-  { file: 'components/layout/SidebarBoardItem.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
-  ...many('components/layout/SidebarChecklist.jsx', 'motion', { 'duration-300': 1, 'ease-out': 1 }, CHECKLIST_BAR),
-  { file: 'components/layout/SidebarNav.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
-  { file: 'components/layout/WorkspaceDropdown.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
-  { file: 'components/layout/WorkspaceSidebar.jsx', rule: 'motion', value: 'duration-75', count: 1, reason: ROW_HOVER_75 },
-  ...many('components/marketing/FaqItem.jsx', 'motion', { 'duration-300': 1, 'ease-out': 1 }, MK_MOTION),
-  { file: 'components/tutorials/TutorialCard.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
   ...many('pages/LandingPage.jsx', 'motion', {
     animation: 7, transition: 1, 'duration-200': 4, 'duration-300': 1, 'duration-500': 2,
     'ease-[cubic-bezier(0.4,0,0.2,1)]': 1,
   }, LANDING_MOTION),
-  { file: 'pages/marketing/CustomersPage.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
 
   // ---- motion-js ---------------------------------------------------
   ...many('components/landing/HeroAnimation.jsx', 'motion-js', { duration: 23, delay: 3 }, LANDING_MOTION),

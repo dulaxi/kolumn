@@ -192,6 +192,27 @@ describe('A · global details', () => {
       for (const cls of ['.animate-skeleton', '.animate-greeting-in', '.animate-shake']) expect(list).toContain(cls)
     }
   })
+
+  test('the Switch thumb stops sliding under BOTH reduced-motion triggers', () => {
+    expect(css).toContain(':root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb) { transition: none !important; }')
+    expect(css).toContain(':root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb) { transition: none !important; }')
+    expect(src('components/ui/Switch.jsx')).toMatch(/'switch-thumb /)
+  })
+
+  test('motion outside ui/ runs on named tokens at today’s values', () => {
+    expect(theme('--dur-row')).toBe('75ms')
+    expect(theme('--dur-sidebar')).toBe('200ms')
+    expect(theme('--dur-filter-drawer')).toBe('320ms')
+    expect(theme('--dur-filter-fade')).toBe('180ms')
+    expect(theme('--dur-filter-fade-delay')).toBe('80ms')
+    expect(theme('--dur-progress')).toBe('300ms')
+    expect(theme('--dur-upsell-fade')).toBe('500ms')
+    expect(theme('--dur-card-hover')).toBe('150ms')
+    expect(theme('--dur-disclosure')).toBe('300ms')
+    expect(theme('--ease-standard')).toBe('cubic-bezier(0.4, 0, 0.2, 1)')
+    expect(theme('--ease-fade')).toBe('ease-out')
+    expect(theme('--ease-decelerate')).toBe('cubic-bezier(0, 0, 0.2, 1)')
+  })
 })
 
 describe('B · claude.ai parity rows', () => {
