@@ -54,6 +54,7 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
   const [instrOpen, setInstrOpen] = useState(false)
   const [filesOpen, setFilesOpen] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [creating, setCreating] = useState(false)
   const nameRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -89,15 +90,22 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
     hold(Array.from(e.dataTransfer?.files || []))
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    if (!ready) return
-    const id = createProject({ name: name.trim(), goal: goal.trim(), instructions: instructions.trim() })
+    if (!ready || creating) return
+    setCreating(true)
+    let id = null
+    try {
+      id = await createProject({ name: name.trim(), goal: goal.trim(), instructions: instructions.trim() })
+    } finally {
+      setCreating(false)
+    }
+    // null: the store already rolled back and toasted. Stay open, keep the input.
     if (!id) return
     onCreated?.(id)
     onClose?.()
     navigate(`/projects/${id}`)
-    // Uploads run after the insert and never hold up navigation.
+    // Uploads wait for the row (the files policy needs it) and never hold up navigation.
     for (const file of files) {
       uploadContextFile(file, { projectId: id }).then((res) => {
         if (!res?.ok) showToast.error('Failed to upload file')
@@ -221,7 +229,7 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
 
         <div className={`mt-6 ${DIALOG_ACTIONS}`}>
           <Button size="sm" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" size="sm" disabled={!ready}>Create project</Button>
+          <Button type="submit" size="sm" disabled={!ready} loading={creating}>Create project</Button>
         </div>
       </form>
     </Modal>

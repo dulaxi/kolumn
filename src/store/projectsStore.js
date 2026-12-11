@@ -39,7 +39,9 @@ export const useProjectsStore = create((set, get) => {
       set({ projects, loaded: true })
     },
 
-    createProject: ({ name, goal = '', instructions = '' }) => {
+    // Optimistic: the project is in the store before this returns. Resolves
+    // to the id once the insert succeeds, or null after rollback + toast.
+    createProject: async ({ name, goal = '', instructions = '' }) => {
       const ownerId = useAuthStore.getState().user?.id
       if (!ownerId) return null
       const now = new Date().toISOString()
@@ -54,15 +56,14 @@ export const useProjectsStore = create((set, get) => {
         updated_at: now,
       }
       set((s) => ({ projects: { ...s.projects, [project.id]: project } }))
-      projectSync.insertProject(projectSync.projectToRow(project)).then((res) => {
-        if (res.ok) return
-        set((s) => {
-          const { [project.id]: _, ...rest } = s.projects
-          return { projects: rest }
-        })
-        showToast.error('Failed to create project')
+      const res = await projectSync.insertProject(projectSync.projectToRow(project))
+      if (res.ok) return project.id
+      set((s) => {
+        const { [project.id]: _, ...rest } = s.projects
+        return { projects: rest }
       })
-      return project.id
+      showToast.error('Failed to create project')
+      return null
     },
 
     renameProject: (id, name) =>

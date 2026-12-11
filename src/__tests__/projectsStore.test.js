@@ -32,17 +32,25 @@ beforeEach(() => {
 describe('createProject', () => {
   test('puts the project in the store before the insert resolves', () => {
     projectSync.insertProject.mockReturnValue(new Promise(() => {}))
-    const id = useProjectsStore.getState().createProject({ name: 'New', goal: 'g' })
-    const p = useProjectsStore.getState().projects[id]
+    useProjectsStore.getState().createProject({ name: 'New', goal: 'g' })
+    const p = Object.values(useProjectsStore.getState().projects).find((x) => x.name === 'New')
     expect(p).toMatchObject({ name: 'New', goal: 'g', ownerId: 'u1', archivedAt: null })
     expect(projectSync.insertProject).toHaveBeenCalledTimes(1)
   })
 
-  test('a failed insert removes it again and shows an error toast', async () => {
+  test('resolves to the id once the insert succeeds', async () => {
+    projectSync.insertProject.mockResolvedValue({ ok: true })
+    const id = await useProjectsStore.getState().createProject({ name: 'New' })
+    expect(typeof id).toBe('string')
+    expect(useProjectsStore.getState().projects[id]).toBeDefined()
+  })
+
+  test('a failed insert removes it again, shows an error toast and resolves null', async () => {
     projectSync.insertProject.mockResolvedValue({ ok: false, error: {} })
-    const id = useProjectsStore.getState().createProject({ name: 'New' })
-    await vi.waitFor(() => expect(showToast.error).toHaveBeenCalledWith('Failed to create project'))
-    expect(useProjectsStore.getState().projects[id]).toBeUndefined()
+    const id = await useProjectsStore.getState().createProject({ name: 'New' })
+    expect(id).toBeNull()
+    expect(showToast.error).toHaveBeenCalledWith('Failed to create project')
+    expect(Object.values(useProjectsStore.getState().projects).find((x) => x.name === 'New')).toBeUndefined()
     expect(useProjectsStore.getState().projects.p1).toBeDefined()
   })
 })
