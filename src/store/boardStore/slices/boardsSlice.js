@@ -393,7 +393,7 @@ export const createBoardsSlice = (set, get) => ({
 
   setBoardInstructions: async (boardId, text) => {
     const prevBoard = get().boards[boardId]
-    if (!prevBoard) return
+    if (!prevBoard) return false
     set((state) => ({
       boards: { ...state.boards, [boardId]: { ...state.boards[boardId], instructions: text } },
     }))
@@ -402,7 +402,9 @@ export const createBoardsSlice = (set, get) => ({
       logError('Failed to save board instructions:', error)
       set((state) => ({ boards: { ...state.boards, [boardId]: prevBoard } }))
       showToast.error('Failed to save instructions')
+      return false
     }
+    return true
   },
 
   deleteBoard: async (boardId) => {

@@ -57,8 +57,12 @@ export default function ContextRows({ scope = {}, instructions = '', onSaveInstr
   const save = async () => {
     setSaving(true)
     try {
-      await onSaveInstructions?.(draft)
-      setEditing(false)
+      // Savers report failure as `false`, `{ ok: false }` or a throw; keep the
+      // editor (and the draft) open for all three.
+      const res = await onSaveInstructions?.(draft)
+      if (res !== false && res?.ok !== false) setEditing(false)
+    } catch {
+      // stay open; the saver has already surfaced its own error
     } finally {
       setSaving(false)
     }

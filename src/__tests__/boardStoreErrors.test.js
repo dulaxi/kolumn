@@ -120,6 +120,15 @@ describe('boardStore error paths', () => {
     expect(showToast.error).toHaveBeenCalledWith('Failed to save instructions')
   })
 
+  test('setBoardInstructions returns true on success and false on failure', async () => {
+    useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'B', instructions: '' } } })
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: null }))
+    expect(await useBoardStore.getState().setBoardInstructions('b1', 'x')).toBe(true)
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: { message: 'denied' } }))
+    expect(await useBoardStore.getState().setBoardInstructions('b1', 'y')).toBe(false)
+    expect(await useBoardStore.getState().setBoardInstructions('nope', 'y')).toBe(false)
+  })
+
   test('addBoard writes the trailing { projectId } option as project_id', async () => {
     const builder = supabase._createQueryBuilder({ data: null, error: { message: 'stop here' } })
     supabase.from.mockReturnValue(builder)

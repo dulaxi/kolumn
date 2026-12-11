@@ -39,6 +39,28 @@ describe('ContextRows', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledWith('new text'))
   })
 
+  it.each([
+    ['false', async () => false],
+    ['{ok:false}', async () => ({ ok: false })],
+    ['a throw', async () => { throw new Error('x') }],
+  ])('a failed save (%s) keeps the editor open with the draft', async (_n, saver) => {
+    const onSave = vi.fn(saver)
+    render(<ContextRows scope={{}} instructions="old" onSaveInstructions={onSave} canEdit />)
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'my draft' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' }).disabled).toBe(false))
+    expect(screen.getByRole('textbox').value).toBe('my draft')
+  })
+
+  it('a save returning true or {ok:true} closes the editor', async () => {
+    render(<ContextRows scope={{}} instructions="old" onSaveInstructions={async () => true} canEdit />)
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+  })
+
   it('Cancel leaves instructions untouched', () => {
     const onSave = vi.fn()
     render(<ContextRows scope={{}} instructions="old" onSaveInstructions={onSave} canEdit />)
