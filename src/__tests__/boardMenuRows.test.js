@@ -28,7 +28,7 @@ describe('boardMenuRows', () => {
     const k = keys({ isOwner: true, archivedCount: 1 })
     expect(k).toEqual([
       'activity', 'labels', 'archived', 'ghost',
-      'divider-board', 'details', 'pin',
+      'divider-board', 'details', 'pin', 'project',
       'divider-danger', 'delete',
     ])
     expect(k[k.length - 1]).toBe('delete')

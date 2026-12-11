@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback, useEffect, lazy, Suspense } from 'react'
-import { Archive, ClockCounterClockwise, DotsThreeVertical, Funnel, Ghost, PencilSimple, PushPin, Tag, Trash, X, Kanban, Rows } from '@phosphor-icons/react'
+import { Archive, ClockCounterClockwise, DotsThreeVertical, FolderSimple, Funnel, Ghost, PencilSimple, PushPin, Tag, Trash, X, Kanban, Rows } from '@phosphor-icons/react'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
+import { useProjectsStore } from '../../store/projectsStore'
 import PriorityFilter from './filters/PriorityFilter'
 import AssigneeFilter from './filters/AssigneeFilter'
 import LabelFilter from './filters/LabelFilter'
@@ -88,10 +89,23 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
   const archivedLoaded = useBoardStore((s) => s._loadedArchivedBoards.has(activeBoardId))
   const archivedCountRemote = useBoardStore((s) => s._archivedCounts[activeBoardId])
   const user = useAuthStore((s) => s.user)
+  const projects = useProjectsStore((s) => s.projects)
+  const setBoardProject = useBoardStore((s) => s.setBoardProject)
 
   const activeBoard = boards[activeBoardId]
   const isOwner = activeBoard && user && activeBoard.owner_id === user.id
   const isRealBoard = !!activeBoardId && activeBoardId !== '__all__'
+  // "Move to project" offers the projects you own and haven't archived.
+  const movableProjects = useMemo(
+    () => Object.values(projects)
+      .filter((p) => user && p.ownerId === user.id && !p.archivedAt)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [projects, user],
+  )
+  const moveToProject = (projectId) => {
+    setBoardMenuOpen(false)
+    if ((activeBoard?.project_id || null) !== (projectId || null)) setBoardProject(activeBoardId, projectId)
+  }
 
   const boardCards = useMemo(() => {
     if (!isRealBoard) return []
@@ -324,6 +338,24 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                     isPinned,
                   }).map((row) => {
                     if (row.divider) return <Menu.Divider key={row.key} />
+                    if (row.key === 'project') {
+                      return (
+                        <Menu.Sub key={row.key} label={row.label} icon={<FolderSimple />}>
+                          <Menu.Item selected={!activeBoard?.project_id} onSelect={() => moveToProject(null)}>
+                            No project
+                          </Menu.Item>
+                          {movableProjects.map((p) => (
+                            <Menu.Item
+                              key={p.id}
+                              selected={activeBoard?.project_id === p.id}
+                              onSelect={() => moveToProject(p.id)}
+                            >
+                              {p.name}
+                            </Menu.Item>
+                          ))}
+                        </Menu.Sub>
+                      )
+                    }
                     const { icon, run } = BOARD_MENU_ACTIONS[row.key]
                     return (
                       <Menu.Item

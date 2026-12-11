@@ -1,9 +1,12 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
-import { SquaresFour } from '@phosphor-icons/react'
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { SidebarSimple, SquaresFour } from '@phosphor-icons/react'
 import { useBoardStore } from '../store/boardStore'
+import { useProjectsStore } from '../store/projectsStore'
 import { usePresenceStore } from '../store/presenceStore'
 import { useAuthStore } from '../store/authStore'
 import BoardSelector from '../components/board/BoardSelector'
+import BoardPanel from '../components/board/BoardPanel'
 import BoardSkeleton from '../components/board/BoardSkeleton'
 import BoardView from '../components/board/BoardView'
 import LabelManagerModal from '../components/board/LabelManagerModal'
@@ -12,6 +15,7 @@ import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import Skeleton from '../components/ui/Skeleton'
 import Spinner from '../components/ui/Spinner'
+import Tooltip from '../components/ui/Tooltip'
 import { PageHeader } from '../components/layout/headerSlot'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
 
@@ -27,6 +31,50 @@ export default function BoardsPage() {
   const boards = useBoardStore((s) => s.boards)
   const boardsLoading = useBoardStore((s) => s.loading)
   const activeBoardName = useBoardStore((s) => s.boards[s.activeBoardId]?.name)
+  const activeProjectId = useBoardStore((s) => s.boards[s.activeBoardId]?.project_id)
+  const activeProject = useProjectsStore((s) => (activeProjectId ? s.projects[activeProjectId] : null))
+  const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
+  const isRealBoard = !!activeBoardId && activeBoardId !== '__all__'
+
+  // URL state: ?board=<id> picks the board, ?panel=1 opens the board panel,
+  // ?chat=<id> (owned by BoardPanel) peeks at one of its chats.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const boardParam = searchParams.get('board')
+  const panelOpen = isRealBoard && searchParams.get('panel') === '1'
+
+  useEffect(() => {
+    if (!boardParam || boardParam === activeBoardId) return
+    if (boardParam === '__all__' || boards[boardParam]) setActiveBoard(boardParam)
+    // Only a new param (or the board arriving) should switch boards; the
+    // active board changing is the other effect's job.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardParam, !!boards[boardParam]])
+
+  // Mirror the active board into ?board= when it changes, or when the param
+  // is missing or names a board you can't see.
+  const lastActive = useRef(activeBoardId)
+  const staleParam = !!boardParam && !boardsLoading && boardParam !== '__all__' && !boards[boardParam]
+  useEffect(() => {
+    const changed = lastActive.current !== activeBoardId
+    lastActive.current = activeBoardId
+    if (!activeBoardId || boardParam === activeBoardId) return
+    if (!changed && boardParam && !staleParam) return
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set('board', activeBoardId)
+      next.delete('chat')
+      return next
+    }, { replace: true })
+  }, [activeBoardId, boardParam, staleParam, setSearchParams])
+
+  const setPanelOpen = useCallback((open) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (open) next.set('panel', '1')
+      else { next.delete('panel'); next.delete('chat') }
+      return next
+    }, { replace: true })
+  }, [setSearchParams])
 
   const addCard = useBoardStore((s) => s.addCard)
   const columns = useBoardStore((s) => s.columns)
@@ -99,17 +147,40 @@ export default function BoardsPage() {
             <Skeleton variant="line" width={176} height={28} className="min-w-0 flex-1 max-w-44 mb-1" />
           ) : (
             <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
+              {isRealBoard && activeProject && (
+                <Link to={`/projects/${activeProject.id}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                  {activeProject.name}
+                  {' / '}
+                </Link>
+              )}
               {activeBoardId === '__all__' ? 'All tasks' : (activeBoardName || 'Boards')}
             </h1>
           )}
           <PresenceBar />
         </div>
-        <div className="shrink-0">
+        <div className="shrink-0 flex items-center gap-1">
+          {isRealBoard && (
+            <Tooltip content="Board details">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Board details"
+                aria-pressed={panelOpen}
+                onClick={() => setPanelOpen(!panelOpen)}
+                className={panelOpen ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
+              >
+                <SidebarSimple size={20} className="-scale-x-100" />
+              </Button>
+            </Tooltip>
+          )}
           <BoardSelector filters={filters} setFilters={setFilters} sortBy={sortBy} setSortBy={setSortBy} onManageLabels={() => setLabelManagerOpen(true)} />
         </div>
       </PageHeader>
 
       <div className="flex-1 min-h-0 relative">
+        {panelOpen && !boardsLoading && (
+          <BoardPanel boardId={activeBoardId} onClose={() => setPanelOpen(false)} />
+        )}
         {boardsLoading ? (
           <BoardSkeleton />
         ) : activeBoardId && activeBoardId !== '__all__' ? (
