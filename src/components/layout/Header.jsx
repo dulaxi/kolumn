@@ -29,11 +29,11 @@ export default function Header() {
   // own title.
   return (
     <header className="relative h-12 shrink-0 bg-[var(--surface-page)] flex items-center justify-between px-2.5">
-      <Button variant="ghost" size="icon-sm" onClick={toggleMobileMenu} aria-label="Open sidebar" className="size-8">
+      <Button variant="ghost" size="icon-sm" onClick={toggleMobileMenu} aria-label="Open sidebar">
         <SidebarSimple className="w-5 h-5" />
       </Button>
       <Tooltip content="New board" placement="bottom">
-        <Button variant="ghost" size="icon-sm" onClick={() => triggerCreateBoard()} aria-label="New board" className="size-8">
+        <Button variant="ghost" size="icon-sm" onClick={() => triggerCreateBoard()} aria-label="New board">
           <Plus className="w-5 h-5" />
         </Button>
       </Tooltip>

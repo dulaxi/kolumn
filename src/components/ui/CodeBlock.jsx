@@ -3,10 +3,7 @@ import { Check, Copy } from '@phosphor-icons/react'
 import Button from './Button'
 import { showToast } from '../../utils/toast'
 import { COPY_FEEDBACK_MS } from '../../constants/motion'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's inline code (measured 2026-12-10: mono 13.5, r4, p 1/4, 5%
 // fill) on Kolumn's scales: 13px mono, 6px radius (the smallest step),
@@ -39,7 +36,7 @@ export default function CodeBlock({ code = '', language, className = '', ...rest
 
   return (
     <div
-      className={mergeClassNames(
+      className={cn(
         'rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)]',
         className,
       )}

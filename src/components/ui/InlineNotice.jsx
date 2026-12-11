@@ -1,8 +1,5 @@
 import { X, WarningCircle, Warning, Info, CheckCircle } from '@phosphor-icons/react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's notice (usage banner, measured 2026-12-09, DESIGN.md §6): no
 // wash and no coloured border — a hairline box with secondary body text.
@@ -49,7 +46,7 @@ export default function InlineNotice({
     <div
       role={isAlert ? 'alert' : 'status'}
       data-variant={variant}
-      className={mergeClassNames(
+      className={cn(
         'rounded-xl border border-[var(--border-default)] px-3 py-2.5 text-body text-[var(--text-secondary)] flex items-start gap-2.5',
         className,
       )}

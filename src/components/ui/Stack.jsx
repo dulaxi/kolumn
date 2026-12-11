@@ -1,8 +1,5 @@
 import { forwardRef } from 'react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // Layout rhythm from the --gap-* scale (8 / 12 / 16 / 28 / 40px, index.css
 // :root). Literal class strings so Tailwind's scanner sees each one.
@@ -20,7 +17,7 @@ export const Stack = forwardRef(function Stack(
   ref,
 ) {
   return (
-    <Tag ref={ref} className={mergeClassNames('flex flex-col', GAP[gap] || GAP.md, className)} {...rest}>
+    <Tag ref={ref} className={cn('flex flex-col', GAP[gap] || GAP.md, className)} {...rest}>
       {children}
     </Tag>
   )
@@ -32,7 +29,7 @@ export const Row = forwardRef(function Row(
   ref,
 ) {
   return (
-    <Tag ref={ref} className={mergeClassNames('flex flex-row items-center', GAP[gap] || GAP.md, className)} {...rest}>
+    <Tag ref={ref} className={cn('flex flex-row items-center', GAP[gap] || GAP.md, className)} {...rest}>
       {children}
     </Tag>
   )

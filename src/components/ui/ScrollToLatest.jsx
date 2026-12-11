@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowDown } from '@phosphor-icons/react'
 import { OVERLAY_EXIT_MS } from '../../constants/motion'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's "jump to latest" (measured 2026-12-10): a 36px round button
 // floating over a feed — page-ish surface, 1px ring, soft shadow. Kolumn's
@@ -48,7 +45,7 @@ export default function ScrollToLatest({ visible, onClick, label = 'Jump to late
       // then unmounted. Not aria-hidden: the button may still hold focus,
       // and Chrome blocks aria-hidden on a focused element.
       tabIndex={exiting ? -1 : undefined}
-      className={mergeClassNames(
+      className={cn(
         BASE,
         exiting ? 'animate-fade-out-overlay pointer-events-none' : 'animate-fade-in-overlay',
         className,

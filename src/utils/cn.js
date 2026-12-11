@@ -1,0 +1,89 @@
+import { extendTailwindMerge, validators } from 'tailwind-merge'
+
+// cn(...inputs): join class names (strings, falsy, nested arrays) and let a
+// later class beat an earlier one it conflicts with, so a caller's `py-0`
+// really replaces a primitive's base `py-16` (DESIGN.md §11, 2026-12-10).
+//
+// tailwind-merge only knows Tailwind's default scales. Kolumn's @theme
+// (src/index.css) replaces several of them, so the merger is taught each
+// custom step here; keep these lists in step with @theme:
+//   - text roles (--text-*): without them `text-body` reads as a colour and
+//     would knock out `text-[var(--text-primary)]`.
+//   - radius steps (--radius-*), spacing steps (--spacing-control*, -bar),
+//     shadows and easings.
+// Two Kolumn rules on top of the defaults:
+//   - An arbitrary `text-[…]` is a colour when it names a colour variable
+//     (`var(--text-*)`, `var(--color-*)`, …) or carries a `color:` label, and
+//     a size only when it is a length (`text-[13px]`, `text-[clamp(…)]`).
+//   - A size role does not clear an earlier `leading-*`: Tailwind v4's
+//     `leading-*` beats the role's own line height whatever the class order,
+//     and Kolumn uses that on purpose (the allow-listed leading overrides).
+
+const TEXT_ROLES = [
+  'micro', 'caption', 'footnote', 'body', 'prose', 'reading', 'heading',
+  'page-title', 'hero',
+  'mk-display', 'mk-title', 'mk-article', 'mk-section', 'mk-lead', 'mk-copy',
+]
+const RADII = [
+  'md', 'lg', 'field', 'xl', 'menu', '2xl', 'bubble', 'sheet', '3xl', 'panel', 'auth',
+]
+const SPACING = ['control-xs', 'control', 'control-lg', 'bar']
+const SHADOWS = ['raised', 'overlay', 'dialog', 'settings']
+const EASES = ['enter', 'exit', 'drawer', 'hover', 'standard', 'fade', 'decelerate']
+const BREAKPOINTS = ['nav-tablet', 'nav-desktop']
+
+// `text-[var(--text-primary)]`, `text-[var(--color-ink)]`,
+// `text-[var(--accent-sparkle)]`, `text-[color:…]`, `text-[#fff]`, `text-[rgba(…)]`.
+const ARBITRARY = /^\[(?:([\w-]+):)?(.+)\]$/
+const COLOUR_VALUE = /^(?:var\(--(?:text|color|accent|fill|surface|border|icon)-[\w-]+\)|#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab|color-mix|light-dark)\(.+\)|currentColor|transparent|inherit)$/i
+
+export function isArbitraryTextColour(value) {
+  const m = ARBITRARY.exec(value)
+  if (!m) return false
+  if (m[1]) return m[1] === 'color'
+  return COLOUR_VALUE.test(m[2])
+}
+
+function isArbitraryTextSize(value) {
+  return validators.isArbitraryLength(value) && !isArbitraryTextColour(value)
+}
+
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      radius: RADII,
+      spacing: SPACING,
+      shadow: SHADOWS,
+      ease: EASES,
+      breakpoint: BREAKPOINTS,
+    },
+    classGroups: {
+      'text-color': [{ text: [isArbitraryTextColour] }],
+    },
+  },
+  override: {
+    classGroups: {
+      'font-size': [
+        { text: ['base', ...TEXT_ROLES, validators.isArbitraryVariableLength, isArbitraryTextSize] },
+      ],
+    },
+    conflictingClassGroups: {
+      'font-size': [],
+    },
+  },
+})
+
+function flatten(inputs, out) {
+  for (const input of inputs) {
+    if (!input) continue
+    if (Array.isArray(input)) flatten(input, out)
+    else if (typeof input === 'string') out.push(input)
+  }
+  return out
+}
+
+export function cn(...inputs) {
+  return twMerge(flatten(inputs, []).join(' '))
+}
+
+export default cn

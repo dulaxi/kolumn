@@ -2,10 +2,7 @@ import { createContext, forwardRef, useContext, useEffect, useId, useLayoutEffec
 import { Check, CaretRight } from '@phosphor-icons/react'
 import Popover, { PANEL_SURFACE } from './Popover'
 import { SUBMENU_HOVER_MS } from '../../constants/motion'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // True inside a Menu.Sub panel (role="menu"), whose rows are menuitems.
 // Top-level rows stay plain buttons (unchanged; see Task 6b report).
@@ -37,7 +34,7 @@ const MenuItem = forwardRef(function MenuItem({
   // Multi-select checkbox replaces the leading icon slot
   const leadingIcon = checkbox ? (
     <span
-      className={mergeClassNames(
+      className={cn(
         'w-3.5 h-3.5 rounded-md border flex items-center justify-center shrink-0',
         selected
           ? 'bg-[var(--ink)] border-[var(--ink)]'
@@ -56,7 +53,7 @@ const MenuItem = forwardRef(function MenuItem({
       data-menu-item
       data-has-description={description ? '' : undefined}
       onClick={onSelect}
-      className={mergeClassNames(
+      className={cn(
         // claude.ai menu row (2026-12-07): h-control / text-body w450 / rounded-lg /
         // px-2.5, hover on --fill-ghost-hover. A described row is claude.ai's
         // 46px two-line item: 4px top, 6px bottom (claude.ai's p 4/10/5; 5px is no step).
@@ -82,7 +79,7 @@ const MenuItem = forwardRef(function MenuItem({
       {leadingIcon && (
         <span
           data-menu-icon
-          className={mergeClassNames(
+          className={cn(
             'shrink-0 flex items-center justify-center [&>svg]:size-5',
             destructive ? 'text-[var(--label-red-text)]' : 'text-[var(--text-primary)]',
           )}
@@ -234,7 +231,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
         // would shut it under the pointer.
         onSelect={() => openNow(false)}
         onKeyDown={onRowKeyDown}
-        className={mergeClassNames(open ? 'bg-[var(--fill-ghost-hover)]' : '', className)}
+        className={cn(open ? 'bg-[var(--fill-ghost-hover)]' : '', className)}
       >
         {label}
       </MenuItem>
@@ -245,7 +242,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
           role="menu"
           data-submenu-panel
           onKeyDown={onPanelKeyDown}
-          className={mergeClassNames(
+          className={cn(
             'absolute -top-1.5 z-50 min-w-[200px] animate-dropdown',
             PANEL_SURFACE,
             flip ? 'right-full mr-1.5 origin-top-right' : 'left-full ml-1.5 origin-top-left',
@@ -260,12 +257,12 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
 
 function MenuDivider({ className = '' }) {
   // claude.ai's separator, 10% ink (pick 20; was --border-subtle's 8%).
-  return <div className={mergeClassNames('h-px bg-[var(--border-divider)] my-1 mx-2.5', className)} />
+  return <div className={cn('h-px bg-[var(--border-divider)] my-1 mx-2.5', className)} />
 }
 
 function MenuLabel({ children, className = '' }) {
   return (
-    <div className={mergeClassNames('px-2.5 pt-1.5 pb-1 text-caption font-[520] text-[var(--text-muted)]', className)}>
+    <div className={cn('px-2.5 pt-1.5 pb-1 text-caption font-[520] text-[var(--text-muted)]', className)}>
       {children}
     </div>
   )

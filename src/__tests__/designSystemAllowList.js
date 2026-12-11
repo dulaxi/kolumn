@@ -180,7 +180,7 @@ export const ALLOW_LIST = [
     'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]': 1,
   }, AI),
   ...many('pages/LandingPage.jsx', 'motion', {
-    animation: 7, transition: 1, 'duration-200': 4, 'duration-300': 1, 'duration-500': 2,
+    animation: 7, transition: 1, 'duration-200': 4, 'duration-500': 2,
     'ease-[cubic-bezier(0.4,0,0.2,1)]': 1,
   }, LANDING_MOTION),
 

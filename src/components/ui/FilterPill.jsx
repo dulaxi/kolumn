@@ -87,7 +87,6 @@ export default function FilterPill({
       placement={placement}
       portal={portal}
       panel={children}
-      panelClassName="min-w-[160px]"
     >
       {tooltip ? <Tooltip content={tooltip}>{button}</Tooltip> : button}
     </Popover>

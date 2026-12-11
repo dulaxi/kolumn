@@ -1,6 +1,4 @@
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's "Preview" badge (DESIGN.md §2): 11px w500 in an 18px pill,
 // sentence case in the body face. For text rows — a badge on an icon is a
@@ -14,7 +12,7 @@ const TONES = {
 export default function Badge({ tone = 'neutral', className = '', children, ...rest }) {
   return (
     <span
-      className={mergeClassNames(
+      className={cn(
         'inline-flex h-[18px] min-w-[18px] items-center justify-center px-1.5 rounded-full',
         'font-sans text-micro font-medium whitespace-nowrap',
         TONES[tone] || TONES.neutral,

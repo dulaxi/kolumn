@@ -1443,10 +1443,6 @@ page types below).
   - `--font-logo` (Clash 300) also sets the dashboard greeting and chat
     headings/bold, beyond §2's "wordmark, pre-auth display".
   - QuickAdd's 10% scrim vs every other backdrop's 40% (`--overlay-backdrop`).
-  - `mergeClassNames` is copy-pasted into 23 files (`grep -rl mergeClassNames src`, 2026-12-10) and only joins
-    strings, so a later `py-0` loses to a base `py-16` (the workspaces
-    centring bug). One shared conflict-aware helper would end that class of
-    bug.
   - **Landing art colours** (owner pick 44: **later**, 2026-12-10, "deferred
     to a marketing pass"): HeroAnimation (10), LandingPage (6) and
     FeaturePage (1) still draw shadows and ink with raw `rgba(27,27,24,…)` /

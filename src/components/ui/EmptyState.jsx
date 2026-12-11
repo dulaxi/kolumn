@@ -1,8 +1,5 @@
 import PixelKlay from '../klay/PixelKlay'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 /**
  * EmptyState — centered illustration + title + optional body + optional action.
@@ -23,7 +20,7 @@ function mergeClassNames(...parts) {
 export default function EmptyState({ icon: Icon, klay, klayLabel, title, body, action, className = '' }) {
   return (
     <div
-      className={mergeClassNames(
+      className={cn(
         'flex flex-col items-center justify-center text-center gap-1 py-16',
         className,
       )}

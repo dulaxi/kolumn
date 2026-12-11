@@ -1,8 +1,5 @@
 import { forwardRef } from 'react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's list row (sidebar, Recents, settings lists): 32px min, 8px
 // radius, 14px text. Hover is --fill-ghost-hover on a transparent rest;
@@ -27,7 +24,7 @@ const ListRow = forwardRef(function ListRow(
       ref={ref}
       {...(onClick ? { type: 'button', onClick } : {})}
       aria-current={selected ? 'true' : undefined}
-      className={mergeClassNames(
+      className={cn(
         BASE,
         onClick ? INTERACTIVE : '',
         selected

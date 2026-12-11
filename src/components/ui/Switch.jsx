@@ -1,8 +1,5 @@
 import { forwardRef } from 'react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // claude.ai's switch (2026-12-10): a 32×18 pill that turns the accent blue
 // when on; a 14px white thumb inset 2px slides 14px across. Off track is
@@ -39,7 +36,7 @@ const Switch = forwardRef(function Switch(
       aria-invalid={error || undefined}
       disabled={disabled}
       onClick={() => onCheckedChange?.(!checked)}
-      className={mergeClassNames(
+      className={cn(
         TRACK,
         checked ? 'bg-[var(--fill-accent)]' : 'bg-[var(--switch-track-off)] enabled:hover:bg-[var(--switch-track-off-hover)]',
         label ? '' : className,
@@ -49,7 +46,7 @@ const Switch = forwardRef(function Switch(
       <span
         data-thumb
         aria-hidden="true"
-        className={mergeClassNames(THUMB, checked ? 'translate-x-[14px]' : 'translate-x-0')}
+        className={cn(THUMB, checked ? 'translate-x-[14px]' : 'translate-x-0')}
       />
     </button>
   )
@@ -58,7 +55,7 @@ const Switch = forwardRef(function Switch(
 
   return (
     <label
-      className={mergeClassNames(
+      className={cn(
         'flex items-center gap-3 select-none',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         className,
@@ -68,7 +65,7 @@ const Switch = forwardRef(function Switch(
       <span
         // labelClassName replaces the default colour (one class per
         // property); disabled dims the whole label instead of recolouring it.
-        className={mergeClassNames(
+        className={cn(
           'text-body',
           labelClassName || 'text-[var(--text-primary)]',
           disabled ? 'opacity-40' : '',

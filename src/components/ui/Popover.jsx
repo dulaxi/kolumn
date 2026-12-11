@@ -2,10 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { OVERLAY_EXIT_MS, SHEET_EXIT_MS } from '../../constants/motion'
 import { useIsTouchPhone } from '../../hooks/useMediaQuery'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // Anchor-relative positioning for the default (inline) panel.
 const PLACEMENT = {
@@ -172,8 +169,8 @@ export default function Popover({
       style={portal ? { position: 'fixed', ...coords } : undefined}
       className={
         portal
-          ? mergeClassNames(PANEL_VISUAL, animClass, ORIGIN[placement] || ORIGIN['bottom-start'], panelClassName)
-          : mergeClassNames('absolute', PANEL_VISUAL, animClass, PLACEMENT[placement] || PLACEMENT['bottom-start'], panelClassName)
+          ? cn(PANEL_VISUAL, animClass, ORIGIN[placement] || ORIGIN['bottom-start'], panelClassName)
+          : cn('absolute', PANEL_VISUAL, animClass, PLACEMENT[placement] || PLACEMENT['bottom-start'], panelClassName)
       }
     >
       {panel}
@@ -188,14 +185,14 @@ export default function Popover({
     <>
       <div
         aria-hidden="true"
-        className={mergeClassNames('fixed inset-0 z-50 bg-[var(--overlay-backdrop)]', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
+        className={cn('fixed inset-0 z-50 bg-[var(--overlay-backdrop)]', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
       />
       <div
         ref={panelRef}
         role="dialog"
         data-menu-root
         data-sheet
-        className={mergeClassNames(
+        className={cn(
           'fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto',
           'rounded-t-menu bg-[var(--surface-popover)] px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]',
           'shadow-[var(--overlay-ring),var(--shadow-overlay)]',
@@ -211,7 +208,7 @@ export default function Popover({
   )
 
   return (
-    <div ref={anchorRef} data-menu-root className={mergeClassNames('relative', className)}>
+    <div ref={anchorRef} data-menu-root className={cn('relative', className)}>
       {children}
       {sheet && rendered && createPortal(sheetNode, document.body)}
       {!sheet && !portal && rendered && panelNode}

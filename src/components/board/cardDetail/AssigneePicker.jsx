@@ -202,7 +202,6 @@ export default function AssigneePicker({
       onOpenChange={setOpen}
       placement={placement}
       className="shrink-0"
-      panelClassName="min-w-[14rem]"
       panel={panel}
     >
       <Tooltip content={assignees.length === 0 ? 'Assign someone' : assignees.map((a) => a.name).join(', ')}>

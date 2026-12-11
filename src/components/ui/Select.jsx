@@ -1,10 +1,7 @@
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
 import { CaretDown } from '@phosphor-icons/react'
 import Menu from './Menu'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // The trigger is Input variant="filled" (claude.ai's settings control):
 // 28px, 14px, --fill-field, 8px radius, no border until focus, then the
@@ -144,7 +141,7 @@ const Select = forwardRef(function Select(
       closeOnEscape={false}
       placement={placement}
       panel={panel}
-      panelClassName={mergeClassNames('max-h-72 overflow-y-auto', panelClassName)}
+      panelClassName={cn('max-h-72 overflow-y-auto', panelClassName)}
       className={className}
     >
       <button
@@ -162,10 +159,10 @@ const Select = forwardRef(function Select(
         // Space activates a native button on keyup; it is handled on keydown.
         onKeyUp={(e) => { if (e.key === ' ') e.preventDefault() }}
         aria-invalid={error || undefined}
-        className={mergeClassNames(TRIGGER, error ? INVALID : VALID)}
+        className={cn(TRIGGER, error ? INVALID : VALID)}
         {...rest}
       >
-        <span className={mergeClassNames('flex-1 truncate', selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-faint)]')}>
+        <span className={cn('flex-1 truncate', selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-faint)]')}>
           {selected ? selected.label : placeholder}
         </span>
         <CaretDown size={16} aria-hidden="true" className="shrink-0 text-[var(--text-secondary)]" />

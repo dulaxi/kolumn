@@ -1,9 +1,6 @@
 import { Children, cloneElement, isValidElement, useId } from 'react'
 import FieldError from './FieldError'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 /**
  * Field — a label, one control, and either a help line or its error.
@@ -20,13 +17,13 @@ export default function Field({ label, htmlFor, help, error, className = '', chi
   const only = Children.count(children) === 1 && isValidElement(children) ? children : null
   const control = only
     ? cloneElement(only, {
-        'aria-describedby': mergeClassNames(only.props['aria-describedby'], hasLine ? lineId : '') || undefined,
+        'aria-describedby': [only.props['aria-describedby'], hasLine ? lineId : ''].filter(Boolean).join(' ') || undefined,
         ...(error ? { 'aria-invalid': true, error: typeof only.type === 'string' ? undefined : true } : {}),
       })
     : children
 
   return (
-    <div className={mergeClassNames('flex flex-col', className)}>
+    <div className={cn('flex flex-col', className)}>
       {label && (
         <label htmlFor={htmlFor} className="mb-1.5 text-footnote font-medium text-[var(--text-primary)]">
           {label}

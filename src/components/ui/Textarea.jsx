@@ -1,8 +1,5 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
-
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
+import { cn } from '../../utils/cn'
 
 // Input's rules (Input.jsx, DESIGN.md §4/§6), for more than one line: one
 // class per property per variant, the blue focus border + halo only on a
@@ -70,7 +67,7 @@ const Textarea = forwardRef(function Textarea(
       value={value}
       onInput={(e) => { grow(); onInput?.(e) }}
       aria-invalid={error || undefined}
-      className={mergeClassNames(
+      className={cn(
         BASE,
         box,
         bare ? '' : error ? ERROR : `${restBorder} ${FOCUS}`,

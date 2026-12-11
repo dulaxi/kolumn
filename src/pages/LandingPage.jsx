@@ -1404,7 +1404,7 @@ function HeroAuthCard() {
                   disabled={checking}
                   error={!!emailError}
                   aria-invalid={!!emailError}
-                  className={`!h-11 !rounded-auth !text-reading transition-shadow duration-300 ${
+                  className={`!h-11 !rounded-auth !text-reading transition-shadow ${
                     highlighted
                       ? 'ring-2 ring-[var(--color-olive)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : ''
