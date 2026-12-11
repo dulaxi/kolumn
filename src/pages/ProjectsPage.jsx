@@ -8,6 +8,7 @@ import Menu from '../components/ui/Menu'
 import EmptyState from '../components/ui/EmptyState'
 import ProjectCard from '../components/projects/ProjectCard'
 import ContextRows from '../components/projects/ContextRows'
+import CreateProjectModal from '../components/projects/CreateProjectModal'
 import { useProjectsStore } from '../store/projectsStore'
 import { useBoardStore } from '../store/boardStore'
 import { useBoardSharingStore } from '../store/boardSharingStore'
@@ -54,8 +55,7 @@ export default function ProjectsPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
-  // Read by Task 9's CreateProjectModal.
-  const [_createOpen, setCreateOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
 
   // Card stats need every board's cards, not just the active board's.
   useEffect(() => {
@@ -215,7 +215,11 @@ export default function ProjectsPage() {
           </div>
         </aside>
       </div>
-      {/* CreateProjectModal: Task 9 */}
+      <CreateProjectModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreated={() => setCreateOpen(false)}
+      />
     </div>
   )
 }
