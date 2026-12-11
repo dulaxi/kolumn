@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { useProjectsStore } from '../store/projectsStore'
 import { useAuthStore } from '../store/authStore'
+import { useBoardStore } from '../store/boardStore'
 import { emitStoreEvent } from '../store/storeEvents'
 import * as projectSync from '../lib/projectSync'
 import { showToast } from '../utils/toast'
@@ -12,6 +13,7 @@ vi.mock('../lib/projectSync', () => ({
   deleteProject: vi.fn(),
   projectToRow: vi.fn((p) => ({ id: p.id, name: p.name })),
 }))
+vi.mock('../lib/supabase', () => ({ supabase: { from: vi.fn() } }))
 vi.mock('../utils/toast', () => ({
   showToast: { error: vi.fn(), success: vi.fn() },
 }))
@@ -87,7 +89,44 @@ describe('mutations', () => {
   })
 })
 
+describe('deleteProject and local boards', () => {
+  test('a successful delete clears project_id on that project\'s boards only', async () => {
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', project_id: 'p1' },
+        b2: { id: 'b2', project_id: 'p2' },
+        b3: { id: 'b3', project_id: null },
+      },
+    })
+    projectSync.deleteProject.mockResolvedValue({ ok: true })
+    await useProjectsStore.getState().deleteProject('p1')
+    const boards = useBoardStore.getState().boards
+    expect(boards.b1.project_id).toBeNull()
+    expect(boards.b2.project_id).toBe('p2')
+    expect(boards.b3.project_id).toBeNull()
+  })
+
+  test('a failed delete leaves boards in their project', async () => {
+    useBoardStore.setState({ boards: { b1: { id: 'b1', project_id: 'p1' } } })
+    projectSync.deleteProject.mockResolvedValue({ ok: false, error: {} })
+    await useProjectsStore.getState().deleteProject('p1')
+    expect(useBoardStore.getState().boards.b1.project_id).toBe('p1')
+  })
+})
+
 describe('hydrate', () => {
+  test('drops the result when the user changed while the fetch was in flight', async () => {
+    useProjectsStore.setState({ projects: {}, loaded: false })
+    let resolveFetch
+    projectSync.fetchProjects.mockReturnValue(new Promise((r) => { resolveFetch = r }))
+    const p = useProjectsStore.getState().hydrate()
+    useAuthStore.setState({ user: null })
+    resolveFetch({ ok: true, data: [seed] })
+    await p
+    expect(useProjectsStore.getState().projects).toEqual({})
+    expect(useProjectsStore.getState().loaded).toBe(false)
+  })
+
   test('replaces the map with the server rows and marks loaded', async () => {
     useProjectsStore.setState({ projects: {}, loaded: false })
     projectSync.fetchProjects.mockResolvedValue({ ok: true, data: [seed] })

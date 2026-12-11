@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import * as projectSync from '../lib/projectSync'
 import { useAuthStore } from './authStore'
+import { useBoardStore } from './boardStore'
 import { onStoreEvent } from './storeEvents'
 import { showToast } from '../utils/toast'
 
@@ -26,9 +27,13 @@ export const useProjectsStore = create((set, get) => {
     loaded: false,
 
     hydrate: async () => {
-      if (!useAuthStore.getState().user?.id) return
+      const userId = useAuthStore.getState().user?.id
+      if (!userId) return
       const res = await projectSync.fetchProjects()
       if (!res.ok) return
+      // Signed out (or switched account) while the fetch was in flight:
+      // the result belongs to the previous user and must not repopulate.
+      if (useAuthStore.getState().user?.id !== userId) return
       const projects = {}
       for (const p of res.data) projects[p.id] = p
       set({ projects, loaded: true })
@@ -75,7 +80,7 @@ export const useProjectsStore = create((set, get) => {
       mutate(id, { archivedAt: null }, { archived_at: null }, 'Failed to restore project'),
 
     // The DB nulls project_id on the project's boards and chats (they
-    // survive); the board store picks that up on its next fetch.
+    // survive); mirror that on local boards now so nothing shows a ghost.
     deleteProject: async (id) => {
       const prev = get().projects[id]
       if (!prev) return false
@@ -84,7 +89,16 @@ export const useProjectsStore = create((set, get) => {
         return { projects: rest }
       })
       const res = await projectSync.deleteProject(id)
-      if (res.ok) return true
+      if (res.ok) {
+        useBoardStore.setState((s) => {
+          const boards = { ...s.boards }
+          for (const b of Object.values(s.boards)) {
+            if (b.project_id === id) boards[b.id] = { ...b, project_id: null }
+          }
+          return { boards }
+        })
+        return true
+      }
       set((s) => ({ projects: { ...s.projects, [id]: prev } }))
       showToast.error('Failed to delete project')
       return false
