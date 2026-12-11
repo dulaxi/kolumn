@@ -5,8 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import SidebarBoardItem from '../components/layout/SidebarBoardItem'
 import { useSettingsStore } from '../store/settingsStore'
 
-// Pinning reuses favoriteBoards, which has lived in settingsStore with a
-// working toggle since long before anything read it. These pin the two halves
+// Pinning reads the ordered `pins` list in settingsStore. These pin the two halves
 // that make it mean something: the sidebar marks a pinned board, and the
 // ordering puts pinned boards first.
 
@@ -71,7 +70,7 @@ describe('pinned boards in the sidebar', () => {
   })
 })
 
-describe('favoriteBoards ordering', () => {
+describe('pins ordering', () => {
   // The comparator the sidebar uses, asserted directly: pinned first, then
   // alphabetical within each group.
   const sortLike = (boards, favorites) =>
@@ -93,11 +92,11 @@ describe('favoriteBoards ordering', () => {
     expect(sortLike(boards, []).map((b) => b.name)).toEqual(['Alpha', 'Beta'])
   })
 
-  test('toggleFavorite adds and removes, and persists in settings', () => {
-    useSettingsStore.setState({ favoriteBoards: [] })
-    useSettingsStore.getState().toggleFavorite('b1')
-    expect(useSettingsStore.getState().favoriteBoards).toEqual(['b1'])
-    useSettingsStore.getState().toggleFavorite('b1')
-    expect(useSettingsStore.getState().favoriteBoards).toEqual([])
+  test('togglePin adds and removes, and persists in settings', () => {
+    useSettingsStore.setState({ pins: [] })
+    useSettingsStore.getState().togglePin('board', 'b1')
+    expect(useSettingsStore.getState().pins).toEqual([{ kind: 'board', id: 'b1' }])
+    useSettingsStore.getState().togglePin('board', 'b1')
+    expect(useSettingsStore.getState().pins).toEqual([])
   })
 })

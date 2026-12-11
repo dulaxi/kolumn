@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useRef, useMemo } from 'react'
 
 import { useSettingsStore } from '../../store/settingsStore'
+import { pinnedBoardIds } from '../../store/pins'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
@@ -183,10 +184,11 @@ export default function Sidebar() {
   const sharedBoardsCollapsed = useSettingsStore((s) => s.sharedBoardsCollapsed)
   const toggleSharedBoardsCollapsed = useSettingsStore((s) => s.toggleSharedBoardsCollapsed)
   // Pinned boards sort to the top of their own section — see boardListOrder.js
-  // for the rules. favoriteBoards has lived in settingsStore since long before
-  // anything read it, and it is local: a pin is per-device and does not follow
-  // you to another browser. That is the trade for needing no schema change.
-  const favoriteBoards = useSettingsStore((s) => s.favoriteBoards)
+  // for the rules. Pins live in settingsStore and are local: a pin is
+  // per-device and does not follow you to another browser. That is the trade
+  // for needing no schema change. Select the stable array, derive ids below.
+  const pins = useSettingsStore((s) => s.pins)
+  const pinnedIds = useMemo(() => pinnedBoardIds(pins), [pins])
 
   const boardSort = useSettingsStore((s) => s.boardSort)
   const boardShow = useSettingsStore((s) => s.boardShow)
@@ -196,9 +198,9 @@ export default function Sidebar() {
   const personalBoards = useMemo(
     () => arrangeBoards(
       Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
-      { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+      { sort: boardSort, show: boardShow, pinned: pinnedIds },
     ),
-    [allBoards, user?.id, boardSort, boardShow, favoriteBoards],
+    [allBoards, user?.id, boardSort, boardShow, pinnedIds],
   )
 
   // Two levels, like the reference: the top panel is a list of settings
@@ -310,7 +312,7 @@ export default function Sidebar() {
   const itemPropsFor = (board, { editable, deletable, leavable = false }) => ({
     board,
     active: isBoardsActive && activeBoardId === board.id,
-    pinned: favoriteBoards.includes(board.id),
+    pinned: pinnedIds.includes(board.id),
     editable,
     deletable,
     leavable,
@@ -415,7 +417,7 @@ export default function Sidebar() {
           {!showCollapsed && workspaceList.map((ws) => {
             const wsBoards = arrangeBoards(
               Object.values(allBoards).filter((b) => b.workspace_id === ws.id),
-              { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+              { sort: boardSort, show: boardShow, pinned: pinnedIds },
             )
             const isCollapsed = !!collapsedSpaces[ws.id]
             return (

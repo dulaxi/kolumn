@@ -15,6 +15,7 @@ import SegmentedControl from '../ui/SegmentedControl'
 import ConfirmModal from './ConfirmModal'
 import { boardMenuRows } from './boardMenuRows'
 import { useSettingsStore } from '../../store/settingsStore'
+import { pinnedBoardIds } from '../../store/pins'
 import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
 
 const BoardShareModal = lazy(() => import('./BoardShareModal'))
@@ -48,10 +49,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
   const [viewMode, setViewMode] = useState('board')
 
   const deleteBoard = useBoardStore((s) => s.deleteBoard)
-  // Read the array, not isFavorite(): a selector returning a function gives a
+  // Read the array, not isPinned(): a selector returning a function gives a
   // new reference every render. See selectors.js on referential stability.
-  const favoriteBoards = useSettingsStore((s) => s.favoriteBoards)
-  const toggleFavorite = useSettingsStore((s) => s.toggleFavorite)
+  const pins = useSettingsStore((s) => s.pins)
+  const togglePinStore = useSettingsStore((s) => s.togglePin)
   const [showFilters, setShowFilters] = useState(false)
   const [showActivity, setShowActivity] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
@@ -71,7 +72,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
 
   const boards = useBoardStore((s) => s.boards)
   const activeBoardId = useBoardStore((s) => s.activeBoardId)
-  const isPinned = favoriteBoards.includes(activeBoardId)
+  const isPinned = pinnedBoardIds(pins).includes(activeBoardId)
   // Ghost mode was its own toolbar button; it is a menu row now, so the
   // preference is read and written here instead.
   const ghostArmed = useSettingsStore((s) => !!s.ghostBoards[activeBoardId])
@@ -171,10 +172,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
       // reads as an error.
       toggleGhost: () => toggleGhostMode(activeBoardId),
       editDetails: close(() => setShowDetails(true)),
-      togglePin: close(() => toggleFavorite(activeBoardId)),
+      togglePin: close(() => togglePinStore('board', activeBoardId)),
       deleteBoard: close(() => setConfirmDeleteBoard(true)),
     }
-  }, [onManageLabels, toggleGhostMode, toggleFavorite, activeBoardId])
+  }, [onManageLabels, toggleGhostMode, togglePinStore, activeBoardId])
 
   return (
     <>
