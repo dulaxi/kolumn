@@ -71,7 +71,7 @@ export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnam
           className="hidden md:flex w-(--sidebar-w) shrink-0 flex-col gap-3.5 border-r border-[var(--border-default)] bg-[var(--surface-sidebar)] px-2 pb-2"
         >
           {/* Same logo row as Sidebar.jsx expanded: 45px, mark + wordmark */}
-          <div className="flex h-[45px] items-center px-2">
+          <div className="flex h-bar items-center px-2">
             <KolumnLockup text={20} />
           </div>
           <div className="flex flex-col gap-3.5 px-2">

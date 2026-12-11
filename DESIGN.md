@@ -159,6 +159,7 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 | `h-control` (`--spacing-control`) | 28px | the default: `Button` sm / md, header controls, filled `Input`, rows |
 | `h-control-lg` (`--spacing-control-lg`) | 40px | `Button` lg / xl / cta, `Input variant="large"` |
 | `size-control*` | same three | square icon buttons (`ICON_BTN`, `SIDEBAR_ICON_BTN`) |
+| `h-bar` (`--spacing-bar`) | 45px | the bar: sidebar logo row, desktop page header (`min-h-bar`), sidebar footer |
 | `--pad-xs … xl` | 6 / 8 / 12 / 16 / 24px | padding (`Card` sm / md / lg = `--pad-md` / `-lg` / `-xl`) |
 | `--gap-xs … xl` | 8 / 12 / 16 / 28 / 40px | gaps (`Stack` / `Row`) |
 | `--sidebar-w` | 287px | docked sidebar, border-box, 1px edge included; never a literal 287 |
@@ -168,7 +169,7 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 | `--hero-top` | 120 → 156px fluid | space above an inner page's h1 |
 
 A free-form `h-[Npx]` / `min-h-[…rem]` / `size-[…em]` fails the `height`
-guard; the existing ones (the 45px bar, primitive geometry such as `Badge`
+guard; the existing ones (primitive geometry such as `Badge`
 18 and `Kbd` 22, layout floors) are counted in the allow-list with a
 reason. Viewport and percentage heights (`h-[65vh]`) and `max-h-*` caps
 are layout and stay legal. Spacing uses Tailwind's steps (integers and
@@ -609,7 +610,7 @@ Anything else is drift.
 
 - **App chrome** (decided 2026-12-07, `/sandbox/inside-match`, all B —
   claude.ai's signed-in structure, Kolumn's colours):
-  - Sidebar logo row and the desktop page header are **45px** (were 64).
+  - Sidebar logo row and the desktop page header are **45px** (were 64), `h-bar`.
   - Sidebar rows 32px, 14px **w450**, padded 0 4 0 8 (claude.ai's; pick
     29, 2026-12-10, was 6 / 8); section headings 12px **w520 on a 20px
     line in `--text-section-label` (60% ink)** with 12px above (pick 28,
@@ -617,7 +618,7 @@ Anything else is drift.
     no hover fill — the owner's call, unlike claude.ai); their + and sort buttons and the row trash are
     `SIDEBAR_ICON_BTN` (24px). Selected stays `--color-mauve-cream` (identity, not
     structure).
-  - Sidebar footer 45px, hairline top border, 28px controls; the user button
+  - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
   - Menus: 14px radius, 6px padding, 28px rows at px-10 w450, hairline
     dividers inset 10px. Account menu is 272px, headed by the email alone,
@@ -1449,10 +1450,11 @@ page types below).
     collapse (200ms), `BoardSelector`'s name reveal, the Get-started bar,
     the upsell fade and marketing hovers. Move each to a `--dur-*` token
     when its surface is next touched.
-  - **The 45px bar has no token.** Sidebar logo row, page header and
-    sidebar footer each write `h-[45px]` (allow-listed); `SidebarNav` and
-    `WorkspaceDropdown` hand-roll Badge's 18px count pill. Give the bar a
-    `--spacing-*` step and use `Badge`.
+  - **Hand-rolled count pills.** `SidebarNav` and `WorkspaceDropdown`
+    draw the invitation count as an 18px pill without `Badge`'s
+    `min-w-[18px]`, so a "1" is 16.6px wide where `Badge` is 18
+    (measured 2026-12-10). Swapping in `Badge` is a visible change; owner
+    to pick. (The 45px bar is `h-bar` since 2026-12-10.)
   - **The `Switch` thumb ignores reduced motion.** Its 150ms travel
     (`--dur-toggle`) is not in index.css's reduced-motion lists;
     `SegmentedControl`'s thumb opts out with `motion-reduce:`.

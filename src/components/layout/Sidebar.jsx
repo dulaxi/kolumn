@@ -351,7 +351,7 @@ export default function Sidebar() {
         }`}
       >
         {/* Logo — clicks to Home. In the drawer a ✕ sits before it (claude.ai). */}
-        <div className={`flex items-center shrink-0 ${showCollapsed ? 'justify-center px-1 h-12' : isDesktop ? 'px-4 h-[45px]' : 'gap-1 px-2.5 h-12'}`}>
+        <div className={`flex items-center shrink-0 ${showCollapsed ? 'justify-center px-1 h-12' : isDesktop ? 'px-4 h-bar' : 'gap-1 px-2.5 h-12'}`}>
           {!isDesktop && (
             <button
               type="button"

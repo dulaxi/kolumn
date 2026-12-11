@@ -17,7 +17,7 @@ export default function Header() {
   // this slot, bottom-aligned. See headerSlot.jsx.
   if (isDesktop) {
     return (
-      <header className="relative min-h-[45px] shrink-0 bg-[var(--surface-page)] flex items-end">
+      <header className="relative min-h-bar shrink-0 bg-[var(--surface-page)] flex items-end">
         <div ref={slot?.setNode} className="w-full" />
       </header>
     )

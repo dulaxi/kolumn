@@ -36,7 +36,7 @@ export function SidebarListError({ onRetry }) {
 export function SidebarShellError({ onRetry, collapsed }) {
   return (
     <aside className={`fixed top-0 left-0 h-dvh z-40 flex flex-col bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`}>
-      <div className={`flex items-center shrink-0 ${collapsed ? 'justify-center h-12' : 'px-4 h-[45px]'}`}>
+      <div className={`flex items-center shrink-0 ${collapsed ? 'justify-center h-12' : 'px-4 h-bar'}`}>
         {collapsed ? <KolumnLogo size={16} /> : <KolumnLockup text={20} />}
       </div>
       <div className={collapsed ? 'flex justify-center pt-2' : 'px-2 pt-4'}>

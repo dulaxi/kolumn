@@ -39,6 +39,9 @@
   --spacing-control-xs: 24px;
   --spacing-control: 28px;
   --spacing-control-lg: 40px;
+  /* The 45px bar (claude.ai's header height, 2026-12-07): h-bar on the
+     sidebar logo row, the desktop page header and the sidebar footer. */
+  --spacing-bar: 45px;
 
   --radius-*: initial;
   --radius-md: 6px;

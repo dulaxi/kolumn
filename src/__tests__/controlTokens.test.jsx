@@ -89,7 +89,7 @@ describe('declarations()', () => {
 // :root and never in a theme or media block (where one theme or width
 // would silently differ).
 describe('layout token placement', () => {
-  const CONTROL = { '--spacing-control-xs': '24px', '--spacing-control': '28px', '--spacing-control-lg': '40px' }
+  const CONTROL = { '--spacing-control-xs': '24px', '--spacing-control': '28px', '--spacing-control-lg': '40px', '--spacing-bar': '45px' }
   const RHYTHM = {
     '--pad-xs': '6px', '--pad-sm': '8px', '--pad-md': '12px', '--pad-lg': '16px', '--pad-xl': '24px',
     '--gap-xs': '8px', '--gap-sm': '12px', '--gap-md': '16px', '--gap-lg': '28px', '--gap-xl': '40px',
@@ -128,5 +128,23 @@ describe('size-control coverage', () => {
     }
     expect(steps.size).toBeGreaterThan(0)
     for (const step of steps) expect(declarations(css, `--spacing-${step}`), step).toHaveLength(1)
+  })
+})
+
+// The 45px bar (DESIGN.md Tokens → Control heights): one token for the
+// sidebar logo row (and its fallback / loading copies), the desktop page
+// header and the sidebar footer.
+describe('the 45px bar', () => {
+  const read = (p) => readFileSync(join(resolve(__dirname, '..'), p), 'utf8')
+  it.each([
+    'components/layout/Header.jsx',
+    'components/layout/Sidebar.jsx',
+    'components/layout/SidebarBottom.jsx',
+    'components/layout/SidebarFallback.jsx',
+    'components/layout/RouteLoadingShell.jsx',
+  ])('%s uses h-bar, not a literal', (file) => {
+    const src = read(file)
+    expect(src).toMatch(/(?<![\w-])(?:min-)?h-bar(?![\w-])/)
+    expect(src).not.toMatch(/h-\[45px\]/)
   })
 })

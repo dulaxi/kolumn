@@ -60,10 +60,9 @@ const DEFERRED_MARKETING = 'deferred to marketing pass, owner 2026-12-10'
 const CLAUDE_MEASURED = 'claude.ai measured 3/8, owner 2026-12-10'
 const TEXTAREA_LEADING = 'not redundant: the Textarea primitive sets its own leading, so text-footnote alone would be 1px off (Task 6); kept by owner pick 47'
 // Heights outside h-control* (final-review fix I1, 2026-12-10)
-const BAR_45 = 'the 45px bar: sidebar logo row, desktop page header, sidebar footer (DESIGN.md §5, 2026-12-07; was 64). One height in five files; a token is Known debt'
 const PRIMITIVE_18 = 'primitive geometry measured on claude.ai: Badge 18px pill (DESIGN.md §2) / Switch 32×18 track (§5)'
 const KBD_22 = 'Kbd primitive: the 22px key chip (DESIGN.md §5, 2026-12-10)'
-const COUNT_PILL = "hand-rolled count pill at Badge's 18px; should become <Badge> (Known debt)"
+const COUNT_PILL = "hand-rolled 18px count pill: no min-width, so a '1' is 16.6px where <Badge> is 18 (measured 2026-12-10); a swap is visible, owner pick (Known debt)"
 const ICON_BOX = 'w/h pair sizing a glyph or radio, not a control: card tick 18, card icon 22, payment radio 18, 3px dot'
 const FILE_TAG = 'file-type tag on a file tile, 18px (DESIGN.md §5 card files)'
 const LAYOUT_FLOOR = 'layout box, not a control: a fixed frame or a min-height floor for its content'
@@ -163,11 +162,6 @@ export const ALLOW_LIST = [
   { file: 'components/board/cardDetail/CardFiles.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: FILE_TAG },
   ...many('components/landing/HeroAnimation.jsx', 'height', { 'h-[1.05em]': 1, 'min-h-[1.5rem]': 1 }, LANDING_MOCK),
   { file: 'components/layout/FreePlanPill.jsx', rule: 'height', value: 'h-[3px]', count: 1, reason: ICON_BOX },
-  { file: 'components/layout/Header.jsx', rule: 'height', value: 'min-h-[45px]', count: 1, reason: BAR_45 },
-  { file: 'components/layout/RouteLoadingShell.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
-  { file: 'components/layout/Sidebar.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
-  { file: 'components/layout/SidebarBottom.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
-  { file: 'components/layout/SidebarFallback.jsx', rule: 'height', value: 'h-[45px]', count: 1, reason: BAR_45 },
   { file: 'components/layout/SidebarNav.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: COUNT_PILL },
   { file: 'components/layout/WorkspaceDropdown.jsx', rule: 'height', value: 'h-[18px]', count: 2, reason: COUNT_PILL },
   { file: 'components/ui/Badge.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: PRIMITIVE_18 },

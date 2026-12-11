@@ -10,7 +10,7 @@ export default function SidebarBottom({ isDesktop = true, collapsed, showCollaps
 
   return (
     // claude.ai footer (2026-12-07): 45px, hairline top border, 28px controls.
-    <div className={`border-t border-[var(--border-subtle)] ${showCollapsed ? 'px-1 py-2 flex flex-col items-center gap-1' : 'px-2 h-[45px] shrink-0 flex items-center gap-0.5'}`}>
+    <div className={`border-t border-[var(--border-subtle)] ${showCollapsed ? 'px-1 py-2 flex flex-col items-center gap-1' : 'px-2 h-bar shrink-0 flex items-center gap-0.5'}`}>
       <UserMenu variant="sidebar" collapsed={showCollapsed} />
       <NotificationBell
         placement="top"
