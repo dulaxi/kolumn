@@ -52,18 +52,31 @@ export function placeCrumbs(thread, { boards = {}, projects = {} } = {}, { onBac
   return NONE
 }
 
-// The way back's motion marker. The chat page sets it (to its thread id) as
-// it unmounts, whichever way you leave: Esc, the board crumb or the browser's
-// Back. The board panel reads it when it mounts peeking that thread, plays
-// its shrink, and clears it. sessionStorage, so it never outlives the tab.
+// The way back's motion marker: JSON `{ threadId, explicit? }` in
+// sessionStorage (it never outlives the tab).
+// - The chat page writes `{ threadId }` when it mounts for a board chat
+//   opened from the board panel's peek: the entry behind it is that board,
+//   so a browser Back (a POP) is a way back. It must be down before the
+//   board renders; a popstate listener is too late (React 19 renders the
+//   router's transition before a later listener runs).
+// - Esc and the board crumb write `{ threadId, explicit: true }` before
+//   navigating (a push from a deep link counts too).
+// - The board panel, mounting on that thread's peek, plays its shrink if
+//   `explicit` or the navigation was a POP, then always clears the marker.
 export const RETURNING_FROM_CHAT_KEY = 'kolumn:returning-from-chat'
 
-export function markReturningFromChat(threadId) {
-  try { sessionStorage.setItem(RETURNING_FROM_CHAT_KEY, threadId) } catch { /* storage off */ }
+export function markReturningFromChat(threadId, { explicit = false } = {}) {
+  const value = explicit ? { threadId, explicit: true } : { threadId }
+  try { sessionStorage.setItem(RETURNING_FROM_CHAT_KEY, JSON.stringify(value)) } catch { /* storage off */ }
 }
 
 export function readReturningFromChat() {
-  try { return sessionStorage.getItem(RETURNING_FROM_CHAT_KEY) } catch { return null }
+  try {
+    const value = JSON.parse(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY))
+    return value && typeof value.threadId === 'string' ? value : null
+  } catch {
+    return null
+  }
 }
 
 export function clearReturningFromChat() {

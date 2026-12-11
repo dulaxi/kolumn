@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
 import { format } from 'date-fns'
 import { motion } from 'motion/react'
 import { ArrowSquareOut, FolderSimple, Plus, X } from '@phosphor-icons/react'
@@ -81,15 +81,19 @@ export default function BoardPanel({ boardId, onClose }) {
     return () => { live = false; setProjectFiles(0) }
   }, [projectId])
 
-  // Back from the chat page (Esc, its crumb or the browser's Back): the chat
-  // page left a marker naming its thread. Mounting on that thread's peek,
-  // play the shrink once (not under reduced motion). The marker is read in
-  // the initializer (pure, so StrictMode's double call agrees) and consumed
-  // by the mount effect, matched or not, so it never replays.
+  // Back from the chat page: it left a marker naming its thread (see
+  // chatPlaceCrumbs.js). Mounting on that thread's peek, play the shrink once
+  // if the marker is explicit (Esc, the crumb) or this is a POP (the
+  // browser's Back), never under reduced motion. Read in the initializer
+  // (pure, so StrictMode's double call agrees); the mount effect always
+  // clears it, played or not, so it never replays.
   const reducedMotion = useReducedMotion()
-  const [shrinkIn, setShrinkIn] = useState(
-    () => !reducedMotion && !!peekId && readReturningFromChat() === peekId,
-  )
+  const navigationType = useNavigationType()
+  const [shrinkIn, setShrinkIn] = useState(() => {
+    if (reducedMotion || !peekId) return false
+    const returning = readReturningFromChat()
+    return returning?.threadId === peekId && (!!returning.explicit || navigationType === 'POP')
+  })
   useEffect(() => {
     clearReturningFromChat()
   }, [])

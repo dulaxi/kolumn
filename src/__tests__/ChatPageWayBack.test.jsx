@@ -101,7 +101,7 @@ describe('the chat page way back', () => {
     esc()
     expect(where()).toBe(BACK_TO)
     expect(navType()).toBe('PUSH')
-    expect(markerAtMount()).toBe('t1')
+    expect(JSON.parse(markerAtMount())).toEqual({ threadId: 't1', explicit: true })
   })
 
   it('a deep link: the board crumb pushes the same way', () => {
@@ -117,28 +117,23 @@ describe('the chat page way back', () => {
     esc()
     expect(where()).toBe(BACK_TO)
     expect(navType()).toBe('POP')
-    expect(markerAtMount()).toBe('t1')
+    expect(JSON.parse(markerAtMount())).toEqual({ threadId: 't1', explicit: true })
   })
 
-  it("the browser's Back marks the return before the board renders", () => {
-    renderAt('/chat/t1')
-    window.dispatchEvent(new PopStateEvent('popstate'))
-    expect(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY)).toBe('t1')
+  it('opened from the peek, mounting marks the return (not explicit), ready for a browser Back', async () => {
+    fromPeek()
+    await waitFor(() => expect(JSON.parse(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY))).toEqual({ threadId: 't1' }))
   })
 
-  it('a placeless chat never marks a return', () => {
-    useChatStore.setState({ conversations: { t1: thread() } })
+  it('a deep link marks nothing on mount', () => {
     renderAt('/chat/t1')
-    window.dispatchEvent(new PopStateEvent('popstate'))
     expect(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY)).toBeNull()
   })
 
-  it('opened from the peek, the board crumb steps back too', async () => {
-    fromPeek()
-    await waitFor(() => expect(state()).toEqual({ fromBoard: true }))
-    fireEvent.click(screen.getByRole('button', { name: /Launch board/ }))
-    expect(where()).toBe(BACK_TO)
-    expect(navType()).toBe('POP')
+  it('a placeless chat never marks a return, even opened with a rect', () => {
+    useChatStore.setState({ conversations: { t1: thread() } })
+    renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+    expect(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY)).toBeNull()
   })
 
   it('Esc in the empty composer (whitespace counts) goes back', () => {

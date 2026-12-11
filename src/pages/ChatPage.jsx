@@ -101,7 +101,7 @@ export default function ChatPage() {
   }, [fromBoard])
   const goBack = useCallback(() => {
     if (!backToRef.current) return
-    markReturningFromChat(id)
+    markReturningFromChat(id, { explicit: true })
     if (fromBoardRef.current) navigate(-1)
     else navigate(backToRef.current)
   }, [navigate, id])
@@ -124,18 +124,16 @@ export default function ChatPage() {
   }, [backTo, goBack])
 
   // The board panel plays its shrink back when it mounts on this chat's peek
-  // with the return marker set. The marker has to be down BEFORE the board
-  // renders (the panel reads it in its useState initializer), so it is set
-  // as the page is left, not on unmount: goBack sets it for Esc and the
-  // crumb; for the browser's Back, popstate fires before the router
-  // re-renders. Cleared on mount so a stale marker can't match.
+  // with the return marker set (see chatPlaceCrumbs.js). Opened from the
+  // peek, the browser's Back is a way back too, so the marker goes down now,
+  // while still on this page: the panel reads it while rendering, before any
+  // later listener or cleanup could write it. Esc and the crumb write their
+  // own explicit marker in goBack. Any other way in clears a stale one.
   useEffect(() => {
-    if (!backTo) return undefined
-    clearReturningFromChat()
-    const onPop = () => markReturningFromChat(id)
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [backTo, id])
+    if (!backTo) return
+    if (fromBoard) markReturningFromChat(id)
+    else clearReturningFromChat()
+  }, [backTo, fromBoard, id])
 
   // Grow: opened from the board panel's peek, the page starts at the panel's
   // top-left and grows to its own box: one uniform scale (panel width / page

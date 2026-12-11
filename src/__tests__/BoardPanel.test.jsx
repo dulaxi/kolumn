@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { StrictMode } from 'react'
 import { render, screen, fireEvent, within, waitFor, act } from '@testing-library/react'
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, useLocation, createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 vi.mock('../lib/contextFiles', () => ({
   fetchContextFiles: vi.fn().mockResolvedValue({ ok: true, data: [] }),
@@ -12,8 +12,12 @@ vi.mock('../lib/contextFiles', () => ({
 // The board itself is out of scope here; the panel sits over it.
 vi.mock('../components/board/BoardView', () => ({ default: () => <div data-testid="board-view" /> }))
 vi.mock('../components/board/PresenceBar', () => ({ default: () => null }))
+// The real ChatPage rides along for the round trip; its body is out of scope.
+vi.mock('../components/chat/ChatInput', () => ({ default: () => <textarea aria-label="Message" /> }))
+vi.mock('../components/chat/CardRail', () => ({ default: () => null }))
 
 import BoardsPage from '../pages/BoardsPage'
+import ChatPage from '../pages/ChatPage'
 import { useProjectsStore } from '../store/projectsStore'
 import { useAuthStore } from '../store/authStore'
 import { useBoardStore } from '../store/boardStore'
@@ -182,30 +186,74 @@ describe('the board panel', () => {
 
   describe('back from the chat page', () => {
     const KEY = 'kolumn:returning-from-chat'
+    const PEEK = '/boards?board=b1&panel=1&chat=c1'
+    const RECT = { x: 900, y: 80, width: 340, height: 600 }
     const aside = () => screen.getByRole('complementary', { name: 'Board details' })
-    beforeEach(() => sessionStorage.clear())
+    const marker = () => JSON.parse(sessionStorage.getItem(KEY))
 
-    it('plays the entry shrink when the marker matches the peek, and clears it', () => {
+    // A real data router: its navigate(-1) is a POP, the way the browser's
+    // Back reaches /boards (MemoryRouter + a fake popstate never re-renders).
+    function renderRouter(initialEntries, initialIndex = initialEntries.length - 1) {
+      const router = createMemoryRouter(
+        [
+          { path: '/boards', element: <BoardsPage /> },
+          { path: '/chat/:id', element: <ChatPage /> },
+          { path: '*', element: null },
+        ],
+        { initialEntries, initialIndex },
+      )
+      render(<StrictMode><RouterProvider router={router} /></StrictMode>)
+      return router
+    }
+
+    beforeEach(() => {
+      sessionStorage.clear()
       useSettingsStore.setState({ motion: 'full' })
-      sessionStorage.setItem(KEY, 'c1')
-      renderAt('/boards?board=b1&panel=1&chat=c1')
+      useBoardStore.setState({ ensureAllCardsLoaded: vi.fn() })
+    })
+
+    it("the browser's Back (a POP) from a chat opened on the peek plays the shrink, and clears the marker", async () => {
+      const router = renderRouter([PEEK, { pathname: '/chat/c1', state: { fromRect: RECT } }])
+      // Mounting the chat page, opened from the peek, set the marker.
+      await waitFor(() => expect(marker()).toEqual({ threadId: 'c1' }))
+      await act(() => router.navigate(-1))
+      expect(router.state.historyAction).toBe('POP')
       expect(aside().style.opacity).toBe('0')
       expect(aside().style.transform).toContain('scale(1.04)')
       expect(sessionStorage.getItem(KEY)).toBeNull()
     })
 
-    it('not under reduced motion (the marker is still cleared)', () => {
-      useSettingsStore.setState({ motion: 'reduced' })
-      sessionStorage.setItem(KEY, 'c1')
-      renderAt('/boards?board=b1&panel=1&chat=c1')
+    it('Esc on a deep-linked chat (a PUSH, explicit marker) plays the shrink', async () => {
+      renderRouter(['/chat/c1'])
+      await screen.findByRole('heading', { name: 'Sort To do by due date' })
+      expect(sessionStorage.getItem(KEY)).toBeNull()
+      fireEvent.keyDown(window, { key: 'Escape' })
+      expect(aside().style.opacity).toBe('0')
+      expect(sessionStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('a PUSH to the board with a non-explicit marker does not play, and clears it', async () => {
+      const router = renderRouter(['/elsewhere'])
+      sessionStorage.setItem(KEY, JSON.stringify({ threadId: 'c1' }))
+      await act(() => router.navigate(PEEK))
+      expect(router.state.historyAction).toBe('PUSH')
       expect(aside().style.opacity).toBe('')
       expect(sessionStorage.getItem(KEY)).toBeNull()
     })
 
-    it('not for a marker naming another chat', () => {
-      useSettingsStore.setState({ motion: 'full' })
-      sessionStorage.setItem(KEY, 'other')
-      renderAt('/boards?board=b1&panel=1&chat=c1')
+    it('never under reduced motion (the marker is still cleared)', async () => {
+      useSettingsStore.setState({ motion: 'reduced' })
+      const router = renderRouter([PEEK, { pathname: '/chat/c1', state: { fromRect: RECT } }])
+      await waitFor(() => expect(marker()).toEqual({ threadId: 'c1' }))
+      await act(() => router.navigate(-1))
+      expect(aside().style.opacity).toBe('')
+      expect(sessionStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('not for a marker naming another chat', async () => {
+      const router = renderRouter(['/elsewhere'])
+      sessionStorage.setItem(KEY, JSON.stringify({ threadId: 'other', explicit: true }))
+      await act(() => router.navigate(PEEK))
       expect(aside().style.opacity).toBe('')
     })
   })
