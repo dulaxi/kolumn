@@ -22,13 +22,14 @@ import { useAuthStore } from './store/authStore'
 import { applyTheme, pickBootTheme } from './utils/theme'
 import { applyMotion } from './utils/motion'
 import { initObservability } from './lib/observability'
+import { env } from './lib/env'
 
 // Error reporting + product analytics. Both vendor SDKs load lazily inside
 // the facade and swallow their own failures, so a content blocker refusing
 // them costs telemetry and nothing else. Never import a telemetry SDK
 // statically here: ES modules fail atomically, so one blocked request would
 // stop this file executing and leave the user a blank page.
-initObservability()
+initObservability(env)
 
 // Global error handlers — catch unhandled errors and rejections
 window.addEventListener('error', (event) => {

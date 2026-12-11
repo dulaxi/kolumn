@@ -1,5 +1,3 @@
-import { env } from './env'
-
 // One facade for both telemetry SDKs (error reporting + product analytics).
 //
 // WHY THIS SHAPE: every vendor SDK is pulled in with a dynamic `import()`
@@ -15,6 +13,11 @@ import { env } from './env'
 //      clear of words filter lists match (analytics, sentry, tracking, …).
 //   2. Nothing here may throw or reject into the caller. Telemetry going
 //      missing is acceptable; telemetry taking the app down is not.
+//
+// The keys arrive as initObservability()'s argument rather than through a
+// static import of ./env: ErrorBoundary and the logger import this facade,
+// and both sit in the marketing prerender graph, which must never reach
+// env.js (it throws without the Supabase vars during the Node build).
 
 let posthog = null
 let sentry = null
@@ -74,9 +77,10 @@ function withSentry(use) {
 
 /**
  * Start both SDKs. Safe to call once, at boot, before anything is
- * configured — each half no-ops when its keys are absent.
+ * configured — each half no-ops when its keys are absent. `env` is
+ * src/lib/env.js's `env` (main.jsx passes it).
  */
-export function initObservability() {
+export function initObservability(env = {}) {
   if (env.sentryDsn) {
     import('@sentry/react')
       .then((mod) => {

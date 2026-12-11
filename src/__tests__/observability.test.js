@@ -63,13 +63,6 @@ describe('telemetry cannot be blocked into a blank page', () => {
     // Without keys, initObservability() skips both import() calls and this
     // test would pass even with the .catch() handlers deleted. Force the
     // configured path so the rejections are actually raised.
-    vi.doMock('../lib/env', () => ({
-      env: {
-        sentryDsn: 'https://k@o.ingest.sentry.io/1',
-        posthogKey: 'phc_x',
-        posthogHost: 'https://x',
-      },
-    }))
     vi.doMock('posthog-js', () => {
       throw new Error('blocked by client')
     })
@@ -78,7 +71,11 @@ describe('telemetry cannot be blocked into a blank page', () => {
     })
 
     const obs = await import('../lib/observability')
-    obs.initObservability()
+    obs.initObservability({
+      sentryDsn: 'https://k@o.ingest.sentry.io/1',
+      posthogKey: 'phc_x',
+      posthogHost: 'https://x',
+    })
     await new Promise((r) => setTimeout(r, 0))
 
     // Every exported call must survive the SDK never arriving.
@@ -92,9 +89,6 @@ describe('telemetry cannot be blocked into a blank page', () => {
 
   test('calls made before the SDK lands are replayed once it arrives', async () => {
     vi.resetModules()
-    vi.doMock('../lib/env', () => ({
-      env: { sentryDsn: null, posthogKey: 'phc_x', posthogHost: 'https://x' },
-    }))
     const captured = []
     let resolveSdk
     const sdk = new Promise((r) => {
@@ -103,7 +97,7 @@ describe('telemetry cannot be blocked into a blank page', () => {
     vi.doMock('posthog-js', () => sdk)
 
     const obs = await import('../lib/observability')
-    obs.initObservability()
+    obs.initObservability({ sentryDsn: null, posthogKey: 'phc_x', posthogHost: 'https://x' })
 
     // Fired while the SDK is still in flight — must not be lost.
     obs.capture('early_event', { n: 1 })
@@ -123,9 +117,6 @@ describe('telemetry cannot be blocked into a blank page', () => {
 
   test('the pending queue is capped so a blocked SDK cannot grow it forever', async () => {
     vi.resetModules()
-    vi.doMock('../lib/env', () => ({
-      env: { sentryDsn: null, posthogKey: 'phc_x', posthogHost: 'https://x' },
-    }))
     let resolveSdk
     const sdk = new Promise((r) => {
       resolveSdk = r
@@ -133,7 +124,7 @@ describe('telemetry cannot be blocked into a blank page', () => {
     vi.doMock('posthog-js', () => sdk)
 
     const obs = await import('../lib/observability')
-    obs.initObservability()
+    obs.initObservability({ sentryDsn: null, posthogKey: 'phc_x', posthogHost: 'https://x' })
 
     // Simulates a blocked SDK: thousands of events with nothing to flush to.
     for (let i = 0; i < 5000; i++) obs.capture('spam', { i })

@@ -1493,8 +1493,6 @@ page types below).
     `.superpowers/` and emits classes named in prose; add `@source not`.
   - Chat inline `<code>` (`MarkdownRenderer`) keeps its own classes, not
     `INLINE_CODE`; fix with the AI rework.
-  - `lib/env.js` reaches the SSR bundle via ErrorBoundary → observability
-    (pre-existing); the build passes only because `.env.local` exists.
   - Allow-list entries are keyed by file + value, so a move within a file
     is invisible (count-exact limits the risk).
   - The type-role codemod's collapse regex is generic; one-off, don't reuse.
