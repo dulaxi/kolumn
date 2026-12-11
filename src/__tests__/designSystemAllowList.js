@@ -69,8 +69,9 @@ const SEARCH_FOOTER = '⌘K dialog footer bar, 42px (DESIGN.md §5 search dialog
 const BOARD_TILE = "dashboard board tile's 88px preview band (DESIGN.md §5)"
 const MK_FLOOR = 'marketing card / hero min-height, a layout floor; marketing pass'
 const LANDING_MOCK = 'landing mock art: the mock composer line and live carets'
-// Motion literals outside ui/: only the landing page's are left (the rest
-// moved onto named --dur-* tokens, design-debt Task 3, 2026-12-10).
+// Motion literals outside ui/: only the landing page's are left, plus
+// QuickAddBar's (AI, parked: two durations and the pill-bounce keyframes);
+// the rest moved onto named --dur-* tokens (design-debt Task 3, 2026-12-10).
 const LANDING_MOTION = 'landing page art and demo motion; marketing pass'
 // Guard holes closed (design-debt Task 2, 2026-12-10): what each new rule
 // found on day one.

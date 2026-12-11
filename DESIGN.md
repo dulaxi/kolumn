@@ -169,7 +169,7 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 | `--gap-xs … xl` | 8 / 12 / 16 / 28 / 40px | gaps (`Stack` / `Row`) |
 | `--sidebar-w` | 287px | docked sidebar, border-box, 1px edge included; never a literal 287 |
 | `--mk-nav-h` | 68 / 84 (from 640) / 88px (from `nav-desktop`) | marketing nav bar; what sits flush under it uses `top-(--mk-nav-h)` |
-| `--breakpoint-nav-tablet` / `-desktop` | 834 / 1104px | marketing nav breakpoints, the `nav-tablet:` / `nav-desktop:` variants (`@variant nav-desktop` in CSS). JS mirror: `src/constants/breakpoints.js`, pinned by `breakpoints.test.js` |
+| `--breakpoint-nav-tablet` / `-desktop` | 834 / 1104px | marketing nav breakpoints, the `nav-tablet:` / `nav-desktop:` variants (`@variant nav-desktop` in CSS). JS mirror: `src/constants/breakpoints.js`, pinned by `breakpoints.test.js`. Px, so they sort before Tailwind's rem `sm:` … `2xl:`: never mix the two on one property (§11) |
 | `--page-margin` | 32 → 64px fluid | marketing side margin |
 | `--section-gap` | 96 → 128px fluid | marketing section spacing |
 | `--hero-top` | 120 → 156px fluid | space above an inner page's h1 |
@@ -1128,7 +1128,8 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     menu focuses its first row, unless something in it took focus
     (`autoFocus`); a pointer open leaves focus on the trigger. Escape from
     inside returns focus to the trigger; Tab closes the menu and continues
-    from the trigger. No type-ahead.
+    from the trigger, landing where Tab from the trigger would (a closing
+    panel is `inert`, so the browser's Tab skips it). No type-ahead.
   - `Breadcrumb` — 14px; earlier crumbs secondary (primary on hover), "/"
     secondary, the current page primary with `aria-current="page"`;
     `trailing` holds the ⋯ menu at the crumb. The header's border and right
@@ -1501,8 +1502,18 @@ page types below).
     entry says why; clear them as their surfaces are touched.
   - **Landing motion is allow-listed** (`LandingPage`, `HeroAnimation`:
     art and demo timings, `motion` / `motion-js`); tokenise in the
-    marketing pass. The rest of the motion outside `ui/` is on named
-    tokens since 2026-12-10 (Tokens → Motion).
+    marketing pass. So is QuickAddBar's (AI, parked: `duration-300`,
+    `duration-200` and its two arbitrary `pill-bounce` animations);
+    tokenise with the AI rework. The rest of the motion outside `ui/` is
+    on named tokens since 2026-12-10 (Tokens → Motion).
+  - **Px breakpoints sort before Tailwind's rem ones.** `nav-tablet` /
+    `nav-desktop` are declared in px (834 / 1104), Tailwind's `sm` … `2xl`
+    in rem, and Tailwind v4 emits the px media queries first. So on the
+    same property a later `sm:` / `md:` / `lg:` beats `nav-desktop:` even
+    above 1104px (`nav-desktop:px-8 lg:px-4` stays `px-4`). Rule: a
+    property a `nav-*:` variant sets takes only `nav-*:` variants (plus
+    the unprefixed base); never mix them with `sm:` … `2xl:` on it. The
+    other fix, declaring the two in rem (52.125rem / 69rem), is open.
   - **Portalled `Menu.Sub` limits** (no product caller yet): it sits at
     z-50 on `body`, so inside a deliberately nested modal (z-60+) it would
     sit under that modal (Popover's `portal` mode has the same limit); and
@@ -1553,6 +1564,23 @@ page types below).
     renamed to kinds when next touched.
   - `npm run og` must run from the main checkout: in a worktree the font
     requests 403 and the script (correctly) stops.
+  - **Final review of `feat/design-debt` (2026-12-10), triaged as debt:**
+    - Sidebar sort / show `FilterPill` (`Sidebar.jsx`): choosing "Sort by"
+      / "Show" from the keyboard unmounts the focused row, so focus falls
+      to `<body>` and ↑ ↓ stop until the pill is reopened. Fix:
+      `focusFirstRow` after the pane switch. Predates the branch, but menus
+      now promise arrow keys.
+    - ↓ on the trigger of an already-open (mouse-opened) menu does nothing
+      (`Popover.jsx` `onAnchorKeyDown`); APG says it focuses the first row.
+    - The custom breakpoints emit inert `.container` steps;
+      `breakpoints.test.js` misses `@media (width >= …)` literals (so they
+      escape the breakpoint ban); `redundantLeading.test.js` hard-codes
+      `--spacing` as 4px.
+    - Three classes Task 4 removed as dead were author intent: the phone
+      header's 32px buttons, the filter panels' 160px width and the
+      assignee picker's 224px width. Offer them to the owner as picks.
+    - `tailwind-merge` was copied into the parent checkout's
+      `node_modules` by hand; run `npm ci` there after the merge.
 
 ### Closed by the design-system foundation (2026-12-09 → 12-10)
 
@@ -1568,6 +1596,10 @@ Each is now enforced by a guard, so it cannot come back unnoticed:
   2026-12-10 design-debt pass also: `leading-*` overrides of a role,
   literal spacing / weight / timing in style objects, framer-motion
   timings and `src/**/*.css` outside the token blocks (same allow-list).
+- `cn()`'s scale lists drifting from `@theme` (a new `--text-*` role or
+  `--radius-*` step cn doesn't know breaks every primitive's className
+  merge) → `cnThemeSync.test.js` pins them, both directions, across every
+  `@theme` block.
 - Hand-rolled form controls, rows, tiles, tabs, meters, breadcrumbs, code
   blocks → the `ui/` primitives (Task 6 / 6b).
 - Scattered backdrops → `--overlay-backdrop`; scattered widths → `--sidebar-w`
