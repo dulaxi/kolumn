@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CaretDown, Check, Cube, CubeFocus, MagnifyingGlass, Plus, UsersThree } from '@phosphor-icons/react'
 import Tooltip from '../ui/Tooltip'
+import Badge from '../ui/Badge'
 
 import { useWorkspacesStore } from '../../store/workspacesStore'
 import { resolveWorkspaceColor } from '../../constants/colors'
 import { OVERLAY_EXIT_MS } from '../../constants/motion'
 import WorkspaceCreateModal from '../workspace/WorkspaceCreateModal'
 
-const ROW_BASE = 'flex items-center h-8 rounded-lg text-body transition-colors duration-(--dur-hover-mid) overflow-hidden'
+const ROW_BASE = 'flex items-center h-8 rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
 
 // All workspaces render with the Cube glyph; identity is via color.
 // resolveWorkspaceColor handles both new (color-name) and legacy
@@ -264,9 +265,7 @@ export default function WorkspaceDropdown({
           </span>
           <span className="truncate flex-1">Manage workspaces</span>
           {invitationCount > 0 && (
-            <span className="inline-flex items-center h-[18px] text-micro font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
-              {invitationCount}
-            </span>
+            <Badge className="shrink-0">{invitationCount}</Badge>
           )}
         </button>
         <button
@@ -307,9 +306,7 @@ export default function WorkspaceDropdown({
             <>
               <span className="truncate flex-1 text-left">{triggerLabel}</span>
               {invitationCount > 0 && (
-                <span className="inline-flex items-center h-[18px] text-micro font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full shrink-0">
-                  {invitationCount}
-                </span>
+                <Badge className="shrink-0">{invitationCount}</Badge>
               )}
               <CaretDown size={16} className="text-[var(--text-secondary)] shrink-0" />
             </>

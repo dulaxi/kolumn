@@ -119,7 +119,6 @@ const DURATIONS = [
   '--dur-skeleton-wait',
   '--dur-skeleton-breathe',
   // Outside ui/ (design debt, 2026-12-10; one per kind + value + easing)
-  '--dur-hover-mid',
   '--dur-hover-long',
   '--dur-layout',
   '--dur-expand',

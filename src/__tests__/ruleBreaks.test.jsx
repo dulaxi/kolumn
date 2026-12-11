@@ -74,7 +74,8 @@ describe('Task 8b rule-break fixes and calls', () => {
     const tooltip = ALLOW_LIST.find((e) => e.file === 'components/ui/Tooltip.jsx' && e.value === 'py-[3px]')
     expect(tooltip.reason).toBe('claude.ai measured 3/8, owner 2026-12-10')
     const deferred = ALLOW_LIST.filter((e) => e.reason === 'deferred to marketing pass, owner 2026-12-10')
-    expect(deferred.reduce((n, e) => n + e.count, 0)).toBe(17)
+    // The 17 landing-art colours went onto tokens (Task 5, owner pick 4).
+    expect(deferred).toEqual([])
   })
 })
 

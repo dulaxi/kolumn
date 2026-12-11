@@ -54,7 +54,7 @@ export default function SidebarBoardItem({
   return (
     <div
       onClick={() => onSelect?.(board.id)}
-      className={`touch-row flex items-center justify-between w-full h-8 pl-2 pr-1 rounded-lg text-body font-[450] transition-colors duration-(--dur-hover-mid) group cursor-pointer overflow-hidden relative ${
+      className={`touch-row flex items-center justify-between w-full h-8 pl-2 pr-1 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover group cursor-pointer overflow-hidden relative ${
         active
           ? 'text-[var(--text-primary)] bg-[var(--color-mauve-cream)]'
           : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'

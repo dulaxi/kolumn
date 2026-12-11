@@ -92,6 +92,11 @@ The one table per scale. Values are read from `src/index.css` (`@theme` and
 the light / dark vars); a change goes in both places. The sections after this
 say *why* and *where*; this one says *what*.
 
+Tailwind drops an `@theme` var that no scanned file uses. A token only the
+catalog (`/sandbox/system`) shows — `--color-walnut` today — goes in
+index.css's `@theme static { … }` block, which is always emitted; never keep
+one alive by naming it in a string somewhere.
+
 ### Type roles
 
 Class carries its own line height. Faces: `--font-sans` Inter Variable,
@@ -230,6 +235,7 @@ fill or border; use `--ink` / `--ink-soft`.
 | `--shadow-overlay` | `0 8px 24px` ink .12 + `0 2px 6px` .08 | `0 8px 24px` black .32 + `0 2px 6px` .20 | Menus, popovers, toasts |
 | `--overlay-ring` | inset 1px ink .08 | inset 1px white .05 | Edge of every floating surface (no outline) |
 | `--overlay-backdrop` | black .40 | black .40 | Dim behind a modal or sheet; no blur |
+| `--overlay-scrim-soft` | black .10 | black .10 | QuickAdd's lighter dim only: the cards being typed land on the board behind it (owner pick 3, 2026-12-10) |
 | `--chat-input-shadow` | `0 4px 20px` black .035 + 1px `--border-default` | same | Every composer, never changes on hover or focus |
 | `--focus-halo` | `0 0 6px 1px` blue .12 | same | Soft glow beside a focus edge |
 | `--focus-halo-danger` | `0 0 6px 1px` `#A42528` .22 | `0 0 6px 1px` `#F49090` .22 | Halo on an invalid field |
@@ -251,7 +257,7 @@ names a `--dur-*` token (no Tailwind 150ms default).
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track |
+| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track; and the sidebar, workspace-dropdown, workspace-sidebar and icon-picker rows (owner pick 5, 2026-12-10: was 75ms, standard ease) |
 | `--dur-toggle` | 150ms | A control's moving part: `Switch` and `SegmentedControl` thumbs, `FilterPill` caret |
 | `--dur-overlay-in` / `-out` | 150 / 120ms | Popover, menu, tooltip |
 | `--dur-modal-in` / `-out` | 200 / 150ms | Modal panel and backdrop |
@@ -267,18 +273,17 @@ names a `--dur-*` token (no Tailwind 150ms default).
 motion — hover, toggle, overlay, drawer, layout, expand, reveal, crossfade,
 … — never for the surface that uses it. Same kind + same value + same
 easing → one shared token; add a token only when the kind, the value or the
-easing differs (a second token of a kind gets a qualifier: `--dur-hover-mid`,
+easing differs (a second token of a kind gets a qualifier: `--dur-hover-long`,
 `--dur-reveal-fade`). Some older `ui/` tokens predate the rule and still
 carry a surface name (`--dur-modal-*`, `--dur-editor-in`,
 `--dur-greeting-in`, `--dur-skeleton-*`); rename them when next touched.
 
 Outside `ui/` (2026-12-10): today's values, merged by that rule. Folding any
-of them into a `ui/` token (75 → 60ms rows, say) changes a value, so it is
-an owner pick, not a cleanup.
+of them into a `ui/` token changes a value, so it is an owner pick, not a
+cleanup (the 75ms sidebar rows were folded into `--dur-hover` that way, pick 5).
 
 | Token | Value | Kind · use |
 |---|---|---|
-| `--dur-hover-mid` | 75ms (standard ease) | Hover · sidebar, workspace-sidebar and icon-picker rows |
 | `--dur-hover-long` | 150ms (standard ease) | Hover · marketing cards (blog, customers, tutorials) |
 | `--dur-layout` | 200ms (standard ease) | Layout · the shell resizes: desktop sidebar width + main column margin |
 | `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer |
@@ -491,7 +496,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Small things on the scale:* colour swatches and skeleton lines are
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
-    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42).
+    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). The one exception is QuickAdd's composer, which dims 10% with `--overlay-scrim-soft` so the board it writes to stays readable (owner pick 3).
   - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
     icon; the names are in an ordinary menu ("On this board now"), each
     with a 20px avatar in their picked colour (hash colour otherwise).
@@ -1056,7 +1061,9 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   sans secondary. One per key.
 - **`Badge`** — 18px pill, 11px w500 sans. `neutral` (`--fill-secondary`
   / secondary text) or `accent` (`--label-blue-bg` / `--text-accent`, the
-  upsell blue). For text rows; on an icon it is a dot (§2).
+  upsell blue). For text rows; on an icon it is a dot (§2). At least 18px
+  wide, so a one-digit count is a circle; the sidebar's and workspace
+  dropdown's invitation counts use it (owner pick 7, 2026-12-10).
 - **`ListRow`** — 32px min, 8px radius, 16px ink icon, 14px title, 12px
   secondary description, secondary trailing slot. A button only with
   `onClick` (hover `--fill-ghost-hover`); `selected` = mauve-cream, kept on
@@ -1469,14 +1476,13 @@ page types below).
   catches Clash Grotesk too). **Allowed, not drift:** the landing demo
   tiles draw *other* apps (an email client, a notes app), so their whites,
   greys and Google-blue avatar are illustration colours, not Kolumn tokens.
-  **Still open, owner to decide:**
-  - QuickAdd's 10% scrim vs every other backdrop's 40% (`--overlay-backdrop`).
-  - **Landing art colours** (owner pick 44: **later**, 2026-12-10, "deferred
-    to a marketing pass"): HeroAnimation (10), LandingPage (6) and
-    FeaturePage (1) still draw shadows and ink with raw `rgba(27,27,24,…)` /
-    `rgba(0,0,0,.035)` values. Allow-listed in `designSystemAllowList.js`;
-    map them to tokens in that pass, with a before/after of the landing page.
-    This is the main group left in the allow-list.
+  Kolumn's own landing art — the hero animation's cursor, composer, lifted
+  card, browser stage, outro scrim and CTA, the demo tiles, sign-up card,
+  hero frame and the feature page's command box — is on tokens since owner
+  pick 4 (2026-12-10): soft shadows → `--shadow-raised`, lifted / CTA →
+  `--shadow-overlay`, stage → `--shadow-dialog`, composer →
+  `--chat-input-shadow`, scrim → mauve-cream 65%.
+  **Still open:**
   - **Guards read literals only.** A style object built by spread or by a
     function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`) is not
     scanned, so a raw value can hide there. Likewise a framer-motion
@@ -1497,11 +1503,6 @@ page types below).
     art and demo timings, `motion` / `motion-js`); tokenise in the
     marketing pass. The rest of the motion outside `ui/` is on named
     tokens since 2026-12-10 (Tokens → Motion).
-  - **Hand-rolled count pills.** `SidebarNav` and `WorkspaceDropdown`
-    draw the invitation count as an 18px pill without `Badge`'s
-    `min-w-[18px]`, so a "1" is 16.6px wide where `Badge` is 18
-    (measured 2026-12-10). Swapping in `Badge` is a visible change; owner
-    to pick. (The 45px bar is `h-bar` since 2026-12-10.)
   - **OG images will drift.** `public/og/*.png` were drawn before the type and
     radius changes; the next `npm run og` will change them. Regenerate on
     purpose and review.

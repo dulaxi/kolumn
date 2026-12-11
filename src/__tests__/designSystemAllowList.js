@@ -56,13 +56,11 @@ const TRANSCRIPT = 'meeting-transcript app mock on the landing page: its UI colo
 const GMAIL = "Gmail mock on the landing page: Gmail's UI colours and the highlight on the extracted text"
 const GOOGLE = "Google 'G' logo brand colours (sign-in button)"
 // Owner decisions (Task 7 pick sheet 2, 2026-12-10)
-const DEFERRED_MARKETING = 'deferred to marketing pass, owner 2026-12-10'
 const CLAUDE_MEASURED = 'claude.ai measured 3/8, owner 2026-12-10'
 const TEXTAREA_LEADING = 'not redundant: the Textarea primitive sets its own leading, so text-footnote alone would be 1px off (Task 6); kept by owner pick 47'
 // Heights outside h-control* (final-review fix I1, 2026-12-10)
 const PRIMITIVE_18 = 'primitive geometry measured on claude.ai: Badge 18px pill (DESIGN.md §2) / Switch 32×18 track (§5)'
 const KBD_22 = 'Kbd primitive: the 22px key chip (DESIGN.md §5, 2026-12-10)'
-const COUNT_PILL = "hand-rolled 18px count pill: no min-width, so a '1' is 16.6px where <Badge> is 18 (measured 2026-12-10); a swap is visible, owner pick (Known debt)"
 const ICON_BOX = 'w/h pair sizing a glyph or radio, not a control: card tick 18, card icon 22, payment radio 18, 3px dot'
 const FILE_TAG = 'file-type tag on a file tile, 18px (DESIGN.md §5 card files)'
 const LAYOUT_FLOOR = 'layout box, not a control: a fixed frame or a min-height floor for its content'
@@ -110,20 +108,16 @@ export const ALLOW_LIST = [
   { file: 'utils/toast.js', rule: 'type-size', value: 'fontSize', count: 2, reason: TOAST },
 
   // ---- colour ------------------------------------------------------
-  { file: 'components/board/QuickAddBar.jsx', rule: 'colour', value: 'bg-black/10', count: 1, reason: AI },
   ...many('components/klay/engine.js', 'colour', { '#1A5DBA': 1, '#1B1B18': 1, '#2E4F7A': 1, '#33303B': 1, '#5B8FD1': 1, '#5C5C57': 1, '#617023': 1, '#8BA32E': 1, '#8F8088': 1, '#A8969E': 1, '#C2566E': 1, '#C27A4A': 1, '#C2D64A': 1, '#C4BFB8': 1, '#D4A843': 1, '#DCEBF9': 1, '#E0DBD5': 1, '#EDEFE2': 1, '#FDFBF7': 1 }, KLAY),
   ...many('components/landing/HeroAnimation.jsx', 'colour', { '#28C840': 1, '#FEBC2E': 1, '#FF5F57': 1 }, TRAFFIC_LIGHTS),
-  ...many('components/landing/HeroAnimation.jsx', 'colour', { '#D4B8C8': 1, 'rgba(0,0,0,0.035)': 1, 'rgba(0,0,0,0.25)': 1, 'rgba(224,219,213,0.6)': 1, 'rgba(244, 234, 240, 0.65)': 1, 'rgba(27,27,24,0.04)': 1, 'rgba(27,27,24,0.12)': 1, 'rgba(27,27,24,0.22)': 1, 'rgba(27,27,24,0.35)': 1, 'rgba(27,27,24,0.9)': 1 }, DEFERRED_MARKETING),
   ...many('components/layout/KolumnLogo.jsx', 'colour', { '#8BA32E': 1, '#C2D64A': 2 }, LOGO),
   ...many('constants/colors.js', 'colour', { '#1B1B18': 2, '#5C5C57': 2, '#7A5C44': 2, '#8B7355': 2, '#8E8E89': 2, '#A8969E': 2, '#A8BA32': 2, '#C27A4A': 2, '#C2D64A': 2, '#D4A843': 2, '#E0DBD5': 2, '#E8E2DB': 2 }, PROFILE_SWATCH),
   ...many('constants/colors.js', 'colour', { '#6B4D38': 1, '#7A5C44': 1, '#8B7355': 1, '#A8969E': 1, '#C27A4A': 1, '#C2D64A': 1, '#CEBDAD': 1, '#D1C7BB': 1, '#D1C7CB': 1, '#D4A843': 1, '#D6DAC1': 1, '#D8CABD': 1, '#DAC3B3': 1, '#DCD5BA': 1 }, WORKSPACE_SWATCH),
   ...many('pages/LandingPage.jsx', 'colour', { '#1A73E8': 1, '#202124': 3, '#5F6368': 6, '#8BA32E': 2, '#E8E8E8': 2, 'bg-white': 1, 'rgba(200, 160, 200, ${alpha * 0.4})': 1, 'text-white': 1 }, GMAIL),
-  ...many('pages/LandingPage.jsx', 'colour', { '#1B1B18': 2, 'rgba(0,0,0,0.02)': 1, 'rgba(0,0,0,0.04)': 1, 'rgba(27, 27, 24, 0.10)': 1, 'rgba(27,27,24,0.04)': 1 }, DEFERRED_MARKETING),
   ...many('pages/LandingPage.jsx', 'colour', { '#1D1C1D': 3, '#5F6368': 2, '#616061': 2, '#8BA32E': 1, '#E8E4DD': 1, '#E8E8E8': 2, '#F2F4F7': 1, 'bg-white': 2, 'rgba(27,27,24,0.04)': 1 }, SLACK),
   ...many('pages/LandingPage.jsx', 'colour', { '#1D1C1D': 4, '#5F6368': 1, '#616061': 2, '#E03B3B': 3, '#E8E8E8': 2, 'bg-white': 1 }, TRANSCRIPT),
   ...many('pages/LandingPage.jsx', 'colour', { '#28C840': 4, '#FEBC2E': 4, '#FF5F57': 4 }, TRAFFIC_LIGHTS),
   ...many('pages/LandingPage.jsx', 'colour', { '#34A853': 1, '#4285F4': 1, '#EA4335': 1, '#FBBC05': 1 }, GOOGLE),
-  { file: 'pages/marketing/FeaturePage.jsx', rule: 'colour', value: 'rgba(0,0,0,0.035)', count: 1, reason: DEFERRED_MARKETING },
 
   // ---- leading -----------------------------------------------------
   { file: 'components/board/InlineCardEditor.jsx', rule: 'leading', value: 'leading-[18px]', count: 1, reason: TEXTAREA_LEADING },
@@ -156,8 +150,6 @@ export const ALLOW_LIST = [
   { file: 'components/board/cardDetail/CardFiles.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: FILE_TAG },
   ...many('components/landing/HeroAnimation.jsx', 'height', { 'h-[1.05em]': 1, 'min-h-[1.5rem]': 1 }, LANDING_MOCK),
   { file: 'components/layout/FreePlanPill.jsx', rule: 'height', value: 'h-[3px]', count: 1, reason: ICON_BOX },
-  { file: 'components/layout/SidebarNav.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: COUNT_PILL },
-  { file: 'components/layout/WorkspaceDropdown.jsx', rule: 'height', value: 'h-[18px]', count: 2, reason: COUNT_PILL },
   { file: 'components/ui/Badge.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: PRIMITIVE_18 },
   { file: 'components/ui/Kbd.jsx', rule: 'height', value: 'h-[22px]', count: 1, reason: KBD_22 },
   { file: 'components/ui/Switch.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: PRIMITIVE_18 },

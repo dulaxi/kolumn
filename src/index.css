@@ -118,7 +118,18 @@
   --color-red-dark: #9C2929;
   --color-honey: #D4A843;
   --color-honey-wash: #F5EDCF;
+}
+
+/* Theme vars that no utility or var() in a scanned file names yet.
+   Tailwind drops an unused @theme var; `static` keeps it, so the catalog
+   (/sandbox/system builds its var() names at runtime) still shows it and
+   the dark override below has a light base. The block sits mid-palette so
+   the catalog, which lists tokens in file order, keeps its order. */
+@theme static {
   --color-walnut: #8B7355;
+}
+
+@theme {
   --color-bark: #7A5C44;
   --color-olive: #A8BA32;
   --color-mauve: #A8969E;
@@ -176,7 +187,6 @@
      round 1). Named for the KIND of motion, never the surface: one token
      per kind + value + easing; a new one only when one of the three
      differs (DESIGN.md Tokens → Motion). Today's values, unchanged. */
-  --dur-hover-mid: 75ms;       /* hover, colour, standard ease: sidebar / workspace / icon-picker rows */
   --dur-hover-long: 150ms;     /* hover, colour (+1px lift), standard ease: marketing cards */
   --dur-layout: 200ms;         /* layout: the shell resizes (sidebar width + main column margin) */
   --dur-expand: 300ms;         /* expand, with --ease-decelerate: a box grows to its new extent (progress fill, FAQ answer) */
@@ -280,6 +290,9 @@ html, body {
   --shadow-settings: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
   /* The dim behind a modal (pick 24): 40% black, both themes. */
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
+  /* QuickAdd's lighter dim (owner pick 3, 2026-12-10): 10% black, both
+     themes — the cards being typed land on the board behind it. */
+  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   /* Menu separator (pick 20): 10% ink. */
   --border-divider: rgba(27, 27, 24, 0.10);
   --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.08);
@@ -410,6 +423,7 @@ html, body {
   --shadow-dialog: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --shadow-settings: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
+  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   --border-divider: rgba(240, 237, 232, 0.10);
   --surface-page: #1C1B19;
   --surface-board: #1C1B19;

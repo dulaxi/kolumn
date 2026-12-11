@@ -13,12 +13,6 @@ export const TOKENS = (() => {
   return map
 })()
 
-// Tailwind only emits an @theme variable that some scanned file mentions.
-// The catalog builds its var() names at runtime, so a token no app file
-// uses would show as blank — the docs/ mockups used to keep these alive
-// until index.css's `@source not "../docs"`. Name them here.
-export const CATALOG_ONLY_TOKENS = ['--color-walnut']
-
 const COLOUR_VALUE = /^(#|rgba?\(|hsla?\(|color-mix\()/
 
 export function isColour(value) {

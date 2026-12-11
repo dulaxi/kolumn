@@ -479,7 +479,7 @@ export default function Sidebar() {
                 <NavLink
                   to="/boards"
                   className={({ isActive }) =>
-                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-(--dur-hover-mid) overflow-hidden ${
+                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden ${
                       isActive
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                         : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'

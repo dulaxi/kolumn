@@ -98,11 +98,11 @@ const OUTRO_TEXT = 'A kanban that’s still actually a kanban.'
 /* macOS-style arrow cursor — original SVG, single drop-shadow. */
 function Cursor() {
   return (
-    <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))' }}>
+    <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ filter: 'drop-shadow(0 1px 2px var(--color-mist))' }}>
       <path
         d="M3 2.5 L3 21 L7.5 17 L10 23.5 L13 22.5 L10.5 16 L17 16 Z"
         fill="white"
-        stroke="rgba(27,27,24,0.9)"
+        stroke="var(--text-primary)"
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
@@ -115,7 +115,7 @@ function CollapsedPill() {
   return (
     <div className="flex items-center gap-1 h-12 px-2 rounded-menu bg-[var(--surface-card)] border border-[var(--color-mist)]">
       <div className="flex items-center justify-center w-9 h-9 rounded-full">
-        <Sparkle size={20} weight="fill" className="text-[#D4B8C8]" />
+        <Sparkle size={20} weight="fill" className="text-[var(--accent-sparkle)]" />
       </div>
       <div className="w-px h-5 bg-[var(--border-default)]" />
       <div className="flex items-center justify-center w-9 h-9 rounded-full">
@@ -127,13 +127,13 @@ function CollapsedPill() {
 
 /* Expanded composer — exact size + chrome of QuickAddBar.jsx.
    Real: outer wrapper `w-full max-w-2xl px-4` ⇒ inner composer width
-   tops out at 672 − 32 = 640px. Shadow values copied verbatim from
-   the source so it reads identical. */
+   tops out at 672 − 32 = 640px. Its shadow is the composer token
+   (--chat-input-shadow) the real one uses. */
 function ExpandedComposer({ typed, showCaret }) {
   return (
     <div
       className="flex flex-col bg-[var(--surface-card)] rounded-sheet border border-transparent w-[640px]"
-      style={{ boxShadow: '0 0.25rem 1.25rem rgba(0,0,0,0.035), 0 0 0 0.5px rgba(224,219,213,0.6)' }}
+      style={{ boxShadow: 'var(--chat-input-shadow)' }}
     >
       <div className="flex flex-col m-3.5 gap-3">
         {/* Single-line: long typed strings never wrap to a second row;
@@ -275,7 +275,7 @@ const DemoCard = forwardRef(function DemoCard({
         zIndex: lifted ? 30 : 1,
         position: 'relative',
         boxShadow: lifted
-          ? '0 12px 32px -8px rgba(27,27,24,0.22)'
+          ? 'var(--shadow-overlay)'
           : undefined,
       }}
       transition={{
@@ -858,7 +858,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
               ref={stageRef}
               className="flex flex-col h-full w-full rounded-lg overflow-hidden bg-[var(--surface-page)] relative"
               style={{
-                boxShadow: '0 1px 0 0 rgba(27,27,24,0.04), 0 12px 32px -10px rgba(27,27,24,0.12)',
+                boxShadow: 'var(--shadow-dialog)',
                 transformOrigin: '0 0',
               }}
               animate={{ scale: stageScale, x: stageX, y: stageY }}
@@ -1009,7 +1009,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
             // Lighter scrim than a full overlay — cards visibly slide
             // into In Progress behind the text. 0.55 keeps the dark-ink
             // caption legible while letting motion peek through.
-            style={{ backgroundColor: 'rgba(244, 234, 240, 0.65)' }}
+            style={{ backgroundColor: 'color-mix(in srgb, var(--color-mauve-cream) 65%, transparent)' }}
           >
             {/* Brand lockup — bookends the phase-0 placement (top: 25%) */}
             <motion.div
@@ -1039,7 +1039,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.45, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   className="inline-flex items-center gap-2 px-5 h-11 rounded-full bg-[var(--ink)] text-[var(--surface-card)] text-body font-medium tracking-tight"
-                  style={{ boxShadow: '0 8px 24px -8px rgba(27,27,24,0.35)' }}
+                  style={{ boxShadow: 'var(--shadow-overlay)' }}
                 >
                   Try Kolumn
                   <ArrowUp size={16} style={{ transform: 'rotate(45deg)' }} />

@@ -224,7 +224,6 @@ describe('A · global details', () => {
   })
 
   test('motion outside ui/ runs on kind-named tokens at today’s values', () => {
-    expect(theme('--dur-hover-mid')).toBe('75ms')
     expect(theme('--dur-hover-long')).toBe('150ms')
     expect(theme('--dur-layout')).toBe('200ms')
     expect(theme('--dur-expand')).toBe('300ms')
@@ -243,7 +242,7 @@ describe('A · global details', () => {
     // Inside the outside-ui/ block no two durations repeat a value (a repeat is a merge).
     const block = css.slice(css.indexOf('/* Motion outside ui/'), css.indexOf('}', css.indexOf('/* Motion outside ui/')))
     const vals = [...block.matchAll(/--dur-[\w-]+: ([^;]+);/g)].map((m) => m[1])
-    expect(vals.length).toBe(8)
+    expect(vals.length).toBe(7) // --dur-hover-mid folded into --dur-hover (owner pick 5)
     expect(new Set(vals).size).toBe(vals.length)
     // The surface-named tokens are gone.
     expect(css).not.toMatch(/--dur-(row|sidebar|filter-[\w-]+|progress|upsell-fade|card-hover|disclosure):/)
