@@ -45,21 +45,21 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
     <>
       {/* claude.ai account menu (2026-12-07): the email alone heads the
           menu — the name is already on the button that opened it. */}
-      <p className="px-2.5 pt-1 pb-1.5 text-[13px] leading-[17px] text-[var(--text-muted)] truncate">
+      <p className="px-2.5 pt-1 pb-1.5 text-footnote text-[var(--text-muted)] truncate">
         {profile?.email || profile?.display_name || ''}
       </p>
-      <Menu.Item icon={<Gear size={16} />} onSelect={() => { setOpen(false); window.dispatchEvent(new CustomEvent('kolumn:open-settings')) }}>
+      <Menu.Item icon={<Gear />} onSelect={() => { setOpen(false); window.dispatchEvent(new CustomEvent('kolumn:open-settings')) }}>
         Settings
       </Menu.Item>
       <Menu.Item
-        icon={<Keyboard size={16} />}
+        icon={<Keyboard />}
         shortcut="?"
         onSelect={() => { setOpen(false); window.dispatchEvent(new CustomEvent('kolumn:open-shortcuts')) }}
       >
         Keyboard shortcuts
       </Menu.Item>
       <Menu.Divider />
-      <Menu.Item icon={<SignOut size={16} />} onSelect={handleSignOut}>
+      <Menu.Item icon={<SignOut />} onSelect={handleSignOut}>
         Sign out
       </Menu.Item>
     </>
@@ -90,7 +90,7 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
           >
             {avatar}
             {!collapsed && (
-              <span className="text-sm font-[450] text-[var(--text-primary)] truncate flex-1 min-w-0">
+              <span className="text-body font-[450] text-[var(--text-primary)] truncate flex-1 min-w-0">
                 {profile?.display_name || 'User'}
               </span>
             )}

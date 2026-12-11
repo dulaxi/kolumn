@@ -10,7 +10,7 @@ export default function BoardPreview({ columns, size = 'sm' }) {
     <div className={`flex gap-2 overflow-x-auto ${compact ? 'p-3' : 'p-5'}`}>
       {columns.map((col) => (
         <div key={col.title} className={`flex flex-col gap-1.5 shrink-0 ${compact ? 'w-24' : 'w-40'}`}>
-          <p className={`font-mono uppercase tracking-wide text-[var(--text-muted)] truncate text-[11px]`}>
+          <p className={`font-mono uppercase tracking-wide text-[var(--text-muted)] truncate text-micro leading-[inherit]`}>
             {col.title}
           </p>
           <div className="flex flex-col gap-1.5">
@@ -20,7 +20,7 @@ export default function BoardPreview({ columns, size = 'sm' }) {
                 className={`bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg ${compact ? 'h-5 px-1.5' : 'h-8 px-2.5 flex items-center'}`}
               >
                 {!compact && (
-                  <span className="text-[11px] text-[var(--text-secondary)] truncate">{card}</span>
+                  <span className="text-micro leading-[inherit] text-[var(--text-secondary)] truncate">{card}</span>
                 )}
               </div>
             ))}

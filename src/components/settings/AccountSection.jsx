@@ -36,7 +36,7 @@ export default function AccountSection({ onClose }) {
     <>
       <SettingsSection title="Account">
         <SettingsRow title="Email">
-          <span className="text-sm text-[var(--text-secondary)]">{email}</span>
+          <span className="text-body text-[var(--text-secondary)]">{email}</span>
         </SettingsRow>
         <SettingsRow title="Password" description="Set a new password for your account.">
           <Button variant="secondary" size="sm" onClick={() => { onClose(); navigate('/update-password') }}>

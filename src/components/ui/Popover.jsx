@@ -24,12 +24,12 @@ const ORIGIN = {
   'top-end':      'origin-bottom-right',
 }
 
-const PANEL_VISUAL =
-  // claude.ai menu structure (2026-12-07): r14, p6, no border — an inset
-  // ring + a theme-aware shadow (DESIGN.md §4).
-  'z-50 min-w-[200px] p-1.5 ' +
-  'bg-[var(--surface-popover)] rounded-[14px] ' +
+// claude.ai menu structure (2026-12-07): r14, p6, no border — an inset
+// ring + a theme-aware shadow (DESIGN.md §4). Menu.Sub's panel shares it.
+export const PANEL_SURFACE =
+  'p-1.5 bg-[var(--surface-popover)] rounded-menu ' +
   'shadow-[var(--overlay-ring),var(--shadow-overlay)]'
+const PANEL_VISUAL = `z-50 min-w-[200px] ${PANEL_SURFACE}`
 
 export default function Popover({
   open,
@@ -88,6 +88,9 @@ export default function Popover({
     if (!open || !closeOnEscape) return
     const onKey = (e) => {
       if (e.key === 'Escape') {
+        // An open Menu.Sub inside this panel takes this Escape (it closes
+        // only itself and hands focus back to its row).
+        if (panelRef.current?.querySelector('[data-submenu-open]')) return
         e.stopPropagation()
         // Blur whatever is focused (typically the trigger button) so the
         // keyboard-modality flip from Escape doesn't surface a :focus-visible
@@ -185,7 +188,7 @@ export default function Popover({
     <>
       <div
         aria-hidden="true"
-        className={mergeClassNames('fixed inset-0 z-50 bg-black/50', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
+        className={mergeClassNames('fixed inset-0 z-50 bg-[var(--overlay-backdrop)]', exiting ? 'animate-sheet-scrim-out' : 'animate-sheet-scrim-in')}
       />
       <div
         ref={panelRef}
@@ -194,7 +197,7 @@ export default function Popover({
         data-sheet
         className={mergeClassNames(
           'fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto',
-          'rounded-t-[14px] bg-[var(--surface-popover)] px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]',
+          'rounded-t-menu bg-[var(--surface-popover)] px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]',
           'shadow-[var(--overlay-ring),var(--shadow-overlay)]',
           exiting ? 'animate-sheet-out pointer-events-none' : 'animate-sheet-in',
         )}

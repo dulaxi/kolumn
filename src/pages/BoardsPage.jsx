@@ -98,7 +98,7 @@ export default function BoardsPage() {
           {boardsLoading ? (
             <Skeleton variant="line" width={176} height={28} className="min-w-0 flex-1 max-w-44 mb-1" />
           ) : (
-            <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
+            <h1 className="font-heading font-[425] text-page-title leading-8 tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
               {activeBoardId === '__all__' ? 'All tasks' : (activeBoardName || 'Boards')}
             </h1>
           )}
@@ -144,7 +144,7 @@ export default function BoardsPage() {
       </div>
 
       {editingCardId && (
-        <Suspense fallback={<div className="fixed inset-0 z-40 grid items-center justify-items-center bg-black/50"><Spinner /></div>}>
+        <Suspense fallback={<div className="fixed inset-0 z-40 grid items-center justify-items-center bg-[var(--overlay-backdrop)]"><Spinner /></div>}>
           <CardDetailPanel
             key={editingCardId}
             cardId={editingCardId}

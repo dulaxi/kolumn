@@ -35,7 +35,7 @@ import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
 function LabelPill({ label }) {
   return (
     <span
-      className={`inline-flex items-center text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize truncate ${
+      className={`inline-flex items-center text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize truncate ${
         LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray
       }`}
     >
@@ -176,7 +176,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             autoFocus
             aria-label={`Rename ${l.text}`}
             variant="filled"
-            className="!text-xs"
+            className="!text-caption"
             wrapperClassName="flex-1"
           />
         ) : (
@@ -196,12 +196,12 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           <button
             type="button"
             onClick={() => { onFilterByLabel?.(l.text); onClose() }}
-            className="shrink-0 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline transition-colors"
+            className="shrink-0 text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline transition-colors"
           >
             {count} card{count === 1 ? '' : 's'}
           </button>
         ) : (
-          <span className="shrink-0 text-xs text-[var(--text-faint)]">Unused</span>
+          <span className="shrink-0 text-caption text-[var(--text-faint)]">Unused</span>
         )}
 
         <Menu
@@ -260,8 +260,8 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-7">Labels</h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-7">Labels</h2>
+            <p className="mt-1 text-body text-[var(--text-secondary)]">
               Rename, recolour and tidy up this board&rsquo;s labels.
             </p>
           </div>
@@ -277,7 +277,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
 
         {/* Add — a permanent field, not a disclosure. Creating a label was the
             most common thing to do here and it took two clicks to reach. */}
-        <label htmlFor="new-label" className="mt-5 block text-sm font-medium text-[var(--text-secondary)]">
+        <label htmlFor="new-label" className="mt-5 block text-body font-medium text-[var(--text-secondary)]">
           Add a label
         </label>
         <div className="mt-1.5 flex items-center gap-2">
@@ -314,11 +314,11 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
         </div>
         <FieldError>{addError}</FieldError>
 
-        <p className="mt-6 text-sm font-medium text-[var(--text-secondary)]">
+        <p className="mt-6 text-body font-medium text-[var(--text-secondary)]">
           On this board {active.length > 0 && `(${active.length})`}
         </p>
         {active.length === 0 ? (
-          <p className="py-4 text-xs text-[var(--text-faint)] text-center">
+          <p className="py-4 text-caption text-[var(--text-faint)] text-center">
             No labels yet. Add one above.
           </p>
         ) : (
@@ -335,7 +335,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               type="button"
               onClick={() => setArchivedOpen((v) => !v)}
               aria-expanded={archivedOpen}
-              className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="flex items-center gap-1.5 text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
               <CaretRight className={`w-4 h-4 transition-transform ${archivedOpen ? 'rotate-90' : ''}`} />
               Archived ({archived.length})
@@ -361,14 +361,14 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           zIndex={60}
         >
           <div className={`${DIALOG_PANEL} w-full max-w-xs mx-4 p-5`}>
-            <p className="text-sm text-[var(--text-primary)]">
+            <p className="text-body text-[var(--text-primary)]">
               Merge <span className="font-medium">{mergeFrom.text}</span> into…
             </p>
-            <p className="mt-1 mb-3 text-xs text-[var(--text-muted)]">
+            <p className="mt-1 mb-3 text-caption text-[var(--text-muted)]">
               Every card keeps the label you pick. {mergeFrom.text} is removed.
             </p>
             {mergeTargets.length === 0 ? (
-              <p className="py-3 text-xs text-[var(--text-faint)] text-center">
+              <p className="py-3 text-caption text-[var(--text-faint)] text-center">
                 No other labels to merge into
               </p>
             ) : (

@@ -112,16 +112,18 @@ describe('Button', () => {
 
   test('renders xl size for full-width flow CTAs', () => {
     render(<Button size="xl">Continue</Button>)
-    expect(screen.getByRole('button')).toHaveClass('h-10', 'text-base')
+    expect(screen.getByRole('button')).toHaveClass('h-control-lg', 'text-reading')
   })
 
   // DESIGN.md → Buttons (2026-12-07, claude.com structure).
-  test('every size uses the 8px radius', () => {
-    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
+  test('every size uses the 8px radius, except lg (claude.ai\'s 10px, pick 14)', () => {
+    for (const size of ['sm', 'md', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
       const { unmount } = render(<Button size={size}>x</Button>)
       expect(screen.getByRole('button')).toHaveClass('rounded-lg')
       unmount()
     }
+    render(<Button size="lg">x</Button>)
+    expect(screen.getByRole('button')).toHaveClass('rounded-field')
   })
 
   test('keyboard focus is claude.ai\'s flush ring: 1px accent outline on the edge + halo', () => {
@@ -149,7 +151,7 @@ describe('Button', () => {
   test('the default size is claude.ai\'s 28px row button — there is no 36px button', () => {
     render(<Button>Save</Button>)
     const cn = screen.getByRole('button').className
-    expect(cn).toMatch(/\bh-7\b/)
+    expect(cn).toMatch(/h-control(?!-)/)
     expect(cn).not.toMatch(/\bh-9\b/)
   })
 

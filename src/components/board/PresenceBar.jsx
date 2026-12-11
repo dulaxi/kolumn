@@ -46,7 +46,7 @@ export default function PresenceBar() {
           <Menu.Label>On this board now</Menu.Label>
           <ul>
             {others.map((mem) => (
-              <li key={mem.user_id} className="flex items-center gap-2 h-7 px-2.5 text-sm font-[450] text-[var(--text-primary)]">
+              <li key={mem.user_id} className="flex items-center gap-2 h-7 px-2.5 text-body font-[450] text-[var(--text-primary)]">
                 <PresenceAvatar member={mem} />
                 <span className="truncate">{mem.name}</span>
               </li>

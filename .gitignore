@@ -18,6 +18,10 @@ dist-ssr
 !public/*.png
 # ...or the generated Open Graph share images (scripts/og-generate.mjs).
 !public/og/*.png
+# ...and the design-system screenshot baselines (scripts/visual.mjs); its
+# *-actual.png / *-diff.png outputs stay ignored.
+!src/__tests__/__visual__/light.png
+!src/__tests__/__visual__/dark.png
 *.jpeg
 
 # MCP config (contains PAT)
@@ -43,3 +47,4 @@ ds-bundle/
 .design-sync/.cache/
 .design-sync/learnings/
 .design-sync/node_modules
+*-E

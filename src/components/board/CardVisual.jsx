@@ -168,7 +168,7 @@ export default function CardVisual({
         {/* Title + meta */}
         <div className="flex min-w-0 grow flex-col gap-0.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={`text-sm font-[450] flex-1 min-w-0 break-words ${completed ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'}`}>
+            <span className={`text-body font-[450] flex-1 min-w-0 break-words ${completed ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'}`}>
               {title}
             </span>
             <button
@@ -183,7 +183,7 @@ export default function CardVisual({
               <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
             </button>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)] min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 text-caption text-[var(--text-secondary)] min-w-0">
             {labels?.length > 0 && labels.map((label) => {
               const onLabelClick = (e) => { e.stopPropagation(); toggleLabelStyle() }
               if (labelStyle === 'dot') {
@@ -202,7 +202,7 @@ export default function CardVisual({
                   <span
                     key={`${label.text}-${label.color}`}
                     onClick={onLabelClick}
-                    className={`${ABOVE} cursor-pointer text-xs font-medium leading-[1.4] py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
+                    className={`${ABOVE} cursor-pointer text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
                   >
                     {label.text}
                   </span>
@@ -224,14 +224,14 @@ export default function CardVisual({
 
       {/* Description */}
       {hasDescription && (
-        <p className="line-clamp-2 text-[13px] leading-[18px] text-[var(--text-secondary)] break-words">
+        <p className="line-clamp-2 text-footnote text-[var(--text-secondary)] break-words">
           {description}
         </p>
       )}
 
       {/* Bottom metadata row */}
       {(dueDateObj || dueDateLabel || hasChecklist || hasAssignee || watchers.length > 0) && (
-        <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-1">
             {(dueDateObj || dueDateLabel) && (
               <span className={CARD_CHIP}>
@@ -251,7 +251,7 @@ export default function CardVisual({
                     setChecklistOpen(!checklistOpen)
                   }}
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${ABOVE} ${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
+                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
                 >
                   <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
@@ -337,7 +337,7 @@ export default function CardVisual({
                   ? <CheckCircle size={16} weight="fill" className="text-[var(--color-lime-dark)]" />
                   : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
               </button>
-              <span className={`text-[13px] break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
+              <span className={`text-footnote break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
                 {item.text}
               </span>
             </div>
@@ -353,7 +353,7 @@ export default function CardVisual({
       {ghost && (() => {
         const { style: moverStyle, fallbackClass: moverFallback } = resolveProfileColor(ghost.moverColor)
         return (
-          <div className="flex items-center gap-2 pt-2.5 border-t border-[var(--border-subtle)] font-mono text-[11px] text-[var(--text-secondary)]">
+          <div className="flex items-center gap-2 pt-2.5 border-t border-[var(--border-subtle)] font-mono text-micro text-[var(--text-secondary)]">
             {ghost.moverIcon ? (
               <span
                 className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] ${moverFallback}`}

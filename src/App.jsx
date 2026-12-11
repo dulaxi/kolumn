@@ -32,7 +32,11 @@ const WorkspacePage = lazy(() => import('./pages/WorkspacePage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const ChatListPage = lazy(() => import('./pages/ChatListPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
-const AssetPreviewSandbox = lazy(() => import('./pages/AssetPreviewSandbox'))
+// Dev-only pages: the import() sits behind import.meta.env.DEV so a
+// production build drops the chunks entirely (the routes below are DEV-gated
+// too). `npm run og` and `npm run visual` run on the dev server.
+const AssetPreviewSandbox = import.meta.env.DEV ? lazy(() => import('./pages/AssetPreviewSandbox')) : null
+const SystemCatalog = import.meta.env.DEV ? lazy(() => import('./pages/sandbox/SystemCatalog')) : null
 
 function UndoListener() {
   const handleClick = useCallback((e) => {
@@ -81,6 +85,9 @@ export default function App() {
           <Route element={<IconContext.Provider value={MARKETING_ICON_DEFAULTS}><MarketingLayout /></IconContext.Provider>}>{marketingRouteElements()}</Route>
           {import.meta.env.DEV && (
             <Route path="/sandbox/asset-preview" element={<ErrorBoundary><AssetPreviewSandbox /></ErrorBoundary>} />
+          )}
+          {import.meta.env.DEV && (
+            <Route path="/sandbox/system" element={<ErrorBoundary><SystemCatalog /></ErrorBoundary>} />
           )}
           {import.meta.env.DEV && (
             <Route path="/sandbox/upgrade-pro" element={<ErrorBoundary><UpgradeProPage /></ErrorBoundary>} />

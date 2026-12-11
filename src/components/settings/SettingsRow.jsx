@@ -9,11 +9,11 @@ export default function SettingsRow({ title, description, htmlFor, children }) {
     // 14px title over a 14px muted description, 28px controls.
     <div className="flex items-center justify-between gap-6 py-3 border-t border-[var(--border-subtle)] first:border-t-0 max-sm:flex-col max-sm:items-start max-sm:gap-2">
       <div className="min-w-0 flex-1">
-        <Title htmlFor={htmlFor} className="block text-sm text-[var(--text-primary)]">
+        <Title htmlFor={htmlFor} className="block text-body text-[var(--text-primary)]">
           {title}
         </Title>
         {description && (
-          <p className="text-sm text-[var(--text-muted)]">{description}</p>
+          <p className="text-body text-[var(--text-muted)]">{description}</p>
         )}
       </div>
       {children && <div className="flex shrink-0 items-center max-sm:max-w-full">{children}</div>}

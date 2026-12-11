@@ -69,7 +69,7 @@ describe('SegmentedControl', () => {
     const insetTrack = inset.querySelector('[role=radiogroup]').getAttribute('class')
     // claude.ai's 28px track with a 1px inset (2026-12-09).
     expect(insetTrack).toMatch(/(^|\s)p-px(\s|$)/)
-    expect(insetTrack).toMatch(/(^|\s)h-7(\s|$)/)
+    expect(insetTrack).toMatch(/(^|\s)h-control(\s|$)/)
     expect(insetTrack).toContain('bg-[var(--fill-field)]')
     expect(inset.querySelector('span[aria-hidden="true"]').getAttribute('class')).toContain('top-px')
     unmount()
@@ -85,7 +85,7 @@ describe('SegmentedControl', () => {
     // Filling the track, the thumb takes the track's radius rather than the
     // smaller one meant for a shape sitting inside it.
     expect(thumb).toContain('rounded-lg')
-    expect(thumb).not.toContain('rounded-[6px]')
+    expect(thumb).not.toContain('rounded-md')
   })
 
   test('flush also matches the skin of the buttons beside it', () => {

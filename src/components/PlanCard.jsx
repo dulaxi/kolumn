@@ -29,7 +29,7 @@ export default function PlanCard({
   const isPicker = mode === 'picker'
   // Landing runs the marketing type scale (16px details); the in-app picker
   // stays at the product's 14px body size.
-  const detail = isPicker ? 'text-sm' : 'text-base'
+  const detail = isPicker ? 'text-body' : 'text-reading'
 
   // Marketing cards follow claude.com's plan cards (DESIGN.md §9,
   // 2026-12-07): corners and padding scale with the viewport (16.5 → 24
@@ -79,7 +79,7 @@ export default function PlanCard({
       {plan.badge && (
         // Sentence case in the body face (owner's pick, 2026-12-09); was 11px
         // mono capitals, which read as a code label.
-        <span className={`absolute top-4 right-4 text-xs font-medium px-2 py-1 rounded-md ${badgeClasses}`}>
+        <span className={`absolute top-4 right-4 text-caption font-medium px-2 py-1 rounded-md ${badgeClasses}`}>
           {plan.badge}
         </span>
       )}
@@ -89,19 +89,20 @@ export default function PlanCard({
         </div>
       )}
 
-      <h3 className={`${isPicker ? 'text-3xl' : 'text-[32px]'} font-normal tracking-tight text-[var(--text-primary)] font-logo`}>
+      {/* Marketing keeps the 48px line the name inherited before type roles. */}
+      <h3 className={`text-hero ${isPicker ? '' : 'leading-12'} font-normal tracking-tight text-[var(--text-primary)] font-logo`}>
         {plan.name}
       </h3>
       <p className={`${detail} text-[var(--text-secondary)] mb-6`}>{plan.tagline}</p>
 
       <div className="flex items-baseline gap-1.5 mb-2">
-        <span className="text-4xl font-normal text-[var(--text-primary)] font-logo">
+        <span className="text-hero font-normal text-[var(--text-primary)] font-logo">
           {plan.price}
         </span>
         {plan.period && <span className={`${detail} text-[var(--text-muted)]`}>/ {plan.period}</span>}
       </div>
       {plan.caption ? (
-        <p className="text-sm text-[var(--text-muted)] mb-6">{plan.caption}</p>
+        <p className="text-body text-[var(--text-muted)] mb-6">{plan.caption}</p>
       ) : (
         <div className="mb-4" />
       )}

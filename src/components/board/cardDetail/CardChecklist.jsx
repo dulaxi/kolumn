@@ -24,7 +24,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
     el.focus()
   }, [editing]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const textClasses = `text-sm cursor-text focus:outline-none break-words min-w-0 flex-1 ${
+  const textClasses = `text-body cursor-text focus:outline-none break-words min-w-0 flex-1 ${
     item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'
   }`
 
@@ -94,9 +94,9 @@ export default function CardChecklist({ checklist, setChecklist, scheduleSave })
     <div className="mt-6">
       {/* Section label — 14px secondary, as claude.ai labels its lists. */}
       <div className="flex items-center justify-between h-7 mb-1">
-        <span className="text-sm text-[var(--text-secondary)]">Checklist</span>
+        <span className="text-body text-[var(--text-secondary)]">Checklist</span>
         {checklist.length > 0 && (
-          <span className="text-sm text-[var(--text-faint)] tabular-nums">
+          <span className="text-body text-[var(--text-faint)] tabular-nums">
             {checklist.filter((c) => c.done).length}/{checklist.length}
           </span>
         )}
@@ -122,7 +122,7 @@ export default function CardChecklist({ checklist, setChecklist, scheduleSave })
           // is a no-op when the input is empty so it's safe to call.
           onBlur={handleAdd}
           placeholder="Add an item"
-          className="flex-1 min-w-0 text-sm text-[var(--text-primary)] bg-transparent focus:outline-none placeholder-[var(--text-faint)]"
+          className="flex-1 min-w-0 text-body text-[var(--text-primary)] bg-transparent focus:outline-none placeholder-[var(--text-faint)]"
         />
       </div>
       </div>

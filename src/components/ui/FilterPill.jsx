@@ -66,7 +66,7 @@ export default function FilterPill({
       className={`${TOOLBAR_BTN} ${fill}`}
     >
       {label}
-      <CaretDown size={16} className={`opacity-60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      <CaretDown size={16} className={`opacity-60 transition-transform duration-[var(--dur-toggle)] ${isOpen ? 'rotate-180' : ''}`} />
     </button>
   )
 

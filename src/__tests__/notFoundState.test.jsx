@@ -41,7 +41,7 @@ describe('NotFoundPage (404)', () => {
     renderIn(<NotFoundPage />)
     const home = screen.getByRole('link', { name: 'Back to Dashboard' })
     expect(home).toHaveAttribute('href', '/dashboard')
-    expect(home.className).toContain('h-10')
+    expect(home.className).toContain('h-control-lg')
     expect(screen.getAllByRole('link')).toHaveLength(1)
   })
 })

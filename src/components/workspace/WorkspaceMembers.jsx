@@ -31,7 +31,7 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
             ))}
           </ul>
         ) : members.length === 0 ? (
-          <div className="py-3 text-sm text-[var(--text-muted)]">No members yet.</div>
+          <div className="py-3 text-body text-[var(--text-muted)]">No members yet.</div>
         ) : (
           <ul>
             {members.map((m) => {
@@ -44,20 +44,20 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                     {m.icon ? (
                       <DynamicIcon name={m.icon} className="w-4 h-4" />
                     ) : (
-                      <span className="text-xs font-medium">{getInitials(m.display_name || 'U')}</span>
+                      <span className="text-caption font-medium">{getInitials(m.display_name || 'U')}</span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-[var(--text-primary)] truncate">
+                      <span className="text-body text-[var(--text-primary)] truncate">
                         {m.display_name}{isSelf ? ' (you)' : ''}
                       </span>
                       {m.role === 'owner' && (
-                        <span className="text-xs text-[var(--text-muted)]">Owner</span>
+                        <span className="text-caption text-[var(--text-muted)]">Owner</span>
                       )}
                     </div>
                     {m.email && (
-                      <div className="text-sm text-[var(--text-muted)] truncate">{m.email}</div>
+                      <div className="text-body text-[var(--text-muted)] truncate">{m.email}</div>
                     )}
                   </div>
                   {isOwner && m.role !== 'owner' && (

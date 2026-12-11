@@ -8,6 +8,7 @@ import Input from '../components/ui/Input'
 import Tooltip from '../components/ui/Tooltip'
 import InlineNotice from '../components/ui/InlineNotice'
 import FieldError from '../components/ui/FieldError'
+import Checkbox from '../components/ui/Checkbox'
 import PlanPicker from '../components/PlanPicker'
 import KolumnLockup from '../components/layout/KolumnLockup'
 import UpsellStep from '../components/UpsellStep'
@@ -32,9 +33,9 @@ import { useAppTheme } from '../hooks/useAppTheme'
 // §3's named exception, shared with the landing sign-in card: a 32px card,
 // 44px fields and buttons at 0.6rem. The later steps use the app's own
 // scale (40px Button, 8px fields, 12px tiles).
-const AUTH_CARD = 'rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-7 space-y-4'
-const AUTH_FIELD = '!h-11 !rounded-[0.6rem] !text-base'
-const AUTH_BUTTON = 'w-full !h-11 !text-base !rounded-[0.6rem]'
+const AUTH_CARD = 'rounded-panel border border-[var(--border-default)] bg-[var(--surface-card)] p-7 space-y-4'
+const AUTH_FIELD = '!h-11 !rounded-auth !text-reading'
+const AUTH_BUTTON = 'w-full !h-11 !text-reading !rounded-auth'
 
 export default function OnboardingPage() {
   const location = useLocation()
@@ -341,7 +342,7 @@ function DevStepPicker({ step, setStep }) {
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="fixed bottom-3 right-3 z-50 text-[11px] font-mono text-[var(--text-muted)] bg-[var(--surface-popover)] rounded-md px-2 py-1 shadow-[var(--overlay-ring),var(--shadow-overlay)] hover:text-[var(--text-secondary)]"
+          className="fixed bottom-3 right-3 z-50 text-micro font-mono text-[var(--text-muted)] bg-[var(--surface-popover)] rounded-md px-2 py-1 shadow-[var(--overlay-ring),var(--shadow-overlay)] hover:text-[var(--text-secondary)]"
         >
           dev · {step}
         </button>
@@ -350,13 +351,13 @@ function DevStepPicker({ step, setStep }) {
   }
   return (
     <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-popover)] rounded-xl shadow-[var(--overlay-ring),var(--shadow-overlay)]">
-      <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
+      <span className="text-micro font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
       {STEPS.map((s) => (
         <button
           key={s}
           type="button"
           onClick={() => setStep(s)}
-          className={`text-xs font-[450] px-2 py-1 rounded-md transition-colors ${
+          className={`text-caption font-[450] px-2 py-1 rounded-md transition-colors ${
             s === step
               ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)]'
@@ -369,7 +370,7 @@ function DevStepPicker({ step, setStep }) {
         <button
           type="button"
           onClick={() => setCollapsed(true)}
-          className="ml-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] px-1.5 py-0.5 rounded-md text-xs"
+          className="ml-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] px-1.5 py-0.5 rounded-md text-caption"
         >
           ×
         </button>
@@ -384,10 +385,10 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
         <div className="flex w-full max-w-[450px] flex-col items-center gap-5">
           <header className="w-full max-w-md text-center mb-1">
-            <h1 className="text-[32px] font-[425] text-[var(--text-primary)] font-logo mb-2 leading-[1.15] tracking-tight">
+            <h1 className="text-hero font-[425] text-[var(--text-primary)] font-logo mb-2 tracking-tight">
               Let&rsquo;s create your account
             </h1>
-            <p className="text-sm text-[var(--text-secondary)]">A few things for you to review</p>
+            <p className="text-body text-[var(--text-secondary)]">A few things for you to review</p>
           </header>
 
           <form onSubmit={onSubmit} className="mx-auto w-full">
@@ -397,24 +398,13 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
               )}
 
               <div className={AUTH_CARD}>
-                <label className="flex flex-row gap-3 cursor-pointer text-left items-start select-none">
-                  <input
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    data-testid="terms-acceptance"
-                    className="sr-only peer"
-                  />
-                  {/* 4px checkbox (named exception); ink fill + paper tick in
-                      both themes, real outline on keyboard focus. */}
-                  <div className="shrink-0 w-4 h-4 mt-0.5 flex items-center justify-center border rounded transition-colors duration-100 border-[var(--border-default)] text-[var(--btn-primary-text)] peer-checked:border-[var(--btn-primary-bg)] peer-checked:bg-[var(--btn-primary-bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--border-focus)]">
-                    {agreed && (
-                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                        <path d="M1.5 5L4 7.5L8.5 2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </div>
-                  <span className="text-sm text-[var(--text-secondary)] leading-snug">
+                <Checkbox
+                  checked={agreed}
+                  onCheckedChange={setAgreed}
+                  data-testid="terms-acceptance"
+                  className="text-left"
+                  labelClassName="text-[var(--text-secondary)] leading-snug"
+                  label={<>
                     I agree to Kolumn&rsquo;s{' '}
                     <a
                       href="/terms"
@@ -434,8 +424,8 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
                       Privacy Policy
                     </a>{' '}
                     and confirm that I am at least 18 years of age.
-                  </span>
-                </label>
+                  </>}
+                />
 
                 <Button
                   type="submit"
@@ -452,7 +442,7 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
       </div>
 
       <div className="flex w-full shrink-0 flex-col justify-end px-4 pb-10">
-        <div className="text-center text-sm text-[var(--text-muted)]">
+        <div className="text-center text-body text-[var(--text-muted)]">
           {email ? (
             <>
               <div>
@@ -495,10 +485,10 @@ function DetailsStep({
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
         <div className="flex w-full max-w-[450px] flex-col items-center gap-5">
           <header className="w-full max-w-md text-center mb-1">
-            <h1 className="text-[32px] font-[425] text-[var(--text-primary)] font-logo mb-2 leading-[1.15] tracking-tight">
+            <h1 className="text-hero font-[425] text-[var(--text-primary)] font-logo mb-2 tracking-tight">
               Set up your account
             </h1>
-            <p className="text-sm text-[var(--text-secondary)]">Just a few details to get started</p>
+            <p className="text-body text-[var(--text-secondary)]">Just a few details to get started</p>
           </header>
 
           <form onSubmit={onSubmit} className="mx-auto w-full">
@@ -509,7 +499,7 @@ function DetailsStep({
 
               <div className={AUTH_CARD}>
                 <div>
-                  <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Email</label>
+                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Email</label>
                   <Input variant="bordered"
                     type="email"
                     value={email}
@@ -522,7 +512,7 @@ function DetailsStep({
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Password</label>
+                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Password</label>
                   <Input variant="bordered"
                     type="password"
                     value={password}
@@ -535,7 +525,7 @@ function DetailsStep({
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Confirm password</label>
+                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Confirm password</label>
                   <Input variant="bordered"
                     type="password"
                     value={confirmPassword}
@@ -566,7 +556,7 @@ function DetailsStep({
       </div>
 
       <div className="flex w-full shrink-0 flex-col justify-end px-4 pb-10">
-        <div className="text-center text-sm text-[var(--text-muted)]">
+        <div className="text-center text-body text-[var(--text-muted)]">
           {initialEmail ? (
             <>
               <div>
@@ -598,10 +588,10 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
       <header className="flex flex-col gap-2 text-center">
-        <h1 className="text-[32px] font-[425] text-[var(--text-primary)] font-logo leading-[1.15] tracking-tight">
+        <h1 className="text-hero font-[425] text-[var(--text-primary)] font-logo tracking-tight">
           What kind of work do you do?
         </h1>
-        <p className="text-sm text-[var(--text-secondary)]">
+        <p className="text-body text-[var(--text-secondary)]">
           {selected ? 'Pick a starter board, or bring your own.' : 'Pick your role for tailored starter boards.'}
         </p>
       </header>
@@ -637,7 +627,7 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
               aria-haspopup="menu"
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
-              className="h-10 w-full flex items-center justify-between px-3 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg text-base font-normal hover:border-[var(--color-mist)] focus:outline-none focus:border-[var(--border-focus)] transition-colors"
+              className="h-10 w-full flex items-center justify-between px-3 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg text-reading font-normal hover:border-[var(--color-mist)] focus:outline-none focus:border-[var(--border-focus)] transition-colors"
             >
               <span className={selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}>
                 {selected ? selected.label : 'Select your role'}
@@ -661,7 +651,7 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
                     type="button"
                     onClick={() => onPickStarter(id)}
                     disabled={!!seedingStarter}
-                    className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left text-base font-normal text-[var(--text-primary)] hover:border-[var(--color-mist)] hover:bg-[var(--surface-page)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] transition-colors disabled:opacity-60 disabled:cursor-wait"
+                    className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left text-reading font-normal text-[var(--text-primary)] hover:border-[var(--color-mist)] hover:bg-[var(--surface-page)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] transition-colors disabled:opacity-60 disabled:cursor-wait"
                   >
                     <span
                       aria-hidden="true"
@@ -697,10 +687,10 @@ function NameStep({ displayName, setDisplayName, error, loading, onSubmit }) {
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
       <header className="flex flex-col gap-2 text-center">
-        <h1 className="text-[32px] font-[425] text-[var(--text-primary)] font-logo leading-[1.15] tracking-tight">
+        <h1 className="text-hero font-[425] text-[var(--text-primary)] font-logo tracking-tight">
           What&rsquo;s your name?
         </h1>
-        <p className="text-sm text-[var(--text-secondary)]">
+        <p className="text-body text-[var(--text-secondary)]">
           So the AI knows what to call you.
         </p>
       </header>
@@ -722,7 +712,7 @@ function NameStep({ displayName, setDisplayName, error, loading, onSubmit }) {
             required
             aria-label="What's your name?"
             data-1p-ignore="true"
-            className="!h-10 !text-base text-center"
+            className="!h-10 !text-reading text-center"
           />
           <Button
             type="submit"
@@ -751,11 +741,11 @@ function DisclaimerStep({ onContinue }) {
         <header className="text-center">
           <h1
             id="disclaimer-heading"
-            className="text-[32px] font-[425] text-[var(--text-primary)] font-logo mb-2 leading-[1.15] tracking-tight"
+            className="text-hero font-[425] text-[var(--text-primary)] font-logo mb-2 tracking-tight"
           >
             Before your first board
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-body text-[var(--text-secondary)]">
             A few things to know, plus one setting to review.
           </p>
         </header>
@@ -771,7 +761,7 @@ function DisclaimerStep({ onContinue }) {
             >
               <EyeSlash />
             </div>
-            <p className="text-[var(--text-primary)] text-sm leading-relaxed">
+            <p className="text-[var(--text-primary)] text-body leading-relaxed">
               <span className="font-semibold">No ads, no selling.</span>{' '}
               <span className="text-[var(--text-secondary)]">
                 Your boards and cards stay yours. We won&rsquo;t share them with advertisers or sell your data.
@@ -786,7 +776,7 @@ function DisclaimerStep({ onContinue }) {
             >
               <ArrowCounterClockwise />
             </div>
-            <p className="text-[var(--text-primary)] text-sm leading-relaxed">
+            <p className="text-[var(--text-primary)] text-body leading-relaxed">
               <span className="font-semibold">Deletes are undoable.</span>{' '}
               <span className="text-[var(--text-secondary)]">
                 Anything the AI deletes comes with a one-click undo, and destructive
@@ -802,7 +792,7 @@ function DisclaimerStep({ onContinue }) {
             >
               <GraduationCap />
             </div>
-            <p className="text-[var(--text-primary)] text-sm leading-relaxed">
+            <p className="text-[var(--text-primary)] text-body leading-relaxed">
               <span className="font-semibold">Not training data.</span>{' '}
               <span className="text-[var(--text-secondary)]">
                 We never use your boards, cards, or chats to train AI models. Full details in our{' '}

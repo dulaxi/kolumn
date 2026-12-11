@@ -13,10 +13,10 @@
 // glyphs, 4px apart; the one labelled secondary keeps a soft fill.
 // Shape only — pair with a fill class.
 const SHAPE =
-  'rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995]'
+  'rounded-lg transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer active:scale-[0.995]'
 
-export const TOOLBAR_BTN = `flex items-center gap-1.5 h-7 px-2.5 text-sm font-[450] ${SHAPE}`
-export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center size-7 ${SHAPE}`
+export const TOOLBAR_BTN = `flex items-center gap-1.5 h-control px-2.5 text-body font-[450] ${SHAPE}`
+export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center size-control ${SHAPE}`
 export const TOOLBAR_BTN_FILL =
   'bg-[var(--fill-secondary)] text-[var(--text-primary)] hover:bg-[var(--fill-secondary-hover)]'
 // An idle icon button is bare at every size (claude.ai's 28px icons); an
@@ -30,7 +30,7 @@ export const TOOLBAR_ICON_FILL =
 // TOOLBAR_BTN_FILL, and note it deliberately does not use SHAPE, whose shadow
 // is what makes an unfilled button look like it is floating on nothing.
 export const TOOLBAR_ICON_BTN_GHOST =
-  'relative flex items-center justify-center size-7 rounded-lg transition-colors duration-75 ' +
+  'relative flex items-center justify-center size-control rounded-lg transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'cursor-pointer active:scale-[0.995] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
 
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
@@ -43,7 +43,7 @@ export const TOOLBAR_BTN_FILL_PRIMARY =
 // 6px radius, soft fill, 12px / 450. Any hue (overdue, done) goes on the
 // 14px icon, never the chip. Used by CardVisual and InlineCardEditor.
 export const CARD_CHIP =
-  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--fill-secondary)] text-xs font-[450] text-[var(--text-secondary)]'
+  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--fill-secondary)] text-caption font-[450] text-[var(--text-secondary)]'
 
 // Icon buttons outside the toolbar (button audit, decided 2026-12-07,
 // /sandbox/button-audit — every value measured on claude.ai). Pair with a
@@ -65,5 +65,5 @@ export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLIN
 export const ROW_ICON_BTN =
   `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] ${FOCUS_OUTLINE}`
 export const SIDEBAR_ICON_BTN =
-  'relative flex items-center justify-center size-6 shrink-0 rounded-md cursor-pointer transition-colors duration-75 ' +
+  'relative flex items-center justify-center size-control-xs shrink-0 rounded-md cursor-pointer transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'

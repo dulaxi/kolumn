@@ -25,13 +25,13 @@ const BoardDetailsModal = lazy(() => import('./BoardDetailsModal'))
 // what that module exists to stay free of — it decides which rows appear, this
 // decides what they look like and do.
 const BOARD_MENU_ACTIONS = {
-  activity: { icon: () => <ClockCounterClockwise className="w-4 h-4" />, run: (h) => h.openActivity() },
-  labels: { icon: () => <Tag className="w-4 h-4" />, run: (h) => h.manageLabels() },
-  archived: { icon: () => <Archive className="w-4 h-4" />, run: (h) => h.openArchived() },
-  ghost: { icon: (row) => <Ghost className="w-4 h-4" weight={row.armed ? 'fill' : 'regular'} />, run: (h) => h.toggleGhost() },
-  details: { icon: () => <PencilSimple className="w-4 h-4" />, run: (h) => h.editDetails() },
-  pin: { icon: (row) => <PushPin className="w-4 h-4" weight={row.label.startsWith('Unpin') ? 'fill' : 'regular'} />, run: (h) => h.togglePin() },
-  delete: { icon: () => <Trash className="w-4 h-4" />, run: (h) => h.deleteBoard() },
+  activity: { icon: () => <ClockCounterClockwise />, run: (h) => h.openActivity() },
+  labels: { icon: () => <Tag />, run: (h) => h.manageLabels() },
+  archived: { icon: () => <Archive />, run: (h) => h.openArchived() },
+  ghost: { icon: (row) => <Ghost weight={row.armed ? 'fill' : 'regular'} />, run: (h) => h.toggleGhost() },
+  details: { icon: () => <PencilSimple />, run: (h) => h.editDetails() },
+  pin: { icon: (row) => <PushPin weight={row.label.startsWith('Unpin') ? 'fill' : 'regular'} />, run: (h) => h.togglePin() },
+  delete: { icon: () => <Trash />, run: (h) => h.deleteBoard() },
 }
 
 export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, onManageLabels }) {

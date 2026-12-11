@@ -9,7 +9,7 @@ const BASE = {
   fontFamily: 'var(--font-sans)',
   fontSize: '14px',
   lineHeight: '20px',
-  borderRadius: '12px',
+  borderRadius: 'var(--radius-xl)',
   padding: '10px 14px',
   boxShadow: 'var(--shadow-overlay)',
   width: '420px',

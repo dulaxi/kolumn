@@ -6,7 +6,7 @@ import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
 
 // `touch-row` grows to 44px / 15px on a phone with a finger (index.css).
-const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-sm font-[450] transition-colors duration-75 overflow-hidden'
+const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-75 overflow-hidden'
 
 function activeClasses(isActive) {
   return isActive
@@ -15,7 +15,9 @@ function activeClasses(isActive) {
 }
 
 function layoutClasses(collapsed) {
-  return collapsed ? 'justify-center px-2' : 'gap-2 py-1.5 px-2'
+  // claude.ai's row padding, 0 4 0 8 (pick 29, 2026-12-10; was 6 / 8): the
+  // 32px height holds, only the right edge moves 4px out.
+  return collapsed ? 'justify-center px-2' : 'gap-2 pl-2 pr-1'
 }
 
 function IconSlot({ children, badge }) {
@@ -64,7 +66,7 @@ export default function SidebarNav({
   invitationCount = 0,
 }) {
   const invBadge = invitationCount > 0 ? (
-    <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full">
+    <span className="inline-flex items-center h-[18px] text-micro font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full">
       {invitationCount}
     </span>
   ) : null
@@ -74,7 +76,7 @@ export default function SidebarNav({
   const tier = useAuthStore((s) => s.profile?.tier)
   const builderLocked = tier === 'free'
   const upgradeBadge = (
-    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-[11px] leading-4 text-[var(--text-accent)]">
+    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro leading-4 text-[var(--text-accent)]">
       Upgrade
     </span>
   )

@@ -18,7 +18,7 @@ import { FEATURE_PAGES } from '../../content/features'
 // FEATURE_PAGES[slug]; unknown slugs fall back to the hub.
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight text-center'
+const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight text-center'
 
 // Covers every `icon` value used across FEATURE_PAGES: the six-up grid
 // items and the sibling-banner icon (which reuses the hub's feature icons,
@@ -37,20 +37,20 @@ function GridIcon({ name, ...props }) {
 function Hero({ hero }) {
   return (
     <section className={`${SECTION} pt-(--hero-top) pb-6 text-center`}>
-      <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-[12px] text-[var(--text-secondary)]">
+      <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption leading-[inherit] text-[var(--text-secondary)]">
         {hero.tag}
       </span>
-      <h1 className="font-heading font-[300] text-title tracking-tight text-[var(--text-primary)] max-w-3xl mx-auto mb-5">
+      <h1 className="font-heading font-[300] text-mk-title tracking-tight text-[var(--text-primary)] max-w-3xl mx-auto mb-5">
         {hero.h1}
       </h1>
-      <p className="text-[21px] leading-8 text-[var(--text-secondary)] max-w-[700px] mx-auto mb-8">
+      <p className="text-mk-lead leading-8 text-[var(--text-secondary)] max-w-[700px] mx-auto mb-8">
         {hero.subhead}
       </p>
       <div className="flex flex-col items-center gap-3 mb-14">
         <Button asChild size="cta">
           <Link to={hero.cta.to}>{hero.cta.label}</Link>
         </Button>
-        <p className="font-mono text-[12px] text-[var(--text-muted)]">
+        <p className="font-mono text-caption leading-[inherit] text-[var(--text-muted)]">
           {hero.availability}{' '}
           <Link to={hero.availabilityLink.to} className="underline underline-offset-2 hover:text-[var(--text-secondary)]">
             {hero.availabilityLink.label} →
@@ -69,16 +69,16 @@ function HeroDemo({ demo }) {
     <div className="max-w-2xl mx-auto rounded-3xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8 text-left">
       {isPill ? (
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
-          <div className="flex items-center gap-2 text-[15px] text-[var(--text-primary)] mb-3">
+          <div className="flex items-center gap-2 text-prose leading-[inherit] text-[var(--text-primary)] mb-3">
             <span className="flex-1">{demo.input}</span>
             <span className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]">
               <ArrowUp size={16} weight="bold" />
             </span>
           </div>
-          <div className="border-t border-[var(--border-subtle)] pt-3 flex flex-col gap-1.5 font-mono text-[12px]">
+          <div className="border-t border-[var(--border-subtle)] pt-3 flex flex-col gap-1.5 font-mono text-caption leading-[inherit]">
             {demo.rows.map((row) => (
               <div key={row.label} className="flex items-start gap-2 text-[var(--text-secondary)]">
-                <Check size={13} weight="bold" className="shrink-0 mt-[2px] text-[var(--accent-lime-dark)]" />
+                <Check size={13} weight="bold" className="shrink-0 mt-0.5 text-[var(--accent-lime-dark)]" />
                 <span>{row.label}</span>
               </div>
             ))}
@@ -86,15 +86,15 @@ function HeroDemo({ demo }) {
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="self-end max-w-[85%] rounded-xl bg-[var(--surface-hover)] px-3.5 py-2.5 text-[14px] text-[var(--text-primary)]">
+          <div className="self-end max-w-[85%] rounded-xl bg-[var(--surface-hover)] px-3.5 py-2.5 text-body text-[var(--text-primary)]">
             {demo.question}
           </div>
-          <div className="max-w-[90%] rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2.5 text-[14px] text-[var(--text-secondary)] leading-relaxed">
+          <div className="max-w-[90%] rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2.5 text-body text-[var(--text-secondary)] leading-relaxed">
             {demo.answer}
           </div>
           <div className="flex flex-wrap gap-2 pl-1">
             {demo.cards.map((title) => (
-              <span key={title} className="inline-flex items-center h-7 px-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-raised)] font-mono text-[11px] text-[var(--text-secondary)]">
+              <span key={title} className="inline-flex items-center h-7 px-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-raised)] font-mono text-micro text-[var(--text-secondary)]">
                 {title}
               </span>
             ))}
@@ -112,12 +112,12 @@ function HowItWorks({ rows }) {
       <div className="flex flex-col gap-14 max-w-3xl mx-auto">
         {rows.map((row, i) => (
           <div key={row.h3} className="grid sm:grid-cols-[3rem_1fr] gap-4 sm:gap-6">
-            <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] font-mono text-sm text-[var(--text-muted)]">
+            <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] font-mono text-body text-[var(--text-muted)]">
               {String(i + 1).padStart(2, '0')}
             </div>
             <div>
-              <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)] mb-2">{row.h3}</h3>
-              <p className="text-copy text-[var(--text-secondary)]">{row.body}</p>
+              <h3 className="font-heading font-[425] text-page-title text-[var(--text-primary)] mb-2">{row.h3}</h3>
+              <p className="text-mk-copy text-[var(--text-secondary)]">{row.body}</p>
             </div>
           </div>
         ))}
@@ -140,7 +140,7 @@ function TryIt({ tabs, slug }) {
           onChange={setActive}
         />
       </div>
-      <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16 max-w-4xl mx-auto">
+      <div className="rounded-3xl md:rounded-panel border border-[var(--border-default)] bg-[var(--surface-raised)] p-8 md:p-16 max-w-4xl mx-auto">
         {/* Chat's example is a sent message — the real chat's mauve bubble.
             The pill's examples are commands, so they keep the mono box. */}
         {slug === 'chat' ? (
@@ -148,13 +148,13 @@ function TryIt({ tabs, slug }) {
             <div className={`${USER_BUBBLE} whitespace-pre-line`}>{tab.prompt}</div>
           </div>
         ) : (
-          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-[14px] text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-body leading-[inherit] text-[var(--text-primary)] whitespace-pre-line shadow-[0_0.25rem_1.25rem_rgba(0,0,0,0.035)]">
             {tab.prompt}
           </div>
         )}
         <div className="grid sm:grid-cols-2 gap-4 sm:gap-8">
-          <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">{tab.h3}</h3>
-          <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{tab.body}</p>
+          <h3 className="font-heading font-[425] text-page-title text-[var(--text-primary)]">{tab.h3}</h3>
+          <p className="text-prose leading-6 text-[var(--text-secondary)]">{tab.body}</p>
         </div>
       </div>
     </section>
@@ -169,8 +169,8 @@ function WhatItCanDo({ grid }) {
         {grid.map((item) => (
           <div key={item.h3}>
             <GridIcon name={item.icon} size={24} weight="regular" className="text-[var(--text-secondary)] mb-3" />
-            <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-1.5">{item.h3}</h3>
-            <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{item.body}</p>
+            <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1.5">{item.h3}</h3>
+            <p className="text-prose leading-6 text-[var(--text-secondary)]">{item.body}</p>
           </div>
         ))}
       </div>
@@ -185,12 +185,12 @@ function Plans({ plans }) {
       <div className="max-w-3xl mx-auto divide-y divide-[var(--border-subtle)]">
         {[plans.free, plans.pro].map((plan) => (
           <div key={plan.name} className="py-6 grid sm:grid-cols-[18rem_1fr] gap-3 sm:gap-8 items-start">
-            <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] flex items-center gap-2">
+            <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] flex items-center gap-2">
               <Check size={18} weight="bold" className="text-[var(--accent-lime-dark)]" />
               {plan.name}
             </h3>
             <div>
-              <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{plan.body}</p>
+              <p className="text-prose leading-6 text-[var(--text-secondary)]">{plan.body}</p>
               {plan.cta && (
                 <Button asChild size="marketing" className="mt-4">
                   <Link to={plan.cta.to}>{plan.cta.label}</Link>
@@ -234,8 +234,8 @@ function SiblingBanner({ sibling }) {
         <div className="flex-1 flex items-start gap-3">
           <GridIcon name={sibling.icon} size={22} weight="regular" className="text-[var(--text-secondary)] shrink-0 mt-1" />
           <div>
-            <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-1">{sibling.h3}</h3>
-            <p className="text-copy text-[var(--text-secondary)]">{sibling.body}</p>
+            <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1">{sibling.h3}</h3>
+            <p className="text-mk-copy text-[var(--text-secondary)]">{sibling.body}</p>
           </div>
         </div>
         <Button asChild variant="secondary" size="sm" className="shrink-0">
@@ -250,12 +250,12 @@ function ClosingBand({ closing }) {
   return (
     <section className="bg-[var(--color-ink)] py-(--section-gap) px-(--page-margin)">
       <div className="max-w-2xl mx-auto text-center">
-        <h2 className="font-heading font-[425] text-section text-[var(--text-on-ink)] tracking-tight mb-8">
+        <h2 className="font-heading font-[425] text-mk-section text-[var(--text-on-ink)] tracking-tight mb-8">
           {closing.h2}
         </h2>
         <Link
           to={closing.cta.to}
-          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
+          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-reading bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
         >
           {closing.cta.label}
         </Link>

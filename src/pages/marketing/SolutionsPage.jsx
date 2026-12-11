@@ -8,12 +8,12 @@ import { SOLUTIONS, GROUPS, PIECES } from '../../content/solutions'
 // wires marketing-routes.js separately).
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-section tracking-tight text-[var(--text-primary)]'
+const H2 = 'font-heading font-[425] text-mk-section tracking-tight text-[var(--text-primary)]'
 
 function TileGroup({ group }) {
   return (
     <div className="mb-14 last:mb-0">
-      <p className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--text-muted)] mb-2">{group.caption}</p>
+      <p className="font-mono text-caption uppercase tracking-[0.08em] text-[var(--text-muted)] mb-2">{group.caption}</p>
       <h2 className={`${H2} mb-6`}>{group.title}</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
         {group.slugs.map((slug) => {
@@ -25,9 +25,9 @@ function TileGroup({ group }) {
               className="p-8 min-h-[220px] flex flex-col gap-3 hover:bg-[var(--fill-ghost-hover)] transition-colors"
             >
               <DynamicIcon name={solution.icon} className="w-6 h-6 text-[var(--text-secondary)]" />
-              <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)]">{solution.name}</h3>
-              <p className="text-[15px] leading-6 text-[var(--text-secondary)] flex-1">{solution.blurb}</p>
-              <span className="inline-flex items-center gap-1 text-sm text-[var(--text-primary)] font-medium">
+              <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)]">{solution.name}</h3>
+              <p className="text-prose leading-6 text-[var(--text-secondary)] flex-1">{solution.blurb}</p>
+              <span className="inline-flex items-center gap-1 text-body text-[var(--text-primary)] font-medium">
                 See the board →
               </span>
             </Link>
@@ -43,11 +43,11 @@ export default function SolutionsPage() {
     <>
       {/* Hero */}
       <section className={`${SECTION} pt-(--hero-top) pb-16 text-center`}>
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">Solutions</p>
-        <h1 className="font-heading font-normal text-display tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[40rem] mx-auto mb-5">
+        <p className="font-mono text-caption uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">Solutions</p>
+        <h1 className="font-heading font-normal text-mk-display tracking-tight text-[var(--text-primary)] max-w-[40rem] mx-auto mb-5">
           One kanban. Eight ways to use it.
         </h1>
-        <p className="text-xl leading-8 text-[var(--text-secondary)] max-w-[44rem] mx-auto mb-8">
+        <p className="text-heading leading-8 text-[var(--text-secondary)] max-w-[44rem] mx-auto mb-8">
           Kolumn doesn't change by industry — the board does. Pick the team that looks like yours and start
           from a board built for its work.
         </p>
@@ -76,9 +76,9 @@ export default function SolutionsPage() {
             <div key={piece.title} className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <DynamicIcon name={piece.icon} className="w-5 h-5 text-[var(--text-secondary)]" />
-                <h3 className="font-sans text-base font-semibold text-[var(--text-primary)]">{piece.title}</h3>
+                <h3 className="font-sans text-reading font-semibold text-[var(--text-primary)]">{piece.title}</h3>
               </div>
-              <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{piece.body}</p>
+              <p className="text-prose leading-6 text-[var(--text-secondary)]">{piece.body}</p>
             </div>
           ))}
         </div>
@@ -86,8 +86,8 @@ export default function SolutionsPage() {
 
       {/* CTA band */}
       <section className={`${SECTION} pb-(--section-gap)`}>
-        <div className="rounded-3xl md:rounded-[2rem] border border-[var(--border-default)] bg-[var(--surface-card)] p-8 md:p-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
-          <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)]">
+        <div className="rounded-3xl md:rounded-panel border border-[var(--border-default)] bg-[var(--surface-card)] p-8 md:p-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-center md:text-left">
+          <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)]">
             Not on the list? Start with a blank board.
           </h2>
           <div className="flex flex-col sm:flex-row gap-3 justify-center shrink-0">

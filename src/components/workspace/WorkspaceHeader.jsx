@@ -85,11 +85,11 @@ export default function WorkspaceHeader({
                 if (e.key === 'Escape') setEditingName(false)
               }}
               maxLength={64}
-              className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)] min-w-0 flex-1"
+              className="font-heading font-[425] text-page-title leading-8 text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)] min-w-0 flex-1"
             />
           ) : (
             <>
-              <h1 className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] truncate">{workspace.name}</h1>
+              <h1 className="font-heading font-[425] text-page-title leading-8 text-[var(--text-primary)] truncate">{workspace.name}</h1>
               {isOwner && (
                 <button
                   type="button"
@@ -103,7 +103,7 @@ export default function WorkspaceHeader({
             </>
           )}
         </div>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
+        <p className="mt-1 text-body text-[var(--text-muted)]">
           {memberCount} member{memberCount !== 1 ? 's' : ''}
           {ownerName ? ` · owned by ${ownerName}` : ''}
         </p>

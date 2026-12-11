@@ -40,7 +40,7 @@ export default class InlineErrorBoundary extends Component {
 
     const name = this.props.name || 'This part'
     return (
-      <div role="alert" className="flex items-center gap-3 px-4 py-2 text-sm text-[var(--text-muted)]">
+      <div role="alert" className="flex items-center gap-3 px-4 py-2 text-body text-[var(--text-muted)]">
         <span>{name.charAt(0).toUpperCase() + name.slice(1)} didn&apos;t load.</span>
         <Button variant="secondary" size="sm" onClick={this.handleRetry}>
           Try again

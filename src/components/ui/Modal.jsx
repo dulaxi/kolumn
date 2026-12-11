@@ -96,8 +96,8 @@ export default function Modal({
   // element would render a stray :focus-visible ring on the first
   // focusable child.
   disableInitialFocus = false,
-  // 50% black — the same dim as Popover's phone sheets (claude.ai).
-  backdropClassName = 'bg-black/50',
+  // 40% black, claude.ai's (pick 24, 2026-12-10) — --overlay-backdrop.
+  backdropClassName = 'bg-[var(--overlay-backdrop)]',
   contentClassName = 'flex items-center justify-center',
   className = '',
   zIndex = 40,

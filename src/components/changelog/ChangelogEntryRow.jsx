@@ -23,24 +23,24 @@ export default function ChangelogEntryRow({ entry, large = false }) {
   const id = changelogEntryId(entry)
   return (
     <div id={id} className="grid grid-cols-1 md:grid-cols-[120px_88px_1fr] gap-2 md:gap-4 border-b border-[var(--border-subtle)] py-4">
-      <div className="font-mono text-xs text-[var(--text-muted)] md:pt-1">{formatDate(entry.date)}</div>
+      <div className="font-mono text-caption text-[var(--text-muted)] md:pt-1">{formatDate(entry.date)}</div>
       <div className="md:pt-0.5">
         {/* A tag, so 6px corners (DESIGN.md §3), like a label on a card. */}
-        <span className={`font-mono text-[11px] h-6 px-2 inline-flex items-center rounded-md ${TAG_STYLE[entry.tag]}`}>
+        <span className={`font-mono text-micro leading-[inherit] h-6 px-2 inline-flex items-center rounded-md ${TAG_STYLE[entry.tag]}`}>
           {TAG_LABEL[entry.tag]}
         </span>
       </div>
       <div>
         <a
           href={`#${id}`}
-          className={`group inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] ${large ? 'text-2xl font-heading font-[425]' : 'text-[17px]'}`}
+          className={`group inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] ${large ? 'text-page-title font-heading font-[425]' : 'text-reading'}`}
         >
           {entry.title}
           <LinkSimple size={16} className="text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity" />
         </a>
-        <p className="text-[15px] leading-6 text-[var(--text-secondary)] mt-1 max-w-[640px]">{entry.body}</p>
+        <p className="text-prose leading-6 text-[var(--text-secondary)] mt-1 max-w-[640px]">{entry.body}</p>
         {entry.links?.tutorial && (
-          <div className="font-mono text-xs mt-2">
+          <div className="font-mono text-caption mt-2">
             <Link to={`/tutorials/${entry.links.tutorial}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
               Tutorial →
             </Link>

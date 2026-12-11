@@ -36,7 +36,7 @@ export default function WorkspacePage() {
   // Invitations show on both layouts.
   const invitationList = invitations.length > 0 && (
     <div className="flex w-full flex-col gap-2">
-      <h2 className="text-[15px] font-[550] text-[var(--text-primary)]">Pending invitations</h2>
+      <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)]">Pending invitations</h2>
       {invitations.map((inv) => {
         const ws = inv.workspaces
         const inviter = inv.inviter
@@ -53,10 +53,10 @@ export default function WorkspacePage() {
               <Cube weight="fill" style={{ color: resolveWorkspaceColor(ws) }} />
             </div>
             <div className="flex flex-1 min-w-0 flex-col">
-              <span className="text-sm font-medium text-[var(--text-primary)] truncate">
+              <span className="text-body font-medium text-[var(--text-primary)] truncate">
                 {ws?.name || 'Workspace'}
               </span>
-              <span className="text-sm text-[var(--text-muted)] truncate">
+              <span className="text-body text-[var(--text-muted)] truncate">
                 Invited by {inviter?.display_name || inviter?.email || 'a teammate'}
               </span>
             </div>
@@ -130,8 +130,8 @@ export default function WorkspacePage() {
                         <Cube weight="fill" style={{ color: resolveWorkspaceColor(ws) }} />
                       </span>
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-[450] text-[var(--text-primary)]">{ws.name}</span>
-                        <span className="text-[13px] leading-[18px] text-[var(--text-secondary)]">{n} board{n !== 1 ? 's' : ''}</span>
+                        <span className="truncate text-body font-[450] text-[var(--text-primary)]">{ws.name}</span>
+                        <span className="text-footnote text-[var(--text-secondary)]">{n} board{n !== 1 ? 's' : ''}</span>
                       </span>
                     </button>
                   </li>

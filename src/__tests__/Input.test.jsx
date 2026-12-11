@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRef } from 'react'
 import Input from '../components/ui/Input'
@@ -13,7 +13,7 @@ describe('Input', () => {
     expect(el).toBeTruthy()
     expect(el.getAttribute('type')).toBe('text')
     // claude.ai's field (2026-12-09): 28px, filled, no border at rest.
-    expect(el.className).toMatch(/\bh-7\b/)
+    expect(el.className).toMatch(/h-control(?!-)/)
     expect(el.className).toContain('bg-[var(--fill-field)]')
     expect(el.className).toContain('border-transparent')
   })
@@ -89,5 +89,20 @@ describe('Input', () => {
     expect(el.disabled).toBe(true)
     await userEvent.type(el, 'abc')
     expect(el.value).toBe('')
+  })
+
+  // Final review T8a #2: a caller's onAnimationEnd used to replace the
+  // shake reset, so animate-shake stuck on the field and never replayed.
+  test("a caller's onAnimationEnd runs and the shake still resets", async () => {
+    const onAnimationEnd = vi.fn()
+    const { rerender } = render(<Input placeholder="x" onAnimationEnd={onAnimationEnd} />)
+    const el = screen.getByPlaceholderText('x')
+    rerender(<Input placeholder="x" error onAnimationEnd={onAnimationEnd} />)
+    await act(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+    expect(el.className).toContain('animate-shake')
+    // React listens for webkitAnimationEnd under jsdom (no AnimationEvent).
+    act(() => { fireEvent(el, new Event('webkitAnimationEnd', { bubbles: true })) })
+    expect(onAnimationEnd).toHaveBeenCalledTimes(1)
+    expect(el.className).not.toContain('animate-shake')
   })
 })

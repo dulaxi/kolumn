@@ -23,7 +23,7 @@ describe('chat bubble is one shared style', () => {
         const p = path.join(dir, f)
         if (fs.statSync(p).isDirectory()) { if (f !== '__tests__') walk(p); continue }
         if (!/\.(jsx?|tsx?)$/.test(f) || p.endsWith('chatStyles.js')) continue
-        if (/rounded-br-\[4px\]|rounded-bl-sm|rounded-br-sm/.test(fs.readFileSync(p, 'utf8'))) hits.push(path.relative(SRC, p))
+        if (/rounded-b[lr]-(md|sm)\b/.test(fs.readFileSync(p, 'utf8'))) hits.push(path.relative(SRC, p))
       }
     }
     walk(SRC)

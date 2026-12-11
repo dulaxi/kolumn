@@ -58,7 +58,7 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
           the confirm button alone, not by the panel or an icon. */}
       <div className={`${DIALOG_PANEL} w-[400px] max-w-[calc(100vw-2rem)] p-6`}>
         <h3 className={`${DIALOG_TITLE} mb-2`}>Delete account</h3>
-        <p className="mb-4 text-sm text-[var(--text-secondary)]">
+        <p className="mb-4 text-body text-[var(--text-secondary)]">
           This permanently deletes your account, boards, cards, and workspaces.
           There is no undo.
         </p>
@@ -74,7 +74,7 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
         )}
         {error && <InlineNotice variant="error">{error}</InlineNotice>}
 
-        <label htmlFor="delete-confirm-email" className="mb-1 mt-3 block text-xs text-[var(--text-secondary)]">
+        <label htmlFor="delete-confirm-email" className="mb-1 mt-3 block text-caption text-[var(--text-secondary)]">
           Type your email to confirm
         </label>
         <Input

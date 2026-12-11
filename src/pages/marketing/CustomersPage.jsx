@@ -23,10 +23,10 @@ export default function CustomersPage() {
       <section className={`${SECTION} pt-(--hero-top) pb-16`}>
         <div className="grid lg:grid-cols-[1fr_320px] gap-12 items-start">
           <div className="min-w-0">
-            <h1 className="font-heading font-[425] text-display tracking-tight leading-[1.08] text-[var(--text-primary)] max-w-[640px] mb-5">
+            <h1 className="font-heading font-[425] text-mk-display tracking-tight text-[var(--text-primary)] max-w-[640px] mb-5">
               How people run their work on Kolumn
             </h1>
-            <p className="text-xl leading-8 text-[var(--text-secondary)] max-w-[560px] mb-8">
+            <p className="text-heading leading-8 text-[var(--text-secondary)] max-w-[560px] mb-8">
               Kolumn is young and we don&rsquo;t have customer logos to show you yet. What we have are four worked
               scenarios — the kinds of teams the product is built for, written out board by board. When real teams
               let us tell their story, they&rsquo;ll appear here first.
@@ -52,10 +52,10 @@ export default function CustomersPage() {
               </div>
               <div className="p-5 flex flex-col gap-2">
                 <ScenarioTag kind={featured.kind} persona={featured.persona} />
-                <h3 className="font-heading font-[425] text-[15px] leading-snug text-[var(--text-primary)] line-clamp-2">
+                <h3 className="font-heading font-[425] text-prose leading-snug text-[var(--text-primary)] line-clamp-2">
                   {featured.headline}
                 </h3>
-                <span className="inline-flex items-center justify-center h-7 px-2.5 rounded-lg bg-[var(--fill-secondary)] text-[var(--text-primary)] text-sm font-[450] w-fit mt-1">
+                <span className="inline-flex items-center justify-center h-7 px-2.5 rounded-lg bg-[var(--fill-secondary)] text-[var(--text-primary)] text-body font-[450] w-fit mt-1">
                   Read the scenario
                 </span>
               </div>
@@ -65,10 +65,10 @@ export default function CustomersPage() {
       </section>
 
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
-        <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-1">
+        <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-1">
           Four scenarios
         </h2>
-        <p className="font-mono text-xs text-[var(--text-secondary)] mb-8">
+        <p className="font-mono text-caption text-[var(--text-secondary)] mb-8">
           Scenarios are illustrative — composite teams, real features, no invented numbers.
         </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -81,7 +81,7 @@ export default function CustomersPage() {
       <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-sidebar)] p-6 sm:p-8 grid md:grid-cols-2 gap-6 items-center">
           <div>
-            <h3 className="font-heading font-[425] text-2xl text-[var(--text-primary)] mb-2">Using Kolumn for real work?</h3>
+            <h3 className="font-heading font-[425] text-page-title text-[var(--text-primary)] mb-2">Using Kolumn for real work?</h3>
             <p className="text-[var(--text-secondary)] leading-relaxed">
               We&rsquo;d like to write it up — a short conversation, a look at the boards you&rsquo;re willing to
               show, and you approve every word before it goes live. First stories replace the scenarios above.
@@ -97,10 +97,10 @@ export default function CustomersPage() {
 
       <section className="border-t border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-20 text-center`}>
-          <h2 className="font-heading font-[425] text-section tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
+          <h2 className="font-heading font-[425] text-mk-section tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
             Try it on a board of your own
           </h2>
-          <p className="text-lead text-[var(--text-secondary)] mb-8">
+          <p className="text-mk-lead text-[var(--text-secondary)] mb-8">
             Free tier, no card, a board in under a minute. Type the first three tasks into the pill and see what it
             does with them.
           </p>

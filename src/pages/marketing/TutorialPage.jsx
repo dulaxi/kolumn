@@ -50,13 +50,13 @@ const markdownComponents = {
     const codeEl = Array.isArray(children) ? children[0] : children
     const text = codeEl?.props?.children ?? children
     return (
-      <pre className="font-mono text-[14px] leading-6 text-[var(--text-primary)] bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
+      <pre className="font-mono text-body leading-6 text-[var(--text-primary)] bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
         {text}
       </pre>
     )
   },
   code: ({ children }) => (
-    <code className="font-mono text-[13px] bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+    <code className="font-mono text-footnote leading-[inherit] bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
       {children}
     </code>
   ),
@@ -81,7 +81,7 @@ export default function TutorialPage({ slug: slugProp }) {
   if (!tutorial) {
     return (
       <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
-        <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Tutorial not found</h1>
+        <h1 className="font-heading font-[425] text-hero text-[var(--text-primary)] mb-3">Tutorial not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That tutorial doesn&rsquo;t exist, or the link is wrong.</p>
         <Button asChild size="cta">
           <Link to="/tutorials">Back to all tutorials</Link>
@@ -98,21 +98,21 @@ export default function TutorialPage({ slug: slugProp }) {
         <div className={`${SECTION} pt-10 pb-12 min-h-[240px] flex flex-col justify-center max-w-[768px]`}>
           <Link
             to="/tutorials"
-            className="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors inline-flex items-center gap-1.5 mb-6 w-fit"
+            className="font-mono text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors inline-flex items-center gap-1.5 mb-6 w-fit"
           >
             <ArrowLeft size={14} /> Tutorials
           </Link>
-          <h1 className="font-heading font-[425] text-article tracking-tight text-[var(--text-primary)] mb-3">
+          <h1 className="font-heading font-[425] text-mk-article tracking-tight text-[var(--text-primary)] mb-3">
             {tutorial.title}
           </h1>
-          <p className="text-lead text-[var(--text-secondary)] mb-6">{tutorial.summary}</p>
+          <p className="text-mk-lead text-[var(--text-secondary)] mb-6">{tutorial.summary}</p>
           <div className="flex flex-wrap items-center gap-2 mb-6">
             {tutorial.minutes != null && (
-              <span className="font-mono text-xs inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-[var(--border-default)] text-[var(--text-secondary)]">
+              <span className="font-mono text-caption inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-[var(--border-default)] text-[var(--text-secondary)]">
                 <Clock size={13} /> {tutorial.minutes} min
               </span>
             )}
-            <span className="font-mono text-xs inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-[var(--border-default)] text-[var(--text-secondary)]">
+            <span className="font-mono text-caption inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-[var(--border-default)] text-[var(--text-secondary)]">
               {tutorial.tier === 'pro' ? <Crown size={13} /> : <Sparkle size={13} />}
               {tutorial.tier === 'pro' ? 'Pro' : 'Free'}
             </span>
@@ -141,7 +141,7 @@ export default function TutorialPage({ slug: slugProp }) {
 
       {related.length > 0 && (
         <section className={`${SECTION} pb-(--section-gap) max-w-[768px] border-t border-[var(--border-subtle)] pt-12`}>
-          <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight mb-6">Next up</h2>
+          <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)] tracking-tight mb-6">Next up</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             {related.map((t, i) => (
               <TutorialCard key={t.slug} tutorial={t} index={i} />

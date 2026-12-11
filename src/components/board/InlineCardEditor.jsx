@@ -18,6 +18,7 @@ import PriorityMenu from './PriorityMenu'
 import Popover from '../ui/Popover'
 import Tooltip from '../ui/Tooltip'
 import Button from '../ui/Button'
+import Textarea from '../ui/Textarea'
 import { selectCardLabels } from '../../store/selectors'
 import { usePresenceStore } from '../../store/presenceStore'
 import { deleteCardOnUnload } from '../../lib/deleteCardOnUnload'
@@ -67,14 +68,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
 
   // Description is always present as a one-line field that grows with
   // content — no reveal toggle, so nothing jumps on click.
-  const descRef = useRef(null)
   const iconBtnRef = useRef(null)
-  useEffect(() => {
-    const el = descRef.current
-    if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${el.scrollHeight}px`
-  }, [description])
   const members = useBoardMembers(card)
   // useMenuState fires onClose synchronously before unmount, so we can
   // hand control to LabelAutocomplete here to flush its typed text
@@ -263,7 +257,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Task name"
-              className="flex-1 min-w-0 text-sm font-[450] text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
+              className="flex-1 min-w-0 text-body font-[450] text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
             />
             {/* Priority check circle — cycles priority on click */}
             <PriorityMenu
@@ -289,7 +283,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               the "Label" chip in the bottom row (owner's pick 2026-12-09):
               the lone + that used to sit here read as a stray glyph. */}
           {displayedLabels.length > 0 && (
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] flex-wrap">
+            <div className="flex items-center gap-1.5 text-caption text-[var(--text-secondary)] flex-wrap">
             {displayedLabels.map((d) => (
               <span key={d.key} className="relative inline-flex items-center group/label">
                 <span className="text-[var(--text-secondary)] lowercase">/{d.text}</span>
@@ -311,17 +305,18 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
       </div>
 
       {/* Description — always one line, auto-grows with content */}
-      <textarea
-        ref={descRef}
+      <Textarea
+        variant="bare"
+        autoGrow
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Add a description…"
         rows={1}
-        className="w-full text-[13px] leading-[18px] text-[var(--text-secondary)] bg-transparent border-none focus:outline-none resize-none overflow-hidden placeholder-[var(--text-faint)]"
+        className="text-footnote leading-[18px] text-[var(--text-secondary)] overflow-hidden"
       />
 
       {/* Bottom row: date pill / checklist / assignee */}
-      <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+      <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
         <div className="flex items-center gap-1">
           {/* Date */}
           <Popover

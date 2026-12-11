@@ -16,20 +16,20 @@ export default function TemplateTile({ template }) {
         <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--surface-raised)] shrink-0">
           <TemplateIcon name={template.icon} size={20} className="text-[var(--text-primary)]" />
         </span>
-        <h3 className="text-[15px] font-medium text-[var(--text-primary)] leading-tight">{template.name}</h3>
+        <h3 className="text-prose font-medium text-[var(--text-primary)] leading-tight">{template.name}</h3>
       </div>
-      <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">{template.description}</p>
+      <p className="text-footnote text-[var(--text-secondary)] leading-relaxed line-clamp-2">{template.description}</p>
       <div className="flex flex-wrap gap-1.5">
         {template.columns.map((col) => (
           <span
             key={col.title}
-            className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-[var(--surface-raised)] text-[var(--text-secondary)] truncate max-w-[8rem]"
+            className="font-mono text-micro leading-[inherit] px-1.5 py-0.5 rounded-md bg-[var(--surface-raised)] text-[var(--text-secondary)] truncate max-w-[8rem]"
           >
             {col.title}
           </span>
         ))}
       </div>
-      <div className="flex items-center justify-between pt-0.5 text-xs text-[var(--text-muted)]">
+      <div className="flex items-center justify-between pt-0.5 text-caption text-[var(--text-muted)]">
         <span>
           {template.use === 'team' ? 'Team' : 'Personal'} · {template.area}
         </span>

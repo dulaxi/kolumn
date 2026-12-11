@@ -45,18 +45,19 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle?.() }
       }}
-      // claude.ai section heading (2026-12-07): 12px w550 muted, 10px indent;
-      // 28px tall like claude.ai's (measured 2026-12-08).
-      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mb-px group/sec cursor-pointer select-none"
+      // claude.ai section heading (2026-12-07): 12px, 10px indent; 28px tall
+      // like claude.ai's (measured 2026-12-08). 2026-12-10 (pick 28): w520,
+      // 60% ink, 20px line and 12px above, so groups get more air.
+      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px group/sec cursor-pointer select-none"
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and
           dim even short labels. Two of this component's three call sites pass
           fixed strings ("Boards", "Shared with me") that never reach the fade;
           the third passes a workspace name, which can be any length. */}
-      <span className="text-xs font-[550] text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <span className="text-caption leading-5 font-[520] text-[var(--text-section-label)] flex-1 min-w-0 fade-out-right">{label}</span>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <span className="text-xs text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
+        <span className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
         </span>
 
@@ -238,7 +239,7 @@ export default function Sidebar() {
 
       {menuPane === 'sort' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
             Sort by
           </Menu.Item>
           <Menu.Divider />
@@ -256,7 +257,7 @@ export default function Sidebar() {
 
       {menuPane === 'show' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
             Show
           </Menu.Item>
           <Menu.Divider />
@@ -341,7 +342,7 @@ export default function Sidebar() {
       <aside
         className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
-            ? `border-r border-[var(--border-default)] transition-[width] duration-200 ${collapsed ? 'w-12' : 'w-[287px]'}`
+            ? `border-r border-[var(--border-default)] transition-[width] duration-200 ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
             // Slides on `translate` only, 300ms easeOutQuart — claude.ai's
             // drawer motion. `invisible` when shut keeps it out of the tab order.
             : `drawer-motion w-full sm:w-[288px] sm:shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-[translate,visibility] duration-(--dur-drawer) ease-(--ease-drawer) ${
@@ -478,7 +479,7 @@ export default function Sidebar() {
                 <NavLink
                   to="/boards"
                   className={({ isActive }) =>
-                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-sm transition-colors duration-75 overflow-hidden ${
+                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-75 overflow-hidden ${
                       isActive
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                         : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'

@@ -92,7 +92,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
             <div key={i}>
               {seg.text && <MarkdownRenderer content={seg.text} />}
               {seg.activity && (
-                <div className="my-2 flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)]">
+                <div className="my-2 flex items-center gap-1.5 font-mono text-caption text-[var(--text-muted)]">
                   {/* Board-summary chips are text-only; search keeps its glass. */}
                   {seg.activity.icon !== 'board' && <MagnifyingGlass size={14} weight="regular" />}
                   {seg.activity.label}
@@ -104,7 +104,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
       </div>
 
       {message.stopped && (
-        <div className="mt-2 font-mono text-xs text-[var(--text-muted)]">Stopped</div>
+        <div className="mt-2 font-mono text-caption text-[var(--text-muted)]">Stopped</div>
       )}
 
       {message.text && !message.error && !busy && <CopyMessageButton text={message.text} />}
@@ -146,7 +146,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
       )}
 
       {resolvedIds.filter((id) => !cards[id] && !id.startsWith('temp-')).map((id) => (
-        <div key={id} className="mt-2 px-3 py-2 rounded-xl bg-[var(--surface-raised)] text-[13px] text-[var(--text-faint)]">
+        <div key={id} className="mt-2 px-3 py-2 rounded-xl bg-[var(--surface-raised)] text-footnote text-[var(--text-faint)]">
           Card not found
         </div>
       ))}

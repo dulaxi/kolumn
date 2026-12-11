@@ -37,8 +37,8 @@ function OgFrame({ label, note, children }) {
   return (
     <figure className="m-0">
       <figcaption className="mb-2">
-        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">{label}</span>
-        <span className="ml-3 text-[13px] text-[var(--text-secondary)]">{note}</span>
+        <span className="font-mono text-micro uppercase tracking-[0.06em] text-[var(--text-muted)]">{label}</span>
+        <span className="ml-3 text-footnote text-[var(--text-secondary)]">{note}</span>
       </figcaption>
       <div
         data-og
@@ -65,7 +65,7 @@ function OgTitle({ eyebrow = 'Pricing', title = 'Free for as long as you like' }
     <div className="w-full h-full bg-[var(--surface-page)] flex flex-col justify-between p-16">
       <KolumnLockup text={40} />
       <div>
-        <p className="font-mono text-[20px] uppercase tracking-[0.14em] text-[var(--text-muted)] mb-5">{eyebrow}</p>
+        <p className="font-mono text-heading uppercase tracking-[0.14em] text-[var(--text-muted)] mb-5">{eyebrow}</p>
         <h1
           className="font-heading font-[425] leading-[1.05] tracking-tight text-[var(--text-primary)] max-w-[900px]"
           style={{ fontSize: `${size}px` }}
@@ -74,7 +74,7 @@ function OgTitle({ eyebrow = 'Pricing', title = 'Free for as long as you like' }
         </h1>
       </div>
       <div className="flex items-center justify-between">
-        <p className="text-[24px] text-[var(--text-secondary)]">kolumn.app</p>
+        <p className="text-page-title text-[var(--text-secondary)]">kolumn.app</p>
         <span className="h-[3px] w-40 rounded-full bg-[var(--accent-lime)]" />
       </div>
     </div>
@@ -113,10 +113,10 @@ function OgProduct({
         >
           {title}
         </h1>
-        <p className="mt-5 text-[24px] leading-relaxed text-[var(--text-secondary)]">{subhead}</p>
+        <p className="mt-5 text-page-title leading-relaxed text-[var(--text-secondary)]">{subhead}</p>
       </div>
       <div className="w-[380px] shrink-0 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-5">
-        <p className="mb-3 text-[15px] font-semibold text-[var(--text-secondary)]">This week</p>
+        <p className="mb-3 text-prose font-semibold text-[var(--text-secondary)]">This week</p>
         <div className="scale-[1.15] origin-top-left w-[290px]">
           <CardVisual card={card} interactive={false} labels={[{ text: cardLabel, color: 'blue' }]} />
         </div>
@@ -153,7 +153,7 @@ function OgKlay({ eyebrow = 'Support', title = 'What is Kolumn?' }) {
           >
             {title}
           </h1>
-          <p className="mt-4 text-[24px] text-[var(--text-secondary)]">{eyebrow} · kolumn.app</p>
+          <p className="mt-4 text-page-title text-[var(--text-secondary)]">{eyebrow} · kolumn.app</p>
         </div>
       </div>
       <span className="h-[3px] w-full rounded-full bg-[var(--accent-lime)]" />
@@ -165,7 +165,7 @@ function OgKlay({ eyebrow = 'Support', title = 'What is Kolumn?' }) {
 function Markers() {
   const Row = ({ name, children }) => (
     <div className="flex items-center gap-6 py-4 border-b border-[var(--border-subtle)]">
-      <span className="w-40 shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">{name}</span>
+      <span className="w-40 shrink-0 font-mono text-micro uppercase tracking-[0.06em] text-[var(--text-muted)]">{name}</span>
       {children}
     </div>
   )
@@ -181,7 +181,7 @@ function Markers() {
         </span>
       </Row>
       <Row name="Eyebrow">
-        <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+        <span className="inline-flex items-center gap-2 font-mono text-micro uppercase tracking-[0.06em] text-[var(--text-muted)]">
           How it works <CaretRight size={16} />
         </span>
       </Row>
@@ -219,7 +219,7 @@ export default function AssetPreviewSandbox() {
   return (
     <div className="landing-font min-h-screen bg-[var(--surface-page)] px-10 py-14">
       <div className="max-w-6xl mx-auto">
-        <h1 className="font-heading font-[425] text-3xl tracking-tight text-[var(--text-primary)]">Marketing asset proposals</h1>
+        <h1 className="font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)]">Marketing asset proposals</h1>
         <p className="mt-2 mb-12 text-[var(--text-secondary)]">
           Not wired into any page. Open Graph cards are shown at half of their real 1200×630.
         </p>
@@ -236,7 +236,7 @@ export default function AssetPreviewSandbox() {
           </OgFrame>
         </div>
 
-        <h2 className="mt-16 mb-6 font-heading font-[425] text-2xl tracking-tight text-[var(--text-primary)]">Section markers</h2>
+        <h2 className="mt-16 mb-6 font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Section markers</h2>
         <Markers />
       </div>
     </div>
