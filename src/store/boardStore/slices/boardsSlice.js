@@ -282,7 +282,7 @@ export const createBoardsSlice = (set, get) => ({
     }
   },
 
-  addBoard: async (name, icon, customColumns, workspaceId = null) => {
+  addBoard: async (name, icon, customColumns, workspaceId = null, { projectId = null } = {}) => {
     if (!boardCreateLimiter()) { showToast.warn('Too many boards created — slow down'); return null }
     const sanitizedName = sanitizeTitle(name) || 'Untitled Board'
 
@@ -292,7 +292,7 @@ export const createBoardsSlice = (set, get) => ({
 
     const boardId = crypto.randomUUID()
 
-    const validated = boardInsertSchema.safeParse({ id: boardId, name: sanitizedName, icon: icon || null, owner_id: user.id, workspace_id: workspaceId || null })
+    const validated = boardInsertSchema.safeParse({ id: boardId, name: sanitizedName, icon: icon || null, owner_id: user.id, workspace_id: workspaceId || null, project_id: projectId || null })
     if (!validated.success) {
       logError('Board validation failed:', validated.error.flatten())
       showToast.error('Invalid board data')
@@ -372,6 +372,36 @@ export const createBoardsSlice = (set, get) => ({
       logError('Failed to rename board:', error)
       if (prevBoard) set((state) => ({ boards: { ...state.boards, [boardId]: prevBoard } }))
       showToast.error('Failed to rename board')
+    }
+  },
+
+  // Move a board into a project (or out, with null). Owner-only in the DB.
+  setBoardProject: async (boardId, projectId) => {
+    const prevBoard = get().boards[boardId]
+    if (!prevBoard) return
+    const project_id = projectId || null
+    set((state) => ({
+      boards: { ...state.boards, [boardId]: { ...state.boards[boardId], project_id } },
+    }))
+    const { error } = await supabase.from('boards').update({ project_id }).eq('id', boardId)
+    if (error) {
+      logError('Failed to move board to project:', error)
+      set((state) => ({ boards: { ...state.boards, [boardId]: prevBoard } }))
+      showToast.error('Failed to move board')
+    }
+  },
+
+  setBoardInstructions: async (boardId, text) => {
+    const prevBoard = get().boards[boardId]
+    if (!prevBoard) return
+    set((state) => ({
+      boards: { ...state.boards, [boardId]: { ...state.boards[boardId], instructions: text } },
+    }))
+    const { error } = await supabase.from('boards').update({ instructions: text }).eq('id', boardId)
+    if (error) {
+      logError('Failed to save board instructions:', error)
+      set((state) => ({ boards: { ...state.boards, [boardId]: prevBoard } }))
+      showToast.error('Failed to save instructions')
     }
   },
 

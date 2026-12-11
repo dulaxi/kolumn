@@ -1,0 +1,112 @@
+import { describe, test, expect, vi, beforeEach } from 'vitest'
+import { useProjectsStore } from '../store/projectsStore'
+import { useAuthStore } from '../store/authStore'
+import { emitStoreEvent } from '../store/storeEvents'
+import * as projectSync from '../lib/projectSync'
+import { showToast } from '../utils/toast'
+
+vi.mock('../lib/projectSync', () => ({
+  fetchProjects: vi.fn(),
+  insertProject: vi.fn(),
+  updateProject: vi.fn(),
+  deleteProject: vi.fn(),
+  projectToRow: vi.fn((p) => ({ id: p.id, name: p.name })),
+}))
+vi.mock('../utils/toast', () => ({
+  showToast: { error: vi.fn(), success: vi.fn() },
+}))
+
+const seed = {
+  id: 'p1', ownerId: 'u1', name: 'Launch', goal: '', instructions: '',
+  archivedAt: null, created_at: '1', updated_at: '1',
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  useAuthStore.setState({ user: { id: 'u1' } })
+  useProjectsStore.setState({ projects: { p1: seed }, loaded: true })
+})
+
+describe('createProject', () => {
+  test('puts the project in the store before the insert resolves', () => {
+    projectSync.insertProject.mockReturnValue(new Promise(() => {}))
+    const id = useProjectsStore.getState().createProject({ name: 'New', goal: 'g' })
+    const p = useProjectsStore.getState().projects[id]
+    expect(p).toMatchObject({ name: 'New', goal: 'g', ownerId: 'u1', archivedAt: null })
+    expect(projectSync.insertProject).toHaveBeenCalledTimes(1)
+  })
+
+  test('a failed insert removes it again and shows an error toast', async () => {
+    projectSync.insertProject.mockResolvedValue({ ok: false, error: {} })
+    const id = useProjectsStore.getState().createProject({ name: 'New' })
+    await vi.waitFor(() => expect(showToast.error).toHaveBeenCalledWith('Failed to create project'))
+    expect(useProjectsStore.getState().projects[id]).toBeUndefined()
+    expect(useProjectsStore.getState().projects.p1).toBeDefined()
+  })
+})
+
+describe('mutations', () => {
+  test('archiveProject sets archivedAt to an ISO string and writes archived_at', async () => {
+    projectSync.updateProject.mockResolvedValue({ ok: true })
+    await useProjectsStore.getState().archiveProject('p1')
+    const at = useProjectsStore.getState().projects.p1.archivedAt
+    expect(new Date(at).toISOString()).toBe(at)
+    expect(projectSync.updateProject).toHaveBeenCalledWith('p1', { archived_at: at })
+  })
+
+  test('unarchiveProject clears archivedAt', async () => {
+    projectSync.updateProject.mockResolvedValue({ ok: true })
+    useProjectsStore.setState({ projects: { p1: { ...seed, archivedAt: 'x' } } })
+    await useProjectsStore.getState().unarchiveProject('p1')
+    expect(useProjectsStore.getState().projects.p1.archivedAt).toBeNull()
+  })
+
+  test('a failed rename rolls back and toasts', async () => {
+    projectSync.updateProject.mockResolvedValue({ ok: false, error: {} })
+    const p = useProjectsStore.getState().renameProject('p1', 'Renamed')
+    expect(useProjectsStore.getState().projects.p1.name).toBe('Renamed')
+    await p
+    expect(useProjectsStore.getState().projects.p1.name).toBe('Launch')
+    expect(showToast.error).toHaveBeenCalled()
+  })
+
+  test('setProjectInstructions updates optimistically', async () => {
+    projectSync.updateProject.mockResolvedValue({ ok: true })
+    await useProjectsStore.getState().setProjectInstructions('p1', 'Be terse')
+    expect(useProjectsStore.getState().projects.p1.instructions).toBe('Be terse')
+    expect(projectSync.updateProject).toHaveBeenCalledWith('p1', { instructions: 'Be terse' })
+  })
+
+  test('deleteProject removes it, and restores it when the delete fails', async () => {
+    projectSync.deleteProject.mockResolvedValue({ ok: false, error: {} })
+    const p = useProjectsStore.getState().deleteProject('p1')
+    expect(useProjectsStore.getState().projects.p1).toBeUndefined()
+    await p
+    expect(useProjectsStore.getState().projects.p1).toEqual(seed)
+    expect(showToast.error).toHaveBeenCalled()
+  })
+})
+
+describe('hydrate', () => {
+  test('replaces the map with the server rows and marks loaded', async () => {
+    useProjectsStore.setState({ projects: {}, loaded: false })
+    projectSync.fetchProjects.mockResolvedValue({ ok: true, data: [seed] })
+    await useProjectsStore.getState().hydrate()
+    expect(useProjectsStore.getState().projects).toEqual({ p1: seed })
+    expect(useProjectsStore.getState().loaded).toBe(true)
+  })
+
+  test('a failed fetch leaves the store untouched', async () => {
+    projectSync.fetchProjects.mockResolvedValue({ ok: false })
+    await useProjectsStore.getState().hydrate()
+    expect(useProjectsStore.getState().projects.p1).toBeDefined()
+  })
+})
+
+describe('session:reset', () => {
+  test('sign-out empties projects', () => {
+    emitStoreEvent('session:reset')
+    expect(useProjectsStore.getState().projects).toEqual({})
+    expect(useProjectsStore.getState().loaded).toBe(false)
+  })
+})

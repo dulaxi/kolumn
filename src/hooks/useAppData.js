@@ -5,6 +5,7 @@ import { useBoardSharingStore } from '../store/boardSharingStore'
 import { useWorkspacesStore } from '../store/workspacesStore'
 import { useNotificationStore } from '../store/notificationStore'
 import { useChatStore } from '../store/chatStore'
+import { useProjectsStore } from '../store/projectsStore'
 import { supabase } from '../lib/supabase'
 import { hasLocalData, migrateLocalData } from '../lib/migrateLocalData'
 import { trySeedOnboardingBoard } from '../lib/seedOnboardingBoard'
@@ -62,6 +63,7 @@ export function useAppData() {
       fetchWorkspaceInvitations(),
       fetchNotifications(),
       useChatStore.getState().hydrateFromServer(),
+      useProjectsStore.getState().hydrate(),
     ])
 
     loadAllData().then(async (results) => {

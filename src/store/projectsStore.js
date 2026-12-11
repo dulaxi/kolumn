@@ -1,0 +1,99 @@
+import { create } from 'zustand'
+import * as projectSync from '../lib/projectSync'
+import { useAuthStore } from './authStore'
+import { onStoreEvent } from './storeEvents'
+import { showToast } from '../utils/toast'
+
+// Projects group boards and chats. No local persistence: the server is the
+// truth, so a signed-out device never holds another user's projects.
+// Every mutation is optimistic and rolls back (with a toast) on failure.
+
+export const useProjectsStore = create((set, get) => {
+  // Optimistically patch one project, write through, restore on failure.
+  async function mutate(id, patch, dbPatch, failMessage) {
+    const prev = get().projects[id]
+    if (!prev) return false
+    set((s) => ({ projects: { ...s.projects, [id]: { ...prev, ...patch } } }))
+    const res = await projectSync.updateProject(id, dbPatch)
+    if (res.ok) return true
+    set((s) => (s.projects[id] ? { projects: { ...s.projects, [id]: prev } } : s))
+    showToast.error(failMessage)
+    return false
+  }
+
+  return {
+    projects: {},
+    loaded: false,
+
+    hydrate: async () => {
+      if (!useAuthStore.getState().user?.id) return
+      const res = await projectSync.fetchProjects()
+      if (!res.ok) return
+      const projects = {}
+      for (const p of res.data) projects[p.id] = p
+      set({ projects, loaded: true })
+    },
+
+    createProject: ({ name, goal = '', instructions = '' }) => {
+      const ownerId = useAuthStore.getState().user?.id
+      if (!ownerId) return null
+      const now = new Date().toISOString()
+      const project = {
+        id: crypto.randomUUID(),
+        ownerId,
+        name,
+        goal,
+        instructions,
+        archivedAt: null,
+        created_at: now,
+        updated_at: now,
+      }
+      set((s) => ({ projects: { ...s.projects, [project.id]: project } }))
+      projectSync.insertProject(projectSync.projectToRow(project)).then((res) => {
+        if (res.ok) return
+        set((s) => {
+          const { [project.id]: _, ...rest } = s.projects
+          return { projects: rest }
+        })
+        showToast.error('Failed to create project')
+      })
+      return project.id
+    },
+
+    renameProject: (id, name) =>
+      mutate(id, { name }, { name }, 'Failed to rename project'),
+
+    setProjectInstructions: (id, text) =>
+      mutate(id, { instructions: text }, { instructions: text }, 'Failed to save instructions'),
+
+    archiveProject: (id) => {
+      const archivedAt = new Date().toISOString()
+      return mutate(id, { archivedAt }, { archived_at: archivedAt }, 'Failed to archive project')
+    },
+
+    unarchiveProject: (id) =>
+      mutate(id, { archivedAt: null }, { archived_at: null }, 'Failed to restore project'),
+
+    // The DB nulls project_id on the project's boards and chats (they
+    // survive); the board store picks that up on its next fetch.
+    deleteProject: async (id) => {
+      const prev = get().projects[id]
+      if (!prev) return false
+      set((s) => {
+        const { [id]: _, ...rest } = s.projects
+        return { projects: rest }
+      })
+      const res = await projectSync.deleteProject(id)
+      if (res.ok) return true
+      set((s) => ({ projects: { ...s.projects, [id]: prev } }))
+      showToast.error('Failed to delete project')
+      return false
+    },
+  }
+})
+
+export function _resetProjectsState() {
+  useProjectsStore.setState({ projects: {}, loaded: false })
+}
+
+onStoreEvent('session:reset', _resetProjectsState)
