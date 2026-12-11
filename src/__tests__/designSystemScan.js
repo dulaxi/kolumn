@@ -120,13 +120,14 @@ const bare = (m) => m[0].replace(/^!/, '')
 // arbitrary value (shadow-[0_0_0_1px_#fff]); `&#039;` entities and
 // in-page anchors are not colours: `#add-card`, a hash after a path
 // ('/#abc'), and a hex-looking id where a link or selector is expected
-// (href="#abc", to='#fade', querySelector('#cafe'), closest(…),
+// (a JSX attribute href="#abc" / to='#fade' — not an assignment such as
+// x.to = '#fff' — querySelector('#cafe'), closest(…),
 // hash === '#bed'). A function must start at a non-identifier char, so
 // currentColor(), getColor(), label( and color-mix() never match; one
 // whose first argument is a var() is a token channel (rgb(var(--ink)),
 // rgba(var(--ink), 0.5)), not a raw colour.
 const ANCHOR =
-  '(?<!(?:(?<![\\w-])(?:href|to)\\s*=\\s*\\{?\\s*|(?:querySelector(?:All)?|closest|matches)\\(\\s*|\\bhash\\s*!?===?\\s*)[\'"`])'
+  '(?<!(?:(?<=\\s)(?:href|to)=\\{?\\s*|(?:querySelector(?:All)?|closest|matches)\\(\\s*|\\bhash\\s*!?===?\\s*)[\'"`])'
 const HEX = `${ANCHOR}(?<![&A-Za-z0-9/])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![A-Za-z0-9-])`
 const COLOUR_FN = '(?<![A-Za-z0-9$-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\((?!\\s*var\\()[^)]*\\)?'
 const TW_PALETTE =
@@ -185,17 +186,22 @@ export const findWeights = (src) =>
 
 // Motion literals: Tailwind's raw duration-N / delay-N / ease-in|out|
 // in-out|linear and arbitrary duration-[…ms] / ease-[cubic-bezier(…)];
-// arbitrary animate-[… 175ms …]; and a CSS transition / animation string
-// with a literal time (style={{ transition: 'opacity 200ms' }}). Durations and
+// arbitrary animate-[… 175ms …]; a CSS transition* / animation* string
+// with a literal time (style={{ transition: 'opacity 200ms' }},
+// transitionDelay: '100ms', animationDelay: '0.2s'); and an easing keyword
+// or function on a *TimingFunction key (transitionTimingFunction:
+// 'ease-in-out' / 'cubic-bezier(…)'). The value is the base word,
+// 'transition' or 'animation'. Durations and
 // easings come from the --dur-* / --ease-* tokens: duration-[var(--dur-hover)]
 // or duration-(--dur-drawer), ease-hover / ease-enter / ease-exit /
 // ease-drawer.
 const MOTION = new RegExp(
   `${B}!?(?:(?:duration|delay)-(?:\\d+|\\[[\\d.]+m?s\\])|ease-(?:linear|in|out|in-out|\\[[^\\]\\s]+\\])|animate-\\[[^\\]\\s]*\\d+m?s[^\\]\\s]*\\])(?![\\w-])` +
-    `|\\b(transition|animation)(?:Duration)?\\s*:\\s*['"\`][^'"\`]*?\\d+m?s\\b`,
+    `|\\b(transition|animation)[A-Za-z]*\\s*:\\s*['"\`][^'"\`]*?\\d+m?s\\b` +
+    `|\\b(transition|animation)TimingFunction\\s*:\\s*['"\`](?:ease(?:-in|-out|-in-out)?|linear|step-start|step-end|cubic-bezier\\(|steps\\()`,
   'g',
 )
-export const findMotion = (src) => matchAll(MOTION, src, (m) => m[1] || bare(m))
+export const findMotion = (src) => matchAll(MOTION, src, (m) => m[1] || m[2] || bare(m))
 
 // Inline style objects: a literal lineHeight; a colour property set to a
 // CSS colour keyword (any case); a literal padding* / margin* / gap /

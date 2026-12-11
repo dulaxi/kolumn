@@ -207,7 +207,7 @@ export const ALLOW_LIST = [
   ...many('components/marketing/FaqItem.jsx', 'motion', { 'duration-300': 1, 'ease-out': 1 }, MK_MOTION),
   { file: 'components/tutorials/TutorialCard.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
   ...many('pages/LandingPage.jsx', 'motion', {
-    animation: 4, transition: 1, 'duration-200': 4, 'duration-300': 1, 'duration-500': 2,
+    animation: 7, transition: 1, 'duration-200': 4, 'duration-300': 1, 'duration-500': 2,
     'ease-[cubic-bezier(0.4,0,0.2,1)]': 1,
   }, LANDING_MOTION),
   { file: 'pages/marketing/CustomersPage.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },

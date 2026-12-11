@@ -105,12 +105,13 @@ const GUARDS = [
       "text-[#1B1B18] fill=\"#fff\" shadow-[0_1px_2px_rgba(27,27,24,0.04)] color: 'rgb(0 0 0 / 10%)' hsl(40 20% 96%) #C2D64AFF " +
       'shadow-[0_0_0_1px_#fff] border-[1px_solid_#FFF] oklch(70% 0.1 120) color(display-p3 1 0 0) hwb(0 0% 0%) lab(50% 20 30) lch(50% 30 120) ' +
       'bg-white hover:text-gray-500 border-black/10 !ring-sky-400/50 border-t-slate-200 ' +
-      "fill: '#abc' rgba(0, 0, 0, var(--a))",
+      "fill: '#abc' rgba(0, 0, 0, var(--a)) x.to = '#fff' el.href='#abc'",
     expected: [
       '#1B1B18', '#fff', 'rgba(27,27,24,0.04)', 'rgb(0 0 0 / 10%)', 'hsl(40 20% 96%)', '#C2D64AFF',
       '#fff', '#FFF', 'oklch(70% 0.1 120)', 'color(display-p3 1 0 0)', 'hwb(0 0% 0%)', 'lab(50% 20 30)', 'lch(50% 30 120)',
       'bg-white', 'text-gray-500', 'border-black/10', 'ring-sky-400/50', 'border-t-slate-200',
       '#abc', 'rgba(0, 0, 0, var(--a)', // a colour function's value ends at its first ')'
+      '#fff', '#abc',
     ],
   },
   {
@@ -155,14 +156,18 @@ const GUARDS = [
     find: findMotion,
     allowed:
       "duration-[var(--dur-hover)] duration-(--dur-drawer) ease-hover ease-enter ease-(--ease-drawer) transition-colors animate-shake " +
-      "style={{ transition: 'none', transitionDuration: 'var(--dur-hover)' }} const easeIn = 1 animate-[spin_var(--dur-x)_linear]",
+      "style={{ transition: 'none', transitionDuration: 'var(--dur-hover)' }} const easeIn = 1 animate-[spin_var(--dur-x)_linear] " +
+      "style={{ transitionDelay: 'var(--dur-hover)', transitionTimingFunction: 'var(--ease-hover)', animationDelay: `${i * 90}ms` }}",
     rejected:
       "duration-100 !duration-75 delay-150 ease-out ease-in-out hover:ease-linear ease-[cubic-bezier(0.4,0,0.2,1)] duration-[250ms] " +
       "animate-[pill-bounce-out_175ms_ease-in_forwards] style={{ transition: 'opacity 200ms ease' }} " +
-      "transition:\n  'max-width 320ms cubic-bezier(0.4, 0, 0.2, 1)' style={{ animationDuration: '1.2s' }}",
+      "transition:\n  'max-width 320ms cubic-bezier(0.4, 0, 0.2, 1)' style={{ animationDuration: '1.2s' }} " +
+      "style={{ transitionDelay: '100ms', animationDelay: '0.2s', transitionProperty: 'opacity 150ms' }} " +
+      "style={{ transitionTimingFunction: 'ease-in-out', animationTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)', transitionTimingFunction: 'linear' }}",
     expected: [
       'duration-100', 'duration-75', 'delay-150', 'ease-out', 'ease-in-out', 'ease-linear', 'ease-[cubic-bezier(0.4,0,0.2,1)]', 'duration-[250ms]',
       'animate-[pill-bounce-out_175ms_ease-in_forwards]', 'transition', 'transition', 'animation',
+      'transition', 'animation', 'transition', 'transition', 'animation', 'transition',
     ],
   },
   {

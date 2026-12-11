@@ -71,8 +71,8 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
 
 | Guard | Blocks |
 |---|---|
-| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours (not `href="#abc"` anchors or `rgb(var(--x))` channels); free `leading-[…]`; `p/m/gap/space-[…]`; off-scale fractional steps (`p-1.25`, `leading-4.5`); free `h/min-h/size-[…px/rem/em]`; `font-[N]` outside the weight set; raw `duration-N` / `delay-N` / `ease-*` / `animate-[…ms…]` and timed transition strings; a `ui/` transition without a `--dur-*` token; inline `lineHeight` / colour keywords / literal `padding*` / `margin*` / `gap` / `rowGap` / `columnGap` / `fontWeight` / numeric `transition*` / `animation*` (`inline-style`); a named `leading-*` (`leading-6`, `leading-relaxed`) in one class list with a type role (`leading-override`); a literal `duration` / `delay` in a framer-motion `transition` (`motion-js`); in `src/**/*.css` outside `@theme`, `@font-face` and plain `:root` / `[data-theme]` token blocks, a literal `font-size` / `line-height` / radius / padding / margin / gap, a `font-weight` outside the set, a time in `transition` / `animation`, a colour keyword or raw colour, and the class guards inside `@apply` (`css`); native textarea / select / checkbox |
-| *(nothing)* | a style object built by spread or a function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`); a framer-motion duration that starts with an identifier (`isClick ? 0.32 : 1.05`) (§11) |
+| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours (not `href="#abc"` anchors or `rgb(var(--x))` channels); free `leading-[…]`; `p/m/gap/space-[…]`; off-scale fractional steps (`p-1.25`, `leading-4.5`); free `h/min-h/size-[…px/rem/em]`; `font-[N]` outside the weight set; raw `duration-N` / `delay-N` / `ease-*` / `animate-[…ms…]`, timed `transition*` / `animation*` strings (`transitionDelay: '100ms'`) and easing literals on `*TimingFunction` keys; a `ui/` transition without a `--dur-*` token; inline `lineHeight` / colour keywords / literal `padding*` / `margin*` / `gap` / `rowGap` / `columnGap` / `fontWeight` / numeric `transition*` / `animation*` (`inline-style`); a named `leading-*` (`leading-6`, `leading-relaxed`) in one class list with a type role (`leading-override`); a literal `duration` / `delay` in a framer-motion `transition` (`motion-js`); in `src/**/*.css` outside `@theme`, `@font-face` and plain `:root` / `[data-theme]` token blocks, a literal `font-size` / `line-height` / radius / padding / margin / gap, a `font-weight` outside the set, a time in `transition` / `animation`, a colour keyword or raw colour, and the class guards inside `@apply` (`css`); native textarea / select / checkbox |
+| *(nothing)* | a style object built by spread or a function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`); a framer-motion duration that starts with an identifier (`isClick ? 0.32 : 1.05`); a conditional or named framer-motion transition (`transition={cond ? {…} : undefined}`, `transition={t}`) (§11) |
 | `controlTokens.test.jsx` | `--spacing-control*` outside `@theme` or declared twice; `--pad-*` / `--gap-*` anywhere but one plain `:root` (a theme or `@media` copy fails); a `h/w/size-control-*` class with no declared step; icon buttons off `size-control*` |
 | `typeRoles.test.js` | raw `text-[Npx]`, Tailwind's `text-xs…6xl`, inline `fontSize` |
 | `radiusScale.test.js` | numeric `rounded-[…]`, `borderRadius: 18`, Tailwind's removed radii |
@@ -1432,7 +1432,11 @@ page types below).
     function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`) is not
     scanned, so a raw value can hide there. Likewise a framer-motion
     `duration` that starts with an identifier (`isClick ? 0.32 : 1.05`)
-    passes `motion-js`. No static check is planned; review by hand.
+    passes `motion-js`, and `motion-js` reads only a literal
+    `transition={{ … }}` object or a `transition: { … }` key: a
+    conditional (`transition={cond ? { … } : undefined}`) or a named one
+    (`transition={t}`) is not read. No static check is planned; review by
+    hand.
   - **Allow-listed, not fixed** (guard holes closed 2026-12-10): 103
     `leading-*` overrides of a role in 62 files (`leading-override`; many
     restate the role's own line height, e.g. `text-page-title leading-8`,
