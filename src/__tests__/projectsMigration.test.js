@@ -20,10 +20,16 @@ test('chat_threads place is checked against what the user can see', () => {
   expect(sql).toMatch(/new\.board_id not in \(select public\.get_my_visible_board_ids\(\)\)/)
 })
 test('the place is only re-checked when it changes, not on every update', () => {
-  expect(sql).toMatch(/tg_op = 'INSERT' or new\.board_id is distinct from old\.board_id/)
-  expect(sql).toMatch(/tg_op = 'INSERT' or new\.project_id is distinct from old\.project_id/)
+  expect(sql).toMatch(/prev_board := old\.board_id;\s+prev_project := old\.project_id;/)
+  expect(sql).toMatch(/not \(had_row and new\.board_id is not distinct from prev_board\)/)
+  expect(sql).toMatch(/not \(had_row and new\.project_id is not distinct from prev_project\)/)
   // the policy itself is the plain owner rule again
   expect(sql).toMatch(/create policy "chat_threads_owner"[^;]*with check \(user_id = \(select auth\.uid\(\)\)\);/)
+})
+test('an upsert of an existing chat (BEFORE INSERT) compares against the stored place', () => {
+  // chatSync saves threads with upsert; BEFORE INSERT fires before the conflict
+  // resolves, so the insert branch must look up the existing row.
+  expect(sql).toMatch(/select t\.board_id, t\.project_id into prev_board, prev_project\s+from public\.chat_threads t where t\.id = new\.id;\s+had_row := found;/)
 })
 test('a context file row can only point into the uploader\'s own folder', () => {
   expect(sql).toMatch(/context_files_insert[\s\S]*split_part\(storage_path, '\/', 1\) = \(select auth\.uid\(\)\)::text/)
@@ -43,6 +49,7 @@ test('schema.sql mirrors the fixes', () => {
   for (const s of [
     'function public.get_my_visible_board_ids',
     'function public.check_chat_thread_place',
+    'from public.chat_threads t where t.id = new.id;',
     "split_part(storage_path, '/', 1) = (select auth.uid())::text",
     'storage_path text not null unique',
     'using (owner_id = (select auth.uid()) or public.can_see_project(id))',

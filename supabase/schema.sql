@@ -1415,19 +1415,35 @@ returns trigger
 language plpgsql
 set search_path = ''
 as $$
+declare
+  prev_board uuid;
+  prev_project uuid;
+  had_row boolean := false;
 begin
   -- Service-role writes (no auth.uid()) are trusted, as RLS would be bypassed.
   if (select auth.uid()) is null then
     return new;
   end if;
+  if tg_op = 'UPDATE' then
+    prev_board := old.board_id;
+    prev_project := old.project_id;
+    had_row := true;
+  else
+    -- The client saves threads with upsert, and BEFORE INSERT fires for every
+    -- upsert row before the conflict is resolved. If the row already exists,
+    -- this "insert" is really an update: compare against the stored place.
+    select t.board_id, t.project_id into prev_board, prev_project
+    from public.chat_threads t where t.id = new.id;
+    had_row := found;
+  end if;
   if new.board_id is not null
-     and (tg_op = 'INSERT' or new.board_id is distinct from old.board_id)
+     and not (had_row and new.board_id is not distinct from prev_board)
      and new.board_id not in (select public.get_my_visible_board_ids()) then
     raise exception 'cannot file a chat under a board you cannot see'
       using errcode = '42501';
   end if;
   if new.project_id is not null
-     and (tg_op = 'INSERT' or new.project_id is distinct from old.project_id)
+     and not (had_row and new.project_id is not distinct from prev_project)
      and not public.can_see_project(new.project_id) then
     raise exception 'cannot file a chat under a project you cannot see'
       using errcode = '42501';
