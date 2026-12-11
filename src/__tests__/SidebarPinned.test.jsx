@@ -62,6 +62,13 @@ describe('Sidebar Pinned section', () => {
     expect(screen.queryByLabelText('Hide Pinned')).toBeNull()
   })
 
+  it('the page of a pinned but archived project selects the Projects nav', () => {
+    useProjectsStore.setState({ projects: { p1: { id: 'p1', name: 'Launch', archivedAt: 'x' } } })
+    useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
+    renderAt('/projects/p1')
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('unpinning a project row removes it', () => {
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')

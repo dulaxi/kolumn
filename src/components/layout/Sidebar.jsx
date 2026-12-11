@@ -197,7 +197,7 @@ export default function Sidebar() {
   const projects = useProjectsStore((s) => s.projects)
   const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
   const shownPins = useMemo(() => visiblePins(pins, { projects, boards: allBoards }), [pins, projects, allBoards])
-  const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins })
+  const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins: shownPins })
 
   const boardSort = useSettingsStore((s) => s.boardSort)
   const boardShow = useSettingsStore((s) => s.boardShow)
