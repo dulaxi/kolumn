@@ -93,17 +93,24 @@ src/
 │   ├── realtimeGuard.js            # Wraps realtime subscription setup so a socket failure degrades gracefully
 │   ├── accountClient.js            # Client for the `account` edge function (sessions list/revoke, delete-account)
 │   ├── seedOnboardingBoard.js      # Seeds the getting-started board for new users
-│   └── migrateLocalData.js         # Legacy localStorage → Supabase migration
+│   ├── migrateLocalData.js         # Legacy localStorage → Supabase migration
+│   ├── projectSync.js              # Supabase reads/writes for projects (returns { ok, data })
+│   ├── contextFiles.js             # Context-file upload/list/delete: `context-files` bucket + `context_files` rows, 30 MB cap
+│   ├── projectStats.js             # Derived numbers for a project card (pure; boards, cards, members)
+│   └── chatPlaceCrumbs.js          # Chat page breadcrumb by place: [project /] board / title, plus the way back for board chats
 ├── store/                          # Zustand stores
 │   ├── authStore.js                # User, session, profile
 │   ├── boardStore.js               # Boards, columns, cards + realtime subscriptions
 │   ├── boardSharingStore.js        # Per-board members + invitations
 │   ├── workspacesStore.js          # Multi-tenant workspaces + members + invitations
+│   ├── projectsStore.js            # Projects (camelCase: ownerId, archivedAt) — optimistic, rollback + toast, no local persistence
+│   ├── pins.js                     # Pure helpers over settingsStore `pins` (pinnedBoardIds, visiblePins)
+│   ├── chatPlace.js                # chatsForBoard / chatsForProject / messageCount selectors
 │   ├── chatStore.js                # AI chat threads + messages + tool calls
 │   ├── noteStore.js                # Private notes — no UI; kept because toolExecutor + notes table use it
 │   ├── notificationStore.js        # In-app notifications
 │   ├── templateStore.js            # Board/card templates
-│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font
+│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins
 │   └── selectors.js                # Cross-store derived selectors
 ├── components/
 │   ├── ui/                         # Design-system primitives — see Design System → Primitives
@@ -119,8 +126,9 @@ src/
 │   ├── auth/ProtectedRoute.jsx
 │   ├── chat/                       # Chat UI (message list, composer, tool-call cards)
 │   ├── workspace/                  # Workspace switcher, settings, member list
-│   ├── layout/                     # AppLayout, Sidebar, Header, OfflineBanner
-│   ├── board/                      # Board, columns, cards, detail panel, modals
+│   ├── layout/                     # AppLayout, Sidebar, Header, OfflineBanner; sidebarSelection.js (the one selected sidebar row)
+│   ├── board/                      # Board, columns, cards, detail panel, modals; BoardPanel (board-as-project panel) + BoardChatPeek
+│   ├── projects/                   # ProjectCard, ProjectBoardCard, ContextRows (instructions + files), CreateProjectModal
 │   ├── settings/                   # Settings modal: shell (SettingsModal) + panes (General = Profile + Preferences, Account = sessions/sign-out/danger zone, Privacy = data protection + export, Billing = plan) + SettingsRedirect
 │   ├── marketing/                   # Public marketing shell: MarketingLayout (nav/footer/head meta), FaqItem, PlanGrid, CompareTable
 │   ├── ActionCard.jsx              # AI-suggested action card
@@ -134,6 +142,8 @@ src/
 │   ├── ForgotPasswordPage / UpdatePasswordPage / PlanPickerPage / UpgradeProPage
 │   ├── DashboardPage.jsx
 │   ├── BoardsPage.jsx              # Primary kanban view
+│   ├── ProjectsPage.jsx            # /projects — list, view menu (All/Yours/Shared/Archived)
+│   ├── ProjectPage.jsx             # /projects/:id — boards, chats, context
 │   ├── ChatPage.jsx + ChatListPage.jsx
 │   ├── WorkspacePage.jsx
 │   ├── NotFoundPage.jsx
@@ -297,6 +307,18 @@ will overwrite anything inconsistent with `assignee_refs`.**
 }
 ```
 
+### Project (`projects` table; store is camelCase)
+```
+id, ownerId, name, goal, instructions, archivedAt, createdAt, updatedAt
+```
+Boards carry `project_id` (nullable) and their own `instructions`. Files hang off a
+project or a board via `context_files`. Sharing is derived: you see a project if you
+own it or are a member of any of its boards; only the owner edits.
+
+**A chat's place.** `chat_threads` has `board_id` *or* `project_id` *or* neither,
+never both (store: `boardId` / `projectId`; `createConversation(title, { boardId, projectId })`
+throws on both). Select with `chatPlace.js`.
+
 ### Card creation vs editing
 - **New task** → creates card in Supabase, shows `InlineCardEditor` inline.
 - **Existing task** → click opens `CardDetailPanel` (centered modal, max-w-3xl, 50–90vh). The "Panel" name is historical — it used to be a right-side panel and was migrated to a modal; the filename was kept to avoid churn.
@@ -325,6 +347,15 @@ Triggers:
   sends is ignored. Do not compute it client-side.
 - `sync_assignee_refs` / `rename_member_in_board_cards` keep the assignee name
   mirror in sync with `assignee_refs` (see Card data shape).
+- `check_chat_thread_place` rejects a thread with both `board_id` and `project_id`.
+
+**Projects** (`2026-12-11-projects.sql`, in `schema.sql`): `projects` (owner-only
+edit), `context_files` (one scope: project or board, ≤ 30 MB) and the private
+`context-files` storage bucket. New columns: `boards.project_id`,
+`boards.instructions`, `profiles.project_instructions` ("Every project uses"),
+`chat_threads.board_id` / `project_id` (both `on delete set null`).
+`can_see_project(p)` and `get_my_visible_board_ids()` are `security definer` helpers
+the RLS policies use. Stored instructions/files are not sent to Claude yet.
 
 RLS: users see boards they're members of. Notes are private per user. Workspaces
 have member-based RLS.
@@ -356,6 +387,6 @@ full schema — treat it as the source of truth.
 
 - Tailwind v4 uses `@theme {}` blocks in CSS — there is no `tailwind.config.js`.
 - `lucide-react` was removed; `@phosphor-icons/react` is the only icon library. Legacy lucide names persisted in DB are remapped at render time by `DynamicIcon`.
-- `settingsStore` is the only store that persists locally (sidebar, theme, font). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
+- `settingsStore` is the only store that persists locally (sidebar, theme, font, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
 - Realtime is wired but uses last-write-wins; expect transient flicker on simultaneous edits.
 - Sentry + PostHog are wired in production; check `src/utils/logger.js` before adding ad-hoc `console.error`.

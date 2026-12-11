@@ -1,6 +1,6 @@
 # Projects — decision record
 
-Status: **Projects list, project page, New project dialog, board-as-project panel, sidebar, board-to-chat flow and Chats page locked 2026-12-11; the list page's last two choices settled the same day. Design complete. Not built.**
+Status: Built on `feat/projects` (not merged).
 Sandbox: `src/pages/sandbox/ProjectsSandbox.jsx` (TEMP, dev-only), at
 `/sandbox/projects?v=list&lv=k&rail=q1`. Screenshots: `2026-12-11-projects/`.
 
