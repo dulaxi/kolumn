@@ -7,11 +7,14 @@ import Popover from '../ui/Popover'
 import { lockBodyScroll, unlockBodyScroll } from '../ui/Modal'
 import { NAV_LINKS, NAV_MENUS, PRIMARY_CTA, SIGN_IN } from '../../content/marketing-nav'
 import useMarketingUser from './useMarketingUser'
+import { NAV_DESKTOP_QUERY } from '../../constants/breakpoints'
 
 // Chrome spec §3.1: sticky bar 68 / 84 (from 640) / 88px (from 1104) = --mk-nav-h, 1312px container at
 // 1440, flat links + hover menus, Sign in (secondary) + Get started (ink).
 //
-// Breakpoints follow claude.com (DESIGN.md §9, 2026-12-07):
+// Breakpoints follow claude.com (DESIGN.md §9, 2026-12-07); they are the
+// nav-tablet: (834) / nav-desktop: (1104) variants, mirrored for JS in
+// src/constants/breakpoints.js:
 //   ≥1104  full desktop bar.
 //   834–1104  links hide, the auth buttons stay, and the menu opens as a
 //             480px sheet from the right.
@@ -22,7 +25,6 @@ import useMarketingUser from './useMarketingUser'
 
 const CONTAINER = 'max-w-[90rem] mx-auto'
 const CONTAINER_STYLE = { width: 'calc(100% - 2 * var(--page-margin))' }
-const DESKTOP_QUERY = '(min-width: 1104px)'
 const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-prose leading-6 font-normal text-[var(--text-primary)] hover:opacity-70 transition-opacity'
 const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
 const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] rounded-lg transition-[color,background-color,box-shadow]'
@@ -129,7 +131,7 @@ export default function MarketingNav() {
   // too, or the scroll lock would outlive the menu it belongs to.
   useEffect(() => {
     if (!menuOpen) return undefined
-    const mq = window.matchMedia(DESKTOP_QUERY)
+    const mq = window.matchMedia(NAV_DESKTOP_QUERY)
     const onChange = (e) => { if (e.matches) setMenuOpen(false) }
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
@@ -177,7 +179,7 @@ export default function MarketingNav() {
         {/* One right-hand group; each piece shows or hides by width, so the
             auth links exist once in the DOM. */}
         <div className="flex items-center gap-4">
-          <div className="hidden min-[1104px]:flex items-center">
+          <div className="hidden nav-desktop:flex items-center">
             {NAV_LINKS.map((link) => (
               <Link key={link.to} to={link.to} className={LINK}>{link.label}</Link>
             ))}
@@ -185,10 +187,10 @@ export default function MarketingNav() {
               <NavMenu key={menu.label} menu={menu} />
             ))}
           </div>
-          <div className="hidden min-[834px]:flex items-center gap-3">{authControls}</div>
+          <div className="hidden nav-tablet:flex items-center gap-3">{authControls}</div>
           {/* Keeps the toggle's slot while it is portaled out (see below), so
               the auth buttons don't shift when the menu opens. */}
-          <div className="flex min-[1104px]:hidden min-[834px]:-ml-3">
+          <div className="flex nav-desktop:hidden nav-tablet:-ml-3">
             {menuOpen ? <span aria-hidden="true" className="w-9 h-9 -mr-2" /> : toggleButton}
           </div>
         </div>
@@ -213,13 +215,13 @@ export default function MarketingNav() {
             <div
               aria-hidden="true"
               onClick={() => setMenuOpen(false)}
-              className="hidden min-[834px]:block min-[1104px]:hidden fixed inset-x-0 top-(--mk-nav-h) bottom-0 z-40 bg-[var(--color-ink)]/10"
+              className="hidden nav-tablet:block nav-desktop:hidden fixed inset-x-0 top-(--mk-nav-h) bottom-0 z-40 bg-[var(--color-ink)]/10"
             />
             <div
               id="marketing-mobile-menu"
               role="dialog"
               aria-label="Menu"
-              className="min-[1104px]:hidden fixed inset-x-0 min-[834px]:left-auto min-[834px]:w-[480px] min-[834px]:border-l min-[834px]:border-[var(--border-subtle)] top-(--mk-nav-h) bottom-0 z-50 bg-[var(--surface-page)] px-(--page-margin) flex flex-col animate-nav-sheet"
+              className="nav-desktop:hidden fixed inset-x-0 nav-tablet:left-auto nav-tablet:w-[480px] nav-tablet:border-l nav-tablet:border-[var(--border-subtle)] top-(--mk-nav-h) bottom-0 z-50 bg-[var(--surface-page)] px-(--page-margin) flex flex-col animate-nav-sheet"
             >
               <ul className="flex-1 overflow-y-auto">
                 {NAV_LINKS.map((link, i) => (
@@ -233,14 +235,14 @@ export default function MarketingNav() {
                   <MobileAccordion key={menu.label} menu={menu} index={NAV_LINKS.length + i} />
                 ))}
                 {!user && (
-                  <li className="border-b border-[var(--border-subtle)] animate-nav-row min-[834px]:hidden" style={{ '--i': NAV_LINKS.length + NAV_MENUS.length }}>
+                  <li className="border-b border-[var(--border-subtle)] animate-nav-row nav-tablet:hidden" style={{ '--i': NAV_LINKS.length + NAV_MENUS.length }}>
                     <a href={SIGN_IN.to} className="flex items-center h-14 text-reading text-[var(--text-primary)]">
                       {SIGN_IN.label}
                     </a>
                   </li>
                 )}
               </ul>
-              <div className="flex gap-3 py-4 min-[834px]:hidden">
+              <div className="flex gap-3 py-4 nav-tablet:hidden">
                 {user ? (
                   <Link to="/dashboard" className={`${PRIMARY} flex-1 h-11`}>Open Kolumn</Link>
                 ) : (

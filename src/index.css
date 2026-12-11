@@ -43,6 +43,12 @@
      sidebar logo row, the desktop page header and the sidebar footer. */
   --spacing-bar: 45px;
 
+  /* Marketing nav breakpoints (claude.com's, DESIGN.md §9): nav-tablet: and
+     nav-desktop: variants. JS mirror: src/constants/breakpoints.js (pinned
+     by test). px, like the arbitrary min-[…px] they replace. */
+  --breakpoint-nav-tablet: 834px;
+  --breakpoint-nav-desktop: 1104px;
+
   --radius-*: initial;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -243,8 +249,9 @@ html, body {
 @media (min-width: 640px) {
   :root { --mk-nav-h: 84px; }
 }
-@media (min-width: 1104px) {
-  :root { --mk-nav-h: 88px; }
+/* nav-desktop = --breakpoint-nav-desktop (1104px); @variant reads the token. */
+:root {
+  @variant nav-desktop { --mk-nav-h: 88px; }
 }
 
 /* ── Semantic theme tokens ── */

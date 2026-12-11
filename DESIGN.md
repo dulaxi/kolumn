@@ -163,7 +163,8 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 | `--pad-xs … xl` | 6 / 8 / 12 / 16 / 24px | padding (`Card` sm / md / lg = `--pad-md` / `-lg` / `-xl`) |
 | `--gap-xs … xl` | 8 / 12 / 16 / 28 / 40px | gaps (`Stack` / `Row`) |
 | `--sidebar-w` | 287px | docked sidebar, border-box, 1px edge included; never a literal 287 |
-| `--mk-nav-h` | 68 / 84 (from 640) / 88px (from 1104) | marketing nav bar; what sits flush under it uses `top-(--mk-nav-h)` |
+| `--mk-nav-h` | 68 / 84 (from 640) / 88px (from `nav-desktop`) | marketing nav bar; what sits flush under it uses `top-(--mk-nav-h)` |
+| `--breakpoint-nav-tablet` / `-desktop` | 834 / 1104px | marketing nav breakpoints, the `nav-tablet:` / `nav-desktop:` variants (`@variant nav-desktop` in CSS). JS mirror: `src/constants/breakpoints.js`, pinned by `breakpoints.test.js` |
 | `--page-margin` | 32 → 64px fluid | marketing side margin |
 | `--section-gap` | 96 → 128px fluid | marketing section spacing |
 | `--hero-top` | 120 → 156px fluid | space above an inner page's h1 |
@@ -1374,7 +1375,7 @@ page types below).
 - **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
   group title, the other links dim while one is hovered (`.nav-menu-dim`),
   slides down 8px on open (`.nav-menu-panel`).
-- **Nav breakpoints:** full bar from 1104. From 834 to 1104 the links hide,
+- **Nav breakpoints** (`nav-desktop:` / `nav-tablet:`, Tokens): full bar from 1104. From 834 to 1104 the links hide,
   Sign in / Get started stay, and the menu is a 480px sheet from the right
   over a light ink scrim. Under 834 it is a full-width sheet: fold-open
   sections, buttons pinned at the bottom. Bar and sheet use
@@ -1437,9 +1438,6 @@ page types below).
     `rgba(0,0,0,.035)` values. Allow-listed in `designSystemAllowList.js`;
     map them to tokens in that pass, with a before/after of the landing page.
     This is the main group left in the allow-list.
-  - **Magic breakpoints 1104 / 834** in the marketing nav (`MarketingNav`'s
-    `DESKTOP_QUERY`, `min-[1104px]:` classes, the `--mk-nav-h` media query in
-    `index.css`) are literals that must change together. Give them tokens.
   - **Top-level `Menu.Item` lacks `role="menuitem"`.** Only rows inside a
     `Menu.Sub` carry it; the panel is `role="menu"`, so screen readers get
     a menu of unnamed rows.

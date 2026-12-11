@@ -82,7 +82,7 @@ describe('Task 8b fix · marketing nav height', () => {
   test('--mk-nav-h is the bar height (68 phone, 84 from 640, 88 from 1104) and both consumers use it', () => {
     expect(tokenIn(':root', '--mk-nav-h')).toBe('68px')
     expect(css).toMatch(/@media \(min-width: 640px\) \{\s*:root \{ --mk-nav-h: 84px; \}/)
-    expect(css).toMatch(/@media \(min-width: 1104px\) \{\s*:root \{ --mk-nav-h: 88px; \}/)
+    expect(css).toMatch(/:root \{\s*@variant nav-desktop \{ --mk-nav-h: 88px; \}/)
     const nav = src('components/marketing/MarketingNav.jsx')
     expect(nav).toContain('py-4 sm:py-6')
     // the open-menu toggle sits at the bar's padding, so it doesn't jump
