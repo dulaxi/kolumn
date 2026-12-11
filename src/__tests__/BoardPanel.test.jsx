@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { StrictMode } from 'react'
 import { render, screen, fireEvent, within, waitFor, act } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 
@@ -24,15 +25,19 @@ function Where() {
   return <div data-testid="where">{l.pathname}{l.search}</div>
 }
 
+// StrictMode, as in main.jsx: effects run twice on mount, which is exactly
+// what the ?board= sync has to survive.
 const renderAt = (url) =>
   render(
-    <MemoryRouter initialEntries={[url]}>
-      <Routes>
-        <Route path="/boards" element={<BoardsPage />} />
-        <Route path="*" element={null} />
-      </Routes>
-      <Where />
-    </MemoryRouter>,
+    <StrictMode>
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route path="/boards" element={<BoardsPage />} />
+          <Route path="*" element={null} />
+        </Routes>
+        <Where />
+      </MemoryRouter>
+    </StrictMode>,
   )
 
 const where = () => screen.getByTestId('where').textContent
@@ -262,6 +267,19 @@ describe('the board panel', () => {
     expect(screen.queryByRole('button', { name: 'Back to chats' })).toBeNull()
     expect(screen.getByText('Chats')).toBeTruthy()
     expect(screen.queryByText('Another board chat')).toBeNull()
+  })
+
+
+  it('a warm mount of ?board= with boards loaded lands on that board and keeps chat', async () => {
+    useChatStore.setState((s) => ({
+      conversations: { ...s.conversations, t1: { id: 't1', title: 'Thread on b2', boardId: 'b2', updated_at: '2026-01-05T00:00:00Z' } },
+    }))
+    renderAt('/boards?board=b2&panel=1&chat=t1')
+    await waitFor(() => expect(useBoardStore.getState().activeBoardId).toBe('b2'))
+    expect(setActiveBoard.mock.calls.every((c) => c[0] === 'b2')).toBe(true)
+    expect(where()).toContain('board=b2')
+    expect(where()).toContain('chat=t1')
+    expect(screen.getByText('Thread on b2')).toBeTruthy()
   })
 
 })

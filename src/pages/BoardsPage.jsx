@@ -54,16 +54,20 @@ export default function BoardsPage() {
   useEffect(() => {
     const prev = lastSync.current
     lastSync.current = { param: boardParam, valid: paramValid }
-    if (boardsLoading || boardParam === activeBoardId) return
+    // The live store value, not the render's: StrictMode re-runs this effect
+    // on mount right after the first run switched the board, and the stale
+    // render value would write the old board back.
+    const live = useBoardStore.getState().activeBoardId
+    if (boardsLoading || boardParam === live) return
     const urlEvent = prev.param !== boardParam || (paramValid && !prev.valid)
     if (urlEvent && paramValid) {
       setActiveBoard(boardParam)
       return
     }
-    if (!activeBoardId) return
+    if (!live) return
     setSearchParams((p) => {
       const next = new URLSearchParams(p)
-      next.set('board', activeBoardId)
+      next.set('board', live)
       next.delete('chat')
       return next
     }, { replace: true })
