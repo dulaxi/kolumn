@@ -32,6 +32,33 @@ const OUT_DIR = join(ROOT, 'public', 'og')
 const PORT = 5183
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
+// Faces the OG layouts paint with: Inter (body), JetBrains Mono (eyebrows),
+// Clash Grotesk (headlines) and the Phosphor icon font (layout B's card
+// icon). A card shot with a fallback face is wrong and gets committed, so
+// any font that 4xxs or fails to load stops the run (as scripts/visual.mjs).
+const REQUIRED_FONTS = ['Inter Variable', 'JetBrains Mono', 'Clash Grotesk', 'Phosphor']
+const isFontUrl = (url) => /\.(woff2?|ttf|otf)(\?|$)/.test(url)
+
+// Loads every declared face, then throws unless each required family has a
+// loaded face, no face errored and no font request failed.
+async function assertFontsLoaded(page, fontFailures, where) {
+  const faces = await page.evaluate(async () => {
+    await Promise.allSettled([...document.fonts].map((f) => f.load()))
+    await document.fonts.ready
+    return [...document.fonts].map((f) => ({ family: f.family.replace(/^["']|["']$/g, ''), weight: f.weight, status: f.status }))
+  })
+  const failed = faces.filter((f) => f.status !== 'loaded').map((f) => `${f.family} ${f.weight} (${f.status})`)
+  const missing = REQUIRED_FONTS.filter((fam) => !faces.some((f) => f.family === fam && f.status === 'loaded'))
+  if (failed.length || missing.length || fontFailures.length) {
+    throw new Error(
+      `[og] fonts did not load on ${where} — refusing to write images with fallback fonts.\n` +
+        `  required but not loaded: ${missing.join(', ') || 'none'}\n` +
+        `  faces not loaded: ${failed.join(', ') || 'none'}\n` +
+        `  font requests: ${fontFailures.join(', ') || 'none'}`,
+    )
+  }
+}
+
 function waitForServer(url, timeoutMs = 30000) {
   const deadline = Date.now() + timeoutMs
   return new Promise((resolve, reject) => {
@@ -72,6 +99,13 @@ async function main() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 730 }, deviceScaleFactor: 1 })
   const page = await ctx.newPage()
+  const fontFailures = []
+  page.on('response', (r) => {
+    if (isFontUrl(r.url()) && r.status() >= 400) fontFailures.push(`${r.status()} ${r.url()}`)
+  })
+  page.on('requestfailed', (r) => {
+    if (isFontUrl(r.url())) fontFailures.push(`failed ${r.url()}`)
+  })
 
   // Pull the route registry out of the dev server's own module graph — see
   // header comment for why this runs in-browser rather than in Node.
@@ -101,7 +135,7 @@ async function main() {
 
     const url = `${BASE_URL}/sandbox/asset-preview?${params.toString()}`
     await page.goto(url, { waitUntil: 'networkidle' })
-    await page.evaluate(() => document.fonts.ready)
+    await assertFontsLoaded(page, fontFailures, route.path)
 
     const slug = ogSlugForPath(route.path)
     const file = join(OUT_DIR, `${slug}.png`)
