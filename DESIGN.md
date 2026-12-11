@@ -1088,8 +1088,17 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     close only the submenu and return focus to its row (Popover steps
     aside while a submenu is open). The panel is `role="menu"` with
     `menuitem` rows, linked from its row by `aria-controls`; `disabled`
-    blocks hover, click and →. Positioned inside the parent panel, so
-    it can't live in a scrolling list (Select).
+    blocks hover, click and →. It renders in a body-level portal, fixed
+    to its row (6px past the parent panel's edge, 6px above the row), so a
+    scrolling parent cannot clip it; it registers with its Popover
+    (`PopoverLayers`), so a click inside it is not an outside click.
+  - Menu roles (2026-12-10): a `Menu` panel is `role="menu"` and every
+    `Menu.Item` a `menuitem` — `menuitemcheckbox` with `checkbox`,
+    `menuitemradio` when `selected` is a boolean (a single-select list),
+    both with `aria-checked`; `Menu.Divider` is a `separator`. A panel
+    that is not a list of actions passes `panelRole="dialog"` (Select's
+    listbox, PresenceBar's list of names); a caller's own `role` on a row
+    wins (Select's `option`).
   - `Breadcrumb` — 14px; earlier crumbs secondary (primary on hover), "/"
     secondary, the current page primary with `aria-current="page"`;
     `trailing` holds the ⋯ menu at the crumb. The header's border and right
@@ -1449,12 +1458,6 @@ page types below).
     `rgba(0,0,0,.035)` values. Allow-listed in `designSystemAllowList.js`;
     map them to tokens in that pass, with a before/after of the landing page.
     This is the main group left in the allow-list.
-  - **Top-level `Menu.Item` lacks `role="menuitem"`.** Only rows inside a
-    `Menu.Sub` carry it; the panel is `role="menu"`, so screen readers get
-    a menu of unnamed rows.
-  - **Submenus clip inside scrolling lists.** `Menu.Sub` positions inside its
-    parent panel, so it cannot live in a scrolling list (so `Select` has no
-    submenus). A portal would fix it.
   - **Guards read literals only.** A style object built by spread or by a
     function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`) is not
     scanned, so a raw value can hide there. Likewise a framer-motion

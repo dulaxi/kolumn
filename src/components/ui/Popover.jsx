@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { OVERLAY_EXIT_MS, SHEET_EXIT_MS } from '../../constants/motion'
 import { useIsTouchPhone } from '../../hooks/useMediaQuery'
 import { cn } from '../../utils/cn'
+import { PopoverLayers } from './popoverLayers'
 
 // Anchor-relative positioning for the default (inline) panel.
 const PLACEMENT = {
@@ -37,6 +38,8 @@ export default function Popover({
   closeOnEscape = true,
   closeOnOutsideClick = true,
   className = '',
+  // The panel's ARIA role. Menu passes "menu"; a plain popover is a dialog.
+  panelRole = 'dialog',
   // When true the panel renders in a body-level portal, positioned `fixed`
   // from the anchor's rect. Use inside a clipping/scrolling container (e.g. a
   // scrollable modal list) where an `absolute` panel would be cut off.
@@ -48,6 +51,8 @@ export default function Popover({
   const anchorRef = useRef(null)
   const panelRef = useRef(null)
   const [coords, setCoords] = useState(null)
+  const layersRef = useRef(null)
+  if (!layersRef.current) layersRef.current = new Set()
   // On a phone with a finger every popover becomes a bottom sheet
   // (claude.ai, 2026-12-07) — full width, grab handle, dimmed page.
   const sheet = useIsTouchPhone()
@@ -75,6 +80,7 @@ export default function Popover({
     const onDown = (e) => {
       if (anchorRef.current?.contains(e.target)) return
       if (panelRef.current?.contains(e.target)) return
+      for (const node of layersRef.current) if (node.contains(e.target)) return
       onOpenChange?.(false)
     }
     document.addEventListener('mousedown', onDown)
@@ -164,7 +170,7 @@ export default function Popover({
   const panelNode = (
     <div
       ref={panelRef}
-      role="dialog"
+      role={panelRole}
       data-menu-root
       style={portal ? { position: 'fixed', ...coords } : undefined}
       className={
@@ -189,7 +195,7 @@ export default function Popover({
       />
       <div
         ref={panelRef}
-        role="dialog"
+        role={panelRole}
         data-menu-root
         data-sheet
         className={cn(
@@ -208,11 +214,13 @@ export default function Popover({
   )
 
   return (
-    <div ref={anchorRef} data-menu-root className={cn('relative', className)}>
-      {children}
-      {sheet && rendered && createPortal(sheetNode, document.body)}
-      {!sheet && !portal && rendered && panelNode}
-      {!sheet && portal && rendered && coords && createPortal(panelNode, document.body)}
-    </div>
+    <PopoverLayers.Provider value={layersRef.current}>
+      <div ref={anchorRef} data-menu-root className={cn('relative', className)}>
+        {children}
+        {sheet && rendered && createPortal(sheetNode, document.body)}
+        {!sheet && !portal && rendered && panelNode}
+        {!sheet && portal && rendered && coords && createPortal(panelNode, document.body)}
+      </div>
+    </PopoverLayers.Provider>
   )
 }

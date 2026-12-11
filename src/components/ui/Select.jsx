@@ -140,6 +140,8 @@ const Select = forwardRef(function Select(
       onOpenChange={(next) => (next ? openList() : close())}
       closeOnEscape={false}
       placement={placement}
+      // The panel holds a listbox, not menu actions.
+      panelRole="dialog"
       panel={panel}
       panelClassName={cn('max-h-72 overflow-y-auto', panelClassName)}
       className={className}

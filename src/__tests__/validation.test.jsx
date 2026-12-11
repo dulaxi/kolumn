@@ -304,16 +304,16 @@ describe('OnboardingPage — role step', () => {
 
   test('Opening the role dropdown reveals selectable options', async () => {
     await reachRoleStep()
-    expect(screen.queryByRole('button', { name: /^Engineering$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitemradio', { name: /^Engineering$/i })).not.toBeInTheDocument()
     screen.getByTestId('role-selector-dropdown').click()
-    expect(await screen.findByRole('button', { name: /^Engineering$/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Design$/i })).toBeInTheDocument()
+    expect(await screen.findByRole('menuitemradio', { name: /^Engineering$/i })).toBeInTheDocument()
+    expect(screen.getByRole('menuitemradio', { name: /^Design$/i })).toBeInTheDocument()
   })
 
   test('Selecting a role reveals tailored starter prompts without navigating, and persists the role', async () => {
     await reachRoleStep()
     screen.getByTestId('role-selector-dropdown').click()
-    const sales = await screen.findByRole('button', { name: /^Sales$/i })
+    const sales = await screen.findByRole('menuitemradio', { name: /^Sales$/i })
     sales.click()
 
     // The 3 Sales starter prompts now appear.
@@ -333,7 +333,7 @@ describe('OnboardingPage — role step', () => {
     setMockUser({ id: 'u1' })
 
     screen.getByTestId('role-selector-dropdown').click()
-    const eng = await screen.findByRole('button', { name: /^Engineering$/i })
+    const eng = await screen.findByRole('menuitemradio', { name: /^Engineering$/i })
     eng.click()
 
     const sprint = await screen.findByRole('button', { name: /Plan a sprint board/i })
@@ -356,7 +356,7 @@ describe('OnboardingPage — role step', () => {
     // mockUser stays null here — handlePickStarter should fall into the
     // handleSkipRole() branch rather than throw.
     screen.getByTestId('role-selector-dropdown').click()
-    const eng = await screen.findByRole('button', { name: /^Engineering$/i })
+    const eng = await screen.findByRole('menuitemradio', { name: /^Engineering$/i })
     eng.click()
 
     const sprint = await screen.findByRole('button', { name: /Plan a sprint board/i })

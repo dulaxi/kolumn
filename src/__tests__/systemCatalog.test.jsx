@@ -30,6 +30,7 @@ const isColour = (v) => /^(#|rgba?\(|hsla?\(|color-mix\()/.test(v)
 // Non-component helper files in ui/, exempt by name and for a stated reason.
 const HELPER_FILES = {
   'skeletonClock.js': 'module-state clock shared by Skeleton; no UI of its own',
+  'popoverLayers.js': "context Popover provides so Menu.Sub's portalled panel counts as inside; no UI of its own",
 }
 
 let root
