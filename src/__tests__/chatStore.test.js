@@ -21,6 +21,24 @@ describe('chatStore', () => {
     expect(conv.updated_at).toBeTruthy()
   })
 
+  test('createConversation can place a chat on a board or a project', () => {
+    const { createConversation } = useChatStore.getState()
+    const a = createConversation('A', { boardId: 'b1' })
+    const b = createConversation('B', { projectId: 'p1' })
+    const c = createConversation('C')
+    const { conversations } = useChatStore.getState()
+    expect(conversations[a].boardId).toBe('b1')
+    expect(conversations[a].projectId).toBeUndefined()
+    expect(conversations[b].projectId).toBe('p1')
+    expect(conversations[c].boardId).toBeUndefined()
+  })
+
+  test('createConversation refuses two places', () => {
+    expect(() => useChatStore.getState().createConversation('X', { boardId: 'b', projectId: 'p' }))
+      .toThrow('A chat has one place')
+    expect(Object.keys(useChatStore.getState().conversations)).toHaveLength(0)
+  })
+
   test('addMessage appends to conversation messages', () => {
     const convId = useChatStore.getState().createConversation('Chat')
     useChatStore.getState().addMessage(convId, {
