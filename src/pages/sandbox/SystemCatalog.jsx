@@ -118,16 +118,15 @@ const DURATIONS = [
   '--dur-shake',
   '--dur-skeleton-wait',
   '--dur-skeleton-breathe',
-  // Outside ui/ (design debt, 2026-12-10)
-  '--dur-row',
-  '--dur-sidebar',
-  '--dur-filter-drawer',
-  '--dur-filter-fade',
-  '--dur-filter-fade-delay',
-  '--dur-progress',
-  '--dur-upsell-fade',
-  '--dur-card-hover',
-  '--dur-disclosure',
+  // Outside ui/ (design debt, 2026-12-10; one per kind + value + easing)
+  '--dur-hover-mid',
+  '--dur-hover-long',
+  '--dur-layout',
+  '--dur-expand',
+  '--dur-reveal',
+  '--dur-reveal-fade',
+  '--dur-reveal-fade-delay',
+  '--dur-crossfade',
 ]
 const EASES = ['--ease-enter', '--ease-exit', '--ease-drawer', '--ease-hover', '--ease-standard', '--ease-fade', '--ease-decelerate']
 

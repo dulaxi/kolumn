@@ -6,7 +6,7 @@ import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
 
 // `touch-row` grows to 44px / 15px on a phone with a finger (index.css).
-const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-(--dur-row) overflow-hidden'
+const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-(--dur-hover-mid) overflow-hidden'
 
 function activeClasses(isActive) {
   return isActive

@@ -12,7 +12,7 @@ export default function StoryCard({ story }) {
       to={`/customers/${story.slug}`}
       // A marketing content card (DESIGN.md §3/§9): 24px corners and the
       // featured scenario card's hover edge and 20px body padding.
-      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-(--dur-card-hover)"
+      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-(--dur-hover-long)"
     >
       <div className="aspect-[16/9] bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
         <BoardPreview columns={story.boardPreview.columns} size="sm" />

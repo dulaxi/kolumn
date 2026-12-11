@@ -237,7 +237,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                 maxWidth: showFilters ? '800px' : 0,
                 opacity: showFilters ? 1 : 0,
                 transition:
-                  'max-width var(--dur-filter-drawer) var(--ease-standard), opacity var(--dur-filter-fade) var(--ease-fade) var(--dur-filter-fade-delay)',
+                  'max-width var(--dur-reveal) var(--ease-standard), opacity var(--dur-reveal-fade) var(--ease-fade) var(--dur-reveal-fade-delay)',
               }}
             >
               <PriorityFilter filters={filters} setFilters={setFilters} />

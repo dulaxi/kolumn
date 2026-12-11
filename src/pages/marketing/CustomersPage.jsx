@@ -45,7 +45,7 @@ export default function CustomersPage() {
             <h2 className="sr-only">Featured scenario</h2>
             <Link
               to={`/customers/${featured.slug}`}
-              className="block rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-(--dur-card-hover)"
+              className="block rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-(--dur-hover-long)"
             >
               <div className="aspect-[16/9] bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
                 <BoardPreview columns={featured.boardPreview.columns} size="sm" />

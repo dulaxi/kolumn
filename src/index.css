@@ -161,20 +161,21 @@
   --dur-shake: 300ms;          /* invalid submit shakes the field ±4px */
   --dur-skeleton-wait: 500ms;  /* a skeleton stays invisible this long */
   --dur-skeleton-breathe: 2s;  /* then breathes 1 → 0.6 → 1 (claude.ai) */
-  /* Motion outside ui/ (design debt, 2026-12-10): today's values, named
-     for their use. Unifying any of them with a ui/ token is an owner pick. */
-  --dur-row: 75ms;             /* sidebar / workspace / icon-picker row hover (ui/ rows: --dur-hover) */
-  --dur-sidebar: 200ms;        /* desktop sidebar collapse: its width and the main column's margin */
-  --dur-filter-drawer: 320ms;  /* board filter drawer opens (max-width) */
-  --dur-filter-fade: 180ms;    /* … its pills fade in */
-  --dur-filter-fade-delay: 80ms;  /* … after this */
-  --dur-progress: 300ms;       /* Get-started progress bar fill */
-  --dur-upsell-fade: 500ms;    /* onboarding upsell: active feature's tag and art */
-  --dur-card-hover: 150ms;     /* marketing cards (blog, customers, tutorials) hover */
-  --dur-disclosure: 300ms;     /* marketing FAQ answer opens / closes */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);  /* filter drawer width */
-  --ease-fade: ease-out;       /* filter pills fade (CSS's ease-out keyword) */
-  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);  /* Tailwind's old ease-out: progress bar, FAQ */
+  /* Motion outside ui/ (design debt, 2026-12-10; merged by kind, fix
+     round 1). Named for the KIND of motion, never the surface: one token
+     per kind + value + easing; a new one only when one of the three
+     differs (DESIGN.md Tokens → Motion). Today's values, unchanged. */
+  --dur-hover-mid: 75ms;       /* hover, colour, standard ease: sidebar / workspace / icon-picker rows */
+  --dur-hover-long: 150ms;     /* hover, colour (+1px lift), standard ease: marketing cards */
+  --dur-layout: 200ms;         /* layout: the shell resizes (sidebar width + main column margin) */
+  --dur-expand: 300ms;         /* expand, with --ease-decelerate: a box grows to its new extent (progress fill, FAQ answer) */
+  --dur-reveal: 320ms;         /* reveal, with --ease-standard: a hidden strip slides open (board filter drawer) */
+  --dur-reveal-fade: 180ms;    /* … its contents fade in, with --ease-fade */
+  --dur-reveal-fade-delay: 80ms;  /* … after this */
+  --dur-crossfade: 500ms;      /* crossfade: the active item's highlight and art swap (onboarding upsell) */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);  /* Tailwind's default ease, spelled out: reveal */
+  --ease-fade: ease-out;       /* CSS's ease-out keyword: reveal fade */
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);  /* Tailwind's old ease-out: expand */
 }
 
 /* The canvas under everything follows the theme — it shows wherever the page

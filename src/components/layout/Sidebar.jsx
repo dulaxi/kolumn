@@ -342,7 +342,7 @@ export default function Sidebar() {
       <aside
         className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
-            ? `border-r border-[var(--border-default)] transition-[width] duration-(--dur-sidebar) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
+            ? `border-r border-[var(--border-default)] transition-[width] duration-(--dur-layout) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
             // Slides on `translate` only, 300ms easeOutQuart — claude.ai's
             // drawer motion. `invisible` when shut keeps it out of the tab order.
             : `drawer-motion w-full sm:w-[288px] sm:shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-[translate,visibility] duration-(--dur-drawer) ease-(--ease-drawer) ${
@@ -479,7 +479,7 @@ export default function Sidebar() {
                 <NavLink
                   to="/boards"
                   className={({ isActive }) =>
-                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-(--dur-row) overflow-hidden ${
+                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-(--dur-hover-mid) overflow-hidden ${
                       isActive
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                         : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'

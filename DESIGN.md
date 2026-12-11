@@ -263,20 +263,28 @@ names a `--dur-*` token (no Tailwind 150ms default).
 | `--dur-skeleton-wait` / `-breathe` | 500ms / 2s | Skeleton invisible wait, then breathe |
 | `--ease-enter` / `--ease-exit` | `cubic-bezier(0.16, 1, 0.3, 1)` / `(0.4, 0, 1, 1)` | Decelerate in, accelerate out |
 
-Outside `ui/` (2026-12-10): today's values on tokens named for their use.
-Folding any of them into a `ui/` token (75 → 60ms rows, say) is an owner
-pick, not a cleanup.
+**Naming rule (2026-12-10).** A motion token is named for the *kind* of
+motion — hover, toggle, overlay, drawer, layout, expand, reveal, crossfade,
+… — never for the surface that uses it. Same kind + same value + same
+easing → one shared token; add a token only when the kind, the value or the
+easing differs (a second token of a kind gets a qualifier: `--dur-hover-mid`,
+`--dur-reveal-fade`). Some older `ui/` tokens predate the rule and still
+carry a surface name (`--dur-modal-*`, `--dur-editor-in`,
+`--dur-greeting-in`, `--dur-skeleton-*`); rename them when next touched.
 
-| Token | Value | Use |
+Outside `ui/` (2026-12-10): today's values, merged by that rule. Folding any
+of them into a `ui/` token (75 → 60ms rows, say) changes a value, so it is
+an owner pick, not a cleanup.
+
+| Token | Value | Kind · use |
 |---|---|---|
-| `--dur-row` | 75ms | Sidebar, workspace-sidebar and icon-picker row hover |
-| `--dur-sidebar` | 200ms | Desktop sidebar collapse (its width, the main column's margin) |
-| `--dur-filter-drawer` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | `BoardSelector`'s filter drawer opening (max-width) |
-| `--dur-filter-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | …its pills fading in |
-| `--dur-progress` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Get-started progress fill |
-| `--dur-upsell-fade` | 500ms | Onboarding upsell: the active feature's tag and art |
-| `--dur-card-hover` | 150ms | Marketing cards (blog, customers, tutorials) hover |
-| `--dur-disclosure` / `--ease-decelerate` | 300ms / as above | Marketing FAQ answer open / close |
+| `--dur-hover-mid` | 75ms (standard ease) | Hover · sidebar, workspace-sidebar and icon-picker rows |
+| `--dur-hover-long` | 150ms (standard ease) | Hover · marketing cards (blog, customers, tutorials) |
+| `--dur-layout` | 200ms (standard ease) | Layout · the shell resizes: desktop sidebar width + main column margin |
+| `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer |
+| `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width) |
+| `--dur-reveal-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | Reveal · …its contents fade in |
+| `--dur-crossfade` | 500ms (standard ease) | Crossfade · onboarding upsell: the active feature's tag and art swap |
 
 ---
 

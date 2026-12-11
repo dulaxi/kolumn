@@ -8,7 +8,7 @@ import { resolveWorkspaceColor } from '../../constants/colors'
 import { OVERLAY_EXIT_MS } from '../../constants/motion'
 import WorkspaceCreateModal from '../workspace/WorkspaceCreateModal'
 
-const ROW_BASE = 'flex items-center h-8 rounded-lg text-body transition-colors duration-(--dur-row) overflow-hidden'
+const ROW_BASE = 'flex items-center h-8 rounded-lg text-body transition-colors duration-(--dur-hover-mid) overflow-hidden'
 
 // All workspaces render with the Cube glyph; identity is via color.
 // resolveWorkspaceColor handles both new (color-name) and legacy

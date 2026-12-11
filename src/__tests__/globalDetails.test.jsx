@@ -223,19 +223,30 @@ describe('A · global details', () => {
     expect(src('components/ui/Switch.jsx')).toMatch(/'switch-thumb /)
   })
 
-  test('motion outside ui/ runs on named tokens at today’s values', () => {
-    expect(theme('--dur-row')).toBe('75ms')
-    expect(theme('--dur-sidebar')).toBe('200ms')
-    expect(theme('--dur-filter-drawer')).toBe('320ms')
-    expect(theme('--dur-filter-fade')).toBe('180ms')
-    expect(theme('--dur-filter-fade-delay')).toBe('80ms')
-    expect(theme('--dur-progress')).toBe('300ms')
-    expect(theme('--dur-upsell-fade')).toBe('500ms')
-    expect(theme('--dur-card-hover')).toBe('150ms')
-    expect(theme('--dur-disclosure')).toBe('300ms')
+  test('motion outside ui/ runs on kind-named tokens at today’s values', () => {
+    expect(theme('--dur-hover-mid')).toBe('75ms')
+    expect(theme('--dur-hover-long')).toBe('150ms')
+    expect(theme('--dur-layout')).toBe('200ms')
+    expect(theme('--dur-expand')).toBe('300ms')
+    expect(theme('--dur-reveal')).toBe('320ms')
+    expect(theme('--dur-reveal-fade')).toBe('180ms')
+    expect(theme('--dur-reveal-fade-delay')).toBe('80ms')
+    expect(theme('--dur-crossfade')).toBe('500ms')
     expect(theme('--ease-standard')).toBe('cubic-bezier(0.4, 0, 0.2, 1)')
     expect(theme('--ease-fade')).toBe('ease-out')
     expect(theme('--ease-decelerate')).toBe('cubic-bezier(0, 0, 0.2, 1)')
+  })
+
+  test('one token per kind + value + easing: the progress fill and the FAQ share --dur-expand', () => {
+    expect(src('components/layout/SidebarChecklist.jsx')).toContain('transition-[width] duration-(--dur-expand) ease-decelerate')
+    expect(src('components/marketing/FaqItem.jsx')).toContain('transition-[grid-template-rows] duration-(--dur-expand) ease-decelerate')
+    // Inside the outside-ui/ block no two durations repeat a value (a repeat is a merge).
+    const block = css.slice(css.indexOf('/* Motion outside ui/'), css.indexOf('}', css.indexOf('/* Motion outside ui/')))
+    const vals = [...block.matchAll(/--dur-[\w-]+: ([^;]+);/g)].map((m) => m[1])
+    expect(vals.length).toBe(8)
+    expect(new Set(vals).size).toBe(vals.length)
+    // The surface-named tokens are gone.
+    expect(css).not.toMatch(/--dur-(row|sidebar|filter-[\w-]+|progress|upsell-fade|card-hover|disclosure):/)
   })
 })
 

@@ -115,7 +115,7 @@ function IconGrid({ icons: iconList, value, onPick, onHover }) {
             onMouseLeave={() => onHover(null)}
             onFocus={(e) => onHover(name, e.currentTarget)}
             onBlur={() => onHover(null)}
-            className={`aspect-square flex items-center justify-center rounded-lg cursor-pointer outline-none transition-colors duration-(--dur-row) focus-visible:shadow-[var(--focus-halo)] ${
+            className={`aspect-square flex items-center justify-center rounded-lg cursor-pointer outline-none transition-colors duration-(--dur-hover-mid) focus-visible:shadow-[var(--focus-halo)] ${
               selected
                 ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
                 : 'text-[var(--text-muted)] hover:bg-[var(--fill-secondary)] hover:text-[var(--text-primary)] active:bg-[var(--fill-secondary-hover)]'

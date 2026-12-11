@@ -171,7 +171,7 @@ export default function AppLayout() {
       </InlineErrorBoundary>
       <WorkspaceSidebar />
       <div
-        className={`flex-1 min-h-0 flex flex-col transition-[margin] duration-(--dur-sidebar) ${
+        className={`flex-1 min-h-0 flex flex-col transition-[margin] duration-(--dur-layout) ${
           isDesktop
             ? workspaceSidebarOpen
               ? 'ml-[calc(3rem+280px)]'
