@@ -85,7 +85,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                       {f.tag}
                     </span>
                     {f.comingSoon && (
-                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-micro leading-4 uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
+                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-micro uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
                         Coming soon
                       </span>
                     )}

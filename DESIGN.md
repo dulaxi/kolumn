@@ -1262,11 +1262,15 @@ message line.
     board load (auth shell → page shell → board) shows its skeleton 500ms
     after the first stage, not never.
   - The dashboard greeting fades in over `--dur-greeting-in` (300ms,
-    `.animate-greeting-in`). The chat-message arrival waits for the AI rework.
+    `.animate-greeting-in`). Too wide for the screen, it wraps before
+    the name, and a name too long for its own line truncates, so nothing
+    runs off a phone. The chat-message arrival waits for the AI rework.
   - An invalid `Input` shakes (§6).
   - Scroll-edge fades: a board column's list fades its top / bottom 20px
     only while cards sit past that edge (`.scroll-fade` + `data-fade-top` /
-    `data-fade-bottom`, stamped by `useScrollEdges`).
+    `data-fade-bottom`, stamped by `useScrollEdges`). The mask lifts while a
+    button or link in the list has keyboard focus, so a card in the band
+    shows its whole focus ring (cards have no hover shadow to protect).
   - The card dialog draws a 1px `--border-default` hairline under its
     header only once the body has scrolled (`useScrollEdges`).
   - Changing counts use `tabular-nums` (column count, card checklist chip,
@@ -1453,10 +1457,10 @@ page types below).
     conditional (`transition={cond ? { … } : undefined}`) or a named one
     (`transition={t}`) is not read. No static check is planned; review by
     hand.
-  - **Allow-listed, not fixed** (guard holes closed 2026-12-10): 103
-    `leading-*` overrides of a role in 62 files (`leading-override`; many
-    restate the role's own line height, e.g. `text-page-title leading-8`,
-    and can simply go), the dashboard greeting's inline `gap` /
+  - **Allow-listed, not fixed** (guard holes closed 2026-12-10): 79
+    `leading-*` overrides of a role in 46 files (`leading-override`; the
+    24 that only restated the role's own line height went 2026-12-10, so
+    each left is a real override), the dashboard greeting's inline `gap` /
     `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
     ghost / slide / stagger timings and phone touch sizes (`css`). Each
     entry says why; clear them as their surfaces are touched.
@@ -1477,8 +1481,6 @@ page types below).
   `.superpowers/sdd/2026-12-09-design-system-foundation/final-review.md`):
   - Build prints 2 CSS-optimiser warnings: Tailwind scans `docs/` and
     `.superpowers/` and emits classes named in prose; add `@source not`.
-  - Board column `.scroll-fade` masks the edge card's focus ring and hover
-    shadow inside the 20px fade band (drag is unaffected).
   - Chat inline `<code>` (`MarkdownRenderer`) keeps its own classes, not
     `INLINE_CODE`; fix with the AI rework.
   - `lib/env.js` reaches the SSR bundle via ErrorBoundary → observability
@@ -1486,7 +1488,6 @@ page types below).
   - Allow-list entries are keyed by file + value, so a move within a file
     is invisible (count-exact limits the risk).
   - The type-role codemod's collapse regex is generic; one-off, don't reuse.
-  - The 32px home greeting may overflow a phone with a long name (pick 13).
   - `Select`: no `aria-labelledby` / `panelRole`, typeahead,
     scroll-into-view of the active option or portal (no product caller yet).
   - Handler spread order in `Select` / `Checkbox` / `Switch`; `Checkbox` /

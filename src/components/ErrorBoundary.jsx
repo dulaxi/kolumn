@@ -33,8 +33,8 @@ export default class ErrorBoundary extends Component {
         // whatever state broke, and it works outside the router.
         <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center px-6">
           <PixelKlay animation="sweep" px={3} label="Klay sweeping up" />
-          <h2 className="font-heading text-heading leading-7 font-[425] text-[var(--text-primary)] mt-5 mb-2">Something went wrong</h2>
-          <p className="text-body leading-5 text-[var(--text-secondary)] mb-6 max-w-[448px] text-balance">
+          <h2 className="font-heading text-heading font-[425] text-[var(--text-primary)] mt-5 mb-2">Something went wrong</h2>
+          <p className="text-body text-[var(--text-secondary)] mb-6 max-w-[448px] text-balance">
             An unexpected error occurred. Your data is safe — try refreshing this section.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">

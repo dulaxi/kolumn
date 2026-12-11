@@ -91,7 +91,7 @@ describe('A · global details', () => {
   })
 
   test('7 · a column list fades the edge that has more past it', () => {
-    expect(css).toMatch(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\) \{[^}]*mask-image: linear-gradient\(to bottom, transparent, black var\(--fade-top\), black calc\(100% - var\(--fade-bottom\)\), transparent\);/)
+    expect(css).toMatch(/\.scroll-fade:is\(\[data-fade-top\], \[data-fade-bottom\]\):not\(:has\(:is\(button, a\):focus-visible\)\) \{[^}]*mask-image: linear-gradient\(to bottom, transparent, black var\(--fade-top\), black calc\(100% - var\(--fade-bottom\)\), transparent\);/)
     expect(css).toContain('.scroll-fade[data-fade-top] { --fade-top: 20px; }')
     expect(css).toContain('.scroll-fade[data-fade-bottom] { --fade-bottom: 20px; }')
     const col = src('components/board/Column.jsx')
@@ -141,6 +141,17 @@ describe('A · global details', () => {
     expect(theme('--dur-greeting-in')).toBe('300ms')
     expect(css).toMatch(/\.animate-greeting-in \{\s*animation: fadeIn var\(--dur-greeting-in\) ease-out both;/)
     expect(src('pages/DashboardPage.jsx')).toContain('className="animate-greeting-in w-full flex justify-center"')
+  })
+
+  test('a long name truncates the greeting instead of overflowing a phone', () => {
+    const d = src('pages/DashboardPage.jsx')
+    expect(d).toContain('className="flex items-center max-w-full min-w-0 text-hero')
+    expect(d).toContain('<span className="min-w-0 select-none">{pickGreeting(slot)}, <span className="inline-block max-w-full truncate align-top text-[var(--color-logo)]">{firstName}</span></span>')
+  })
+
+  test('a keyboard-focused button or link in a column lifts the fade', () => {
+    expect(css).toContain('.scroll-fade { --fade-top: 0px; --fade-bottom: 0px; }')
+    expect(css).toContain('.scroll-fade:is([data-fade-top], [data-fade-bottom]):not(:has(:is(button, a):focus-visible)) {')
   })
 
   test('12 · an invalid field shakes ±4px when it turns invalid and on each invalid submit', async () => {

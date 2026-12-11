@@ -77,7 +77,7 @@ export default function UpgradeProPage() {
 
       {/* Page title: the app's 24px heading (DESIGN.md → page headers). */}
       <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8">
-        <h1 className="font-heading font-[425] text-page-title leading-8 text-[var(--text-primary)] mb-8">
+        <h1 className="font-heading font-[425] text-page-title text-[var(--text-primary)] mb-8">
           Configure your plan
         </h1>
 
@@ -240,7 +240,7 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
           </span>
         )}
       </div>
-      <span className="text-[var(--text-primary)] font-medium text-reading leading-6">{label}</span>
+      <span className="text-[var(--text-primary)] font-medium text-reading">{label}</span>
       <span className="text-[var(--text-primary)] tabular-nums mt-2">{amount}</span>
       <span className="text-[var(--text-muted)] text-body">{sub}</span>
     </button>

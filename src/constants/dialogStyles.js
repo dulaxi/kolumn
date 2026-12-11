@@ -8,5 +8,5 @@
 // titles drop to claude.ai's weight 520.
 export const DIALOG_PANEL =
   'bg-[var(--surface-card)] rounded-2xl shadow-[var(--overlay-ring),var(--shadow-dialog)]'
-export const DIALOG_TITLE = 'text-heading font-semibold leading-7 text-[var(--text-primary)]'
+export const DIALOG_TITLE = 'text-heading font-semibold text-[var(--text-primary)]'
 export const DIALOG_ACTIONS = 'flex items-center justify-end gap-2'

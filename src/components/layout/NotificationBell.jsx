@@ -60,7 +60,7 @@ function InvitationRow({ icon, body, onAccept, onDecline }) {
     <div className={ROW_BASE}>
       <div className={ICON_BASE}>{icon}</div>
       <div className="flex-1 min-w-0">
-        <p className="text-body leading-5 text-[var(--text-secondary)]">{body}</p>
+        <p className="text-body text-[var(--text-secondary)]">{body}</p>
         <div className="flex items-center gap-1.5 mt-2">
           <AcceptButton onClick={onAccept} />
           <DeclineButton onClick={onDecline} />
@@ -158,7 +158,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                     <Users className={`${ICON_SIZE} text-[var(--text-secondary)]`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-body leading-5 text-[var(--text-secondary)]">
+                    <p className="text-body text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{inviter}</span> invited you to the{' '}
                       <span className="font-medium text-[var(--text-primary)]">{wsName}</span> workspace
                     </p>
@@ -203,7 +203,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
                 >
                   <div className={ICON_BASE}>{icon}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-body leading-5 text-[var(--text-secondary)]">
+                    <p className="text-body text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{n.actor_name || 'Someone'}</span>{' '}
                       {n.title}
                     </p>

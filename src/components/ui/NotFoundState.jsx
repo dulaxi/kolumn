@@ -51,7 +51,7 @@ export default function NotFoundState({
       <h1
         className={
           isPage
-            ? 'font-heading text-heading leading-7 font-[425] text-[var(--text-primary)] mt-5 mb-2'
+            ? 'font-heading text-heading font-[425] text-[var(--text-primary)] mt-5 mb-2'
             : 'text-prose font-medium text-[var(--text-primary)] mt-2.5 mb-1'
         }
       >
@@ -61,7 +61,7 @@ export default function NotFoundState({
       {body && (
         <p
           className={`text-balance ${
-            isPage ? 'text-body leading-5 text-[var(--text-secondary)] mb-6 max-w-[448px]' : 'text-footnote text-[var(--text-muted)] mb-3.5 max-w-sm'
+            isPage ? 'text-body text-[var(--text-secondary)] mb-6 max-w-[448px]' : 'text-footnote text-[var(--text-muted)] mb-3.5 max-w-sm'
           }`}
         >
           {body}

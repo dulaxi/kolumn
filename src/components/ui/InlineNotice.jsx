@@ -50,7 +50,7 @@ export default function InlineNotice({
       role={isAlert ? 'alert' : 'status'}
       data-variant={variant}
       className={mergeClassNames(
-        'rounded-xl border border-[var(--border-default)] px-3 py-2.5 text-body leading-5 text-[var(--text-secondary)] flex items-start gap-2.5',
+        'rounded-xl border border-[var(--border-default)] px-3 py-2.5 text-body text-[var(--text-secondary)] flex items-start gap-2.5',
         className,
       )}
     >

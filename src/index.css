@@ -975,10 +975,13 @@ html, body {
 
 /* Scroll-edge fades (pick 7): a scroller fades its top / bottom 20px only
    while more content sits past that edge. useScrollEdges stamps the
-   data attributes; with neither, no mask (no stacking context either). */
-.scroll-fade:is([data-fade-top], [data-fade-bottom]) {
-  --fade-top: 0px;
-  --fade-bottom: 0px;
+   data attributes; with neither, no mask (no stacking context either).
+   While a button or link inside has keyboard focus the mask lifts, so a
+   card in the fade band still shows its whole focus ring. (Text fields
+   are left out: they match :focus-visible on a click, and the new-task
+   editor would drop the fade while you type.) */
+.scroll-fade { --fade-top: 0px; --fade-bottom: 0px; }
+.scroll-fade:is([data-fade-top], [data-fade-bottom]):not(:has(:is(button, a):focus-visible)) {
   -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
   mask-image: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
 }
