@@ -25,10 +25,13 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
    `leading-[18px]`, `p-[5px]`, `p-1.25`, `font-[460]` or `duration-150`;
    inline `fontSize` / `borderRadius` / `lineHeight`; a raw colour (hex,
    `rgb()`, `bg-white`); a native `<textarea>`, `<select>` or checkbox;
-   `transition-all`; text under 11px; a non-Phosphor icon. **Not guarded
-   yet, so hold the line by hand** (§11): a `leading-*` that overrides a
-   role's line height, spacing or weight in a `style={{…}}` object, and
-   any value in a `.css` file. **What blocks you** below lists the rest.
+   `transition-all`; text under 11px; a non-Phosphor icon; a `leading-*`
+   beside a role class (the role carries its line height); a literal
+   padding, margin, gap, weight or timing in a `style={{…}}` object or a
+   framer-motion `transition`; a raw size, corner, spacing, time or colour
+   in a `.css` rule outside the token blocks. **Not guarded, so hold the
+   line by hand** (§11): a style object built by spread or a function.
+   **What blocks you** below lists the rest.
 4. **A value is missing?** Do not invent one. Add the step to **Tokens** and
    to `src/index.css` first, then use it. A one-off: ask the owner (§10).
 5. **Check it.** Add your component to `/sandbox/system` (dev only, both
@@ -68,8 +71,9 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
 
 | Guard | Blocks |
 |---|---|
-| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours; free `leading-[…]`; `p/m/gap/space-[…]`; off-scale fractional steps (`p-1.25`, `leading-4.5`); free `h/min-h/size-[…px/rem/em]`; `font-[N]` outside the weight set; raw `duration-N` / `delay-N` / `ease-*` / `animate-[…ms…]` and timed transition strings; a `ui/` transition without a `--dur-*` token; inline `lineHeight` / colour keywords; native textarea / select / checkbox |
-| *(nothing)* | `leading-*` overrides of a role's line height (`leading-6`, `leading-relaxed`); spacing, weight or motion inside `style={{…}}`; anything in `src/**/*.css` (§11) |
+| `designSystemGuards.test.js` | `transition-all`; inline font families; text under 11px; toast imports; raw colours (not `href="#abc"` anchors or `rgb(var(--x))` channels); free `leading-[…]`; `p/m/gap/space-[…]`; off-scale fractional steps (`p-1.25`, `leading-4.5`); free `h/min-h/size-[…px/rem/em]`; `font-[N]` outside the weight set; raw `duration-N` / `delay-N` / `ease-*` / `animate-[…ms…]` and timed transition strings; a `ui/` transition without a `--dur-*` token; inline `lineHeight` / colour keywords / literal `padding*` / `margin*` / `gap` / `rowGap` / `columnGap` / `fontWeight` / numeric `transition*` / `animation*` (`inline-style`); a named `leading-*` (`leading-6`, `leading-relaxed`) in one class list with a type role (`leading-override`); a literal `duration` / `delay` in a framer-motion `transition` (`motion-js`); in `src/**/*.css` outside `@theme`, `@font-face` and plain `:root` / `[data-theme]` token blocks, a literal `font-size` / `line-height` / radius / padding / margin / gap, a `font-weight` outside the set, a time in `transition` / `animation`, a colour keyword or raw colour, and the class guards inside `@apply` (`css`); native textarea / select / checkbox |
+| *(nothing)* | a style object built by spread or a function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`); a framer-motion duration that starts with an identifier (`isClick ? 0.32 : 1.05`) (§11) |
+| `controlTokens.test.jsx` | `--spacing-control*` outside `@theme` or declared twice; `--pad-*` / `--gap-*` anywhere but one plain `:root` (a theme or `@media` copy fails); a `h/w/size-control-*` class with no declared step; icon buttons off `size-control*` |
 | `typeRoles.test.js` | raw `text-[Npx]`, Tailwind's `text-xs…6xl`, inline `fontSize` |
 | `radiusScale.test.js` | numeric `rounded-[…]`, `borderRadius: 18`, Tailwind's removed radii |
 | `iconRules.test.js` | non-Phosphor icons, wrong weight or size, muted / faint icon colour |
@@ -1426,22 +1430,16 @@ page types below).
     submenus). A portal would fix it.
   - **Guards read literals only.** A style object built by spread or by a
     function (`style={{ ...base, fontSize }}`, `style={makeStyle()}`) is not
-    scanned, so a raw value can hide there.
-  - **Unguarded: `leading-*` overrides of a role** (final review I2,
-    2026-12-10). A role carries its line height, but `leading-6` /
-    `leading-relaxed` / `leading-snug` (over 100 uses) still override it and no
-    guard reads them; only `leading-[…]` and fractional steps are blocked.
-    Allow-list or clear `--leading-*` in `@theme` in a later pass.
-  - **Unguarded: spacing, weight and motion in style objects.** The
-    inline-style guard reads `lineHeight`, `fontSize`, `borderRadius` and
-    colour keywords only; `style={{ gap: '0.3em', fontWeight: 400 }}`
-    (`DashboardPage`) or `padding: 5` passes.
-  - **Unguarded: `.css` files.** `index.css` rules, `fonts.css` and `@apply`
-    are outside every guard, so `.x { font-size: 15px; border-radius: 7px;
-    color: #333 }` passes. Scan `src/**/*.css` outside the token blocks.
-  - **framer-motion numbers are unscanned.** `transition={{ duration: 0.5 }}`
-    is a JS number; the motion guard reads classes and CSS strings. Only
-    the landing `HeroAnimation` uses `motion` today.
+    scanned, so a raw value can hide there. Likewise a framer-motion
+    `duration` that starts with an identifier (`isClick ? 0.32 : 1.05`)
+    passes `motion-js`. No static check is planned; review by hand.
+  - **Allow-listed, not fixed** (guard holes closed 2026-12-10): 103
+    `leading-*` overrides of a role in 62 files (`leading-override`; many
+    restate the role's own line height, e.g. `text-page-title leading-8`,
+    and can simply go), the dashboard greeting's inline `gap` /
+    `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
+    ghost / slide / stagger timings and phone touch sizes (`css`). Each
+    entry says why; clear them as their surfaces are touched.
   - **Motion outside `ui/` is allow-listed, not tokenised** (final review
     I3): sidebar / picker rows hover at 75ms (`ui/` is 60ms), the sidebar
     collapse (200ms), `BoardSelector`'s name reveal, the Get-started bar,
@@ -1472,9 +1470,6 @@ page types below).
     is invisible (count-exact limits the risk).
   - The type-role codemod's collapse regex is generic; one-off, don't reuse.
   - The 32px home greeting may overflow a phone with a long name (pick 13).
-  - Token tests: block placement, `size-control*` coverage, and a
-    `^:root` regex that takes the first match only (T4).
-  - Colour guard false positives: `href="#abc"` and `rgb(var(--x))`.
   - `Select`: no `aria-labelledby` / `panelRole`, typeahead,
     scroll-into-view of the active option or portal (no product caller yet).
   - Handler spread order in `Select` / `Checkbox` / `Switch`; `Checkbox` /
@@ -1517,9 +1512,10 @@ Each is now enforced by a guard, so it cannot come back unnoticed:
   fractional steps, `font-[N]` outside the weight set, raw durations and
   easings, raw colours, inline `lineHeight` / colour, native textarea /
   select / checkbox (`designSystemGuards.test.js`; the leftovers are
-  counted in `designSystemAllowList.js`, each with a reason). Not closed:
-  `leading-*` overrides, style-object spacing / weight, `.css` files
-  (Known debt above).
+  counted in `designSystemAllowList.js`, each with a reason). Since the
+  2026-12-10 design-debt pass also: `leading-*` overrides of a role,
+  literal spacing / weight / timing in style objects, framer-motion
+  timings and `src/**/*.css` outside the token blocks (same allow-list).
 - Hand-rolled form controls, rows, tiles, tabs, meters, breadcrumbs, code
   blocks → the `ui/` primitives (Task 6 / 6b).
 - Scattered backdrops → `--overlay-backdrop`; scattered widths → `--sidebar-w`

@@ -12,11 +12,19 @@
 //            outside components/ui/), 'height' (h / min-h / size-[<n>px|rem|em]),
 //            'motion' (duration-N, delay-N, ease-in|out|linear, ease-[…],
 //            animate-[…Nms…], or a transition / animation style string with
-//            a literal time). Font weights and fractional steps have no
-//            entries: their guards check against a fixed set.
+//            a literal time), 'leading-override' (a named leading-* in the
+//            same class list as a type role), 'motion-js' (a literal
+//            duration / delay in a framer-motion transition), 'css' (a
+//            literal size / radius / spacing / weight / time or a raw
+//            colour in src/**/*.css outside the token blocks; the value is
+//            'property: literal', a colour, or an @apply class). Font
+//            weights and fractional steps have no entries: their guards
+//            check against a fixed set.
 //   value  — the exact token allowed in that file (a class such as
 //            'text-[10px]', a colour such as '#C2D64A', a property such as
-//            'fontSize' / 'lineHeight' / 'transition', or '<textarea' /
+//            'fontSize' / 'lineHeight' / 'fontWeight' / 'transition', a
+//            framer-motion key 'duration' / 'delay', a CSS declaration
+//            such as 'border-radius: 10px', or '<textarea' /
 //            'type="checkbox"')
 //   count  — exactly how many times it occurs there. More fails as a
 //            violation, fewer fails as stale. One value may have several
@@ -73,6 +81,21 @@ const CHECKLIST_BAR = 'Get-started progress bar fill, 300ms ease-out; no token y
 const UPSELL_FADE = 'onboarding upsell illustration cross-fade, 500ms; no token yet'
 const MK_MOTION = 'marketing hover / disclosure motion; marketing pass'
 const LANDING_MOTION = 'landing page art and demo motion; marketing pass'
+// Guard holes closed (design-debt Task 2, 2026-12-10): what each new rule
+// found on day one.
+const LEADING_OVERRIDE = 'role line-height overridden — review when surface is touched'
+const GREETING_STYLE = 'dashboard greeting: em gap tracks the mark at every width, Clash weight beside its font family; to classes when the greeting is next touched'
+const LANDING_TYPE = 'landing mock display type: Clash / Sentient weight set beside an inline family; marketing pass'
+const SELECTION = '::selection colours (light ink on lime wash, dark lime 30%); no --selection-* token yet'
+const SUBTLE_SCROLLBAR = '.subtle-scrollbar: hover-only thin thumb (10px track, 0.2s fade, warm grey); predates the --scrollbar-* tokens'
+const SCROLLBAR_THUMB = 'global scrollbar thumb: fully round (owner pick 18) and its 0.2s colour fade; no token yet'
+const GHOST_SETTLE = 'ghost-card settle and slot growth, 0.26s (ghost-anim picker); no --dur-* token yet'
+const NAV_STAGGER = 'marketing phone-menu row stagger (30ms step + 60ms offset); marketing pass'
+const SLIDE_IN = '.animate-slide-in-right, 0.2s; no --dur-* token yet'
+const LETTER_WAVE = 'LetterWave: --wave-dur fallback and the 90ms per-letter step (<LetterWave> sets --wave-dur per label)'
+const TOAST_PULSE = 'offline-toast pulse dot: a 6px circle breathing over 1.6s'
+const AI_CSS = 'AI surface styling in index.css (shimmer band, typing wave, AI card skeleton); parked with the AI rework'
+const TOUCH_PHONE = 'phone + finger rows and sheet items: 15px / 22px text, 10px corners, 8px gap, measured on claude.ai 2026-12-07; unlayered CSS so it beats the utilities'
 
 // many('a.jsx', 'colour', { '#fff': 2, '#000': 1 }, WHY) → one entry per value
 const many = (file, rule, counts, reason) =>
@@ -123,6 +146,10 @@ export const ALLOW_LIST = [
   { file: 'pages/LandingPage.jsx', rule: 'spacing', value: 'px-[2px]', count: 1, reason: GMAIL },
 
   // ---- inline-style ------------------------------------------------
+  { file: 'components/chat/MarkdownRenderer.jsx', rule: 'inline-style', value: 'fontWeight', count: 2, reason: AI },
+  { file: 'components/landing/HeroAnimation.jsx', rule: 'inline-style', value: 'fontWeight', count: 3, reason: LANDING_TYPE },
+  ...many('pages/DashboardPage.jsx', 'inline-style', { gap: 1, fontWeight: 1 }, GREETING_STYLE),
+  { file: 'pages/LandingPage.jsx', rule: 'inline-style', value: 'fontWeight', count: 2, reason: LANDING_TYPE },
 
   // ---- height ------------------------------------------------------
   { file: 'components/ErrorBoundary.jsx', rule: 'height', value: 'min-h-[300px]', count: 1, reason: LAYOUT_FLOOR },
@@ -184,6 +211,91 @@ export const ALLOW_LIST = [
     'ease-[cubic-bezier(0.4,0,0.2,1)]': 1,
   }, LANDING_MOTION),
   { file: 'pages/marketing/CustomersPage.jsx', rule: 'motion', value: 'duration-150', count: 1, reason: MK_MOTION },
+
+  // ---- motion-js ---------------------------------------------------
+  ...many('components/landing/HeroAnimation.jsx', 'motion-js', { duration: 23, delay: 3 }, LANDING_MOTION),
+
+  // ---- leading-override --------------------------------------------
+  ...many('components/ErrorBoundary.jsx', 'leading-override', { 'leading-5': 1, 'leading-7': 1 }, LEADING_OVERRIDE),
+  { file: 'components/PlanCard.jsx', rule: 'leading-override', value: 'leading-12', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/ShortcutsSheet.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  ...many('components/UpsellStep.jsx', 'leading-override', { 'leading-4': 1, 'leading-normal': 1 }, LEADING_OVERRIDE),
+  { file: 'components/blog/PostCard.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/ArchivedCardsPanel.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  ...many('components/board/BoardActivityModal.jsx', 'leading-override', { 'leading-6': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
+  { file: 'components/board/BoardDetailsModal.jsx', rule: 'leading-override', value: 'leading-7', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/BoardShareModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/CardDetailPanel.jsx', rule: 'leading-override', value: 'leading-8', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/Column.jsx', rule: 'leading-override', value: 'leading-4', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/CreateBoardModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/LabelManagerModal.jsx', rule: 'leading-override', value: 'leading-7', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/QuickAddBar.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/changelog/ChangelogEntryRow.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/customers/StoryCard.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  ...many('components/landing/HeroAnimation.jsx', 'leading-override', { 'leading-relaxed': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
+  { file: 'components/layout/AppLayout.jsx', rule: 'leading-override', value: 'leading-8', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/layout/NotificationBell.jsx', rule: 'leading-override', value: 'leading-5', count: 3, reason: LEADING_OVERRIDE },
+  { file: 'components/layout/Sidebar.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/layout/SidebarNav.jsx', rule: 'leading-override', value: 'leading-4', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/marketing/FaqItem.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/marketing/MarketingNav.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/marketing/Prose.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/marketing/UseCaseShowcase.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/settings/BillingSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/settings/SettingsModal.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/settings/SettingsSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
+  ...many('components/templates/TemplateTile.jsx', 'leading-override', { 'leading-relaxed': 1, 'leading-tight': 1 }, LEADING_OVERRIDE),
+  { file: 'components/tutorials/TutorialCard.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/ui/CodeBlock.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/ui/EmptyState.jsx', rule: 'leading-override', value: 'leading-7', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/ui/InlineNotice.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
+  ...many('components/ui/NotFoundState.jsx', 'leading-override', { 'leading-5': 1, 'leading-7': 1 }, LEADING_OVERRIDE),
+  { file: 'components/workspace/WorkspaceHeader.jsx', rule: 'leading-override', value: 'leading-8', count: 2, reason: LEADING_OVERRIDE },
+  { file: 'constants/chatStyles.js', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'constants/dialogStyles.js', rule: 'leading-override', value: 'leading-7', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'pages/AssetPreviewSandbox.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'pages/BoardsPage.jsx', rule: 'leading-override', value: 'leading-8', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'pages/BuilderPage.jsx', rule: 'leading-override', value: 'leading-8', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'pages/ChatListPage.jsx', rule: 'leading-override', value: 'leading-8', count: 1, reason: LEADING_OVERRIDE },
+  ...many('pages/LandingPage.jsx', 'leading-override', { 'leading-relaxed': 6, 'leading-tight': 3 }, LEADING_OVERRIDE),
+  { file: 'pages/OnboardingPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 3, reason: LEADING_OVERRIDE },
+  ...many('pages/UpgradeProPage.jsx', 'leading-override', { 'leading-6': 1, 'leading-8': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
+  { file: 'pages/marketing/AboutPage.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  ...many('pages/marketing/ComparisonPage.jsx', 'leading-override', { 'leading-6': 1, 'leading-7': 3, 'leading-8': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
+  ...many('pages/marketing/ComparisonsPage.jsx', 'leading-override', { 'leading-6': 1, 'leading-8': 1 }, LEADING_OVERRIDE),
+  { file: 'pages/marketing/ConnectorsPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 2, reason: LEADING_OVERRIDE },
+  { file: 'pages/marketing/CustomerStoryPage.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  ...many('pages/marketing/CustomersPage.jsx', 'leading-override', { 'leading-8': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
+  ...many('pages/marketing/FeaturePage.jsx', 'leading-override', { 'leading-6': 3, 'leading-8': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
+  ...many('pages/marketing/FeaturesPage.jsx', 'leading-override', { 'leading-6': 2, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
+  { file: 'pages/marketing/PricingPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'pages/marketing/SecurityPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  ...many('pages/marketing/SolutionPage.jsx', 'leading-override', { 'leading-8': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
+  ...many('pages/marketing/SolutionsPage.jsx', 'leading-override', { 'leading-6': 2, 'leading-8': 1 }, LEADING_OVERRIDE),
+  { file: 'pages/marketing/StatusPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  ...many('pages/marketing/SupportPage.jsx', 'leading-override', { 'leading-5': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
+  { file: 'pages/marketing/TemplatePage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 2, reason: LEADING_OVERRIDE },
+  { file: 'pages/marketing/TemplatesPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 2, reason: LEADING_OVERRIDE },
+  { file: 'pages/marketing/TutorialPage.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'pages/marketing/TutorialsPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+
+  // ---- css (src/**/*.css outside the token blocks) -----------------
+  ...many('index.css', 'css', { 'rgba(194, 214, 74, 0.3)': 1, '#E8E5E0': 1, '#EEF2D6': 1, '#1B1B18': 1 }, SELECTION),
+  ...many('index.css', 'css', {
+    'transition: 0.2s': 2, 'rgba(140, 140, 130, 0.25)': 2, 'rgba(140, 140, 130, 0.4)': 1, 'border-radius: 10px': 1,
+  }, SUBTLE_SCROLLBAR),
+  ...many('index.css', 'css', { 'border-radius: 9999px': 1, 'transition: 0.2s': 1 }, SCROLLBAR_THUMB),
+  { file: 'index.css', rule: 'css', value: 'animation: 0.26s', count: 2, reason: GHOST_SETTLE },
+  ...many('index.css', 'css', { 'animation-delay: 30ms': 1, 'animation-delay: 60ms': 1 }, NAV_STAGGER),
+  { file: 'index.css', rule: 'css', value: 'animation: 0.2s', count: 1, reason: SLIDE_IN },
+  ...many('index.css', 'css', { '#C2D64A': 1, '#D4A843': 1, '#C27A4A': 1, '#A8969E': 1 }, AI_CSS),
+  ...many('index.css', 'css', { 'animation: 1.6s': 1, 'animation-delay: 90ms': 1 }, LETTER_WAVE),
+  ...many('index.css', 'css', { 'animation: 1.8s': 1, 'animation-delay: 90ms': 1 }, AI_CSS),
+  ...many('index.css', 'css', { 'animation: 1.6s': 1, 'border-radius: 50%': 1 }, TOAST_PULSE),
+  ...many('index.css', 'css', { 'border-radius: 6px': 1, 'animation: 2s': 1 }, AI_CSS),
+  ...many('index.css', 'css', {
+    'font-size: 15px': 2, 'line-height: 22px': 1, 'border-radius: 10px': 2, 'margin-bottom: 8px': 1,
+  }, TOUCH_PHONE),
 
   // ---- native-control ----------------------------------------------
   { file: 'components/board/QuickAddBar.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: AI },

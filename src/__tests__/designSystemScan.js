@@ -1,7 +1,7 @@
 // Shared source scan for the design-system guards (typeRoles,
-// radiusScale, designSystemGuards). Reads every src/**/*.{js,jsx} once,
-// with comments blanked out (line numbers kept), and checks hits against
-// designSystemAllowList.js.
+// radiusScale, designSystemGuards). Reads every src/**/*.{js,jsx} (and,
+// for the css rule, src/**/*.css) once, with comments blanked out (line
+// numbers kept), and checks hits against designSystemAllowList.js.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { parse } from '@babel/parser'
@@ -12,12 +12,12 @@ export const SRC = resolve(__dirname, '..')
 // Tests describe the rules; sandbox pages are dev-only scratch.
 const SKIP_DIRS = [/^__tests__$/, /^pages\/sandbox$/]
 
-export function walk(dir = SRC, out = []) {
+export function walk(dir = SRC, out = [], ext = /\.jsx?$/) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) {
-      if (!SKIP_DIRS.some((re) => re.test(relative(SRC, p)))) walk(p, out)
-    } else if (/\.jsx?$/.test(name)) out.push(p)
+      if (!SKIP_DIRS.some((re) => re.test(relative(SRC, p)))) walk(p, out, ext)
+    } else if (ext.test(name)) out.push(p)
   }
   return out
 }
@@ -46,6 +46,18 @@ export function sourceFiles() {
     return { rel: relative(SRC, p), raw, src: stripComments(raw) }
   })
   return cache
+}
+
+// CSS comments blanked the same way (newlines kept).
+export const stripCssComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '))
+
+let cssCache
+export function cssFiles() {
+  cssCache ??= walk(SRC, [], /\.css$/).map((p) => {
+    const raw = readFileSync(p, 'utf8')
+    return { rel: relative(SRC, p), raw, src: stripCssComments(raw) }
+  })
+  return cssCache
 }
 
 export function lineAt(src, index) {
@@ -106,11 +118,17 @@ const bare = (m) => m[0].replace(/^!/, '')
 // oklab/oklch/color() functions; and Tailwind's named palette in classes
 // (bg-white, text-gray-500, border-black/10). A hex may follow `_` inside an
 // arbitrary value (shadow-[0_0_0_1px_#fff]); `&#039;` entities and
-// `#add-card` anchors are not colours. A function must start at a
-// non-identifier char, so currentColor(), getColor(), label( and
-// color-mix() never match.
-const HEX = '(?<![&A-Za-z0-9])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![A-Za-z0-9-])'
-const COLOUR_FN = '(?<![A-Za-z0-9$-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\([^)]*\\)?'
+// in-page anchors are not colours: `#add-card`, a hash after a path
+// ('/#abc'), and a hex-looking id where a link or selector is expected
+// (href="#abc", to='#fade', querySelector('#cafe'), closest(…),
+// hash === '#bed'). A function must start at a non-identifier char, so
+// currentColor(), getColor(), label( and color-mix() never match; one
+// whose first argument is a var() is a token channel (rgb(var(--ink)),
+// rgba(var(--ink), 0.5)), not a raw colour.
+const ANCHOR =
+  '(?<!(?:(?<![\\w-])(?:href|to)\\s*=\\s*\\{?\\s*|(?:querySelector(?:All)?|closest|matches)\\(\\s*|\\bhash\\s*!?===?\\s*)[\'"`])'
+const HEX = `${ANCHOR}(?<![&A-Za-z0-9/])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![A-Za-z0-9-])`
+const COLOUR_FN = '(?<![A-Za-z0-9$-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\((?!\\s*var\\()[^)]*\\)?'
 const TW_PALETTE =
   'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'
 const TW_NAMED =
@@ -179,11 +197,17 @@ const MOTION = new RegExp(
 )
 export const findMotion = (src) => matchAll(MOTION, src, (m) => m[1] || bare(m))
 
-// Inline style objects: a literal lineHeight, or a colour property set to
-// a CSS colour keyword (any case). Hex/rgb/hsl there are caught by the
-// colour guard; templates (`${size}px`) and var(...) are fine. Objects are
-// those written in style={{ … }} (any whitespace), plus same-file
-// `const x = { … }` objects passed as style={x} or named *Style/*style.
+// Inline style objects: a literal lineHeight; a colour property set to a
+// CSS colour keyword (any case); a literal padding* / margin* / gap /
+// rowGap / columnGap / fontWeight (a number or a string starting with a
+// digit; a plain 0 is a reset and passes); and a transition* /
+// animation* set to a bare number (a timed string such as 'opacity 200ms'
+// is the motion guard's). Hex/rgb/hsl there are caught by the colour
+// guard; templates (`${size}px`), identifiers (dnd-kit's transform /
+// transition) and var(...) are fine. Objects are those written in
+// style={{ … }} (any whitespace), plus same-file `const x = { … }` objects
+// passed as style={x} or named *Style/*style. Objects built by spread or a
+// function are not read (DESIGN.md §11).
 const NAMED =
   'white|black|red|green|blue|gray|grey|yellow|orange|purple|pink|brown|silver|navy|teal|maroon|olive|lime|aqua|fuchsia|cyan|magenta|beige|ivory|tan|gold|indigo|violet|crimson|coral|salmon'
 const STYLE_PROP = new RegExp(
@@ -220,12 +244,20 @@ function styleObjects(src) {
   return blocks
 }
 
+const NOT_ZERO = `(?!['"\`]?-?0(?:px)?['"\`]?\\s*[,}\\n])`
+const STYLE_LITERAL = new RegExp(
+  `\\b((?:padding|margin)(?:Top|Right|Bottom|Left|Inline|Block)?(?:Start|End)?|gap|rowGap|columnGap|fontWeight)` +
+    `\\s*:\\s*${NOT_ZERO}(?:-?[\\d.]|['"\`]-?[\\d.])` +
+    `|\\b((?:transition|animation)[A-Za-z]*)\\s*:\\s*-?[\\d.]`,
+  'g',
+)
+
 export function findInlineStyles(src) {
   const out = []
   for (const [open, close] of styleObjects(src)) {
-    for (const m of src.slice(open, close).matchAll(STYLE_PROP)) {
-      out.push({ index: open + m.index, value: m[1] || m[2] })
-    }
+    const body = src.slice(open, close)
+    for (const m of body.matchAll(STYLE_PROP)) out.push({ index: open + m.index, value: m[1] || m[2] })
+    for (const m of body.matchAll(STYLE_LITERAL)) out.push({ index: open + m.index, value: m[1] || m[2] })
   }
   return out.sort((a, b) => a.index - b.index)
 }
@@ -234,3 +266,142 @@ export function findInlineStyles(src) {
 const NATIVE = /<textarea\b|<select\b|\btype\s*=\s*\{?\s*["'`]checkbox["'`]\s*\}?/g
 export const findNativeControls = (src) =>
   matchAll(NATIVE, src, (m) => (m[0].includes('checkbox') ? 'type="checkbox"' : m[0]))
+
+// ---- leading overrides ----------------------------------------------------
+// A type role (text-body …) carries its own line height. A named leading-*
+// (leading-none … loose, or a numeric step) in the same class list
+// overrides it. A class list is a className attribute (its whole "…" or
+// {…} expression, so cn('text-body', 'leading-6') counts) or any other
+// single string literal (a class constant). leading-[…] and fractional
+// steps have their own guards.
+const ROLE = new RegExp(
+  `${B}!?text-(?:micro|caption|footnote|body|prose|reading|heading|page-title|hero|mk-(?:display|title|article|section|lead|copy))(?![\\w-])`,
+)
+const NAMED_LEADING = new RegExp(`${B}!?leading-(?:none|tight|snug|normal|relaxed|loose|\\d+)(?![\\w.-])`, 'g')
+const STRING = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g
+
+function classLists(src) {
+  const lists = []
+  for (const m of src.matchAll(/\bclassName\s*=\s*(["'{])/g)) {
+    const start = m.index + m[0].length - 1
+    const end = m[1] === '{' ? closeBrace(src, start) : src.indexOf(m[1], start + 1)
+    lists.push([start, end < 0 ? src.length : end + 1])
+  }
+  const inside = (i) => lists.some(([a, b]) => i >= a && i < b)
+  for (const m of src.matchAll(STRING)) if (!inside(m.index)) lists.push([m.index, m.index + m[0].length])
+  return lists
+}
+
+export function findLeadingOverrides(src) {
+  const out = []
+  for (const [a, b] of classLists(src)) {
+    const list = src.slice(a, b)
+    if (!ROLE.test(list)) continue
+    for (const m of list.matchAll(NAMED_LEADING)) out.push({ index: a + m.index, value: bare(m) })
+  }
+  return out.sort((x, y) => x.index - y.index)
+}
+
+// ---- framer-motion timing ---------------------------------------------
+// In a file that imports motion / framer-motion, a literal duration or
+// delay inside a transition={{ … }} prop or a transition: { … } key
+// (variants, exit). Identifiers and expressions starting with one
+// (i * 0.08, DUR) pass; toast options ({ duration: 4000 }) are never inside
+// a transition block.
+const MOTION_IMPORT = /\bfrom\s+['"](?:motion(?:\/[\w-]+)?|framer-motion)['"]/
+const MOTION_TIME = /\b(duration|delay)\s*:\s*-?[\d.]/g
+
+export function findMotionJs(src) {
+  if (!MOTION_IMPORT.test(src)) return []
+  const seen = new Map()
+  for (const m of src.matchAll(/\btransition(?:\s*=\s*\{\s*|\s*:\s*)\{/g)) {
+    const open = m.index + m[0].length - 1
+    const close = closeBrace(src, open)
+    for (const t of src.slice(open, close).matchAll(MOTION_TIME)) seen.set(open + t.index, t[1])
+  }
+  return [...seen].sort((x, y) => x[0] - y[0]).map(([index, value]) => ({ index, value }))
+}
+
+// ---- .css files ---------------------------------------------------------
+// src/**/*.css outside the token blocks: @theme, @font-face, and blocks
+// whose selector is only :root / [data-theme=…] (also inside @media).
+// Selectors and keyframe stops are blanked, then each declaration is read:
+// a literal font-size / line-height / border-*radius / padding* /
+// margin* / gap; a font-weight outside FONT_WEIGHTS; a time in a
+// transition* / animation* value (each one, var() fallbacks included); a
+// colour keyword on a colour property; and any raw colour (hex, rgb() …).
+// An @apply line is read with the class guards. Values that start with a
+// function (var(), calc()) or a keyword pass; a plain 0 passes.
+const TOKEN_BLOCK = (prelude) =>
+  /^@(?:theme|font-face)\b/.test(prelude) ||
+  prelude.split(',').every((p) => /^\s*(?::root|\[data-theme(?:=["']?[\w-]+["']?)?\])\s*$/.test(p))
+
+const blank = (s) => s.replace(/[^\n]/g, ' ')
+
+// Blank token blocks and every selector, keeping offsets.
+function cssValues(src) {
+  let out = stripCssComments(src)
+  let start = 0
+  for (let i = 0; i < out.length; i++) {
+    const c = out[i]
+    if (c === ';' || c === '}') start = i + 1
+    else if (c === '{') {
+      const prelude = out.slice(start, i).trim()
+      if (TOKEN_BLOCK(prelude)) {
+        const end = closeBrace(out, i)
+        out = out.slice(0, start) + blank(out.slice(start, end + 1)) + out.slice(end + 1)
+        i = end
+      } else {
+        out = out.slice(0, start) + blank(out.slice(start, i)) + out.slice(i)
+      }
+      start = i + 1
+    }
+  }
+  return out
+}
+
+const CSS_DECL =
+  /(?<![\w-])(font-size|line-height|font-weight|border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius|(?:padding|margin)(?:-[a-z]+)*|gap|row-gap|column-gap|(?:transition|animation)(?:-[a-z]+)*|color|background(?:-color)?|border(?:-[a-z]+)?-color|outline-color|fill|stroke|caret-color)\s*:\s*([^;{}]+)/g
+const CSS_TIME = /(?<![\w.-])[\d.]+m?s\b/g
+const CSS_NAMED = new RegExp(`^(?:${NAMED})$`, 'i')
+// Class guards an @apply line is read with (colours come from the colour
+// pass over the whole file).
+const APPLY_TYPE = new RegExp(`${B}!?text-(?:(?:xs|sm|base|lg|xl|[2-9]xl)(?![\\w-])|\\[(?:\\d|\\.\\d|length:|clamp\\()[^\\]\\s]*\\])`, 'g')
+const APPLY_RADIUS = new RegExp(`${B}!?rounded(?:-[a-z]{1,2})?-(?:\\[[\\d.][^\\]\\s]*\\]|(?:xs|sm|4xl)(?![\\w-]))`, 'g')
+
+export function findCss(src) {
+  const v = cssValues(src)
+  const out = []
+  for (const m of v.matchAll(CSS_DECL)) {
+    const prop = m[1]
+    const raw = m[2].replace(/\s*!important\s*$/, '').trim()
+    const at = m.index
+    const literal = /^-?\.?\d/.test(raw)
+    const allZero = raw.split(/\s+/).every((t) => /^-?0(?:px)?$/.test(t))
+    if (/^(?:font-size|line-height)$/.test(prop) || /radius$/.test(prop)) {
+      if (literal && !allZero) out.push({ index: at, value: `${prop}: ${raw}` })
+    } else if (prop === 'font-weight') {
+      if (/^\d+$/.test(raw) && !FONT_WEIGHTS.includes(raw)) out.push({ index: at, value: `${prop}: ${raw}` })
+    } else if (/^(?:padding|margin)|gap$/.test(prop)) {
+      if (literal && !allZero) out.push({ index: at, value: `${prop}: ${raw}` })
+    } else if (/^(?:transition|animation)/.test(prop)) {
+      const off = m[0].indexOf(m[2])
+      for (const t of m[2].matchAll(CSS_TIME)) out.push({ index: at + off + t.index, value: `${prop}: ${t[0]}` })
+    } else if (CSS_NAMED.test(raw)) {
+      out.push({ index: at, value: `${prop}: ${raw}` })
+    }
+  }
+  out.push(...findColours(v))
+  for (const m of v.matchAll(/@apply\s+([^;}]+)/g)) {
+    const off = m.index + m[0].indexOf(m[1])
+    const classes = m[1]
+    for (const find of [
+      (s) => matchAll(APPLY_TYPE, s, bare),
+      (s) => matchAll(APPLY_RADIUS, s, bare),
+      findSpacings, findHeights, findWeights, findFractionalSteps, findMotion, findLeadings,
+    ]) {
+      for (const h of find(classes)) out.push({ index: off + h.index, value: h.value })
+    }
+  }
+  return out.sort((a, b) => a.index - b.index)
+}
