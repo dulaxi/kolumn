@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { format } from 'date-fns'
+import { motion } from 'motion/react'
 import { ArrowSquareOut, FolderSimple, Plus, X } from '@phosphor-icons/react'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
@@ -12,6 +13,17 @@ import { useChatStore } from '../../store/chatStore'
 import { useAuthStore } from '../../store/authStore'
 import { chatsForBoard } from '../../store/chatPlace'
 import { fetchContextFiles } from '../../lib/contextFiles'
+import useReducedMotion from '../../hooks/useReducedMotion'
+import { EXPAND_MS, EASE_DECELERATE } from '../../constants/motion'
+
+// Back from the chat page, the panel settles in from a touch larger: the
+// page shrinking back into it (the reverse of the chat page's grow).
+const SHRINK_FROM_SCALE = 1.04
+const SHRINK_IN = {
+  initial: { opacity: 0, scale: SHRINK_FROM_SCALE },
+  animate: { opacity: 1, scale: 1 },
+  transition: { duration: EXPAND_MS / 1000, ease: EASE_DECELERATE },
+}
 
 const HAIRLINE = 'shadow-[inset_0_-1px_0_var(--border-default)]'
 
@@ -68,6 +80,18 @@ export default function BoardPanel({ boardId, onClose }) {
     return () => { live = false; setProjectFiles(0) }
   }, [projectId])
 
+  // Arrived by the chat page's way back ({ fromChat }): play the shrink once
+  // (not under reduced motion), then drop the flag from history so a refresh
+  // or Back/Forward doesn't replay it.
+  const reducedMotion = useReducedMotion()
+  const fromChat = !!location.state?.fromChat
+  const [shrinkIn, setShrinkIn] = useState(() => fromChat && !reducedMotion)
+  const hasBoard = !!board
+  useEffect(() => {
+    if (fromChat && hasBoard) navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+  }, [fromChat, hasBoard, navigate, location.pathname, location.search])
+  const entry = shrinkIn ? { ...SHRINK_IN, onAnimationComplete: () => setShrinkIn(false) } : {}
+
   if (!board) return null
 
   const openPeek = (id) => {
@@ -99,21 +123,21 @@ export default function BoardPanel({ boardId, onClose }) {
 
   if (peekable) {
     return (
-      <aside aria-label="Board details" className={`${SHELL} flex flex-col overflow-hidden`}>
+      <motion.aside {...entry} aria-label="Board details" className={`${SHELL} flex flex-col overflow-hidden`}>
         <BoardChatPeek
           threadId={peekId}
           onBack={closePeek}
           onOpen={(rect) => openChat(peekId, rect)}
           onClose={onClose}
         />
-      </aside>
+      </motion.aside>
     )
   }
 
   const usesLine = project ? projectUsesLine(project, projectFiles) : null
 
   return (
-    <aside aria-label="Board details" className={`${SHELL} overflow-y-auto subtle-scrollbar p-4 flex flex-col gap-6`}>
+    <motion.aside {...entry} aria-label="Board details" className={`${SHELL} overflow-y-auto subtle-scrollbar p-4 flex flex-col gap-6`}>
       <section aria-label="This board uses">
         <SectionTitle
           action={
@@ -180,6 +204,6 @@ export default function BoardPanel({ boardId, onClose }) {
           </ul>
         )}
       </section>
-    </aside>
+    </motion.aside>
   )
 }

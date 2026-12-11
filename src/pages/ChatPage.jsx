@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import { motion, useAnimate } from 'motion/react'
 import { DotsThree, PencilSimple, Star, Trash } from '@phosphor-icons/react'
 import { useChatStore } from '../store/chatStore'
 import { useBoardStore } from '../store/boardStore'
+import { useProjectsStore } from '../store/projectsStore'
+import { placeCrumbs } from '../lib/chatPlaceCrumbs'
+import useReducedMotion from '../hooks/useReducedMotion'
+import { EXPAND_MS, EASE_DECELERATE } from '../constants/motion'
 import { groupExchanges } from '../lib/chatExchanges'
 import ChatMessage from '../components/chat/ChatMessage'
 import ChatInput from '../components/chat/ChatInput'
@@ -12,10 +17,28 @@ import ConfirmModal from '../components/board/ConfirmModal'
 import NotFoundState from '../components/ui/NotFoundState'
 import Menu from '../components/ui/Menu'
 import Button from '../components/ui/Button'
+import Breadcrumb from '../components/ui/Breadcrumb'
+import Kbd from '../components/ui/Kbd'
+
+// Esc belongs to whatever layer is open: a modal, a menu, or a field being
+// typed in. Only a bare Esc on the page goes back to the board.
+function escIsTaken(e) {
+  if (e.defaultPrevented) return true
+  const t = e.target
+  if (t instanceof Element) {
+    if (t.closest('input, textarea, select')) return true
+    if (t.isContentEditable || t.closest('[contenteditable]:not([contenteditable="false"])')) return true
+  }
+  return !!document.querySelector('[aria-modal="true"], [role="menu"]')
+}
 
 export default function ChatPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const reducedMotion = useReducedMotion()
+  const boards = useBoardStore((s) => s.boards)
+  const projects = useProjectsStore((s) => s.projects)
   const conversation = useChatStore((s) => s.conversations[id])
   const messages = useChatStore((s) => s.messages[id]) || []
   const streaming = useChatStore((s) => !!s.streaming[id])
@@ -57,6 +80,69 @@ export default function ChatPage() {
   useEffect(() => {
     useBoardStore.getState().ensureAllCardsLoaded()
   }, [])
+
+  // Where this chat lives, and the way back to its board (board chats only).
+  // Going back carries fromChat so the board panel lands with a shrink.
+  const backToRef = useRef(null)
+  const goBack = useCallback(() => {
+    if (backToRef.current) navigate(backToRef.current, { state: { fromChat: true } })
+  }, [navigate])
+  const { items: crumbs, backTo } = useMemo(
+    () => placeCrumbs(conversation, { boards, projects }, { onBack: goBack, onNavigate: (href) => navigate(href) }),
+    [conversation, boards, projects, goBack, navigate],
+  )
+  useEffect(() => {
+    backToRef.current = backTo
+  }, [backTo])
+
+  useEffect(() => {
+    if (!backTo) return undefined
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || escIsTaken(e)) return
+      goBack()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [backTo, goBack])
+
+  // Grow: opened from the board panel's peek, the page starts at the panel's
+  // rect and FLIPs to its own box (transform + opacity, --dur-expand /
+  // --ease-decelerate). The rect is then dropped from history so a refresh
+  // or Back/Forward doesn't replay it. Reduced motion: a plain page change.
+  const [scope, animate] = useAnimate()
+  const fromRect = location.state?.fromRect
+  const grown = useRef(false)
+  useLayoutEffect(() => {
+    if (!fromRect) {
+      grown.current = false // ready for the next open from a panel
+      return
+    }
+    if (!hasConversation || grown.current) return
+    grown.current = true
+    const el = scope.current
+    const box = el?.getBoundingClientRect()
+    // The page can be taller than the screen; grow into what's visible.
+    const height = box ? Math.min(box.height, window.innerHeight - Math.max(box.y, 0)) : 0
+    if (!reducedMotion && box && box.width > 0 && height > 0) {
+      animate(
+        el,
+        {
+          x: [fromRect.x - box.x, 0],
+          y: [fromRect.y - box.y, 0],
+          scaleX: [fromRect.width / box.width, 1],
+          scaleY: [fromRect.height / height, 1],
+          opacity: [0, 1],
+        },
+        { duration: EXPAND_MS / 1000, ease: EASE_DECELERATE },
+      )
+    }
+  }, [fromRect, hasConversation, reducedMotion, animate, scope])
+  // A router navigate must wait for useEffect (it is a no-op in layout).
+  useEffect(() => {
+    if (fromRect && grown.current) {
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+    }
+  }, [fromRect, hasConversation, navigate, location.pathname, location.search])
 
   const exchanges = useMemo(() => groupExchanges(messages), [messages])
   const firstUserText = useMemo(() => messages.find((m) => m.role === 'user')?.text, [messages])
@@ -102,140 +188,154 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="mt-2 grid w-full grid-cols-7 xl:grid-cols-12 lg:mt-4">
-      {/* Left column: header, composer, conversation */}
-      <div className="col-span-7 flex flex-col">
-        {/* Header */}
-        <div className="mb-3">
-          <div className="mb-2 flex items-start gap-3">
-            {renaming ? (
-              <input
-                autoFocus
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitRename()
-                  if (e.key === 'Escape') setRenaming(false)
-                }}
-                onBlur={commitRename}
-                aria-label="Rename conversation"
-                className="mt-0.5 min-w-0 flex-1 border-b border-[var(--border-focus)] bg-transparent font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] focus:outline-none"
-              />
-            ) : (
-              <h1 className="mt-0.5 min-w-0 font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] line-clamp-2 break-words">
-                {conversation.title}
-              </h1>
-            )}
-            <div className="ml-auto flex shrink-0 items-center gap-1">
-              <Menu
-                open={menuOpen}
-                onOpenChange={setMenuOpen}
-                placement="bottom-end"
-                panelClassName="w-44"
-                panel={
-                  <>
-                    <Menu.Item
-                      icon={<PencilSimple size={16} />}
-                      onSelect={() => {
-                        setMenuOpen(false)
-                        setDraft(conversation.title)
-                        setRenaming(true)
-                      }}
-                    >
-                      Rename
-                    </Menu.Item>
-                    <Menu.Divider />
-                    <Menu.Item
-                      icon={<Trash size={16} />}
-                      destructive
-                      onSelect={() => {
-                        setMenuOpen(false)
-                        setConfirmDelete(true)
-                      }}
-                    >
-                      Delete
-                    </Menu.Item>
-                  </>
-                }
-              >
+    <motion.div ref={scope} style={{ transformOrigin: '0 0' }} className="w-full">
+      {/* Top row: where this chat lives; on the right, the way back. */}
+      {crumbs.length > 0 && (
+        <div className="mt-2 flex h-8 items-center gap-3 lg:mt-4">
+          <Breadcrumb items={crumbs} className="flex-1" />
+          {backTo && (
+            <span className="ml-auto flex shrink-0 items-center gap-1.5 text-caption text-[var(--text-secondary)]">
+              <Kbd>Esc</Kbd>
+              Back to board
+            </span>
+          )}
+        </div>
+      )}
+      <div className="mt-2 grid w-full grid-cols-7 xl:grid-cols-12 lg:mt-4">
+        {/* Left column: header, composer, conversation */}
+        <div className="col-span-7 flex flex-col">
+          {/* Header */}
+          <div className="mb-3">
+            <div className="mb-2 flex items-start gap-3">
+              {renaming ? (
+                <input
+                  autoFocus
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitRename()
+                    if (e.key === 'Escape') setRenaming(false)
+                  }}
+                  onBlur={commitRename}
+                  aria-label="Rename conversation"
+                  className="mt-0.5 min-w-0 flex-1 border-b border-[var(--border-focus)] bg-transparent font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] focus:outline-none"
+                />
+              ) : (
+                <h1 className="mt-0.5 min-w-0 font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] line-clamp-2 break-words">
+                  {conversation.title}
+                </h1>
+              )}
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <Menu
+                  open={menuOpen}
+                  onOpenChange={setMenuOpen}
+                  placement="bottom-end"
+                  panelClassName="w-44"
+                  panel={
+                    <>
+                      <Menu.Item
+                        icon={<PencilSimple size={16} />}
+                        onSelect={() => {
+                          setMenuOpen(false)
+                          setDraft(conversation.title)
+                          setRenaming(true)
+                        }}
+                      >
+                        Rename
+                      </Menu.Item>
+                      <Menu.Divider />
+                      <Menu.Item
+                        icon={<Trash size={16} />}
+                        destructive
+                        onSelect={() => {
+                          setMenuOpen(false)
+                          setConfirmDelete(true)
+                        }}
+                      >
+                        Delete
+                      </Menu.Item>
+                    </>
+                  }
+                >
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Conversation options"
+                    onClick={() => setMenuOpen((o) => !o)}
+                  >
+                    <DotsThree size={20} weight="bold" />
+                  </Button>
+                </Menu>
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Conversation options"
-                  onClick={() => setMenuOpen((o) => !o)}
+                  aria-label={conversation.starred ? 'Unstar conversation' : 'Star conversation'}
+                  aria-pressed={!!conversation.starred}
+                  onClick={() => toggleStarred(id)}
                 >
-                  <DotsThree size={20} weight="bold" />
+                  <Star
+                    size={18}
+                    weight={conversation.starred ? 'fill' : 'regular'}
+                    className={conversation.starred ? 'text-[var(--color-honey)]' : ''}
+                  />
                 </Button>
-              </Menu>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={conversation.starred ? 'Unstar conversation' : 'Star conversation'}
-                aria-pressed={!!conversation.starred}
-                onClick={() => toggleStarred(id)}
-              >
-                <Star
-                  size={18}
-                  weight={conversation.starred ? 'fill' : 'regular'}
-                  className={conversation.starred ? 'text-[var(--color-honey)]' : ''}
-                />
-              </Button>
+              </div>
             </div>
+            {firstUserText && (
+              <p className="text-prose leading-[inherit] text-[var(--text-secondary)] line-clamp-2 break-words">{firstUserText}</p>
+            )}
           </div>
-          {firstUserText && (
-            <p className="text-prose leading-[inherit] text-[var(--text-secondary)] line-clamp-2 break-words">{firstUserText}</p>
-          )}
+
+          {/* Composer */}
+          <ChatInput onSend={handleSend} onStop={() => stopStreaming(id)} autoFocus docked={false} busy={streaming} />
+
+          {/* Conversation — newest exchange first */}
+          <div className="mt-6 flex flex-col pb-8">
+            {exchanges.map((exchange, i) => (
+              <div key={exchange.key} className={i > 0 ? 'mt-5 border-t border-[var(--border-subtle)] pt-5' : ''}>
+                {exchange.user && <ChatMessage message={exchange.user} />}
+                {exchange.replies.map((msg) => (
+                  <ChatMessage
+                    key={msg.id}
+                    message={msg}
+                    busy={i === 0 && streaming}
+                    onRetry={msg.error && !msg.error.isLimit ? () => retryMessage(id, msg.id) : undefined}
+                  />
+                ))}
+                {i === 0 && streaming && !exchange.replies.some((r) => r.text) && <TypingIndicator />}
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Composer */}
-        <ChatInput onSend={handleSend} onStop={() => stopStreaming(id)} autoFocus docked={false} busy={streaming} />
-
-        {/* Conversation — newest exchange first */}
-        <div className="mt-6 flex flex-col pb-8">
-          {exchanges.map((exchange, i) => (
-            <div key={exchange.key} className={i > 0 ? 'mt-5 border-t border-[var(--border-subtle)] pt-5' : ''}>
-              {exchange.user && <ChatMessage message={exchange.user} />}
-              {exchange.replies.map((msg) => (
-                <ChatMessage
-                  key={msg.id}
-                  message={msg}
-                  busy={i === 0 && streaming}
-                  onRetry={msg.error && !msg.error.isLimit ? () => retryMessage(id, msg.id) : undefined}
-                />
-              ))}
-              {i === 0 && streaming && !exchange.replies.some((r) => r.text) && <TypingIndicator />}
-            </div>
-          ))}
+        {/* Right rail: mentioned cards. Stacks below the conversation until xl.
+            On xl it pins (sticky, self-start so the grid doesn't stretch it)
+            and scrolls internally — directly under the pointer, or in sync
+            with the conversation via the delta-mirror effect above. */}
+        <div
+          ref={railRef}
+          className="col-span-7 mt-4 xl:col-span-5 xl:mt-0 xl:pl-12 xl:pr-2 xl:sticky xl:top-4 xl:self-start xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto overscroll-contain subtle-scrollbar"
+        >
+          <CardRail
+            key={id}
+            messages={messages}
+            groupBy={conversation?.railGroupBy || 'mentioned'}
+            onGroupByChange={(mode) => setRailGroupBy(id, mode)}
+          />
         </div>
-      </div>
 
-      {/* Right rail: mentioned cards. Stacks below the conversation until xl.
-          On xl it pins (sticky, self-start so the grid doesn't stretch it)
-          and scrolls internally — directly under the pointer, or in sync
-          with the conversation via the delta-mirror effect above. */}
-      <div
-        ref={railRef}
-        className="col-span-7 mt-4 xl:col-span-5 xl:mt-0 xl:pl-12 xl:pr-2 xl:sticky xl:top-4 xl:self-start xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto overscroll-contain subtle-scrollbar"
-      >
-        <CardRail
-          key={id}
-          messages={messages}
-          groupBy={conversation?.railGroupBy || 'mentioned'}
-          onGroupByChange={(mode) => setRailGroupBy(id, mode)}
-        />
+        {confirmDelete && (
+          <ConfirmModal
+            title="Delete conversation?"
+            message="This permanently removes the conversation and its messages."
+            onConfirm={() => {
+              deleteConversation(id)
+              navigate('/chat')
+            }}
+            onCancel={() => setConfirmDelete(false)}
+          />
+        )}
       </div>
-
-      {confirmDelete && (
-        <ConfirmModal
-          title="Delete conversation?"
-          message="This permanently removes the conversation and its messages."
-          onConfirm={() => {
-            deleteConversation(id)
-            navigate('/chat')
-          }}
-          onCancel={() => setConfirmDelete(false)}
-        />
-      )}
-    </div>
+    </motion.div>
   )
 }

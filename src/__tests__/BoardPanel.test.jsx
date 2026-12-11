@@ -22,7 +22,7 @@ import { useSettingsStore } from '../store/settingsStore'
 
 function Where() {
   const l = useLocation()
-  return <div data-testid="where">{l.pathname}{l.search}</div>
+  return <div data-testid="where" data-state={JSON.stringify(l.state)}>{l.pathname}{l.search}</div>
 }
 
 // StrictMode, as in main.jsx: effects run twice on mount, which is exactly
@@ -178,6 +178,15 @@ describe('the board panel', () => {
     const footer = screen.getAllByRole('button', { name: /Open chat/ }).at(-1)
     fireEvent.click(footer)
     expect(where()).toBe('/chat/c1')
+  })
+
+  it.each(['reduced', 'full'])('back from the chat page (motion %s) lands on the peek and drops fromChat from history', async (motion) => {
+    useSettingsStore.setState({ motion })
+    renderAt({ pathname: '/boards', search: '?board=b1&panel=1&chat=c1', state: { fromChat: true } })
+    expect(screen.getByRole('complementary', { name: 'Board details' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Open chat' }).length).toBeGreaterThan(0)
+    await waitFor(() => expect(screen.getByTestId('where').dataset.state).toBe('null'))
+    expect(where()).toBe('/boards?board=b1&panel=1&chat=c1')
   })
 
   it('"New chat" creates a board chat and opens it', () => {
