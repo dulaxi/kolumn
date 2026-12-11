@@ -52,7 +52,7 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
   )
 }
 
-export default function CreateBoardModal({ onClose, onCreated, workspaceId = null }) {
+export default function CreateBoardModal({ onClose, onCreated, workspaceId = null, projectId = null }) {
   const addBoard = useBoardStore((s) => s.addBoard)
 
   const [name, setName] = useState('')
@@ -82,7 +82,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
     )
     setCreating(true)
     try {
-      const id = await addBoard(trimmedName, icon, trimmedColumns, workspaceId)
+      const id = await addBoard(trimmedName, icon, trimmedColumns, workspaceId, { projectId })
       if (id) {
         onCreated?.(id)
         onClose()
@@ -90,7 +90,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
     } finally {
       setCreating(false)
     }
-  }, [name, columns, icon, creating, addBoard, onClose, onCreated, workspaceId])
+  }, [name, columns, icon, creating, addBoard, onClose, onCreated, workspaceId, projectId])
 
   const handleSubmit = useCallback((e) => {
     e.preventDefault()

@@ -72,7 +72,7 @@ export default function AppLayout() {
       setSettingsOpen(true)
     }
     const openCreateBoard = (e) => {
-      setCreateBoard({ workspaceId: e?.detail?.workspaceId || null })
+      setCreateBoard({ workspaceId: e?.detail?.workspaceId || null, projectId: e?.detail?.projectId || null })
     }
     window.addEventListener('kolumn:focus-search', openSearch)
     window.addEventListener('kolumn:open-shortcuts', openShortcuts)
@@ -158,6 +158,7 @@ export default function AppLayout() {
       {createBoard && (
         <CreateBoardModal
           workspaceId={createBoard.workspaceId}
+          projectId={createBoard.projectId}
           onClose={() => setCreateBoard(null)}
           onCreated={() => navigate('/boards')}
         />
