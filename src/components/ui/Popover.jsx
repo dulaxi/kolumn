@@ -154,7 +154,11 @@ export default function Popover({
   }
 
   // Inside a menu panel: ↑ ↓ Home End move between rows (menuKeys.js); Tab
-  // leaves the menu, closing it and continuing from its trigger.
+  // leaves the menu, closing it and continuing from its trigger (APG): focus
+  // moves to the trigger and the browser's own Tab then moves on from there.
+  // That works because the closing panel is `inert` (below) — an inline panel
+  // is the trigger's next DOM sibling, so without it Tab would land on a row
+  // of the fading panel, which then unmounts and drops focus to <body>.
   const onPanelKeyDown = (e) => {
     if (handleMenuKeyDown(e, panelRef.current)) return
     if (e.key === 'Tab') {
@@ -218,11 +222,16 @@ export default function Popover({
   }, [open, portal, rendered, updatePosition])
 
   const animClass = exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown'
+  // A closing panel is inert: keyed off `open` (not `exiting`) so it is set
+  // in the same render the closing keydown triggers, before the browser runs
+  // Tab's default action.
+  const inert = !open || undefined
 
   const panelNode = (
     <div
       ref={panelRef}
       role={panelRole}
+      inert={inert}
       onKeyDown={isMenu ? onPanelKeyDown : undefined}
       data-menu-root
       style={portal ? { position: 'fixed', ...coords } : undefined}
@@ -249,6 +258,7 @@ export default function Popover({
       <div
         ref={panelRef}
         role={panelRole}
+        inert={inert}
         onKeyDown={isMenu ? onPanelKeyDown : undefined}
         data-menu-root
         data-sheet

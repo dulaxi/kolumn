@@ -605,6 +605,42 @@ describe('Menu keyboard', () => {
     expect(row('Rename').closest('[role="menu"]').className).toMatch(/animate-dropdown-out/)
   })
 
+  // jsdom has no default Tab action, so this pins the contract the browser
+  // relies on: an open panel is not inert; the moment Tab closes it (same
+  // render, before the default action) the fading panel is inert, so the
+  // browser's Tab from the trigger skips it instead of landing on a row that
+  // is about to unmount (which would drop focus to <body>).
+  test('a closing panel is inert, so the browser\'s Tab moves on past it', async () => {
+    render(<MenuHarness panel={rows} initialOpen={false} />)
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+    const panel = row('Rename').closest('[role="menu"]')
+    expect(panel.hasAttribute('inert')).toBe(false)
+    const tab = fireEvent.keyDown(document.activeElement, { key: 'Tab' })
+    expect(tab).toBe(true) // not preventDefault-ed: the browser's Tab still runs
+    expect(panel.hasAttribute('inert')).toBe(true)
+    expect(panel.className).toMatch(/animate-dropdown-out/)
+    expect(document.activeElement).toBe(trigger())
+  })
+
+  test('a closing portalled panel is inert too', async () => {
+    function Portalled() {
+      const [open, setOpen] = useState(false)
+      return (
+        <Menu open={open} onOpenChange={setOpen} portal panel={rows}>
+          <button type="button" onClick={() => setOpen((v) => !v)}>Trigger</button>
+        </Menu>
+      )
+    }
+    render(<Portalled />)
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+    const panel = row('Rename').closest('[role="menu"]')
+    expect(panel.hasAttribute('inert')).toBe(false)
+    fireEvent.keyDown(document.activeElement, { key: 'Tab' })
+    expect(panel.hasAttribute('inert')).toBe(true)
+  })
+
   test('↓ inside a submenu stays in the submenu (the parent does not also move)', () => {
     render(<SubHarness />)
     fireEvent.keyDown(screen.getByRole('menuitem', { name: /Move to/ }), { key: 'ArrowRight' })
