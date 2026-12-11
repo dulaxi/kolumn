@@ -379,8 +379,26 @@ as $$
   and status = 'pending'
 $$;
 
--- Helper: can the current user see a project? Owner, or a member of any board
--- in it. security definer so policies calling it never recurse through
+-- Helper: boards the user can read as a member — a board_members row, or a
+-- workspace board in one of their workspaces. Same access as the boards read
+-- policy's member + workspace branches (get_my_board_ids covers board_members
+-- only). Pending invitees are left out (2026-12-11).
+create or replace function public.get_my_visible_board_ids()
+returns setof uuid
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select board_id from public.board_members where user_id = (select auth.uid())
+  union
+  select b.id from public.boards b
+  join public.workspace_members wm on wm.workspace_id = b.workspace_id
+  where wm.user_id = (select auth.uid())
+$$;
+
+-- Helper: can the current user see a project? Owner, or can see any board in
+-- it. security definer so policies calling it never recurse through
 -- projects / boards / board_members RLS (2026-12-11).
 create or replace function public.can_see_project(p uuid)
 returns boolean
@@ -394,16 +412,18 @@ as $$
     where id = p and owner_id = (select auth.uid())
   ) or exists (
     select 1 from public.boards b
-    join public.board_members m on m.board_id = b.id
-    where b.project_id = p and m.user_id = (select auth.uid())
+    where b.project_id = p
+      and b.id in (select public.get_my_visible_board_ids())
   )
 $$;
 
 alter table public.projects enable row level security;
 
+-- owner_id first: can_see_project is STABLE and can't see a row being
+-- inserted, so insert().select() / upsert-returning needs the direct check.
 create policy "projects_select" on public.projects
   for select to authenticated
-  using (public.can_see_project(id));
+  using (owner_id = (select auth.uid()) or public.can_see_project(id));
 
 create policy "projects_insert" on public.projects
   for insert to authenticated
@@ -1384,14 +1404,43 @@ create index if not exists chat_threads_project_id on public.chat_threads (proje
 alter table public.chat_threads enable row level security;
 alter table public.chat_messages enable row level security;
 
--- with check also proves the user can see the place they file the chat under.
 create policy "chat_threads_owner" on public.chat_threads
-  for all using (user_id = (select auth.uid()))
-  with check (
-    user_id = (select auth.uid())
-    and (board_id is null or board_id in (select public.get_my_board_ids()))
-    and (project_id is null or public.can_see_project(project_id))
-  );
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- A chat's place is checked only when it is set or changed (2026-12-11), so a
+-- user who later loses access to the board or project can still rename, star
+-- and message their own chat.
+create or replace function public.check_chat_thread_place()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  -- Service-role writes (no auth.uid()) are trusted, as RLS would be bypassed.
+  if (select auth.uid()) is null then
+    return new;
+  end if;
+  if new.board_id is not null
+     and (tg_op = 'INSERT' or new.board_id is distinct from old.board_id)
+     and new.board_id not in (select public.get_my_visible_board_ids()) then
+    raise exception 'cannot file a chat under a board you cannot see'
+      using errcode = '42501';
+  end if;
+  if new.project_id is not null
+     and (tg_op = 'INSERT' or new.project_id is distinct from old.project_id)
+     and not public.can_see_project(new.project_id) then
+    raise exception 'cannot file a chat under a project you cannot see'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.check_chat_thread_place() from public, anon, authenticated;
+
+create trigger check_chat_thread_place
+  before insert or update of board_id, project_id on public.chat_threads
+  for each row execute function public.check_chat_thread_place();
 
 -- with check also confirms thread_id belongs to the same user — the FK to
 -- chat_threads(id) only proves the thread exists, not who owns it, so
@@ -1449,7 +1498,8 @@ create table public.context_files (
   name text not null check (char_length(name) between 1 and 255),
   size bigint not null check (size >= 0 and size <= 31457280),
   mime text not null default '',
-  storage_path text not null,
+  -- Unique, and the insert policy pins its first segment to the uploader.
+  storage_path text not null unique,
   created_at timestamptz not null default now(),
   constraint context_files_one_scope check (num_nonnulls(project_id, board_id) <= 1)
 );
@@ -1465,19 +1515,22 @@ create policy "context_files_select" on public.context_files
   using (
     user_id = (select auth.uid())
     or (project_id is not null and public.can_see_project(project_id))
-    or (board_id is not null and board_id in (select public.get_my_board_ids()))
+    or (board_id is not null and board_id in (select public.get_my_visible_board_ids()))
   );
 
 create policy "context_files_insert" on public.context_files
   for insert to authenticated
   with check (
     user_id = (select auth.uid())
+    -- The row may only point into the uploader's own folder; the storage read
+    -- policy trusts storage_path, so this is what keeps it honest.
+    and split_part(storage_path, '/', 1) = (select auth.uid())::text
     and (
       (project_id is not null and exists (
         select 1 from public.projects p
         where p.id = context_files.project_id and p.owner_id = (select auth.uid())
       ))
-      or (board_id is not null and board_id in (select public.get_my_board_ids()))
+      or (board_id is not null and board_id in (select public.get_my_visible_board_ids()))
       or (project_id is null and board_id is null)
     )
   );
@@ -1491,7 +1544,7 @@ create policy "context_files_delete" on public.context_files
         select 1 from public.projects p
         where p.id = context_files.project_id and p.owner_id = (select auth.uid())
       ))
-      or (board_id is not null and board_id in (select public.get_my_board_ids()))
+      or (board_id is not null and board_id in (select public.get_my_visible_board_ids()))
       or (project_id is null and board_id is null)
     )
   );

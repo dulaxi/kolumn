@@ -15,7 +15,38 @@ test('RLS is on for every new table', () => {
   for (const t of ['projects', 'context_files']) expect(sql).toContain(`alter table public.${t} enable row level security`)
 })
 test('chat_threads place is checked against what the user can see', () => {
-  expect(sql).toMatch(/chat_threads[\s\S]*with check[\s\S]*can_see_project\(project_id\)/)
+  expect(sql).toMatch(/before insert or update of board_id, project_id on public\.chat_threads/)
+  expect(sql).toMatch(/can_see_project\(new\.project_id\)/)
+  expect(sql).toMatch(/new\.board_id not in \(select public\.get_my_visible_board_ids\(\)\)/)
+})
+test('the place is only re-checked when it changes, not on every update', () => {
+  expect(sql).toMatch(/tg_op = 'INSERT' or new\.board_id is distinct from old\.board_id/)
+  expect(sql).toMatch(/tg_op = 'INSERT' or new\.project_id is distinct from old\.project_id/)
+  // the policy itself is the plain owner rule again
+  expect(sql).toMatch(/create policy "chat_threads_owner"[^;]*with check \(user_id = \(select auth\.uid\(\)\)\);/)
+})
+test('a context file row can only point into the uploader\'s own folder', () => {
+  expect(sql).toMatch(/context_files_insert[\s\S]*split_part\(storage_path, '\/', 1\) = \(select auth\.uid\(\)\)::text/)
+  expect(sql).toMatch(/storage_path text not null unique/)
+})
+test('a new project is readable by its owner straight away (insert-returning)', () => {
+  expect(sql).toMatch(/"projects_select"[\s\S]*?using \(owner_id = \(select auth\.uid\(\)\) or public\.can_see_project\(id\)\)/)
+})
+test('board visibility includes workspace boards, like the boards read policy', () => {
+  expect(sql).toMatch(/function public\.get_my_visible_board_ids\(\)[\s\S]*?workspace_members[\s\S]*?\$\$;/)
+  expect(sql).toMatch(/function public\.can_see_project[\s\S]*?get_my_visible_board_ids\(\)[\s\S]*?\$\$;/)
+  // every board check added by this migration uses the visible-boards helper
+  expect(sql).not.toMatch(/get_my_board_ids\(\)/)
+})
+test('schema.sql mirrors the fixes', () => {
+  const schema = readFileSync('supabase/schema.sql', 'utf8')
+  for (const s of [
+    'function public.get_my_visible_board_ids',
+    'function public.check_chat_thread_place',
+    "split_part(storage_path, '/', 1) = (select auth.uid())::text",
+    'storage_path text not null unique',
+    'using (owner_id = (select auth.uid()) or public.can_see_project(id))',
+  ]) expect(schema).toContain(s)
 })
 test('schema.sql carries the same objects', () => {
   const schema = readFileSync('supabase/schema.sql', 'utf8')
