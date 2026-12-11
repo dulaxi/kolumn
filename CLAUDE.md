@@ -54,7 +54,7 @@ npm run build             # Production build (runs client build + build:prerende
 npm run build:prerender   # SSR bundle + dist/<route>/index.html + sitemap.xml + robots.txt
 npm run visual            # Screenshot-diff /sandbox/system (both themes) against src/__tests__/__visual__/ baselines
 npm run visual:update     # Rewrite those baselines — only for an intended change, committed with it
-npm run og                # Regenerate public/og/*.png share images (renders /sandbox/asset-preview)
+npm run og                # Regenerate public/og/*.png share images (renders /sandbox/asset-preview); run from the main checkout, worktree fonts 403
 npm run preview           # Preview production build (port 4173)
 npm run lint              # ESLint
 npm run test              # Vitest, single run

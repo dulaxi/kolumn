@@ -125,6 +125,7 @@
    (/sandbox/system builds its var() names at runtime) still shows it and
    the dark override below has a light base. The block sits mid-palette so
    the catalog, which lists tokens in file order, keeps its order. */
+/* Split @theme: tests that read only the first @theme block won't see tokens after it. */
 @theme static {
   --color-walnut: #8B7355;
 }

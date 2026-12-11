@@ -1508,23 +1508,20 @@ page types below).
     sit under that modal (Popover's `portal` mode has the same limit); and
     Tab from inside it closes the whole menu back to the trigger rather
     than stepping to the parent's next row.
-- **Final-review triage, 2026-12-10** (deferred, not merge blockers; ids
-  and detail in
-  `.superpowers/sdd/2026-12-09-design-system-foundation/final-review.md`):
+- **Deferred review items** (small, not blockers; each is self-contained):
   - Chat inline `<code>` (`MarkdownRenderer`) keeps its own classes, not
     `INLINE_CODE`; fix with the AI rework.
   - Allow-list entries are keyed by file + value, so a move within a file
     is invisible (count-exact limits the risk).
   - The type-role codemod's collapse regex is generic; one-off, don't reuse.
-  - `Select`: no `aria-labelledby` / `panelRole`, typeahead,
-    scroll-into-view of the active option or portal (no product caller yet).
+  - `Select`: no `aria-labelledby`, typeahead, scroll-into-view of the
+    active option or portal (no product caller yet).
   - Handler spread order in `Select` / `Checkbox` / `Switch`; `Checkbox` /
     `Switch` are controlled-only (undocumented); `Textarea autoGrow` does
     not re-measure on a width change.
   - Menus (T6b): no submenu safe-triangle; focus loss on hover-close;
     double Escape; `SUBMENU_HOVER_MS` has no sync list; untested paths.
-  - `CodeBlock`'s copy timer can run after unmount; `ScrollToLatest`'s
-    outline-only ring picks up the fallback halo; the overlay fades use
+  - `ScrollToLatest`'s outline-only ring picks up the fallback halo; the overlay fades use
     `ease-out` / `ease-in` keywords in index.css, not `--ease-*`.
   - `useScrollEdges` does not re-measure when the scroller's children grow.
   - Shake on an asynchronously cleared error (T8a #3); skeleton pop
@@ -1546,7 +1543,16 @@ page types below).
     clicked before the freeze stylesheet. The full-page capture repeats
     the catalog's top below its real end (the baseline is 12,979px for
     about 8,190px of page), so that band is compared twice.
-  - CLAUDE.md's opening blockquote is one long line.
+  - Top-level menus have no type-ahead.
+  - `Popover`'s `keyboardOpen` is also set by Enter / Space bubbling from a
+    portalled `Menu.Sub`, so a mouse-opened menu can take keyboard focus.
+  - framer-motion transitions behind a conditional or a variable are not
+    read by `motion-js` (see "Guards read literals only").
+  - Surface-named motion tokens in `ui/` (`--dur-modal-*`,
+    `--dur-editor-in`, `--dur-greeting-in`, `--dur-skeleton-*`) should be
+    renamed to kinds when next touched.
+  - `npm run og` must run from the main checkout: in a worktree the font
+    requests 403 and the script (correctly) stops.
 
 ### Closed by the design-system foundation (2026-12-09 → 12-10)
 
