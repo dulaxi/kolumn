@@ -2,7 +2,7 @@ import { ArrowCounterClockwise, Trash, X } from '@phosphor-icons/react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
-import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
 import { ICON_BTN, ROW_ICON_BTN, TOUCH_SHOW } from '../../constants/buttonStyles'
 
 // Archived tasks — a dialog built like Activity (owner's pick, 2026-12-09).
@@ -17,7 +17,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
     >
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6">Archived tasks</h2>
+          <h2 className={DIALOG_TITLE}>Archived tasks</h2>
           <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
             <X />
           </button>
@@ -53,7 +53,8 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                       aria-label={`Delete ${card.title} permanently`}
                       className={`${ROW_ICON_BTN} hover:text-[var(--text-danger)]`}
                     >
-                      <Trash className="size-4" />
+                      {/* 20px, a button's icon size, like the 28px Restore beside it (audit DB20). */}
+                      <Trash />
                     </button>
                   </Tooltip>
                 </div>

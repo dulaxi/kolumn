@@ -8,7 +8,7 @@ import FieldError from '../ui/FieldError'
 import DynamicIcon from './DynamicIcon'
 import IconPicker from './IconPicker'
 import { useBoardStore } from '../../store/boardStore'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
 // Editing a board's name and icon in one place.
@@ -65,7 +65,7 @@ export default function BoardDetailsModal({ board, onClose }) {
       >
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-heading font-semibold text-[var(--text-primary)]">Board details</h2>
+            <h2 className={DIALOG_TITLE}>Board details</h2>
             <p className="mt-1 text-body text-[var(--text-secondary)]">
               The name and icon shown in the sidebar.
             </p>

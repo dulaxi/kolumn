@@ -8,7 +8,7 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Tooltip from '../ui/Tooltip'
 import FieldError from '../ui/FieldError'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
 const DEFAULT_COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
@@ -26,8 +26,8 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
   const len = Math.max((display || placeholder).length, 5)
 
   return (
-    <input
-      type="text"
+    <Input
+      variant="filled"
       value={display}
       onChange={(e) => {
         setTyping(true)
@@ -47,7 +47,6 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
       placeholder={placeholder}
       aria-label={ariaLabel}
       style={{ width: `calc(${len}ch + 1.75rem)` }}
-      className="h-9 px-3 rounded-lg border border-transparent bg-[var(--fill-field)] text-footnote text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]"
     />
   )
 }
@@ -111,7 +110,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
         >
           {/* Header */}
           <div className="flex items-center gap-4 justify-between">
-            <h2 className="text-heading font-semibold text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+            <h2 className={`${DIALOG_TITLE} flex w-full min-w-0 items-center break-words`}>
               <span className="[overflow-wrap:anywhere]">Create a new board</span>
             </h2>
             <button

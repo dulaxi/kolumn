@@ -5,7 +5,7 @@ import Modal from '../ui/Modal'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE } from '../../constants/activity'
-import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
 // Per-action icon (neutral color — the glyph alone carries the type).
@@ -132,7 +132,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
     >
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-heading font-semibold text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+          <h2 className={`${DIALOG_TITLE} flex w-full min-w-0 items-center break-words`}>
             {cardScope ? 'Card activity' : 'Activity'}
           </h2>
           <button

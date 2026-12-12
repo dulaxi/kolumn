@@ -9,7 +9,7 @@ import ConfirmModal from './ConfirmModal'
 import { useBoardStore } from '../../store/boardStore'
 import { LABEL_COLORS, LABEL_COLORS_LIGHT, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { LABEL_OUTLINE } from '../../utils/formatting'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 // The board's label admin surface. Applying a label to a card is not this
@@ -262,7 +262,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-heading font-semibold text-[var(--text-primary)]">Labels</h2>
+            <h2 className={DIALOG_TITLE}>Labels</h2>
             <p className="mt-1 text-body text-[var(--text-secondary)]">
               Rename, recolour and tidy up this board&rsquo;s labels.
             </p>

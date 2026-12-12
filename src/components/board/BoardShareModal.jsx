@@ -21,7 +21,7 @@ import { useBoardStore } from '../../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import FieldError from '../ui/FieldError'
-import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
 import { ICON_BTN, ROW_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 
 export default function BoardShareModal({ board, onClose }) {
@@ -174,7 +174,7 @@ export default function BoardShareModal({ board, onClose }) {
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         {/* Header */}
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6 truncate min-w-0">
+          <h2 className={`${DIALOG_TITLE} truncate min-w-0`}>
             {isOwner ? 'Share board' : 'Board members'}
           </h2>
           <button
