@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, renderHook, act } from '@testing-library/react'
 
 import Card from '../components/board/Card'
-import CardContextMenu from '../components/board/composer/CardContextMenu'
+import CardContextMenu, { clampMenuX } from '../components/board/composer/CardContextMenu'
 import { useBoardStore } from '../store/boardStore'
 import { useCardSelection, useSelectedCardIds, useCardContextMenu } from '../store/cardSelection'
 
@@ -159,5 +159,50 @@ describe('CardContextMenu', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: /Rename/ }))
     fireEvent.submit(screen.getByRole('textbox', { name: 'Card title' }).closest('form'))
     expect(updateCard).not.toHaveBeenCalled()
+  })
+})
+
+describe('CardContextMenu placement', () => {
+  it('clampMenuX keeps a 260px menu 6px inside the right edge', () => {
+    expect(clampMenuX(100, 1024)).toBe(100)
+    expect(clampMenuX(1000, 1024)).toBe(1024 - 260 - 6)
+    expect(clampMenuX(-20, 1024)).toBe(6)
+  })
+
+  it('near the bottom-right corner the menu is clamped left and flips above the pointer', () => {
+    const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get() { return this.getAttribute?.('role') === 'menu' ? 110 : 0 },
+    })
+    const realRect = HTMLElement.prototype.getBoundingClientRect
+    // The anchor reports where the pointer wrapper's inline style put it.
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      let el = this
+      while (el && !el.style?.left) el = el.parentElement
+      const left = parseFloat(el?.style.left) || 0
+      const top = parseFloat(el?.style.top) || 0
+      return { left, top, right: left + 1, bottom: top + 1, width: 1, height: 1, x: left, y: top }
+    }
+    const [w, h] = [window.innerWidth, window.innerHeight]
+    try {
+      window.innerWidth = 1024
+      window.innerHeight = 768
+      render(<CardContextMenu boardId="b1" onOpenCard={vi.fn()} />)
+      act(() => useCardContextMenu.getState().openAt('c1', 1010, 740))
+      const panel = screen.getByRole('menu')
+      // Portalled to the body, fixed: no ancestor clips it.
+      expect(panel.parentElement).toBe(document.body)
+      expect(panel.style.position).toBe('fixed')
+      expect(panel.style.left).toBe(`${1024 - 260 - 6}px`)
+      // Not enough room below the pointer: it opens upward.
+      expect(panel.style.bottom).not.toBe('')
+      expect(panel.style.top).toBe('')
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = realRect
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', height)
+      window.innerWidth = w
+      window.innerHeight = h
+    }
   })
 })
