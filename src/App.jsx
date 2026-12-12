@@ -39,8 +39,6 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 // too). `npm run og` and `npm run visual` run on the dev server.
 const AssetPreviewSandbox = import.meta.env.DEV ? lazy(() => import('./pages/AssetPreviewSandbox')) : null
 const SystemCatalog = import.meta.env.DEV ? lazy(() => import('./pages/sandbox/SystemCatalog')) : null
-// Temporary: the board composer design review's Now | Proposed page; delete once the owner has picked.
-const ComposerReview = import.meta.env.DEV ? lazy(() => import('./pages/sandbox/ComposerReview')) : null
 
 function UndoListener() {
   const handleClick = useCallback((e) => {
@@ -92,9 +90,6 @@ export default function App() {
           )}
           {import.meta.env.DEV && (
             <Route path="/sandbox/system" element={<ErrorBoundary><SystemCatalog /></ErrorBoundary>} />
-          )}
-          {import.meta.env.DEV && (
-            <Route path="/sandbox/composer-review" element={<ErrorBoundary><ComposerReview /></ErrorBoundary>} />
           )}
           {import.meta.env.DEV && (
             <Route path="/sandbox/upgrade-pro" element={<ErrorBoundary><UpgradeProPage /></ErrorBoundary>} />
