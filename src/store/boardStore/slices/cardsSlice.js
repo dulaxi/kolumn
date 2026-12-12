@@ -9,7 +9,7 @@ import { addRecurrenceInterval } from '../../../utils/dateUtils'
 import { createRateLimiter, sanitizeTitle, sanitizeDescription } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { cardInsertSchema } from '../../../utils/schemas'
-import { _inFlightCards, _dragEchoes, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
+import { _inFlightCards, _dragEchoes, nextPosition, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
 import { buildLastMove } from '../../../lib/moveGhosts'
 import { waitForRealCardId } from '../waitForRealCardId'
 
@@ -21,6 +21,27 @@ const cardCreateLimiter = createRateLimiter(10, 10000)   // 10 cards per 10s
 function bumpArchivedCount(counts, boardId, delta) {
   if (!counts || !(boardId in counts)) return counts
   return { ...counts, [boardId]: Math.max(0, (counts[boardId] || 0) + delta) }
+}
+
+const sameValue = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
+
+// Fields a user can change on a temp card before its insert returns (an edit,
+// an icon, a drag). updateCard skips the DB for temp ids, so the swap carries
+// these onto the real card and writes them.
+const LATE_EDIT_KEYS = [
+  'title', 'description', 'assignee_name', 'assignees', 'assignee_refs', 'priority', 'due_date',
+  'checklist', 'icon', 'completed', 'column_id', 'position',
+  'recurrence_interval', 'recurrence_unit', 'recurrence_next_due',
+]
+
+// Those edits as an updateCard payload (assignees go by refs when there are
+// any, else by name).
+function lateEditUpdates(late) {
+  const { assignee_name: _name, assignees, assignee_refs: refs, ...rest } = late
+  const out = { ...rest }
+  if (refs?.length) out.assigneeRefs = refs
+  else if (assignees !== undefined || refs !== undefined) out.assignees = assignees ?? []
+  return out
 }
 
 export const createCardsSlice = (set, get) => ({
@@ -44,7 +65,7 @@ export const createCardsSlice = (set, get) => ({
     // Calculate positions
     const columnCards = Object.values(state.cards)
       .filter((c) => c.column_id === columnId)
-    const position = columnCards.length
+    const position = nextPosition(columnCards)
 
     // Optimistic local task numbers (best-guess, server reconciles)
     const localGlobalNumber = Object.values(state.cards).reduce((max, c) => Math.max(max, c.global_task_number || 0), 0) + 1
@@ -147,20 +168,20 @@ export const createCardsSlice = (set, get) => ({
         const realCard = cardRes.data
         capture('card_created', { board_id: boardId })
 
-        // Swap temp card with real card; also apply any edits user made to the temp card
+        // Swap temp card with real card; also apply any edits user made to the
+        // temp card while the insert was in flight (collected in `late`, and
+        // written below — updateCard never sent them for the temp id).
+        const late = {}
         set((s) => {
           const tempCurrent = s.cards[tempId]
           const merged = { ...realCard }
-          // Preserve user edits made while insert was in flight
-          if (tempCurrent && tempCurrent.updated_at !== optimisticCard.updated_at) {
-            if (tempCurrent.title !== optimisticCard.title) merged.title = tempCurrent.title
-            if (tempCurrent.description !== optimisticCard.description) merged.description = tempCurrent.description
-            if (tempCurrent.assignee_name !== optimisticCard.assignee_name) merged.assignee_name = tempCurrent.assignee_name
-            if (JSON.stringify(tempCurrent.assignees) !== JSON.stringify(optimisticCard.assignees)) merged.assignees = tempCurrent.assignees
-            if (JSON.stringify(tempCurrent.assignee_refs || []) !== JSON.stringify(optimisticCard.assignee_refs || [])) merged.assignee_refs = tempCurrent.assignee_refs
-            if (tempCurrent.priority !== optimisticCard.priority) merged.priority = tempCurrent.priority
-            if (tempCurrent.due_date !== optimisticCard.due_date) merged.due_date = tempCurrent.due_date
-            if (JSON.stringify(tempCurrent.checklist) !== JSON.stringify(optimisticCard.checklist)) merged.checklist = tempCurrent.checklist
+          if (tempCurrent) {
+            for (const key of LATE_EDIT_KEYS) {
+              if (!sameValue(tempCurrent[key], optimisticCard[key])) {
+                merged[key] = tempCurrent[key]
+                late[key] = tempCurrent[key]
+              }
+            }
           }
           const { [tempId]: _, ...restCards } = s.cards
           // Move optimistic labels from the temp key to the real id
@@ -172,6 +193,8 @@ export const createCardsSlice = (set, get) => ({
             ...(tempLabels ? { cardLabels: { ...restCardLabels, [realCard.id]: tempLabels } } : null),
           }
         })
+
+        if (Object.keys(late).length) get().updateCard(realCard.id, lateEditUpdates(late))
 
         // Persist the label attachments now that the real id exists.
         if (labelIds.length) {
@@ -272,12 +295,18 @@ export const createCardsSlice = (set, get) => ({
     if ('recurrence_unit' in updates) dbUpdates.recurrence_unit = updates.recurrence_unit
     if ('recurrence_next_due' in updates) dbUpdates.recurrence_next_due = updates.recurrence_next_due
 
-    // Optimistic update
+    // A card that's gone (a realtime DELETE landed before a pending autosave,
+    // inline persist or checklist toggle) stays gone: spreading the update
+    // into nothing would render a ghost card with no id, board or column.
     const prevCard = get().cards[cardId]
+    if (!prevCard) return
+    const stamp = new Date().toISOString()
+
+    // Optimistic update
     set((state) => ({
       cards: {
         ...state.cards,
-        [cardId]: { ...state.cards[cardId], ...dbUpdates, updated_at: new Date().toISOString() },
+        [cardId]: { ...state.cards[cardId], ...dbUpdates, updated_at: stamp },
       },
     }))
 
@@ -290,12 +319,23 @@ export const createCardsSlice = (set, get) => ({
     _inFlightCards.delete(cardId)
     if (error) {
       logError('Failed to update card:', error)
-      // Rollback optimistic update
-      if (prevCard) {
-        set((state) => ({
-          cards: { ...state.cards, [cardId]: prevCard },
-        }))
-      }
+      // Roll back only the fields this call wrote, and only where they still
+      // hold its value: a later edit to another field (or the same one) that
+      // succeeded must not be undone with them.
+      set((state) => {
+        const current = state.cards[cardId]
+        if (!current) return {}
+        const restored = { ...current }
+        let changed = false
+        for (const key in dbUpdates) {
+          if (sameValue(current[key], dbUpdates[key])) {
+            restored[key] = prevCard[key]
+            changed = true
+          }
+        }
+        if (current.updated_at === stamp) restored.updated_at = prevCard.updated_at
+        return changed ? { cards: { ...state.cards, [cardId]: restored } } : {}
+      })
       showToast.error('Failed to save changes')
     } else if (prevCard) {
       // Log meaningful field changes (skip position-only updates)
@@ -392,9 +432,10 @@ export const createCardsSlice = (set, get) => ({
       const { error } = await supabase.from('cards').update({ completed: newCompleted }).eq('id', cardId)
       if (error) {
         logError('Failed to toggle card completion:', error)
-        set((state) => ({
-          cards: { ...state.cards, [cardId]: card },
-        }))
+        // Undo just the toggle, leaving any other edit made meanwhile.
+        set((state) => (state.cards[cardId]?.completed === newCompleted
+          ? { cards: { ...state.cards, [cardId]: { ...state.cards[cardId], completed: card.completed } } }
+          : {}))
         showToast.error('Failed to update task')
         return
       }

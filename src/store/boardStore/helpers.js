@@ -49,6 +49,13 @@ export function mergeCardEcho(state, payload) {
   return { cards: { ...state.cards, [card.id]: card } }
 }
 
+// The next free position at the end of a column (or a board's columns): one past the highest, not
+// the card count — positions aren't renumbered on delete, so a count can
+// land on a position a card already holds.
+export function nextPosition(items) {
+  return items.reduce((max, c) => Math.max(max, Number.isFinite(c.position) ? c.position : -1), -1) + 1
+}
+
 // Bound the temp→real id map so long AI sessions don't grow it without limit.
 // Object key order is insertion order, so this keeps the most recent entries.
 export function pruneTempIdMap(map, keep = 50) {

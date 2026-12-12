@@ -3,7 +3,7 @@ import { supabase } from '../../../lib/supabase'
 import { createRateLimiter, sanitizeTitle } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { columnInsertSchema } from '../../../utils/schemas'
-import { undoableDelete } from '../helpers'
+import { nextPosition, undoableDelete } from '../helpers'
 
 const columnCreateLimiter = createRateLimiter(10, 10000) // 10 columns per 10s
 
@@ -18,7 +18,7 @@ export const createColumnsSlice = (set, get) => ({
     const sanitizedCol = sanitizeTitle(title) || 'Untitled'
     const boardColumns = Object.values(get().columns)
       .filter((c) => c.board_id === boardId)
-    const position = boardColumns.length
+    const position = nextPosition(boardColumns)
 
     const validated = columnInsertSchema.safeParse({ board_id: boardId, title: sanitizedCol, position })
     if (!validated.success) {

@@ -80,6 +80,19 @@ describe('mutations', () => {
     expect(showToast.error).toHaveBeenCalled()
   })
 
+  // Audit B13: the rollback restores only the failed call's fields.
+  test('a failed rename leaves an instructions edit made meanwhile', async () => {
+    let fail
+    projectSync.updateProject
+      .mockImplementationOnce(() => new Promise((r) => { fail = r }))
+      .mockResolvedValueOnce({ ok: true })
+    const p = useProjectsStore.getState().renameProject('p1', 'Renamed')
+    await useProjectsStore.getState().setProjectInstructions('p1', 'Be terse')
+    fail({ ok: false, error: {} })
+    await p
+    expect(useProjectsStore.getState().projects.p1).toMatchObject({ name: 'Launch', instructions: 'Be terse' })
+  })
+
   test('setProjectInstructions updates optimistically', async () => {
     projectSync.updateProject.mockResolvedValue({ ok: true })
     await useProjectsStore.getState().setProjectInstructions('p1', 'Be terse')
