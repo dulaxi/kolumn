@@ -160,6 +160,13 @@ describe('Menu.Sub — vertical clamp', () => {
     expect(panel.style.top).toBe('194px')
   })
 
+  test('a panel taller than the viewport scrolls inside a viewport-high cap', async () => {
+    const panel = await open(300, window.innerHeight + 400)
+    expect(panel.style.maxHeight).toBe('calc(100vh - 12px)')
+    expect(panel.style.overflowY).toBe('auto')
+    expect(panel.style.top).toBe('6px')
+  })
+
   test('shifts up so its bottom stays inside the viewport near the bottom edge', async () => {
     const panel = await open(window.innerHeight - 40, 300)
     expect(parseFloat(panel.style.top) + 300).toBeLessThanOrEqual(window.innerHeight - 6)

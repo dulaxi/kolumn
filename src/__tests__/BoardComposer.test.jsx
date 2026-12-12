@@ -154,6 +154,15 @@ describe('BoardComposer asking Kolumn', () => {
     expect(bar()).not.toHaveAttribute('readonly')
   })
 
+  it('shows the agent’s markdown reply as plain text', async () => {
+    runPillLoop.mockResolvedValue({ finalText: 'This week: **One card** is `due`.\n- A', rows: [] })
+    render(<BoardComposer boardId="b1" />)
+    type('what is due?')
+    await act(async () => { enter() })
+    await act(async () => { enter() })
+    expect(screen.getByRole('status')).toHaveTextContent('This week: One card is due. A')
+  })
+
   it('⌘↵ flips a card into a question', async () => {
     runPillLoop.mockResolvedValue({ finalText: '', rows: [] })
     render(<BoardComposer boardId="b1" />)

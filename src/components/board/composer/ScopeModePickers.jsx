@@ -18,9 +18,9 @@ function Picker({ label, name, open, onOpenChange, disabled, children }) {
         aria-expanded={open}
         disabled={disabled}
         onClick={() => onOpenChange(!open)}
-        className="!px-2 !gap-1 shrink-0"
+        className="!px-2 !gap-1 shrink-0 max-w-[9rem] whitespace-nowrap"
       >
-        {label}
+        <span className="truncate">{label}</span>
         <CaretDown size={12} data-icon-exempt="disclosure" aria-hidden="true" className="text-[var(--text-secondary)]" />
       </Button>
     </Menu>

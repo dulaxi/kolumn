@@ -284,7 +284,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
           data-side={pos?.flip ? 'left' : 'right'}
           onKeyDown={onPanelKeyDown}
           // Hidden for the one layout pass before the row is measured.
-          style={{ position: 'fixed', top: pos?.top, left: pos?.left, right: pos?.right, visibility: pos ? undefined : 'hidden' }}
+          style={{ position: 'fixed', top: pos?.top, left: pos?.left, right: pos?.right, visibility: pos ? undefined : 'hidden', maxHeight: 'calc(100vh - 12px)', overflowY: 'auto' }}
           className={cn(
             'z-50 min-w-[200px] animate-dropdown',
             PANEL_SURFACE,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { runPillLoop } from '../../../lib/pillAgentLoop'
 import { diffSnapshot, takeSnapshot, undoPlan } from '../../../lib/boardSnapshot'
+import { plainAnswer } from '../../../lib/plainAnswer'
 import { namesPhrase } from '../../../lib/composerPreview'
 import { useBoardStore } from '../../../store/boardStore'
 import { useAuthStore } from '../../../store/authStore'
@@ -157,7 +158,7 @@ export default function useAgentRun(boardId, { scope = 'board', previewIds = NO_
     setCmd(null)
     const { finalText, rows, error } = result || {}
     const failed = rows?.some((r) => !r.ok)
-    const reply = finalText?.trim()
+    const reply = plainAnswer(finalText)
     if (error) {
       showToast.error(/daily limit/i.test(error) ? `${error} Upgrade from Settings → Plan.` : error)
     } else if (failed) {
