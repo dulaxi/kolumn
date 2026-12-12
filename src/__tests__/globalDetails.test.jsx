@@ -381,7 +381,12 @@ describe('B · claude.ai parity rows', () => {
 
   test('29 · sidebar rows pad 0 4 0 8', () => {
     expect(src('components/layout/SidebarNav.jsx')).toContain("'gap-2 pl-2 pr-1'")
-    expect(src('components/layout/SidebarBoardItem.jsx')).toContain('w-full h-8 pl-2 pr-1 rounded-lg')
+    // The row box is the shared SIDEBAR_ROW (buttonStyles.js); the board and
+    // pinned-project rows add the 8 / 4 padding to it.
+    expect(src('constants/buttonStyles.js')).toContain("'touch-row flex w-full items-center h-8 rounded-lg")
+    for (const f of ['components/layout/SidebarBoardItem.jsx', 'components/layout/SidebarProjectItem.jsx']) {
+      expect(src(f), f).toContain('${SIDEBAR_ROW} justify-between pl-2 pr-1')
+    }
   })
 
   test('30 · the composer shadow halves to 3.5%', () => {

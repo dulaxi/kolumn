@@ -69,6 +69,24 @@ describe('Sidebar Pinned section', () => {
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('a pinned project row is a real link: Tab reaches it, it points at the project', () => {
+    useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
+    renderAt('/chat')
+    const row = within(pinnedSection()).getByTestId('pinned-row')
+    expect(row.tagName).toBe('A')
+    expect(row.getAttribute('href')).toBe('/projects/p1')
+    row.focus()
+    expect(document.activeElement).toBe(row)
+  })
+
+  it('the unpin button inside the link does not navigate', () => {
+    useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
+    renderAt('/chat')
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    screen.getByLabelText('Unpin Launch').dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(true)
+  })
+
   it('unpinning a project row removes it', () => {
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')
