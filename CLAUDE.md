@@ -331,6 +331,7 @@ plus `chat_usage` (daily message-count tracking) and, since 2026-07-27,
 `chat_threads` / `chat_messages` (`2026-07-27-chat-persistence.sql`) —
 conversation persistence with per-user RLS (messages' with-check also proves
 thread ownership; FKs alone don't). Client-generated UUIDs are the PKs.
+**Known debt:** deleting a project, board or account removes its `context_files` rows but not the objects in the `context-files` storage bucket.
 
 **Removed 2026-07-20** (`2026-07-20-index-and-plans-cleanup.sql`): the `plans`
 table and `profiles.plan_id` were dropped. `profiles.tier`

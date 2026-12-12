@@ -212,3 +212,6 @@ None. Every piece is locked. Next is an implementation plan (data model:
 pins, "Every project uses" context; then the screens in the order above).
 When it is built, delete the sandboxes (`ProjectsSandbox.jsx`,
 `DockedBoardComposer.jsx`) and every line marked `TEMP sandbox`.
+
+## Known debt
+- Storage objects in the `context-files` bucket are not removed when a project, board or account is deleted (only their `context_files` rows cascade); a cleanup of the `<user_id>/project-<id>/`, `board-<id>/` and `<user_id>/` prefixes is owed.
