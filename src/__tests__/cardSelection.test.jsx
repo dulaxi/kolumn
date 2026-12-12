@@ -148,6 +148,8 @@ describe('CardContextMenu', () => {
 
     act(() => useCardContextMenu.getState().openAt('c1', 10, 10))
     expect(screen.getByRole('menuitem', { name: /Remove from selection/ })).toBeTruthy()
+    // Wide enough that the label never truncates beside "Ctrl click" (audit W2).
+    expect(screen.getByRole('menu').className).toContain('w-[288px]')
     fireEvent.click(screen.getByRole('menuitem', { name: /Open card/ }))
     expect(onOpenCard).toHaveBeenCalledWith('c1')
   })
@@ -164,9 +166,9 @@ describe('CardContextMenu', () => {
 })
 
 describe('CardContextMenu placement', () => {
-  it('clampMenuX keeps a 260px menu 6px inside the right edge', () => {
+  it('clampMenuX keeps a 288px menu 6px inside the right edge', () => {
     expect(clampMenuX(100, 1024)).toBe(100)
-    expect(clampMenuX(1000, 1024)).toBe(1024 - 260 - 6)
+    expect(clampMenuX(1000, 1024)).toBe(1024 - 288 - 6)
     expect(clampMenuX(-20, 1024)).toBe(6)
   })
 
@@ -195,7 +197,7 @@ describe('CardContextMenu placement', () => {
       // Portalled to the body, fixed: no ancestor clips it.
       expect(panel.parentElement).toBe(document.body)
       expect(panel.style.position).toBe('fixed')
-      expect(panel.style.left).toBe(`${1024 - 260 - 6}px`)
+      expect(panel.style.left).toBe(`${1024 - 288 - 6}px`)
       // Not enough room below the pointer: it opens upward.
       expect(panel.style.bottom).not.toBe('')
       expect(panel.style.top).toBe('')

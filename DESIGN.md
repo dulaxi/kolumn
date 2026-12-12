@@ -1425,7 +1425,10 @@ message line.
   (`aria-haspopup`) has its popup open.
 - *Card menu placement:* opened at the pointer, the card menu stays
   on-screen: Popover's portal path flips it above the pointer near the
-  bottom, and its x is clamped 6px inside the right edge.
+  bottom, and its x is clamped 6px inside the right edge. It is 288px
+  wide, the icon picker's popover width (owner, 2026-12-12, audit W2: at
+  260px "Remove from selection" truncated beside its "⌘ click" / "Ctrl
+  click" hint; 272px fit "Ctrl click" by under 2px).
 
 ---
 

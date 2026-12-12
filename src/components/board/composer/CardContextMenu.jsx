@@ -29,7 +29,7 @@ export default function CardContextMenu({ boardId, onOpenCard }) {
             portal
             onOpenChange={(o) => { if (!o) close() }}
             placement="bottom-start"
-            panelClassName="w-[260px]"
+            panelClassName="w-[288px]"
             panel={
               <>
                 <Menu.Item
