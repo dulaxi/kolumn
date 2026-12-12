@@ -1363,7 +1363,8 @@ message line.
   claude.ai's composer does (decided, owner, 2026-12-12): +, @, mic, Send,
   Add card, Stop, voice cancel / keep, Tools when icon-only, a saved
   tool's trash. The text is the button's `aria-label`. `Tooltip` never
-  shows from a touch tap and stays down while its trigger is expanded.
+  shows from a touch tap and stays down while a popup trigger
+  (`aria-haspopup`) has its popup open.
 - *Card menu placement:* opened at the pointer, the card menu stays
   on-screen: Popover's portal path flips it above the pointer near the
   bottom, and its x is clamped 6px inside the right edge.

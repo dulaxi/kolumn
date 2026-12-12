@@ -111,7 +111,7 @@ describe('Tooltip', () => {
   // The tip would sit on top of the menu its trigger just opened.
   test('hides while its trigger is expanded, and stays down when it collapses', () => {
     const tip = (expanded) => (
-      <Tooltip content="Hint" delay={50}><button type="button" aria-expanded={expanded}>trigger</button></Tooltip>
+      <Tooltip content="Hint" delay={50}><button type="button" aria-haspopup="menu" aria-expanded={expanded}>trigger</button></Tooltip>
     )
     const { rerender } = render(tip(false))
     const trigger = screen.getByText('trigger')
@@ -125,6 +125,14 @@ describe('Tooltip', () => {
     expect(screen.queryByRole('tooltip')).toBe(null)
     // Same node throughout: the trigger never remounts.
     expect(screen.getByText('trigger')).toBe(trigger)
+  })
+
+  // A disclosure (an inline field, not a popup) keeps its tip while open.
+  test('an expanded trigger without aria-haspopup still shows its tip', () => {
+    render(<Tooltip content="Search" delay={50}><button type="button" aria-expanded>trigger</button></Tooltip>)
+    fireEvent.mouseEnter(screen.getByText('trigger'))
+    act(() => { vi.advanceTimersByTime(60) })
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Search')
   })
 })
 

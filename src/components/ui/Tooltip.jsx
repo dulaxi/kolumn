@@ -38,9 +38,12 @@ export default function Tooltip({
   // Set by a touch press: the tap's compatibility mouseenter and focus that
   // follow must not raise the tip. A mouse or pen pointer clears it.
   const touched = useRef(false)
-  // A trigger whose menu is open (aria-expanded) shows no tip: it would
-  // cover the menu. Once it collapses the tip waits for the next hover.
-  const expanded = isValidElement(children) && children.props['aria-expanded'] === true
+  // A popup trigger (aria-haspopup) whose popup is open (aria-expanded)
+  // shows no tip: it would cover the menu. Once it collapses the tip waits
+  // for the next hover. A plain disclosure (an inline field) keeps its tip.
+  const popup = isValidElement(children) ? children.props['aria-haspopup'] : undefined
+  const expanded = isValidElement(children) && children.props['aria-expanded'] === true &&
+    popup != null && popup !== false && popup !== 'false'
 
   useEffect(() => {
     if (!expanded) return
