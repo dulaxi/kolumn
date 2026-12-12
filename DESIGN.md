@@ -1105,6 +1105,11 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     idle = secondary, primary on hover. A `count` sits after the label in
     secondary. Tablist with a roving tabindex: ← → select and wrap,
     Home / End jump. Focus = the blue flush ring.
+    **Not the board's phone column switcher** (owner, 2026-12-12, audit
+    DB10): that stays 32px mauve-cream pills, since it picks a column, not
+    a page section. The board's column header also keeps its own rename
+    field and its red mono over-limit count (`4/3`) (owner, same day, audit
+    DB11). Don't move either onto `Tabs`, `Input` or `Badge`.
   - `Progress` — claude.ai's usage meter: an 8px pill (`sm` 4px for a card
     face), 1px `--border-subtle` inset ring. Neutral: `--fill-secondary`
     track, `--ink` bar. `warning` (honey) and `danger` (red) put the bar on
