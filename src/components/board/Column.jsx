@@ -199,7 +199,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
         <div className="flex items-center">
           <button
             type="button"
-            onClick={handleCreateCard}
+            onClick={() => handleCreateCard()}
             disabled={creating}
             aria-label="Add task"
             className={`${ROW_ICON_BTN} disabled:opacity-40`}

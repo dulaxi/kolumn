@@ -322,6 +322,9 @@ export const useWorkspacesStore = create(
               activeWorkspaceId: s.activeWorkspaceId === workspaceId ? null : s.activeWorkspaceId,
             }
           })
+          // Its boards went with it (boards.workspace_id cascades); reload
+          // the board list so they don't linger, invisible, in boardStore.
+          emitStoreEvent('boards:refetch')
         } catch (err) {
           logError('deleteWorkspace failed:', err)
         }

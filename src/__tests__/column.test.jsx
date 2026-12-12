@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 
 const mockAddCard = vi.fn().mockResolvedValue('new-card')
 
@@ -55,4 +55,11 @@ describe('Column', () => {
     expect(screen.getByText('2')).toBeInTheDocument()
   })
 
+  // Audit B30: the + button's click event was passed as the template.
+  test('the + button adds a plain card, not one built from the click event', () => {
+    mockAddCard.mockClear()
+    render(<Column column={column} boardId="b1" onCardClick={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }))
+    expect(mockAddCard).toHaveBeenCalledWith('b1', 'col1', { title: 'Untitled task' })
+  })
 })
