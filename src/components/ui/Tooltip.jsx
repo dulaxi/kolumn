@@ -35,6 +35,20 @@ export default function Tooltip({
   const timer = useRef(null)
   const exitTimer = useRef(null)
   const anchorRef = useRef(null)
+  // Set by a touch press: the tap's compatibility mouseenter and focus that
+  // follow must not raise the tip. A mouse or pen pointer clears it.
+  const touched = useRef(false)
+  // A trigger whose menu is open (aria-expanded) shows no tip: it would
+  // cover the menu. Once it collapses the tip waits for the next hover.
+  const expanded = isValidElement(children) && children.props['aria-expanded'] === true
+
+  useEffect(() => {
+    if (!expanded) return
+    clearTimeout(timer.current)
+    clearTimeout(exitTimer.current)
+    setOpen(false)
+    setExiting(false)
+  }, [expanded])
 
   useEffect(() => () => {
     clearTimeout(timer.current)
@@ -60,6 +74,7 @@ export default function Tooltip({
   if (!content || disabled) return children
 
   const show = () => {
+    if (touched.current || expanded) return
     clearTimeout(timer.current)
     clearTimeout(exitTimer.current)
     setExiting(false)
@@ -81,11 +96,18 @@ export default function Tooltip({
     }, OVERLAY_EXIT_MS)
   }
 
+  const notePointer = (e) => {
+    touched.current = e.pointerType === 'touch'
+    if (touched.current) hide()
+  }
+
   const triggerProps = {
     onMouseEnter: show,
     onMouseLeave: hide,
     onFocus: show,
     onBlur: hide,
+    onPointerEnter: notePointer,
+    onPointerDown: notePointer,
   }
 
   const trigger = isValidElement(children)
@@ -95,13 +117,15 @@ export default function Tooltip({
         onMouseLeave: (e) => { children.props.onMouseLeave?.(e); hide() },
         onFocus: (e) => { children.props.onFocus?.(e); show() },
         onBlur: (e) => { children.props.onBlur?.(e); hide() },
+        onPointerEnter: (e) => { children.props.onPointerEnter?.(e); notePointer(e) },
+        onPointerDown: (e) => { children.props.onPointerDown?.(e); notePointer(e) },
       })
     : <span {...triggerProps}>{children}</span>
 
   return (
     <span ref={anchorRef} className="relative inline-flex">
       {trigger}
-      {open && pos && createPortal(
+      {open && pos && !expanded && createPortal(
         // Outer span owns the fixed positioning transform; the inner span
         // plays animate-dropdown. Keeping them separate stops the keyframe's
         // transform from overriding the positioning transform mid-animation.
