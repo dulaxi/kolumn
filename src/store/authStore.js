@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
 import { logError } from '../utils/logger'
+import { showToast } from '../utils/toast'
 import { identifyUser, resetUser, capture, setUser } from '../lib/observability'
 import { emitStoreEvent } from './storeEvents'
 import { isNewAccount } from '../constants/onboarding'
@@ -246,6 +247,25 @@ export const useAuthStore = create((set, get) => ({
     set({ profile: data })
     capture('user_picked_tier', { tier })
     return data
+  },
+
+  // "Every project uses" instructions. Optimistic; rolls back with a toast.
+  setProjectInstructions: async (text) => {
+    const { user, profile } = get()
+    if (!user) return { ok: false }
+    const prev = profile?.project_instructions ?? ''
+    set({ profile: { ...profile, project_instructions: text } })
+    const { error } = await supabase
+      .from('profiles')
+      .update({ project_instructions: text })
+      .eq('id', user.id)
+    if (error) {
+      logError('Failed to save project instructions:', error)
+      set({ profile: { ...get().profile, project_instructions: prev } })
+      showToast.error('Failed to save instructions')
+      return { ok: false, error }
+    }
+    return { ok: true }
   },
 
   updateProfile: async (updates) => {

@@ -167,13 +167,13 @@ export default function QuickAddBar({ boardId, hidden = false }) {
       open
       onClose={collapseWithAnim}
       animated={false}
-      backdropClassName={`bg-black/10 transition-opacity duration-200 ${collapsing ? 'opacity-0' : 'opacity-100'}`}
+      backdropClassName={`bg-[var(--overlay-scrim-soft)] transition-opacity duration-200 ${collapsing ? 'opacity-0' : 'opacity-100'}`}
       contentClassName="flex items-end justify-center pb-6"
       initialFocusRef={inputRef}
     >
     <div className={`w-full max-w-2xl px-4 origin-bottom ${collapsing ? 'animate-[pill-bounce-out_175ms_ease-in_forwards]' : 'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]'}`}>
       {progress.length > 0 && (
-        <div className="mb-2 px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] font-mono text-[12px] leading-relaxed flex flex-col gap-1">
+        <div className="mb-2 px-3.5 py-2 rounded-field border border-[var(--border-default)] bg-[var(--surface-card)] font-mono text-caption leading-relaxed flex flex-col gap-1">
           {progress.map((row, i) => (
             <div key={i} className={`flex items-start gap-2 ${row.ok ? 'text-[var(--text-secondary)]' : 'text-[var(--color-copper)]'}`}>
               <span className="shrink-0 mt-[1px]">
@@ -208,7 +208,7 @@ export default function QuickAddBar({ boardId, hidden = false }) {
               onInput={(e) => { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px' }}
             />
             {processing && !input && (
-              <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1 text-[15px] text-[var(--text-muted)]">
+              <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1 text-prose text-[var(--text-muted)]">
                 <LetterWave text="Creating" />
               </span>
             )}

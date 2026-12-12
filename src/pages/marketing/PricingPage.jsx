@@ -11,29 +11,29 @@ import { PRICING } from '../../content/pricing'
 // route registry via MarketingLayout.
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
+const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight'
 
 export default function PricingPage() {
   const { hero, footnote, comparison, reassurance, faq } = PRICING
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-10 text-center`}>
-        <h1 className="font-heading font-[425] text-title text-[var(--text-primary)] tracking-tight mb-4">
+        <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight mb-4">
           {hero.heading}
         </h1>
-        <p className="text-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">{hero.subhead}</p>
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">{hero.subhead}</p>
       </section>
 
       <section className="page-container pb-(--section-gap)">
         <h2 className="sr-only">Plans</h2>
         <PlanGrid />
-        <p className="mt-8 text-center text-sm text-[var(--text-muted)] max-w-2xl mx-auto">{footnote}</p>
+        <p className="mt-8 text-center text-body text-[var(--text-muted)] max-w-2xl mx-auto">{footnote}</p>
       </section>
 
       <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="text-center mb-12 max-w-2xl mx-auto">
           <h2 className={`${H2} mb-3`}>Compare plans</h2>
-          <p className="text-copy text-[var(--text-secondary)]">
+          <p className="text-mk-copy text-[var(--text-secondary)]">
             Same boards on every plan. The plans differ in what the AI is allowed to do.
           </p>
         </div>
@@ -43,10 +43,10 @@ export default function PricingPage() {
       <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="max-w-3xl mx-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
-            <h2 className="font-heading font-[425] text-lg text-[var(--text-primary)] mb-1">{reassurance.heading}</h2>
-            <p className="text-copy text-[var(--text-secondary)]">{reassurance.body}</p>
+            <h2 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1">{reassurance.heading}</h2>
+            <p className="text-mk-copy text-[var(--text-secondary)]">{reassurance.body}</p>
           </div>
-          <Button asChild size="md" className="shrink-0">
+          <Button asChild size="marketing" className="shrink-0">
             <Link to={reassurance.cta.to}>{reassurance.cta.label}</Link>
           </Button>
         </div>

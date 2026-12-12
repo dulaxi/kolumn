@@ -63,7 +63,7 @@ export default function WorkspaceHeader({
           disabled={!isOwner}
           // Icon tile: raised fill, no border (the card face's tile, at page
           // scale); the owner's hover deepens the fill.
-          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] ${
+          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[var(--focus-halo)] focus-visible:outline-[var(--border-focus)] ${
             isOwner ? 'hover:bg-[var(--fill-ghost-hover)] cursor-pointer' : ''
           }`}
           aria-label={isOwner ? 'Change workspace color' : 'Workspace color'}
@@ -85,11 +85,11 @@ export default function WorkspaceHeader({
                 if (e.key === 'Escape') setEditingName(false)
               }}
               maxLength={64}
-              className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)] min-w-0 flex-1"
+              className="font-heading font-[425] text-page-title text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)] min-w-0 flex-1"
             />
           ) : (
             <>
-              <h1 className="font-heading font-[425] text-2xl leading-8 text-[var(--text-primary)] truncate">{workspace.name}</h1>
+              <h1 className="font-heading font-[425] text-page-title text-[var(--text-primary)] truncate">{workspace.name}</h1>
               {isOwner && (
                 <button
                   type="button"
@@ -103,7 +103,7 @@ export default function WorkspaceHeader({
             </>
           )}
         </div>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
+        <p className="mt-1 text-body text-[var(--text-muted)]">
           {memberCount} member{memberCount !== 1 ? 's' : ''}
           {ownerName ? ` · owned by ${ownerName}` : ''}
         </p>

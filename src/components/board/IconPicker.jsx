@@ -115,7 +115,7 @@ function IconGrid({ icons: iconList, value, onPick, onHover }) {
             onMouseLeave={() => onHover(null)}
             onFocus={(e) => onHover(name, e.currentTarget)}
             onBlur={() => onHover(null)}
-            className={`aspect-square flex items-center justify-center rounded-lg cursor-pointer outline-none transition-colors duration-75 focus-visible:shadow-[var(--focus-halo)] ${
+            className={`aspect-square flex items-center justify-center rounded-lg cursor-pointer outline-none transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:shadow-[var(--focus-halo)] ${
               selected
                 ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
                 : 'text-[var(--text-muted)] hover:bg-[var(--fill-secondary)] hover:text-[var(--text-primary)] active:bg-[var(--fill-secondary-hover)]'
@@ -208,7 +208,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
 
   const panelClass = sheet
     // Phone: Popover's bottom sheet, but a fixed height so it never resizes.
-    ? 'fixed inset-x-0 bottom-0 h-[min(560px,85dvh)] rounded-t-[14px] px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] animate-sheet-in'
+    ? 'fixed inset-x-0 bottom-0 h-[min(560px,85dvh)] rounded-t-menu px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] animate-sheet-in'
     : `w-[288px] rounded-xl p-3 animate-dropdown ${anchored ? 'fixed' : ''}`
 
   return (
@@ -219,7 +219,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
       initialFocusRef={inputRef}
       ariaLabel="Choose an icon"
       zIndex={60}
-      backdropClassName={sheet ? 'bg-black/50' : 'bg-transparent'}
+      backdropClassName={sheet ? 'bg-[var(--overlay-backdrop)]' : 'bg-transparent'}
       contentClassName={anchored ? '' : sheet ? '' : 'flex items-center justify-center'}
     >
       <div
@@ -244,7 +244,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search icons"
             aria-label="Search icons"
-            className={`!pl-[34px] ${search ? '!pr-8' : ''} placeholder:!text-[var(--text-muted)]`}
+            className={`!pl-8 ${search ? '!pr-8' : ''} placeholder:!text-[var(--text-muted)]`}
           />
           {search && (
             <button
@@ -264,7 +264,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
           className={`mt-2 overflow-y-auto subtle-scrollbar -mr-1 pr-1 ${sheet ? 'flex-1 min-h-0' : 'h-[288px] shrink-0'}`}
         >
           {searchResults && searchResults.length === 0 ? (
-            <p className="py-12 text-center text-sm text-[var(--text-muted)]">
+            <p className="py-12 text-center text-body text-[var(--text-muted)]">
               No icons match &ldquo;{search}&rdquo;
             </p>
           ) : (
@@ -305,7 +305,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
             <button
               type="button"
               onClick={() => { onChange(null); onClose() }}
-              className="w-full h-7 px-[9px] rounded-lg inline-flex items-center justify-center gap-2 text-sm font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
+              className="w-full h-7 px-2 rounded-lg inline-flex items-center justify-center gap-2 text-body font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
             >
               <Prohibit size={16} />
               Remove icon
@@ -317,7 +317,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
       {hover && (
         <span
           role="tooltip"
-          className="fixed z-[70] pointer-events-none -translate-x-1/2 -translate-y-full px-2 py-1 text-[11px] font-medium text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md whitespace-nowrap animate-dropdown"
+          className="fixed z-[70] pointer-events-none -translate-x-1/2 -translate-y-full px-2 py-1 text-micro font-medium text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md whitespace-nowrap animate-dropdown"
           style={{ left: hover.x, top: hover.y - 6 }}
         >
           {iconLabel(hover.name)}

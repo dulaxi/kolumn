@@ -54,10 +54,10 @@ export default function UpsellStep({ onTryPro, onSkip }) {
   return (
     <div className="flex w-full flex-1 flex-col items-center gap-9 px-4 py-10">
       <header className="flex flex-col gap-2 text-center max-w-2xl">
-        <h1 className="text-[32px] font-[425] text-[var(--text-primary)] font-logo leading-[1.15] tracking-tight">
+        <h1 className="text-hero font-[425] text-[var(--text-primary)] font-logo tracking-tight">
           Get more out of Kolumn with Pro
         </h1>
-        <p className="text-sm text-[var(--text-secondary)]">
+        <p className="text-body text-[var(--text-secondary)]">
           AI on every board, automations, and your tools — connected.
         </p>
       </header>
@@ -76,7 +76,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                     <span
                       // The tag of the card Klay is performing at lights up in
                       // the blue upsell accent (DESIGN.md §1).
-                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-xs font-medium border border-transparent transition-colors duration-500 ${
+                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-caption font-medium border border-transparent transition-colors duration-(--dur-crossfade) ${
                         active
                           ? 'bg-[var(--label-blue-bg)] text-[var(--text-accent)]'
                           : 'bg-[var(--surface-raised)] text-[var(--text-secondary)]'
@@ -85,16 +85,16 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                       {f.tag}
                     </span>
                     {f.comingSoon && (
-                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-4 uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
+                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 font-mono text-micro uppercase tracking-[0.06em] border border-[var(--border-default)] text-[var(--text-muted)]">
                         Coming soon
                       </span>
                     )}
                   </div>
-                  <h2 className="text-[var(--text-primary)] mt-4 text-base font-semibold">{f.title}</h2>
-                  <p className="text-[var(--text-secondary)] mt-2 text-sm leading-normal">{f.body}</p>
+                  <h2 className="text-[var(--text-primary)] mt-4 text-reading font-semibold">{f.title}</h2>
+                  <p className="text-[var(--text-secondary)] mt-2 text-body leading-normal">{f.body}</p>
                 </div>
                 <div
-                  className={`relative h-[170px] w-full overflow-hidden mt-2 transition-opacity duration-500 ${
+                  className={`relative h-[170px] w-full overflow-hidden mt-2 transition-opacity duration-(--dur-crossfade) ${
                     active ? 'opacity-100' : 'opacity-70'
                   }`}
                   aria-hidden="true"
@@ -128,7 +128,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
                       w={UPSELL_CANVAS.w}
                       h={UPSELL_CANVAS.h}
                       px={KLAY_PX}
-                      className={active ? 'opacity-0 transition-opacity duration-500' : 'opacity-100'}
+                      className={active ? 'opacity-0 transition-opacity duration-(--dur-crossfade)' : 'opacity-100'}
                     />
                   </div>
                 </div>
@@ -151,7 +151,7 @@ export default function UpsellStep({ onTryPro, onSkip }) {
         <Button type="button" size="xl" onClick={onTryPro} className="w-full">
           Get Pro free for 1 week
         </Button>
-        <p className="text-xs text-[var(--text-muted)]">Free until {trialEnd}. Cancel anytime.</p>
+        <p className="text-caption text-[var(--text-muted)]">Free until {trialEnd}. Cancel anytime.</p>
         <Button type="button" variant="ghost" size="xl" onClick={onSkip} className="w-full">
           Skip
         </Button>

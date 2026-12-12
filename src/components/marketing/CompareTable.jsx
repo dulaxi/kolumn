@@ -3,7 +3,7 @@ import { CheckCircle, Minus } from '@phosphor-icons/react'
 // Pricing spec §3.5: sticky header, ~52px rows with hairlines, ink filled
 // check for yes, faint minus for no, mono strings for values. A real <table>
 // so screen readers get row/column semantics; the header sticks under the
-// 84px nav (72px on mobile). Cell metrics match claude.com's pricing table
+// nav (--mk-nav-h: 68 / 84 / 88px). Cell metrics match claude.com's pricing table
 // (DESIGN.md §9, 2026-12-07): 14px cells with 16px padding (12px, 16×8 on a
 // phone), 15px bold column headers.
 
@@ -14,7 +14,7 @@ function Cell({ value }) {
   if (value === false) {
     return <Minus size={16} weight="light" aria-label="Not included" className="inline-block text-[var(--text-faint)]" />
   }
-  return <span className="font-mono text-xs sm:text-sm text-[var(--text-secondary)]">{value}</span>
+  return <span className="font-mono text-caption sm:text-body text-[var(--text-secondary)]">{value}</span>
 }
 
 export default function CompareTable({ comparison }) {
@@ -22,14 +22,14 @@ export default function CompareTable({ comparison }) {
   return (
     <div className="max-w-6xl mx-auto">
       <table aria-label="Compare plans" className="w-full border-collapse">
-        <thead className="sticky top-[72px] sm:top-[84px] z-10 bg-[var(--surface-page)]">
+        <thead className="sticky top-(--mk-nav-h) z-10 bg-[var(--surface-page)]">
           <tr className="border-b border-[var(--border-default)]">
             <th scope="col" className="sr-only">Feature</th>
             {columns.map((name) => (
               <th
                 key={name}
                 scope="col"
-                className="font-bold text-[13px] sm:text-[15px] text-[var(--text-primary)] text-center py-4 px-2 sm:px-4 w-[18%] sm:w-[16%]"
+                className="font-bold text-footnote sm:text-prose leading-[inherit] sm:leading-[inherit] text-[var(--text-primary)] text-center py-4 px-2 sm:px-4 w-[18%] sm:w-[16%]"
               >
                 {name}
               </th>
@@ -39,7 +39,7 @@ export default function CompareTable({ comparison }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.label} className="border-b border-[var(--border-subtle)]">
-              <th scope="row" className="text-left font-normal text-xs sm:text-sm text-[var(--text-primary)] py-4 pr-2 sm:pr-4">
+              <th scope="row" className="text-left font-normal text-caption sm:text-body text-[var(--text-primary)] py-4 pr-2 sm:pr-4">
                 {row.label}
               </th>
               {row.cells.map((cell, i) => (
@@ -51,7 +51,7 @@ export default function CompareTable({ comparison }) {
           ))}
         </tbody>
       </table>
-      {note && <p className="mt-3 text-xs text-[var(--text-muted)]">{note}</p>}
+      {note && <p className="mt-3 text-caption text-[var(--text-muted)]">{note}</p>}
     </div>
   )
 }

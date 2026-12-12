@@ -158,19 +158,47 @@ export const useChatStore = create(persist((set, get) => ({
   streaming: {},
   tierInfo: null,
 
-  createConversation: (title = 'New chat') => {
+  // A chat has at most one place: a board or a project (the DB enforces it).
+  createConversation: (title = 'New chat', { boardId, projectId } = {}) => {
+    if (boardId && projectId) throw new Error('A chat has one place')
     const id = crypto.randomUUID()
     const now = new Date().toISOString()
     set((s) => ({
       conversations: {
         ...s.conversations,
-        [id]: { id, title, created_at: now, updated_at: now },
+        [id]: {
+          id, title, created_at: now, updated_at: now,
+          ...(boardId ? { boardId } : {}),
+          ...(projectId ? { projectId } : {}),
+        },
       },
       messages: { ...s.messages, [id]: [] },
       activeConversationId: id,
     }))
     pushThread(get, id)
     return id
+  },
+
+  // The board or project was deleted; the DB already nulled the column, so
+  // only the local copies change (no write-through).
+  clearChatPlace: ({ boardId, projectId } = {}) => {
+    if (!boardId && !projectId) return
+    set((s) => {
+      let changed = false
+      const conversations = { ...s.conversations }
+      for (const c of Object.values(s.conversations)) {
+        if (boardId && c.boardId === boardId) {
+          const { boardId: _, ...rest } = c
+          conversations[c.id] = rest
+          changed = true
+        } else if (projectId && c.projectId === projectId) {
+          const { projectId: _, ...rest } = c
+          conversations[c.id] = rest
+          changed = true
+        }
+      }
+      return changed ? { conversations } : s
+    })
   },
 
   addMessage: (conversationId, { role, text, cardIds, mentionedCardIds }) => {
@@ -549,3 +577,5 @@ export function _resetChatState() {
 }
 
 onStoreEvent('session:reset', _resetChatState)
+onStoreEvent('board:deleted', (p) => useChatStore.getState().clearChatPlace({ boardId: p?.boardId }))
+onStoreEvent('project:deleted', (p) => useChatStore.getState().clearChatPlace({ projectId: p?.projectId }))

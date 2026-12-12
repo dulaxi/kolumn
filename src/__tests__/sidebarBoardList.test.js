@@ -25,7 +25,7 @@ const boards = [
 ]
 
 beforeEach(() => {
-  useSettingsStore.setState({ boardSort: 'name', boardShow: 'all', favoriteBoards: [] })
+  useSettingsStore.setState({ boardSort: 'name', boardShow: 'all', pins: [] })
 })
 
 describe('sidebar board list', () => {

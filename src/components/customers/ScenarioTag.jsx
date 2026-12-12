@@ -10,7 +10,7 @@ export default function ScenarioTag({ kind = 'scenario', persona, className = ''
     <span
       // A tag: 6px corners (DESIGN.md §3). Text on the lime wash is
       // --accent-lime-text, the AA pairing (lime-dark fails on the wash).
-      className={`font-mono text-xs inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border ${
+      className={`font-mono text-caption inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border ${
         isScenario
           ? 'border-[var(--color-lime-dark)]/30 bg-[var(--accent-lime-wash)] text-[var(--accent-lime-text)]'
           : 'border-[var(--border-default)] bg-[var(--surface-raised)] text-[var(--text-secondary)]'

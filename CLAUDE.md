@@ -29,7 +29,8 @@ Klay). The work is bringing every surface onto it:
   scales, and compare live in both themes. A value that fits no scale means
   the scale needs a new step — add it to DESIGN.md first.
 - Settle taste calls with a temporary dev-only `/sandbox/*` comparison page,
-  then delete it.
+  then delete it. The one permanent sandbox is `/sandbox/system`, the
+  catalog of every `ui/` primitive in both themes; `npm run visual` diffs it.
 - Every decision is recorded in DESIGN.md, not here. Clear its "Known debt"
   list as you go.
 
@@ -51,7 +52,9 @@ Bias: prefer extending an existing pattern over inventing a new one.
 npm run dev               # Vite dev server (port 5173)
 npm run build             # Production build (runs client build + build:prerender)
 npm run build:prerender   # SSR bundle + dist/<route>/index.html + sitemap.xml + robots.txt
-npm run og                # Regenerate public/og/*.png share images (renders /sandbox/asset-preview)
+npm run visual            # Screenshot-diff /sandbox/system (both themes) against src/__tests__/__visual__/ baselines
+npm run visual:update     # Rewrite those baselines — only for an intended change, committed with it
+npm run og                # Regenerate public/og/*.png share images (renders /sandbox/asset-preview); run from the main checkout, worktree fonts 403
 npm run preview           # Preview production build (port 4173)
 npm run lint              # ESLint
 npm run test              # Vitest, single run
@@ -90,34 +93,42 @@ src/
 │   ├── realtimeGuard.js            # Wraps realtime subscription setup so a socket failure degrades gracefully
 │   ├── accountClient.js            # Client for the `account` edge function (sessions list/revoke, delete-account)
 │   ├── seedOnboardingBoard.js      # Seeds the getting-started board for new users
-│   └── migrateLocalData.js         # Legacy localStorage → Supabase migration
+│   ├── migrateLocalData.js         # Legacy localStorage → Supabase migration
+│   ├── projectSync.js              # Supabase reads/writes for projects (returns { ok, data })
+│   ├── contextFiles.js             # Context-file upload/list/delete: `context-files` bucket + `context_files` rows, 30 MB cap
+│   ├── projectStats.js             # Derived numbers for a project card (pure; boards, cards, members)
+│   └── chatPlaceCrumbs.js          # Chat page breadcrumb by place: [project /] board / title, plus the way back for board chats
 ├── store/                          # Zustand stores
 │   ├── authStore.js                # User, session, profile
 │   ├── boardStore.js               # Boards, columns, cards + realtime subscriptions
 │   ├── boardSharingStore.js        # Per-board members + invitations
 │   ├── workspacesStore.js          # Multi-tenant workspaces + members + invitations
+│   ├── projectsStore.js            # Projects (camelCase: ownerId, archivedAt) — optimistic, rollback + toast, no local persistence
+│   ├── pins.js                     # Pure helpers over settingsStore `pins` (pinnedBoardIds, visiblePins)
+│   ├── chatPlace.js                # chatsForBoard / chatsForProject / messageCount selectors
 │   ├── chatStore.js                # AI chat threads + messages + tool calls
 │   ├── noteStore.js                # Private notes — no UI; kept because toolExecutor + notes table use it
 │   ├── notificationStore.js        # In-app notifications
 │   ├── templateStore.js            # Board/card templates
-│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font
+│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins
 │   └── selectors.js                # Cross-store derived selectors
 ├── components/
 │   ├── ui/                         # Design-system primitives — see Design System → Primitives
 │   │   ├── Avatar.jsx              # Initials avatar, hash-derived color, 4 sizes
-│   │   ├── Button.jsx              # 4 variants × 6 sizes, loading + asChild support
+│   │   ├── Button.jsx              # 4 variants × 9 sizes, loading + asChild support
 │   │   ├── Input.jsx               # Bordered field, leading-icon + error states
 │   │   ├── Modal.jsx               # Portal, focus trap, body scroll lock, stacked-modal aware
 │   │   ├── Popover.jsx             # Anchored overlay with click-outside + escape
-│   │   ├── Menu.jsx                # Popover + Item/Divider/Label sub-components
+│   │   ├── Menu.jsx                # Popover + Item/Divider/Label/Sub sub-components
 │   │   ├── Tooltip.jsx             # Hover/focus tip — replaces title= attributes
 │   │   ├── Skeleton.jsx            # Default + ai-shimmer tones
 │   │   └── SegmentedControl.jsx    # Radiogroup toggle, sliding thumb
 │   ├── auth/ProtectedRoute.jsx
 │   ├── chat/                       # Chat UI (message list, composer, tool-call cards)
 │   ├── workspace/                  # Workspace switcher, settings, member list
-│   ├── layout/                     # AppLayout, Sidebar, Header, OfflineBanner
-│   ├── board/                      # Board, columns, cards, detail panel, modals
+│   ├── layout/                     # AppLayout, Sidebar, Header, OfflineBanner; sidebarSelection.js (the one selected sidebar row)
+│   ├── board/                      # Board, columns, cards, detail panel, modals; BoardPanel (board-as-project panel) + BoardChatPeek
+│   ├── projects/                   # ProjectCard, ProjectBoardCard, ContextRows (instructions + files), CreateProjectModal
 │   ├── settings/                   # Settings modal: shell (SettingsModal) + panes (General = Profile + Preferences, Account = sessions/sign-out/danger zone, Privacy = data protection + export, Billing = plan) + SettingsRedirect
 │   ├── marketing/                   # Public marketing shell: MarketingLayout (nav/footer/head meta), FaqItem, PlanGrid, CompareTable
 │   ├── ActionCard.jsx              # AI-suggested action card
@@ -131,6 +142,8 @@ src/
 │   ├── ForgotPasswordPage / UpdatePasswordPage / PlanPickerPage / UpgradeProPage
 │   ├── DashboardPage.jsx
 │   ├── BoardsPage.jsx              # Primary kanban view
+│   ├── ProjectsPage.jsx            # /projects — list, view menu (All/Yours/Shared/Archived)
+│   ├── ProjectPage.jsx             # /projects/:id — boards, chats, context
 │   ├── ChatPage.jsx + ChatListPage.jsx
 │   ├── WorkspacePage.jsx
 │   ├── NotFoundPage.jsx
@@ -189,38 +202,57 @@ before removing.
 
 ## Design System
 
-> **Canonical: [DESIGN.md](DESIGN.md).** Colors and their meanings, typography
-> (JetBrains Mono is the only mono face), the radius scale, borders/shadows,
-> feedback tiers, motion and the claude.ai reference all live there. If
-> anything in this file or a skill disagrees with DESIGN.md, DESIGN.md wins —
-> fix the other file. Token values live in `src/index.css`; never hardcode hex.
+> **Canonical: [DESIGN.md](DESIGN.md).** Building something new? Start at its
+> "Building a new feature" checklist, then its Tokens tables. Colors and
+> their meanings, typography (JetBrains Mono is the only mono face), the
+> radius scale, borders/shadows, feedback tiers, motion and the claude.ai
+> reference all live there. If anything in this file or a skill disagrees
+> with DESIGN.md, DESIGN.md wins — fix the other file. Token values live in
+> `src/index.css`; never hardcode hex.
 
 ### Primitives
 
 `src/components/ui/` is the design-system layer. **Always reach for these
 primitives before hand-rolling — they encode the coherency rules.** Tests live
-in `src/__tests__/{Button,Input,Menu,Popover,Tooltip}.test.jsx`. (The
+in `src/__tests__/<Name>.test.jsx` (each new primitive also renders in `data-theme="dark"` via `uiDarkTheme.jsx`), plus `uiImportGraph.test.js` (no store / `lib/env` in `ui/`). (The
 button/input/menu/ghost-button decision mockups were pruned 2026-07-24; the
 rules they encoded live on in this file and the components themselves.)
 
 | Primitive  | API surface                                                       |
 |------------|-------------------------------------------------------------------|
-| `Avatar`   | `name`, `size` (xs/sm/md/lg), `ring`. Hash-derived color.         |
-| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md/lg + icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
-| `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
+| `Avatar`   | `name`, `size` (xs/sm/md/lg), `ringed`, `ringColor`. Hash-derived color. |
+| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md — 28px, lg/xl — 40px, marketing cta/marketing, icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
+| `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field / bordered — 36px white bordered field, pre-sign-in pages only), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |
-| `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `closeOnEscape`, `closeOnOutsideClick`. |
-| `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`), `Menu.Divider`, `Menu.Label`. |
+| `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `panelRole` (default `dialog`), `closeOnEscape`, `closeOnOutsideClick`. |
+| `Menu`     | Wraps `Popover`. Sub-components: `Menu.Item` (with `icon`, `shortcut`, `destructive`, `selected`, `checkbox`, `description` — opt-in 13px secondary second line), `Menu.Divider`, `Menu.Label`, `Menu.Sub` (`label`, `icon`, `disabled`; hover/click/→ opens, ←/Escape closes only it, flips left at the viewport edge; portalled, so a scrolling parent can't clip it). Panel is `role="menu"`, rows `menuitem` / `menuitemcheckbox` (`checkbox`) / `menuitemradio` (boolean `selected`); `panelRole="dialog"` for a panel that isn't a menu. Menu panels get the ARIA keyboard pattern (`ui/menuKeys.js`: ↑↓ Home End, keyboard open focuses the first row, Escape/Tab return to the trigger). |
 | `Tooltip`  | `content`, `placement`, `delay` (default 300ms), `disabled`. Wraps a single child. |
 | `Skeleton` | `variant` (block/line/circle/pill), `tone` (default/ai), `width`, `height`. |
 | `SegmentedControl` | `options` (`[{value, label?, icon?, ariaLabel?}]`), `value`, `onChange`, `ariaLabel`. Radiogroup semantics, sliding thumb. |
-| `InlineNotice` | The persistent ("wash") tier of the error grammar: mono 12px, 18px default Phosphor icon, 1px border, 10px radius. `variant` (info/error/warn/danger/success), `icon` (node or `false`), `action` (node, e.g. Retry), `onDismiss`. Errors/danger get `role="alert"`. |
-| `FieldError`   | Micro tier: single-input validation line. Mono 11px + 13px icon, no box. Self-guards on falsy children. |
+| `EmptyState` / `NotFoundState` / `Calendar` / `FilterPill` / `Spinner` | Empty and not-found screens, month picker, dropdown trigger, route loading. |
+| `InlineNotice` | The persistent tier of the feedback grammar (claude.ai's banner): no fill, 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. `variant` (info/error/warn/danger/success), `icon` (node or `false`), `action` (node, e.g. Retry), `onDismiss`. Errors/danger get `role="alert"`. |
+| `FieldError`   | Field tier: one input's validation line, 13px sans in `--text-danger`, no icon; pairs with `Input error` (whose red border survives focus). Self-guards on falsy children. |
+| `Textarea` | `variant` (default / filled — Input's 14px `--fill-field` field / bare — inline editors), `error`, `autoGrow`. forwardRef. |
+| `Select` | `value`, `onValueChange`, `options` (`[{value,label}]`), `placeholder`, `disabled`. Filled-Input trigger + `Menu` list; select-only combobox keyboard (Enter/Space/arrows/Home/End, Escape closes the list only). |
+| `Checkbox` | `checked`, `onCheckedChange`, `disabled`, `label?` (node), `labelClassName`, `id`. 16px, 6px radius, accent blue + white tick when checked; `role="checkbox"`, Space toggles. |
+| `Switch` | `checked`, `onCheckedChange`, `disabled`, `label?`. 32×18, accent blue when on; `role="switch"`. |
+| `Field` | `label`, `htmlFor`, `help`, `error`, one child control. 13px w500 label, 12px help, `FieldError`; wires `aria-describedby` / `aria-invalid`. |
+| `Kbd` | One key chip: 22px `--fill-secondary`, 6px, 12px sans. |
+| `Badge` | `tone` (neutral / accent). 18px pill, 11px w500. |
+| `ListRow` | `icon?`, `title`, `description?`, `trailing?`, `onClick?`, `selected?`. 32px row, ghost hover, mauve-cream selected. |
+| `Card` | `variant` (surface / raised / outline), `padding` (sm / md / lg = `--pad-md/lg/xl`), `as`. 12px radius. Not the kanban card. |
+| `Stack` / `Row` | `gap` (xs…xl = `--gap-*`), `as`. Column / centred row. |
+| `Tabs` | `value`, `onValueChange`, `items` (`[{value,label,count?}]`), `ariaLabel`. claude.ai underline tabs: 28px, 2px ink underline under the label; tablist, roving tabindex, ←/→ (wrap), Home/End. |
+| `Progress` | `value`, `max` (100), `tone` (neutral/warning/danger), `size` (sm 4px / md 8px), `label?` (13px secondary, becomes `aria-valuetext`). `role="progressbar"`; name it with `aria-label`. |
+| `Breadcrumb` | `items` (`[{label, href?, onClick?}]`), `trailing?` (the ⋯ menu). `nav` + `ol`; earlier crumbs secondary, "/" secondary, last crumb primary `aria-current="page"`. |
+| `CodeBlock` | `code`, `language?`. 12px-radius card, language + ghost copy button (Copy → Check for `COPY_FEEDBACK_MS`, error toast on failure), 13px mono body. Also exports `INLINE_CODE` (class string for inline `<code>`). |
+| `ScrollToLatest` | `visible`, `onClick`, `label` ('Jump to latest'). 36px round floating button, fades on overlay tokens (reduced-motion aware). Presentational: the caller observes scroll and positions it. |
 
 ### Other shared helpers
 
 - `src/utils/formatting.js` — `LABEL_BG`, `LABEL_BG_QUIET`, `PRIORITY_DOT`, `AVATAR_COLORS` exported as Tailwind class strings (not components). Use these instead of hand-coding label/priority colors.
-- `src/utils/toast.js` — `showToast.{success|error|delete|archive|restore|info|warn|overdue}`. Powered by `react-hot-toast`. Configured globally as `<Toaster position="top-center">` in `App.jsx`. Style: 420px fixed width, 1px ink border, 10px radius, JetBrains Mono 12px, Phosphor icon + message + dismiss button. Hue = meaning: lime (success/restore), copper (error = failure), red (delete = destructive receipt, carries Undo), honey (warn/overdue/offline = warning/time). Saturated fills are theme-stable with the ink border in both themes; only the two pale fills (`info`, `archive`) theme via `--toast-*` tokens, including the brighter `--toast-pale-border` they need on a dark page. **Never roll your own toast — always import this helper.** `showToast.offline(msg)` returns a persistent (duration ∞) honey toast with a pulse dot for connectivity state; pair with `showToast.dismiss(id)`. Solid toast fills are reserved for transient/floating messages — persistent inline errors use `InlineNotice` (wash) or `FieldError` (micro). Decision records: docs/design-mockups/error-style-decisions{,-3}.html (R2 mockup pruned 2026-07-24; its outcome is captured in the Buttons coherency rule below).
+- `src/utils/toast.js` — `showToast.{success|error|delete|archive|restore|info|warn|overdue}`. Powered by `react-hot-toast`. Configured globally as `<Toaster position="top-center">` in `App.jsx`. Style (claude.ai, 2026-12-09): one neutral card for every kind — `--surface-popover`, 1px `--border-default`, `--shadow-overlay`, 12px radius, 14px sans, 420px. Meaning lives only in the icon's colour: `--text-danger` (error, delete — delete carries Undo), `--text-warning` (warn, overdue, offline), `--text-primary` otherwise. **Never roll your own toast — always import this helper.** `showToast.offline(msg)` returns a persistent (duration ∞) toast with a pulse dot for connectivity state; pair with `showToast.dismiss(id)`. Persistent errors use `InlineNotice`; one field's error uses `FieldError`. Full rules: DESIGN.md §6.
+- `src/utils/cn.js` — `cn(...classes)`: joins class names (strings, falsy, arrays) through `tailwind-merge`, taught Kolumn's @theme (text roles, radius steps, `h-control*`/`bar`, shadows, easings), so a caller's `py-0` really replaces a primitive's `py-16` and `text-body` + `text-[var(--text-primary)]` both survive. Every `ui/` primitive merges `className` with it; its scale lists must match `@theme` exactly (`cnThemeSync.test.js` fails otherwise).
 - `src/hooks/useKeyboardShortcuts.js`, `src/hooks/useAppData.js`, `src/hooks/useBoardDnd.js` — extracted hooks. Prefer these over reinventing.
 
 ## Coherency Rules
@@ -228,8 +260,8 @@ rules they encoded live on in this file and the components themselves.)
 These are the rules that make the app feel like one app. Don't violate them
 without a deliberate reason discussed with the user.
 
-- **Icons: Phosphor only.** `@phosphor-icons/react` is canonical. `IconContext` in `App.jsx` sets `ICON_DEFAULTS` (regular weight, 20px; `src/constants/icons.js`); use 16 for in-row icons, never muted/faint as an icon colour (DESIGN.md §5, `iconRules.test.js`). `DynamicIcon` has a `LEGACY_ICON_REMAP` table that translates old lucide-style names persisted in DB rows — leave it in place, do not extend it.
-- **Visual rules (color meanings, buttons, inputs, modals, toasts, radius, shadows) live in [DESIGN.md](DESIGN.md).** Summary: tokens only, neutrals = Claude structure with Kolumn warmth (opaque surfaces, translucent text/borders/fills), ink = affirmative on primary buttons only, blue = focus/link, red = destructive, copper = failure, honey = warning, lime = success state (never a button), mauve-cream = selected/current (never converges with blue focus); radius follows the DESIGN.md scale (6/8/10/12/16/20/24) which mirrors claude.ai.
+- **Icons: Phosphor only.** `@phosphor-icons/react` is canonical. `IconContext` in `App.jsx` sets `ICON_DEFAULTS` (regular weight, 20px; `src/constants/icons.js`); 20 in buttons, menu items and the settings nav, 16 for other in-row icons, never muted/faint as an icon colour (DESIGN.md §5, `iconRules.test.js`). `DynamicIcon` has a `LEGACY_ICON_REMAP` table that translates old lucide-style names persisted in DB rows — leave it in place, do not extend it.
+- **Visual rules (color meanings, buttons, inputs, modals, toasts, radius, shadows) live in [DESIGN.md](DESIGN.md).** Summary: tokens only, neutrals = Claude structure with Kolumn warmth (opaque surfaces, translucent text/borders/fills), ink = affirmative on primary buttons only, blue = focus/link, red = destructive, copper = failure, honey = warning, lime = success state (never a button), mauve-cream = selected/current (never converges with blue focus); radius follows the DESIGN.md Tokens → Radius table (6/8/10/12/16/20/24, which mirror claude.ai, plus the owner-kept 9.6 `rounded-auth`, 14 `rounded-menu`, 18 `rounded-bubble` and 32 `rounded-panel`, each allowed only where that table says).
 - **Motion: tokens + `transform`/`opacity` only (2026-07-28 motion pass).** Durations/easings live as `--dur-*`/`--ease-*` tokens in `@theme`; JS deferred-unmount timers mirror them via `src/constants/motion.js` (`OVERLAY_EXIT_MS`/`MODAL_EXIT_MS`) — keep the pair in sync. `Modal` animates via `data-state`/`data-animated` (opt out with `animated={false}` for bespoke animation, e.g. QuickAddBar's pill-bounce). Reduced motion is two-trigger: OS `prefers-reduced-motion` + the Settings → Accessibility `motion` preference stamped as `data-motion` on `<html>` (`src/utils/motion.js`); every new keyframe/animation class must be added to BOTH selector lists in index.css's reduced-motion guard, and JS-driven animation (sprite loops, dnd drop) must consult `useReducedMotion()`.
 - **Card field names are snake_case** (DB columns). See Key Data Shapes.
 - **Workspace icon vocabulary.** The workspace dropdown uses a tight three-icon typology — re-use it for any future workspace-adjacent surface so the visual language stays consistent:
@@ -275,6 +307,18 @@ will overwrite anything inconsistent with `assignee_refs`.**
 }
 ```
 
+### Project (`projects` table; store is camelCase)
+```
+id, ownerId, name, goal, instructions, archivedAt, createdAt, updatedAt
+```
+Boards carry `project_id` (nullable) and their own `instructions`. Files hang off a
+project or a board via `context_files`. Sharing is derived: you see a project if you
+own it or are a member of any of its boards; only the owner edits.
+
+**A chat's place.** `chat_threads` has `board_id` *or* `project_id` *or* neither,
+never both (store: `boardId` / `projectId`; `createConversation(title, { boardId, projectId })`
+throws on both). Select with `chatPlace.js`.
+
 ### Card creation vs editing
 - **New task** → creates card in Supabase, shows `InlineCardEditor` inline.
 - **Existing task** → click opens `CardDetailPanel` (centered modal, max-w-3xl, 50–90vh). The "Panel" name is historical — it used to be a right-side panel and was migrated to a modal; the filename was kept to avoid churn.
@@ -287,6 +331,7 @@ plus `chat_usage` (daily message-count tracking) and, since 2026-07-27,
 `chat_threads` / `chat_messages` (`2026-07-27-chat-persistence.sql`) —
 conversation persistence with per-user RLS (messages' with-check also proves
 thread ownership; FKs alone don't). Client-generated UUIDs are the PKs.
+**Known debt:** deleting a project, board or account removes its `context_files` rows but not the objects in the `context-files` storage bucket.
 
 **Removed 2026-07-20** (`2026-07-20-index-and-plans-cleanup.sql`): the `plans`
 table and `profiles.plan_id` were dropped. `profiles.tier`
@@ -303,6 +348,15 @@ Triggers:
   sends is ignored. Do not compute it client-side.
 - `sync_assignee_refs` / `rename_member_in_board_cards` keep the assignee name
   mirror in sync with `assignee_refs` (see Card data shape).
+- `check_chat_thread_place` rejects a thread with both `board_id` and `project_id`.
+
+**Projects** (`2026-12-11-projects.sql`, in `schema.sql`): `projects` (owner-only
+edit), `context_files` (one scope: project or board, ≤ 30 MB) and the private
+`context-files` storage bucket. New columns: `boards.project_id`,
+`boards.instructions`, `profiles.project_instructions` ("Every project uses"),
+`chat_threads.board_id` / `project_id` (both `on delete set null`).
+`can_see_project(p)` and `get_my_visible_board_ids()` are `security definer` helpers
+the RLS policies use. Stored instructions/files are not sent to Claude yet.
 
 RLS: users see boards they're members of. Notes are private per user. Workspaces
 have member-based RLS.
@@ -319,7 +373,7 @@ full schema — treat it as the source of truth.
 - **UI changes**: open the dev server in a browser and exercise the feature, including edge cases. Don't claim "done" without seeing it run.
 - **Edge-function changes**: deploy with `supabase functions deploy chat` (or use the Supabase MCP `deploy_edge_function`) and tail logs with `supabase functions logs chat` while exercising the chat in a browser. Type-checking with `deno check supabase/functions/chat/index.ts` catches most edge-function bugs before deploy.
 - **Anthropic API questions** (caching semantics, model IDs, tool-use protocol, extended thinking, batch): use the `claude-api` skill to fetch current docs. Don't go by memory — the API surface changes.
-- **Marketing pages.** Every public marketing route is an entry in `src/content/marketing-routes.js` (path, title, description, JSON-LD, lazy component). The registry drives routing, head tags, the nav dead-link test, the sitemap and prerendering. Nav/footer links live in `src/content/marketing-nav.js` and may only point at registered routes. Pricing numbers live only in `src/content/pricing.js`; `tier.ts`'s free limit is pinned to it by test. Production uses `node scripts/serve-prod.mjs` (not `serve -s`) because `-s` prepends an unconditional rewrite that bypasses file-existence checks, making prerendered pages unreachable; `serve-prod.mjs` uses the same `serve-handler` library (so security headers from `public/serve.json` still apply) but only applies the SPA fallback for paths with no real file. `npm run build` runs three phases: client build, an SSR build of `src/prerender-entry.jsx` into `dist-ssr/`, and `scripts/prerender.mjs` which writes static HTML per route plus `sitemap.xml` and `robots.txt`. The prerender pipeline must keep two constraints: the server-side render resolves each route's module directly via a `load` factory while the browser keeps `lazy()` for code-splitting, and it passes `progressiveChunkSize: Infinity` so page content inlines directly instead of deferring to segments. Nothing in the prerender import graph may touch `src/lib/env.js` (it throws without Supabase env vars during the Node build phase), which is why `src/components/marketing/useMarketingUser.js` reads the auth store through a dynamic `import()` inside an effect rather than a static import.
+- **Marketing pages.** Every public marketing route is an entry in `src/content/marketing-routes.js` (path, title, description, JSON-LD, lazy component). The registry drives routing, head tags, the nav dead-link test, the sitemap and prerendering. Nav/footer links live in `src/content/marketing-nav.js` and may only point at registered routes. Pricing numbers live only in `src/content/pricing.js`; `tier.ts`'s free limit is pinned to it by test. Production uses `node scripts/serve-prod.mjs` (not `serve -s`) because `-s` prepends an unconditional rewrite that bypasses file-existence checks, making prerendered pages unreachable; `serve-prod.mjs` uses the same `serve-handler` library (so security headers from `public/serve.json` still apply) but only applies the SPA fallback for paths with no real file. `npm run build` runs three phases: client build, an SSR build of `src/prerender-entry.jsx` into `dist-ssr/`, and `scripts/prerender.mjs` which writes static HTML per route plus `sitemap.xml` and `robots.txt`. The prerender pipeline must keep two constraints: the server-side render resolves each route's module directly via a `load` factory while the browser keeps `lazy()` for code-splitting, and it passes `progressiveChunkSize: Infinity` so page content inlines directly instead of deferring to segments. Nothing in the prerender entry's static import graph may touch `src/lib/env.js` (it throws without Supabase env vars during the Node build phase; `src/__tests__/prerenderEnv.test.js` walks the graph and renders with the vars unset) — that is why `initObservability(env)` takes its keys from `main.jsx` instead of importing `env.js`, and why `src/components/marketing/useMarketingUser.js` reads the auth store through a dynamic `import()` inside an effect rather than a static import.
 
 ## Environment setup
 
@@ -334,6 +388,6 @@ full schema — treat it as the source of truth.
 
 - Tailwind v4 uses `@theme {}` blocks in CSS — there is no `tailwind.config.js`.
 - `lucide-react` was removed; `@phosphor-icons/react` is the only icon library. Legacy lucide names persisted in DB are remapped at render time by `DynamicIcon`.
-- `settingsStore` is the only store that persists locally (sidebar, theme, font). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
+- `settingsStore` is the only store that persists locally (sidebar, theme, font, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
 - Realtime is wired but uses last-write-wins; expect transient flicker on simultaneous edits.
 - Sentry + PostHog are wired in production; check `src/utils/logger.js` before adding ad-hoc `console.error`.

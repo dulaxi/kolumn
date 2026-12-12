@@ -77,7 +77,7 @@ export default function WorkspaceSidebar() {
         >
           <ArrowLeft />
         </button>
-        <span className="text-base font-semibold text-[var(--text-primary)] flex-1">Workspaces</span>
+        <span className="text-reading font-semibold text-[var(--text-primary)] flex-1">Workspaces</span>
         <button
           type="button"
           onClick={() => setCreateModalOpen(true)}
@@ -101,7 +101,7 @@ export default function WorkspaceSidebar() {
                 setActiveWorkspace(ws.id)
                 if (location.pathname !== '/workspace') navigate('/workspace')
               }}
-              className={`flex items-center rounded-lg text-sm transition-colors duration-75 gap-3 px-4 py-1.5 ${
+              className={`flex items-center rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover gap-3 px-4 py-1.5 ${
                 isActive
                   ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                   : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
@@ -118,20 +118,20 @@ export default function WorkspaceSidebar() {
         {/* Empty state hint for first-time users (when no workspaces yet) */}
         {workspaceList.length === 0 && (
           <div className="px-4 py-4 text-center">
-            <p className="text-xs text-[var(--text-faint)]">No workspaces yet.</p>
-            <p className="text-xs text-[var(--text-faint)] mt-1">Create one from the header.</p>
+            <p className="text-caption text-[var(--text-faint)]">No workspaces yet.</p>
+            <p className="text-caption text-[var(--text-faint)] mt-1">Create one from the header.</p>
           </div>
         )}
 
         {/* ── Shared with me ── matches the main sidebar's section
-            pattern exactly: text-xs muted header + SidebarBoardItem
+            pattern exactly: text-caption muted header + SidebarBoardItem
             rows for accepted shares. Pending invitations get the same
-            row dimensions (h-8 py-1.5 px-4 rounded-lg text-sm) but with
+            row dimensions (h-8 py-1.5 px-4 rounded-lg text-body) but with
             italic name + tick/cross actions on the right. */}
         {hasShared && (
           <div className="pt-4">
             <div className="flex items-center justify-between gap-2 px-4 mb-px">
-              <span className="text-xs text-[var(--text-muted)] truncate">Shared with me</span>
+              <span className="text-caption text-[var(--text-muted)] truncate">Shared with me</span>
             </div>
             <div className="flex flex-col gap-px">
               {/* Pending invitations — same row chrome as SidebarBoardItem
@@ -143,7 +143,7 @@ export default function WorkspaceSidebar() {
                 return (
                   <Tooltip key={`inv-${inv.id}`} content={`Invitation to "${boardName}"`}>
                     <div
-                      className="flex items-center justify-between w-full h-8 py-1.5 px-4 rounded-lg text-sm text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors group"
+                      className="flex items-center justify-between w-full h-8 py-1.5 px-4 rounded-lg text-body text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors group"
                     >
                       <span className="flex items-center gap-3 min-w-0 flex-1">
                         <span className="flex items-center justify-center shrink-0" style={{ width: 16, height: 16 }}>

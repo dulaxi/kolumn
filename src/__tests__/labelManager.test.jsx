@@ -83,9 +83,8 @@ describe('LabelManagerModal', () => {
     const user = userEvent.setup()
     open()
     await user.click(screen.getByRole('button', { name: /Options for frontend/ }))
-    // Menu.Item renders a plain button — the Menu primitive sets no
-    // role="menu"/"menuitem", so these are queried as buttons.
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    // The panel is role="menu", so its rows are menuitems.
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
 
     expect(screen.getByText(/removes the label from 2 cards/i)).toBeInTheDocument()
     expect(screen.getByText(/cards themselves are not deleted/i)).toBeInTheDocument()
@@ -102,7 +101,7 @@ describe('LabelManagerModal', () => {
     const user = userEvent.setup()
     open()
     await user.click(screen.getByRole('button', { name: /Options for stale/ }))
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
     expect(screen.getByText(/not on any card/i)).toBeInTheDocument()
   })
 
@@ -150,7 +149,7 @@ describe('LabelManagerModal', () => {
     open()
     await user.click(screen.getByRole('button', { name: /Options for frontend/ }))
     for (const action of ['Rename', 'Merge into…', 'Archive', 'Delete']) {
-      expect(screen.getByRole('button', { name: action })).toBeInTheDocument()
+      expect(screen.getByRole('menuitem', { name: action })).toBeInTheDocument()
     }
   })
 })

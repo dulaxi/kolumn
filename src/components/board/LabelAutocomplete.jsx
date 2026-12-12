@@ -17,10 +17,10 @@ function fuzzyScore(text, query) {
 
 // Bare inline input (inline card editor). The card dialog passes a 28px
 // chip-shaped one so it sits in its property row.
-const DEFAULT_INPUT = 'text-xs text-[var(--text-secondary)] lowercase bg-transparent border-none focus:outline-none w-24 placeholder-[var(--text-faint)]'
+const DEFAULT_INPUT = 'text-caption text-[var(--text-secondary)] lowercase bg-transparent border-none focus:outline-none w-24 placeholder-[var(--text-faint)]'
 
 // The standard menu row (claude.ai's, as Menu.Item): 28px, 14px / 450, ink.
-const ROW = 'w-full flex items-center gap-2 h-7 px-2.5 text-sm font-[450] rounded-lg text-left text-[var(--text-primary)]'
+const ROW = 'w-full flex items-center gap-2 h-7 px-2.5 text-body font-[450] rounded-lg text-left text-[var(--text-primary)]'
 const DIVIDER = 'h-px bg-[var(--border-subtle)] my-1 mx-2.5'
 
 // `variant="menu"` (the card dialog, owner's pick B2 2026-12-09): the
@@ -173,7 +173,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
       aria-label={isMenu ? 'Search or create a label' : undefined}
       autoFocus
       className={isMenu
-        ? 'w-full h-7 pl-8 pr-2.5 text-sm bg-transparent border-0 focus:outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)]'
+        ? 'w-full h-7 pl-8 pr-2.5 text-body bg-transparent border-0 focus:outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)]'
         : inputClassName}
     />
   )
@@ -191,7 +191,7 @@ const LabelAutocomplete = forwardRef(function LabelAutocomplete(
         ref={panelRef}
         data-menu-root
         style={{ position: 'fixed', ...(coords || { top: -9999, left: -9999 }) }}
-        className={`z-50 ${isMenu ? 'w-[224px]' : 'w-[220px]'} p-1.5 bg-[var(--surface-popover)] rounded-[14px] shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden`}>
+        className={`z-50 ${isMenu ? 'w-[224px]' : 'w-[220px]'} p-1.5 bg-[var(--surface-popover)] rounded-menu shadow-[var(--overlay-ring),var(--shadow-overlay)] animate-dropdown overflow-hidden`}>
         {isMenu && (
           <div className={`relative -mx-1.5 px-1.5 pb-1.5 ${filtered.length || showCreate ? 'mb-1' : ''} border-b border-[var(--border-subtle)]`}>
             <MagnifyingGlass size={16} data-icon-exempt="picker-muted" aria-hidden className="absolute left-4 top-1.5 text-[var(--text-muted)] pointer-events-none" />

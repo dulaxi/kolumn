@@ -114,11 +114,11 @@ describe('ErrorBoundary', () => {
     render(<ErrorBoundary><Conditional /></ErrorBoundary>)
     expect(screen.getByRole('img', { name: /klay sweeping up/i })).toBeInTheDocument()
     const title = screen.getByRole('heading', { name: 'Something went wrong' })
-    expect(title.className).toContain('text-[22px]')
+    expect(title.className).toContain('text-heading')
     expect(title.className).toContain('font-heading')
     const home = screen.getByRole('link', { name: 'Back to Dashboard' })
     expect(home).toHaveAttribute('href', '/dashboard')
-    expect(home.className).toContain('h-10')
+    expect(home.className).toContain('h-control-lg')
     shouldThrow = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(screen.getByText('Recovered')).toBeInTheDocument()

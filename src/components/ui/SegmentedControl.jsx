@@ -68,16 +68,18 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={`relative inline-flex h-8 items-stretch rounded-lg bg-[var(--surface-hover)] max-w-full overflow-x-auto ${
-        // The shadow is buttonStyles' SHAPE verbatim — the track occupies a
-        // button's slot in the row, so it casts a button's shadow.
-        flush ? 'shadow-[0_1px_2px_rgba(27,27,24,0.05)]' : 'p-0.5'
+      className={`relative inline-flex h-control items-stretch rounded-lg bg-[var(--fill-field)] max-w-full overflow-x-auto ${
+        // Flush drops the inset only. It used to carry buttonStyles' SHAPE
+        // shadow, a light-only rgba that vanished on dark; SHAPE itself lost
+        // its shadow when the toolbar matched claude.ai (nothing in that row
+        // casts one), so the track follows (2026-12-09 drift sweep).
+        flush ? '' : 'p-px'
       } ${className}`}
     >
       {thumb && (
         <span
           aria-hidden="true"
-          className={`absolute transition-[left,width] duration-150 motion-reduce:transition-none ${
+          className={`absolute transition-[left,width] duration-[var(--dur-toggle)] motion-reduce:transition-none ${
             // Flush, the thumb IS the track's full height, so it inherits the
             // track's radius; inset, it sits inside and takes the smaller one.
             //
@@ -113,7 +115,9 @@ export default function SegmentedControl({
             // float above its track, so there it keeps both.
             flush
               ? 'top-0 bottom-0 rounded-lg bg-[var(--color-mauve-cream)]'
-              : 'top-0.5 bottom-0.5 rounded-[6px] border border-[var(--border-default)] shadow-sm bg-[var(--surface-card)]'
+              // claude.ai's thumb (2026-12-09): no border or shadow, a faint
+              // 1px ring on the 28px track's 1px inset.
+              : 'top-px bottom-px rounded-md shadow-[0_0_0_1px_var(--border-subtle)] bg-[var(--surface-card)]'
           }`}
           style={{ left: thumb.left, width: thumb.width }}
         />
@@ -138,8 +142,8 @@ export default function SegmentedControl({
             aria-label={opt.ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
-            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-sm transition-colors ${
-              flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-[6px]'
+            className={`relative z-[1] flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 text-body transition-colors duration-[var(--dur-hover)] ease-hover ${
+              flush ? 'rounded-lg active:scale-[0.995]' : 'rounded-md'
             } ${
               selected
                 ? 'font-medium text-[var(--text-primary)]'

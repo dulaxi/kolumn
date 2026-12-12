@@ -40,14 +40,14 @@ function SectionBody({ body }) {
   return body.map((item, i) => {
     if (typeof item === 'string') {
       return (
-        <p key={i} className="mb-4 text-[16px] leading-[26px] text-[var(--text-primary)]">
+        <p key={i} className="mb-4 text-reading text-[var(--text-primary)]">
           {item}
         </p>
       )
     }
     if (item && Array.isArray(item.list)) {
       return (
-        <ul key={i} className="list-disc pl-5 mb-4 space-y-2 text-[16px] leading-[26px] text-[var(--text-primary)]">
+        <ul key={i} className="list-disc pl-5 mb-4 space-y-2 text-reading text-[var(--text-primary)]">
           {item.list.map((li, j) => (
             <li key={j}>{li}</li>
           ))}
@@ -64,13 +64,13 @@ export default function LegalDocPage({ doc }) {
 
   return (
     <div className="max-w-[640px] mx-auto px-6 sm:px-8 pt-14 sm:pt-20 pb-24">
-      <h1 className="font-heading font-[425] text-[40px] leading-[1.1] tracking-tight sm:text-[48px] sm:leading-[1.08] text-[var(--text-primary)] mb-8">
+      <h1 className="font-heading font-[425] text-mk-article tracking-tight text-[var(--text-primary)] mb-8">
         {title}
       </h1>
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4 mb-8 border-b border-[var(--border-default)]">
-        <p className="text-xs font-mono text-[var(--text-muted)]">Last updated {formatDate(lastUpdated)}</p>
-        <a href="/" className={`text-xs font-mono text-[var(--text-muted)] ${LINK}`}>
+        <p className="text-caption font-mono text-[var(--text-muted)]">Last updated {formatDate(lastUpdated)}</p>
+        <a href="/" className={`text-caption font-mono text-[var(--text-muted)] ${LINK}`}>
           Back to Kolumn
         </a>
       </div>
@@ -83,11 +83,11 @@ export default function LegalDocPage({ doc }) {
       )}
 
       <nav aria-label="Table of contents" className="mb-10">
-        <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)] mb-2">Contents</p>
+        <p className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)] mb-2">Contents</p>
         <ul className="space-y-1.5">
           {sections.map((s, i) => (
             <li key={ids[i]}>
-              <a href={`#${ids[i]}`} className={`text-sm text-[var(--text-secondary)] ${LINK}`}>
+              <a href={`#${ids[i]}`} className={`text-body text-[var(--text-secondary)] ${LINK}`}>
                 {s.heading}
               </a>
             </li>
@@ -100,7 +100,7 @@ export default function LegalDocPage({ doc }) {
           <section key={ids[i]} aria-labelledby={ids[i]}>
             <h2
               id={ids[i]}
-              className="font-heading font-[425] text-[22px] leading-[28px] text-[var(--text-primary)] mt-10 mb-3 scroll-mt-24"
+              className="font-heading font-[425] text-heading text-[var(--text-primary)] mt-10 mb-3 scroll-mt-24"
             >
               {s.heading}
             </h2>
@@ -109,7 +109,7 @@ export default function LegalDocPage({ doc }) {
         ))}
       </div>
 
-      <div className="mt-16 pt-6 border-t border-[var(--border-subtle)] font-mono text-xs text-[var(--text-muted)]">
+      <div className="mt-16 pt-6 border-t border-[var(--border-subtle)] font-mono text-caption text-[var(--text-muted)]">
         Questions:{' '}
         <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>
           {CONTACT_EMAIL}

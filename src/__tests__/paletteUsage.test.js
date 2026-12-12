@@ -80,7 +80,7 @@ describe('palette usage', () => {
     }
     expect(out).toEqual([])
   })
-  it('focus-state border/outline/ring colours are --border-focus or --fill-accent (focus is blue; copper = error state)', () => {
+  it('focus-state border/outline/ring colours are --border-focus or --fill-accent (focus is blue; --text-danger = error state, DESIGN §6)', () => {
     const out = []
     const cls = /(?:^|[\s`'"])((?:[\w-]+:)*(?:focus|focus-visible|focus-within):(?:border|outline|ring)-\[[^\]\s]+\])/g
     for (const { p, rel } of files) {
@@ -89,7 +89,7 @@ describe('palette usage', () => {
         .forEach((line, n) => {
           let m
           while ((m = cls.exec(line))) {
-            if (!/var\(--(border-focus|fill-accent|color-copper)\)/.test(m[1])) out.push(`src/${rel}:${n + 1} ${m[1]}`)
+            if (!/var\(--(border-focus|fill-accent|text-danger)\)/.test(m[1])) out.push(`src/${rel}:${n + 1} ${m[1]}`)
           }
         })
     }

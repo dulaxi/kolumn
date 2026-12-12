@@ -1,12 +1,13 @@
-import { NavLink } from 'react-router-dom'
-import { Blueprint, ChatsCircle, MagnifyingGlass, UsersThree } from '@phosphor-icons/react'
+import { Link, NavLink } from 'react-router-dom'
+import { Blueprint, ChatsCircle, FolderSimple, MagnifyingGlass, UsersThree } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import WorkspaceDropdown from './WorkspaceDropdown'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
+import Badge from '../ui/Badge'
 
 // `touch-row` grows to 44px / 15px on a phone with a finger (index.css).
-const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-sm font-[450] transition-colors duration-75 overflow-hidden'
+const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
 
 function activeClasses(isActive) {
   return isActive
@@ -15,7 +16,9 @@ function activeClasses(isActive) {
 }
 
 function layoutClasses(collapsed) {
-  return collapsed ? 'justify-center px-2' : 'gap-2 py-1.5 px-2'
+  // claude.ai's row padding, 0 4 0 8 (pick 29, 2026-12-10; was 6 / 8): the
+  // 32px height holds, only the right edge moves 4px out.
+  return collapsed ? 'justify-center px-2' : 'gap-2 pl-2 pr-1'
 }
 
 function IconSlot({ children, badge }) {
@@ -27,29 +30,44 @@ function IconSlot({ children, badge }) {
   )
 }
 
-function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, badgeCollapsed, dimmed, tooltip }) {
+function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, badgeCollapsed, dimmed, tooltip, active }) {
+  const body = (isActive) => (
+    <>
+      <IconSlot badge={collapsed ? badgeCollapsed : null}>
+        <Icon className={`w-5 h-5 shrink-0 ${dimmed ? 'opacity-40' : ''}`} weight={isActive ? 'fill' : 'regular'} />
+      </IconSlot>
+      {!collapsed && (
+        <>
+          <span className={`truncate flex-1 ${dimmed ? 'opacity-40' : ''}`}>{label}</span>
+          {badge}
+        </>
+      )}
+    </>
+  )
   return (
     <Tooltip content={collapsed ? (tooltip || label) : undefined} placement="right">
-      <NavLink
-        to={to}
-        end={end}
-        onClick={onNavigate}
-        className={({ isActive }) => `${ROW_BASE} ${activeClasses(isActive)} ${layoutClasses(collapsed)}`}
-      >
-        {({ isActive }) => (
-          <>
-            <IconSlot badge={collapsed ? badgeCollapsed : null}>
-              <Icon className={`w-5 h-5 shrink-0 ${dimmed ? 'opacity-40' : ''}`} weight={isActive ? 'fill' : 'regular'} />
-            </IconSlot>
-            {!collapsed && (
-              <>
-                <span className={`truncate flex-1 ${dimmed ? 'opacity-40' : ''}`}>{label}</span>
-                {badge}
-              </>
-            )}
-          </>
-        )}
-      </NavLink>
+      {active === undefined ? (
+        <NavLink
+          to={to}
+          end={end}
+          onClick={onNavigate}
+          className={({ isActive }) => `${ROW_BASE} ${activeClasses(isActive)} ${layoutClasses(collapsed)}`}
+        >
+          {({ isActive }) => body(isActive)}
+        </NavLink>
+      ) : (
+        // `active` replaces the route match (the Projects row goes plain while a
+        // pinned project is the one selection). NavLink always sets
+        // aria-current when its own match holds, so an overridden row is a Link.
+        <Link
+          to={to}
+          onClick={onNavigate}
+          aria-current={active ? 'page' : undefined}
+          className={`${ROW_BASE} ${activeClasses(active)} ${layoutClasses(collapsed)}`}
+        >
+          {body(active)}
+        </Link>
+      )}
     </Tooltip>
   )
 }
@@ -62,11 +80,10 @@ export default function SidebarNav({
   navigate,
   closeMobileMenu,
   invitationCount = 0,
+  projectsActive,
 }) {
   const invBadge = invitationCount > 0 ? (
-    <span className="inline-flex items-center h-[18px] text-[11px] font-medium bg-[var(--fill-secondary)] text-[var(--text-secondary)] px-1.5 rounded-full">
-      {invitationCount}
-    </span>
+    <Badge>{invitationCount}</Badge>
   ) : null
 
   // Builder is a paid surface — free tier sees a dimmed row that routes to
@@ -74,7 +91,7 @@ export default function SidebarNav({
   const tier = useAuthStore((s) => s.profile?.tier)
   const builderLocked = tier === 'free'
   const upgradeBadge = (
-    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-[11px] leading-4 text-[var(--text-accent)]">
+    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro text-[var(--text-accent)]">
       Upgrade
     </span>
   )
@@ -96,6 +113,7 @@ export default function SidebarNav({
       </Tooltip>
 
       <NavLinkRow to="/chat" end icon={ChatsCircle} label="Chats" collapsed={collapsed} onNavigate={closeMobileMenu} />
+      <NavLinkRow to="/projects" icon={FolderSimple} label="Projects" collapsed={collapsed} onNavigate={closeMobileMenu} active={projectsActive} />
       <NavLinkRow
         to={builderLocked ? '/plans' : '/build'}
         icon={Blueprint}

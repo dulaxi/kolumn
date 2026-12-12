@@ -27,7 +27,7 @@ export default function ConfirmModal({ title, message, confirmLabel = 'Delete', 
         className={`${DIALOG_PANEL} w-[400px] max-w-[calc(100vw-2rem)] p-6`}
       >
         <h3 id="confirm-title" className={`${DIALOG_TITLE} mb-2`}>{title}</h3>
-        <p id="confirm-message" className="text-sm text-[var(--text-secondary)] mb-6">{message}</p>
+        <p id="confirm-message" className="text-body text-[var(--text-secondary)] mb-6">{message}</p>
         <div className={DIALOG_ACTIONS}>
           <Button size="sm" variant="secondary" onClick={onCancel}>Cancel</Button>
           <Button ref={confirmRef} size="sm" variant="destructive" onClick={onConfirm}>{confirmLabel}</Button>

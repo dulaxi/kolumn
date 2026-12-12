@@ -132,7 +132,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
     >
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-xl font-[550] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+          <h2 className="text-heading font-semibold text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
             {cardScope ? 'Card activity' : 'Activity'}
           </h2>
           <button
@@ -155,7 +155,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
               type="button"
               onClick={() => toggleGroup(g.key)}
               aria-pressed={activeGroups.has(g.key)}
-              className={`h-7 px-2.5 rounded-lg text-sm font-[450] text-[var(--text-primary)] transition-colors cursor-pointer ${
+              className={`h-7 px-2.5 rounded-lg text-body font-[450] text-[var(--text-primary)] transition-colors cursor-pointer ${
                 activeGroups.has(g.key)
                   ? 'bg-[var(--color-mauve-cream)]'
                   : 'bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)]'
@@ -168,7 +168,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
 
         <div className="h-[65vh] overflow-y-auto subtle-scrollbar overflow-x-hidden -mx-2 px-2">
           {groups.length === 0 && (
-            <p className="py-10 text-center text-sm text-[var(--text-muted)]">
+            <p className="py-10 text-center text-body text-[var(--text-muted)]">
               {rows.length === 0
                 ? 'Nothing yet — activity shows up as your team works.'
                 : 'No matching activity.'}
@@ -176,7 +176,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
           )}
           {groups.map((g) => (
             <div key={g.key}>
-              <div className="pt-3 pb-1 font-mono text-[11px] uppercase tracking-wide text-[var(--text-faint)]">
+              <div className="pt-3 pb-1 font-mono text-micro uppercase tracking-wide text-[var(--text-faint)]">
                 {g.label}
               </div>
               {g.rows.map((row) => {
@@ -191,7 +191,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                     <span className="shrink-0 w-7 flex items-center justify-center text-[var(--text-secondary)]">
                       <ActionIcon size={16} />
                     </span>
-                    <div className="flex-1 min-w-0 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <div className="flex-1 min-w-0 text-body leading-relaxed text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{row.actor_name}</span>{' '}
                       {cardScope
                         ? (VERB_PHRASES[row.action] || row.action).replace(/ (of|to|on)$/, '')
@@ -220,7 +220,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                         <span className="text-[var(--text-muted)]"> {row.detail}</span>
                       )}
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-[var(--text-faint)]">
+                    <span className="shrink-0 font-mono text-micro text-[var(--text-faint)]">
                       {format(parseISO(row.created_at), 'HH:mm')}
                     </span>
                   </div>
@@ -233,7 +233,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
               type="button"
               onClick={loadMore}
               disabled={loadingMore}
-              className="w-full py-2 my-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]/50 rounded-lg transition-colors"
+              className="w-full py-2 my-2 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]/50 rounded-lg transition-colors"
             >
               {loadingMore ? 'Loading…' : 'Show more'}
             </button>

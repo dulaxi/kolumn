@@ -9,7 +9,7 @@ import { SUPPORT_CATEGORIES, SUPPORT_CONTACT, popularArticles } from '../../cont
 // Head meta comes from the route registry via MarketingLayout once wired.
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight'
+const H2 = 'font-heading font-[425] text-page-title text-[var(--text-primary)] tracking-tight'
 
 const ICONS = { Sparkle, Kanban, ChatCircleDots, Cube, CreditCard, LockKey }
 
@@ -25,10 +25,10 @@ export default function SupportPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-10`}>
-        <h1 className="font-heading font-[425] text-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-4 max-w-xl">
+        <h1 className="font-heading font-[425] text-mk-display text-[var(--text-primary)] tracking-tight mb-4 max-w-xl">
           How can we help?
         </h1>
-        <p className="text-lead text-[var(--text-secondary)] max-w-xl leading-relaxed">
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl leading-relaxed">
           Answers about boards, cards, the AI pill and chat, workspaces, billing, and your data.
         </p>
       </section>
@@ -41,7 +41,7 @@ export default function SupportPage() {
               <Link
                 key={article.slug}
                 to={`/support/${article.slug}`}
-                className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors -mx-2 px-2 rounded-lg"
+                className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors -mx-2 px-2 rounded-lg"
               >
                 {article.title}
                 <FileText size={18} className="shrink-0 text-[var(--text-muted)]" />
@@ -64,9 +64,9 @@ export default function SupportPage() {
                 <CategoryIcon name={category.icon} />
               </div>
               <div className="p-5 flex-1 flex flex-col">
-                <h3 className="text-base font-medium text-[var(--text-primary)] mb-1.5">{category.label}</h3>
-                <p className="text-[13px] leading-5 text-[var(--text-secondary)] mb-4">{category.summary}</p>
-                <p className="mt-auto font-mono text-xs text-[var(--text-muted)]">
+                <h3 className="text-reading font-medium text-[var(--text-primary)] mb-1.5">{category.label}</h3>
+                <p className="text-footnote leading-5 text-[var(--text-secondary)] mb-4">{category.summary}</p>
+                <p className="mt-auto font-mono text-caption text-[var(--text-muted)]">
                   {category.articles.length} articles
                 </p>
               </div>
@@ -80,7 +80,7 @@ export default function SupportPage() {
         <div className="max-w-[812px] flex flex-col gap-10">
           {SUPPORT_CATEGORIES.map((category) => (
             <div key={category.slug}>
-              <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-3 flex items-center gap-2">
+              <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-3 flex items-center gap-2">
                 <CategoryIcon name={category.icon} size={18} />
                 {category.label}
               </h3>
@@ -89,7 +89,7 @@ export default function SupportPage() {
                   <li key={article.slug}>
                     <Link
                       to={`/support/${article.slug}`}
-                      className="flex items-center gap-1.5 py-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="flex items-center gap-1.5 py-1.5 text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     >
                       <CaretRight size={12} className="shrink-0 text-[var(--text-muted)]" />
                       {article.title}
@@ -105,16 +105,16 @@ export default function SupportPage() {
       <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="max-w-[812px] rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
-            <h2 className="text-base font-medium text-[var(--text-primary)] mb-1">Didn&rsquo;t find it?</h2>
-            <p className="text-sm text-[var(--text-secondary)]">Write to us and a person answers.</p>
+            <h2 className="text-reading font-medium text-[var(--text-primary)] mb-1">Didn&rsquo;t find it?</h2>
+            <p className="text-body text-[var(--text-secondary)]">Write to us and a person answers.</p>
           </div>
           <div className="flex items-center gap-4 shrink-0">
-            <Button asChild variant="secondary" size="md">
+            <Button asChild variant="secondary" size="marketing">
               <a href={`mailto:${SUPPORT_CONTACT}`}>Email support</a>
             </Button>
             <Link
               to="/status"
-              className="text-sm text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
+              className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
             >
               Check status
             </Link>

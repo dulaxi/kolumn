@@ -41,12 +41,14 @@ export default function PresenceBar() {
       open={open}
       onOpenChange={setOpen}
       placement="bottom-end"
+      // A list of who is here, not a menu of actions.
+      panelRole="dialog"
       panel={
         <div className="w-60">
           <Menu.Label>On this board now</Menu.Label>
           <ul>
             {others.map((mem) => (
-              <li key={mem.user_id} className="flex items-center gap-2 h-7 px-2.5 text-sm font-[450] text-[var(--text-primary)]">
+              <li key={mem.user_id} className="flex items-center gap-2 h-7 px-2.5 text-body font-[450] text-[var(--text-primary)]">
                 <PresenceAvatar member={mem} />
                 <span className="truncate">{mem.name}</span>
               </li>

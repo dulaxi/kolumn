@@ -84,4 +84,55 @@ describe('boardStore error paths', () => {
     // move wasn't cross-column — this is the widened condition from Step 4.
     expect(failingBuilder.select).toHaveBeenCalledWith('*')
   })
+  test('setBoardProject moves the board optimistically, then rolls back on error', async () => {
+    useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'B', project_id: null } } })
+    const failing = supabase._createQueryBuilder({ data: null, error: { message: 'denied' } })
+    supabase.from.mockReturnValue(failing)
+
+    const p = useBoardStore.getState().setBoardProject('b1', 'p1')
+    expect(useBoardStore.getState().boards.b1.project_id).toBe('p1')
+    await p
+
+    expect(failing.update).toHaveBeenCalledWith({ project_id: 'p1' })
+    expect(useBoardStore.getState().boards.b1.project_id).toBeNull()
+    expect(showToast.error).toHaveBeenCalledWith('Failed to move board')
+  })
+
+  test('setBoardProject keeps the move when the write succeeds', async () => {
+    useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'B', project_id: 'p1' } } })
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: null }))
+    await useBoardStore.getState().setBoardProject('b1', null)
+    expect(useBoardStore.getState().boards.b1.project_id).toBeNull()
+    expect(showToast.error).not.toHaveBeenCalled()
+  })
+
+  test('setBoardInstructions updates optimistically, then rolls back on error', async () => {
+    useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'B', instructions: '' } } })
+    const failing = supabase._createQueryBuilder({ data: null, error: { message: 'denied' } })
+    supabase.from.mockReturnValue(failing)
+
+    const p = useBoardStore.getState().setBoardInstructions('b1', 'Be terse')
+    expect(useBoardStore.getState().boards.b1.instructions).toBe('Be terse')
+    await p
+
+    expect(failing.update).toHaveBeenCalledWith({ instructions: 'Be terse' })
+    expect(useBoardStore.getState().boards.b1.instructions).toBe('')
+    expect(showToast.error).toHaveBeenCalledWith('Failed to save instructions')
+  })
+
+  test('setBoardInstructions returns true on success and false on failure', async () => {
+    useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'B', instructions: '' } } })
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: null }))
+    expect(await useBoardStore.getState().setBoardInstructions('b1', 'x')).toBe(true)
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: { message: 'denied' } }))
+    expect(await useBoardStore.getState().setBoardInstructions('b1', 'y')).toBe(false)
+    expect(await useBoardStore.getState().setBoardInstructions('nope', 'y')).toBe(false)
+  })
+
+  test('addBoard writes the trailing { projectId } option as project_id', async () => {
+    const builder = supabase._createQueryBuilder({ data: null, error: { message: 'stop here' } })
+    supabase.from.mockReturnValue(builder)
+    await useBoardStore.getState().addBoard('In project', null, null, null, { projectId: 'p1' })
+    expect(builder.insert).toHaveBeenCalledWith(expect.objectContaining({ project_id: 'p1' }))
+  })
 })

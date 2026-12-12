@@ -1,15 +1,15 @@
 import { X, WarningCircle, Warning, Info, CheckCircle } from '@phosphor-icons/react'
+import { cn } from '../../utils/cn'
 
-function mergeClassNames(...parts) {
-  return parts.filter(Boolean).join(' ')
-}
-
-const VARIANTS = {
-  info: 'border-[var(--ink)] text-[var(--text-primary)] bg-[var(--surface-card)]',
-  error: 'border-[var(--color-copper)] text-[var(--notice-error-text)] bg-[var(--color-copper-wash)]',
-  warn: 'border-[var(--color-honey)] text-[var(--notice-warn-text)] bg-[var(--color-honey-wash)]',
-  danger: 'border-[var(--label-red-text)] text-[var(--label-red-text)] bg-[var(--label-red-bg)]',
-  success: 'border-[var(--color-lime)] bg-[var(--accent-lime-wash)] text-[var(--text-primary)]',
+// claude.ai's notice (usage banner, measured 2026-12-09, DESIGN.md §6): no
+// wash and no coloured border — a hairline box with secondary body text.
+// The variant shows only in the icon's colour.
+const ICON_TONE = {
+  info: 'text-[var(--text-primary)]',
+  error: 'text-[var(--text-danger)]',
+  warn: 'text-[var(--text-warning)]',
+  danger: 'text-[var(--text-danger)]',
+  success: 'text-[var(--text-primary)]',
 }
 
 const DEFAULT_ICONS = {
@@ -21,11 +21,10 @@ const DEFAULT_ICONS = {
 }
 
 /**
- * InlineNotice — the persistent ("wash") tier of the app-wide error
- * grammar (see docs/design-mockups/error-style-decisions.html). Shares
- * the showToast.* anatomy — mono 12px, 18px Phosphor icon, 1px border,
- * 10px radius — with a quieter wash fill because it sits in the layout
- * until resolved. Solid fills stay exclusive to transient toasts.
+ * InlineNotice — the persistent tier of the feedback grammar: an error or
+ * warning that stays on screen until resolved. Follows claude.ai's banner:
+ * 1px --border-default, 12px radius, 14px body sans in --text-secondary,
+ * no fill. Meaning is carried by the 16px icon's colour (danger / warning).
  *
  * <InlineNotice variant="error" onDismiss={() => setError(null)}>
  *   Something went wrong.
@@ -40,19 +39,24 @@ export default function InlineNotice({
   className = '',
 }) {
   const DefaultIcon = DEFAULT_ICONS[variant] || Info
-  const iconNode = icon === false ? null : icon ?? <DefaultIcon size={20} className="shrink-0 mt-px" />
+  const iconNode = icon === false ? null : icon ?? <DefaultIcon size={16} />
   const isAlert = variant === 'error' || variant === 'danger'
 
   return (
     <div
       role={isAlert ? 'alert' : 'status'}
-      className={mergeClassNames(
-        'rounded-[10px] border px-3.5 py-2.5 font-mono text-[12px] leading-relaxed flex items-start gap-2.5',
-        VARIANTS[variant] || VARIANTS.info,
+      data-variant={variant}
+      className={cn(
+        'rounded-xl border border-[var(--border-default)] px-3 py-2.5 text-body text-[var(--text-secondary)] flex items-start gap-2.5',
         className,
       )}
     >
-      {iconNode}
+      {iconNode && (
+        // h-5 = the 20px line, so the 16px icon centres on the first line.
+        <span className={`shrink-0 h-5 flex items-center ${ICON_TONE[variant] || ICON_TONE.info}`}>
+          {iconNode}
+        </span>
+      )}
       <span className="flex-1 whitespace-pre-wrap break-words">{children}</span>
       {action}
       {onDismiss && (
@@ -60,7 +64,7 @@ export default function InlineNotice({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss"
-          className="shrink-0 -mr-1 -mt-0.5 p-0.5 leading-none opacity-70 hover:opacity-100 cursor-pointer"
+          className="shrink-0 -mr-1 h-5 flex items-center p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           <X size={16} />
         </button>

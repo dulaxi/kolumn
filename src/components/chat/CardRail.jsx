@@ -93,7 +93,7 @@ export default function CardRail({ messages, groupBy = 'mentioned', onGroupByCha
     groups.filter((group) => group.cards.length > 0).map((group) => (
       <div key={keyPrefix + group.key} className="flex flex-col gap-3">
         {group.label && (
-          <div className="pt-1 text-xs text-[var(--text-muted)]">
+          <div className="pt-1 text-caption text-[var(--text-muted)]">
             {group.label} · {group.cards.length}
           </div>
         )}
@@ -106,7 +106,7 @@ export default function CardRail({ messages, groupBy = 'mentioned', onGroupByCha
   return (
     <div className="rounded-xl border border-[var(--border-subtle)]">
       <div className="flex items-center justify-between px-[1.375rem] py-4">
-        <h3 className="text-sm font-semibold text-[var(--text-secondary)]">Cards</h3>
+        <h3 className="text-body font-semibold text-[var(--text-secondary)]">Cards</h3>
         <Menu
           open={menuOpen}
           onOpenChange={setMenuOpen}
@@ -131,7 +131,7 @@ export default function CardRail({ messages, groupBy = 'mentioned', onGroupByCha
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className="flex cursor-pointer items-center gap-1 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
+            className="flex cursor-pointer items-center gap-1 text-caption text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
           >
             {activeMode.label}
             <CaretDown size={12} weight="bold" />
@@ -141,7 +141,7 @@ export default function CardRail({ messages, groupBy = 'mentioned', onGroupByCha
       <div className="h-px w-full bg-[var(--border-subtle)]" />
       <div className="px-[1.375rem] py-4">
         {current.length === 0 && earlier.length === 0 ? (
-          <div className="h-40 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center px-6 text-center text-sm text-[var(--text-muted)]">
+          <div className="h-40 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center px-6 text-center text-body text-[var(--text-muted)]">
             Cards Claude mentions will show up here.
           </div>
         ) : (
@@ -159,7 +159,7 @@ export default function CardRail({ messages, groupBy = 'mentioned', onGroupByCha
                 type="button"
                 aria-expanded={showEarlier}
                 onClick={() => setShowEarlier((o) => !o)}
-                className="flex cursor-pointer items-center gap-1.5 pt-1 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
+                className="flex cursor-pointer items-center gap-1.5 pt-1 text-caption text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
               >
                 {showEarlier ? (
                   <CaretDown size={12} weight="bold" />

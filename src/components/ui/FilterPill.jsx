@@ -66,7 +66,7 @@ export default function FilterPill({
       className={`${TOOLBAR_BTN} ${fill}`}
     >
       {label}
-      <CaretDown size={16} className={`opacity-60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      <CaretDown size={16} className={`opacity-60 transition-transform duration-[var(--dur-toggle)] ${isOpen ? 'rotate-180' : ''}`} />
     </button>
   )
 
@@ -86,8 +86,10 @@ export default function FilterPill({
       // off the window edge.
       placement={placement}
       portal={portal}
+      // Its children are always Menu.Items, so the panel is a menu (roles,
+      // arrow keys, first row focused when opened from the keyboard).
+      panelRole="menu"
       panel={children}
-      panelClassName="min-w-[160px]"
     >
       {tooltip ? <Tooltip content={tooltip}>{button}</Tooltip> : button}
     </Popover>

@@ -91,3 +91,17 @@ describe('Tooltip', () => {
     expect(onFocus).toHaveBeenCalled()
   })
 })
+
+describe('Tooltip — claude.ai style (2026-12-09)', () => {
+  test('13px regular, small shadow, no arrow; shows a shortcut when given', () => {
+    render(<Tooltip content="Search" shortcut="⌘K" delay={0}><button type="button">t</button></Tooltip>)
+    fireEvent.mouseEnter(screen.getByRole('button'))
+    act(() => { vi.advanceTimersByTime(10) })
+    const tip = screen.getByRole('tooltip')
+    expect(tip.className).toContain('text-footnote')
+    expect(tip.className).toContain('font-normal')
+    expect(tip.className).toContain('shadow-sm')
+    expect(tip.querySelector('[aria-hidden]')).toBeNull()
+    expect(tip).toHaveTextContent('Search⌘K')
+  })
+})

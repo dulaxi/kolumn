@@ -26,6 +26,17 @@ describe('debounced persist', () => {
     expect(value).toContain('chunk 19')
   })
 
+  test('a chat\'s place survives the local cache', () => {
+    useChatStore.getState().createConversation('On board', { boardId: 'b-keep' })
+    useChatStore.getState().createConversation('In project', { projectId: 'p-keep' })
+    setItemSpy.mockClear()
+    useChatStore.getState().createConversation('tick')
+    vi.advanceTimersByTime(400)
+    const [, value] = setItemSpy.mock.calls[0]
+    expect(value).toContain('b-keep')
+    expect(value).toContain('p-keep')
+  })
+
   test('a quota error is swallowed, not thrown', () => {
     setItemSpy.mockImplementation(() => { throw new DOMException('quota', 'QuotaExceededError') })
     const id = useChatStore.getState().createConversation()

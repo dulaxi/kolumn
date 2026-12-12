@@ -120,7 +120,7 @@ export default function AssigneePicker({
           autoFocus
           placeholder="Search or type name..."
           aria-label="Search or type a name"
-          className="w-full h-7 pl-8 pr-2.5 text-sm bg-transparent border-0 focus:outline-none placeholder:text-[var(--text-muted)]"
+          className="w-full h-7 pl-8 pr-2.5 text-body bg-transparent border-0 focus:outline-none placeholder:text-[var(--text-muted)]"
         />
       </div>
       <div className="max-h-56 overflow-y-auto subtle-scrollbar">
@@ -129,8 +129,9 @@ export default function AssigneePicker({
           <div
             key={`ext-${ref.id || ref.name}`}
             role="menuitem"
+            tabIndex={-1}
             onClick={() => removeRef(ref)}
-            className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]"
+            className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]"
           >
             <div className="flex items-center gap-2 w-full">
               <Avatar name={ref.name} />
@@ -147,8 +148,9 @@ export default function AssigneePicker({
             <div
               key={member.id}
               role="menuitem"
+              tabIndex={-1}
               onClick={() => toggleMember(member)}
-              className={`h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]`}
+              className={`h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]`}
             >
               <div className="flex items-center gap-2 w-full">
                 <Avatar name={member.display_name} />
@@ -165,8 +167,9 @@ export default function AssigneePicker({
             <div role="separator" className="h-px bg-[var(--border-subtle)] my-1 mx-2.5" />
             <div
               role="menuitem"
+              tabIndex={-1}
               onClick={() => { toggleFreeText(trimmed); setSearch('') }}
-              className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]"
+              className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]"
             >
               <div className="flex items-center gap-2 w-full">
                 <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus className="w-4 h-4" /></div>
@@ -182,8 +185,9 @@ export default function AssigneePicker({
             <div role="separator" className="h-px bg-[var(--border-subtle)] my-1 mx-2.5" />
             <div
               role="menuitem"
+              tabIndex={-1}
               onClick={() => commit([])}
-              className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-sm font-[450]"
+              className="h-7 px-2.5 rounded-lg cursor-pointer whitespace-nowrap grid grid-cols-[minmax(0,_1fr)_auto] gap-1.5 items-center select-none hover:bg-[var(--fill-ghost-hover)] text-body font-[450]"
             >
               <div className="flex items-center gap-2 w-full">
                 <div style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X className="w-4 h-4" /></div>
@@ -202,7 +206,8 @@ export default function AssigneePicker({
       onOpenChange={setOpen}
       placement={placement}
       className="shrink-0"
-      panelClassName="min-w-[14rem]"
+      // Its rows are menuitems: ↑ ↓ from the search box step into them.
+      panelRole="menu"
       panel={panel}
     >
       <Tooltip content={assignees.length === 0 ? 'Assign someone' : assignees.map((a) => a.name).join(', ')}>

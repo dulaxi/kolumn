@@ -29,7 +29,7 @@ export default function PlanCard({
   const isPicker = mode === 'picker'
   // Landing runs the marketing type scale (16px details); the in-app picker
   // stays at the product's 14px body size.
-  const detail = isPicker ? 'text-sm' : 'text-base'
+  const detail = isPicker ? 'text-body' : 'text-reading'
 
   // Marketing cards follow claude.com's plan cards (DESIGN.md §9,
   // 2026-12-07): corners and padding scale with the viewport (16.5 → 24
@@ -59,16 +59,10 @@ export default function PlanCard({
 
   // `mt-auto` pushes the CTA to the bottom of the flex column so all
   // three cards' buttons line up on the same baseline even when
-  // bullet counts differ between tiers. (Landing only — the picker uses
-  // Button.)
-  const ctaBaseClasses = [
-    'mt-auto inline-flex items-center justify-center gap-2 font-medium transition-[color,background-color,border-color,box-shadow]',
-    'h-10 px-6 rounded-lg text-[17px]',
-    plan.primaryCta
-      ? 'bg-[var(--ink)] text-white hover:shadow-[0_0_0_2px_var(--ink)]'
-      : 'bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--color-sand)] hover:border-[var(--ink)]',
-    'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--surface-hover)]',
-  ].join(' ')
+  // bullet counts differ between tiers. Landing links render through
+  // Button's `cta` size (asChild) rather than a hand-rolled copy of it
+  // (2026-12-09 drift sweep).
+  const ctaVariant = plan.primaryCta ? 'primary' : 'secondary'
 
   // Picker: Pro's accent is the blue upsell hue (DESIGN.md §1); the other
   // tiers' icons stay ink.
@@ -85,7 +79,7 @@ export default function PlanCard({
       {plan.badge && (
         // Sentence case in the body face (owner's pick, 2026-12-09); was 11px
         // mono capitals, which read as a code label.
-        <span className={`absolute top-4 right-4 text-xs font-medium px-2 py-1 rounded-md ${badgeClasses}`}>
+        <span className={`absolute top-4 right-4 text-caption font-medium px-2 py-1 rounded-md ${badgeClasses}`}>
           {plan.badge}
         </span>
       )}
@@ -95,19 +89,20 @@ export default function PlanCard({
         </div>
       )}
 
-      <h3 className={`${isPicker ? 'text-3xl' : 'text-[32px]'} font-normal tracking-tight text-[var(--text-primary)] font-logo`}>
+      {/* Marketing keeps the 48px line the name inherited before type roles. */}
+      <h3 className={`text-hero ${isPicker ? '' : 'leading-12'} font-normal tracking-tight text-[var(--text-primary)] font-logo`}>
         {plan.name}
       </h3>
       <p className={`${detail} text-[var(--text-secondary)] mb-6`}>{plan.tagline}</p>
 
       <div className="flex items-baseline gap-1.5 mb-2">
-        <span className="text-4xl font-normal text-[var(--text-primary)] font-logo">
+        <span className="text-hero font-normal text-[var(--text-primary)] font-logo">
           {plan.price}
         </span>
         {plan.period && <span className={`${detail} text-[var(--text-muted)]`}>/ {plan.period}</span>}
       </div>
       {plan.caption ? (
-        <p className="text-sm text-[var(--text-muted)] mb-6">{plan.caption}</p>
+        <p className="text-body text-[var(--text-muted)] mb-6">{plan.caption}</p>
       ) : (
         <div className="mb-4" />
       )}
@@ -151,15 +146,19 @@ export default function PlanCard({
           )}
         </Button>
       ) : plan.ctaTo?.startsWith('mailto:') ? (
-        <a href={plan.ctaTo} className={ctaBaseClasses}>
-          {plan.cta}
-          <ArrowRight className="w-4 h-4" />
-        </a>
+        <Button asChild variant={ctaVariant} size="cta" className="mt-auto">
+          <a href={plan.ctaTo}>
+            {plan.cta}
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </Button>
       ) : (
-        <Link to={plan.ctaTo || '/onboarding'} className={ctaBaseClasses}>
-          {plan.cta}
-          <ArrowRight className="w-4 h-4" />
-        </Link>
+        <Button asChild variant={ctaVariant} size="cta" className="mt-auto">
+          <Link to={plan.ctaTo || '/onboarding'}>
+            {plan.cta}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </Button>
       )}
     </div>
   )

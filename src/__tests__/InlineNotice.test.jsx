@@ -26,15 +26,16 @@ describe('InlineNotice', () => {
     expect(screen.getByRole('status')).toBeTruthy()
   })
 
-  test('each variant produces distinct className', () => {
-    const variants = ['info', 'error', 'success']
-    const classes = variants.map((v) => {
+  test('each variant tints only its icon', () => {
+    const tones = ['info', 'error', 'warn'].map((v) => {
       const { container, unmount } = render(<InlineNotice variant={v}>X</InlineNotice>)
-      const cn = container.querySelector('[role]').className
+      const tone = container.querySelector('svg').parentElement.className
       unmount()
-      return cn
+      return tone
     })
-    expect(new Set(classes).size).toBe(variants.length)
+    expect(tones[1]).toContain('text-[var(--text-danger)]')
+    expect(tones[2]).toContain('text-[var(--text-warning)]')
+    expect(new Set(tones).size).toBe(3)
   })
 
   test('does not render a dismiss button when onDismiss is omitted', () => {
@@ -52,25 +53,24 @@ describe('InlineNotice', () => {
 })
 
 describe('InlineNotice grammar upgrade', () => {
-  it('error variant uses copper wash + default icon + role=alert', () => {
-    const { container } = render(<InlineNotice variant="error">Nope</InlineNotice>)
-    const notice = screen.getByRole('alert')
-    expect(notice.className).toContain('bg-[var(--color-copper-wash)]')
-    expect(notice.className).toContain('text-[var(--notice-error-text)]')
-    expect(container.querySelector('svg')).toBeInTheDocument()
+  it('every variant is the same neutral box: hairline border, no fill, sans 14px', () => {
+    for (const v of ['info', 'error', 'warn', 'danger', 'success']) {
+      const { container, unmount } = render(<InlineNotice variant={v}>X</InlineNotice>)
+      const cn = container.querySelector('[role]').className
+      expect(cn).toContain('border-[var(--border-default)]')
+      expect(cn).toContain('text-body')
+      expect(cn).toContain('text-[var(--text-secondary)]')
+      expect(cn).not.toMatch(/\bbg-|font-mono/)
+      unmount()
+    }
   })
 
-  it('danger variant uses label-red tokens and role=alert', () => {
+  it('danger keeps role=alert; warn is role=status', () => {
     render(<InlineNotice variant="danger">Careful</InlineNotice>)
-    const notice = screen.getByRole('alert')
-    expect(notice.className).toContain('bg-[var(--label-red-bg)]')
-    expect(notice.className).toContain('border-[var(--label-red-text)]')
-  })
-
-  it('warn variant uses honey wash and role=status', () => {
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    cleanup()
     render(<InlineNotice variant="warn">Heads up</InlineNotice>)
-    const notice = screen.getByRole('status')
-    expect(notice.className).toContain('bg-[var(--color-honey-wash)]')
+    expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
   it('icon={false} suppresses the default icon', () => {

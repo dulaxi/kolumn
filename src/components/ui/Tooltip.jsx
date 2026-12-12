@@ -17,15 +17,13 @@ const POSITION = {
   right:  (r) => ({ left: r.right + GAP,        top: r.top + r.height / 2, transform: 'translate(0, -50%)' }),
 }
 
-const ARROW_PLACEMENT = {
-  top: 'top-full left-1/2 -translate-x-1/2 -mt-px border-t-[var(--tooltip-bg)]',
-  bottom: 'bottom-full left-1/2 -translate-x-1/2 -mb-px rotate-180 border-t-[var(--tooltip-bg)]',
-  left: 'left-full top-1/2 -translate-y-1/2 -rotate-90 -ml-1 border-t-[var(--tooltip-bg)]',
-  right: 'right-full top-1/2 -translate-y-1/2 rotate-90 -mr-1 border-t-[var(--tooltip-bg)]',
-}
 
+// claude.ai's tooltip (parity audit, 2026-12-09): 13px regular, a small
+// shadow, no arrow, and an optional keyboard shortcut after the label in 12px
+// at 57% — e.g. <Tooltip content="Search" shortcut="⌘K">.
 export default function Tooltip({
   content,
+  shortcut,
   placement = 'top',
   delay = 300,
   disabled = false,
@@ -113,13 +111,10 @@ export default function Tooltip({
         >
           <span
             role="tooltip"
-            className={`relative block px-2 py-1 text-[11px] font-medium text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md whitespace-nowrap ${exiting ? 'animate-dropdown-out' : 'animate-dropdown'}`}
+            className={`relative flex items-center gap-2 px-2 py-[3px] text-footnote font-normal text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md shadow-sm whitespace-nowrap ${exiting ? 'animate-dropdown-out' : 'animate-dropdown'}`}
           >
             {content}
-            <span
-              aria-hidden="true"
-              className={`absolute w-0 h-0 border-4 border-transparent ${ARROW_PLACEMENT[placement] || ARROW_PLACEMENT.top}`}
-            />
+            {shortcut && <span className="text-caption opacity-[0.57]">{shortcut}</span>}
           </span>
         </span>,
         document.body,

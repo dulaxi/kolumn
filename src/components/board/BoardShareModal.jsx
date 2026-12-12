@@ -174,7 +174,7 @@ export default function BoardShareModal({ board, onClose }) {
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         {/* Header */}
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-xl font-[550] text-[var(--text-primary)] leading-6 truncate min-w-0">
+          <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6 truncate min-w-0">
             {isOwner ? 'Share board' : 'Board members'}
           </h2>
           <button
@@ -187,7 +187,7 @@ export default function BoardShareModal({ board, onClose }) {
           </button>
         </div>
 
-        <p className="text-sm text-[var(--text-secondary)] mt-1 mb-3">
+        <p className="text-body text-[var(--text-secondary)] mt-1 mb-3">
           {isOwner
             ? 'Invite people by email to collaborate on this board.'
             : 'People with access to this board.'}
@@ -224,7 +224,7 @@ export default function BoardShareModal({ board, onClose }) {
 
         {/* Members list */}
         <div className="mt-4 max-h-64 overflow-y-auto">
-          <label className="text-sm font-medium text-[var(--text-secondary)]">
+          <label className="text-body font-medium text-[var(--text-secondary)]">
             Members{members.length ? ` (${members.length})` : ''}
           </label>
           <div className="space-y-1 mt-1">
@@ -259,19 +259,19 @@ export default function BoardShareModal({ board, onClose }) {
                     {m.profiles?.icon ? (
                       <DynamicIcon name={m.profiles.icon} className="w-3.5 h-3.5" />
                     ) : (
-                      <span className="text-[10px] font-medium">{getInitials(displayName)}</span>
+                      <span className="text-micro font-medium">{getInitials(displayName)}</span>
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[var(--text-primary)] truncate">
+                    <p className="text-body font-medium text-[var(--text-primary)] truncate">
                       {m.profiles?.display_name || 'Unknown'}
                     </p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">{m.profiles?.email}</p>
+                    <p className="text-caption text-[var(--text-muted)] truncate">{m.profiles?.email}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {m.role === 'owner' ? (
-                    <span className="text-xs text-[var(--text-muted)]">
+                    <span className="text-caption text-[var(--text-muted)]">
                       Owner
                     </span>
                   ) : isOwner ? (
@@ -305,7 +305,7 @@ export default function BoardShareModal({ board, onClose }) {
               shouldn't see other people's invited emails. */}
           {isOwner && invitations.length > 0 && (
             <>
-              <label className="block text-sm font-medium text-[var(--text-secondary)] mt-4">
+              <label className="block text-body font-medium text-[var(--text-secondary)] mt-4">
                 Pending invitations ({invitations.length})
               </label>
               <div className="space-y-1 mt-1">
@@ -318,7 +318,7 @@ export default function BoardShareModal({ board, onClose }) {
                       <div className="w-7 h-7 rounded-full bg-[var(--surface-hover)] flex items-center justify-center">
                         <Envelope className="w-4 h-4 text-[var(--text-secondary)]" />
                       </div>
-                      <p className="text-sm text-[var(--text-secondary)]">{inv.invited_email}</p>
+                      <p className="text-body text-[var(--text-secondary)]">{inv.invited_email}</p>
                     </div>
                     {isOwner && (
                       <button

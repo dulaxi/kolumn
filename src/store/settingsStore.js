@@ -15,6 +15,10 @@ import { applyMotion } from '../utils/motion'
 // in Inter AND the Settings control would find no option to put its thumb
 // under, leaving the row with no selection showing at all.
 //
+// v2 → v3: favoriteBoards (a list of board ids) became pins, one ordered list
+// of { kind: 'project' | 'board', id } so projects can be pinned too. Order is
+// kept; favoriteBoards is deleted.
+//
 // Migrations are cumulative — zustand runs this once with whatever version
 // was stored, so both branches must stay here, not be replaced.
 export function migrateSettingsState(persistedState) {
@@ -24,6 +28,13 @@ export function migrateSettingsState(persistedState) {
   }
   if (state?.font === 'sf-mono') {
     state = { ...state, font: 'jetbrains-mono' }
+  }
+  if (state && 'favoriteBoards' in state) {
+    const { favoriteBoards, ...rest } = state
+    state = {
+      ...rest,
+      pins: rest.pins || (favoriteBoards || []).map((id) => ({ kind: 'board', id })),
+    }
   }
   return state
 }
@@ -36,7 +47,7 @@ export const useSettingsStore = create(
       motion: 'system', // 'system' | 'full' | 'reduced' — see utils/motion.js
       font: 'mona-sans',
       mobileMenuOpen: false,
-      favoriteBoards: [],
+      pins: [], // [{ kind: 'project' | 'board', id }], ordered by when pinned
       boardSort: 'name',   // 'name' | 'created'
       boardShow: 'all',    // 'all' | 'pinned'
       collapsedSpaces: {}, // { [workspaceId]: true } — persists workspace collapse state
@@ -78,14 +89,16 @@ export const useSettingsStore = create(
         applyMotion(motion)
       },
       setFont: (font) => set({ font }),
-      toggleFavorite: (boardId) => {
-        const favs = get().favoriteBoards
-        const next = favs.includes(boardId)
-          ? favs.filter((id) => id !== boardId)
-          : [...favs, boardId]
-        set({ favoriteBoards: next })
+      togglePin: (kind, id) => {
+        const pins = get().pins
+        const has = pins.some((p) => p.kind === kind && p.id === id)
+        set({
+          pins: has
+            ? pins.filter((p) => !(p.kind === kind && p.id === id))
+            : [...pins, { kind, id }],
+        })
       },
-      isFavorite: (boardId) => get().favoriteBoards.includes(boardId),
+      isPinned: (kind, id) => get().pins.some((p) => p.kind === kind && p.id === id),
       toggleSpaceCollapsed: (workspaceId) => set((s) => {
         const next = { ...s.collapsedSpaces }
         if (next[workspaceId]) delete next[workspaceId]
@@ -118,7 +131,7 @@ export const useSettingsStore = create(
     }),
     {
       name: 'kolumn-settings',
-      version: 2,
+      version: 3,
       migrate: migrateSettingsState,
     }
   )

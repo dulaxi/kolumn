@@ -6,7 +6,7 @@ import { COMPOSER_SHELL, COMPOSER_TEXT } from '../../constants/composer'
 // `busy`: the current conversation is streaming a reply. Typing stays
 // enabled so the user can draft their next message, but sends are
 // blocked (Enter + button) until the stream finishes.
-export default function ChatInput({ onSend, onStop, autoFocus = false, docked = true, busy = false }) {
+export default function ChatInput({ onSend, onStop, autoFocus = false, docked = true, busy = false, placeholder = 'How can I help you today?' }) {
   const [input, setInput] = useState('')
   const [blockedHint, setBlockedHint] = useState(false)
   const textareaRef = useRef(null)
@@ -50,7 +50,7 @@ export default function ChatInput({ onSend, onStop, autoFocus = false, docked = 
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="How can I help you today?"
+          placeholder={placeholder}
           rows={1}
           className={COMPOSER_TEXT}
           onInput={(e) => {
@@ -60,7 +60,7 @@ export default function ChatInput({ onSend, onStop, autoFocus = false, docked = 
         />
         <div className="flex items-center gap-2">
           {blockedHint && (
-            <span aria-live="polite" className="font-mono text-[11px] text-[var(--text-muted)]">
+            <span aria-live="polite" className="font-mono text-micro text-[var(--text-muted)]">
               Waiting for the current reply…
             </span>
           )}

@@ -47,12 +47,12 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
       placeholder={placeholder}
       aria-label={ariaLabel}
       style={{ width: `calc(${len}ch + 1.75rem)` }}
-      className="h-9 px-3 rounded-lg border border-transparent bg-[var(--fill-field)] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]"
+      className="h-9 px-3 rounded-lg border border-transparent bg-[var(--fill-field)] text-footnote text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]"
     />
   )
 }
 
-export default function CreateBoardModal({ onClose, onCreated, workspaceId = null }) {
+export default function CreateBoardModal({ onClose, onCreated, workspaceId = null, projectId = null }) {
   const addBoard = useBoardStore((s) => s.addBoard)
 
   const [name, setName] = useState('')
@@ -82,7 +82,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
     )
     setCreating(true)
     try {
-      const id = await addBoard(trimmedName, icon, trimmedColumns, workspaceId)
+      const id = await addBoard(trimmedName, icon, trimmedColumns, workspaceId, { projectId })
       if (id) {
         onCreated?.(id)
         onClose()
@@ -90,7 +90,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
     } finally {
       setCreating(false)
     }
-  }, [name, columns, icon, creating, addBoard, onClose, onCreated, workspaceId])
+  }, [name, columns, icon, creating, addBoard, onClose, onCreated, workspaceId, projectId])
 
   const handleSubmit = useCallback((e) => {
     e.preventDefault()
@@ -111,7 +111,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
         >
           {/* Header */}
           <div className="flex items-center gap-4 justify-between">
-            <h2 className="text-xl font-[550] text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+            <h2 className="text-heading font-semibold text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
               <span className="[overflow-wrap:anywhere]">Create a new board</span>
             </h2>
             <button
@@ -124,13 +124,13 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
             </button>
           </div>
 
-          <p className="text-sm text-[var(--text-secondary)] mt-1 mb-3">
+          <p className="text-body text-[var(--text-secondary)] mt-1 mb-3">
             Boards organize tasks into columns.
           </p>
 
           {/* Name */}
           <div className="flex flex-col gap-1 mt-2">
-            <label htmlFor="cb-name" className="text-sm font-medium text-[var(--text-secondary)]">
+            <label htmlFor="cb-name" className="text-body font-medium text-[var(--text-secondary)]">
               Name
             </label>
             {/* The icon is its own button beside the field — same 40px,
@@ -142,7 +142,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
                   ref={iconBtnRef}
                   onClick={() => setShowIconPicker(true)}
                   aria-label="Choose icon"
-                  className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  className="size-10 shrink-0 flex items-center justify-center rounded-field bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   <DynamicIcon
                     name={icon || 'cards-three'}
@@ -177,7 +177,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
 
           {/* Columns */}
           <div className="flex flex-col gap-1 mt-3">
-            <label className="text-sm font-medium text-[var(--text-secondary)]">
+            <label className="text-body font-medium text-[var(--text-secondary)]">
               Columns
             </label>
             <div className="flex flex-wrap gap-2">

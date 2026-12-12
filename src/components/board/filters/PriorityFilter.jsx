@@ -18,6 +18,9 @@ export default function PriorityFilter({ filters, setFilters }) {
       {priorities.map((p) => (
         <Menu.Item
           key={p.value}
+          // Several can be on at once: checkboxes to a screen reader, though
+          // they show the single-select tick.
+          role="menuitemcheckbox"
           selected={selected.includes(p.value)}
           onSelect={() => toggle(p.value)}
         >

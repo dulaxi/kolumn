@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRef } from 'react'
 import Input from '../components/ui/Input'
@@ -12,8 +12,17 @@ describe('Input', () => {
     const el = container.querySelector('input')
     expect(el).toBeTruthy()
     expect(el.getAttribute('type')).toBe('text')
-    expect(el.className).toMatch(/border/)
-    expect(el.className).toMatch(/h-9/)
+    // claude.ai's field (2026-12-09): 28px, filled, no border at rest.
+    expect(el.className).toMatch(/h-control(?!-)/)
+    expect(el.className).toContain('bg-[var(--fill-field)]')
+    expect(el.className).toContain('border-transparent')
+  })
+
+  test('variant="bordered" keeps the 36px white bordered field (pre-sign-in pages)', () => {
+    const { container } = render(<Input variant="bordered" placeholder="Email" />)
+    const cn = container.querySelector('input').className
+    expect(cn).toMatch(/\bh-9\b/)
+    expect(cn).toContain('border-[var(--border-default)]')
   })
 
   test('forwards typed value via onChange', async () => {
@@ -23,10 +32,18 @@ describe('Input', () => {
     expect(onChange).toHaveBeenCalled()
   })
 
-  test('error prop applies copper border classes', () => {
+  test('error prop applies the danger border, which focus keeps', () => {
     const { container } = render(<Input error placeholder="x" />)
     const cn = container.querySelector('input').className
-    expect(cn).toMatch(/border-\[var\(--color-copper\)\]/)
+    expect(cn).toMatch(/focus:border-\[var\(--text-danger\)\]/)
+    // The blue focus border must not ride along: two focus borders resolve
+    // by stylesheet order, and blue won (the error vanished on focus).
+    expect(cn).not.toContain('focus:border-[var(--fill-accent)]')
+  })
+
+  test('a valid field gets the blue focus border', () => {
+    const { container } = render(<Input placeholder="x" />)
+    expect(container.querySelector('input').className).toContain('focus:border-[var(--fill-accent)]')
   })
 
   test('leadingIcon wraps input in a relative div with the icon at left', () => {
@@ -72,5 +89,20 @@ describe('Input', () => {
     expect(el.disabled).toBe(true)
     await userEvent.type(el, 'abc')
     expect(el.value).toBe('')
+  })
+
+  // Final review T8a #2: a caller's onAnimationEnd used to replace the
+  // shake reset, so animate-shake stuck on the field and never replayed.
+  test("a caller's onAnimationEnd runs and the shake still resets", async () => {
+    const onAnimationEnd = vi.fn()
+    const { rerender } = render(<Input placeholder="x" onAnimationEnd={onAnimationEnd} />)
+    const el = screen.getByPlaceholderText('x')
+    rerender(<Input placeholder="x" error onAnimationEnd={onAnimationEnd} />)
+    await act(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+    expect(el.className).toContain('animate-shake')
+    // React listens for webkitAnimationEnd under jsdom (no AnimationEvent).
+    act(() => { fireEvent(el, new Event('webkitAnimationEnd', { bubbles: true })) })
+    expect(onAnimationEnd).toHaveBeenCalledTimes(1)
+    expect(el.className).not.toContain('animate-shake')
   })
 })

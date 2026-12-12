@@ -37,7 +37,7 @@ export default function ChatListPage() {
     <div className="w-full py-6">
       {/* Header — desktop: portaled into the 45px bar; mobile: inline here */}
       <PageHeader align="narrow">
-        <h1 className="font-heading font-[425] text-2xl leading-8 tracking-tight text-[var(--text-primary)]">Chat</h1>
+        <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Chat</h1>
         <div className="flex items-center gap-1 shrink-0">
           <Tooltip content="Search">
             <button
@@ -72,7 +72,7 @@ export default function ChatListPage() {
           onKeyDown={(e) => { if (e.key === 'Escape') { setSearch(''); setSearchOpen(false) } }}
           placeholder="Search conversations..."
           aria-label="Search conversations"
-          className="w-full h-9 pl-9 pr-3 text-sm rounded-lg border-[0.5px] border-[var(--border-default)] bg-[var(--surface-page)] focus:outline-none focus:border-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors"
+          className="w-full h-9 pl-9 pr-3 text-body rounded-lg border-[0.5px] border-[var(--border-default)] bg-[var(--surface-page)] focus:outline-none focus:border-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors"
         />
       </div>
       )}
@@ -91,15 +91,15 @@ export default function ChatListPage() {
               className="relative w-full flex items-center gap-3 h-[53px] px-3 rounded-lg text-left shadow-[inset_0_-1px_0_var(--border-default)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group"
               onClick={() => navigate(`/chat/${conv.id}`)}
             >
-              <span className="flex-1 min-w-0 text-sm text-[var(--text-primary)] truncate">{conv.title}</span>
-              <span className="shrink-0 text-sm text-[var(--text-secondary)] group-hover:invisible group-focus-within:invisible">
+              <span className="flex-1 min-w-0 text-body text-[var(--text-primary)] truncate">{conv.title}</span>
+              <span className="shrink-0 text-body text-[var(--text-secondary)] group-hover:invisible group-focus-within:invisible">
                 {formatDistanceToNow(new Date(conv.updated_at), { addSuffix: true })}
               </span>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={(e) => { e.stopPropagation(); setConfirmDelete(conv) }}
-                className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-[var(--text-faint)] hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
+                className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
                 aria-label="Delete conversation"
               >
                 <X className="w-3.5 h-3.5" />
@@ -108,7 +108,7 @@ export default function ChatListPage() {
           ))}
         </div>
       ) : search.trim() ? (
-        <div className="text-center py-12 text-sm text-[var(--text-muted)]">
+        <div className="text-center py-12 text-body text-[var(--text-muted)]">
           No conversations matching "{search}"
         </div>
       ) : (

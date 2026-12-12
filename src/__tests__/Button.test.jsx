@@ -112,35 +112,51 @@ describe('Button', () => {
 
   test('renders xl size for full-width flow CTAs', () => {
     render(<Button size="xl">Continue</Button>)
-    expect(screen.getByRole('button')).toHaveClass('h-10', 'text-base')
+    expect(screen.getByRole('button')).toHaveClass('h-control-lg', 'text-reading')
   })
 
   // DESIGN.md → Buttons (2026-12-07, claude.com structure).
-  test('every size uses the 8px radius', () => {
-    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'icon-sm', 'icon-md', 'icon-lg']) {
+  test('every size uses the 8px radius, except lg (claude.ai\'s 10px, pick 14)', () => {
+    for (const size of ['sm', 'md', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
       const { unmount } = render(<Button size={size}>x</Button>)
       expect(screen.getByRole('button')).toHaveClass('rounded-lg')
       unmount()
     }
+    render(<Button size="lg">x</Button>)
+    expect(screen.getByRole('button')).toHaveClass('rounded-field')
   })
 
-  test('keyboard focus is an accent-blue outline offset 4px, never a lime ring', () => {
+  test('keyboard focus is claude.ai\'s flush ring: 1px accent outline on the edge + halo', () => {
     render(<Button>Save</Button>)
     const cn = screen.getByRole('button').className
+    expect(cn).toContain('focus-visible:outline-1')
+    expect(cn).toContain('focus-visible:outline-offset-0')
     expect(cn).toContain('focus-visible:outline-[var(--fill-accent)]')
-    expect(cn).toContain('focus-visible:outline-offset-4')
-    expect(cn).not.toMatch(/lime/)
+    expect(cn).toContain('focus-visible:shadow-[var(--focus-halo)]')
+    expect(cn).not.toMatch(/lime|outline-offset-4/)
   })
 
-  test('solid buttons hover with a ring, not a darker fill', () => {
+  test('solid buttons hover by stepping the fill, never by growing a ring (2026-12-09)', () => {
+    render(<Button>Save</Button>)
+    let cn = screen.getByRole('button').className
+    expect(cn).toContain('hover:bg-[var(--btn-primary-hover)]')
+    expect(cn).not.toMatch(/hover:shadow-/)
+    cleanup()
+    render(<Button variant="destructive">Delete</Button>)
+    cn = screen.getByRole('button').className
+    expect(cn).toContain('hover:bg-[var(--color-red-dark)]')
+    expect(cn).not.toMatch(/hover:shadow-/)
+  })
+
+  test('the default size is claude.ai\'s 28px row button — there is no 36px button', () => {
     render(<Button>Save</Button>)
     const cn = screen.getByRole('button').className
-    expect(cn).toContain('hover:shadow-[0_0_0_2px_var(--btn-primary-bg)]')
-    expect(cn).not.toContain('hover:bg-')
+    expect(cn).toMatch(/h-control(?!-)/)
+    expect(cn).not.toMatch(/\bh-9\b/)
   })
 
   test('every size carries exactly one font weight (sm is 450)', () => {
-    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'icon-sm', 'icon-md', 'icon-lg']) {
+    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
       const { unmount } = render(<Button size={size}>x</Button>)
       const weights = screen.getByRole('button').className.split(/\s+/).filter((c) => /^font-(medium|semibold|bold|normal|\[\d+\])$/.test(c))
       expect(weights, size).toHaveLength(1)
@@ -157,5 +173,21 @@ describe('Button secondary hover', () => {
     const cn = screen.getByRole('button').className
     expect(cn).toContain('hover:bg-[var(--fill-secondary-hover)]')
     expect(cn).not.toMatch(/hover:shadow-/)
+  })
+
+  test('secondary is fill only — no sand edge (2026-12-09)', () => {
+    render(<Button variant="secondary">Cancel</Button>)
+    expect(screen.getByRole('button').className).not.toMatch(/color-sand|shadow-\[0_0_0_1px/)
+  })
+})
+
+describe('Button sizes on marketing pages', () => {
+  test('marketing pages never take the 28px app default by name (2026-12-09)', async () => {
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const dir = path.resolve(__dirname, '../pages/marketing')
+    const hits = fs.readdirSync(dir).filter((f) => f.endsWith('.jsx'))
+      .filter((f) => /<Button\b[^>]*size="md"/s.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    expect(hits).toEqual([])
   })
 })

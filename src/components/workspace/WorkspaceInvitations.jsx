@@ -76,7 +76,7 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
         <div className="mt-4">
           {/* Group label: 12px muted, sentence case (the notifications' and
               search's section labels). */}
-          <div className="pb-1 text-xs text-[var(--text-muted)]">Pending invitations</div>
+          <div className="pb-1 text-caption text-[var(--text-muted)]">Pending invitations</div>
           <ul>
             {sentInvitations.map((inv) => (
               <li key={inv.id} className={ROW}>
@@ -84,8 +84,8 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
                   <Envelope size={16} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-[var(--text-primary)] truncate">{inv.invited_email}</div>
-                  <div className="text-sm text-[var(--text-muted)]">Pending</div>
+                  <div className="text-body text-[var(--text-primary)] truncate">{inv.invited_email}</div>
+                  <div className="text-body text-[var(--text-muted)]">Pending</div>
                 </div>
                 <button
                   type="button"

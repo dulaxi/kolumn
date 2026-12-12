@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useRef, useMemo } from 'react'
 
 import { useSettingsStore } from '../../store/settingsStore'
+import { pinnedBoardIds, visiblePins } from '../../store/pins'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
@@ -13,6 +14,9 @@ import SidebarNav from './SidebarNav'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarListError } from './SidebarFallback'
 import SidebarBoardItem from './SidebarBoardItem'
+import SidebarProjectItem from './SidebarProjectItem'
+import { selectedRow } from './sidebarSelection'
+import { useProjectsStore } from '../../store/projectsStore'
 import SidebarBottom from './SidebarBottom'
 import SidebarChecklist from './SidebarChecklist'
 import DynamicIcon from '../board/DynamicIcon'
@@ -45,18 +49,19 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle?.() }
       }}
-      // claude.ai section heading (2026-12-07): 12px w550 muted, 10px indent;
-      // 28px tall like claude.ai's (measured 2026-12-08).
-      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mb-px group/sec cursor-pointer select-none"
+      // claude.ai section heading (2026-12-07): 12px, 10px indent; 28px tall
+      // like claude.ai's (measured 2026-12-08). 2026-12-10 (pick 28): w520,
+      // 60% ink, 20px line and 12px above, so groups get more air.
+      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px group/sec cursor-pointer select-none"
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and
           dim even short labels. Two of this component's three call sites pass
           fixed strings ("Boards", "Shared with me") that never reach the fade;
           the third passes a workspace name, which can be any length. */}
-      <span className="text-xs font-[550] text-[var(--text-muted)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <span className="text-caption leading-5 font-[520] text-[var(--text-section-label)] flex-1 min-w-0 fade-out-right">{label}</span>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <span className="text-xs text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
+        <span className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
         </span>
 
@@ -182,10 +187,17 @@ export default function Sidebar() {
   const sharedBoardsCollapsed = useSettingsStore((s) => s.sharedBoardsCollapsed)
   const toggleSharedBoardsCollapsed = useSettingsStore((s) => s.toggleSharedBoardsCollapsed)
   // Pinned boards sort to the top of their own section — see boardListOrder.js
-  // for the rules. favoriteBoards has lived in settingsStore since long before
-  // anything read it, and it is local: a pin is per-device and does not follow
-  // you to another browser. That is the trade for needing no schema change.
-  const favoriteBoards = useSettingsStore((s) => s.favoriteBoards)
+  // for the rules. Pins live in settingsStore and are local: a pin is
+  // per-device and does not follow you to another browser. That is the trade
+  // for needing no schema change. Select the stable array, derive ids below.
+  const pins = useSettingsStore((s) => s.pins)
+  const pinnedIds = useMemo(() => pinnedBoardIds(pins), [pins])
+
+  const togglePin = useSettingsStore((s) => s.togglePin)
+  const projects = useProjectsStore((s) => s.projects)
+  const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
+  const shownPins = useMemo(() => visiblePins(pins, { projects, boards: allBoards }), [pins, projects, allBoards])
+  const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins: shownPins })
 
   const boardSort = useSettingsStore((s) => s.boardSort)
   const boardShow = useSettingsStore((s) => s.boardShow)
@@ -195,9 +207,9 @@ export default function Sidebar() {
   const personalBoards = useMemo(
     () => arrangeBoards(
       Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
-      { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+      { sort: boardSort, show: boardShow, pinned: pinnedIds },
     ),
-    [allBoards, user?.id, boardSort, boardShow, favoriteBoards],
+    [allBoards, user?.id, boardSort, boardShow, pinnedIds],
   )
 
   // Two levels, like the reference: the top panel is a list of settings
@@ -238,7 +250,7 @@ export default function Sidebar() {
 
       {menuPane === 'sort' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
             Sort by
           </Menu.Item>
           <Menu.Divider />
@@ -256,7 +268,7 @@ export default function Sidebar() {
 
       {menuPane === 'show' && (
         <>
-          <Menu.Item icon={<CaretLeft className="w-4 h-4" />} onSelect={() => setMenuPane(null)}>
+          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
             Show
           </Menu.Item>
           <Menu.Divider />
@@ -308,8 +320,8 @@ export default function Sidebar() {
   // Per-row prop-builder so each row gets the right rename / icon-picker context
   const itemPropsFor = (board, { editable, deletable, leavable = false }) => ({
     board,
-    active: isBoardsActive && activeBoardId === board.id,
-    pinned: favoriteBoards.includes(board.id),
+    active: selection?.kind === 'board' && selection.id === board.id,
+    pinned: pinnedIds.includes(board.id),
     editable,
     deletable,
     leavable,
@@ -341,7 +353,7 @@ export default function Sidebar() {
       <aside
         className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
-            ? `border-r border-[var(--border-default)] transition-[width] duration-200 ${collapsed ? 'w-12' : 'w-[287px]'}`
+            ? `border-r border-[var(--border-default)] transition-[width] duration-(--dur-layout) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
             // Slides on `translate` only, 300ms easeOutQuart — claude.ai's
             // drawer motion. `invisible` when shut keeps it out of the tab order.
             : `drawer-motion w-full sm:w-[288px] sm:shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-[translate,visibility] duration-(--dur-drawer) ease-(--ease-drawer) ${
@@ -350,7 +362,7 @@ export default function Sidebar() {
         }`}
       >
         {/* Logo — clicks to Home. In the drawer a ✕ sits before it (claude.ai). */}
-        <div className={`flex items-center shrink-0 ${showCollapsed ? 'justify-center px-1 h-12' : isDesktop ? 'px-4 h-[45px]' : 'gap-1 px-2.5 h-12'}`}>
+        <div className={`flex items-center shrink-0 ${showCollapsed ? 'justify-center px-1 h-12' : isDesktop ? 'px-4 h-bar' : 'gap-1 px-2.5 h-12'}`}>
           {!isDesktop && (
             <button
               type="button"
@@ -385,12 +397,49 @@ export default function Sidebar() {
             navigate={navigate}
             closeMobileMenu={closeMobileMenu}
             invitationCount={invitationCount}
+            projectsActive={selection?.kind === 'nav'}
           />
 
           {/* The board lists are the part that reads live data; if they
               crash, only they are swapped out (owner's pick 2026-12-09). */}
           <InlineErrorBoundary name="boards" fallback={(retry) => (showCollapsed ? null : <SidebarListError onRetry={retry} />)}>
           <RenderInside>{() => (<>
+          {/* ── Pinned section ── projects and boards in pin order; no plus or
+              menu, and gone with the sidebar's other lists when collapsed. */}
+          {!showCollapsed && shownPins.length > 0 && (
+            <div className="flex flex-col pt-4">
+              <SectionHeader label="Pinned" collapsed={pinnedCollapsed} onToggle={() => setPinnedCollapsed((c) => !c)} />
+              <div className={`flex flex-col gap-px ${pinnedCollapsed ? 'hidden' : ''}`}>
+                {shownPins.map((pin) => {
+                  if (pin.kind === 'project') {
+                    const project = projects[pin.id]
+                    return (
+                      <SidebarProjectItem
+                        key={`project:${pin.id}`}
+                        project={project}
+                        active={selection?.kind === 'pin' && selection.id === pin.id}
+                        onSelect={(id) => { navigate(`/projects/${id}`); closeMobileMenu() }}
+                        onUnpin={(id) => togglePin('project', id)}
+                      />
+                    )
+                  }
+                  const board = allBoards[pin.id]
+                  return (
+                    <div key={`board:${pin.id}`} data-testid="pinned-row">
+                      <SidebarBoardItem
+                        board={board}
+                        active={selection?.kind === 'board' && selection.id === board.id}
+                        pinned
+                        onSelect={handleSelectBoard}
+                        onUnpin={(id) => togglePin('board', id)}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           {/* ── Boards section ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showPersonalBoards && (
             <div className="flex flex-col pt-4">
@@ -414,7 +463,7 @@ export default function Sidebar() {
           {!showCollapsed && workspaceList.map((ws) => {
             const wsBoards = arrangeBoards(
               Object.values(allBoards).filter((b) => b.workspace_id === ws.id),
-              { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+              { sort: boardSort, show: boardShow, pinned: pinnedIds },
             )
             const isCollapsed = !!collapsedSpaces[ws.id]
             return (
@@ -478,7 +527,7 @@ export default function Sidebar() {
                 <NavLink
                   to="/boards"
                   className={({ isActive }) =>
-                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-sm transition-colors duration-75 overflow-hidden ${
+                    `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden ${
                       isActive
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                         : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'

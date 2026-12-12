@@ -10,7 +10,7 @@ import { PRICING } from '../../content/pricing'
 // content only — nothing here reads Supabase.
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight text-center'
+const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight text-center'
 
 const ICONS = { Sparkle, ChatCircle, Cube, Stack, ArrowsClockwise, MagnifyingGlass }
 
@@ -19,8 +19,8 @@ function FeatureCard({ feature }) {
   const body = (
     <>
       {Icon && <Icon size={24} weight="regular" className="text-[var(--text-secondary)] mb-4" />}
-      <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] mb-1.5">{feature.name}</h3>
-      <p className="text-[15px] leading-6 text-[var(--text-secondary)] flex-1">{feature.summary}</p>
+      <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1.5">{feature.name}</h3>
+      <p className="text-prose leading-6 text-[var(--text-secondary)] flex-1">{feature.summary}</p>
     </>
   )
 
@@ -41,7 +41,7 @@ function FeatureCard({ feature }) {
       className="group rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col hover:border-[var(--ink-soft)] transition-colors"
     >
       {body}
-      <span className="mt-4 text-sm font-medium text-[var(--text-primary)] group-hover:underline underline-offset-2">
+      <span className="mt-4 text-body font-medium text-[var(--text-primary)] group-hover:underline underline-offset-2">
         Explore →
       </span>
     </Link>
@@ -51,14 +51,14 @@ function FeatureCard({ feature }) {
 function PlanRow({ name, body, cta }) {
   return (
     <div className="py-6 grid sm:grid-cols-[14rem_1fr] gap-3 sm:gap-8 items-start">
-      <h3 className="font-heading font-[425] text-[19px] text-[var(--text-primary)] flex items-center gap-2">
+      <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] flex items-center gap-2">
         <Check size={18} weight="bold" className="text-[var(--accent-lime-dark)]" />
         {name}
       </h3>
       <div>
-        <p className="text-[15px] leading-6 text-[var(--text-secondary)]">{body}</p>
+        <p className="text-prose leading-6 text-[var(--text-secondary)]">{body}</p>
         {cta && (
-          <Button asChild size="md" className="mt-4">
+          <Button asChild size="marketing" className="mt-4">
             <Link to={cta.to}>{cta.label}</Link>
           </Button>
         )}
@@ -74,18 +74,18 @@ export default function FeaturesPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-(--section-gap) text-center`}>
-        <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-[12px] text-[var(--text-secondary)]">
+        <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption leading-[inherit] text-[var(--text-secondary)]">
           {eyebrow}
         </span>
-        <h1 className="font-heading font-[425] text-display text-[var(--text-primary)] tracking-tight leading-[1.08] mb-5 max-w-3xl mx-auto">
+        <h1 className="font-heading font-[425] text-mk-display text-[var(--text-primary)] tracking-tight mb-5 max-w-3xl mx-auto">
           {h1}
         </h1>
-        <p className="text-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed mb-8">{subhead}</p>
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed mb-8">{subhead}</p>
         <div className="flex flex-col items-center gap-3">
           <Button asChild size="cta">
             <Link to={heroCta.to}>{heroCta.label}</Link>
           </Button>
-          <Link to={pricingLink.to} className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2">
+          <Link to={pricingLink.to} className="text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2">
             {pricingLink.label} →
           </Link>
         </div>
@@ -111,7 +111,7 @@ export default function FeaturesPage() {
           />
         </div>
         <p className="mt-6 text-center">
-          <Link to="/pricing" className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2">
+          <Link to="/pricing" className="text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2">
             Compare plans in full →
           </Link>
         </p>
@@ -119,19 +119,19 @@ export default function FeaturesPage() {
 
       <section className="bg-[var(--color-ink)] py-(--section-gap) px-(--page-margin)">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="font-heading font-[425] text-section text-[var(--text-on-ink)] tracking-tight mb-8">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-on-ink)] tracking-tight mb-8">
             {closing.h2}
           </h2>
           <div className="flex flex-col items-center gap-4">
             <Link
               to={closing.cta.to}
-              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-[17px] bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
+              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-reading bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
             >
               {closing.cta.label}
             </Link>
             <Link
               to={closing.secondary.to}
-              className="text-sm text-[var(--text-on-ink-muted)] hover:text-[var(--text-on-ink)] underline underline-offset-2"
+              className="text-body text-[var(--text-on-ink-muted)] hover:text-[var(--text-on-ink)] underline underline-offset-2"
             >
               {closing.secondary.label} →
             </Link>

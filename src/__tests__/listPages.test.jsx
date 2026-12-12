@@ -60,10 +60,10 @@ describe('Workspaces page', () => {
     expect(card.className).toContain('rounded-xl')
     expect(card.closest('ul').className).toContain('sm:grid-cols-2')
     // Hero + grid centre as one block: the hero drops EmptyState's 64px
-    // top and bottom (py-0 loses to py-16 in a plain class join).
+    // top and bottom (cn() lets the caller's py-0 replace its py-16).
     const hero = screen.getByText('Your workspaces').parentElement
-    expect(hero.className).toMatch(/\bpt-0\b/)
-    expect(hero.className).toMatch(/\bpb-0\b/)
+    expect(hero.className).toMatch(/\bpy-0\b/)
+    expect(hero.className).not.toMatch(/\bpy-16\b/)
     expect(screen.getByText('Design team')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New workspace' })).toBeInTheDocument()
   })

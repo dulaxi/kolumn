@@ -8,9 +8,9 @@ const src = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8')
 // Every chat-style input wears one shell (claude.ai's, 2026-12-09) so the
 // dashboard, chat page and board composer can't drift apart again.
 describe('composer style', () => {
-  it('is claude.ai’s static shell: 14px, shared shadow, no state changes', () => {
+  it('is claude.ai’s static shell: 14px (rounded-menu), shared shadow, no state changes', () => {
     for (const cls of [COMPOSER_SHELL, COMPOSER_BAR]) {
-      expect(cls).toContain('rounded-[14px]')
+      expect(cls).toContain('rounded-menu')
       expect(cls).toContain('shadow-[var(--chat-input-shadow)]')
       expect(cls).not.toMatch(/hover:|focus-within:/)
     }

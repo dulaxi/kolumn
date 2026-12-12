@@ -20,20 +20,20 @@ const SECTION = 'page-container'
 
 const markdownComponents = {
   h2: ({ children }) => (
-    <h2 className="font-heading font-[425] text-[22px] text-[var(--text-primary)] mt-10 mb-3">{children}</h2>
+    <h2 className="font-heading font-[425] text-heading text-[var(--text-primary)] mt-10 mb-3">{children}</h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-base font-semibold text-[var(--text-primary)] mt-6 mb-2">{children}</h3>
+    <h3 className="text-reading font-semibold text-[var(--text-primary)] mt-6 mb-2">{children}</h3>
   ),
   p: ({ children }) => (
-    <p className="text-[15px] leading-[23px] text-[var(--text-secondary)] mb-4">{children}</p>
+    <p className="text-prose text-[var(--text-secondary)] mb-4">{children}</p>
   ),
-  ul: ({ children }) => <ul className="list-disc pl-5 space-y-2 mb-4 text-[15px] leading-[23px] text-[var(--text-secondary)]">{children}</ul>,
-  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-2 mb-4 text-[15px] leading-[23px] text-[var(--text-secondary)]">{children}</ol>,
+  ul: ({ children }) => <ul className="list-disc pl-5 space-y-2 mb-4 text-prose text-[var(--text-secondary)]">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-2 mb-4 text-prose text-[var(--text-secondary)]">{children}</ol>,
   li: ({ children }) => <li>{children}</li>,
   strong: ({ children }) => <strong className="text-[var(--text-primary)] font-semibold">{children}</strong>,
   code: ({ children }) => (
-    <code className="font-mono text-[13px] bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+    <code className="font-mono text-footnote leading-[inherit] bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
       {children}
     </code>
   ),
@@ -55,7 +55,7 @@ export default function SupportArticlePage({ slug: slugProp }) {
   if (!found) {
     return (
       <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
-        <h1 className="font-heading font-[425] text-3xl text-[var(--text-primary)] mb-3">Article not found</h1>
+        <h1 className="font-heading font-[425] text-hero text-[var(--text-primary)] mb-3">Article not found</h1>
         <p className="text-[var(--text-secondary)] mb-6">That article doesn&rsquo;t exist, or the link is wrong.</p>
         <Button asChild size="cta">
           <Link to="/support">Back to support</Link>
@@ -72,7 +72,7 @@ export default function SupportArticlePage({ slug: slugProp }) {
   return (
     <>
       <section className={`${SECTION} pt-10`}>
-        <nav aria-label="Breadcrumb" className="font-mono text-xs text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
+        <nav aria-label="Breadcrumb" className="font-mono text-caption text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
           <Link to="/support" className="hover:text-[var(--text-primary)] transition-colors">Support</Link>
           <CaretRight size={12} />
           <span>{category.label}</span>
@@ -82,11 +82,11 @@ export default function SupportArticlePage({ slug: slugProp }) {
       </section>
 
       <section className={`${SECTION} pt-6 pb-4`}>
-        <h1 className="font-heading font-[425] text-[36px] leading-[1.1] tracking-tight text-[var(--text-primary)] max-w-[812px] mb-2">
+        <h1 className="font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] max-w-[812px] mb-2">
           {article.title}
         </h1>
         {article.updated && (
-          <p className="font-mono text-xs text-[var(--text-muted)]">Updated {article.updated}</p>
+          <p className="font-mono text-caption text-[var(--text-muted)]">Updated {article.updated}</p>
         )}
       </section>
 
@@ -112,13 +112,13 @@ export default function SupportArticlePage({ slug: slugProp }) {
       {related.length > 0 && (
         <section className={`${SECTION} pb-(--section-gap)`}>
           <div className="max-w-[812px]">
-            <h2 className="font-heading font-[425] text-xl text-[var(--text-primary)] mb-3">Related</h2>
+            <h2 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-3">Related</h2>
             <div className="border-t border-[var(--border-subtle)]">
               {related.map(({ article: rel }) => (
                 <Link
                   key={rel.slug}
                   to={`/support/${rel.slug}`}
-                  className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors -mx-2 px-2 rounded-lg"
+                  className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors -mx-2 px-2 rounded-lg"
                 >
                   {rel.title}
                   <FileText size={18} className="shrink-0 text-[var(--text-muted)]" />

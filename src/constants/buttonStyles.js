@@ -13,10 +13,10 @@
 // glyphs, 4px apart; the one labelled secondary keeps a soft fill.
 // Shape only — pair with a fill class.
 const SHAPE =
-  'rounded-lg transition-colors duration-75 cursor-pointer active:scale-[0.995]'
+  'rounded-lg transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer active:scale-[0.995]'
 
-export const TOOLBAR_BTN = `flex items-center gap-1.5 h-7 px-2.5 text-sm font-[450] ${SHAPE}`
-export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center size-7 ${SHAPE}`
+export const TOOLBAR_BTN = `flex items-center gap-1.5 h-control px-2.5 text-body font-[450] ${SHAPE}`
+export const TOOLBAR_ICON_BTN = `relative flex items-center justify-center size-control ${SHAPE}`
 export const TOOLBAR_BTN_FILL =
   'bg-[var(--fill-secondary)] text-[var(--text-primary)] hover:bg-[var(--fill-secondary-hover)]'
 // An idle icon button is bare at every size (claude.ai's 28px icons); an
@@ -30,20 +30,20 @@ export const TOOLBAR_ICON_FILL =
 // TOOLBAR_BTN_FILL, and note it deliberately does not use SHAPE, whose shadow
 // is what makes an unfilled button look like it is floating on nothing.
 export const TOOLBAR_ICON_BTN_GHOST =
-  'relative flex items-center justify-center size-7 rounded-lg transition-colors duration-75 ' +
+  'relative flex items-center justify-center size-control rounded-lg transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'cursor-pointer active:scale-[0.995] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
 
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
 // the New chat / New build CTAs so they share the toolbar button behaviour.
 export const TOOLBAR_BTN_FILL_PRIMARY =
-  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:shadow-[0_0_0_2px_var(--btn-primary-bg)] transition-[color,background-color,box-shadow]'
+  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-[color,background-color,box-shadow]'
 
 // Card-scale chip (decided 2026-12-07, /sandbox/card-face): the card
 // dialog's 28px property chip shrunk to sit on a board card — 20px tall,
 // 6px radius, soft fill, 12px / 450. Any hue (overdue, done) goes on the
 // 14px icon, never the chip. Used by CardVisual and InlineCardEditor.
 export const CARD_CHIP =
-  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--fill-secondary)] text-xs font-[450] text-[var(--text-secondary)]'
+  'inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--fill-secondary)] text-caption font-[450] text-[var(--text-secondary)]'
 
 // Icon buttons outside the toolbar (button audit, decided 2026-12-07,
 // /sandbox/button-audit — every value measured on claude.ai). Pair with a
@@ -56,13 +56,14 @@ export const CARD_CHIP =
 //   SIDEBAR_ICON_BTN — buttons inside a sidebar row: 24px, 6px radius, 16px
 //                     icon (our sidebar's icon size). claude.ai's sidebar row ⋯.
 // Never size an icon button by padding (p-1) — the icon would set its size.
-// Keyboard focus: the same real outline as Button (DESIGN.md §5) — 2px
-// --border-focus, 4px off. An outline survives forced-colors mode.
+// Keyboard focus: the same flush ring as Button (DESIGN.md §5) — a 1px
+// --border-focus outline on the edge plus --focus-halo. An outline survives
+// forced-colors mode.
 const FOCUS_OUTLINE =
-  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]'
+  'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--border-focus)] focus-visible:shadow-[var(--focus-halo)]'
 export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLINE}`
 export const ROW_ICON_BTN =
   `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] ${FOCUS_OUTLINE}`
 export const SIDEBAR_ICON_BTN =
-  'relative flex items-center justify-center size-6 shrink-0 rounded-md cursor-pointer transition-colors duration-75 ' +
+  'relative flex items-center justify-center size-control-xs shrink-0 rounded-md cursor-pointer transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'

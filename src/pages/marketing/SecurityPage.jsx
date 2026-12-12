@@ -20,7 +20,7 @@ import {
 const ICONS = { ShieldCheck, UsersThree, Brain, Export, Key, LockKey, Cloud }
 
 const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight'
+const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight'
 
 function Icon({ name, size = 20 }) {
   const Cmp = ICONS[name]
@@ -34,10 +34,10 @@ export default function SecurityPage() {
   return (
     <>
       <section className={`${SECTION} pt-(--hero-top) pb-16`}>
-        <h1 className="font-heading font-[425] text-title text-[var(--text-primary)] tracking-tight mb-4">
+        <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight mb-4">
           {HERO.heading}
         </h1>
-        <p className="text-lead text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-8">{HERO.subhead}</p>
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-8">{HERO.subhead}</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="cta">
             <a href={HERO.primary.href}>{HERO.primary.label}</a>
@@ -54,8 +54,8 @@ export default function SecurityPage() {
           {AT_A_GLANCE.items.map((item) => (
             <div key={item.id} className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5">
               <Icon name={item.icon} />
-              <p className="font-mono text-xs text-[var(--text-muted)] uppercase tracking-wide mt-3 mb-1">{item.label}</p>
-              <p className="text-base font-semibold text-[var(--text-primary)]">{item.value}</p>
+              <p className="font-mono text-caption text-[var(--text-muted)] uppercase tracking-wide mt-3 mb-1">{item.label}</p>
+              <p className="text-reading font-semibold text-[var(--text-primary)]">{item.value}</p>
             </div>
           ))}
         </div>
@@ -64,15 +64,15 @@ export default function SecurityPage() {
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <div className="max-w-2xl mb-10">
           <h2 className={`${H2} mb-3`}>{CONTROLS.heading}</h2>
-          <p className="text-copy text-[var(--text-secondary)]">{CONTROLS.lede}</p>
+          <p className="text-mk-copy text-[var(--text-secondary)]">{CONTROLS.lede}</p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {CONTROLS.items.map((item) => (
             <div key={item.id} className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6">
               <Icon name={item.icon} />
-              <h3 className="text-base font-semibold text-[var(--text-primary)] mt-3 mb-2">{item.title}</h3>
-              <p className="text-copy text-[var(--text-secondary)] mb-4">{item.body}</p>
-              <p className="font-mono text-xs text-[var(--text-muted)]">In the app: {item.inApp}</p>
+              <h3 className="text-reading font-semibold text-[var(--text-primary)] mt-3 mb-2">{item.title}</h3>
+              <p className="text-mk-copy text-[var(--text-secondary)] mb-4">{item.body}</p>
+              <p className="font-mono text-caption text-[var(--text-muted)]">In the app: {item.inApp}</p>
             </div>
           ))}
         </div>
@@ -85,7 +85,7 @@ export default function SecurityPage() {
             {CERTIFICATIONS.map((cert) => (
               <div key={cert.name} className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5">
                 <p className="font-semibold text-[var(--text-primary)] mb-1">{cert.name}</p>
-                <p className="font-mono text-xs text-[var(--text-muted)]">
+                <p className="font-mono text-caption text-[var(--text-muted)]">
                   {cert.scope} · {cert.date}
                 </p>
               </div>
@@ -97,14 +97,14 @@ export default function SecurityPage() {
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <div className="max-w-2xl mb-8">
           <h2 className={`${H2} mb-3`}>{SUBPROCESSORS.heading}</h2>
-          <p className="text-copy text-[var(--text-secondary)]">{SUBPROCESSORS.lede}</p>
+          <p className="text-mk-copy text-[var(--text-secondary)]">{SUBPROCESSORS.lede}</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse font-mono text-sm">
+          <table className="w-full border-collapse font-mono text-body">
             <thead>
               <tr className="border-b border-[var(--border-subtle)]">
                 {SUBPROCESSORS.columns.map((col) => (
-                  <th key={col} scope="col" className="text-left text-xs uppercase text-[var(--text-muted)] py-2 pr-6">
+                  <th key={col} scope="col" className="text-left text-caption uppercase text-[var(--text-muted)] py-2 pr-6">
                     {col}
                   </th>
                 ))}
@@ -134,7 +134,7 @@ export default function SecurityPage() {
 
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
         <div className={`${SECTION} py-24 text-center max-w-2xl`}>
-          <h2 className="font-heading font-[425] text-section text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-3">
             {CTA.heading}
           </h2>
           <p className="text-[var(--text-secondary)] mb-8">{CTA.body}</p>
@@ -144,7 +144,7 @@ export default function SecurityPage() {
             </Button>
             <Link
               to={CTA.secondary.to}
-              className="text-sm text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
+              className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
             >
               {CTA.secondary.label} →
             </Link>

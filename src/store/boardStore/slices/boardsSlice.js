@@ -6,6 +6,7 @@ import { createRateLimiter, sanitizeTitle } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { boardInsertSchema } from '../../../utils/schemas'
 import { ACTIVE_BOARD_KEY, undoableDelete } from '../helpers'
+import { emitStoreEvent } from '../../storeEvents'
 
 const boardCreateLimiter = createRateLimiter(5, 30000)   // 5 boards per 30s
 
@@ -121,18 +122,29 @@ export const createBoardsSlice = (set, get) => ({
         cardLabelMap[cl.card_id] = next
       })
 
+      // A board picked while this fetch was in flight (a ?board= link applied
+      // by BoardsPage, a sidebar click, or an overlapping fetch's result) wins
+      // over the one resolved above — otherwise the late landing puts the
+      // restored board back. Its cards load below, since this set replaces
+      // the cards map with the restored board's.
+      const live = get().activeBoardId
+      const activeId = live && live !== restoredId && (live === '__all__' || boardMap[live])
+        ? live
+        : restoredId
+
       set({
         boards: boardMap,
         columns: columnMap,
         cards: cardMap,
         labels: labelMap,
         cardLabels: cardLabelMap,
-        activeBoardId: restoredId,
+        activeBoardId: activeId,
         loading: false,
         _loadedBoardCards: loaded,
         _allCardsLoaded: loadAll,
         error: fetchError ? { message: fetchError.message, action: 'fetchBoards' } : null,
       })
+      if (activeId !== restoredId) get().fetchBoardCards(activeId)
     } catch (err) {
       logError('fetchBoards failed:', err)
       if (!navigator.onLine) {
@@ -282,7 +294,7 @@ export const createBoardsSlice = (set, get) => ({
     }
   },
 
-  addBoard: async (name, icon, customColumns, workspaceId = null) => {
+  addBoard: async (name, icon, customColumns, workspaceId = null, { projectId = null } = {}) => {
     if (!boardCreateLimiter()) { showToast.warn('Too many boards created — slow down'); return null }
     const sanitizedName = sanitizeTitle(name) || 'Untitled Board'
 
@@ -292,7 +304,7 @@ export const createBoardsSlice = (set, get) => ({
 
     const boardId = crypto.randomUUID()
 
-    const validated = boardInsertSchema.safeParse({ id: boardId, name: sanitizedName, icon: icon || null, owner_id: user.id, workspace_id: workspaceId || null })
+    const validated = boardInsertSchema.safeParse({ id: boardId, name: sanitizedName, icon: icon || null, owner_id: user.id, workspace_id: workspaceId || null, project_id: projectId || null })
     if (!validated.success) {
       logError('Board validation failed:', validated.error.flatten())
       showToast.error('Invalid board data')
@@ -375,6 +387,38 @@ export const createBoardsSlice = (set, get) => ({
     }
   },
 
+  // Move a board into a project (or out, with null). Owner-only in the DB.
+  setBoardProject: async (boardId, projectId) => {
+    const prevBoard = get().boards[boardId]
+    if (!prevBoard) return
+    const project_id = projectId || null
+    set((state) => ({
+      boards: { ...state.boards, [boardId]: { ...state.boards[boardId], project_id } },
+    }))
+    const { error } = await supabase.from('boards').update({ project_id }).eq('id', boardId)
+    if (error) {
+      logError('Failed to move board to project:', error)
+      set((state) => ({ boards: { ...state.boards, [boardId]: prevBoard } }))
+      showToast.error('Failed to move board')
+    }
+  },
+
+  setBoardInstructions: async (boardId, text) => {
+    const prevBoard = get().boards[boardId]
+    if (!prevBoard) return false
+    set((state) => ({
+      boards: { ...state.boards, [boardId]: { ...state.boards[boardId], instructions: text } },
+    }))
+    const { error } = await supabase.from('boards').update({ instructions: text }).eq('id', boardId)
+    if (error) {
+      logError('Failed to save board instructions:', error)
+      set((state) => ({ boards: { ...state.boards, [boardId]: prevBoard } }))
+      showToast.error('Failed to save instructions')
+      return false
+    }
+    return true
+  },
+
   deleteBoard: async (boardId) => {
     const state = get()
     const prevBoard = state.boards[boardId]
@@ -419,6 +463,9 @@ export const createBoardsSlice = (set, get) => ({
         })
         localStorage.setItem(ACTIVE_BOARD_KEY, get().activeBoardId || '')
         showToast.error('Failed to delete board — it was restored')
+      } else {
+        // The DB nulls board_id on the board's chats; mirror it locally.
+        emitStoreEvent('board:deleted', { boardId })
       }
     } else {
       set((s) => {

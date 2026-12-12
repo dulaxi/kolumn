@@ -12,7 +12,7 @@ export default function StoryCard({ story }) {
       to={`/customers/${story.slug}`}
       // A marketing content card (DESIGN.md §3/§9): 24px corners and the
       // featured scenario card's hover edge and 20px body padding.
-      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-150"
+      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-(--dur-hover-long)"
     >
       <div className="aspect-[16/9] bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
         <BoardPreview columns={story.boardPreview.columns} size="sm" />
@@ -20,10 +20,10 @@ export default function StoryCard({ story }) {
       <div className="p-5 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <ScenarioTag kind={story.kind} />
-          <span className="font-mono text-[11px] text-[var(--text-muted)]">{story.persona}</span>
+          <span className="font-mono text-micro leading-[inherit] text-[var(--text-muted)]">{story.persona}</span>
         </div>
-        <h3 className="font-heading font-[425] text-lg leading-snug text-[var(--text-primary)] line-clamp-2">{story.headline}</h3>
-        <p className="text-sm text-[var(--text-secondary)] line-clamp-2">{story.summary}</p>
+        <h3 className="font-heading font-[425] text-heading leading-snug text-[var(--text-primary)] line-clamp-2">{story.headline}</h3>
+        <p className="text-body text-[var(--text-secondary)] line-clamp-2">{story.summary}</p>
       </div>
     </Link>
   )

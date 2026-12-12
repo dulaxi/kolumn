@@ -9,7 +9,7 @@ export default function TypingIndicator() {
     <div
       role="status"
       aria-label="Kolumn is thinking"
-      className="flex items-center gap-2 py-3 pl-1 text-sm font-medium"
+      className="flex items-center gap-2 py-3 pl-1 text-body font-medium"
     >
       <KolumnLogo size={14} />
       <ThinkingWave />

@@ -65,11 +65,11 @@ export default function TemplatePreview({ template }) {
                 {/* Not a heading: this is a decorative board-preview label, not part of
                     the page's document outline (avoids a level skip under whatever
                     heading wraps this component). */}
-                <p className="text-sm font-semibold text-[var(--text-primary)] px-0.5 pb-1">{col.title}</p>
+                <p className="text-body font-semibold text-[var(--text-primary)] px-0.5 pb-1">{col.title}</p>
                 {col.cards.length > 0 ? (
                   col.cards.map((card) => <PreviewCard key={card.title} card={card} />)
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-[var(--border-default)] p-3 text-center text-[11px] font-mono text-[var(--text-faint)]">
+                  <div className="rounded-2xl border border-dashed border-[var(--border-default)] p-3 text-center text-micro leading-[inherit] font-mono text-[var(--text-faint)]">
                     Drop cards here
                   </div>
                 )}
@@ -78,7 +78,7 @@ export default function TemplatePreview({ template }) {
           </div>
         </div>
       </div>
-      <p className="mt-2 flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)]">
+      <p className="mt-2 flex items-center gap-1 font-mono text-micro leading-[inherit] text-[var(--text-muted)]">
         Scroll to see all {template.columns.length} columns
         <ArrowRight size={16} />
       </p>

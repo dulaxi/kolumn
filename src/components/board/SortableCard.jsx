@@ -56,7 +56,7 @@ export default memo(function SortableCard({ card, onClick, onComplete, isSelecte
   // a long-press, so a quick swipe still scrolls the list. Phones suppress
   // text selection and the iOS callout so the long-press reads as a pick-up.
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="max-sm:select-none max-sm:[-webkit-touch-callout:none]" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="rounded-2xl max-sm:select-none max-sm:[-webkit-touch-callout:none]" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
       <Card card={card} onClick={onClick} onComplete={onComplete} isSelected={isSelected} />
     </div>
   )

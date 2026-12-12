@@ -33,15 +33,15 @@ export default function ChangelogPage() {
       <section className={`${SECTION} pt-(--hero-top) pb-8`}>
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
           <div>
-            <h1 className="font-heading font-[425] text-title tracking-tight text-[var(--text-primary)] mb-3">
+            <h1 className="font-heading font-[425] text-mk-title tracking-tight text-[var(--text-primary)] mb-3">
               Changelog
             </h1>
-            <p className="text-lead text-[var(--text-secondary)] max-w-2xl">
+            <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl">
               Every change you&rsquo;d notice, dated and tagged. No version numbers — Kolumn is a web app; the version
               you have is the one that&rsquo;s live.
             </p>
           </div>
-          <dl className="font-mono text-xs lg:w-[360px] shrink-0 flex flex-col">
+          <dl className="font-mono text-caption lg:w-[360px] shrink-0 flex flex-col">
             <div className="flex items-center justify-between gap-4 py-2.5 border-t border-[var(--border-subtle)]">
               <dt className="flex items-center gap-2 text-[var(--text-primary)]"><Article size={14} /> Longer write-ups</dt>
               <dd className="text-[var(--text-muted)]">/blog</dd>
@@ -55,27 +55,27 @@ export default function ChangelogPage() {
       </section>
 
       <section className={`${SECTION} py-10 border-b border-[var(--border-subtle)]`}>
-        <p className="font-mono text-xs text-[var(--text-muted)] mb-4">Latest</p>
+        <p className="font-mono text-caption text-[var(--text-muted)] mb-4">Latest</p>
         <h2 className="sr-only">Latest change</h2>
         <ChangelogEntryRow entry={latest} large />
       </section>
 
       <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-10 mb-2">
-          <h2 className="font-heading font-[425] text-2xl text-[var(--text-primary)] tracking-tight">All changes</h2>
+          <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)] tracking-tight">All changes</h2>
           <SegmentedControl ariaLabel="Filter by type" options={CHIP_OPTIONS} value={tag} onChange={setTag} />
         </div>
         <div className="max-w-[880px]">
           {groups.map((group) => (
             <div key={group.key}>
-              <p className="font-mono text-xs uppercase tracking-wide text-[var(--text-muted)] pt-8 pb-2">{group.label}</p>
+              <p className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)] pt-8 pb-2">{group.label}</p>
               {group.entries.map((entry) => (
                 <ChangelogEntryRow key={`${entry.date}-${entry.title}`} entry={entry} />
               ))}
             </div>
           ))}
           {filtered.length === 0 && (
-            <p className="text-sm text-[var(--text-secondary)] py-8">Nothing tagged that way yet.</p>
+            <p className="text-body text-[var(--text-secondary)] py-8">Nothing tagged that way yet.</p>
           )}
         </div>
       </section>

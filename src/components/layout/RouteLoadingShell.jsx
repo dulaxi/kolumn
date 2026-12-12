@@ -65,13 +65,13 @@ export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnam
           </div>
         </aside>
       ) : (
-        /* Expanded sidebar — mirrors Sidebar.jsx's w-[287px] */
+        /* Expanded sidebar — mirrors Sidebar.jsx's w-(--sidebar-w) */
         <aside
           aria-hidden="true"
-          className="hidden md:flex w-[287px] shrink-0 flex-col gap-3.5 border-r border-[var(--border-default)] bg-[var(--surface-sidebar)] px-2 pb-2"
+          className="hidden md:flex w-(--sidebar-w) shrink-0 flex-col gap-3.5 border-r border-[var(--border-default)] bg-[var(--surface-sidebar)] px-2 pb-2"
         >
           {/* Same logo row as Sidebar.jsx expanded: 45px, mark + wordmark */}
-          <div className="flex h-[45px] items-center px-2">
+          <div className="flex h-bar items-center px-2">
             <KolumnLockup text={20} />
           </div>
           <div className="flex flex-col gap-3.5 px-2">
@@ -96,7 +96,7 @@ export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnam
         {slow && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--surface-page)]/70">
             <PixelKlay animation="tap" px={3} label="Klay loading" />
-            <span className="font-mono text-xs text-[var(--text-muted)]">
+            <span className="font-mono text-caption text-[var(--text-muted)]">
               <ThinkingWave />
             </span>
           </div>
@@ -125,12 +125,12 @@ function ContentSkeleton({ pathname }) {
 function ChatThreadSkeleton() {
   return (
     <div data-testid="skeleton-chat" className="mx-auto flex h-full max-w-2xl flex-col gap-5 pt-2">
-      <Skeleton variant="block" height={44} className="w-3/5 self-end" style={{ borderRadius: 18 }} />
-      <Skeleton variant="block" height={72} className="w-4/5" style={{ borderRadius: 12 }} />
-      <Skeleton variant="block" height={44} className="w-1/2 self-end" style={{ borderRadius: 18 }} />
-      <Skeleton variant="block" height={56} className="w-3/4" style={{ borderRadius: 12 }} />
+      <Skeleton variant="block" height={44} className="w-3/5 self-end" style={{ borderRadius: 'var(--radius-bubble)' }} />
+      <Skeleton variant="block" height={72} className="w-4/5" style={{ borderRadius: 'var(--radius-xl)' }} />
+      <Skeleton variant="block" height={44} className="w-1/2 self-end" style={{ borderRadius: 'var(--radius-bubble)' }} />
+      <Skeleton variant="block" height={56} className="w-3/4" style={{ borderRadius: 'var(--radius-xl)' }} />
       <div className="mt-auto pb-2">
-        <Skeleton variant="block" height={52} className="w-full" style={{ borderRadius: 16 }} />
+        <Skeleton variant="block" height={52} className="w-full" style={{ borderRadius: 'var(--radius-2xl)' }} />
       </div>
     </div>
   )
@@ -141,7 +141,7 @@ function DashboardSkeleton() {
   return (
     <div data-testid="skeleton-dashboard" className="mx-auto flex h-full max-w-3xl flex-col items-center justify-center gap-6">
       <Skeleton variant="line" width={320} height={28} />
-      <Skeleton variant="block" height={88} className="w-full" style={{ borderRadius: 24 }} />
+      <Skeleton variant="block" height={88} className="w-full" style={{ borderRadius: 'var(--radius-3xl)' }} />
       <div className="flex flex-wrap justify-center gap-3">
         <Skeleton variant="pill" width={112} height={32} />
         <Skeleton variant="pill" width={100} height={32} />
@@ -150,7 +150,7 @@ function DashboardSkeleton() {
       </div>
       <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} variant="block" height={72} className="w-full" style={{ borderRadius: 12 }} />
+          <Skeleton key={i} variant="block" height={72} className="w-full" style={{ borderRadius: 'var(--radius-xl)' }} />
         ))}
       </div>
     </div>
@@ -163,7 +163,7 @@ function PageSkeleton() {
     <div data-testid="skeleton-page" className="mx-auto flex max-w-2xl flex-col gap-4 pt-2">
       <Skeleton variant="line" width={160} height={22} className="mb-3" />
       {[64, 64, 96, 64].map((h, i) => (
-        <Skeleton key={i} variant="block" height={h} className="w-full" style={{ borderRadius: 12 }} />
+        <Skeleton key={i} variant="block" height={h} className="w-full" style={{ borderRadius: 'var(--radius-xl)' }} />
       ))}
     </div>
   )

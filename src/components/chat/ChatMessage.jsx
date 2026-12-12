@@ -4,7 +4,10 @@ import { useBoardStore } from '../../store/boardStore'
 import Card from '../board/Card'
 import MarkdownRenderer from './MarkdownRenderer'
 import InlineNotice from '../ui/InlineNotice'
+import { USER_BUBBLE, ASSISTANT_TEXT, ASSISTANT_FONT } from '../../constants/chatStyles'
 import { Check, Copy, MagnifyingGlass } from '@phosphor-icons/react'
+
+const COMPACT_TEXT = 'text-body text-[var(--text-secondary)]'
 
 // Split assistant text at each activity's atChar. atChar always lands on a
 // round boundary (complete markdown), so segments render safely.
@@ -47,7 +50,9 @@ function CopyMessageButton({ text }) {
   )
 }
 
-export default function ChatMessage({ message, onRetry, busy }) {
+// `compact` is the board panel's read-only peek: body-size secondary text,
+// tighter rhythm, no copy button.
+export default function ChatMessage({ message, onRetry, busy, compact = false }) {
   const navigate = useNavigate()
   const cards = useBoardStore((s) => s.cards)
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
@@ -63,9 +68,9 @@ export default function ChatMessage({ message, onRetry, busy }) {
 
   if (message.role === 'user') {
     return (
-      <div className="flex justify-end mb-5">
+      <div className={`flex justify-end ${compact ? 'mb-4' : 'mb-5'}`}>
         <div
-          className="max-w-[75%] px-3.5 py-2.5 rounded-[18px] rounded-br-[4px] text-[15px] leading-relaxed text-[var(--text-primary)] bg-[var(--color-mauve-wash)]"
+          className={USER_BUBBLE}
         >
           {message.text}
         </div>
@@ -79,10 +84,10 @@ export default function ChatMessage({ message, onRetry, busy }) {
   const activities = message.activities || []
 
   return (
-    <div className="mb-5 pl-1 group">
+    <div className={`${compact ? 'mb-4' : 'mb-5'} pl-1 group`}>
       <div
-        className="text-[16px] leading-[1.7] text-[var(--text-secondary)]"
-        style={{ fontFamily: 'var(--font-logo)', fontWeight: 400 }}
+        className={compact ? COMPACT_TEXT : ASSISTANT_TEXT}
+        style={compact ? undefined : ASSISTANT_FONT}
       >
         {activities.length === 0 ? (
           <MarkdownRenderer content={message.text} />
@@ -91,7 +96,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
             <div key={i}>
               {seg.text && <MarkdownRenderer content={seg.text} />}
               {seg.activity && (
-                <div className="my-2 flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)]">
+                <div className="my-2 flex items-center gap-1.5 font-mono text-caption text-[var(--text-muted)]">
                   {/* Board-summary chips are text-only; search keeps its glass. */}
                   {seg.activity.icon !== 'board' && <MagnifyingGlass size={14} weight="regular" />}
                   {seg.activity.label}
@@ -103,10 +108,10 @@ export default function ChatMessage({ message, onRetry, busy }) {
       </div>
 
       {message.stopped && (
-        <div className="mt-2 font-mono text-xs text-[var(--text-muted)]">Stopped</div>
+        <div className="mt-2 font-mono text-caption text-[var(--text-muted)]">Stopped</div>
       )}
 
-      {message.text && !message.error && !busy && <CopyMessageButton text={message.text} />}
+      {message.text && !message.error && !busy && !compact && <CopyMessageButton text={message.text} />}
 
       {message.error && (
         <InlineNotice
@@ -145,7 +150,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
       )}
 
       {resolvedIds.filter((id) => !cards[id] && !id.startsWith('temp-')).map((id) => (
-        <div key={id} className="mt-2 px-3 py-2 rounded-xl bg-[var(--surface-raised)] text-[13px] text-[var(--text-faint)]">
+        <div key={id} className="mt-2 px-3 py-2 rounded-xl bg-[var(--surface-raised)] text-footnote text-[var(--text-faint)]">
           Card not found
         </div>
       ))}
