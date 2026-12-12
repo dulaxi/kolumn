@@ -2,6 +2,7 @@ import { supabase } from '../../../lib/supabase'
 import { logError } from '../../../utils/logger'
 import { guardRealtimeSetup } from '../../../lib/realtimeGuard'
 import { mergeCardEcho } from '../helpers'
+import { emitStoreEvent } from '../../storeEvents'
 
 // Debounce guard for realtime reconnect — prevents concurrent reconnect races.
 // Module-level (single store instance); cleared by unsubscribeAll / resetStore.
@@ -40,6 +41,9 @@ export const createRealtimeSlice = (set, get) => {
       const boardsSub = supabase
         .channel('boards-changes')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'boards' }, (payload) => {
+          if (payload.eventType === 'DELETE' && payload.old?.id) {
+            emitStoreEvent('board:deleted', { boardId: payload.old.id })
+          }
           set((state) => {
             if (payload.eventType === 'DELETE') {
               const { [payload.old.id]: _, ...rest } = state.boards

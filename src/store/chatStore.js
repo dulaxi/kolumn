@@ -179,6 +179,28 @@ export const useChatStore = create(persist((set, get) => ({
     return id
   },
 
+  // The board or project was deleted; the DB already nulled the column, so
+  // only the local copies change (no write-through).
+  clearChatPlace: ({ boardId, projectId } = {}) => {
+    if (!boardId && !projectId) return
+    set((s) => {
+      let changed = false
+      const conversations = { ...s.conversations }
+      for (const c of Object.values(s.conversations)) {
+        if (boardId && c.boardId === boardId) {
+          const { boardId: _, ...rest } = c
+          conversations[c.id] = rest
+          changed = true
+        } else if (projectId && c.projectId === projectId) {
+          const { projectId: _, ...rest } = c
+          conversations[c.id] = rest
+          changed = true
+        }
+      }
+      return changed ? { conversations } : s
+    })
+  },
+
   addMessage: (conversationId, { role, text, cardIds, mentionedCardIds }) => {
     // Centralized mention stamping: any caller that adds a user message
     // (ChatPage, DashboardPage, ...) gets mentions computed here so no
@@ -555,3 +577,5 @@ export function _resetChatState() {
 }
 
 onStoreEvent('session:reset', _resetChatState)
+onStoreEvent('board:deleted', (p) => useChatStore.getState().clearChatPlace({ boardId: p?.boardId }))
+onStoreEvent('project:deleted', (p) => useChatStore.getState().clearChatPlace({ projectId: p?.projectId }))

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import * as projectSync from '../lib/projectSync'
 import { useAuthStore } from './authStore'
 import { useBoardStore } from './boardStore'
-import { onStoreEvent } from './storeEvents'
+import { onStoreEvent, emitStoreEvent } from './storeEvents'
 import { showToast } from '../utils/toast'
 
 // Projects group boards and chats. No local persistence: the server is the
@@ -81,7 +81,8 @@ export const useProjectsStore = create((set, get) => {
       mutate(id, { archivedAt: null }, { archived_at: null }, 'Failed to restore project'),
 
     // The DB nulls project_id on the project's boards and chats (they
-    // survive); mirror that on local boards now so nothing shows a ghost.
+    // survive); mirror that on local boards and chats now so nothing shows a
+    // ghost and no chat save upserts the dead id.
     deleteProject: async (id) => {
       const prev = get().projects[id]
       if (!prev) return false
@@ -98,6 +99,7 @@ export const useProjectsStore = create((set, get) => {
           }
           return { boards }
         })
+        emitStoreEvent('project:deleted', { projectId: id })
         return true
       }
       set((s) => ({ projects: { ...s.projects, [id]: prev } }))

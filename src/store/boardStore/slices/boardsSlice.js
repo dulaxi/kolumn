@@ -6,6 +6,7 @@ import { createRateLimiter, sanitizeTitle } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { boardInsertSchema } from '../../../utils/schemas'
 import { ACTIVE_BOARD_KEY, undoableDelete } from '../helpers'
+import { emitStoreEvent } from '../../storeEvents'
 
 const boardCreateLimiter = createRateLimiter(5, 30000)   // 5 boards per 30s
 
@@ -451,6 +452,9 @@ export const createBoardsSlice = (set, get) => ({
         })
         localStorage.setItem(ACTIVE_BOARD_KEY, get().activeBoardId || '')
         showToast.error('Failed to delete board — it was restored')
+      } else {
+        // The DB nulls board_id on the board's chats; mirror it locally.
+        emitStoreEvent('board:deleted', { boardId })
       }
     } else {
       set((s) => {
