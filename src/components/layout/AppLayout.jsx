@@ -128,7 +128,9 @@ export default function AppLayout() {
         if (active?.tagName === 'INPUT' || active?.tagName === 'TEXTAREA') active.blur()
       },
     },
-    { key: 'n', when: () => onBoardsPage, handler: () => window.dispatchEvent(new CustomEvent('kolumn:new-card')) },
+    // Not under an open dialog (a card, the label manager, a confirm): the
+    // new task would open behind it.
+    { key: 'n', when: () => onBoardsPage && !aDialogIsOpen && !document.querySelector('[aria-modal="true"]'), handler: () => window.dispatchEvent(new CustomEvent('kolumn:new-card')) },
   ], [toggleSidebar, aDialogIsOpen, onBoardsPage])
   useKeyboardShortcuts(shortcuts)
 

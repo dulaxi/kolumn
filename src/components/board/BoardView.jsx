@@ -26,6 +26,13 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
   const [newColumnTitle, setNewColumnTitle] = useState('')
   const [addingColumn, setAddingColumn] = useState(false)
   const inputRef = useRef(null)
+  // A half-typed section name belongs to the board it was typed on.
+  const [stateBoardId, setStateBoardId] = useState(boardId)
+  if (stateBoardId !== boardId) {
+    setStateBoardId(boardId)
+    setIsAddingColumn(false)
+    setNewColumnTitle('')
+  }
 
   const board = useBoardStore((s) => s.boards[boardId])
   // True while this board's cards are being lazy-loaded (first visit this

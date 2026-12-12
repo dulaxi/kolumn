@@ -36,6 +36,20 @@ export default function BoardsPage() {
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
   const isRealBoard = !!activeBoardId && activeBoardId !== '__all__'
 
+  // Filters, sort and open cards belong to one board: switching boards
+  // starts clean, instead of filtering the next board by a label it doesn't
+  // have or leaving the last board's card open over it. Reset during render
+  // (not in an effect), so an open-card event for the new board that lands
+  // right after the switch isn't cleared.
+  const [stateBoardId, setStateBoardId] = useState(activeBoardId)
+  if (stateBoardId !== activeBoardId) {
+    setStateBoardId(activeBoardId)
+    setFilters({ priority: [], assignee: null, label: [], due: null })
+    setSortBy('manual')
+    setEditingCardId(null)
+    setInlineCardId(null)
+  }
+
   // URL state: ?board=<id> picks the board, ?panel=1 opens the board panel,
   // ?chat=<id> (owned by BoardPanel) peeks at one of its chats.
   const [searchParams, setSearchParams] = useSearchParams()
