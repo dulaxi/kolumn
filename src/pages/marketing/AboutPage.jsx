@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom'
-import Button from '../../components/ui/Button'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import Avatar from '../../components/ui/Avatar'
 import { HERO, WHAT_IT_IS, TEAM, VALUES, DETAILS, CTA } from '../../content/about'
 
-// /about — about.md §3. Two-column split (5/7) preserved from the source
-// spec, sections separated by hairlines. Static: no auth, no Supabase.
+// /about — about.md §3. Left-aligned one-column hero (DESIGN.md §9, owner
+// pick 2026-12-12); the sections below keep the two-column split (5/7),
+// separated by hairlines. Static: no auth, no Supabase.
 // Head meta comes from the route registry via MarketingLayout once wired.
 
 const SECTION = 'page-container'
@@ -14,19 +15,7 @@ const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] t
 export default function AboutPage() {
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-16`}>
-        <div className={SPLIT}>
-          <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight">
-            {HERO.heading}
-          </h1>
-          <div>
-            <p className="text-mk-lead text-[var(--text-secondary)] mb-6">{HERO.subhead}</p>
-            <Button asChild size="cta">
-              <Link to={HERO.cta.to}>{HERO.cta.label}</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <MarketingHero align="left" size="title" title={HERO.heading} lead={HERO.subhead} actions={[HERO.cta]} />
 
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <div className={SPLIT}>
@@ -99,25 +88,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
-        <div className={`${SECTION} py-24 text-center max-w-2xl`}>
-          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-3">
-            {CTA.heading}
-          </h2>
-          <p className="text-[var(--text-secondary)] mb-8">{CTA.body}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <Button asChild size="cta">
-              <Link to={CTA.primary.to}>{CTA.primary.label}</Link>
-            </Button>
-            <Link
-              to={CTA.secondary.to}
-              className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
-            >
-              {CTA.secondary.label} →
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingCta title={CTA.heading} lead={CTA.body} primary={CTA.primary} secondary={CTA.secondary} />
     </>
   )
 }

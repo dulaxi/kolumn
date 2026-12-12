@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Article, Bug } from '@phosphor-icons/react'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import SegmentedControl from '../../components/ui/SegmentedControl'
 import ChangelogEntryRow from '../../components/changelog/ChangelogEntryRow'
 import { CHANGELOG_ENTRIES, CHANGELOG_TAGS, changelogMonthGroups } from '../../content/changelog'
@@ -30,18 +32,13 @@ export default function ChangelogPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-8`}>
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
-          <div>
-            <h1 className="font-heading font-[425] text-mk-title tracking-tight text-[var(--text-primary)] mb-3">
-              Changelog
-            </h1>
-            <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl">
-              Every change you&rsquo;d notice, dated and tagged. No version numbers — Kolumn is a web app; the version
-              you have is the one that&rsquo;s live.
-            </p>
-          </div>
-          <dl className="font-mono text-caption lg:w-[360px] shrink-0 flex flex-col">
+      <MarketingHero
+        align="left"
+        size="title"
+        title="Changelog"
+        lead="Every change you’d notice, dated and tagged. No version numbers — Kolumn is a web app; the version you have is the one that’s live."
+        aside={
+          <dl className="font-mono text-caption lg:w-90 flex flex-col">
             <div className="flex items-center justify-between gap-4 py-2.5 border-t border-[var(--border-subtle)]">
               <dt className="flex items-center gap-2 text-[var(--text-primary)]"><Article size={14} /> Longer write-ups</dt>
               <dd className="text-[var(--text-muted)]">/blog</dd>
@@ -51,8 +48,8 @@ export default function ChangelogPage() {
               <dd className="text-[var(--text-muted)]">/security</dd>
             </div>
           </dl>
-        </div>
-      </section>
+        }
+      />
 
       <section className={`${SECTION} py-10 border-b border-[var(--border-subtle)]`}>
         <p className="font-mono text-caption text-[var(--text-muted)] mb-4">Latest</p>
@@ -79,6 +76,13 @@ export default function ChangelogPage() {
           )}
         </div>
       </section>
+
+      <ClosingCta
+        title="See it on a board."
+        lead="Everything above is live now. Open a board and try the latest."
+        primary={{ label: 'Start free', to: '/onboarding' }}
+        secondary={{ label: 'Read the blog', to: '/blog' }}
+      />
     </>
   )
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CaretRight, FileText, Sparkle, Kanban, ChatCircleDots, Cube, CreditCard, LockKey } from '@phosphor-icons/react'
-import Button from '../../components/ui/Button'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import { SUPPORT_CATEGORIES, SUPPORT_CONTACT, popularArticles } from '../../content/support'
 
 // /support — the help-centre hub. Spec: docs/superpowers/specs/marketing/support.md §3.
@@ -24,14 +25,11 @@ export default function SupportPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-10`}>
-        <h1 className="font-heading font-[425] text-mk-display text-[var(--text-primary)] tracking-tight mb-4 max-w-xl">
-          How can we help?
-        </h1>
-        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl leading-relaxed">
-          Answers about boards, cards, the AI pill and chat, workspaces, billing, and your data.
-        </p>
-      </section>
+      <MarketingHero
+        align="left"
+        title="How can we help?"
+        lead="Answers about boards, cards, the AI pill and chat, workspaces, billing, and your data."
+      />
 
       {popular.length > 0 && (
         <section className={`${SECTION} pb-16`}>
@@ -102,25 +100,12 @@ export default function SupportPage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pb-(--section-gap)`}>
-        <div className="max-w-[812px] rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex-1">
-            <h2 className="text-reading font-medium text-[var(--text-primary)] mb-1">Didn&rsquo;t find it?</h2>
-            <p className="text-body text-[var(--text-secondary)]">Write to us and a person answers.</p>
-          </div>
-          <div className="flex items-center gap-4 shrink-0">
-            <Button asChild variant="secondary" size="marketing">
-              <a href={`mailto:${SUPPORT_CONTACT}`}>Email support</a>
-            </Button>
-            <Link
-              to="/status"
-              className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
-            >
-              Check status
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingCta
+        title="Didn’t find it?"
+        lead="Write to us and a person answers."
+        primary={{ label: 'Email support', href: `mailto:${SUPPORT_CONTACT}` }}
+        secondary={{ label: 'Check status', to: '/status' }}
+      />
     </>
   )
 }

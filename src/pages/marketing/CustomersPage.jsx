@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import Button from '../../components/ui/Button'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import ScenarioTag from '../../components/customers/ScenarioTag'
 import BoardPreview from '../../components/customers/BoardPreview'
 import StoryCard from '../../components/customers/StoryCard'
@@ -20,28 +22,16 @@ export default function CustomersPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-16`}>
-        <div className="grid lg:grid-cols-[1fr_320px] gap-12 items-start">
-          <div className="min-w-0">
-            <h1 className="font-heading font-[425] text-mk-display tracking-tight text-[var(--text-primary)] max-w-[640px] mb-5">
-              How people run their work on Kolumn
-            </h1>
-            <p className="text-mk-lead text-[var(--text-secondary)] max-w-[560px] mb-8">
-              Kolumn is young and we don&rsquo;t have customer logos to show you yet. What we have are four worked
-              scenarios — the kinds of teams the product is built for, written out board by board. When real teams
-              let us tell their story, they&rsquo;ll appear here first.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="cta">
-                <Link to="/onboarding">Start free</Link>
-              </Button>
-              <Button asChild variant="ghost" size="cta">
-                <Link to="/pricing">See pricing</Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="min-w-0">
+      <MarketingHero
+        align="left"
+        title="How people run their work on Kolumn"
+        lead="Kolumn is young and we don’t have customer logos to show you yet. What we have are four worked scenarios — the kinds of teams the product is built for, written out board by board. When real teams let us tell their story, they’ll appear here first."
+        actions={[
+          { label: 'Start free', to: '/onboarding' },
+          { label: 'See pricing', to: '/pricing' },
+        ]}
+        aside={
+          <div className="lg:w-80">
             <h2 className="sr-only">Featured scenario</h2>
             <Link
               to={`/customers/${featured.slug}`}
@@ -61,8 +51,8 @@ export default function CustomersPage() {
               </div>
             </Link>
           </div>
-        </div>
-      </section>
+        }
+      />
 
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-1">
@@ -95,20 +85,11 @@ export default function CustomersPage() {
         </div>
       </section>
 
-      <section className="border-t border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
-        <div className={`${SECTION} py-20 text-center`}>
-          <h2 className="font-heading font-[425] text-mk-section tracking-tight text-[var(--text-primary)] max-w-[720px] mx-auto mb-3">
-            Try it on a board of your own
-          </h2>
-          <p className="text-mk-lead text-[var(--text-secondary)] mb-8">
-            Free tier, no card, a board in under a minute. Type the first three tasks into the pill and see what it
-            does with them.
-          </p>
-          <Button asChild size="cta">
-            <Link to="/onboarding">Start free</Link>
-          </Button>
-        </div>
-      </section>
+      <ClosingCta
+        title="Try it on a board of your own"
+        lead="Free tier, no card, a board in under a minute. Type the first three tasks into the pill and see what it does with them."
+        primary={{ label: 'Start free', to: '/onboarding' }}
+      />
     </>
   )
 }

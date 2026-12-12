@@ -1,3 +1,5 @@
+import MarketingHero from '../../components/marketing/MarketingHero'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import TutorialCard from '../../components/tutorials/TutorialCard'
 import { TUTORIAL_TOPICS, tutorialsByTopic } from '../../content/tutorials'
 
@@ -10,13 +12,11 @@ const SECTION = 'page-container'
 export default function TutorialsPage() {
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-12`}>
-        <h1 className="font-heading font-[425] text-mk-display tracking-tight text-[var(--text-primary)] mb-4">Tutorials</h1>
-        <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-          Short guides to the parts of Kolumn worth learning on purpose. Most take under ten minutes. Each one ends
-          with something on your board.
-        </p>
-      </section>
+      <MarketingHero
+        align="left"
+        title="Tutorials"
+        lead="Short guides to the parts of Kolumn worth learning on purpose. Most take under ten minutes. Each one ends with something on your board."
+      />
 
       {TUTORIAL_TOPICS.map((topic) => {
         const items = tutorialsByTopic(topic.id)
@@ -33,7 +33,12 @@ export default function TutorialsPage() {
         )
       })}
 
-      <div className="pb-8" />
+      <ClosingCta
+        title="Follow along on a board of your own."
+        lead="Open a board in another tab and keep this page beside it."
+        primary={{ label: 'Start free', to: '/onboarding' }}
+        secondary={{ label: 'Browse help articles', to: '/support' }}
+      />
     </>
   )
 }

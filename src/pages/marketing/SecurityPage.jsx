@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom'
 import { ShieldCheck, UsersThree, Brain, Export, Key, LockKey, Cloud } from '@phosphor-icons/react'
-import Button from '../../components/ui/Button'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import FaqItem from '../../components/marketing/FaqItem'
 import {
   HERO,
@@ -33,20 +33,7 @@ export default function SecurityPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-16`}>
-        <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight mb-4">
-          {HERO.heading}
-        </h1>
-        <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-8">{HERO.subhead}</p>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild size="cta">
-            <a href={HERO.primary.href}>{HERO.primary.label}</a>
-          </Button>
-          <Button asChild variant="secondary" size="cta">
-            <Link to={HERO.secondary.to}>{HERO.secondary.label}</Link>
-          </Button>
-        </div>
-      </section>
+      <MarketingHero align="left" size="title" title={HERO.heading} lead={HERO.subhead} actions={[HERO.primary, HERO.secondary]} />
 
       <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
         <h2 className="sr-only">{AT_A_GLANCE.heading}</h2>
@@ -132,25 +119,7 @@ export default function SecurityPage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
-        <div className={`${SECTION} py-24 text-center max-w-2xl`}>
-          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-3">
-            {CTA.heading}
-          </h2>
-          <p className="text-[var(--text-secondary)] mb-8">{CTA.body}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <Button asChild size="cta">
-              <a href={CTA.primary.href}>{CTA.primary.label}</a>
-            </Button>
-            <Link
-              to={CTA.secondary.to}
-              className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
-            >
-              {CTA.secondary.label} →
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingCta title={CTA.heading} lead={CTA.body} primary={CTA.primary} secondary={CTA.secondary} />
     </>
   )
 }
