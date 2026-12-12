@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { nanoid } from 'nanoid'
-import { DotsSixVertical, DotsThree, Gauge, Pencil, Plus, Trash } from '@phosphor-icons/react'
+import { DotsThree, Gauge, Pencil, Plus, Trash } from '@phosphor-icons/react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useBoardStore } from '../../store/boardStore'
@@ -44,7 +44,7 @@ function sortCards(cards, sortBy) {
   })
 }
 
-export default function Column({ column, boardId, onCardClick, onCreateCard, onCompleteCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy, dragHandleProps, ghosts = [], ghostInfo }) {
+export default function Column({ column, boardId, onCardClick, onCreateCard, onCompleteCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy, ghosts = [], ghostInfo }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [isRenaming, setIsRenaming] = useState(false)
@@ -171,15 +171,6 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
       {/* Header */}
       <div className="flex items-center justify-between px-0.5 pb-3">
         <div className="flex items-baseline gap-2">
-          {dragHandleProps && (
-            <button
-              {...dragHandleProps}
-              className="cursor-grab active:cursor-grabbing text-[var(--text-secondary)] hover:text-[var(--text-primary)] -ml-1 touch-none"
-              aria-label="Drag to reorder column"
-            >
-              <DotsSixVertical className="w-4 h-4" />
-            </button>
-          )}
           {isRenaming ? (
             <input
               ref={renameRef}

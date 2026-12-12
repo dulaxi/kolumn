@@ -82,30 +82,6 @@ export const createColumnsSlice = (set, get) => ({
     }
   },
 
-  reorderColumns: async (boardId, orderedIds) => {
-    // Optimistic: update positions locally
-    const prevColumns = { ...get().columns }
-    set((s) => {
-      const columns = { ...s.columns }
-      orderedIds.forEach((id, idx) => {
-        if (columns[id]) columns[id] = { ...columns[id], position: idx }
-      })
-      return { columns }
-    })
-
-    // Persist each column's new position
-    const updates = orderedIds.map((id, idx) =>
-      supabase.from('columns').update({ position: idx }).eq('id', id)
-    )
-    const results = await Promise.all(updates)
-    const failed = results.some((r) => r.error)
-    if (failed) {
-      logError('Failed to reorder columns')
-      set({ columns: prevColumns })
-      showToast.error('Failed to reorder sections')
-    }
-  },
-
   deleteColumn: async (boardId, columnId) => {
     const state = get()
     const prevColumn = state.columns[columnId]

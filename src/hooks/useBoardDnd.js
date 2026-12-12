@@ -7,7 +7,6 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { arrayMove } from '@dnd-kit/sortable'
 import { useBoardStore } from '../store/boardStore'
 import { useGhostHoverStore } from '../store/ghostHoverStore'
 import { useComposerContext } from '../store/composerContext'
@@ -42,7 +41,7 @@ function swallowReplayedMouseDown() {
  * Drag-and-drop coordination for the kanban surface.
  *
  * Owns:
- *   - active card / column tracking (which item is being dragged)
+ *   - active card tracking (which card is being dragged)
  *   - sensor configuration (mouse with a 5px distance, touch with a hold delay)
  *   - collision detection (pointer-first; falls back to rect for column hits)
  *   - drag-start / drag-over / drag-end / drag-cancel handlers
@@ -60,9 +59,8 @@ function swallowReplayedMouseDown() {
  * Returns the props needed by <DndContext> plus the active-card state
  * needed by <DragOverlay>.
  */
-export function useBoardDnd({ boardId, boardColumns }) {
+export function useBoardDnd({ boardId }) {
   const [activeCardId, setActiveCardId] = useState(null)
-  const [activeColumnId, setActiveColumnId] = useState(null)
   const affectedCardsRef = useRef(new Set())
   const dragOriginRef = useRef(null)
   const isMobile = useIsMobile()
@@ -72,7 +70,6 @@ export function useBoardDnd({ boardId, boardColumns }) {
   const persistCardPositions = useBoardStore((s) => s.persistCardPositions)
   const setDragging = useBoardStore((s) => s.setDragging)
   const logCardMove = useBoardStore((s) => s.logCardMove)
-  const reorderColumns = useBoardStore((s) => s.reorderColumns)
 
   // Both, always: a mouse drags after 5px of movement, a finger after a
   // 200ms hold (so a quick swipe still scrolls, and a still hold-and-lift is
@@ -83,12 +80,11 @@ export function useBoardDnd({ boardId, boardColumns }) {
   const sensors = useSensors(mouseSensor, touchSensor)
 
   const collisionDetection = useCallback((args) => {
-    if (activeColumnId) return pointerWithin(args)
     const pointerCollisions = pointerWithin(args)
     if (pointerCollisions.length > 0) return pointerCollisions
     // The composer bar only takes a drop with the pointer inside it.
     return rectIntersection({ ...args, droppableContainers: args.droppableContainers.filter((c) => c.id !== COMPOSER_DROP) })
-  }, [activeColumnId])
+  }, [])
 
   const getColumns = useCallback(() => {
     const state = useBoardStore.getState()
@@ -113,12 +109,6 @@ export function useBoardDnd({ boardId, boardColumns }) {
   const handleDragStart = useCallback((event) => {
     const id = event.active.id
     const state = useBoardStore.getState()
-
-    if (state.columns[id]) {
-      setActiveColumnId(id)
-      return
-    }
-
     const card = state.cards[id]
     dragOriginRef.current = card
       ? { cardId: id, columnId: card.column_id, position: card.position, index: getColumnCards(card.column_id).findIndex((c) => c.id === id) }
@@ -132,7 +122,6 @@ export function useBoardDnd({ boardId, boardColumns }) {
   const handleDragOver = useCallback((event) => {
     const { active, over } = event
     if (!over) return
-    if (activeColumnId) return // column drags handled in dragEnd
 
     const activeId = active.id
     const overId = over.id
@@ -156,11 +145,10 @@ export function useBoardDnd({ boardId, boardColumns }) {
     toCards.forEach((c) => affectedCardsRef.current.add(c.id))
 
     moveCardLocal(boardId, fromColumn.id, toColumn.id, fromIndex, toIndex)
-  }, [boardId, activeColumnId, getColumns, findCol, getColumnCards, moveCardLocal])
+  }, [boardId, getColumns, findCol, getColumnCards, moveCardLocal])
 
   const handleDragCancel = useCallback(() => {
     setActiveCardId(null)
-    setActiveColumnId(null)
     setDragging(false)
     affectedCardsRef.current = new Set()
     dragOriginRef.current = null
@@ -170,20 +158,6 @@ export function useBoardDnd({ boardId, boardColumns }) {
     const { active, over } = event
     setActiveCardId(null)
     setDragging(false)
-
-    // Column drag end
-    if (activeColumnId) {
-      setActiveColumnId(null)
-      if (over && active.id !== over.id) {
-        const colIds = boardColumns.map((c) => c.id)
-        const oldIdx = colIds.indexOf(active.id)
-        const newIdx = colIds.indexOf(over.id)
-        if (oldIdx !== -1 && newIdx !== -1) {
-          reorderColumns(boardId, arrayMove(colIds, oldIdx, newIdx))
-        }
-      }
-      return
-    }
 
     // Long press on touch: the TouchSensor picked the card up after its hold
     // delay, but the finger was lifted without moving it. That is a phone's
@@ -265,7 +239,7 @@ export function useBoardDnd({ boardId, boardColumns }) {
 
     persistCardPositions([...affectedCardsRef.current], { movedCrossColumn })
     affectedCardsRef.current = new Set()
-  }, [boardId, activeColumnId, boardColumns, reorderColumns, getColumns, findCol, getColumnCards, moveCardLocal, persistCardPositions, setDragging, logCardMove])
+  }, [boardId, getColumns, findCol, getColumnCards, moveCardLocal, persistCardPositions, setDragging, logCardMove])
 
   const dndContextProps = useMemo(() => ({
     sensors,
