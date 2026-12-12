@@ -40,7 +40,7 @@ describe('registry', () => {
   })
 
   it('every live name is registered', () => {
-    expect(LIVE_ANIMATIONS).toHaveLength(23)
+    expect(LIVE_ANIMATIONS).toHaveLength(24)
     for (const name of LIVE_ANIMATIONS) expect(ANIMATIONS[name], name).toBeDefined()
     expect(ANIMATIONS.idle).toBeDefined()
   })

@@ -177,7 +177,8 @@ export default function ProjectsPage() {
               <EmptyState icon={Archive} title="No archived projects" />
             ) : (
               <EmptyState
-                icon={FolderSimple}
+                klay="folder"
+                klayLabel="Klay filling a project folder"
                 title="No projects yet"
                 body="Boards, chats and the context they share."
                 action={<Button onClick={openCreate}><Plus size={16} />New project</Button>}
