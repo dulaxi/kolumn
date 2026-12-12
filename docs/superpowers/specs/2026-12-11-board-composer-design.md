@@ -121,3 +121,53 @@ now, it is the AI rework itself and several times the size.
 
 **Not in this build:** slash tools, @ mentions, live preview, the answer,
 working rings, drag-into-bar, Klay, scope/mode pickers, connectors, voice.
+
+## Full front end (approved 2026-12-11, second build)
+
+After the first build the owner asked for **all of the saved front-end
+design**, AI-shaped parts included, built on the front end with today's
+agent (`runPillLoop`) and no AI rework. Nothing is a dead button.
+
+**Works fully:**
+
+- **Tools menu** [`tools`] — Organize (`/sort` `/group` `/tidy`), Plan
+  (`/week` `/breakdown` `/triage`), Report (`/standup` `/today`), icons and
+  hints as in the mockup. Picking one puts its blue `/command` in the bar.
+- **Slash commands** [`slash`] — `/` turns the text blue mono and filters the
+  tools in a panel above the bar; ↑↓ choose, Tab fills in, Enter runs.
+- **Commands with blanks** [`cmd`] — e.g. "/sort To do ⌄ by Due date ⌄" with
+  real pickers. Running sends the filled command to today's agent as a
+  written request.
+- **Your own tools** [`mytools`] — "Create a tool" (name, `/command`, prompt),
+  stored with the user's settings, listed under "Your tools".
+- **@ mentions** [`mention`] — cards, people, sections; cards become inline
+  mauve tokens, people/sections plain tokens; the request includes them.
+- **Context in the bar** [`selection`, `drag`, `connectors`] — selected cards
+  as mauve chips in the bar; dragging a card onto the bar (dashed blue drop
+  target) adds it; attached files as chips.
+- **Working** [`working`, `klay`] — command token + LetterWave + Stop, with
+  PixelKlay in the bar. Stop ends the wait and ignores the reply.
+- **Voice** [`voice`] — the browser's speech recognition: waveform, live
+  transcript, X / ✓. Hidden where the browser has none.
+- **Files** — "Add files or photos" uploads to the board's context through the
+  projects context-file code and shows a chip.
+- **Smart placeholder** [`hint`] — suggests a command from the board itself
+  ("try /triage · 1 card is overdue") with `⌘ J`.
+- **Scope and mode pickers** [`scope`, `mode`] — This board / Selected cards /
+  All boards; Auto / Ask first. Passed to the agent as part of the request;
+  Ask first shows the preview and waits for a second Enter.
+
+**Front-end versions of AI parts (Claude's calls):**
+
+- **Live preview** [`preview`] — a local matcher for "due this week / today /
+  overdue", "tagged X", "assigned to Y", "in <column>": matching cards go
+  dashed blue with a "N cards" badge, before Enter.
+- **The board is the answer** [`answer`] — the agent's reply shows as one line
+  in the bar (not a toast); cards it names are ringed. No next-step button yet.
+- **Working rings** — cards whose fields change during a run are ringed blue,
+  found by comparing the board to a snapshot taken at the start.
+- **Undo toast** [`toast`] — quick add, bulk menu and AI runs. AI Undo restores
+  the changed fields of changed cards and deletes cards the run created
+  (a card the run deleted cannot be restored yet).
+- **Connectors** — Gmail / Google Drive / Google Calendar in the + menu,
+  marked "Not connected yet"; picking one explains connectors are coming.
