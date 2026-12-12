@@ -98,7 +98,7 @@ export default function TutorialPage({ slug: slugProp }) {
         <div className={`${SECTION} pt-10 pb-12 min-h-[240px] flex flex-col justify-center max-w-[768px]`}>
           <Link
             to="/tutorials"
-            className="font-mono text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors inline-flex items-center gap-1.5 mb-6 w-fit"
+            className="font-mono text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long) inline-flex items-center gap-1.5 mb-6 w-fit"
           >
             <ArrowLeft size={14} /> Tutorials
           </Link>

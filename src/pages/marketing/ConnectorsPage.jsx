@@ -23,7 +23,7 @@ export default function ConnectorsPage() {
     <>
       <section className={`${SECTION} pt-6`}>
         <nav aria-label="Breadcrumb" className="font-mono text-caption text-[var(--text-muted)] flex items-center gap-1.5">
-          <Link to="/" className="hover:text-[var(--text-primary)] transition-colors">
+          <Link to="/" className="hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)">
             Kolumn
           </Link>
           <CaretRight size={12} />
@@ -35,7 +35,7 @@ export default function ConnectorsPage() {
         <h1 className="font-heading font-normal text-mk-display text-[var(--text-primary)] tracking-tight mb-5">
           {HERO.h1}
         </h1>
-        <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed mb-8">{HERO.subhead}</p>
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl mx-auto mb-8">{HERO.subhead}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button asChild variant="primary" size="cta">
             <Link to={HERO.primaryCta.to}>{HERO.primaryCta.label}</Link>
@@ -59,7 +59,7 @@ export default function ConnectorsPage() {
             return (
               <div
                 key={source.id}
-                className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 hover:border-[var(--color-mist)] transition-colors"
+                className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 hover:border-[var(--color-mist)] transition-colors duration-(--dur-hover-long)"
               >
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--surface-raised)] border border-[var(--border-subtle)] mb-4">
                   {Icon && <Icon size={20} weight="regular" className="text-[var(--text-primary)]" />}

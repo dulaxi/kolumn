@@ -148,7 +148,7 @@ function HelpCanvas({ help }) {
 
 export default function SolutionPage({ solution }) {
   const { slug, hero, pains, helpIntro, helps, board, faq, cta } = solution
-  const [activeTab, setActiveTab] = useState(helps[0].tab)
+  const [activeTab, setActiveTab] = useState(helps[0]?.tab)
   const activeHelp = helps.find((h) => h.tab === activeTab) || helps[0]
   const faqItems = [...SHARED_FAQ, ...faq]
   const onboardingHref = `/onboarding?board=${slug}`
@@ -195,7 +195,7 @@ export default function SolutionPage({ solution }) {
       </section>
 
       {/* How Kolumn helps */}
-      <section className={`${SECTION} pb-(--section-gap)`}>
+      {activeHelp && <section className={`${SECTION} pb-(--section-gap)`}>
         <div className="text-center mb-10">
           <h2 className={`${H2} mb-3`}>How Kolumn helps</h2>
           <p className="text-mk-copy text-[var(--text-secondary)] max-w-2xl mx-auto">{helpIntro}</p>
@@ -225,7 +225,7 @@ export default function SolutionPage({ solution }) {
             )}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Example board — columns stay 290px, the app's desktop column width
           (Column.jsx:152), so a card is one size across the marketing site.

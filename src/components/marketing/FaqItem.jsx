@@ -16,6 +16,7 @@ export default function FaqItem({ question, answer, index }) {
   const headerId = `faq-header-${index}`
   return (
     <div className="border-b-[0.5px] border-[var(--border-default)]">
+      <h3>
       <button
         type="button"
         id={headerId}
@@ -24,9 +25,9 @@ export default function FaqItem({ question, answer, index }) {
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between gap-4 py-7 sm:py-8 text-left group cursor-pointer"
       >
-        <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] tracking-tight leading-snug">
+        <span className="font-heading font-[425] text-heading text-[var(--text-primary)] tracking-tight leading-snug">
           {question}
-        </h3>
+        </span>
         <span
           aria-hidden="true"
           className="shrink-0 w-5 h-5 flex items-center justify-center text-[var(--text-primary)]"
@@ -34,10 +35,12 @@ export default function FaqItem({ question, answer, index }) {
           {open ? <Minus size={20} weight="light" /> : <Plus size={20} weight="light" />}
         </span>
       </button>
+      </h3>
       <div
         id={panelId}
         role="region"
         aria-labelledby={headerId}
+        inert={!open}
         className={`grid transition-[grid-template-rows] duration-(--dur-expand) ease-decelerate ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">

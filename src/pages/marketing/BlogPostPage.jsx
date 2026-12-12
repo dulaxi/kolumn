@@ -42,7 +42,7 @@ export default function BlogPostPage({ slug: slugProp }) {
         <div className={`${SECTION} pt-14 pb-10 max-w-[720px] mx-auto`}>
           <Link
             to="/blog"
-            className="font-mono text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors inline-flex items-center gap-1.5 mb-6 w-fit"
+            className="font-mono text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long) inline-flex items-center gap-1.5 mb-6 w-fit"
           >
             <ArrowLeft size={14} /> Blog
           </Link>

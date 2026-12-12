@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowSquareOut } from '@phosphor-icons/react'
 import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
 import DynamicIcon from '../../components/board/DynamicIcon'
 import FaqItem from '../../components/marketing/FaqItem'
 import { PRICING } from '../../content/pricing'
@@ -160,8 +161,8 @@ export default function ComparisonPage({ comparison }) {
       </section>
 
       {/* Sources */}
-      <section className={`${SECTION} py-(--section-gap)`}>
-        <div className="max-w-3xl mx-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6">
+      {competitorClaims?.length > 0 && <section className={`${SECTION} py-(--section-gap)`}>
+        <Card padding="lg" className="max-w-3xl mx-auto bg-[var(--surface-raised)]">
           <h2 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1">Sources</h2>
           <p className="text-mk-copy text-[var(--text-secondary)] mb-4">
             Every claim about {name} above is checked against one of these pages. {name} ships changes continuously —
@@ -184,8 +185,8 @@ export default function ComparisonPage({ comparison }) {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+        </Card>
+      </section>}
 
       {/* CTA band */}
       <section className={`${SECTION} pb-(--section-gap)`}>

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { CaretRight, Columns, Cards, Tag } from '@phosphor-icons/react'
 import Button from '../../components/ui/Button'
+import NotFoundState from '../../components/ui/NotFoundState'
 import FaqItem from '../../components/marketing/FaqItem'
 import TemplateIcon from '../../components/templates/TemplateIcon'
 import TemplateTile from '../../components/templates/TemplateTile'
@@ -23,13 +24,13 @@ export default function TemplatePage({ slug: slugProp }) {
 
   if (!template) {
     return (
-      <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
-        <h1 className="font-heading font-[425] text-hero text-[var(--text-primary)] mb-3">Template not found</h1>
-        <p className="text-[var(--text-secondary)] mb-6">That template doesn&rsquo;t exist, or the link is wrong.</p>
-        <Button asChild size="cta">
-          <Link to="/templates">Back to all templates</Link>
-        </Button>
-      </section>
+      <NotFoundState
+        size="page"
+        title="Template not found"
+        body="That template doesn't exist, or the link is wrong."
+        actions={[{ label: 'Back to all templates', to: '/templates' }]}
+        className="pt-(--hero-top) pb-24"
+      />
     )
   }
 
@@ -40,7 +41,7 @@ export default function TemplatePage({ slug: slugProp }) {
     <>
       <section className={`${SECTION} pt-10`}>
         <nav aria-label="Breadcrumb" className="font-mono text-caption text-[var(--text-muted)] flex items-center gap-1.5">
-          <Link to="/templates" className="hover:text-[var(--text-primary)] transition-colors">
+          <Link to="/templates" className="hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)">
             Templates
           </Link>
           <CaretRight size={12} />
@@ -92,7 +93,7 @@ export default function TemplatePage({ slug: slugProp }) {
             <ul className="flex flex-col gap-2">
               {template.columns.map((col, i) => (
                 <li key={col.title} className="text-prose text-[var(--text-secondary)] leading-relaxed">
-                  <span className="text-[var(--text-primary)] font-medium">{col.title}</span> — {template.columnNotes[i]}
+                  <span className="text-[var(--text-primary)] font-medium">{col.title}</span> {template.columnNotes[i] && <> — {template.columnNotes[i]}</>}
                 </li>
               ))}
             </ul>

@@ -78,7 +78,7 @@ export default function CareersPage() {
                 <a
                   key={role.slug}
                   href={role.href}
-                  className="flex items-center justify-between gap-4 py-4 px-5 min-h-[72px] hover:bg-[var(--fill-ghost-hover)] transition-colors"
+                  className="flex items-center justify-between gap-4 py-4 px-5 min-h-[72px] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-(--dur-hover-long)"
                 >
                   <div>
                     <h3 className="text-reading font-semibold text-[var(--text-primary)]">{role.title}</h3>

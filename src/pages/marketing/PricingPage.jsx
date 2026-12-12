@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
 import PlanGrid from '../../components/marketing/PlanGrid'
 import CompareTable from '../../components/marketing/CompareTable'
 import FaqItem from '../../components/marketing/FaqItem'
@@ -21,7 +22,7 @@ export default function PricingPage() {
         <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight mb-4">
           {hero.heading}
         </h1>
-        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">{hero.subhead}</p>
+        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl mx-auto">{hero.subhead}</p>
       </section>
 
       <section className="page-container pb-(--section-gap)">
@@ -41,7 +42,7 @@ export default function PricingPage() {
       </section>
 
       <section className={`${SECTION} pb-(--section-gap)`}>
-        <div className="max-w-3xl mx-auto rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+        <Card padding="lg" className="max-w-3xl mx-auto bg-[var(--surface-raised)] flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
             <h2 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1">{reassurance.heading}</h2>
             <p className="text-mk-copy text-[var(--text-secondary)]">{reassurance.body}</p>
@@ -49,7 +50,7 @@ export default function PricingPage() {
           <Button asChild size="marketing" className="shrink-0">
             <Link to={reassurance.cta.to}>{reassurance.cta.label}</Link>
           </Button>
-        </div>
+        </Card>
       </section>
 
       <section className={`${SECTION} band py-(--section-gap)`}>

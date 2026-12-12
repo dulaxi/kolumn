@@ -73,7 +73,7 @@ export default function SupportArticlePage({ slug: slugProp }) {
     <>
       <section className={`${SECTION} pt-10`}>
         <nav aria-label="Breadcrumb" className="font-mono text-caption text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
-          <Link to="/support" className="hover:text-[var(--text-primary)] transition-colors">Support</Link>
+          <Link to="/support" className="hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)">Support</Link>
           <CaretRight size={12} />
           <span>{category.label}</span>
           <CaretRight size={12} />
@@ -118,7 +118,7 @@ export default function SupportArticlePage({ slug: slugProp }) {
                 <Link
                   key={rel.slug}
                   to={`/support/${rel.slug}`}
-                  className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors -mx-2 px-2 rounded-lg"
+                  className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-(--dur-hover-long) -mx-2 px-2 rounded-lg"
                 >
                   {rel.title}
                   <FileText size={18} className="shrink-0 text-[var(--text-muted)]" />

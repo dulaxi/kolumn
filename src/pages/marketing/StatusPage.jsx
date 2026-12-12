@@ -70,7 +70,7 @@ export default function StatusPage() {
 
       <section className={`${SECTION} pb-16`}>
         <div className="max-w-[850px] border-t border-[var(--border-subtle)] pt-4 flex items-center justify-between gap-4 text-body text-[var(--text-muted)]">
-          <Link to="/support" className="hover:text-[var(--text-primary)] transition-colors">
+          <Link to="/support" className="hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)">
             Something else wrong? Visit support
           </Link>
           <span className="font-mono text-caption">No status provider connected</span>

@@ -41,7 +41,7 @@ export default function SupportPage() {
               <Link
                 key={article.slug}
                 to={`/support/${article.slug}`}
-                className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors -mx-2 px-2 rounded-lg"
+                className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-(--dur-hover-long) -mx-2 px-2 rounded-lg"
               >
                 {article.title}
                 <FileText size={18} className="shrink-0 text-[var(--text-muted)]" />
@@ -58,7 +58,7 @@ export default function SupportPage() {
             <Link
               key={category.slug}
               to={`/support/${category.articles[0].slug}`}
-              className="flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] hover:bg-[var(--surface-raised)] transition-colors overflow-hidden"
+              className="flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] hover:bg-[var(--surface-raised)] transition-colors duration-(--dur-hover-long) overflow-hidden"
             >
               <div className="h-14 flex items-center px-5 border-b border-[var(--border-subtle)]">
                 <CategoryIcon name={category.icon} />
@@ -89,7 +89,7 @@ export default function SupportPage() {
                   <li key={article.slug}>
                     <Link
                       to={`/support/${article.slug}`}
-                      className="flex items-center gap-1.5 py-1.5 text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="flex items-center gap-1.5 py-1.5 text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)"
                     >
                       <CaretRight size={12} className="shrink-0 text-[var(--text-muted)]" />
                       {article.title}

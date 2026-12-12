@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams, Navigate } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
   Sparkle, ChatCircle, Cube, Stack, ArrowsClockwise, MagnifyingGlass,
   Plus, ArrowsLeftRight, PencilSimple, CheckCircle, ListChecks, Columns,
@@ -15,7 +15,7 @@ import { FEATURE_PAGES } from '../../content/features'
 // docs/superpowers/specs/marketing/feature-page.md §3 for the template this
 // follows: Hero → How it works → Try it → What it can do → Plans → FAQ →
 // Sibling banner → Closing band. Section order and copy come entirely from
-// FEATURE_PAGES[slug]; unknown slugs fall back to the hub.
+// FEATURE_PAGES[slug]; unknown slugs never reach here (routes are literal per slug).
 
 const SECTION = 'page-container'
 const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight text-center'
@@ -43,7 +43,7 @@ function Hero({ hero }) {
       <h1 className="font-heading font-[300] text-mk-title tracking-tight text-[var(--text-primary)] max-w-3xl mx-auto mb-5">
         {hero.h1}
       </h1>
-      <p className="text-mk-lead leading-8 text-[var(--text-secondary)] max-w-[700px] mx-auto mb-8">
+      <p className="text-mk-lead text-[var(--text-secondary)] max-w-[700px] mx-auto mb-8">
         {hero.subhead}
       </p>
       <div className="flex flex-col items-center gap-3 mb-14">
@@ -127,8 +127,9 @@ function HowItWorks({ rows }) {
 }
 
 function TryIt({ tabs, slug }) {
-  const [active, setActive] = useState(tabs[0].key)
-  const tab = tabs.find((t) => t.key === active) || tabs[0]
+  const [active, setActive] = useState(tabs?.[0]?.key)
+  const tab = tabs?.find((t) => t.key === active) || tabs?.[0]
+  if (!tab) return null
   return (
     <section className={`${SECTION} pb-(--section-gap)`}>
       <h2 className={`${H2} mb-8`}>Try it</h2>
@@ -162,6 +163,7 @@ function TryIt({ tabs, slug }) {
 }
 
 function WhatItCanDo({ grid }) {
+  if (!grid?.length) return null
   return (
     <section className={`${SECTION} pb-(--section-gap)`}>
       <h2 className={`${H2} mb-12`}>What it can do</h2>
@@ -179,11 +181,13 @@ function WhatItCanDo({ grid }) {
 }
 
 function Plans({ plans }) {
+  const rows = [plans?.free, plans?.pro].filter(Boolean)
+  if (rows.length === 0) return null
   return (
     <section className={`${SECTION} pb-(--section-gap)`}>
       <h2 className={`${H2} mb-12`}>Plans</h2>
       <div className="max-w-3xl mx-auto divide-y divide-[var(--border-subtle)]">
-        {[plans.free, plans.pro].map((plan) => (
+        {rows.map((plan) => (
           <div key={plan.name} className="py-6 grid sm:grid-cols-[18rem_1fr] gap-3 sm:gap-8 items-start">
             <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] flex items-center gap-2">
               <Check size={18} weight="bold" className="text-[var(--accent-lime-dark)]" />
@@ -228,6 +232,7 @@ function Faq({ faq }) {
 }
 
 function SiblingBanner({ sibling }) {
+  if (!sibling) return null
   return (
     <section className={`${SECTION} py-(--section-gap)`}>
       <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -255,7 +260,7 @@ function ClosingBand({ closing }) {
         </h2>
         <Link
           to={closing.cta.to}
-          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-reading bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
+          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-reading bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors duration-(--dur-hover-long)"
         >
           {closing.cta.label}
         </Link>
@@ -269,7 +274,7 @@ export default function FeaturePage({ slug: slugProp }) {
   const slug = slugProp || params.slug
   const page = FEATURE_PAGES[slug]
 
-  if (!page) return <Navigate to="/features" replace />
+  if (!page) return null
 
   return (
     <>

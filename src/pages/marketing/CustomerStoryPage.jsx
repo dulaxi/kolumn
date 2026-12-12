@@ -40,7 +40,7 @@ export default function CustomerStoryPage({ slug: slugProp }) {
     <>
       <section className={`${SECTION} pt-16 text-center`}>
         <nav aria-label="Breadcrumb" className="font-mono text-caption text-[var(--text-muted)] mb-6">
-          <Link to="/customers" className="hover:text-[var(--text-primary)] transition-colors">Customers</Link>
+          <Link to="/customers" className="hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)">Customers</Link>
           <span className="mx-1.5">/</span>
           <span className="text-[var(--text-primary)]">{story.name}</span>
         </nav>
