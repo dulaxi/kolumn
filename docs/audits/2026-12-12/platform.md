@@ -22,3 +22,12 @@
 **P1. Unindexed foreign keys:** chat_messages.user_id and notes.user_id. info. 15 indexes have never been used; that's expected while the app has little traffic, so leave them.
 
 Scope note (owner, 2026-12-12): no AI fixes in this pass. Skip the chat edge function, chat usage/quota, the agent loop, the chat UI and the composer's ask path.
+
+**S6. The signup trigger `create_getting_started_board` has failed silently since 2026-04-04.** low. CONFIRMED (found while applying S2/S3)
+- The last "Getting Started" board is from April; 116 users since have none. The client's `seedOnboardingBoard` makes the "Welcome" board instead.
+- The trigger catches every error and logs it, so each signup runs a doomed insert.
+- Fix: drop the trigger (`on_auth_user_created_getting_started`) and the function. Owner call, since it's on the live DB.
+
+**Applied 2026-12-12 (owner's go-ahead):** `supabase/migrations/2026-12-12-lock-rpc-functions.sql` (S2, S3).
+- Checked over REST: anon gets 42501 on next_task_number and leave_board; a member's own board counts 1, 2; another user's board is untouched; an anon select on boards still returns [] rather than an error.
+- The get_my_* helpers keep their anon grant, because `public`-role RLS policies call them.
