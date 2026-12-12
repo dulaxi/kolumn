@@ -625,7 +625,7 @@ html, body {
   transition: scrollbar-color 0.2s ease;
 }
 .subtle-scrollbar:hover {
-  scrollbar-color: rgba(140, 140, 130, 0.25) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 .subtle-scrollbar::-webkit-scrollbar {
   width: 10px;
@@ -642,11 +642,11 @@ html, body {
   transition: background-color 0.2s ease;
 }
 .subtle-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(140, 140, 130, 0.25);
+  background-color: var(--scrollbar-thumb);
   background-clip: padding-box;
 }
 .subtle-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(140, 140, 130, 0.4) !important;
+  background-color: var(--scrollbar-thumb-hover) !important;
   background-clip: padding-box;
 }
 

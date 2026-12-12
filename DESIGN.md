@@ -1818,8 +1818,9 @@ page types below).
     `leading-*` overrides of a role in 46 files (`leading-override`; the
     24 that only restated the role's own line height went 2026-12-10, so
     each left is a real override), the dashboard greeting's inline `gap` /
-    `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
-    ghost / slide / stagger timings and phone touch sizes (`css`). Each
+    `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar
+    timing and radius (its thumb is on `--scrollbar-thumb` / `-hover`
+    since 2026-12-12, owner), ghost / slide / stagger timings and phone touch sizes (`css`). Each
     entry says why; clear them as their surfaces are touched.
   - **Landing motion** is settled (2026-12-12, marketing pass): its UI
     motion is on tokens, and what stays allow-listed (`LandingPage`,
