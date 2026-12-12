@@ -75,7 +75,7 @@ export default function CommandForm({ tool, values, columns, cards, onChange, on
                 className={cn(PLAIN_TOKEN, !value && 'text-[var(--text-secondary)]', 'hover:bg-[var(--fill-secondary-hover)] aria-expanded:bg-[var(--fill-secondary-active)] transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--border-focus)]')}
               >
                 {value || EMPTY_LABEL[blank.kind]}
-                <CaretDown size={16} />
+                <CaretDown size={16} aria-hidden="true" className="shrink-0 opacity-60" />
               </button>
             </Menu>
           </span>
