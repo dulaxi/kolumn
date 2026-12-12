@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { makePreviewMatcher } from '../../../lib/composerPreview'
 import { useComposerMarks } from '../../../store/composerMarks'
 
@@ -8,13 +8,12 @@ const NONE = []
 /**
  * The live preview: while `enabled` (a free-text ask, nothing running), the
  * cards the typed request would touch get a 'preview' mark (150 ms after the
- * last keystroke). `count` is how many; `current()` matches the latest text
- * right now (Ask first's Run uses it). Marks clear on empty text, when
+ * last keystroke). `count` is how many cards carry the mark; `current()` matches
+ * the latest text right now while live (Ask first's Run uses it). Marks clear on empty text, when
  * disabled, on a board change and on unmount.
  */
 export default function useLivePreview(boardId, text, enabled, { boardCards, boardColumns, labelsByCard }) {
   const matcher = useMemo(() => makePreviewMatcher(), [])
-  const [shown, setShown] = useState({ text: '', ids: NONE })
   const latest = useRef({})
   latest.current = { boardCards, boardColumns, labelsByCard }
 
@@ -31,7 +30,6 @@ export default function useLivePreview(boardId, text, enabled, { boardCards, boa
       const marks = useComposerMarks.getState()
       marks.clearMarks('preview')
       if (ids.length) marks.setMarks(ids, 'preview')
-      setShown({ text, ids })
     }, PREVIEW_DEBOUNCE_MS)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,8 +41,8 @@ export default function useLivePreview(boardId, text, enabled, { boardCards, boa
   }, [live])
   useEffect(() => () => useComposerMarks.getState().clearMarks('preview'), [boardId])
 
-  return {
-    count: live && shown.text === text ? shown.ids.length : 0,
-    current: () => (text.trim() ? match(text) : NONE),
-  }
+  // The badge counts the marks themselves, so it can never disagree with them.
+  const count = useComposerMarks((s) => Object.values(s.marks).filter((m) => m === 'preview').length)
+
+  return { count, current: () => (live ? match(text) : NONE) }
 }

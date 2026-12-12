@@ -20,6 +20,16 @@ const phrase = (src) => new RegExp(`${BEFORE}${src}${AFTER}`, 'iu')
 export const namesPhrase = (text, words) =>
   Boolean(words?.trim()) && phrase(escapeRe(words.trim()).replace(/\s+/g, '\\s+')).test(text)
 
+// Whether `text` names a column by its bare title ("what's in progress") at
+// least once not as a destination ("move it to In progress"). Checks the text
+// before each match instead of a lookbehind, which older Safari rejects.
+function namedAlone(text, words) {
+  for (const m of text.matchAll(new RegExp(`${BEFORE}${words}${AFTER}`, 'giu'))) {
+    if (!/\b(?:to|into)\s+$/i.test(text.slice(0, m.index))) return true
+  }
+  return false
+}
+
 const DUE_TODAY = phrase('due\\s+today')
 const DUE_TOMORROW = phrase('due\\s+tomorrow')
 const DUE_WEEK = phrase('due\\s+this\\s+week')
@@ -68,7 +78,7 @@ export function matchPreview(text, cards, ctx) {
     // "in To do" names a column; a title that itself starts with "In " (In
     // progress) is also named by the title alone ("what's in progress") unless
     // it is the destination ("move it to In progress").
-    if (phrase(`in\\s+${words}`).test(text) || (/^in\s/i.test(title) && phrase(`(?<!\\b(?:to|into)\\s+)${words}`).test(text))) {
+    if (phrase(`in\\s+${words}`).test(text) || (/^in\s/i.test(title) && namedAlone(text, words))) {
       namedColumns.add(col.id)
     }
   }

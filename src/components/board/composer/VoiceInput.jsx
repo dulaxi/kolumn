@@ -1,4 +1,5 @@
 import { Check, X } from '@phosphor-icons/react'
+import { cn } from '../../../utils/cn'
 import Button from '../../ui/Button'
 
 // The sandbox's 12 bar heights; each bar breathes on its own beat
@@ -6,10 +7,12 @@ import Button from '../../ui/Button'
 const HEIGHTS = [6, 12, 18, 10, 16, 8, 14, 20, 11, 7, 15, 9]
 
 /**
- * The bar while listening: a waveform, the live transcript (final words
- * primary, interim secondary), X to discard and Check to keep it.
+ * The bar while listening (or reviewing what was heard after the session
+ * ended): a waveform, the live transcript (final words primary, interim
+ * secondary), X to discard and Check to keep it.
  */
-export default function VoiceInput({ transcript, interim, onCancel, onDone }) {
+export default function VoiceInput({ live = true, transcript, interim, onCancel, onDone }) {
+  const empty = !transcript && !interim
   return (
     <>
       <div className="flex-1 min-w-0 flex items-center gap-3 pl-1.5 min-h-7">
@@ -17,15 +20,15 @@ export default function VoiceInput({ transcript, interim, onCancel, onDone }) {
           {HEIGHTS.map((h, i) => (
             <span
               key={i}
-              className="audio-bar w-[3px] rounded-full bg-[var(--ink)]"
+              className={cn('w-[3px] rounded-full bg-[var(--ink)]', live && 'audio-bar')}
               style={{ height: h, animationDuration: `${0.6 + (i % 5) * 0.13}s`, animationDelay: `${-i * 0.09}s` }}
             />
           ))}
         </div>
-        <span role="status" className="min-w-0 text-prose text-[var(--text-primary)]">
-          {!transcript && !interim && <span className="text-[var(--text-secondary)]">Listening…</span>}
+        <span className="min-w-0 text-prose text-[var(--text-primary)]">
+          {empty && <span role="status" className="text-[var(--text-secondary)]">Listening…</span>}
           {transcript}
-          {interim && <span className="text-[var(--text-secondary)]">{transcript ? ' ' : ''}{interim}</span>}
+          {interim && <span aria-live="off" className="text-[var(--text-secondary)]">{transcript ? ' ' : ''}{interim}</span>}
         </span>
       </div>
       <Button variant="ghost" size="icon-sm" aria-label="Cancel voice input" onClick={onCancel} className="shrink-0">

@@ -73,6 +73,14 @@ describe('live preview', () => {
     expect(useComposerMarks.getState().marks).toEqual({})
   })
 
+  it('the badge follows the marks: disarming clears both', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('what is due today')
+    settle()
+    act(() => useComposerMarks.getState().clearMarks('preview'))
+    expect(screen.queryByText('1 card')).toBeNull()
+  })
+
   it('does not preview a card add', () => {
     render(<BoardComposer boardId="b1" />)
     type('Buy milk')
@@ -96,6 +104,7 @@ describe('smart hint', () => {
     render(<BoardComposer boardId="b1" />)
     expect(screen.getByText(/1 card is overdue/)).toBeInTheDocument()
     expect(bar()).toHaveAttribute('placeholder', '')
+    expect(bar()).toHaveAttribute('aria-describedby', screen.getByText(/1 card is overdue/).id)
     fireEvent.click(screen.getByRole('button', { name: '/triage' }))
     expect(bar().value.startsWith('/triage')).toBe(true)
     expect(screen.queryByText(/1 card is overdue/)).toBeNull()
@@ -145,6 +154,42 @@ describe('voice', () => {
     act(() => FakeRecognition.last.say([['again', true]]))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel voice input' }))
     expect(bar().value).toBe('give it to sam and then')
+  })
+
+  it('keeps the transcript for review when the session ends on its own', () => {
+    window.SpeechRecognition = FakeRecognition
+    render(<BoardComposer boardId="b1" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Voice input' }))
+    act(() => FakeRecognition.last.say([['call sam tomorrow', true]]))
+    act(() => FakeRecognition.last.onend())
+    expect(screen.getByText('call sam tomorrow')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Voice input' })).not.toBeDisabled() // can restart
+    fireEvent.click(screen.getByRole('button', { name: 'Use transcript' }))
+    expect(bar().value).toBe('call sam tomorrow')
+  })
+
+  it('a session that ends having heard nothing just closes', () => {
+    window.SpeechRecognition = FakeRecognition
+    render(<BoardComposer boardId="b1" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Voice input' }))
+    act(() => FakeRecognition.last.onerror({ error: 'no-speech' }))
+    expect(screen.queryByRole('button', { name: 'Use transcript' })).toBeNull()
+    expect(showToast.error).not.toHaveBeenCalled()
+  })
+
+  it('network and microphone errors toast; so does a start that throws', () => {
+    window.SpeechRecognition = FakeRecognition
+    render(<BoardComposer boardId="b1" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Voice input' }))
+    act(() => FakeRecognition.last.onerror({ error: 'network' }))
+    expect(showToast.error).toHaveBeenLastCalledWith('Voice input needs an internet connection')
+    fireEvent.click(screen.getByRole('button', { name: 'Voice input' }))
+    act(() => FakeRecognition.last.onerror({ error: 'audio-capture' }))
+    expect(showToast.error).toHaveBeenLastCalledWith('No microphone was found')
+    FakeRecognition.prototype.start = () => { throw new Error('busy') }
+    fireEvent.click(screen.getByRole('button', { name: 'Voice input' }))
+    expect(showToast.error).toHaveBeenLastCalledWith('Voice input could not start')
+    FakeRecognition.prototype.start = () => {}
   })
 
   it('a blocked microphone says so', () => {

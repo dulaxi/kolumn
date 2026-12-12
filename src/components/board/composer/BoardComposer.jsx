@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { format, parseISO } from 'date-fns'
-import { At, ClockCounterClockwise, Microphone } from '@phosphor-icons/react'
+import { At, ClockCounterClockwise } from '@phosphor-icons/react'
 import { CMD_TOKEN, COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
 import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
 import { applyEdit } from '../../../lib/composerEntities'
@@ -33,7 +32,9 @@ import useAgentRun from './useAgentRun'
 import ScopeModePickers from './ScopeModePickers'
 import AnswerLine from './AnswerLine'
 import BarTrailing from './BarTrailing'
-import VoiceInput from './VoiceInput'
+import BarField, { VoiceButton } from './BarField'
+import { useBarHint, keepTranscript } from './useBarHint'
+import statusLine from './statusLine'
 import useBoardCards from './useBoardCards'
 import useLivePreview from './useLivePreview'
 import useQuickAdd from './useQuickAdd'
@@ -148,18 +149,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }, [text, empty, intent, entities, slash.open])
   const highlighting = tokens.length > 0 && !running
 
-  let hint = null
-  if (agent.answer && empty) hint = 'Type to ask a follow-up · Esc to clear'
-  else if (agent.armed && !running) hint = 'Enter again to run'
-  else if (!empty && !running) {
-    if (intent === 'ask') hint = 'Ask Kolumn'
-    else if (firstColumn && parts.length > 1) hint = `${parts.length} new cards in ${firstColumn.title}`
-    else if (firstColumn && single) {
-      hint = `New card in ${firstColumn.title}`
-      if (single.dueDate) hint += ` · ${format(parseISO(single.dueDate), 'EEE, MMM d')}`
-      for (const l of single.labels) hint += ` · ${labelText(l)}`
-    }
-  }
+  const hint = statusLine({ agent, empty, running, intent, firstColumn, parts, single, labelText })
 
   const syncScroll = () => {
     if (mirrorRef.current && inputRef.current) mirrorRef.current.scrollTop = inputRef.current.scrollTop
@@ -304,23 +294,11 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }
 
   const showKeyHint = !text && !focused && !running
-  // The smart hint stands in for the placeholder on a quiet, empty bar; its
-  // command is a button that puts the command in the bar.
-  const hintTool = ctx.hint.cmd && findTools('', userTools).find((t) => t.cmd === ctx.hint.cmd)
-  const showHint = Boolean(
-    hintTool && !text && !focused && !running && !agent.answer && !command &&
-    !ctx.chips.length && !ctx.dropLook && !attached.files.length && !voice.listening,
-  )
-  // ✓ puts what was heard in the bar (after any text already there).
-  const useTranscript = () => {
-    const heard = [voice.transcript, voice.interim].map((p) => p.trim()).filter(Boolean).join(' ')
-    voice.stop()
-    if (heard) {
-      const next = text.trim() ? `${text.replace(/\s+$/, '')} ${heard}` : heard
-      setBar(next, applyEdit(text, next, entities))
-    }
-    focusBar()
-  }
+  // The smart hint stands in for the placeholder on a quiet, empty bar.
+  const idleHint = useBarHint({
+    ctx, userTools, pick: tools.pick,
+    quiet: !text && !focused && !running && !agent.answer && !command && !voice.ended && !attached.files.length,
+  })
 
   return (
     <div className="w-full max-w-3xl mx-auto">
@@ -365,23 +343,24 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             onRemoveCard={ctx.remove}
             onRemoveFile={attached.remove}
           />
-          {voice.listening ? (
-            <VoiceInput transcript={voice.transcript} interim={voice.interim} onCancel={voice.cancel} onDone={useTranscript} />
-          ) : (<>
-          <div className="relative flex-1 min-w-0">
-            {showHint && (
-              <div className={cn(FIELD, 'absolute inset-0 overflow-hidden pointer-events-none truncate text-[var(--text-secondary)]')}>
-                Ask Kolumn anything, or try{' '}
-                <button
-                  type="button"
-                  className={cn(CMD_TOKEN, 'pointer-events-auto cursor-pointer')}
-                  onClick={() => tools.pick(hintTool, false)}
-                >
-                  {ctx.hint.cmd}
-                </button>
-                {' · '}{ctx.hint.text}
-              </div>
-            )}
+          <BarField
+            voice={voice}
+            onKeep={() => keepTranscript({ voice, text, entities, setBar, focusBar })}
+            fieldClass={FIELD}
+            hint={idleHint}
+            trailing={
+              <BarTrailing
+                keyHint={showKeyHint && !command}
+                previewCount={preview.count}
+                armed={agent.armed}
+                running={running}
+                addCard={!command && !empty && intent === 'card'}
+                sendDisabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || attached.uploading}
+                onSubmit={() => submit()}
+                onStop={agent.stop}
+              />
+            }
+          >
             {command && (
               <CommandForm
                 key={command.tool.cmd}
@@ -414,7 +393,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               readOnly={running}
               aria-busy={running || undefined}
               aria-label="Board composer"
-              placeholder={agent.answer || showHint ? '' : ctx.placeholder}
+              aria-describedby={idleHint?.id}
+              placeholder={agent.answer || idleHint ? '' : ctx.placeholder}
               onChange={onChange}
               onKeyDown={onKeyDown}
               onScroll={syncScroll}
@@ -423,19 +403,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               onBlur={() => { setFocused(false); mention.close() }}
               className={cn(FIELD, 'relative', highlighting && 'text-transparent caret-[var(--text-primary)]')}
             />}
-          </div>
-
-          <BarTrailing
-            keyHint={showKeyHint && !command}
-            previewCount={preview.count}
-            armed={agent.armed}
-            running={running}
-            addCard={!command && !empty && intent === 'card'}
-            sendDisabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || attached.uploading}
-            onSubmit={() => submit()}
-            onStop={agent.stop}
-          />
-          </>)}
+          </BarField>
         </div>
       </div>
 
@@ -462,17 +430,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         >
           <At size={20} />
         </Button>
-        {voice.supported && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Voice input"
-            disabled={Boolean(command) || running || voice.listening}
-            onClick={voice.start}
-          >
-            <Microphone size={20} />
-          </Button>
-        )}
+        <VoiceButton voice={voice} disabled={Boolean(command) || running} />
         {selectionSlot}
         {hint && (
           <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{hint}</span>

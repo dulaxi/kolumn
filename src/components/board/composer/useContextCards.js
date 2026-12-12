@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { COMPOSER_DROP } from '../../../constants/composer'
 import { smartHint } from '../../../lib/composerHint'
+import { dayKey } from '../../../lib/composerPreview'
 import { useBoardStore } from '../../../store/boardStore'
 import { useCardSelection, useSelectedCardIds } from '../../../store/cardSelection'
 import { useComposerContext, useDroppedCardIds } from '../../../store/composerContext'
@@ -22,7 +23,10 @@ export default function useContextCards(boardId, running, { boardCards, boardCol
     () => [...selectedIds, ...droppedIds.filter((id) => !selectedIds.includes(id))],
     [selectedIds, droppedIds],
   )
-  const hint = useMemo(() => smartHint(boardCards, boardColumns, new Date()), [boardCards, boardColumns])
+  // The day is a dep, so "overdue" is recomputed when midnight passes.
+  const day = dayKey(new Date())
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const hint = useMemo(() => smartHint(boardCards, boardColumns, new Date()), [boardCards, boardColumns, day])
   const chips = ids.map((id) => ({ id, title: cards[id]?.title ?? '' }))
   const dropLook = isOver && Boolean(dragged && cards[dragged.id])
 
