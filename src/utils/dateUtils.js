@@ -1,4 +1,4 @@
-import { addDays, addMonths, format, isPast, isToday, isTomorrow, isYesterday, parseISO } from 'date-fns'
+import { addDays, addMonths, addWeeks, format, isPast, isToday, isTomorrow, isYesterday, parseISO } from 'date-fns'
 
 // Parse a due_date value into a Date in the user's LOCAL timezone.
 //
@@ -32,8 +32,17 @@ export function dueDay(value) {
   return d && !Number.isNaN(d.getTime()) ? format(d, 'yyyy-MM-dd') : null
 }
 
+// Today as a local calendar day ('yyyy-MM-dd'). Not toISOString(), which is
+// the UTC day: a day early or late for anyone far from UTC in the evening or
+// morning.
+export function localToday(now = new Date()) {
+  return format(now, 'yyyy-MM-dd')
+}
+
+// recurrence_unit is 'days' | 'weeks' | 'months' (schema check).
 export function addRecurrenceInterval(date, interval, unit) {
   if (unit === 'months') return addMonths(date, interval)
+  if (unit === 'weeks') return addWeeks(date, interval)
   return addDays(date, interval)
 }
 

@@ -33,9 +33,15 @@ describe('addRecurrenceInterval', () => {
     expect(result.getDate()).toBe(28)
   })
 
+  test('adds weeks for the schema\'s weeks unit (audit B19)', () => {
+    const date = new Date(2026, 2, 25)
+    expect(addRecurrenceInterval(date, 1, 'weeks').getDate()).toBe(1) // Apr 1
+    expect(addRecurrenceInterval(date, 1, 'weeks').getMonth()).toBe(3)
+  })
+
   test('defaults to days for unknown unit', () => {
     const date = new Date(2026, 2, 25)
-    const result = addRecurrenceInterval(date, 1, 'weeks') // not handled → falls through to addDays
+    const result = addRecurrenceInterval(date, 1, 'fortnights') // not handled → falls through to addDays
     expect(result.getDate()).toBe(26) // adds 1 day
   })
 })

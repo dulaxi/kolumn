@@ -5,7 +5,7 @@ import { showToast } from '../../../utils/toast'
 import { supabase } from '../../../lib/supabase'
 import { useAuthStore } from '../../authStore'
 import { useNotificationStore } from '../../notificationStore'
-import { addRecurrenceInterval } from '../../../utils/dateUtils'
+import { addRecurrenceInterval, localToday, parseDueDate } from '../../../utils/dateUtils'
 import { createRateLimiter, sanitizeTitle, sanitizeDescription } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { cardInsertSchema } from '../../../utils/schemas'
@@ -760,7 +760,7 @@ export const createCardsSlice = (set, get) => ({
   // RECURRING TASKS
   // ============================================================
   spawnRecurringTasks: async () => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = localToday()
 
     const { data: dueTasks, error } = await supabase
       .from('cards')
@@ -771,13 +771,35 @@ export const createCardsSlice = (set, get) => ({
 
     if (error || !dueTasks?.length) return
 
+    const clearRecurrence = { recurrence_interval: null, recurrence_unit: null, recurrence_next_due: null }
     for (const task of dueTasks) {
+      // Claim the original first: clear its recurrence only while it is still
+      // set. Another tab running this at the same moment finds it cleared and
+      // spawns nothing, so one recurrence makes one card.
+      const { data: claimed, error: claimError } = await supabase.from('cards')
+        .update(clearRecurrence)
+        .eq('id', task.id)
+        .not('recurrence_next_due', 'is', null)
+        .select('id')
+      if (claimError || !claimed?.length) continue
+
       const newDueDate = task.recurrence_next_due + 'T23:59:59'
+      // parseDueDate reads the date-only string as a LOCAL day; new Date()
+      // read it as UTC midnight, so west of UTC each cycle drifted a day early.
       const nextDue = addRecurrenceInterval(
-        new Date(task.recurrence_next_due),
+        parseDueDate(task.recurrence_next_due),
         task.recurrence_interval,
         task.recurrence_unit
       )
+
+      // The end of the column, not the original's own position.
+      const { data: lastRow } = await supabase.from('cards')
+        .select('position')
+        .eq('column_id', task.column_id)
+        .order('position', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      const position = (Number.isFinite(lastRow?.position) ? lastRow.position : -1) + 1
 
       // Derive proper task numbers (same as addCard)
       const state = get()
@@ -798,7 +820,7 @@ export const createCardsSlice = (set, get) => ({
       const newCard = {
         board_id: task.board_id,
         column_id: task.column_id,
-        position: task.position,
+        position,
         task_number: taskNumber,
         global_task_number: globalNumber,
         title: task.title,
@@ -817,6 +839,12 @@ export const createCardsSlice = (set, get) => ({
       const { data: created, error: insertError } = await supabase.from('cards').insert(newCard).select().single()
       if (insertError) {
         logError('Failed to spawn recurring task:', insertError)
+        // Give the original its recurrence back so a later run tries again.
+        await supabase.from('cards').update({
+          recurrence_interval: task.recurrence_interval,
+          recurrence_unit: task.recurrence_unit,
+          recurrence_next_due: task.recurrence_next_due,
+        }).eq('id', task.id)
         continue
       }
 
@@ -831,14 +859,8 @@ export const createCardsSlice = (set, get) => ({
         }))
       }
 
-      // Clear recurrence on the completed original
-      await supabase.from('cards').update({
-        recurrence_interval: null,
-        recurrence_unit: null,
-        recurrence_next_due: null,
-      }).eq('id', task.id)
-
-      set((state) => ({
+      // The original's recurrence was cleared by the claim above.
+      set((state) => (!state.cards[task.id] ? {} : {
         cards: {
           ...state.cards,
           [task.id]: {
