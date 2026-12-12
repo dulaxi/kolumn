@@ -1,5 +1,5 @@
 ---
-title: Turn a list into cards with the pill
+title: Turn a list into cards
 ---
 
 Every board in Kolumn has a bar at the bottom. It is always there, and it reads “Add a card, or ask Kolumn”. It is the fastest way to get things onto the board.

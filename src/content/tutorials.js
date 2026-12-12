@@ -33,7 +33,7 @@ export const TUTORIAL_TOPICS = [
 const RAW_TUTORIALS = [
   {
     slug: 'list-to-cards-with-the-pill',
-    title: 'Turn a list into cards with the pill',
+    title: 'Turn a list into cards',
     summary: "Paste notes, a comma list, or one sentence. Cards land on the board you're looking at.",
     topic: 'ai',
     tier: 'free',
