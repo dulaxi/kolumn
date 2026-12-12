@@ -1,13 +1,16 @@
-import { Link } from 'react-router-dom'
 import InlineNotice from '../../components/ui/InlineNotice'
+import ArticleLayout from '../../components/marketing/ArticleLayout'
+import Eyebrow from '../../components/marketing/Eyebrow'
+import { ARTICLE } from '../../components/marketing/articleStyles'
 import { CONTACT_EMAIL } from '../../content/pricing'
 
 // Generic legal-document renderer — one component for every document in
-// src/content/legal/*.js. Layout proportions per
-// docs/superpowers/specs/marketing/legal-template.md: a 640px reading
-// measure, Inter body text, Clash Grotesk headings (font-[425], no size
-// skip beyond h1 → h2), and a draft notice above the fold for documents
-// that have not been reviewed by counsel yet.
+// src/content/legal/*.js. Since the 2026-12-12 marketing pass it is an
+// article like any other (DESIGN.md §9): ArticleLayout's header (breadcrumb
+// "Legal / <title>", h1 `text-mk-article`, "Last updated" meta) and the one
+// ARTICLE scale on the 640 column, plus a draft notice above the fold for
+// documents that have not been reviewed by counsel yet. It ends with its
+// questions line, not a closing band — a legal document isn't selling.
 //
 // `doc` shape: { title, lastUpdated, sections: [{ heading, body }], draft }
 // where `body` is an array of paragraph strings and/or `{ list: [...] }`
@@ -35,20 +38,18 @@ function formatDate(iso) {
   })
 }
 
-const LINK = 'underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]'
-
 function SectionBody({ body }) {
   return body.map((item, i) => {
     if (typeof item === 'string') {
       return (
-        <p key={i} className="mb-4 text-reading text-[var(--text-primary)]">
+        <p key={i} className={ARTICLE.body}>
           {item}
         </p>
       )
     }
     if (item && Array.isArray(item.list)) {
       return (
-        <ul key={i} className="list-disc pl-5 mb-4 space-y-2 text-reading text-[var(--text-primary)]">
+        <ul key={i} className={`${ARTICLE.list} list-disc`}>
           {item.list.map((li, j) => (
             <li key={j}>{li}</li>
           ))}
@@ -64,18 +65,11 @@ export default function LegalDocPage({ doc }) {
   const ids = sections.map((s) => slugify(s.heading))
 
   return (
-    <div className="max-w-[640px] mx-auto px-6 sm:px-8 pt-14 sm:pt-20 pb-24">
-      <h1 className="font-heading font-[425] text-mk-article tracking-tight text-[var(--text-primary)] mb-8">
-        {title}
-      </h1>
-
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4 mb-8 border-b border-[var(--border-default)]">
-        <p className="text-caption font-mono text-[var(--text-muted)]">Last updated {formatDate(lastUpdated)}</p>
-        <Link to="/" className={`text-caption font-mono text-[var(--text-muted)] ${LINK}`}>
-          Back to Kolumn
-        </Link>
-      </div>
-
+    <ArticleLayout
+      crumbs={[{ label: 'Legal' }, { label: title }]}
+      title={title}
+      meta={<span>Last updated {formatDate(lastUpdated)}</span>}
+    >
       {draft && (
         <InlineNotice variant="warn" className="mb-10">
           Draft pending legal review. This document describes Kolumn&rsquo;s current practices in plain
@@ -83,12 +77,12 @@ export default function LegalDocPage({ doc }) {
         </InlineNotice>
       )}
 
-      <nav aria-label="Table of contents" className="mb-10">
-        <p className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)] mb-2">Contents</p>
-        <ul className="space-y-1.5">
+      <nav aria-label="Table of contents" className="mb-6">
+        <Eyebrow className="mb-2">Contents</Eyebrow>
+        <ul>
           {sections.map((s, i) => (
             <li key={ids[i]}>
-              <a href={`#${ids[i]}`} className={`text-body text-[var(--text-secondary)] ${LINK}`}>
+              <a href={`#${ids[i]}`} className={`flex items-center min-h-10 text-reading ${ARTICLE.link}`}>
                 {s.heading}
               </a>
             </li>
@@ -96,13 +90,10 @@ export default function LegalDocPage({ doc }) {
         </ul>
       </nav>
 
-      <div>
+      <div className={ARTICLE.flow}>
         {sections.map((s, i) => (
-          <section key={ids[i]} aria-labelledby={ids[i]}>
-            <h2
-              id={ids[i]}
-              className="font-heading font-[425] text-heading text-[var(--text-primary)] mt-10 mb-3 scroll-mt-24"
-            >
+          <section key={ids[i]} aria-labelledby={ids[i]} className={ARTICLE.flow}>
+            <h2 id={ids[i]} className={ARTICLE.h2}>
               {s.heading}
             </h2>
             <SectionBody body={s.body} />
@@ -110,12 +101,12 @@ export default function LegalDocPage({ doc }) {
         ))}
       </div>
 
-      <div className="mt-16 pt-6 border-t border-[var(--border-subtle)] font-mono text-caption text-[var(--text-muted)]">
+      <p className="mt-16 pt-6 border-t border-[var(--border-subtle)] font-mono text-caption text-[var(--text-secondary)]">
         Questions:{' '}
-        <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>
+        <a href={`mailto:${CONTACT_EMAIL}`} className={ARTICLE.link}>
           {CONTACT_EMAIL}
         </a>
-      </div>
-    </div>
+      </p>
+    </ArticleLayout>
   )
 }

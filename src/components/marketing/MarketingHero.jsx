@@ -1,6 +1,7 @@
 import Eyebrow from './Eyebrow'
 import MarketingCrumbs from './MarketingCrumbs'
 import { MarketingActions } from './MarketingAction'
+import { ARTICLE } from './articleStyles'
 import { cn } from '../../utils/cn'
 
 // The top of every marketing page but the landing (DESIGN.md §9, owner pick
@@ -13,14 +14,20 @@ import { cn } from '../../utils/cn'
 // one weight everywhere. `aside` sits to the right of a left hero from `lg`
 // and under a centred one; `meta` is a mono caption row under the lead
 // (wraps on a phone); `note` is a mono caption line under the actions.
+// `column="article"` puts the head on the article's 640 column, so an
+// article header lines up with its body (`children`, which the caller
+// places — ArticleLayout does).
 const H1_SIZE = {
   display: 'text-mk-display',
   title: 'text-mk-title',
   article: 'text-mk-article',
+  help: 'text-hero',
 }
 
 export default function MarketingHero({
+  as: Tag = 'section',
   align = 'center',
+  column,
   size = 'display',
   eyebrow,
   crumbs,
@@ -35,7 +42,7 @@ export default function MarketingHero({
 }) {
   const centered = align === 'center'
   const head = (
-    <div className={cn('min-w-0', centered && 'text-center')}>
+    <div className={cn('min-w-0', centered && 'text-center', column === 'article' && ARTICLE.column)}>
       {crumbs ? (
         <MarketingCrumbs items={crumbs} className={cn('mb-4', centered && 'justify-center')} />
       ) : eyebrow ? (
@@ -74,7 +81,7 @@ export default function MarketingHero({
   )
 
   return (
-    <section className={cn('page-container pt-(--hero-top) pb-(--section-gap)', className)}>
+    <Tag className={cn('page-container pt-(--hero-top) pb-(--section-gap)', className)}>
       {aside && !centered ? (
         <div className="grid lg:grid-cols-[minmax(0,1fr)_auto] gap-12 items-start">
           {head}
@@ -85,6 +92,6 @@ export default function MarketingHero({
       )}
       {aside && centered && <div className="mt-14">{aside}</div>}
       {children}
-    </section>
+    </Tag>
   )
 }
