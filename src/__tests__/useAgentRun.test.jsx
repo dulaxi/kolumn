@@ -284,8 +284,12 @@ describe('BoardComposer runs', () => {
   it('scope Selected cards names the selected cards in the prompt', async () => {
     useSettingsStore.setState({ composerScope: 'selected' })
     useCardSelection.setState({ boardId: 'b1', ids: ['c2'] })
+    // From 640px up: on a phone "N cards" takes the Scope picker's place.
+    const matchMedia = window.matchMedia
+    window.matchMedia = (query) => ({ ...matchMedia(query), matches: query.includes('min-width: 640px') })
     render(<BoardComposer boardId="b1" />)
     expect(screen.getByRole('button', { name: 'Scope: Selected cards' })).toBeInTheDocument()
+    window.matchMedia = matchMedia
     type('can you push these a week?')
     await act(async () => { enter() })
     expect(runPillLoop.mock.calls[0][0].text).toBe(

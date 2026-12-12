@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup, renderHook, act } from '@testing-li
 import Card from '../components/board/Card'
 import CardContextMenu from '../components/board/composer/CardContextMenu'
 import ToolsMenu from '../components/board/composer/ToolsMenu'
+import ScopeModePickers from '../components/board/composer/ScopeModePickers'
 import { TouchSensor, PointerSensor } from '@dnd-kit/core'
 import { useBoardDnd } from '../hooks/useBoardDnd'
 import { useBoardStore } from '../store/boardStore'
@@ -190,5 +191,25 @@ describe('Tools trigger width', () => {
     setMedia({ coarse: false, wide: true })
     render(<ToolsMenu {...props} />)
     expect(screen.getByRole('button', { name: 'Tools' }).textContent).toBe('Tools')
+  })
+})
+
+describe('phone row: selected cards replace the scope picker', () => {
+  const props = { boardName: 'B', scope: 'board', mode: 'auto', onScope: vi.fn(), onMode: vi.fn(), open: null, onOpenChange: () => vi.fn() }
+  const scopeBtn = () => screen.queryByRole('button', { name: /^Scope:/ })
+
+  it('under 640px the scope picker steps aside while cards are picked, and returns after', () => {
+    setMedia({ coarse: true, wide: false })
+    const { rerender } = render(<ScopeModePickers {...props} hasSelection />)
+    expect(scopeBtn()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Mode: Auto' })).toBeInTheDocument()
+    rerender(<ScopeModePickers {...props} hasSelection={false} />)
+    expect(scopeBtn()).toBeInTheDocument()
+  })
+
+  it('from 640px up the scope picker stays with a selection', () => {
+    setMedia({ coarse: false, wide: true })
+    render(<ScopeModePickers {...props} hasSelection />)
+    expect(scopeBtn()).toBeInTheDocument()
   })
 })

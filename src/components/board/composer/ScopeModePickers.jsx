@@ -1,6 +1,7 @@
 import { CaretDown } from '@phosphor-icons/react'
 import Button from '../../ui/Button'
 import Menu from '../../ui/Menu'
+import { useIsMobile } from '../../../hooks/useMediaQuery'
 
 const MODES = [
   { value: 'auto', label: 'Auto', description: 'Makes changes right away. Undo anytime' },
@@ -33,6 +34,10 @@ function Picker({ label, name, open, onOpenChange, disabled, children }) {
  * falls back to This board while nothing is picked. `onOpenChange(name)`
  * returns the open/close handler for one picker (the composer's one-overlay
  * rule).
+ *
+ * On phone widths the row can't hold "N cards" and the scope picker side by
+ * side, so while cards are picked the scope picker steps aside for the
+ * selection menu (owner, 2026-12-12) and returns when the selection clears.
  */
 export default function ScopeModePickers({ boardName, scope, mode, hasSelection, onScope, onMode, open, onOpenChange, disabled }) {
   const scopes = [
@@ -41,9 +46,10 @@ export default function ScopeModePickers({ boardName, scope, mode, hasSelection,
     { value: 'all', label: 'All boards', description: 'Anything you can edit' },
   ]
   const pick = (name, fn, value) => { fn(value); onOpenChange(name)(false) }
+  const narrow = useIsMobile()
   return (
     <>
-      <Picker
+      {!(narrow && hasSelection) && <Picker
         name="Scope"
         label={scopes.find((s) => s.value === scope).label}
         open={open === 'scope'}
@@ -56,7 +62,7 @@ export default function ScopeModePickers({ boardName, scope, mode, hasSelection,
             {s.label}
           </Menu.Item>
         ))}
-      </Picker>
+      </Picker>}
       <Picker
         name="Mode"
         label={MODES.find((m) => m.value === mode).label}

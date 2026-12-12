@@ -1316,6 +1316,15 @@ message line.
   `FilterPill` caret), not `FilterPill` itself — claude.ai's own row under
   its composer is plain text with a caret ("Project ⌄ / Opus ⌄"), and
   FilterPill's filled chip would outweigh it.
+  *Phone row — decided (owner, 2026-12-12):* under 640px (`useIsMobile`)
+  the row can't fit "N cards" beside the Scope picker, so while the board
+  has a selection "N cards" takes the Scope picker's place (Scope comes
+  back when the selection clears), and Tools is icon-only (named "Tools").
+  640px and up is unchanged.
+- *Touch selection — decided (owner, 2026-12-12):* on a touch screen
+  (`pointer: coarse`, any width) holding a card and lifting it in place
+  opens the card menu; while the board has a selection, a tap toggles a
+  card instead of opening it.
 - *Send and Stop — decided (owner, 2026-12-12):* Send is a ghost ↵
   (`ArrowElbowDownLeft`); it stays quiet until there is a card to add,
   when it becomes the primary +. Stop is primary with a filled square. An
