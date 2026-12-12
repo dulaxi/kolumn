@@ -88,7 +88,7 @@ describe('ProjectPage', () => {
 
   it('opening a board activates it and goes to /boards?board=', () => {
     renderAt('/projects/p1')
-    fireEvent.click(screen.getByText('Roadmap'))
+    fireEvent.click(screen.getByRole('button', { name: 'Open Roadmap' }))
     expect(useBoardStore.getState().setActiveBoard).toHaveBeenCalledWith('b1')
     expect(screen.getByTestId('where').textContent).toBe('/boards?board=b1')
   })
@@ -156,6 +156,42 @@ describe('ProjectPage', () => {
     expect(rail.className).not.toMatch(/(^|\s)hidden(\s|$)/)
     expect(rail.parentElement.className).toMatch(/flex-col/)
     expect(rail.parentElement.className).toMatch(/lg:flex-row/)
+  })
+
+  it('while projects load it shows a skeleton, not a blank page', () => {
+    useProjectsStore.setState({ loaded: false })
+    renderAt('/projects/p1')
+    expect(screen.getByTestId('project-skeleton')).toBeTruthy()
+    expect(screen.queryByText('Q3 Launch')).toBeNull()
+  })
+
+  it('the ⋯ menu sits on the breadcrumb, not beside the title', () => {
+    renderAt('/projects/p1')
+    const nav = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(nav).getByRole('button', { name: /project actions/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Q3 Launch' }).parentElement.querySelector('button')).toBeNull()
+  })
+
+  it('rename is a one-line field with the focus-blue underline', () => {
+    const renameProject = vi.fn()
+    useProjectsStore.setState({ renameProject })
+    renderAt('/projects/p1')
+    fireEvent.click(screen.getByRole('button', { name: /project actions/i }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /rename/i }))
+    const field = screen.getByLabelText('Rename project')
+    expect(field.tagName).toBe('INPUT')
+    expect(field.className).toContain('focus:border-[var(--border-focus)]')
+    fireEvent.change(field, { target: { value: 'Q4 Launch' } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(renameProject).toHaveBeenCalledWith('p1', 'Q4 Launch')
+  })
+
+  it('a chat row is the shared ChatRow: a 53px button that opens the chat', () => {
+    renderAt('/projects/p1')
+    const row = screen.getByText('Plan the launch').closest('button')
+    expect(row.className).toContain('h-[53px]')
+    fireEvent.click(row)
+    expect(screen.getByTestId('where').textContent).toBe('/chat/c1')
   })
 
   it('an unknown id renders the not-found state', () => {
