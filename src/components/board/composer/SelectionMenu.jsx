@@ -14,6 +14,10 @@ import { memberName } from '../../../utils/members'
 const EMPTY = []
 const DATE_FORMAT = 'yyyy-MM-dd'
 
+// Empty is empty: null, '' and [] all mean "not set".
+const norm = (v) => (v == null || v === '' || (Array.isArray(v) && !v.length) ? null : v)
+const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b))
+
 
 // "N cards ⌄" — bulk actions for the cards picked on the board. Lives in the
 // composer bar's row (selectionSlot); the selection stays after an action so
@@ -52,14 +56,23 @@ export default function SelectionMenu({ boardId }) {
     const { cards } = useBoardStore.getState()
     return Object.fromEntries(targets.map((id) => [id, Object.fromEntries(fields.map((f) => [f, cards[id]?.[f] ?? null]))]))
   }
-  const restoreFields = (prev) => (id) => useBoardStore.getState().updateCard(id, prev[id])
+  // Undo writes a field back only while the card still holds what the action
+  // wrote — an edit made since is kept (the same rule as the composer's runs).
+  const restoreFields = (prev, wrote) => (id) => {
+    const { cards, updateCard } = useBoardStore.getState()
+    const fields = {}
+    for (const f of Object.keys(prev[id])) {
+      if (same(cards[id]?.[f], wrote[f])) fields[f] = prev[id][f]
+    }
+    if (Object.keys(fields).length) updateCard(id, fields)
+  }
 
   const setDue = (date) => {
     const due = date ? format(date, DATE_FORMAT) : null
     const { cards, updateCard } = useBoardStore.getState()
     const targets = ids.filter((id) => (cards[id]?.due_date || null) !== due)
     return run(targets, (id) => updateCard(id, { due_date: due }),
-      (id, s) => (s.cards[id]?.due_date || null) === due, restoreFields(before(targets, ['due_date'])))
+      (id, s) => (s.cards[id]?.due_date || null) === due, restoreFields(before(targets, ['due_date']), { due_date: due }))
   }
 
   const assign = (name) => {
@@ -73,7 +86,7 @@ export default function SelectionMenu({ boardId }) {
       prev[id].assignee_name = prev[id].assignee_name || ''
     }
     return run(targets, (id) => updateCard(id, patch),
-      (id, s) => (s.cards[id]?.assignee_name || '') === want, restoreFields(prev))
+      (id, s) => (s.cards[id]?.assignee_name || '') === want, restoreFields(prev, patch))
   }
 
   const addLabel = (label) => {
@@ -81,7 +94,7 @@ export default function SelectionMenu({ boardId }) {
     const has = (id, s) => selectCardLabels(id)(s).some((l) => l.id === label.id)
     const targets = ids.filter((id) => !has(id, useBoardStore.getState()))
     return run(targets, (id) => addLabelToCard(id, label.text, label.color), has,
-      (id) => useBoardStore.getState().removeLabelFromCard(id, label.id))
+      (id) => { const s = useBoardStore.getState(); if (has(id, s)) s.removeLabelFromCard(id, label.id) })
   }
 
   const today = new Date()

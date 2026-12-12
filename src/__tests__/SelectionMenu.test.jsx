@@ -122,6 +122,20 @@ describe('SelectionMenu', () => {
     expect(updateCard).toHaveBeenCalledWith('c2', { due_date: null })
   })
 
+  it('Undo keeps a date the user changed by hand since', async () => {
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Set due date')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
+    await waitFor(() => expect(showToast.undoable).toHaveBeenCalled())
+    useBoardStore.setState((s) => ({ cards: { ...s.cards, c1: { ...s.cards.c1, due_date: '2026-12-31' } } }))
+    updateCard.mockClear()
+    await showToast.undoable.mock.calls[0][1]()
+    expect(updateCard).toHaveBeenCalledTimes(1)
+    expect(updateCard).toHaveBeenCalledWith('c2', { due_date: null })
+    expect(useBoardStore.getState().cards.c1.due_date).toBe('2026-12-31')
+  })
+
   it('Undo takes the added label off again', async () => {
     const removeLabelFromCard = vi.fn()
     useBoardStore.setState({ removeLabelFromCard })

@@ -15,6 +15,11 @@ const BEFORE = '(?<![\\p{L}\\p{N}_#])'
 const AFTER = '(?![\\p{L}\\p{N}_])'
 const phrase = (src) => new RegExp(`${BEFORE}${src}${AFTER}`, 'iu')
 
+// Whether `text` names `words` as a whole phrase (case-insensitive, unicode
+// word boundaries, any run of spaces between words).
+export const namesPhrase = (text, words) =>
+  Boolean(words?.trim()) && phrase(escapeRe(words.trim()).replace(/\s+/g, '\\s+')).test(text)
+
 const DUE_TODAY = phrase('due\\s+today')
 const DUE_TOMORROW = phrase('due\\s+tomorrow')
 const DUE_WEEK = phrase('due\\s+this\\s+week')

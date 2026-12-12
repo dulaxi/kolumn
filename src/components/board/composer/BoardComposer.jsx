@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { ArrowElbowDownLeft, At, ClockCounterClockwise, Plus, Stop } from '@phosphor-icons/react'
+import { At, ClockCounterClockwise } from '@phosphor-icons/react'
 import { CMD_TOKEN, COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
 import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
 import { applyEdit } from '../../../lib/composerEntities'
@@ -9,12 +9,9 @@ import { useBoardStore } from '../../../store/boardStore'
 import { useComposerContext } from '../../../store/composerContext'
 import { useSettingsStore } from '../../../store/settingsStore'
 import { useSelectedCardIds } from '../../../store/cardSelection'
-import { selectBoardLabels } from '../../../store/selectors'
-import { isMacPlatform, useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts'
-import { showToast } from '../../../utils/toast'
+import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts'
 import { cn } from '../../../utils/cn'
 import Button from '../../ui/Button'
-import Kbd from '../../ui/Kbd'
 import Textarea from '../../ui/Textarea'
 import Menu from '../../ui/Menu'
 import LetterWave from '../../ui/LetterWave'
@@ -34,6 +31,8 @@ import useContextCards from './useContextCards'
 import useAgentRun from './useAgentRun'
 import ScopeModePickers from './ScopeModePickers'
 import AnswerLine from './AnswerLine'
+import BarTrailing from './BarTrailing'
+import useQuickAdd from './useQuickAdd'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
 import { recent, remember, entryText, highlightTokens, mergeTokens } from './composerBar'
@@ -62,8 +61,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const [entities, setEntities] = useState([])
   const [override, setOverride] = useState(null)
   const [focused, setFocused] = useState(false)
-  // The one open composer overlay: 'recent' | 'plus' | 'tools' | 'mention' (the slash
-  // list is derived from the text and yields to any of these).
+  // The one open composer overlay: 'recent' | 'plus' | 'tools' | 'mention' |
+  // 'scope' | 'mode' (the slash list is derived from the text and yields to
+  // any of these).
   const [overlay, setOverlay] = useState(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [caret, setCaret] = useState(null)
@@ -75,7 +75,6 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const boardName = useBoardStore((s) => s.boards[boardId]?.name)
   const columns = useBoardStore((s) => s.columns)
   const cards = useBoardStore((s) => s.cards)
-  const boardLabels = useBoardStore(selectBoardLabels(boardId))
   const attached = useComposerFiles(boardId)
   const userTools = useSettingsStore((s) => s.userTools)
   const mode = useSettingsStore((s) => s.composerMode)
@@ -87,14 +86,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const running = agent.state === 'running'
   const ctx = useContextCards(boardId, agent.state !== 'idle')
 
-  const firstColumn = useMemo(() => {
-    let first = null
-    for (const id in columns) {
-      const c = columns[id]
-      if (c.board_id === boardId && (!first || c.position < first.position)) first = c
-    }
-    return first
-  }, [columns, boardId])
+  const quick = useQuickAdd(boardId)
+  const { firstColumn, labelText } = quick
 
   const columnTitles = useMemo(
     () => Object.values(columns).filter((c) => c.board_id === boardId).sort((a, b) => a.position - b.position).map((c) => c.title),
@@ -130,9 +123,6 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   // makes it an ask; a plain line still guesses.
   const hasContext = entities.length > 0 || ctx.dropped > 0 || attached.files.length > 0
   const intent = override ?? (hasContext ? 'ask' : guessIntent(text))
-
-
-  const labelText = (label) => boardLabels.find((l) => l.text.toLowerCase() === label)?.text ?? label
 
   const parts = useMemo(() => (empty ? [] : splitQuickAdd(text)), [text, empty])
   const single = parts.length === 1 ? parseQuickAdd(parts[0], new Date()) : null
@@ -187,30 +177,10 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     if (overlay === 'recent') recentRef.current?.querySelector('[data-menu-item]')?.focus()
   }, [overlay])
 
+  // Parts addCard refused stay in the bar to try again.
   const addCards = async (value) => {
-    if (!firstColumn) {
-      showToast.error('Add a section first')
-      return
-    }
-    const list = splitQuickAdd(value)
-    const addCard = useBoardStore.getState().addCard
-    // addCard returns null without throwing (rate limit, missing board) and
-    // says why itself; parts it refused stay in the bar to try again.
-    const failed = []
-    const added = []
-    for (const part of list) {
-      const { title, dueDate, labels } = parseQuickAdd(part, new Date())
-      const id = await addCard(boardId, firstColumn.id, { title, dueDate, labelSpecs: labels.map(labelText) })
-      if (id) added.push(id)
-      else failed.push(part)
-    }
-    if (added.length) {
-      const n = added.length
-      showToast.undoable(n === 1 ? `Added to ${firstColumn.title}` : `Added ${n} cards to ${firstColumn.title}`, () => {
-        const { deleteCard } = useBoardStore.getState()
-        for (const id of added) deleteCard(id, { silent: true })
-      })
-    }
+    const failed = await quick.add(value)
+    if (!failed) return
     remember(value)
     setBar(failed.join('\n'), [])
   }
@@ -221,7 +191,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     if (mode === 'ask' && !agent.armed) return agent.arm()
     remember(shown)
     setBar('', [])
-    const { ok } = await agent.run(value, label, cmd)
+    const { ok, stopped } = await agent.run(value, label, cmd)
+    // Stopped (or the board changed): the late reply must not take focus.
+    if (stopped) return
     // Context is spent only by a run that worked; a failure keeps it to retry.
     if (ok) {
       useComposerContext.getState().clear()
@@ -385,7 +357,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
                 <LetterWave text={agent.label} />
               </div>
             )}
-            {!command && agent.answer && !text && <AnswerLine text={agent.answer} className={FIELD} />}
+            {/* Always mounted: a live region is only announced when its text changes. */}
+            <AnswerLine text={!command && !text ? agent.answer : null} className={FIELD} />
             {/* Bare Textarea grows with the text; FIELD caps it at max-h-40. */}
             {!command && <Textarea
               ref={inputRef}
@@ -407,35 +380,15 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             />}
           </div>
 
-          {showKeyHint && !command && (
-            <span aria-hidden="true" className="flex items-center gap-1 h-control shrink-0">
-              <Kbd>{isMacPlatform() ? '⌘' : 'Ctrl'}</Kbd>
-              <Kbd>J</Kbd>
-            </span>
-          )}
-          {agent.armed && !running && (
-            <Button variant="secondary" size="sm" onClick={() => submit()} className="shrink-0">Run</Button>
-          )}
-          {running ? (
-            <Button size="icon-sm" aria-label="Stop" onClick={agent.stop} className="shrink-0">
-              <Stop size={16} weight="fill" />
-            </Button>
-          ) : !command && !empty && intent === 'card' ? (
-            <Button size="icon-sm" aria-label="Add card" onClick={() => submit()} className="shrink-0">
-              <Plus size={20} />
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Send"
-              disabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || running || attached.uploading}
-              onClick={() => submit()}
-              className="shrink-0"
-            >
-              <ArrowElbowDownLeft size={20} />
-            </Button>
-          )}
+          <BarTrailing
+            keyHint={showKeyHint && !command}
+            armed={agent.armed}
+            running={running}
+            addCard={!command && !empty && intent === 'card'}
+            sendDisabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || attached.uploading}
+            onSubmit={() => submit()}
+            onStop={agent.stop}
+          />
         </div>
       </div>
 

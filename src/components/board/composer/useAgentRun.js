@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { runPillLoop } from '../../../lib/pillAgentLoop'
 import { diffSnapshot, takeSnapshot, undoPlan } from '../../../lib/boardSnapshot'
+import { namesPhrase } from '../../../lib/composerPreview'
 import { useBoardStore } from '../../../store/boardStore'
 import { useAuthStore } from '../../../store/authStore'
 import { useComposerMarks } from '../../../store/composerMarks'
@@ -30,11 +31,10 @@ function snapshot(state, boardId, scope) {
 
 const today = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 
-// Cards on the board whose exact title the reply names.
+// Cards on the board whose exact title the reply names, as a whole phrase.
 function namedCards(text, boardId) {
-  const lower = text.toLowerCase()
   return Object.values(useBoardStore.getState().cards)
-    .filter((c) => c.board_id === boardId && c.title?.trim() && lower.includes(c.title.trim().toLowerCase()))
+    .filter((c) => c.board_id === boardId && namesPhrase(text, c.title))
     .map((c) => c.id)
 }
 
@@ -74,8 +74,9 @@ export default function useAgentRun(boardId, { scope = 'board', previewIds = NO_
     if (ids.length) useComposerMarks.getState().setMarks(ids, 'preview')
   }
 
-  // Ends the watched run: rings off, and Undo for whatever it changed.
-  // Returns true when something changed.
+  // Ends the watched run: rings off, and Undo for whatever it changed that
+  // Undo can put back (label-only changes don't count: labels aren't
+  // restored). Returns true when something changed.
   const finish = useCallback(() => {
     const r = current.current
     if (!r) return false
@@ -86,8 +87,7 @@ export default function useAgentRun(boardId, { scope = 'board', previewIds = NO_
     const cards = watched(state, boardId, r.scope)
     const labels = labelsOf(state, cards)
     const end = takeSnapshot(cards, labels)
-    const { changed, created } = diffSnapshot(r.before, cards, labels)
-    const n = changed.length + created.length
+    const n = undoPlan(r.before, end, cards).length
     if (!n) return false
     showToast.undoable(`Changed ${n} ${n === 1 ? 'card' : 'cards'}`, () => {
       const { cards, updateCard, deleteCard } = useBoardStore.getState()
@@ -106,12 +106,18 @@ export default function useAgentRun(boardId, { scope = 'board', previewIds = NO_
     setCmd(null)
   }, [finish])
 
-  // Leaving the board (or the composer) ends a run and drops every mark.
+  // Leaving the board (or the composer) ends a run as Stop would, drops every
+  // mark and puts the bar back to idle — the composer isn't keyed by board.
   useEffect(() => () => {
     finish()
     const { clearMarks } = useComposerMarks.getState()
     clearMarks('answer')
     clearMarks('preview')
+    setState('idle')
+    setLabel('')
+    setCmd(null)
+    setAnswer(null)
+    setArmed(false)
   }, [boardId, finish])
 
   // Resolves to { ok } — ok when the run worked (no error, no failed step) —

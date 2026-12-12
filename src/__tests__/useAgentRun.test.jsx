@@ -104,6 +104,76 @@ describe('useAgentRun', () => {
     expect(useBoardStore.getState().cards.c1.due_date).toBe('2026-12-20')
   })
 
+  it('Undo leaves a field the user edited by hand after the run', async () => {
+    const { result } = renderHook(() => useAgentRun('b1'))
+    let done
+    act(() => { done = result.current.run('plan', 'Working') })
+    act(() => patch('c1', { due_date: '2026-12-12', priority: 'high' }))
+    await act(async () => { resolveRun({ finalText: '', rows: [] }); await done })
+    act(() => patch('c1', { due_date: '2026-12-31' })) // by hand, after the run
+    await act(async () => { showToast.undoable.mock.calls[0][1]() })
+    expect(updateCard).toHaveBeenCalledTimes(1)
+    expect(updateCard).toHaveBeenCalledWith('c1', { priority: null })
+    expect(useBoardStore.getState().cards.c1.due_date).toBe('2026-12-31')
+  })
+
+  it('counts no label-only change (Undo can’t restore labels)', async () => {
+    useBoardStore.setState({ labels: { l1: { id: 'l1', board_id: 'b1', text: 'urgent' } } })
+    const { result } = renderHook(() => useAgentRun('b1'))
+    let done
+    act(() => { done = result.current.run('tag', 'Working') })
+    act(() => useBoardStore.setState({ cardLabels: { c2: new Set(['l1']) } }))
+    expect(marks()).toEqual({ c2: 'working' })
+    await act(async () => { resolveRun({ finalText: '', rows: [] }); await done })
+    expect(showToast.undoable).not.toHaveBeenCalled()
+  })
+
+  it('marks only cards named on word boundaries', async () => {
+    useBoardStore.setState((s) => ({ cards: { ...s.cards, c3: card('c3', 'Bet') } }))
+    const { result } = renderHook(() => useAgentRun('b1'))
+    await act(async () => {
+      const done = result.current.run('which?', 'Working')
+      resolveRun({ finalText: 'Betas are fine; Beta is late.', rows: [] })
+      await done
+    })
+    expect(marks()).toEqual({ c2: 'answer' })
+  })
+
+  it('switching boards mid-run resets the bar; the late reply is ignored', async () => {
+    useBoardStore.setState((s) => ({ boards: { ...s.boards, b2: { id: 'b2', name: 'Other' } } }))
+    const { result, rerender } = renderHook(({ id }) => useAgentRun(id), { initialProps: { id: 'b1' } })
+    let done
+    act(() => { done = result.current.run('sort it', 'Working', '/sort') })
+    act(() => patch('c1', { due_date: '2026-12-12' }))
+    rerender({ id: 'b2' })
+    expect(result.current.state).toBe('idle')
+    expect(result.current.label).toBe('')
+    expect(result.current.cmd).toBeNull()
+    expect(marks()).toEqual({})
+    expect(showToast.undoable).toHaveBeenCalledTimes(1) // the Stop rule
+    let out
+    await act(async () => { resolveRun({ finalText: 'Alpha moved', rows: [] }); out = await done })
+    expect(out).toEqual({ stopped: true })
+    expect(result.current.state).toBe('idle')
+    expect(result.current.answer).toBeNull()
+    expect(showToast.undoable).toHaveBeenCalledTimes(1)
+    expect(showToast.success).not.toHaveBeenCalled()
+  })
+
+  it('switching boards clears an answer and its marks', async () => {
+    const { result, rerender } = renderHook(({ id }) => useAgentRun(id), { initialProps: { id: 'b1' } })
+    await act(async () => {
+      const done = result.current.run('which?', 'Working')
+      resolveRun({ finalText: 'Alpha is late', rows: [] })
+      await done
+    })
+    expect(result.current.answer).toBe('Alpha is late')
+    rerender({ id: 'b2' })
+    expect(result.current.answer).toBeNull()
+    expect(result.current.state).toBe('idle')
+    expect(marks()).toEqual({})
+  })
+
   it('says Done when nothing changed and there is no reply', async () => {
     const { result } = renderHook(() => useAgentRun('b1'))
     await act(async () => {
@@ -116,7 +186,7 @@ describe('useAgentRun', () => {
   })
 })
 
-const bar = () => screen.getByRole('textbox')
+const bar = () => screen.getByRole('textbox', { name: 'Board composer' })
 const type = (text) => fireEvent.change(bar(), { target: { value: text } })
 const enter = () => fireEvent.keyDown(bar(), { key: 'Enter' })
 
@@ -131,7 +201,7 @@ describe('BoardComposer runs', () => {
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull()
     expect(bar()).not.toHaveAttribute('readonly')
     await act(async () => { resolveRun({ finalText: 'Alpha is late', rows: [] }) })
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/)
   })
 
   it('shows the reply as an answer line, marks the cards it names, and Esc clears both', async () => {
@@ -144,8 +214,42 @@ describe('BoardComposer runs', () => {
     expect(marks()).toEqual({ c1: 'answer' })
     expect(showToast.info).not.toHaveBeenCalled()
     fireEvent.keyDown(bar(), { key: 'Escape' })
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/)
     expect(marks()).toEqual({})
+  })
+
+  it('a board switch mid-run leaves the composer idle and editable', async () => {
+    useBoardStore.setState((s) => ({
+      boards: { ...s.boards, b2: { id: 'b2', name: 'Other' } },
+      columns: { ...s.columns, t2: { id: 't2', board_id: 'b2', title: 'Backlog', position: 0 } },
+    }))
+    const { rerender } = render(<BoardComposer boardId="b1" />)
+    type('what is late?')
+    await act(async () => { enter() })
+    expect(bar()).toHaveAttribute('readonly')
+    rerender(<BoardComposer boardId="b2" />)
+    expect(bar()).not.toHaveAttribute('readonly')
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull()
+    await act(async () => { resolveRun({ finalText: 'Alpha is late', rows: [] }) })
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/)
+    expect(showToast.undoable).not.toHaveBeenCalled()
+    expect(showToast.success).not.toHaveBeenCalled()
+  })
+
+  it('a late reply after Stop does not take focus', async () => {
+    render(
+      <>
+        <BoardComposer boardId="b1" />
+        <input aria-label="elsewhere" />
+      </>,
+    )
+    type('what is late?')
+    await act(async () => { enter() })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Stop' })) })
+    const other = screen.getByRole('textbox', { name: 'elsewhere' })
+    other.focus()
+    await act(async () => { resolveRun({ finalText: 'Alpha is late', rows: [] }) })
+    expect(document.activeElement).toBe(other)
   })
 
   it('typing a follow-up clears the answer', async () => {
@@ -155,7 +259,7 @@ describe('BoardComposer runs', () => {
     await act(async () => { resolveRun({ finalText: 'Beta is late', rows: [] }) })
     expect(marks()).toEqual({ c2: 'answer' })
     type('w')
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/)
     expect(marks()).toEqual({})
   })
 
