@@ -109,6 +109,8 @@ describe('@ mentions', () => {
 
 describe('context chips', () => {
   it('a selected card is a chip whose X deselects it, and the placeholder is singular for one', () => {
+    // No due dates: nothing for the smart hint to say once the chip is gone.
+    useBoardStore.setState({ cards: { ...useBoardStore.getState().cards, c1: { ...useBoardStore.getState().cards.c1, due_date: null } } })
     useCardSelection.setState({ boardId: 'b1', ids: ['c1'] })
     render(<BoardComposer boardId="b1" />)
     expect(bar()).toHaveAttribute('placeholder', 'Ask about this card')

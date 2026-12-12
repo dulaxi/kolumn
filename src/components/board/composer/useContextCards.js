@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { COMPOSER_DROP } from '../../../constants/composer'
+import { smartHint } from '../../../lib/composerHint'
 import { useBoardStore } from '../../../store/boardStore'
 import { useCardSelection, useSelectedCardIds } from '../../../store/cardSelection'
 import { useComposerContext, useDroppedCardIds } from '../../../store/composerContext'
@@ -8,9 +9,10 @@ import { useComposerContext, useDroppedCardIds } from '../../../store/composerCo
 /**
  * The cards the bar is asking about: those picked on the board plus those
  * dropped on the bar (each once), the bar's droppable, and the placeholder
- * that says which. `running` blanks the placeholder.
+ * that says which. `running` blanks the placeholder. `hint` is the smart
+ * line for an empty bar ({ text, cmd }, empty text when nothing is due).
  */
-export default function useContextCards(boardId, running) {
+export default function useContextCards(boardId, running, { boardCards, boardColumns }) {
   const cards = useBoardStore((s) => s.cards)
   const selectedIds = useSelectedCardIds(boardId)
   const droppedIds = useDroppedCardIds(boardId)
@@ -20,6 +22,7 @@ export default function useContextCards(boardId, running) {
     () => [...selectedIds, ...droppedIds.filter((id) => !selectedIds.includes(id))],
     [selectedIds, droppedIds],
   )
+  const hint = useMemo(() => smartHint(boardCards, boardColumns, new Date()), [boardCards, boardColumns])
   const chips = ids.map((id) => ({ id, title: cards[id]?.title ?? '' }))
   const dropLook = isOver && Boolean(dragged && cards[dragged.id])
 
@@ -36,6 +39,7 @@ export default function useContextCards(boardId, running) {
     chips,
     titles: chips.map((c) => c.title),
     placeholder,
+    hint,
     remove: (id) => {
       if (selectedIds.includes(id)) useCardSelection.getState().toggle(boardId, id)
       useComposerContext.getState().remove(id)

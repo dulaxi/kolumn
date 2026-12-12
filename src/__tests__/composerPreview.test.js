@@ -49,5 +49,15 @@ describe('matchPreview', () => {
     expect(m('due today', cards, ctx)).toBe(one)
     expect(m('due tomorrow', cards, ctx)).not.toBe(one)
   })
+  it('defaults now to the current date when the context has none', () => {
+    const m = makePreviewMatcher()
+    expect(() => m('due today', cards, { columns, labelsByCard })).not.toThrow()
+    expect(() => m('due today', cards)).not.toThrow()
+  })
+  it('a column titled "In …" is also named by its title alone, but not as a destination', () => {
+    expect(matchPreview("what's in progress", cards, ctx)).toEqual(['c'])
+    expect(matchPreview('anything In progress', cards, ctx)).toEqual(['c'])
+    expect(matchPreview('move everything due this week to In progress', cards, ctx)).toEqual(['a', 'b', 'c'])
+  })
 })
 

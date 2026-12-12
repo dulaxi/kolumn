@@ -62,7 +62,13 @@ export function matchPreview(text, cards, ctx) {
 
   const namedColumns = new Set()
   for (const col of columns) {
-    if (col.title && phrase(`in\\s+${escapeRe(col.title.trim()).replace(/\s+/g, '\\s+')}`).test(text)) {
+    const title = col.title?.trim()
+    if (!title) continue
+    const words = escapeRe(title).replace(/\s+/g, '\\s+')
+    // "in To do" names a column; a title that itself starts with "In " (In
+    // progress) is also named by the title alone ("what's in progress") unless
+    // it is the destination ("move it to In progress").
+    if (phrase(`in\\s+${words}`).test(text) || (/^in\s/i.test(title) && phrase(`(?<!\\b(?:to|into)\\s+)${words}`).test(text))) {
       namedColumns.add(col.id)
     }
   }
@@ -82,8 +88,8 @@ export function matchPreview(text, cards, ctx) {
 // re-rendering when nothing changed.
 export function makePreviewMatcher() {
   let last = null
-  return function preview(text, cards, ctx) {
-    const day = dayKey(ctx.now)
+  return function preview(text, cards, ctx = {}) {
+    const day = dayKey(ctx.now ?? new Date())
     if (
       last &&
       last.text === text &&

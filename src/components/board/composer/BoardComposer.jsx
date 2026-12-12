@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { At, ClockCounterClockwise } from '@phosphor-icons/react'
+import { At, ClockCounterClockwise, Microphone } from '@phosphor-icons/react'
 import { CMD_TOKEN, COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
 import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
 import { applyEdit } from '../../../lib/composerEntities'
@@ -10,6 +10,7 @@ import { useComposerContext } from '../../../store/composerContext'
 import { useSettingsStore } from '../../../store/settingsStore'
 import { useSelectedCardIds } from '../../../store/cardSelection'
 import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts'
+import useSpeechRecognition from '../../../hooks/useSpeechRecognition'
 import { cn } from '../../../utils/cn'
 import Button from '../../ui/Button'
 import Textarea from '../../ui/Textarea'
@@ -32,6 +33,9 @@ import useAgentRun from './useAgentRun'
 import ScopeModePickers from './ScopeModePickers'
 import AnswerLine from './AnswerLine'
 import BarTrailing from './BarTrailing'
+import VoiceInput from './VoiceInput'
+import useBoardCards from './useBoardCards'
+import useLivePreview from './useLivePreview'
 import useQuickAdd from './useQuickAdd'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
@@ -82,9 +86,13 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   // Selected cards with nothing picked means this board.
   const storedScope = useSettingsStore((s) => s.composerScope)
   const scope = storedScope === 'selected' && !selectedIds.length ? 'board' : storedScope
-  const agent = useAgentRun(boardId, { scope })
+  const board = useBoardCards(boardId)
+  // Ask first's Run shows the live preview's cards (filled in below).
+  const previewNow = useRef(() => [])
+  const agent = useAgentRun(boardId, { scope, previewIds: () => previewNow.current() })
   const running = agent.state === 'running'
-  const ctx = useContextCards(boardId, agent.state !== 'idle')
+  const ctx = useContextCards(boardId, agent.state !== 'idle', board)
+  const voice = useSpeechRecognition()
 
   const quick = useQuickAdd(boardId)
   const { firstColumn, labelText } = quick
@@ -123,6 +131,10 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   // makes it an ask; a plain line still guesses.
   const hasContext = entities.length > 0 || ctx.dropped > 0 || attached.files.length > 0
   const intent = override ?? (hasContext ? 'ask' : guessIntent(text))
+
+  // Free text that reads as an ask previews the cards it would touch.
+  const preview = useLivePreview(boardId, text, intent === 'ask' && !running && !commandEntity && !command, board)
+  previewNow.current = preview.current
 
   const parts = useMemo(() => (empty ? [] : splitQuickAdd(text)), [text, empty])
   const single = parts.length === 1 ? parseQuickAdd(parts[0], new Date()) : null
@@ -292,6 +304,23 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }
 
   const showKeyHint = !text && !focused && !running
+  // The smart hint stands in for the placeholder on a quiet, empty bar; its
+  // command is a button that puts the command in the bar.
+  const hintTool = ctx.hint.cmd && findTools('', userTools).find((t) => t.cmd === ctx.hint.cmd)
+  const showHint = Boolean(
+    hintTool && !text && !focused && !running && !agent.answer && !command &&
+    !ctx.chips.length && !ctx.dropLook && !attached.files.length && !voice.listening,
+  )
+  // ✓ puts what was heard in the bar (after any text already there).
+  const useTranscript = () => {
+    const heard = [voice.transcript, voice.interim].map((p) => p.trim()).filter(Boolean).join(' ')
+    voice.stop()
+    if (heard) {
+      const next = text.trim() ? `${text.replace(/\s+$/, '')} ${heard}` : heard
+      setBar(next, applyEdit(text, next, entities))
+    }
+    focusBar()
+  }
 
   return (
     <div className="w-full max-w-3xl mx-auto">
@@ -336,7 +365,23 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             onRemoveCard={ctx.remove}
             onRemoveFile={attached.remove}
           />
+          {voice.listening ? (
+            <VoiceInput transcript={voice.transcript} interim={voice.interim} onCancel={voice.cancel} onDone={useTranscript} />
+          ) : (<>
           <div className="relative flex-1 min-w-0">
+            {showHint && (
+              <div className={cn(FIELD, 'absolute inset-0 overflow-hidden pointer-events-none truncate text-[var(--text-secondary)]')}>
+                Ask Kolumn anything, or try{' '}
+                <button
+                  type="button"
+                  className={cn(CMD_TOKEN, 'pointer-events-auto cursor-pointer')}
+                  onClick={() => tools.pick(hintTool, false)}
+                >
+                  {ctx.hint.cmd}
+                </button>
+                {' · '}{ctx.hint.text}
+              </div>
+            )}
             {command && (
               <CommandForm
                 key={command.tool.cmd}
@@ -369,7 +414,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               readOnly={running}
               aria-busy={running || undefined}
               aria-label="Board composer"
-              placeholder={agent.answer ? '' : ctx.placeholder}
+              placeholder={agent.answer || showHint ? '' : ctx.placeholder}
               onChange={onChange}
               onKeyDown={onKeyDown}
               onScroll={syncScroll}
@@ -382,6 +427,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
           <BarTrailing
             keyHint={showKeyHint && !command}
+            previewCount={preview.count}
             armed={agent.armed}
             running={running}
             addCard={!command && !empty && intent === 'card'}
@@ -389,6 +435,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             onSubmit={() => submit()}
             onStop={agent.stop}
           />
+          </>)}
         </div>
       </div>
 
@@ -415,6 +462,17 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         >
           <At size={20} />
         </Button>
+        {voice.supported && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Voice input"
+            disabled={Boolean(command) || running || voice.listening}
+            onClick={voice.start}
+          >
+            <Microphone size={20} />
+          </Button>
+        )}
         {selectionSlot}
         {hint && (
           <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{hint}</span>
