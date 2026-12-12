@@ -11,6 +11,7 @@ import { logError } from '../../../utils/logger'
 import { cardInsertSchema } from '../../../utils/schemas'
 import { _inFlightCards, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
 import { buildLastMove } from '../../../lib/moveGhosts'
+import { waitForRealCardId } from '../waitForRealCardId'
 
 const cardCreateLimiter = createRateLimiter(10, 10000)   // 10 cards per 10s
 
@@ -410,6 +411,26 @@ export const createCardsSlice = (set, get) => ({
   // `silent`: drop an untouched new-task draft — no undo toast, no
   // "deleted" activity entry, since nothing the user made is lost.
   deleteCard: async (cardId, { silent = false } = {}) => {
+    // addCard hands out a temp id (quick-add's Undo, the inline editor's
+    // Discard keep it). Once the insert lands the card lives under its real
+    // id; while it is still in flight, hide the draft now and delete the real
+    // row when the swap maps it. A temp id never reaches the DB.
+    if (typeof cardId === 'string' && cardId.startsWith('temp-')) {
+      const mapped = get()._tempIdMap?.[cardId]
+      if (mapped) {
+        cardId = mapped
+      } else {
+        if (!get().cards[cardId]) return
+        set((state) => {
+          const { [cardId]: _, ...restCards } = state.cards
+          return { cards: restCards }
+        })
+        const realId = await waitForRealCardId(cardId, { untilMapped: true })
+        if (!realId) return
+        cardId = realId
+      }
+    }
+
     const prevCard = get().cards[cardId]
     if (!prevCard) return
 

@@ -6,11 +6,15 @@ import { useBoardStore } from './index'
 // removes the temp card). Failure removes the temp card WITHOUT mapping it —
 // so "card gone and unmapped" means the insert failed and waiting is
 // pointless. Resolves the real id, or null on failure/timeout. Never rejects.
-export function waitForRealCardId(tempId, { timeoutMs = 4000 } = {}) {
+//
+// `untilMapped`: the caller has already taken the temp card out of the store
+// itself (deleteCard hides a draft at once), so its absence says nothing —
+// wait for the mapping alone, or the timeout.
+export function waitForRealCardId(tempId, { timeoutMs = 4000, untilMapped = false } = {}) {
   const s = useBoardStore.getState()
   const mapped = s._tempIdMap?.[tempId]
   if (mapped) return Promise.resolve(mapped)
-  if (!s.cards?.[tempId]) return Promise.resolve(null)
+  if (!untilMapped && !s.cards?.[tempId]) return Promise.resolve(null)
 
   return new Promise((resolve) => {
     let timer = null
@@ -23,7 +27,7 @@ export function waitForRealCardId(tempId, { timeoutMs = 4000 } = {}) {
       const realId = state._tempIdMap?.[tempId]
       // Map first: the success swap maps + removes the temp card atomically.
       if (realId) return finish(realId, unsub)
-      if (!state.cards?.[tempId]) return finish(null, unsub)
+      if (!untilMapped && !state.cards?.[tempId]) return finish(null, unsub)
     })
     timer = setTimeout(() => finish(null, unsub), timeoutMs)
   })
