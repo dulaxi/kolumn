@@ -79,6 +79,39 @@ describe('ProjectsPage', () => {
     expect(screen.queryByText('Alpha')).toBeNull()
   })
 
+  it('search stays open while it holds a query; the icon clears and closes it', () => {
+    renderPage()
+    const icon = screen.getByRole('button', { name: /search projects/i })
+    expect(icon.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(icon)
+    expect(icon.getAttribute('aria-pressed')).toBe('true')
+    expect(icon.className).toContain('--color-mauve-cream')
+    fireEvent.change(screen.getByPlaceholderText(/search projects/i), { target: { value: 'brav' } })
+    expect(screen.queryByText('Alpha')).toBeNull()
+    // Closing clears the filter with the field: nothing stays hidden out of sight.
+    fireEvent.click(icon)
+    expect(screen.queryByPlaceholderText(/search projects/i)).toBeNull()
+    expect(screen.getByText('Alpha')).toBeTruthy()
+  })
+
+  it('Escape in the search field clears and closes it', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /search projects/i }))
+    const field = screen.getByPlaceholderText(/search projects/i)
+    fireEvent.change(field, { target: { value: 'brav' } })
+    fireEvent.keyDown(field, { key: 'Escape' })
+    expect(screen.queryByPlaceholderText(/search projects/i)).toBeNull()
+    expect(screen.getByText('Alpha')).toBeTruthy()
+  })
+
+  it('view menu counts trail the label, before the tick', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /all projects/i }))
+    const row = screen.getByRole('menuitemradio', { name: /all projects/i })
+    const text = row.textContent
+    expect(text).toMatch(/All projects\s*2/)
+  })
+
   it('empty shared view says so', () => {
     useProjectsStore.setState({ projects: { a: mk('a', 'Alpha') } })
     renderPage('/projects?view=shared')

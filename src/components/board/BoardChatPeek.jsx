@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { format, isToday, isYesterday } from 'date-fns'
 import { ArrowLeft, ArrowRight, ArrowsOutSimple, X } from '@phosphor-icons/react'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
+import Skeleton from '../ui/Skeleton'
 import ChatMessage from '../chat/ChatMessage'
 import { useChatStore } from '../../store/chatStore'
 import { messageCount } from '../../store/chatPlace'
 import { groupExchanges } from '../../lib/chatExchanges'
+import { PANEL_HEADER, PANEL_TITLE } from './boardPanelStyles'
 
 const EMPTY = []
 
@@ -29,9 +31,17 @@ export default function BoardChatPeek({ threadId, onBack, onOpen, onClose }) {
   const messages = useChatStore((s) => s.messages[threadId] || EMPTY)
   const count = useChatStore((s) => messageCount(s.messages, threadId))
 
+  // Which thread's first fetch has finished. Until then an empty thread
+  // shows a skeleton rather than a blank body.
+  const [settledId, setSettledId] = useState(null)
   useEffect(() => {
-    useChatStore.getState().ensureMessagesLoaded(threadId)
+    let live = true
+    Promise.resolve(useChatStore.getState().ensureMessagesLoaded(threadId))
+      .catch(() => {})
+      .finally(() => { if (live) setSettledId(threadId) })
+    return () => { live = false }
   }, [threadId])
+  const loading = messages.length === 0 && settledId !== threadId
 
   // groupExchanges is newest-first (the chat page's order); a peek reads down.
   const exchanges = useMemo(() => groupExchanges(messages).reverse(), [messages])
@@ -46,13 +56,13 @@ export default function BoardChatPeek({ threadId, onBack, onOpen, onClose }) {
 
   return (
     <div ref={rootRef} className="flex flex-col h-full min-h-0">
-      <div className="flex items-center gap-1 h-12 px-2 shrink-0 shadow-[inset_0_-1px_0_var(--border-default)]">
+      <div className={PANEL_HEADER}>
         <Tooltip content="Back to chats">
           <Button variant="ghost" size="icon-sm" aria-label="Back to chats" onClick={onBack}>
             <ArrowLeft size={20} />
           </Button>
         </Tooltip>
-        <span className="flex-1 min-w-0 truncate text-body font-[520] text-[var(--text-primary)]">{title}</span>
+        <span className={PANEL_TITLE}>{title}</span>
         <Tooltip content="Open chat">
           <Button variant="ghost" size="icon-sm" aria-label="Open chat" onClick={open}>
             <ArrowsOutSimple size={20} />
@@ -66,6 +76,14 @@ export default function BoardChatPeek({ threadId, onBack, onOpen, onClose }) {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar p-4">
+        {loading && (
+          <div data-testid="peek-skeleton" className="flex flex-col gap-[var(--gap-sm)]">
+            <Skeleton className="self-end h-10 w-3/5 rounded-bubble" />
+            <Skeleton variant="line" className="w-full" />
+            <Skeleton variant="line" className="w-11/12" />
+            <Skeleton variant="line" className="w-2/3" />
+          </div>
+        )}
         {exchanges.map((exchange) => (
           <div key={exchange.key}>
             {exchange.user && <ChatMessage message={exchange.user} compact />}

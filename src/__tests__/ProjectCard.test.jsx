@@ -22,10 +22,29 @@ describe('ProjectCard', () => {
     setup({ stats: { ...stats, boards: [{ id: 'b' }], boardNames: 'A · B' } })
     expect(screen.getByText('A · B').className).toContain('truncate')
   })
-  it('opens on click', () => {
+  it('opens from its full-size open button, the first thing in the card', () => {
     const { onOpen } = setup()
-    fireEvent.click(screen.getByText('Wedding'))
-    expect(onOpen).toHaveBeenCalled()
+    const open = screen.getByRole('button', { name: 'Open Wedding' })
+    expect(open.parentElement.firstElementChild).toBe(open)
+    expect(open.className).toContain('absolute inset-0')
+    fireEvent.click(open)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+  it('is a div with real buttons, not a role=link wrapper (DESIGN.md §4 Board card)', () => {
+    setup()
+    expect(screen.queryByRole('link')).toBeNull()
+    const card = screen.getByRole('button', { name: 'Open Wedding' }).parentElement
+    expect(card.tagName).toBe('DIV')
+    expect(card.className).toContain('has-[[data-card-open]:focus-visible]:outline-2')
+    // The ⋯ paints above the open button.
+    expect(screen.getByRole('button', { name: /project actions/i }).parentElement.className).toContain('relative')
+  })
+  it('shows at most three member avatars, side by side, then +N', () => {
+    setup({ stats: { ...stats, memberNames: ['Ann', 'Ben', 'Cat', 'Dan', 'Eve'] } })
+    const row = screen.getByRole('img', { name: /Members: Ann, Ben, Cat, Dan, Eve/ })
+    expect(row.className).not.toMatch(/-space-x/)
+    expect(row.querySelectorAll('.rounded-full')).toHaveLength(3)
+    expect(row.textContent).toContain('+2')
   })
   it('menu: pin toggles, archive calls back', () => {
     const f = setup()

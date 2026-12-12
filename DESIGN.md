@@ -134,7 +134,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | `font-[300]` | Clash Grotesk light on a marketing h1 (FeaturePage) |
 | `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings |
 | `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips |
-| `font-[520]` | Section labels: sidebar section headings, `Menu.Label` |
+| `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
 | `font-[550]` | Settings-vocabulary section headings on full pages (Workspace, Upgrade) |
 
 ### Radius
