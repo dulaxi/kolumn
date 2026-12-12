@@ -194,7 +194,7 @@
   --dur-hover-long: 150ms;     /* hover, colour (+1px lift), standard ease: marketing cards */
   --dur-layout: 200ms;         /* layout: the shell resizes (sidebar width + main column margin) */
   --dur-expand: 300ms;         /* expand, with --ease-decelerate: a box grows to its new extent (progress fill, FAQ answer) */
-  --dur-reveal: 320ms;         /* reveal, with --ease-standard: a hidden strip slides open (board filter drawer) */
+  --dur-reveal: 320ms;         /* reveal, with --ease-standard: a hidden strip slides open (board filter drawer, landing demo slider track) */
   --dur-reveal-fade: 180ms;    /* … its contents fade in, with --ease-fade */
   --dur-reveal-fade-delay: 80ms;  /* … after this */
   --dur-crossfade: 500ms;      /* crossfade: the active item's highlight and art swap (onboarding upsell) */
@@ -852,11 +852,13 @@ html, body {
   font-family: var(--font-sans);
 }
 
-/* Typing cursor blink (used in DraftNotes typing animation on landing) */
+/* Typing cursor blink (the landing's DraftNotes caret). A landing
+   illustration timing (owner pick 2026-12-12): art, not UI — DESIGN.md §9. */
 @keyframes blink {
   0%, 50% { opacity: 1; }
   50.01%, 100% { opacity: 0; }
 }
+.caret-blink { animation: blink 1s steps(2) infinite; }
 
 /* Live-transcription audio level bars — three bars in `LiveAudioBars`
    each apply this keyframe with a different duration + negative delay so
@@ -1032,13 +1034,13 @@ html, body {
    thumb) are in the transition: none rule above each list. Deferred-unmount timers still run — with animation:none the
    closing surface stays visible but inert for ≤150ms, then unmounts. */
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb) { transition: none !important; }
+  :root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb, .slide-motion) { transition: none !important; }
   :root:not([data-motion="full"]) :is(
     .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
     .animate-fade-in-overlay, .animate-fade-out-overlay,
     .ghost-slot, .animate-slide-in-right, .animate-rise-in,
     .animate-fade-through-out, .animate-fade-through-in,
-    .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+    .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .typing-wave > span,
     .animate-nav-sheet, .animate-nav-row,
     .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
     .ai-skeleton-block, [class*="pill-bounce"],
@@ -1049,13 +1051,13 @@ html, body {
     animation: none !important;
   }
 }
-:root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb) { transition: none !important; }
+:root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb, .slide-motion) { transition: none !important; }
 :root[data-motion="reduced"] :is(
   .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
   .animate-fade-in-overlay, .animate-fade-out-overlay,
   .ghost-slot, .animate-slide-in-right, .animate-rise-in,
   .animate-fade-through-out, .animate-fade-through-in,
-  .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+  .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .typing-wave > span,
   .animate-nav-sheet, .animate-nav-row,
   .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
   .ai-skeleton-block, [class*="pill-bounce"],

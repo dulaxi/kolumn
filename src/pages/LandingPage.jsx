@@ -12,6 +12,8 @@ import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
 import { useAuthStore } from '../store/authStore'
 import { usePublicTheme } from '../hooks/usePublicTheme'
+import useReducedMotion from '../hooks/useReducedMotion'
+import useOnScreen from '../hooks/useOnScreen'
 import { HeroAnimation } from '../components/landing/HeroAnimation'
 import FaqItem from '../components/marketing/FaqItem'
 import PlanGrid from '../components/marketing/PlanGrid'
@@ -508,8 +510,8 @@ function DraftNotes({ elapsed }) {
               {text}
               {cursorLineIdx === i && (
                 <span
-                  className="inline-block align-middle ml-px"
-                  style={{ width: '2px', height: '1.1em', backgroundColor: 'var(--color-lime-dark)', animation: 'blink 1s steps(2) infinite' }}
+                  className="caret-blink inline-block align-middle ml-px"
+                  style={{ width: '2px', height: '1.1em', backgroundColor: 'var(--color-lime-dark)' }}
                 />
               )}
             </p>
@@ -664,15 +666,28 @@ function RightContent({ elapsed }) {
   )
 }
 
-function EveryDetailDemo({ active = true }) {
+// The demo tiles' clock: 50ms ticks looping over `total` while the slide is
+// active. Under reduced motion it stops on `settledAt`, the moment the
+// cards have all landed, so the tile is a still of its finished state.
+// (The tick and the timelines are landing illustration timings, owner pick
+// 2026-12-12: art, not UI.)
+const DEMO_TICK_MS = 50
+function useDemoClock(active, total, settledAt) {
+  const reducedMotion = useReducedMotion()
   const [elapsed, setElapsed] = useState(0)
   useEffect(() => {
-    if (!active) return
+    if (!active || reducedMotion) return undefined
+    setElapsed(0)
     const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
+      setElapsed((prev) => (prev + DEMO_TICK_MS >= total ? 0 : prev + DEMO_TICK_MS))
+    }, DEMO_TICK_MS)
     return () => clearInterval(id)
-  }, [active])
+  }, [active, reducedMotion, total])
+  return reducedMotion ? settledAt : elapsed
+}
+
+function EveryDetailDemo({ active = true }) {
+  const elapsed = useDemoClock(active, TIMELINE_TOTAL, CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -816,15 +831,7 @@ function SlackChrome() {
 }
 
 function SlackThreadDemo({ active = true }) {
-  const [elapsed, setElapsed] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    setElapsed(0)
-    const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= SLACK_TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
-    return () => clearInterval(id)
-  }, [active])
+  const elapsed = useDemoClock(active, SLACK_TIMELINE_TOTAL, SLACK_CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -971,15 +978,7 @@ function TranscriptExtractedCards({ elapsed }) {
 }
 
 function TranscriptDemo({ active = true }) {
-  const [elapsed, setElapsed] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    setElapsed(0)
-    const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= SLACK_TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
-    return () => clearInterval(id)
-  }, [active])
+  const elapsed = useDemoClock(active, SLACK_TIMELINE_TOTAL, SLACK_CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -1132,15 +1131,7 @@ function GmailChrome() {
 }
 
 function GmailThreadDemo({ active = true }) {
-  const [elapsed, setElapsed] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    setElapsed(0)
-    const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= GMAIL_TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
-    return () => clearInterval(id)
-  }, [active])
+  const elapsed = useDemoClock(active, GMAIL_TIMELINE_TOTAL, GMAIL_CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -1218,7 +1209,7 @@ function DemoSlider() {
       {/* Slide viewport */}
       <div className="relative overflow-hidden rounded-2xl">
         <div
-          className="flex transition-transform duration-500 ease-standard"
+          className="slide-motion flex transition-transform duration-(--dur-reveal) ease-standard"
           style={{ transform: `translateX(-${activeIdx * 100}%)` }}
         >
           <div className="w-full shrink-0"><EveryDetailDemo active={activeIdx === 0} /></div>
@@ -1510,6 +1501,11 @@ const HERO_DESIGN_HEIGHT = 830
 function ScaledHero() {
   const ref = useRef(null)
   const [scale, setScale] = useState(1)
+  // Autoplay pauses while the pointer is over the hero and while it is
+  // off-screen; reduced motion gets one still frame (owner pick 2026-12-12).
+  const [hovered, setHovered] = useState(false)
+  const onScreen = useOnScreen(ref)
+  const reducedMotion = useReducedMotion()
 
   useLayoutEffect(() => {
     if (!ref.current) return
@@ -1526,6 +1522,10 @@ function ScaledHero() {
 
   return (
     <div
+      /* Decorative: the h1 and sub-line already say what it shows. */
+      aria-hidden="true"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       /* Capped at 560px so the tile shares the hero evenly with the copy
          column inside the 1152px page container; the 720/830 design
          aspect-ratio is kept and the inner scale math picks the cap up
@@ -1555,7 +1555,7 @@ function ScaledHero() {
             {/* parentScale lets HeroAnimation convert getBoundingClientRect
                 screen-space coords back into design-space — without it the
                 drag/cursor/camera math would land 5% short of targets. */}
-            <HeroAnimation parentScale={scale} />
+            <HeroAnimation parentScale={scale} paused={hovered || !onScreen} still={reducedMotion} />
           </div>
         </div>
       </div>
@@ -1566,29 +1566,19 @@ function ScaledHero() {
 export default function LandingPage() {
   // Public page: pinned light, applied on mount (see usePublicTheme).
   usePublicTheme()
+  // The page renders while auth is still resolving: it needs no user, and
+  // it is what the prerendered HTML already shows, so hydration matches and
+  // a first visit never sees a "Loading..." screen. A signed-in visitor is
+  // sent on to the dashboard once the session is known. No fade-in either:
+  // the page is visible before JavaScript runs (owner pick 2026-12-12).
   const user = useAuthStore((s) => s.user)
-  const loading = useAuthStore((s) => s.loading)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 50)
-    return () => clearTimeout(t)
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--surface-page)] flex items-center justify-center">
-        <div className="text-body text-[var(--text-muted)]">Loading...</div>
-      </div>
-    )
-  }
 
   if (user) {
     return <Navigate to="/dashboard" replace />
   }
 
   return (
-    <div className={`landing-font min-h-screen bg-[var(--surface-page)] transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+    <div className="landing-font min-h-screen bg-[var(--surface-page)]">
 
       <SkipLink />
 
@@ -1600,7 +1590,7 @@ export default function LandingPage() {
           the same structural gap that once left its tab title stale — so
           without this it was the one page on the site with no landmark for
           "skip to content" to reach. */}
-      <main>
+      <main id="main">
 
       {/* ─── Hero ─── */}
       <section className="relative overflow-hidden">

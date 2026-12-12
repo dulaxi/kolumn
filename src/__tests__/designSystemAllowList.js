@@ -72,7 +72,7 @@ const LANDING_MOCK = 'landing mock art: the mock composer line and live carets'
 // Motion literals outside ui/: only the landing page's are left, plus
 // QuickAddBar's (AI, parked: two durations and the pill-bounce keyframes);
 // the rest moved onto named --dur-* tokens (design-debt Task 3, 2026-12-10).
-const LANDING_MOTION = 'landing page art and demo motion; marketing pass'
+const LANDING_MOTION = 'landing illustration timings (owner pick 2026-12-12): art, not UI — DESIGN.md §9'
 // Guard holes closed (design-debt Task 2, 2026-12-10): what each new rule
 // found on day one.
 const LEADING_OVERRIDE = 'role line-height overridden — review when surface is touched'
@@ -170,7 +170,7 @@ export const ALLOW_LIST = [
     'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]': 1,
   }, AI),
   ...many('pages/LandingPage.jsx', 'motion', {
-    animation: 7, transition: 1, 'duration-500': 2,
+    animation: 6, transition: 1,
   }, LANDING_MOTION),
 
   // ---- motion-js ---------------------------------------------------
@@ -212,6 +212,7 @@ export const ALLOW_LIST = [
   { file: 'index.css', rule: 'css', value: 'animation: 0.26s', count: 2, reason: GHOST_SETTLE },
   ...many('index.css', 'css', { 'animation-delay: 30ms': 1, 'animation-delay: 60ms': 1 }, NAV_STAGGER),
   { file: 'index.css', rule: 'css', value: 'animation: 0.2s', count: 1, reason: SLIDE_IN },
+  { file: 'index.css', rule: 'css', value: 'animation: 1s', count: 1, reason: LANDING_MOTION },
   ...many('index.css', 'css', { '#C2D64A': 1, '#D4A843': 1, '#C27A4A': 1, '#A8969E': 1 }, AI_CSS),
   ...many('index.css', 'css', { 'animation: 1.6s': 1, 'animation-delay: 90ms': 1 }, LETTER_WAVE),
   ...many('index.css', 'css', { 'animation: 1.8s': 1, 'animation-delay: 90ms': 1 }, AI_CSS),

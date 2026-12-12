@@ -11,8 +11,8 @@
  * Rendered by LandingPage. (Its old standalone preview, /sandbox/landing-board,
  * was removed 2026-12-06 — preview it on / instead.)
  */
-import { useEffect, useLayoutEffect, useRef, useState, forwardRef } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, forwardRef } from 'react'
+import { motion, AnimatePresence, MotionConfig } from 'motion/react'
 import { ArrowUp, CalendarDot, CheckCircle, CheckSquare, FileText, Plus, Sparkle, Waveform } from '@phosphor-icons/react'
 import { EASE_ENTER } from '../../constants/motion'
 import KolumnLockup from '../layout/KolumnLockup'
@@ -223,16 +223,21 @@ function TokenReveal({ text, startSec, instant = false, className, style }) {
   )
 }
 
+// True for the reduced-motion still: every card renders settled (no pop,
+// no word-by-word reveal), so the still frame is measured and drawn at rest.
+const StillContext = createContext(false)
+
 const DemoCard = forwardRef(function DemoCard({
   card,
   index,
   dragX = 0,
   dragY = 0,
   isLifted = false,
-  isStatic = false,
+  isStatic: isStaticProp = false,
   ghost = false,
   dragDuration = 1.4,
 }, ref) {
+  const isStatic = useContext(StillContext) || isStaticProp
   const checkColor = card.priority === 'high'
     ? 'text-[var(--color-copper)]'
     : card.priority === 'low'
@@ -406,7 +411,42 @@ function MiniColumn({ col, cards, count, indexOffset = 0, cardOverrides = {}, ca
  * to divide measurements by parentScale so the two coordinate systems
  * agree. With parentScale = 1 this is a no-op (sandbox case).
  */
-export function HeroAnimation({ parentScale = 1 } = {}) {
+// The storyboard: when each beat fires, in ms from the start of a cycle.
+// Landing illustration timings (owner pick 2026-12-12): art, not UI —
+// DESIGN.md §9. The last beat restarts the loop after a 3s hold.
+const STORYBOARD = [
+  { at: 1800, caption: false },
+  { at: 2300, phase: 1 },
+  { at: 3700, phase: 2 },
+  { at: 4050, phase: 3 },
+  { at: 4550, phase: 5 },
+  { at: 5850, phase: 6 },
+  { at: 6650, phase: 7 },
+  { at: 7550, phase: 8, caption: true },
+  { at: 9350, caption: false },
+  { at: 9850, phase: 9 },
+  // Cards finish revealing around 12500ms. Cursor returns at 13000.
+  { at: 13000, phase: 10 },  // inner cursor enters cards panel
+  { at: 13800, phase: 11 },  // click card #2 + animated zoom-in (650ms) + lift
+  { at: 14550, phase: 12 },  // zoom-in done, brief hold (300ms)
+  { at: 14850, phase: 13 },  // drag + camera pan (1400ms)
+  { at: 16250, phase: 14 },  // zoom out + hold
+  { at: 17050, phase: 15 },  // outro fades in; cursor moves to card 1
+  { at: 17600, phase: 16 },  // cursor on card 1, click + lift
+  { at: 17850, phase: 17 },  // drag card 1 (0.7s — 2× speed)
+  { at: 18550, phase: 18 },  // card 1 dropped, cursor → card 3
+  { at: 19000, phase: 19 },  // cursor on card 3, click + lift
+  { at: 19250, phase: 20 },  // drag card 3 (0.7s — 2× speed)
+  { at: 19950, phase: 21 },  // card 3 dropped, hold
+  { at: 22950, restart: true },
+]
+
+/**
+ * `paused` holds the storyboard where it is (LandingPage pauses it while
+ * the pointer is over the hero and while it is off-screen). `still` (reduced
+ * motion) shows one finished frame and runs no timers.
+ */
+export function HeroAnimation({ parentScale = 1, paused = false, still = false } = {}) {
   // See CAPTIONS / storyboard comment above for phase semantics.
   const [phase, setPhase] = useState(0)
   const [typed, setTyped] = useState('')
@@ -442,38 +482,51 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
     dropPan: { x: 0, y: 0 },
   })
 
+  // The storyboard runs on a pausable clock rather than one setTimeout per
+  // beat, so `paused` (the pointer is over the hero, or it is off-screen)
+  // holds it where it is and resumes from the same point: elapsedRef is how
+  // far into the cycle we are, step the next beat to fire. A motion tween
+  // already in flight finishes; nothing new starts until it resumes.
+  const elapsedRef = useRef(0)
+  const [step, setStep] = useState(0)
+
   useEffect(() => {
-    setPhase(0)
-    setTyped('')
-    setCaptionShown(true)
-    const t = [
-      setTimeout(() => setCaptionShown(false), 1800),
-      setTimeout(() => setPhase(1),            2300),
-      setTimeout(() => setPhase(2),            3700),
-      setTimeout(() => setPhase(3),            4050),
-      setTimeout(() => setPhase(5),            4550),
-      setTimeout(() => setPhase(6),            5850),
-      setTimeout(() => setPhase(7),            6650),
-      setTimeout(() => { setPhase(8); setCaptionShown(true) }, 7550),
-      setTimeout(() => setCaptionShown(false), 9350),
-      setTimeout(() => setPhase(9),            9850),
-      // Cards finish revealing around 12500ms. Cursor returns at 13000.
-      setTimeout(() => setPhase(10),           13000),  // inner cursor enters cards panel
-      setTimeout(() => setPhase(11),           13800),  // click card #2 + animated zoom-in (650ms) + lift
-      setTimeout(() => setPhase(12),           14550),  // zoom-in done, brief hold (300ms)
-      setTimeout(() => setPhase(13),           14850),  // drag + camera pan (1400ms)
-      setTimeout(() => setPhase(14),           16250),  // zoom out + hold
-      setTimeout(() => setPhase(15),           17050),  // outro fades in; cursor moves to card 1
-      setTimeout(() => setPhase(16),           17600),  // cursor on card 1, click + lift
-      setTimeout(() => setPhase(17),           17850),  // drag card 1 (0.7s — 2× speed)
-      setTimeout(() => setPhase(18),           18550),  // card 1 dropped, cursor → card 3
-      setTimeout(() => setPhase(19),           19000),  // cursor on card 3, click + lift
-      setTimeout(() => setPhase(20),           19250),  // drag card 3 (0.7s — 2× speed)
-      setTimeout(() => setPhase(21),           19950),  // card 3 dropped, hold
-      setTimeout(() => setCycle((c) => c + 1), 22950),  // restart (3s hold)
-    ]
-    return () => t.forEach(clearTimeout)
-  }, [cycle])
+    if (still || paused) return undefined
+    const beat = STORYBOARD[step]
+    const startedAt = performance.now()
+    const startElapsed = elapsedRef.current
+    let fired = false
+    const t = setTimeout(() => {
+      fired = true
+      elapsedRef.current = beat.at
+      if (beat.restart) {
+        elapsedRef.current = 0
+        setPhase(0)
+        setTyped('')
+        setCaptionShown(true)
+        setCycle((c) => c + 1)
+        setStep(0)
+        return
+      }
+      if (beat.phase !== undefined) setPhase(beat.phase)
+      if (beat.caption !== undefined) setCaptionShown(beat.caption)
+      setStep((n) => n + 1)
+    }, Math.max(0, beat.at - startElapsed))
+    return () => {
+      clearTimeout(t)
+      if (!fired) elapsedRef.current = startElapsed + (performance.now() - startedAt)
+    }
+  }, [step, paused, still])
+
+  // Reduced motion: no storyboard, one still frame — the finished board
+  // under the outro (phase 21). The drop slots come from measuring the
+  // cards, which happens on phase 10, so the still passes through 10 for
+  // one layout pass (never painted) and lands on 21.
+  useLayoutEffect(() => {
+    if (!still) return
+    if (phase < 10) { setCaptionShown(false); setPhase(10) }
+    else if (phase === 10) setPhase(21)
+  }, [still, phase])
 
   // Measure all three To Do cards at phase 10 entry — *before* the
   // cursor starts heading for card #2 — so both its initial-enter
@@ -711,6 +764,10 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
   const isClick = phase === 2 || phase === 7
 
   return (
+    <StillContext.Provider value={still}>
+    {/* Under reduced motion every transform lands instantly; opacity still
+        fades once, which is not vestibular motion. */}
+    <MotionConfig reducedMotion={still ? 'always' : 'never'}>
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
       {/*
         ─── CAPTION TITLE CARDS ──────────────────────────────────────
@@ -724,7 +781,11 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
         vertically (the midpoint between the frame top and the
         centered caption). Only shows on phase 0 (the first caption).
       */}
-      <AnimatePresence>
+      {/* initial={false} on the first caption and its lockup: the
+          prerendered HTML (and the first paint) shows them, rather than
+          shipping them at opacity 0 until JavaScript runs. Later cycles
+          still fade them in. */}
+      <AnimatePresence initial={false}>
         {phase === 0 && captionShown && (
           <motion.div
             key="brand"
@@ -759,7 +820,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
         </div>
       )}
 
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {captionText && captionShown && (
           <motion.div
             key={`caption-${phase}`}
@@ -1051,5 +1112,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
+    </StillContext.Provider>
   )
 }
