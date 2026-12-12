@@ -8,7 +8,7 @@ import Textarea from '../ui/Textarea'
 import Field from '../ui/Field'
 import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
-import { useProjectsStore } from '../../store/projectsStore'
+import { useProjectsStore, PROJECT_NAME_MAX } from '../../store/projectsStore'
 import { uploadContextFile, validateContextFile } from '../../lib/contextFiles'
 import { showToast } from '../../utils/toast'
 
@@ -139,7 +139,7 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
               ref={nameRef}
               variant="large"
               value={name}
-              maxLength={200}
+              maxLength={PROJECT_NAME_MAX}
               onChange={(e) => setName(e.target.value)}
             />
           </Field>

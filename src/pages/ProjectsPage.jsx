@@ -166,7 +166,7 @@ export default function ProjectsPage() {
         </div>
       )}
 
-      <div className="flex gap-10">
+      <div className="flex flex-col lg:flex-row gap-10">
         <div className="flex-1 min-w-0">
           {empty ? (
             needle ? (
@@ -202,7 +202,7 @@ export default function ProjectsPage() {
             </>
           )}
         </div>
-        <aside className="hidden lg:flex w-[320px] shrink-0 sticky top-6 self-start flex-col gap-8">
+        <aside className="flex flex-col gap-8 lg:w-[320px] lg:shrink-0 lg:sticky lg:top-6 lg:self-start">
           <div>
             <SectionTitle>Every project uses</SectionTitle>
             <p className="-mt-1.5 mb-2 text-caption text-[var(--text-secondary)]">Set once. A project can add its own.</p>

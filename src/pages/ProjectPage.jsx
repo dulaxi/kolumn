@@ -13,7 +13,7 @@ import ChatInput from '../components/chat/ChatInput'
 import ConfirmModal from '../components/board/ConfirmModal'
 import ContextRows from '../components/projects/ContextRows'
 import ProjectBoardCard from '../components/projects/ProjectBoardCard'
-import { useProjectsStore } from '../store/projectsStore'
+import { useProjectsStore, PROJECT_NAME_MAX } from '../store/projectsStore'
 import { useBoardStore } from '../store/boardStore'
 import { useBoardSharingStore } from '../store/boardSharingStore'
 import { useChatStore } from '../store/chatStore'
@@ -36,6 +36,7 @@ export default function ProjectPage() {
   const navigate = useNavigate()
 
   const loaded = useProjectsStore((s) => s.loaded)
+  const loadError = useProjectsStore((s) => s.loadError)
   const project = useProjectsStore((s) => s.projects[id])
   const renameProject = useProjectsStore((s) => s.renameProject)
   const setProjectInstructions = useProjectsStore((s) => s.setProjectInstructions)
@@ -57,6 +58,11 @@ export default function ProjectPage() {
   const [renaming, setRenaming] = useState(false)
   const [draft, setDraft] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  // The boot fetch failed: try again on arriving here.
+  useEffect(() => {
+    if (loadError) useProjectsStore.getState().hydrate()
+  }, [loadError])
 
   // Board numbers need every board's cards, not just the active board's.
   useEffect(() => {
@@ -82,6 +88,15 @@ export default function ProjectPage() {
   const chats = useMemo(() => chatsForProject(conversations, id), [conversations, id])
 
   if (!loaded) return null
+  if (!project && loadError) {
+    return (
+      <NotFoundState
+        title="Couldn't load this project"
+        body="Check your connection and try again."
+        actions={[{ label: 'Back to Projects', to: '/projects' }]}
+      />
+    )
+  }
   if (!project) {
     return (
       <NotFoundState
@@ -130,7 +145,7 @@ export default function ProjectPage() {
         />
       </PageHeader>
 
-      <div className="flex gap-10">
+      <div className="flex flex-col lg:flex-row gap-10">
         <div className="flex-1 min-w-0 flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
@@ -139,6 +154,7 @@ export default function ProjectPage() {
                   variant="bare"
                   autoFocus
                   rows={1}
+                  maxLength={PROJECT_NAME_MAX}
                   value={draft}
                   aria-label="Rename project"
                   onChange={(e) => setDraft(e.target.value)}
@@ -249,7 +265,7 @@ export default function ProjectPage() {
           )}
         </div>
 
-        <aside className="hidden lg:flex w-[320px] shrink-0 sticky top-6 self-start flex-col gap-8">
+        <aside className="flex flex-col gap-8 lg:w-[320px] lg:shrink-0 lg:sticky lg:top-6 lg:self-start">
           <div>
             <SectionTitle>This project uses</SectionTitle>
             <p className="-mt-1.5 mb-2 text-caption text-[var(--text-secondary)]">On top of everything in Every project uses</p>

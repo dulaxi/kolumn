@@ -93,6 +93,13 @@ describe('ProjectsPage', () => {
 })
 
 describe('SidebarNav', () => {
+  it('the Every project uses rail stays reachable below lg', () => {
+    renderPage()
+    const rail = screen.getByText('Every project uses').closest('aside')
+    expect(rail.className).not.toMatch(/(^|\s)hidden(\s|$)/)
+    expect(rail.parentElement.className).toMatch(/lg:flex-row/)
+  })
+
   it('has a Projects link to /projects', () => {
     render(
       <MemoryRouter>

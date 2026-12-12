@@ -35,6 +35,11 @@ afterEach(() => cleanup())
 beforeEach(() => vi.clearAllMocks())
 
 describe('CreateProjectModal', () => {
+  it('caps the name at the DB limit (120)', () => {
+    setup()
+    expect(screen.getByLabelText('What are you working on?').maxLength).toBe(120)
+  })
+
   it('Create is disabled until both fields are non-blank', () => {
     setup()
     const btn = screen.getByRole('button', { name: 'Create project' })

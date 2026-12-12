@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
-import { useProjectsStore } from '../store/projectsStore'
+import { useProjectsStore, PROJECT_NAME_MAX } from '../store/projectsStore'
 import { useAuthStore } from '../store/authStore'
 import { useBoardStore } from '../store/boardStore'
 import { emitStoreEvent } from '../store/storeEvents'
@@ -155,5 +155,61 @@ describe('session:reset', () => {
     emitStoreEvent('session:reset')
     expect(useProjectsStore.getState().projects).toEqual({})
     expect(useProjectsStore.getState().loaded).toBe(false)
+  })
+})
+
+describe('name limit', () => {
+  test('PROJECT_NAME_MAX matches the DB check (1..120)', () => {
+    expect(PROJECT_NAME_MAX).toBe(120)
+  })
+
+  test('createProject trims and caps the name at 120 characters', async () => {
+    projectSync.insertProject.mockResolvedValue({ ok: true })
+    const id = await useProjectsStore.getState().createProject({ name: `  ${'a'.repeat(150)}  ` })
+    expect(useProjectsStore.getState().projects[id].name).toBe('a'.repeat(120))
+  })
+
+  test('createProject refuses a blank name without inserting', async () => {
+    const id = await useProjectsStore.getState().createProject({ name: '   ' })
+    expect(id).toBeNull()
+    expect(projectSync.insertProject).not.toHaveBeenCalled()
+  })
+
+  test('renameProject trims and caps the name, in the store and the write', async () => {
+    projectSync.updateProject.mockResolvedValue({ ok: true })
+    await useProjectsStore.getState().renameProject('p1', ` ${'b'.repeat(130)} `)
+    expect(useProjectsStore.getState().projects.p1.name).toBe('b'.repeat(120))
+    expect(projectSync.updateProject).toHaveBeenCalledWith('p1', { name: 'b'.repeat(120) })
+  })
+
+  test('renameProject to a blank name is a no-op', async () => {
+    const ok = await useProjectsStore.getState().renameProject('p1', '  ')
+    expect(ok).toBe(false)
+    expect(projectSync.updateProject).not.toHaveBeenCalled()
+    expect(useProjectsStore.getState().projects.p1.name).toBe('Launch')
+  })
+})
+
+describe('failed hydrate', () => {
+  test('marks the store loaded with loadError, so pages stop waiting', async () => {
+    useProjectsStore.setState({ projects: {}, loaded: false, loadError: false })
+    projectSync.fetchProjects.mockResolvedValue({ ok: false })
+    await useProjectsStore.getState().hydrate()
+    expect(useProjectsStore.getState().loaded).toBe(true)
+    expect(useProjectsStore.getState().loadError).toBe(true)
+  })
+
+  test('a later hydrate retries and clears loadError', async () => {
+    useProjectsStore.setState({ projects: {}, loaded: true, loadError: true })
+    projectSync.fetchProjects.mockResolvedValue({ ok: true, data: [seed] })
+    await useProjectsStore.getState().hydrate()
+    expect(useProjectsStore.getState().projects).toEqual({ p1: seed })
+    expect(useProjectsStore.getState().loadError).toBe(false)
+  })
+
+  test('session:reset clears loadError', () => {
+    useProjectsStore.setState({ loadError: true })
+    emitStoreEvent('session:reset')
+    expect(useProjectsStore.getState().loadError).toBe(false)
   })
 })

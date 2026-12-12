@@ -45,7 +45,7 @@ describe('ProjectPage', () => {
     createConversation = vi.fn(() => 'c-new')
     useAuthStore.setState({ user: { id: 'me' }, profile: {} })
     useSettingsStore.setState({ pins: [] })
-    useProjectsStore.setState({ loaded: true, projects: { p1: project(), p2: project({ id: 'p2', name: 'Other' }) } })
+    useProjectsStore.setState({ loaded: true, loadError: false, projects: { p1: project(), p2: project({ id: 'p2', name: 'Other' }) } })
     useBoardStore.setState({
       boards: {
         b1: { id: 'b1', name: 'Roadmap', project_id: 'p1', icon: null },
@@ -133,6 +133,29 @@ describe('ProjectPage', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: /archive/i }))
     expect(archiveProject).toHaveBeenCalledWith('p1')
     expect(screen.getByTestId('where').textContent).toBe('/projects')
+  })
+
+  it('the rename field caps the name at 120', () => {
+    renderAt('/projects/p1')
+    fireEvent.click(screen.getByRole('button', { name: /project actions/i }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /rename/i }))
+    expect(screen.getByLabelText('Rename project').maxLength).toBe(120)
+  })
+
+  it('a failed load shows an error state (not a blank page) and retries', () => {
+    const hydrate = vi.fn()
+    useProjectsStore.setState({ loaded: true, loadError: true, projects: {}, hydrate })
+    renderAt('/projects/p1')
+    expect(screen.getByRole('heading', { name: "Couldn't load this project" })).toBeTruthy()
+    expect(hydrate).toHaveBeenCalledTimes(1)
+  })
+
+  it('the context rail stays reachable below lg (stacked under the main column)', () => {
+    renderAt('/projects/p1')
+    const rail = screen.getByText('This project uses').closest('aside')
+    expect(rail.className).not.toMatch(/(^|\s)hidden(\s|$)/)
+    expect(rail.parentElement.className).toMatch(/flex-col/)
+    expect(rail.parentElement.className).toMatch(/lg:flex-row/)
   })
 
   it('an unknown id renders the not-found state', () => {
