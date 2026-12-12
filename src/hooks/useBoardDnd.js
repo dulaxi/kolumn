@@ -13,7 +13,7 @@ import { useGhostHoverStore } from '../store/ghostHoverStore'
 import { useComposerContext } from '../store/composerContext'
 import { useCardContextMenu } from '../store/cardSelection'
 import { COMPOSER_DROP } from '../constants/composer'
-import { useIsMobile } from './useMediaQuery'
+import { useIsMobile, useMediaQuery } from './useMediaQuery'
 
 // The touch sensor's hold tolerance. A touch drag whose finger stayed within
 // it and whose card never left its place was a long press, not a move.
@@ -43,7 +43,7 @@ function swallowReplayedMouseDown() {
  *
  * Owns:
  *   - active card / column tracking (which item is being dragged)
- *   - sensor configuration (pointer for desktop, touch with delay for mobile)
+ *   - sensor configuration (pointer for a mouse, touch with delay for a finger)
  *   - collision detection (pointer-first; falls back to rect for column hits)
  *   - drag-start / drag-over / drag-end / drag-cancel handlers
  *
@@ -76,7 +76,11 @@ export function useBoardDnd({ boardId, boardColumns }) {
 
   const pointerSensor = useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   const touchSensor = useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: TOUCH_TOLERANCE } })
-  const sensors = useSensors(isMobile ? touchSensor : pointerSensor)
+  // Picked by input, not width: a finger (phone or tablet) gets the hold-to-
+  // pick-up TouchSensor, so a still hold-and-lift is a long press (the card
+  // menu); a mouse gets the PointerSensor at any window width.
+  const coarse = useMediaQuery('(pointer: coarse)')
+  const sensors = useSensors(coarse ? touchSensor : pointerSensor)
 
   const collisionDetection = useCallback((args) => {
     if (activeColumnId) return pointerWithin(args)

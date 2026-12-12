@@ -3,6 +3,8 @@ import { render, screen, fireEvent, cleanup, renderHook, act } from '@testing-li
 
 import Card from '../components/board/Card'
 import CardContextMenu from '../components/board/composer/CardContextMenu'
+import ToolsMenu from '../components/board/composer/ToolsMenu'
+import { TouchSensor, PointerSensor } from '@dnd-kit/core'
 import { useBoardDnd } from '../hooks/useBoardDnd'
 import { useBoardStore } from '../store/boardStore'
 import { useCardSelection, useCardContextMenu } from '../store/cardSelection'
@@ -144,5 +146,49 @@ describe('the card menu on touch', () => {
     render(<CardContextMenu boardId="b1" />)
     const item = screen.getByRole('menuitem', { name: /Add to selection/ })
     expect(item.textContent).not.toMatch(/click/)
+  })
+})
+
+const setMedia = ({ coarse, wide }) => {
+  window.matchMedia = vi.fn().mockImplementation((query) => ({
+    matches: (coarse && query.includes('pointer: coarse')) || (wide && query.includes('min-width: 640px')),
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+}
+
+describe('drag sensor by input type', () => {
+  const sensorsFor = (media) => {
+    setMedia(media)
+    const { result } = renderHook(() => useBoardDnd({ boardId: 'b1', boardColumns: [] }))
+    return result.current.dndContextProps.sensors.map((s) => s.sensor)
+  }
+
+  it('a finger gets the hold-to-pick-up touch sensor at tablet width too', () => {
+    expect(sensorsFor({ coarse: true, wide: true })).toEqual([TouchSensor])
+    expect(sensorsFor({ coarse: true, wide: false })).toEqual([TouchSensor])
+  })
+
+  it('a mouse gets the pointer sensor at any width', () => {
+    expect(sensorsFor({ coarse: false, wide: true })).toEqual([PointerSensor])
+    expect(sensorsFor({ coarse: false, wide: false })).toEqual([PointerSensor])
+  })
+})
+
+describe('Tools trigger width', () => {
+  const props = { open: false, onOpenChange: vi.fn(), userTools: [], onPick: vi.fn(), onCreate: vi.fn() }
+
+  it('is icon-only, still named Tools, at phone width', () => {
+    setMedia({ coarse: true, wide: false })
+    render(<ToolsMenu {...props} />)
+    const btn = screen.getByRole('button', { name: 'Tools' })
+    expect(btn.textContent).toBe('')
+  })
+
+  it('keeps its label from 640px up', () => {
+    setMedia({ coarse: false, wide: true })
+    render(<ToolsMenu {...props} />)
+    expect(screen.getByRole('button', { name: 'Tools' }).textContent).toBe('Tools')
   })
 })

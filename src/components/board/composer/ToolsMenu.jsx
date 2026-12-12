@@ -5,6 +5,7 @@ import { showToast } from '../../../utils/toast'
 import Button from '../../ui/Button'
 import Menu from '../../ui/Menu'
 import { menuRows } from '../../ui/menuKeys'
+import { useIsMobile } from '../../../hooks/useMediaQuery'
 import { toolIcon } from './toolIcons'
 
 export const CmdMark = ({ cmd }) => <span className="font-mono text-[var(--text-accent)]">{cmd}</span>
@@ -30,6 +31,8 @@ function deleteUserTool(tool) {
  * "Create a tool", then the catalog.
  */
 export default function ToolsMenu({ open, onOpenChange, userTools, onPick, onCreate, disabled = false }) {
+  // A phone-width row can't fit the label next to "N cards" and the pickers.
+  const narrow = useIsMobile()
   const row = (t, className) => (
     <Menu.Item key={t.cmd} icon={toolIcon(t.icon)} description={t.hint} shortcut={<CmdMark cmd={t.cmd} />} onSelect={() => onPick(t)} className={className}>
       {t.label}
@@ -88,15 +91,16 @@ export default function ToolsMenu({ open, onOpenChange, userTools, onPick, onCre
     >
       <Button
         variant="ghost"
-        size="sm"
-        className="px-2 gap-1.5"
+        size={narrow ? 'icon-sm' : 'sm'}
+        className={narrow ? 'shrink-0' : 'px-2 gap-1.5 shrink-0'}
+        aria-label={narrow ? 'Tools' : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={disabled}
         onClick={() => onOpenChange(!open)}
       >
         <SlidersHorizontal size={20} />
-        Tools
+        {!narrow && 'Tools'}
       </Button>
     </Menu>
   )
