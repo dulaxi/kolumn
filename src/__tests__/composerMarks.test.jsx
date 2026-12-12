@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import { render, act } from '@testing-library/react'
+import { render, act, cleanup } from '@testing-library/react'
 import { useBoardStore } from '../store/boardStore'
 import { useComposerMarks, useCardMark } from '../store/composerMarks'
 import { useCardSelection } from '../store/cardSelection'
@@ -50,29 +50,43 @@ describe('composer marks store', () => {
 })
 
 describe('Card marks', () => {
-  test('a preview mark renders a dashed blue border', () => {
-    useComposerMarks.getState().setMarks(['c1'], 'preview')
-    const { container } = render(<Card card={card} onClick={vi.fn()} />)
-    expect(container.firstChild.style.borderStyle).toBe('dashed')
-    expect(container.firstChild.style.borderColor).toBe('var(--border-focus)')
+  const mark = (m, props = {}) => {
+    useComposerMarks.getState().setMarks(['c1'], m)
+    return render(<Card card={card} onClick={vi.fn()} {...props} />).container.firstChild
+  }
+
+  test('a preview mark renders a dashed blue outline', () => {
+    const c = mark('preview').className
+    expect(c).toContain('outline-dashed')
+    expect(c).toContain('outline-[var(--border-mark)]')
   })
 
-  test('working and answer render a ring; no mark renders none', () => {
-    const { container } = render(<Card card={card} onClick={vi.fn()} />)
-    expect(container.firstChild.style.boxShadow).toBe('')
-    act(() => useComposerMarks.getState().setMarks(['c1'], 'working'))
-    expect(container.firstChild.style.boxShadow).toContain('var(--border-focus)')
-    expect(container.firstChild.style.opacity).toBe('0.75')
-    act(() => useComposerMarks.getState().setMarks(['c1'], 'answer'))
-    expect(container.firstChild.style.boxShadow).toContain('var(--border-focus)')
-    expect(container.firstChild.style.opacity).toBe('')
+  test('working dims the ring; answer does not; no mark renders none', () => {
+    expect(mark('working').className).toContain('opacity-75')
+    cleanup()
+    expect(mark('answer').className).toContain('outline-2')
+    expect(mark('answer').className).not.toContain('opacity-75')
+    cleanup()
+    useComposerMarks.setState({ marks: {} })
+    expect(render(<Card card={card} onClick={vi.fn()} />).container.firstChild.className).not.toContain('--border-mark')
   })
 
-  test('mark + selected shows both the mauve fill and the blue ring', () => {
-    useComposerMarks.getState().setMarks(['c1'], 'answer')
-    const { container } = render(<Card card={card} onClick={vi.fn()} isSelected />)
-    expect(container.firstChild.className).toContain('bg-[var(--color-mauve-cream)]')
-    expect(container.firstChild.style.boxShadow).toContain('var(--border-focus)')
+  test('preview + selected keeps the mauve fill and the dashed mark', () => {
+    const c = mark('preview', { isSelected: true }).className
+    expect(c).toContain('bg-[var(--color-mauve-cream)]')
+    expect(c).toContain('outline-dashed')
+  })
+
+  test('answer + selected keeps the mauve fill and the ring', () => {
+    const c = mark('answer', { isSelected: true }).className
+    expect(c).toContain('bg-[var(--color-mauve-cream)]')
+    expect(c).toContain('outline-[var(--border-mark)]')
+  })
+
+  test('ghost + mark shows both', () => {
+    const c = mark('preview', { ghost: { moverName: 'Maya', moverColor: 'bg-blue-200', when: 'now' } }).className
+    expect(c).toContain('border-dashed')
+    expect(c).toContain('outline-[var(--border-mark)]')
   })
 })
 

@@ -216,6 +216,7 @@ Meanings (which hue says what): §1.
 | `--btn-primary-hover` / `-active` | `#3D3D39` / bg + 18% black | `#D6D2CC` / bg + 18% black | Primary button hover / pressed |
 | `--text-accent` | `#1757AC` | `#6AABF1` | Links and upsell text |
 | `--fill-accent`, `--border-focus` | `#257DE0` | `#257DE0` | Focus, accent fills |
+| `--border-mark` | `var(--border-focus)` | `var(--border-focus)` | Composer preview/working/answer rings on cards. Colour pending owner call (currently focus blue). |
 | `--text-danger` | `#A42528` | `#F49090` | Destructive and invalid-field text |
 | `--text-warning` | `#895902` | `#E49C06` | Warning, overdue, offline |
 | `--color-mauve-cream` | `#F0E8EB` | `#2E2832` | Selected / current |

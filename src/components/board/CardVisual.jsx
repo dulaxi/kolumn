@@ -21,13 +21,13 @@ import { CARD_CHIP } from '../../constants/buttonStyles'
 // labels, presence, viewer's own profile, settings, interaction callbacks)
 // arrives as separate props, because those come from stores in the app and
 // from static content on marketing pages.
-// The composer's marks sit on top of the selected look: a blue ring or dashed
-// border over the mauve fill, never instead of it. Inline because the colour
-// grammar keeps --border-focus out of non-focus class names.
-const MARK_STYLE = {
-  preview: { borderStyle: 'dashed', borderColor: 'var(--border-focus)', borderWidth: '1.5px' },
-  working: { boxShadow: '0 0 0 2px var(--border-focus)', opacity: 0.75 },
-  answer: { boxShadow: '0 0 0 2px var(--border-focus)' },
+// The composer's marks (--border-mark: Kolumn understood / acting) sit on top
+// of the selected look: a blue dashed or solid outline over the mauve fill,
+// never instead of it. Outlines don't reflow the card or touch its shadow.
+const MARK_CLASSES = {
+  preview: 'outline-[1.5px] outline-dashed outline-[var(--border-mark)] -outline-offset-[1.5px]',
+  working: 'outline-2 outline-[var(--border-mark)] -outline-offset-1 opacity-75',
+  answer: 'outline-2 outline-[var(--border-mark)] -outline-offset-1',
 }
 
 export default function CardVisual({
@@ -117,13 +117,13 @@ export default function CardVisual({
 
   return (
     <div
-      style={mark ? { ...fontStyle, ...MARK_STYLE[mark] } : fontStyle}
+      style={fontStyle}
       onContextMenu={onContextMenu}
       className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color,box-shadow,outline-color] cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
-      }${ghost ? ' border-dashed' : ''}`}
+      }${ghost ? ' border-dashed' : ''}${mark ? ` ${MARK_CLASSES[mark]}` : ''}`}
     >
       {interactive && (
         <button

@@ -311,6 +311,7 @@ html, body {
   --border-default: rgba(27, 27, 24, 0.12);
   --border-subtle: rgba(27, 27, 24, 0.08);
   --border-focus: #257DE0;
+  --border-mark: var(--border-focus);
 
   --text-primary: rgba(27, 27, 24, 0.92);
   --text-secondary: rgba(27, 27, 24, 0.62);
@@ -435,6 +436,7 @@ html, body {
   --border-default: rgba(240, 237, 232, 0.12);
   --border-subtle: rgba(240, 237, 232, 0.06);
   --border-focus: #257DE0;
+  --border-mark: var(--border-focus);
 
   --text-primary: rgba(240, 237, 232, 0.93);
   --text-secondary: rgba(240, 237, 232, 0.60);
