@@ -5,3 +5,8 @@ import { createContext } from 'react'
 // node while mounted, and a click inside one is not an outside click.
 // Context follows the React tree, so a nested submenu finds the same set.
 export const PopoverLayers = createContext(null)
+
+// Set only while a Popover is a phone bottom sheet: { drill, setDrill }. A
+// Menu.Sub in the sheet drills in — it puts { id, node, back } here and the
+// sheet shows `node` (a back row and the Sub's items) in place of the panel.
+export const SheetDrill = createContext(null)

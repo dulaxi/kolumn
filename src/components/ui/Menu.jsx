@@ -1,8 +1,8 @@
 import { forwardRef, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, CaretRight } from '@phosphor-icons/react'
+import { Check, CaretLeft, CaretRight } from '@phosphor-icons/react'
 import Popover, { PANEL_SURFACE } from './Popover'
-import { PopoverLayers } from './popoverLayers'
+import { PopoverLayers, SheetDrill } from './popoverLayers'
 import { focusFirstRow, handleMenuKeyDown } from './menuKeys'
 import { SUBMENU_HOVER_MS } from '../../constants/motion'
 import { cn } from '../../utils/cn'
@@ -136,6 +136,11 @@ const SUB_GAP = 6
  * inside its Popover for outside clicks (PopoverLayers), and React's
  * enter/leave events follow the component tree, so hover-intent spans the
  * row and the portalled panel.
+ *
+ * In a phone bottom sheet there is no side panel: tapping the row (or →)
+ * drills in — the sheet shows a "‹ label" back row and the Sub's items in
+ * place of its own list (DESIGN.md §4). The back row, ← or Escape go back
+ * and refocus the row.
  */
 function MenuSub({ label, icon, disabled = false, className = '', children }) {
   const [open, setOpen] = useState(false)
@@ -146,10 +151,53 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
   const timer = useRef(null)
   const focusFirst = useRef(false)
   const layers = useContext(PopoverLayers)
+  const drillCtx = useContext(SheetDrill)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const panelId = useId()
+
+  // Sheet mode (drillCtx set): this Sub is drilled into when the sheet's
+  // drill carries its id.
+  const drilledHere = drillCtx?.drill?.id === panelId
+  const focusOnDrill = useRef(null) // 'back' | 'row' | null
+  const setDrill = drillCtx?.setDrill
+  const goBack = useCallback(() => {
+    focusOnDrill.current = 'row'
+    setDrill?.((d) => (d?.id === panelId ? null : d))
+  }, [setDrill, panelId])
+  // The back row renders after this Sub in the sheet, so its ref attaches
+  // after this Sub's layout effects: it takes focus from its own ref.
+  const backRef = useCallback((el) => {
+    if (el && focusOnDrill.current === 'back') {
+      focusOnDrill.current = null
+      el.focus()
+    }
+  }, [])
+  const drillNode = useCallback((items) => (
+    <div key={panelId} data-sheet-drill>
+      <MenuItem ref={backRef} icon={<CaretLeft />} onSelect={goBack}>
+        <span className="sr-only">Back: </span>{label}
+      </MenuItem>
+      {items}
+    </div>
+  ), [panelId, goBack, backRef, label])
+  const drillIn = () => {
+    if (disabled) return
+    focusOnDrill.current = 'back'
+    setDrill({ id: panelId, node: drillNode(children), back: goBack })
+  }
+  // Keep the drilled list live: new items (or label) replace the node.
+  useLayoutEffect(() => {
+    if (!drilledHere) return
+    setDrill((d) => (d?.id === panelId ? { ...d, node: drillNode(children) } : d))
+  }, [drilledHere, children, drillNode, setDrill, panelId])
+  // Coming back out, focus returns to this Sub's row (unhidden by now).
+  useLayoutEffect(() => {
+    if (drilledHere || focusOnDrill.current !== 'row') return
+    focusOnDrill.current = null
+    rowRef.current?.focus()
+  }, [drilledHere])
 
   const later = (next) => {
     clearTimeout(timer.current)
@@ -248,6 +296,28 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
     } else {
       handleMenuKeyDown(e, panelRef.current)
     }
+  }
+
+  if (drillCtx) {
+    return (
+      <MenuItem
+        ref={rowRef}
+        icon={icon}
+        chevron
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={drilledHere}
+        onSelect={drillIn}
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowRight') return
+          e.preventDefault()
+          drillIn()
+        }}
+        className={className}
+      >
+        {label}
+      </MenuItem>
+    )
   }
 
   return (

@@ -1,9 +1,9 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { OVERLAY_EXIT_MS, SHEET_EXIT_MS } from '../../constants/motion'
 import { useIsTouchPhone } from '../../hooks/useMediaQuery'
 import { cn } from '../../utils/cn'
-import { PopoverLayers } from './popoverLayers'
+import { PopoverLayers, SheetDrill } from './popoverLayers'
 import { focusFirstRow, handleMenuKeyDown } from './menuKeys'
 
 // Anchor-relative positioning for the default (inline) panel.
@@ -71,6 +71,13 @@ export default function Popover({
   // On a phone with a finger every popover becomes a bottom sheet
   // (claude.ai, 2026-12-07) — full width, grab handle, dimmed page.
   const sheet = useIsTouchPhone()
+  // A Menu.Sub drilled into inside the sheet ({ id, node, back }), or null.
+  // Kept through the exit animation; cleared once the panel unmounts.
+  const [drill, setDrill] = useState(null)
+  const drillCtx = useMemo(() => (sheet ? { drill, setDrill } : null), [sheet, drill])
+  useEffect(() => {
+    if (!rendered) setDrill(null)
+  }, [rendered])
 
   useEffect(() => {
     if (open) {
@@ -106,6 +113,13 @@ export default function Popover({
     if (!open || !closeOnEscape) return
     const onKey = (e) => {
       if (e.key === 'Escape') {
+        // Drilled into a submenu in the sheet: Escape goes back one level.
+        if (drill) {
+          e.stopPropagation()
+          e.preventDefault()
+          drill.back()
+          return
+        }
         // An open Menu.Sub inside this panel takes this Escape (it closes
         // only itself and hands focus back to its row).
         if (panelRef.current?.querySelector('[data-submenu-open]')) return
@@ -127,7 +141,7 @@ export default function Popover({
     // popover sits in (one Escape = close the innermost layer).
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [open, closeOnEscape, onOpenChange, isMenu, focusTrigger])
+  }, [open, closeOnEscape, onOpenChange, isMenu, focusTrigger, drill])
 
   // A keyboard-opened menu focuses its first row once the panel is in the
   // DOM (a portalled one waits for its coordinates) — unless something in
@@ -160,6 +174,12 @@ export default function Popover({
   // is the trigger's next DOM sibling, so without it Tab would land on a row
   // of the fading panel, which then unmounts and drops focus to <body>.
   const onPanelKeyDown = (e) => {
+    if (drill && e.key === 'ArrowLeft') {
+      e.preventDefault()
+      e.stopPropagation()
+      drill.back()
+      return
+    }
     if (handleMenuKeyDown(e, panelRef.current)) return
     if (e.key === 'Tab') {
       focusTrigger()
@@ -272,13 +292,17 @@ export default function Popover({
         <div className="h-8 grid place-items-center" aria-hidden="true">
           <span className="w-9 h-1 rounded-full bg-[var(--border-default)]" />
         </div>
-        {panel}
+        {/* Hidden, not unmounted, while a submenu is drilled into: the Sub
+            keeps its state and its row is there to take focus back. */}
+        <div hidden={drill ? true : undefined}>{panel}</div>
+        {drill?.node}
       </div>
     </>
   )
 
   return (
     <PopoverLayers.Provider value={layersRef.current}>
+      <SheetDrill.Provider value={drillCtx}>
       <div
         ref={anchorRef}
         data-menu-root
@@ -291,6 +315,7 @@ export default function Popover({
         {!sheet && !portal && rendered && panelNode}
         {!sheet && portal && rendered && coords && createPortal(panelNode, document.body)}
       </div>
+      </SheetDrill.Provider>
     </PopoverLayers.Provider>
   )
 }
