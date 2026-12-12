@@ -21,6 +21,9 @@ import { applyMotion } from '../utils/motion'
 //
 // v3 → v4: userTools, the composer's saved /commands, defaults to [].
 //
+// v4 → v5: the composer's scope ('board' | 'selected' | 'all') and mode
+// ('auto' | 'ask') pickers, defaulting to 'board' and 'auto'.
+//
 // Migrations are cumulative — zustand runs this once with whatever version
 // was stored, so both branches must stay here, not be replaced.
 export function migrateSettingsState(persistedState, version) {
@@ -41,6 +44,9 @@ export function migrateSettingsState(persistedState, version) {
   // `version` is undefined when called directly (tests): only a real older save gets it.
   if (version !== undefined && version < 4 && state && !Array.isArray(state.userTools)) {
     state = { ...state, userTools: [] }
+  }
+  if (version !== undefined && version < 5 && state) {
+    state = { composerScope: 'board', composerMode: 'auto', ...state }
   }
   return state
 }
@@ -67,6 +73,11 @@ export const useSettingsStore = create(
       // The composer's saved /commands: { cmd, label, hint, icon, blanks, prompt }.
       userTools: [],
       addUserTool: (tool) => set((s) => ({ userTools: [...s.userTools, tool] })),
+      // The composer's pickers: what Kolumn may change, and whether it asks first.
+      composerScope: 'board', // 'board' | 'selected' | 'all'
+      composerMode: 'auto',   // 'auto' | 'ask'
+      setComposerScope: (composerScope) => set({ composerScope }),
+      setComposerMode: (composerMode) => set({ composerMode }),
       removeUserTool: (cmd) => set((s) => ({ userTools: s.userTools.filter((t) => t.cmd !== cmd) })),
       toggleSidebar: () =>
         set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
@@ -141,7 +152,7 @@ export const useSettingsStore = create(
     }),
     {
       name: 'kolumn-settings',
-      version: 4,
+      version: 5,
       migrate: migrateSettingsState,
     }
   )

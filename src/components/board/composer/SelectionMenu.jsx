@@ -32,8 +32,8 @@ export default function SelectionMenu({ boardId }) {
 
   // The store never rejects: a failed write rolls back, toasts its own error
   // and resolves. So count the cards whose state now matches the intent, and
-  // stay quiet when none do.
-  const run = async (targets, job, isDone) => {
+  // stay quiet when none do. Undo puts back what those cards had (`restore`).
+  const run = async (targets, job, isDone, restore) => {
     setOpen(false)
     try {
       await Promise.all(targets.map(job))
@@ -41,16 +41,25 @@ export default function SelectionMenu({ boardId }) {
       logError('Bulk card update failed:', err)
     }
     const state = useBoardStore.getState()
-    const done = targets.filter((id) => isDone(id, state)).length
-    if (done > 0) showToast.success(`Updated ${done} ${done === 1 ? 'card' : 'cards'}`)
+    const done = targets.filter((id) => isDone(id, state))
+    if (done.length > 0) {
+      showToast.undoable(`Updated ${done.length} ${done.length === 1 ? 'card' : 'cards'}`, () => done.forEach(restore))
+    }
   }
+
+  // Each target's fields as they are now, for Undo.
+  const before = (targets, fields) => {
+    const { cards } = useBoardStore.getState()
+    return Object.fromEntries(targets.map((id) => [id, Object.fromEntries(fields.map((f) => [f, cards[id]?.[f] ?? null]))]))
+  }
+  const restoreFields = (prev) => (id) => useBoardStore.getState().updateCard(id, prev[id])
 
   const setDue = (date) => {
     const due = date ? format(date, DATE_FORMAT) : null
     const { cards, updateCard } = useBoardStore.getState()
     const targets = ids.filter((id) => (cards[id]?.due_date || null) !== due)
     return run(targets, (id) => updateCard(id, { due_date: due }),
-      (id, s) => (s.cards[id]?.due_date || null) === due)
+      (id, s) => (s.cards[id]?.due_date || null) === due, restoreFields(before(targets, ['due_date'])))
   }
 
   const assign = (name) => {
@@ -58,15 +67,21 @@ export default function SelectionMenu({ boardId }) {
     const want = name || ''
     const patch = name ? { assignees: [name], assignee_name: name } : { assignees: [], assignee_name: '' }
     const targets = ids.filter((id) => (cards[id]?.assignee_name || '') !== want)
+    const prev = before(targets, ['assignees', 'assignee_name'])
+    for (const id of targets) {
+      prev[id].assignees = prev[id].assignees || []
+      prev[id].assignee_name = prev[id].assignee_name || ''
+    }
     return run(targets, (id) => updateCard(id, patch),
-      (id, s) => (s.cards[id]?.assignee_name || '') === want)
+      (id, s) => (s.cards[id]?.assignee_name || '') === want, restoreFields(prev))
   }
 
   const addLabel = (label) => {
     const { addLabelToCard } = useBoardStore.getState()
     const has = (id, s) => selectCardLabels(id)(s).some((l) => l.id === label.id)
     const targets = ids.filter((id) => !has(id, useBoardStore.getState()))
-    return run(targets, (id) => addLabelToCard(id, label.text, label.color), has)
+    return run(targets, (id) => addLabelToCard(id, label.text, label.color), has,
+      (id) => useBoardStore.getState().removeLabelFromCard(id, label.id))
   }
 
   const today = new Date()

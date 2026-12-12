@@ -8,7 +8,7 @@ import { useCardSelection } from '../store/cardSelection'
 import { showToast } from '../utils/toast'
 
 vi.mock('../utils/toast', () => ({
-  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn(), undoable: vi.fn() },
 }))
 
 const card = (id) => ({ id, board_id: 'b1', column_id: 'col1', position: 0, title: id, assignees: [] })
@@ -39,6 +39,7 @@ beforeEach(() => {
   })
   useCardSelection.setState({ boardId: 'b1', ids: ['c1', 'c2'] })
   showToast.success.mockClear()
+  showToast.undoable.mockClear()
   showToast.error.mockClear()
 })
 afterEach(() => { cleanup(); vi.useRealTimers() })
@@ -66,7 +67,7 @@ describe('SelectionMenu', () => {
     await waitFor(() => expect(updateCard).toHaveBeenCalledTimes(2))
     expect(updateCard).toHaveBeenCalledWith('c1', { due_date: '2026-12-12' })
     expect(updateCard).toHaveBeenCalledWith('c2', { due_date: '2026-12-12' })
-    await waitFor(() => expect(showToast.success).toHaveBeenCalledWith('Updated 2 cards'))
+    await waitFor(() => expect(showToast.undoable).toHaveBeenCalledWith('Updated 2 cards', expect.any(Function)))
     expect(useCardSelection.getState().ids).toEqual(['c1', 'c2'])
   })
 
@@ -96,7 +97,7 @@ describe('SelectionMenu', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
     await waitFor(() => expect(updateCard).toHaveBeenCalledTimes(2))
     await new Promise((r) => setTimeout(r, 0))
-    expect(showToast.success).not.toHaveBeenCalled()
+    expect(showToast.undoable).not.toHaveBeenCalled()
   })
 
   it('counts only the cards that changed', async () => {
@@ -105,7 +106,33 @@ describe('SelectionMenu', () => {
     openMenu()
     openSub('Set due date')
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
-    await waitFor(() => expect(showToast.success).toHaveBeenCalledWith('Updated 1 card'))
+    await waitFor(() => expect(showToast.undoable).toHaveBeenCalledWith('Updated 1 card', expect.any(Function)))
+  })
+
+  it('Undo puts back each card’s previous due date', async () => {
+    useBoardStore.setState((s) => ({ cards: { ...s.cards, c1: { ...s.cards.c1, due_date: '2026-12-20' } } }))
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Set due date')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
+    await waitFor(() => expect(showToast.undoable).toHaveBeenCalled())
+    updateCard.mockClear()
+    await showToast.undoable.mock.calls[0][1]()
+    expect(updateCard).toHaveBeenCalledWith('c1', { due_date: '2026-12-20' })
+    expect(updateCard).toHaveBeenCalledWith('c2', { due_date: null })
+  })
+
+  it('Undo takes the added label off again', async () => {
+    const removeLabelFromCard = vi.fn()
+    useBoardStore.setState({ removeLabelFromCard })
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Label')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'urgent' }))
+    await waitFor(() => expect(showToast.undoable).toHaveBeenCalledWith('Updated 1 card', expect.any(Function)))
+    showToast.undoable.mock.calls[0][1]()
+    expect(removeLabelFromCard).toHaveBeenCalledWith('c2', 'l1')
+    expect(removeLabelFromCard).toHaveBeenCalledTimes(1)
   })
 
   it('shows no toast when every card already has the label', async () => {
@@ -116,7 +143,7 @@ describe('SelectionMenu', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'urgent' }))
     await new Promise((r) => setTimeout(r, 0))
     expect(addLabelToCard).not.toHaveBeenCalled()
-    expect(showToast.success).not.toHaveBeenCalled()
+    expect(showToast.undoable).not.toHaveBeenCalled()
   })
 
   it('clears the selection', () => {

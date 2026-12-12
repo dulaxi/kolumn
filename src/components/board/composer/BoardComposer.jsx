@@ -1,25 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { ArrowElbowDownLeft, At, ClockCounterClockwise, Plus } from '@phosphor-icons/react'
-import { COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
+import { ArrowElbowDownLeft, At, ClockCounterClockwise, Plus, Stop } from '@phosphor-icons/react'
+import { CMD_TOKEN, COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
 import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
 import { applyEdit } from '../../../lib/composerEntities'
 import { buildPrompt, findTools } from '../../../lib/composerTools'
-import { runPillLoop } from '../../../lib/pillAgentLoop'
 import { useBoardStore } from '../../../store/boardStore'
-import { useAuthStore } from '../../../store/authStore'
 import { useComposerContext } from '../../../store/composerContext'
 import { useSettingsStore } from '../../../store/settingsStore'
+import { useSelectedCardIds } from '../../../store/cardSelection'
 import { selectBoardLabels } from '../../../store/selectors'
 import { isMacPlatform, useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts'
 import { showToast } from '../../../utils/toast'
-import { logError } from '../../../utils/logger'
 import { cn } from '../../../utils/cn'
 import Button from '../../ui/Button'
 import Kbd from '../../ui/Kbd'
 import Textarea from '../../ui/Textarea'
 import Menu from '../../ui/Menu'
 import LetterWave from '../../ui/LetterWave'
+import PixelKlay from '../../klay/PixelKlay'
 import ComposerHighlight from './ComposerHighlight'
 import ToolsMenu from './ToolsMenu'
 import SlashPanel from './SlashPanel'
@@ -32,6 +31,9 @@ import useComposerTools from './useComposerTools'
 import useMentions from './useMentions'
 import useComposerFiles from './useComposerFiles'
 import useContextCards from './useContextCards'
+import useAgentRun from './useAgentRun'
+import ScopeModePickers from './ScopeModePickers'
+import AnswerLine from './AnswerLine'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
 import { recent, remember, entryText, highlightTokens, mergeTokens } from './composerBar'
@@ -44,16 +46,21 @@ const NO_TOKENS = []
 
 const flip = (intent) => (intent === 'ask' ? 'card' : 'ask')
 
+// What the bar says while a run works: /sort names its section, another tool
+// its catalog label, free text just "Working".
+const workingLabel = (tool, values = {}) =>
+  !tool ? 'Working' : tool.cmd === '/sort' && values.column ? `Sorting cards in ${values.column}` : tool.label
+
 /**
  * The docked board composer: one line at the bottom of a board that adds
  * cards (dates and #labels understood, in blue) or asks Kolumn through the
- * pill's agent loop. Results come back as toasts.
+ * pill's agent loop (useAgentRun): rings on the cards it changes, the reply
+ * as an answer line, Undo as a toast.
  */
 export default function BoardComposer({ boardId, onOpenInstructions, selectionSlot = null }) {
   const [text, setText] = useState('')
   const [entities, setEntities] = useState([])
   const [override, setOverride] = useState(null)
-  const [running, setRunning] = useState(false)
   const [focused, setFocused] = useState(false)
   // The one open composer overlay: 'recent' | 'plus' | 'tools' | 'mention' (the slash
   // list is derived from the text and yields to any of these).
@@ -61,7 +68,6 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const [createOpen, setCreateOpen] = useState(false)
   const [caret, setCaret] = useState(null)
   const caretRef = useRef(null)
-  const runningRef = useRef(false)
   const inputRef = useRef(null)
   const mirrorRef = useRef(null)
   const recentRef = useRef(null)
@@ -71,8 +77,15 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const cards = useBoardStore((s) => s.cards)
   const boardLabels = useBoardStore(selectBoardLabels(boardId))
   const attached = useComposerFiles(boardId)
-  const ctx = useContextCards(boardId, running)
   const userTools = useSettingsStore((s) => s.userTools)
+  const mode = useSettingsStore((s) => s.composerMode)
+  const selectedIds = useSelectedCardIds(boardId)
+  // Selected cards with nothing picked means this board.
+  const storedScope = useSettingsStore((s) => s.composerScope)
+  const scope = storedScope === 'selected' && !selectedIds.length ? 'board' : storedScope
+  const agent = useAgentRun(boardId, { scope })
+  const running = agent.state === 'running'
+  const ctx = useContextCards(boardId, agent.state !== 'idle')
 
   const firstColumn = useMemo(() => {
     let first = null
@@ -100,6 +113,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setOverride(null)
     tools.edited()
     mention.edited()
+    agent.disarm()
     if (caret != null) caretRef.current = caret
     setCaret(caret ?? nextText.length)
   }
@@ -133,7 +147,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const highlighting = tokens.length > 0 && !running
 
   let hint = null
-  if (!empty && !running) {
+  if (agent.answer && empty) hint = 'Type to ask a follow-up · Esc to clear'
+  else if (agent.armed && !running) hint = 'Enter again to run'
+  else if (!empty && !running) {
     if (intent === 'ask') hint = 'Ask Kolumn'
     else if (firstColumn && parts.length > 1) hint = `${parts.length} new cards in ${firstColumn.title}`
     else if (firstColumn && single) {
@@ -181,88 +197,82 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     // addCard returns null without throwing (rate limit, missing board) and
     // says why itself; parts it refused stay in the bar to try again.
     const failed = []
+    const added = []
     for (const part of list) {
       const { title, dueDate, labels } = parseQuickAdd(part, new Date())
       const id = await addCard(boardId, firstColumn.id, { title, dueDate, labelSpecs: labels.map(labelText) })
-      if (!id) failed.push(part)
+      if (id) added.push(id)
+      else failed.push(part)
     }
-    const added = list.length - failed.length
-    if (added) {
-      showToast.success(added === 1 ? `Added to ${firstColumn.title}` : `Added ${added} cards to ${firstColumn.title}`)
+    if (added.length) {
+      const n = added.length
+      showToast.undoable(n === 1 ? `Added to ${firstColumn.title}` : `Added ${n} cards to ${firstColumn.title}`, () => {
+        const { deleteCard } = useBoardStore.getState()
+        for (const id of added) deleteCard(id, { silent: true })
+      })
     }
     remember(value)
     setBar(failed.join('\n'), [])
   }
 
-  // The old quick-add pill's call, unchanged; its answer comes back as a
-  // toast instead of a notice above the pill.
-  const ask = async (value, shown = value) => {
-    runningRef.current = true
-    setRunning(true)
+  // An ask runs through useAgentRun. Ask first holds it for a second Enter
+  // (or Run), with the preview showing what it would touch.
+  const ask = async (value, shown, label = 'Working', cmd = null) => {
+    if (mode === 'ask' && !agent.armed) return agent.arm()
     remember(shown)
     setBar('', [])
-    let ok = false
-    try {
-      const today = new Intl.DateTimeFormat('en-CA', {
-        year: 'numeric', month: '2-digit', day: '2-digit',
-      }).format(new Date())
-      useAuthStore.getState().markOnboardingStep('ai')
-      const { finalText, rows, error } = await runPillLoop(
-        { text: value, boardId, boardName, today },
-        { onProgress: () => {} },
-      )
-      ok = !error && !rows?.some((r) => !r.ok)
-      if (error) {
-        showToast.error(/daily limit/i.test(error) ? `${error} Upgrade from Settings → Plan.` : error)
-      } else if (rows?.some((r) => !r.ok)) {
-        // As the pill: a failed step is never silent, even without narration.
-        showToast.error(finalText?.trim() || 'Some steps failed')
-      } else if (finalText?.trim()) {
-        showToast.info(finalText.trim())
-      } else {
-        showToast.success('Done')
-      }
-    } catch (err) {
-      logError('[BoardComposer]', err)
-      showToast.error('Something went wrong')
-    }
+    const { ok } = await agent.run(value, label, cmd)
     // Context is spent only by a run that worked; a failure keeps it to retry.
     if (ok) {
       useComposerContext.getState().clear()
       attached.reset()
     }
-    runningRef.current = false
-    setRunning(false)
     inputRef.current?.focus()
   }
 
   // What goes along with an ask: the cards (picked + dropped) and file names.
-  const context = { contextCards: ctx.titles, files: attached.names }
+  const context = {
+    contextCards: ctx.titles,
+    files: attached.names,
+    scope,
+    selectedTitles: scope === 'selected' ? selectedIds.map((id) => cards[id]?.title).filter(Boolean) : [],
+  }
 
   const runCommand = () => {
-    if (!command || runningRef.current || attached.uploading) return
+    if (!command || running || attached.uploading) return
     const { tool, values } = command
     if (tool.blanks.some((b) => !values[b.key])) return
+    if (mode === 'ask' && !agent.armed) return agent.arm()
     tools.leave()
-    ask(buildPrompt({ tool, values, text, entities, ...context }), { shown: commandSummary(tool, values), tool: tool.cmd, values })
+    ask(buildPrompt({ tool, values, text, entities, ...context }), { shown: commandSummary(tool, values), tool: tool.cmd, values }, workingLabel(tool, values), tool.cmd)
   }
 
   const submit = (flipped = false) => {
     if (command) return runCommand()
     const value = text.trim()
-    if (!value || runningRef.current || attached.uploading) return
+    if (!value || running || attached.uploading) return
     const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
-    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities, ...context }), { shown: value, tool: tool.cmd, values: {} })
+    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities, ...context }), { shown: value, tool: tool.cmd, values: {} }, workingLabel(tool), tool.cmd)
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)
     if (chosen === 'ask') ask(buildPrompt({ text, entities, ...context }), value)
     else addCards(value)
   }
 
-  const onKeyDown = makeComposerKeyHandler({
+  const barKeys = makeComposerKeyHandler({
     text, entities, running, hasRecent: recent.length > 0, setBar,
     slashKeys: tools.slashKeys, mentionKeys: mention.keys, submit, openRecent: () => setOverlay('recent'),
   })
+  // Esc puts an answer (or a held Ask first run) away before anything else.
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape' && (agent.answer || agent.armed)) {
+      e.preventDefault()
+      agent.clearAnswer()
+      agent.disarm()
+      return
+    }
+    barKeys(e)
+  }
 
   const onChange = (e) => {
     const next = e.target.value
@@ -274,6 +284,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setOverride(null)
     tools.edited()
     mention.edited()
+    if (agent.answer) agent.clearAnswer()
+    agent.disarm()
     mention.sync(next, at, nextEntities, true)
   }
   const onSelect = (e) => {
@@ -367,10 +379,13 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             )}
             {!command && highlighting && <ComposerHighlight ref={mirrorRef} text={text} tokens={tokens} className={FIELD} />}
             {!command && running && (
-              <div aria-hidden="true" className={cn(FIELD, 'absolute inset-0 pointer-events-none text-[var(--text-muted)]')}>
-                <LetterWave text="Working" />
+              <div aria-hidden="true" className={cn(FIELD, 'absolute inset-0 flex items-center gap-2 pt-0 pointer-events-none text-[var(--text-secondary)]')}>
+                <PixelKlay animation="tap" px={1} label="Klay working" />
+                {agent.cmd && <span className={CMD_TOKEN}>{agent.cmd}</span>}
+                <LetterWave text={agent.label} />
               </div>
             )}
+            {!command && agent.answer && !text && <AnswerLine text={agent.answer} className={FIELD} />}
             {/* Bare Textarea grows with the text; FIELD caps it at max-h-40. */}
             {!command && <Textarea
               ref={inputRef}
@@ -381,7 +396,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               readOnly={running}
               aria-busy={running || undefined}
               aria-label="Board composer"
-              placeholder={ctx.placeholder}
+              placeholder={agent.answer ? '' : ctx.placeholder}
               onChange={onChange}
               onKeyDown={onKeyDown}
               onScroll={syncScroll}
@@ -398,7 +413,14 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               <Kbd>J</Kbd>
             </span>
           )}
-          {!command && !empty && intent === 'card' && !running ? (
+          {agent.armed && !running && (
+            <Button variant="secondary" size="sm" onClick={() => submit()} className="shrink-0">Run</Button>
+          )}
+          {running ? (
+            <Button size="icon-sm" aria-label="Stop" onClick={agent.stop} className="shrink-0">
+              <Stop size={16} weight="fill" />
+            </Button>
+          ) : !command && !empty && intent === 'card' ? (
             <Button size="icon-sm" aria-label="Add card" onClick={() => submit()} className="shrink-0">
               <Plus size={20} />
             </Button>
@@ -444,6 +466,18 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         {hint && (
           <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{hint}</span>
         )}
+        <div className="flex-1" />
+        <ScopeModePickers
+          boardName={boardName}
+          scope={scope}
+          mode={mode}
+          hasSelection={selectedIds.length > 0}
+          onScope={useSettingsStore.getState().setComposerScope}
+          onMode={useSettingsStore.getState().setComposerMode}
+          open={overlay}
+          onOpenChange={openOverlay}
+          disabled={running}
+        />
       </div>
       <CreateToolDialog open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>

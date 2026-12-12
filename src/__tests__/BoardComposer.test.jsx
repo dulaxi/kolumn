@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 
 vi.mock('../lib/pillAgentLoop', () => ({ runPillLoop: vi.fn() }))
 vi.mock('../utils/toast', () => ({
-  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), undoable: vi.fn() },
 }))
 
 import BoardComposer from '../components/board/composer/BoardComposer'
@@ -56,7 +56,7 @@ describe('BoardComposer quick add', () => {
     await act(async () => { enter() })
     expect(addCard).toHaveBeenCalledWith('b1', 'todo', { title: 'Call Sam', dueDate: '2026-12-12', labelSpecs: ['urgent'] })
     expect(bar().value).toBe('')
-    expect(showToast.success).toHaveBeenCalledWith('Added to To do')
+    expect(showToast.undoable).toHaveBeenCalledWith('Added to To do', expect.any(Function))
   })
 
   it('paints the date and label blue in the mirror', () => {
@@ -75,7 +75,7 @@ describe('BoardComposer quick add', () => {
     expect(addCard).toHaveBeenCalledTimes(2)
     expect(addCard).toHaveBeenNthCalledWith(1, 'b1', 'todo', { title: 'milk', dueDate: null, labelSpecs: [] })
     expect(addCard).toHaveBeenNthCalledWith(2, 'b1', 'todo', { title: 'eggs', dueDate: null, labelSpecs: [] })
-    expect(showToast.success).toHaveBeenCalledWith('Added 2 cards to To do')
+    expect(showToast.undoable).toHaveBeenCalledWith('Added 2 cards to To do', expect.any(Function))
   })
 
   it('uses the board label’s own text', async () => {
@@ -110,7 +110,7 @@ describe('BoardComposer quick add', () => {
     type('milk, eggs, bread')
     await act(async () => { enter() })
     expect(addCard).toHaveBeenCalledTimes(3)
-    expect(showToast.success).toHaveBeenCalledWith('Added to To do')
+    expect(showToast.undoable).toHaveBeenCalledWith('Added to To do', expect.any(Function))
     expect(bar().value).toBe('eggs\nbread')
   })
 
@@ -130,7 +130,7 @@ describe('BoardComposer quick add', () => {
 })
 
 describe('BoardComposer asking Kolumn', () => {
-  it('sends a question through the pill loop once and toasts the answer', async () => {
+  it('sends a question through the pill loop once and shows the answer in the bar', async () => {
     let resolve
     runPillLoop.mockImplementation(() => new Promise((r) => { resolve = r }))
     render(<BoardComposer boardId="b1" />)
@@ -143,7 +143,7 @@ describe('BoardComposer asking Kolumn', () => {
     expect(useAuthStore.getState().markOnboardingStep).toHaveBeenCalledWith('ai')
     expect(bar()).toHaveAttribute('readonly')
     await act(async () => { resolve({ finalText: '2 cards', rows: [] }) })
-    expect(showToast.info).toHaveBeenCalledWith('2 cards')
+    expect(screen.getByRole('status')).toHaveTextContent('2 cards')
     expect(bar()).not.toHaveAttribute('readonly')
   })
 

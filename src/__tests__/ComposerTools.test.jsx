@@ -259,4 +259,11 @@ describe('settings migration', () => {
     expect(migrateSettingsState({ theme: 'dark', pins: [] }, 3).userTools).toEqual([])
     expect(migrateSettingsState({ userTools: [{ cmd: '/a' }] }, 3).userTools).toEqual([{ cmd: '/a' }])
   })
+
+  it('gives v4 state the composer scope and mode defaults, keeping saved ones', () => {
+    const v4 = migrateSettingsState({ userTools: [] }, 4)
+    expect(v4.composerScope).toBe('board')
+    expect(v4.composerMode).toBe('auto')
+    expect(migrateSettingsState({ composerMode: 'ask' }, 4).composerMode).toBe('ask')
+  })
 })
