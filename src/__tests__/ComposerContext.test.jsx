@@ -74,9 +74,20 @@ describe('@ mentions', () => {
     type('@')
     expect(screen.getByText('Sam Ortega')).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Done' })).toBeInTheDocument()
+    useCardSelection.setState({ boardId: 'b1', ids: ['c1'] })
     key('Escape')
     expect(screen.queryByRole('listbox', { name: 'Mention' })).toBeNull()
     expect(bar().value).toBe('@')
+    expect(useCardSelection.getState().ids).toEqual(['c1'])
+  })
+
+  it('after Escape the very next keystroke reopens the list', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('@')
+    key('Escape')
+    expect(screen.queryByRole('listbox', { name: 'Mention' })).toBeNull()
+    type('@s')
+    expect(screen.getByRole('listbox', { name: 'Mention' })).toBeInTheDocument()
   })
 
   it('only opens at the start or after whitespace', () => {
@@ -114,6 +125,18 @@ describe('context chips', () => {
     type('which are late?')
     await act(async () => { key('Enter') })
     expect(runPillLoop.mock.calls[0][0].text).toBe('which are late? About these cards: "Set a due date", "Try labels".')
+    expect(useComposerContext.getState().ids).toEqual([])
+  })
+
+  it('an ask that fails keeps the dropped cards for a retry; one that works spends them', async () => {
+    useComposerContext.setState({ boardId: 'b1', ids: ['c2'] })
+    runPillLoop.mockResolvedValueOnce({ error: 'boom' })
+    render(<BoardComposer boardId="b1" />)
+    type('which?')
+    await act(async () => { key('Enter') })
+    expect(useComposerContext.getState().ids).toEqual(['c2'])
+    type('which?')
+    await act(async () => { key('Enter') })
     expect(useComposerContext.getState().ids).toEqual([])
   })
 
@@ -197,6 +220,34 @@ describe('drop on the bar', () => {
     act(() => props.onDragEnd({ active: { id: 'c1' }, over: { id: 'composer-drop' } }))
     expect(moveCardLocal).toHaveBeenCalledWith('b1', 'done', 'todo', 1, 0)
     expect(persistCardPositions).not.toHaveBeenCalled()
+  })
+
+  it('restores a carried card to its own index even when positions have gaps', () => {
+    useBoardStore.setState({
+      cards: {
+        a: { id: 'a', board_id: 'b1', column_id: 'todo', position: 0, title: 'A' },
+        b: { id: 'b', board_id: 'b1', column_id: 'todo', position: 3, title: 'B' },
+        c: { id: 'c', board_id: 'b1', column_id: 'todo', position: 7, title: 'C' },
+      },
+    })
+    const props = setup()
+    act(() => props.onDragStart({ active: { id: 'b' } }))
+    act(() => useBoardStore.setState((s) => ({ cards: { ...s.cards, b: { ...s.cards.b, column_id: 'done', position: 0 } } })))
+    act(() => props.onDragEnd({ active: { id: 'b' }, over: { id: 'composer-drop' } }))
+    expect(moveCardLocal).toHaveBeenCalledWith('b1', 'done', 'todo', 0, 1)
+  })
+
+  it('the composer bar is never a fallback hit: only a pointer inside it drops there', () => {
+    const props = setup()
+    const rect = { top: 0, left: 0, right: 100, bottom: 100, width: 100, height: 100 }
+    const out = props.collisionDetection({
+      active: { id: 'c1' },
+      collisionRect: rect,
+      droppableRects: new Map([['composer-drop', rect]]),
+      droppableContainers: [{ id: 'composer-drop', disabled: false, rect: { current: rect } }],
+      pointerCoordinates: null,
+    })
+    expect(out).toEqual([])
   })
 
   it('the bar shows the chip for the dropped card', () => {

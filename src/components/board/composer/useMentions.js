@@ -3,7 +3,7 @@ import { format, parseISO } from 'date-fns'
 import { insertEntity } from '../../../lib/composerEntities'
 import { useBoardStore } from '../../../store/boardStore'
 import { useBoardSharingStore } from '../../../store/boardSharingStore'
-import { memberName } from './SelectionMenu'
+import { memberName } from '../../../utils/members'
 
 const EMPTY = []
 const PER_GROUP = 5
@@ -69,9 +69,10 @@ export default function useMentions({ boardId, text, entities, caret, overlay, s
 
   // The caret or text changed: claim the overlay when an @ is at the caret
   // (unless it was dismissed with Escape), release it when none is.
-  const sync = (nextText, nextCaret, nextEntities) => {
+  // `edited` is true for a text change, which reopens a dismissed list.
+  const sync = (nextText, nextCaret, nextEntities, edited = false) => {
     const h = mentionAt(nextText, nextCaret, nextEntities)
-    if (h && dismissedAt !== h.start) setOverlay('mention')
+    if (h && (edited || dismissedAt !== h.start)) setOverlay('mention')
     else setOverlay((o) => (o === 'mention' ? null : o))
   }
 

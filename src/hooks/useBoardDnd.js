@@ -58,7 +58,8 @@ export function useBoardDnd({ boardId, boardColumns }) {
     if (activeColumnId) return pointerWithin(args)
     const pointerCollisions = pointerWithin(args)
     if (pointerCollisions.length > 0) return pointerCollisions
-    return rectIntersection(args)
+    // The composer bar only takes a drop with the pointer inside it.
+    return rectIntersection({ ...args, droppableContainers: args.droppableContainers.filter((c) => c.id !== COMPOSER_DROP) })
   }, [activeColumnId])
 
   const getColumns = useCallback(() => {
@@ -91,12 +92,14 @@ export function useBoardDnd({ boardId, boardColumns }) {
     }
 
     const card = state.cards[id]
-    dragOriginRef.current = card ? { cardId: id, columnId: card.column_id, position: card.position } : null
+    dragOriginRef.current = card
+      ? { cardId: id, columnId: card.column_id, position: card.position, index: getColumnCards(card.column_id).findIndex((c) => c.id === id) }
+      : null
     setActiveCardId(id)
     setDragging(true)
     affectedCardsRef.current = new Set([id])
     useGhostHoverStore.getState().clearHoverCard()
-  }, [setDragging])
+  }, [setDragging, getColumnCards])
 
   const handleDragOver = useCallback((event) => {
     const { active, over } = event
@@ -162,7 +165,7 @@ export function useBoardDnd({ boardId, boardColumns }) {
       const card = useBoardStore.getState().cards[active.id]
       if (card && origin && card.column_id !== origin.columnId) {
         const fromIndex = getColumnCards(card.column_id).findIndex((c) => c.id === active.id)
-        const back = Math.min(origin.position, getColumnCards(origin.columnId).length)
+        const back = Math.max(0, Math.min(origin.index, getColumnCards(origin.columnId).length))
         moveCardLocal(boardId, card.column_id, origin.columnId, fromIndex, back)
       }
       dragOriginRef.current = null

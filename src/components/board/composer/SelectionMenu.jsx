@@ -9,13 +9,11 @@ import { useCardSelection, useSelectedCardIds } from '../../../store/cardSelecti
 import { selectBoardLabels, selectCardLabels } from '../../../store/selectors'
 import { showToast } from '../../../utils/toast'
 import { logError } from '../../../utils/logger'
+import { memberName } from '../../../utils/members'
 
 const EMPTY = []
 const DATE_FORMAT = 'yyyy-MM-dd'
 
-export function memberName(m) {
-  return m.profiles?.display_name || m.profiles?.email?.split('@')[0] || ''
-}
 
 // "N cards ⌄" — bulk actions for the cards picked on the board. Lives in the
 // composer bar's row (selectionSlot); the selection stays after an action so

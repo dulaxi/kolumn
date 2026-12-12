@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { useDroppable } from '@dnd-kit/core'
 import { ArrowElbowDownLeft, At, ClockCounterClockwise, Plus } from '@phosphor-icons/react'
-import { COMPOSER_BAR, COMPOSER_DROP, COMPOSER_TEXT } from '../../../constants/composer'
+import { COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
 import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
 import { applyEdit } from '../../../lib/composerEntities'
 import { buildPrompt, findTools } from '../../../lib/composerTools'
 import { runPillLoop } from '../../../lib/pillAgentLoop'
 import { useBoardStore } from '../../../store/boardStore'
 import { useAuthStore } from '../../../store/authStore'
-import { useCardSelection, useSelectedCardIds } from '../../../store/cardSelection'
-import { useComposerContext, useDroppedCardIds } from '../../../store/composerContext'
+import { useComposerContext } from '../../../store/composerContext'
 import { useSettingsStore } from '../../../store/settingsStore'
 import { selectBoardLabels } from '../../../store/selectors'
 import { isMacPlatform, useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts'
@@ -33,6 +31,7 @@ import CreateToolDialog from './CreateToolDialog'
 import useComposerTools from './useComposerTools'
 import useMentions from './useMentions'
 import useComposerFiles from './useComposerFiles'
+import useContextCards from './useContextCards'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
 import { recent, remember, entryText, highlightTokens, mergeTokens } from './composerBar'
@@ -71,10 +70,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const columns = useBoardStore((s) => s.columns)
   const cards = useBoardStore((s) => s.cards)
   const boardLabels = useBoardStore(selectBoardLabels(boardId))
-  const selectedIds = useSelectedCardIds(boardId)
-  const droppedIds = useDroppedCardIds(boardId)
   const attached = useComposerFiles(boardId)
-  const { setNodeRef: dropRef, isOver, active: dragged } = useDroppable({ id: COMPOSER_DROP })
+  const ctx = useContextCards(boardId, running)
   const userTools = useSettingsStore((s) => s.userTools)
 
   const firstColumn = useMemo(() => {
@@ -117,18 +114,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const commandEntity = entities.find((e) => e.kind === 'command')
   // Anything the bar is asking *about* (a mention, a dropped card, a file)
   // makes it an ask; a plain line still guesses.
-  const hasContext = entities.length > 0 || droppedIds.length > 0 || attached.files.length > 0
+  const hasContext = entities.length > 0 || ctx.dropped > 0 || attached.files.length > 0
   const intent = override ?? (hasContext ? 'ask' : guessIntent(text))
 
-  // Picked cards first, then the ones dropped on the bar; each once.
-  const contextIds = useMemo(() => [...selectedIds, ...droppedIds.filter((id) => !selectedIds.includes(id))], [selectedIds, droppedIds])
-  const contextCards = contextIds.map((id) => ({ id, title: cards[id]?.title ?? '' }))
-  const contextTitles = contextCards.map((c) => c.title)
-  const dropLook = isOver && Boolean(dragged && cards[dragged.id])
-  const removeCard = (id) => {
-    if (selectedIds.includes(id)) useCardSelection.getState().toggle(boardId, id)
-    useComposerContext.getState().remove(id)
-  }
 
   const labelText = (label) => boardLabels.find((l) => l.text.toLowerCase() === label)?.text ?? label
 
@@ -213,8 +201,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setRunning(true)
     remember(shown)
     setBar('', [])
-    useComposerContext.getState().clear()
-    attached.reset()
+    let ok = false
     try {
       const today = new Intl.DateTimeFormat('en-CA', {
         year: 'numeric', month: '2-digit', day: '2-digit',
@@ -224,6 +211,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         { text: value, boardId, boardName, today },
         { onProgress: () => {} },
       )
+      ok = !error && !rows?.some((r) => !r.ok)
       if (error) {
         showToast.error(/daily limit/i.test(error) ? `${error} Upgrade from Settings → Plan.` : error)
       } else if (rows?.some((r) => !r.ok)) {
@@ -238,13 +226,18 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
       logError('[BoardComposer]', err)
       showToast.error('Something went wrong')
     }
+    // Context is spent only by a run that worked; a failure keeps it to retry.
+    if (ok) {
+      useComposerContext.getState().clear()
+      attached.reset()
+    }
     runningRef.current = false
     setRunning(false)
     inputRef.current?.focus()
   }
 
   // What goes along with an ask: the cards (picked + dropped) and file names.
-  const context = { contextCards: contextTitles, files: attached.names }
+  const context = { contextCards: ctx.titles, files: attached.names }
 
   const runCommand = () => {
     if (!command || runningRef.current || attached.uploading) return
@@ -281,7 +274,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setOverride(null)
     tools.edited()
     mention.edited()
-    mention.sync(next, at, nextEntities)
+    mention.sync(next, at, nextEntities, true)
   }
   const onSelect = (e) => {
     const at = e.target.selectionStart
@@ -314,26 +307,17 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     inputRef.current?.focus()
   }
 
-  const placeholder = running
-    ? ''
-    : dropLook
-      ? 'Drop to ask about this card'
-      : contextIds.length === 1
-        ? 'Ask about this card'
-        : contextIds.length > 1
-          ? `Ask about these ${contextIds.length} cards`
-          : 'Add a card, or ask Kolumn'
   const showKeyHint = !text && !focused && !running
 
   return (
     <div className="w-full max-w-3xl mx-auto">
       {/* One 46px line: 8px padding + 1 + the 28px button + 1 + 8. */}
       <div
-        ref={dropRef}
-        data-composer-drop={dropLook || undefined}
+        ref={ctx.dropRef}
+        data-composer-drop={ctx.dropLook || undefined}
         className={cn(
           COMPOSER_BAR, 'relative p-2',
-          dropLook && '!shadow-none outline-dashed outline-[1.5px] outline-[var(--border-mark)] bg-[var(--label-blue-bg)]',
+          ctx.dropLook && '!shadow-none outline-dashed outline-[1.5px] outline-[var(--border-mark)] bg-[var(--label-blue-bg)]',
         )}
       >
         {/* The recent list hangs off the bar's top-left corner. */}
@@ -363,9 +347,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
         <div className="flex items-end gap-2 py-px">
           <ComposerChips
-            cards={contextCards}
+            cards={ctx.chips}
             files={attached.files}
-            onRemoveCard={removeCard}
+            onRemoveCard={ctx.remove}
             onRemoveFile={attached.remove}
           />
           <div className="relative flex-1 min-w-0">
@@ -397,7 +381,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               readOnly={running}
               aria-busy={running || undefined}
               aria-label="Board composer"
-              placeholder={placeholder}
+              placeholder={ctx.placeholder}
               onChange={onChange}
               onKeyDown={onKeyDown}
               onScroll={syncScroll}
