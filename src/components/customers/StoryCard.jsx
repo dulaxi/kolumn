@@ -1,29 +1,26 @@
 import { Link } from 'react-router-dom'
 import ScenarioTag from './ScenarioTag'
 import BoardPreview from './BoardPreview'
+import { MEDIA_CARD, MEDIA_CARD_BODY, CONTENT_CARD_LINK, CARD_TITLE, CARD_COPY } from '../marketing/ContentCard'
 
-// Hub grid tile + "More scenarios" tile. The preview well always shows the
-// story's board preview (never a logo — Kolumn has none), and ScenarioTag
-// keeps the "this is illustrative, not a real customer" label visible
-// wherever a story can be discovered.
+// Hub grid tile + "More scenarios" tile: a marketing content card with a
+// picture well (DESIGN.md §9 Cards). The well always shows the story's board
+// preview (never a logo — Kolumn has none), and ScenarioTag keeps the "this
+// is illustrative, not a real customer" label visible wherever a story can
+// be discovered.
 export default function StoryCard({ story }) {
   return (
-    <Link
-      to={`/customers/${story.slug}`}
-      // A marketing content card (DESIGN.md §3/§9): 24px corners and the
-      // featured scenario card's hover edge and 20px body padding.
-      className="group flex flex-col rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] overflow-hidden hover:border-[var(--ink)] transition-colors duration-(--dur-hover-long)"
-    >
+    <Link to={`/customers/${story.slug}`} className={`${MEDIA_CARD} ${CONTENT_CARD_LINK}`}>
       <div className="aspect-[16/9] bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
         <BoardPreview columns={story.boardPreview.columns} size="sm" />
       </div>
-      <div className="p-5 flex flex-col gap-2">
-        <div className="flex items-center gap-2">
+      <div className={MEDIA_CARD_BODY}>
+        <div className="flex flex-wrap items-center gap-2">
           <ScenarioTag kind={story.kind} />
-          <span className="font-mono text-micro leading-[inherit] text-[var(--text-muted)]">{story.persona}</span>
+          <span className="font-mono text-caption text-[var(--text-secondary)]">{story.persona}</span>
         </div>
-        <h3 className="font-heading font-[425] text-heading leading-snug text-[var(--text-primary)] line-clamp-2">{story.headline}</h3>
-        <p className="text-body text-[var(--text-secondary)] line-clamp-2">{story.summary}</p>
+        <h3 className={`${CARD_TITLE} line-clamp-2`}>{story.headline}</h3>
+        <p className={`${CARD_COPY} line-clamp-2`}>{story.summary}</p>
       </div>
     </Link>
   )

@@ -76,6 +76,44 @@ function make(iconName, iconColor, duration) {
     })
 }
 
+// A receipt you can take back: the neutral card, the message and an inline
+// "Undo" text button. Undo runs once, then the toast goes.
+function undoableToast(message, onUndo, opts) {
+  let used = false
+  return toast((t) => createElement('div', {
+    style: { display: 'flex', alignItems: 'center', gap: '10px', width: '100%' },
+  },
+    phIcon('arrow-counter-clockwise', NEUTRAL),
+    createElement('span', { style: { flex: 1, textAlign: 'left' } }, message),
+    createElement('button', {
+      type: 'button',
+      onClick: () => {
+        if (used) return
+        used = true
+        toast.dismiss(t.id)
+        onUndo()
+      },
+      style: {
+        background: 'none',
+        border: 'none',
+        cursor: 'pointer',
+        padding: 0,
+        flexShrink: 0,
+        font: 'inherit',
+        fontWeight: 500,
+        color: NEUTRAL,
+      },
+      onMouseEnter: (e) => { e.currentTarget.style.textDecoration = 'underline' },
+      onMouseLeave: (e) => { e.currentTarget.style.textDecoration = 'none' },
+    }, 'Undo'),
+    dismissBtn(t.id),
+  ), {
+    duration: 6000,
+    ...opts,
+    style: BASE,
+  })
+}
+
 // Inline SVG instead of the ph webfont: this toast renders while the
 // network is down, so the CDN icon font may never have loaded (first
 // glyph use triggers the font fetch — guaranteed to fail offline).
@@ -132,5 +170,6 @@ export const showToast = {
   warn:    make('warning',                 WARNING, 4000),
   overdue: make('alarm',                   WARNING, 5000),
   offline: offlineToast,
+  undoable: undoableToast,
   dismiss: (id) => toast.dismiss(id),
 }

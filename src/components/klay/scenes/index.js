@@ -1,7 +1,7 @@
 import { idle } from './idle'
 import { tap } from './loader'
 import { look } from './lost'
-import { converse, blueprint, duo } from './empty'
+import { converse, blueprint, duo, folder } from './empty'
 import { sweep, ship, sproutColumns } from './dashMorning'
 import { pushCard, flow, progress } from './dashAfternoon'
 import { checklist, boxLid, lastMove } from './dashEvening'
@@ -9,7 +9,7 @@ import { lamplight, nightFocus, moonsleep } from './dashNight'
 import { tierFree, tierPro, tierTeam } from './billing'
 import { tickSweep, handshake, scurry } from './upsell'
 
-// The 23 animations the app plays, grouped by placement; `idle` is always
+// The 24 animations the app plays, grouped by placement; `idle` is always
 // registered as the fallback for unknown names.
 export const LIVE_ANIMATIONS = [
   'tap',
@@ -17,6 +17,7 @@ export const LIVE_ANIMATIONS = [
   'converse',
   'blueprint',
   'duo',
+  'folder',
   'sweep',
   'ship',
   'sprout-columns',
@@ -44,6 +45,7 @@ export const ANIMATIONS = {
   converse,
   blueprint,
   duo,
+  folder,
   sweep,
   ship,
   'sprout-columns': sproutColumns,

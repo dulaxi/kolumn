@@ -5,37 +5,21 @@ import { CONTACT_EMAIL, FOOTER_GROUPS, FOOTER_TAGLINE } from '../../content/mark
 // Chrome spec §3.2: ink footer, 80/48 padding, brand column (4/12) + 4 link
 // columns (2/12 each — Resources and Company stacked ~48px apart in the
 // third column so 5 groups fit 4 columns), mono 11px group headings, 13px
-// links at 27px pitch, hairline bottom row. Light-on-ink colors use the
+// links on 30px tap rows, hairline bottom row. Light-on-ink colors use the
 // theme-stable --text-on-ink / --border-on-ink tokens. No social row yet
 // (handles are an open question); no theme control (marketing routes are
 // light-only).
 //
-// `tone` prop (2026-09): the landing page ("/") only gets a `'light'`
-// footer — a --surface-card region (white, one step lighter than
-// the page) on the cream page, separated by
-// a --border-default hairline since white-on-cream reads too close in
-// value without one. Every other marketing page keeps the default `'ink'`
-// tone untouched. --text-muted fails 4.5:1 on white (~3.2:1) so the light
-// tone steps its muted text up to --text-secondary (~6.7:1) instead.
-const TONES = {
-  ink: {
-    bg: 'bg-[var(--color-ink)]',
-    text: 'text-[var(--text-on-ink)]',
-    muted: 'text-[var(--text-on-ink-muted)]',
-    decoration: 'decoration-[var(--text-on-ink-muted)]',
-    hoverText: 'hover:text-[var(--text-on-ink)]',
-    border: 'border-[var(--border-on-ink)]',
-    wordClassName: 'text-[var(--text-on-ink)]',
-  },
-  light: {
-    bg: 'bg-[var(--surface-card)]',
-    text: 'text-[var(--text-primary)]',
-    muted: 'text-[var(--text-secondary)]',
-    decoration: 'decoration-[var(--text-muted)]',
-    hoverText: 'hover:text-[var(--text-primary)]',
-    border: 'border-[var(--border-default)]',
-    wordClassName: 'text-[var(--text-primary)]',
-  },
+// One footer on every marketing page, the landing included (owner pick
+// 2026-12-12, marketing pass; the landing's light-tone variant went).
+const TONE = {
+  bg: 'bg-[var(--color-ink)]',
+  text: 'text-[var(--text-on-ink)]',
+  muted: 'text-[var(--text-on-ink-muted)]',
+  decoration: 'decoration-[var(--text-on-ink-muted)]',
+  hoverText: 'hover:text-[var(--text-on-ink)]',
+  border: 'border-[var(--border-on-ink)]',
+  wordClassName: 'text-[var(--text-on-ink)]',
 }
 
 const CONTAINER = 'max-w-[90rem] mx-auto'
@@ -63,8 +47,9 @@ function groupFooterColumns(groups) {
   return columns
 }
 
+// py-1.5: a 28px tap target per link (DESIGN.md §5).
 function FooterLink({ link, tone }) {
-  const className = `inline-block py-1 text-footnote ${tone.text} hover:underline underline-offset-[3px] ${tone.decoration}`
+  const className = `inline-block py-1.5 text-footnote ${tone.text} hover:underline underline-offset-[3px] ${tone.decoration}`
   if (link.to.startsWith('/#') || link.to.startsWith('mailto:')) {
     return <a href={link.to} className={className}>{link.label}</a>
   }
@@ -74,7 +59,7 @@ function FooterLink({ link, tone }) {
 function FooterGroup({ group, tone }) {
   return (
     <div>
-      <h2 className={`font-mono text-micro leading-[inherit] uppercase tracking-[0.06em] ${tone.muted} mb-3`}>
+      <h2 className={`font-mono text-micro leading-[inherit] uppercase tracking-eyebrow ${tone.muted} mb-3`}>
         {group.heading}
       </h2>
       <ul className="flex flex-col">
@@ -88,8 +73,8 @@ function FooterGroup({ group, tone }) {
 
 const FOOTER_COLUMNS = groupFooterColumns(FOOTER_GROUPS)
 
-export default function MarketingFooter({ tone: toneName = 'ink' }) {
-  const tone = TONES[toneName]
+export default function MarketingFooter() {
+  const tone = TONE
   return (
     <footer className={`${tone.bg} pt-14 pb-10 sm:pt-20 sm:pb-12`}>
       <div className={CONTAINER} style={CONTAINER_STYLE}>
@@ -112,7 +97,7 @@ export default function MarketingFooter({ tone: toneName = 'ink' }) {
           <p className={`font-mono text-micro ${tone.muted}`}>
             © {new Date().getFullYear()} Kolumn
           </p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className={`font-mono text-micro leading-[inherit] ${tone.muted} ${tone.hoverText} transition-colors`}>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={`font-mono text-micro leading-[inherit] ${tone.muted} ${tone.hoverText} transition-colors duration-(--dur-hover-long)`}>
             {CONTACT_EMAIL}
           </a>
         </div>

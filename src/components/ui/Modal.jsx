@@ -16,10 +16,9 @@ const FOCUSABLE_SELECTOR = [
 // layer most likely to collide with something. Bump this comment if the
 // ledger changes; don't let per-component z-index values drift from it.
 //   z-10   (free — the mobile bottom tab bar was removed 2026-12-07)
-//   z-20   Floating QuickAddBar pill (collapsed state)
-//   z-40   Modal (this component's default `zIndex` prop below). The
-//          QuickAddBar's *expanded* composer is itself a Modal, so it
-//          inherits this layer once open.
+//   z-20   (free — the floating QuickAddBar pill was replaced by the
+//          in-flow board composer 2026-12-11)
+//   z-40   Modal (this component's default `zIndex` prop below).
 //   z-50   Overlays that must always beat a modal: Popover, Menu,
 //          Tooltip, and other in-place dropdowns. These are almost
 //          always rendered *inside* a Modal's own DOM subtree, so their
@@ -102,7 +101,7 @@ export default function Modal({
   className = '',
   zIndex = 40,
   // Enter/exit animation (backdrop fade + panel scale). Consumers with
-  // bespoke animation (QuickAddBar's pill-bounce) pass false to keep
+  // bespoke animation (IconPicker's phone sheet) pass false to keep
   // today's instant mount/unmount.
   animated = true,
 }) {

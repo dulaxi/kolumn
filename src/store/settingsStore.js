@@ -19,9 +19,14 @@ import { applyMotion } from '../utils/motion'
 // of { kind: 'project' | 'board', id } so projects can be pinned too. Order is
 // kept; favoriteBoards is deleted.
 //
+// v3 → v4: userTools, the composer's saved /commands, defaults to [].
+//
+// v4 → v5: the composer's scope ('board' | 'selected' | 'all') and mode
+// ('auto' | 'ask') pickers, defaulting to 'board' and 'auto'.
+//
 // Migrations are cumulative — zustand runs this once with whatever version
 // was stored, so both branches must stay here, not be replaced.
-export function migrateSettingsState(persistedState) {
+export function migrateSettingsState(persistedState, version) {
   let state = persistedState
   if (state?.theme === 'default') {
     state = { ...state, theme: 'light' }
@@ -35,6 +40,13 @@ export function migrateSettingsState(persistedState) {
       ...rest,
       pins: rest.pins || (favoriteBoards || []).map((id) => ({ kind: 'board', id })),
     }
+  }
+  // `version` is undefined when called directly (tests): only a real older save gets it.
+  if (version !== undefined && version < 4 && state && !Array.isArray(state.userTools)) {
+    state = { ...state, userTools: [] }
+  }
+  if (version !== undefined && version < 5 && state) {
+    state = { composerScope: 'board', composerMode: 'auto', ...state }
   }
   return state
 }
@@ -58,6 +70,15 @@ export const useSettingsStore = create(
       workspaceSidebarOpen: false,
       _sidebarBeforeWorkspace: false,
       ghostBoards: {}, // { [boardId]: true } — per-board "ghost mode" armed state
+      // The composer's saved /commands: { cmd, label, hint, icon, blanks, prompt }.
+      userTools: [],
+      addUserTool: (tool) => set((s) => ({ userTools: [...s.userTools, tool] })),
+      // The composer's pickers: what Kolumn may change, and whether it asks first.
+      composerScope: 'board', // 'board' | 'selected' | 'all'
+      composerMode: 'auto',   // 'auto' | 'ask'
+      setComposerScope: (composerScope) => set({ composerScope }),
+      setComposerMode: (composerMode) => set({ composerMode }),
+      removeUserTool: (cmd) => set((s) => ({ userTools: s.userTools.filter((t) => t.cmd !== cmd) })),
       toggleSidebar: () =>
         set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
       setSidebarCollapsed: (val) => set({ sidebarCollapsed: val }),
@@ -131,7 +152,7 @@ export const useSettingsStore = create(
     }),
     {
       name: 'kolumn-settings',
-      version: 3,
+      version: 5,
       migrate: migrateSettingsState,
     }
   )

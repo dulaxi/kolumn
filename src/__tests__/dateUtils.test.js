@@ -89,3 +89,14 @@ describe('getCardsForDate', () => {
     expect(getCardsForDate(cardsByDate, null)).toEqual([])
   })
 })
+
+describe('dueDay', () => {
+  test('reads bare dates, timestamptz echoes and Dates as the local calendar day', async () => {
+    const { dueDay } = await import('../utils/dateUtils')
+    expect(dueDay('2026-12-13')).toBe('2026-12-13')
+    expect(dueDay('2026-12-13T00:00:00+00:00')).toBe('2026-12-13')
+    expect(dueDay(new Date(2026, 11, 13, 15))).toBe('2026-12-13')
+    expect(dueDay(null)).toBeNull()
+    expect(dueDay('')).toBeNull()
+  })
+})

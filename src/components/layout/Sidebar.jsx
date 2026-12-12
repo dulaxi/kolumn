@@ -418,7 +418,7 @@ export default function Sidebar() {
                         key={`project:${pin.id}`}
                         project={project}
                         active={selection?.kind === 'pin' && selection.id === pin.id}
-                        onSelect={(id) => { navigate(`/projects/${id}`); closeMobileMenu() }}
+                        onNavigate={closeMobileMenu}
                         onUnpin={(id) => togglePin('project', id)}
                       />
                     )

@@ -5,14 +5,10 @@ import WorkspaceDropdown from './WorkspaceDropdown'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
 import Badge from '../ui/Badge'
-
-// `touch-row` grows to 44px / 15px on a phone with a finger (index.css).
-const ROW_BASE = 'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
+import { SIDEBAR_ROW as ROW_BASE, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST } from '../../constants/buttonStyles'
 
 function activeClasses(isActive) {
-  return isActive
-    ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-    : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
+  return isActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_REST
 }
 
 function layoutClasses(collapsed) {
@@ -23,7 +19,7 @@ function layoutClasses(collapsed) {
 
 function IconSlot({ children, badge }) {
   return (
-    <span className="relative flex items-center justify-center" style={{ width: 20, height: 20 }}>
+    <span className="relative flex items-center justify-center size-5">
       {children}
       {badge}
     </span>

@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 
 import { MagnifyingGlass, X } from '@phosphor-icons/react'
 import { useChatStore } from '../store/chatStore'
-import { formatDistanceToNow } from 'date-fns'
 import EmptyState from '../components/ui/EmptyState'
+import ChatRow from '../components/chat/ChatRow'
 import Button from '../components/ui/Button'
 import ConfirmModal from '../components/board/ConfirmModal'
 import { PageHeader } from '../components/layout/headerSlot'
@@ -79,32 +79,27 @@ export default function ChatListPage() {
 
       {/* Conversation list */}
       {sorted.length > 0 ? (
-        // claude.ai's Recents (measured 2026-12-09): one 14px line per chat,
-        // the date right-aligned in secondary ink, a hairline under each row
-        // (53px pitch), no icon. -mx-3 puts the text on the title's edge
-        // while the hover fill keeps its inset. Delete takes the date's
-        // place on hover or keyboard focus.
+        // claude.ai's Recents: see ChatRow. Delete takes the date's place on
+        // hover or keyboard focus.
         <div className="flex flex-col -mx-3">
           {sorted.map((conv) => (
-            <div
+            <ChatRow
               key={conv.id}
-              className="relative w-full flex items-center gap-3 h-[53px] px-3 rounded-lg text-left shadow-[inset_0_-1px_0_var(--border-default)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group"
-              onClick={() => navigate(`/chat/${conv.id}`)}
-            >
-              <span className="flex-1 min-w-0 text-body text-[var(--text-primary)] truncate">{conv.title}</span>
-              <span className="shrink-0 text-body text-[var(--text-secondary)] group-hover:invisible group-focus-within:invisible">
-                {formatDistanceToNow(new Date(conv.updated_at), { addSuffix: true })}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={(e) => { e.stopPropagation(); setConfirmDelete(conv) }}
-                className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
-                aria-label="Delete conversation"
-              >
-                <X className="w-3.5 h-3.5" />
-              </Button>
-            </div>
+              title={conv.title}
+              updatedAt={conv.updated_at}
+              onOpen={() => navigate(`/chat/${conv.id}`)}
+              actions={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={(e) => { e.stopPropagation(); setConfirmDelete(conv) }}
+                  className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
+                  aria-label="Delete conversation"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </Button>
+              }
+            />
           ))}
         </div>
       ) : search.trim() ? (

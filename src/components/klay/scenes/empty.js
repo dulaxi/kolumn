@@ -7,6 +7,7 @@ import { mushroom } from './mushroom'
 //   converse  — ChatListPage (also stop 1 of the Pro upsell tour, px 2)
 //   blueprint — BuilderPage
 //   duo       — WorkspacePage
+//   folder    — ProjectsPage
 // Bible Klay, default three-quarter-right facing, no arms: every "hand"
 // action is body contact. Props are positioned layers and never use mauve;
 // `k` appears only as the mushroom's eyes (eyes: true).
@@ -204,5 +205,84 @@ export const duo = {
     F(LOOK_R_IN, 0, 200, 'act', [peek(MUSH_AWAY_STEP, 14)]), // steps out; he watches
     F(LOOK_R_IN, 0, 200, 'act', [peek(MUSH_AWAY, 8)]),
     F(LOOK_R_IN, 0, 600, 'hold'),
+  ],
+}
+
+// ---- folder ----------------------------------------------------------------
+// A project fills up. A folder stands beside him (copper inside, honey front).
+// He bumps it and a small board pops up out of it; he looks it over. He
+// bumps again and nothing comes (fake-out, bible §7) — he peers, winds up
+// with a dip, bumps once more, and a chat bubble pops up beside the board.
+// Boards and chats, one folder: what a project is. Fine-resolution props.
+
+// The folder: a back panel with its tab (copper, charcoal edge) and a front
+// panel drawn over whatever sits inside it (honey, copper edge).
+const FOLDER_BACK = [
+  '.KKKKKKKK.............',
+  'KccccccccK............',
+  'KcccccccccKKKKKKKKKKKK',
+  ...Array(12).fill('KccccccccccccccccccccK'),
+  'KKKKKKKKKKKKKKKKKKKKKK',
+]
+const FOLDER_FRONT = [
+  'cccccccccccccccccccccc',
+  ...Array(5).fill('chhhhhhhhhhhhhhhhhhhhc'),
+  'cccccccccccccccccccccc',
+]
+// A small board (three columns of cards) and a small chat bubble, cream on mist.
+export const MINI_BOARD = [
+  'SSSSSSSSSS',
+  'SCCCCCCCCS',
+  'SCKKCKKCKS',
+  'SCCCCCCCCS',
+  'SCKKCKKCCS',
+  'SCCCCCCCCS',
+  'SCKKCCCCCS',
+  'SCCCCCCCCS',
+  'SSSSSSSSSS',
+]
+export const MINI_CHAT = [
+  '.SSSSSSS.',
+  'SCCCCCCCS',
+  'SCKKKKCCS',
+  'SCCCCCCCS',
+  'SCKKKCCCS',
+  'SCCCCCCCS',
+  '.SSSSSSS.',
+  '.SS......',
+  'S........',
+]
+
+const FD = { w: 48, h: 28 }
+const FX = 26 // folder's left edge; Klay leans from x 0 to 2 to touch it
+const back = { art: FOLDER_BACK, x: FX, y: FD.h - FOLDER_BACK.length }
+const front = { art: FOLDER_FRONT, x: FX, y: FD.h - FOLDER_FRONT.length }
+const board = (y) => ({ art: MINI_BOARD, x: FX + 2, y })
+const chat = (y) => ({ art: MINI_CHAT, x: FX + 12, y })
+// inside(...items) — the folder with these items standing in it, front drawn last.
+const inside = (...items) => [back, ...items, front]
+const BOARD_PEEK = board(17)
+const BOARD_UP = board(12)
+const CHAT_PEEK = chat(15)
+const CHAT_UP = chat(8)
+
+export const folder = {
+  ...FD,
+  frames: [
+    F(BASE, 0, 1300, 'hold', inside()),
+    F(BASE, 2, 200, 'act', inside()), // bump: body to the folder
+    F(BASE, 0, 200, 'act', inside(BOARD_PEEK)), // a board peeks out...
+    F(LOOK_R_IN, 0, 200, 'act', inside(BOARD_UP)), // ...and pops up
+    F(LOOK_R_IN, 0, 900, 'hold', inside(BOARD_UP)), // looks it over
+    F(blink(LOOK_R_IN), 0, 140, 'blink', inside(BOARD_UP)),
+    F(BASE, 0, 600, 'hold', inside(BOARD_UP)),
+    F(BASE, 2, 200, 'act', inside(BOARD_UP)), // bumps again...
+    F(BASE, 0, 200, 'act', inside(BOARD_UP)), // ...nothing (fake-out)
+    F(LOOK_R_IN, 0, 500, 'hold', inside(BOARD_UP)), // peers
+    F(dip(BASE), 0, 200, 'act', inside(BOARD_UP)), // winds up
+    F(BASE, 2, 200, 'act', inside(BOARD_UP)), // bump
+    F(BASE, 0, 200, 'act', inside(BOARD_UP, CHAT_PEEK)), // a chat peeks out...
+    F(LOOK_R_IN, 0, 1500, 'hold', inside(BOARD_UP, CHAT_UP)), // ...up beside it
+    F(BASE, 0, 800, 'hold', inside(BOARD_UP, CHAT_UP)),
   ],
 }

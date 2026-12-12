@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useMemo } from 'react'
 import {
   pointerWithin,
   rectIntersection,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
@@ -10,14 +10,40 @@ import {
 import { arrayMove } from '@dnd-kit/sortable'
 import { useBoardStore } from '../store/boardStore'
 import { useGhostHoverStore } from '../store/ghostHoverStore'
+import { useComposerContext } from '../store/composerContext'
+import { useCardContextMenu } from '../store/cardSelection'
+import { COMPOSER_DROP } from '../constants/composer'
 import { useIsMobile } from './useMediaQuery'
+
+// The touch sensor's hold tolerance. A touch drag whose finger stayed within
+// it and whose card never left its place was a long press, not a move.
+const TOUCH_TOLERANCE = 8
+
+const isTouchDrag = (e) => !!e && (e.type?.startsWith('touch') || e.pointerType === 'touch')
+
+// After a finger lifts, the browser may replay the touch as mouse events. The
+// replayed mousedown would land "outside" the menu the long press just opened
+// and close it, so swallow that one mousedown. The next touch (which brings
+// its own), or a second's wait, ends the guard.
+function swallowReplayedMouseDown() {
+  if (typeof window === 'undefined') return
+  const stop = (e) => { e.stopPropagation(); done() }
+  const done = () => {
+    window.removeEventListener('mousedown', stop, true)
+    window.removeEventListener('touchstart', done, true)
+    clearTimeout(timer)
+  }
+  window.addEventListener('mousedown', stop, true)
+  window.addEventListener('touchstart', done, true)
+  const timer = setTimeout(done, 1000)
+}
 
 /**
  * Drag-and-drop coordination for the kanban surface.
  *
  * Owns:
  *   - active card / column tracking (which item is being dragged)
- *   - sensor configuration (pointer for desktop, touch with delay for mobile)
+ *   - sensor configuration (mouse with a 5px distance, touch with a hold delay)
  *   - collision detection (pointer-first; falls back to rect for column hits)
  *   - drag-start / drag-over / drag-end / drag-cancel handlers
  *
@@ -48,15 +74,20 @@ export function useBoardDnd({ boardId, boardColumns }) {
   const logCardMove = useBoardStore((s) => s.logCardMove)
   const reorderColumns = useBoardStore((s) => s.reorderColumns)
 
-  const pointerSensor = useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
-  const touchSensor = useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } })
-  const sensors = useSensors(isMobile ? touchSensor : pointerSensor)
+  // Both, always: a mouse drags after 5px of movement, a finger after a
+  // 200ms hold (so a quick swipe still scrolls, and a still hold-and-lift is
+  // a long press: the card menu). They never fire for the same input, so a
+  // touch device with a mouse or trackpad gets both.
+  const mouseSensor = useSensor(MouseSensor, { activationConstraint: { distance: 5 } })
+  const touchSensor = useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: TOUCH_TOLERANCE } })
+  const sensors = useSensors(mouseSensor, touchSensor)
 
   const collisionDetection = useCallback((args) => {
     if (activeColumnId) return pointerWithin(args)
     const pointerCollisions = pointerWithin(args)
     if (pointerCollisions.length > 0) return pointerCollisions
-    return rectIntersection(args)
+    // The composer bar only takes a drop with the pointer inside it.
+    return rectIntersection({ ...args, droppableContainers: args.droppableContainers.filter((c) => c.id !== COMPOSER_DROP) })
   }, [activeColumnId])
 
   const getColumns = useCallback(() => {
@@ -89,12 +120,14 @@ export function useBoardDnd({ boardId, boardColumns }) {
     }
 
     const card = state.cards[id]
-    dragOriginRef.current = card ? { cardId: id, columnId: card.column_id, position: card.position } : null
+    dragOriginRef.current = card
+      ? { cardId: id, columnId: card.column_id, position: card.position, index: getColumnCards(card.column_id).findIndex((c) => c.id === id) }
+      : null
     setActiveCardId(id)
     setDragging(true)
     affectedCardsRef.current = new Set([id])
     useGhostHoverStore.getState().clearHoverCard()
-  }, [setDragging])
+  }, [setDragging, getColumnCards])
 
   const handleDragOver = useCallback((event) => {
     const { active, over } = event
@@ -149,6 +182,43 @@ export function useBoardDnd({ boardId, boardColumns }) {
           reorderColumns(boardId, arrayMove(colIds, oldIdx, newIdx))
         }
       }
+      return
+    }
+
+    // Long press on touch: the TouchSensor picked the card up after its hold
+    // delay, but the finger was lifted without moving it. That is a phone's
+    // right-click: open the card menu at the touch point and move nothing.
+    // (dnd-kit swallows the click that follows an activated drag, so the card
+    // doesn't also open.)
+    const origin = dragOriginRef.current
+    const still = !event.delta || Math.hypot(event.delta.x, event.delta.y) < TOUCH_TOLERANCE
+    if (origin && isTouchDrag(event.activatorEvent) && still) {
+      const card = useBoardStore.getState().cards[active.id]
+      const inPlace = card && card.column_id === origin.columnId
+        && getColumnCards(origin.columnId).findIndex((c) => c.id === active.id) === origin.index
+      if (inPlace) {
+        dragOriginRef.current = null
+        affectedCardsRef.current = new Set()
+        const point = event.activatorEvent.touches?.[0] ?? event.activatorEvent.changedTouches?.[0] ?? event.activatorEvent
+        swallowReplayedMouseDown()
+        useCardContextMenu.getState().openAt(active.id, point.clientX, point.clientY)
+        return
+      }
+    }
+
+    // Dropped on the composer bar: the card joins the ask as context and
+    // stays where it was. Any column it was carried over on the way is undone
+    // locally (nothing was persisted yet), and nothing is persisted now.
+    if (over?.id === COMPOSER_DROP) {
+      const card = useBoardStore.getState().cards[active.id]
+      if (card && origin && card.column_id !== origin.columnId) {
+        const fromIndex = getColumnCards(card.column_id).findIndex((c) => c.id === active.id)
+        const back = Math.max(0, Math.min(origin.index, getColumnCards(origin.columnId).length))
+        moveCardLocal(boardId, card.column_id, origin.columnId, fromIndex, back)
+      }
+      dragOriginRef.current = null
+      affectedCardsRef.current = new Set()
+      if (card) useComposerContext.getState().add(boardId, active.id)
       return
     }
 

@@ -10,13 +10,17 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { deriveGhosts } from '../../lib/moveGhosts'
 import Column from './Column'
 import Card from './Card'
-import QuickAddBar from './QuickAddBar'
+import BoardComposer from './composer/BoardComposer'
+import SelectionMenu from './composer/SelectionMenu'
+import CardContextMenu from './composer/CardContextMenu'
+import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
+import { useComposerContext } from '../../store/composerContext'
 import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
 import Button from '../ui/Button'
 
-export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
+export default function BoardView({ boardId, onOpenInstructions, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
   const [isAddingColumn, setIsAddingColumn] = useState(false)
   const [newColumnTitle, setNewColumnTitle] = useState('')
   const [addingColumn, setAddingColumn] = useState(false)
@@ -81,6 +85,51 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
   // column tabs already say there is more board.
   const boardMask = isMobile ? undefined : edgeMask(edges)
 
+  // A selection, and an open card menu, belong to one board: leaving it (or
+  // the page) drops both, so a stale menu never comes back.
+  useEffect(() => {
+    const reset = () => {
+      useCardSelection.getState().clear()
+      useCardContextMenu.getState().close()
+      useComposerContext.getState().clear()
+    }
+    reset()
+    return reset
+  }, [boardId])
+
+  // The composer grows with its text. Its live height goes on the board area
+  // as --composer-h, so the board panel (a sibling there) always ends above it.
+  const composerRef = useRef(null)
+  const hasBoard = !!board
+  useEffect(() => {
+    const el = composerRef.current
+    const area = el?.closest('[data-board-area]')
+    if (!el || !area) return undefined
+    const publish = () => area.style.setProperty('--composer-h', `${el.offsetHeight}px`)
+    publish()
+    const ro = new ResizeObserver(publish)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      area.style.removeProperty('--composer-h')
+    }
+  }, [hasBoard])
+
+  // Escape clears the selection, unless it is meant for something else: a
+  // field being typed in, or an open dialog/menu (those handle their own).
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (!useCardSelection.getState().ids.length) return
+      const t = document.activeElement
+      if (t && (t.matches?.('input, textarea, select') || t.isContentEditable)) return
+      if (document.querySelector('[aria-modal="true"], [role="menu"]')) return
+      useCardSelection.getState().clear()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   useEffect(() => {
     if (isAddingColumn && inputRef.current) inputRef.current.focus()
   }, [isAddingColumn])
@@ -116,7 +165,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
 
   return (
     <DndContext {...dndContextProps}>
-      <QuickAddBar boardId={boardId} hidden={!!inlineCardId} />
+      <CardContextMenu boardId={boardId} onOpenCard={onCardClick} />
       {/* Cards lazy-loading (first visit to this board this session): columns
           are real, cards are in flight — Klay grows over the empty card area
           instead of a false empty-board state. Same composition as the route
@@ -232,6 +281,20 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
             </button>
           )}
         </div>
+      </div>
+      {/* The docked composer: in flow under the board, so cards scroll and
+          cut off above it — nothing floats over them, nothing dims. It stays
+          put while the inline card editor is open. Phones keep the bar
+          clear of the home indicator. */}
+      <div ref={composerRef} className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-6">
+        {/* Keyed by board: what is typed, mentioned or attached belongs to
+            this board and never follows you to the next one. */}
+        <BoardComposer
+          key={boardId}
+          boardId={boardId}
+          onOpenInstructions={onOpenInstructions}
+          selectionSlot={<SelectionMenu boardId={boardId} />}
+        />
       </div>
       </div>
 

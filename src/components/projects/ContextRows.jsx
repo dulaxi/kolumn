@@ -1,27 +1,22 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Notepad, Paperclip, FilePdf, FileText, FileImage, X } from '@phosphor-icons/react'
+import { Notepad, Paperclip, X } from '@phosphor-icons/react'
 import Button from '../ui/Button'
 import Textarea from '../ui/Textarea'
 import Tooltip from '../ui/Tooltip'
 import { showToast } from '../../utils/toast'
+import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
+import {
+  CONTEXT_ROW, CONTEXT_ROW_HEAD, FILE_ROW, FILE_REMOVE_REVEAL, MAX_INSTRUCTIONS, CONTEXT_FILE_ACCEPT, fileIcon,
+} from './contextStyles'
 import {
   fetchContextFiles, uploadContextFile, deleteContextFile, validateContextFile,
   subscribeContextFiles, contextFilesVersion,
 } from '../../lib/contextFiles'
 
-const HAIRLINE = 'shadow-[inset_0_-1px_0_var(--border-default)]'
-const MAX_INSTRUCTIONS = 20000
-
-function fileIcon(file) {
-  if (file.mime === 'application/pdf') return FilePdf
-  if (file.mime?.startsWith('image/')) return FileImage
-  return FileText
-}
-
 function Row({ icon: Icon, label, count, action, children }) {
   return (
-    <div className={`py-3 ${HAIRLINE}`}>
-      <div className="flex items-center gap-2 h-7">
+    <div className={CONTEXT_ROW}>
+      <div className={CONTEXT_ROW_HEAD}>
         <Icon size={16} className="shrink-0 text-[var(--text-primary)]" />
         <span className="text-body text-[var(--text-primary)]">{label}</span>
         {count && <span className="text-caption text-[var(--text-secondary)]">{count}</span>}
@@ -106,61 +101,63 @@ export default function ContextRows({ scope = {}, instructions = '', onSaveInstr
 
   return (
     <div>
-      <Row
-        icon={Notepad}
-        label="Instructions"
-        action={canEdit && !editing && <Button variant="ghost" size="sm" onClick={startEdit}>Edit</Button>}
-      >
-        {editing ? (
-          <div>
-            <Textarea
-              variant="filled"
-              autoGrow
-              rows={4}
-              maxLength={MAX_INSTRUCTIONS}
-              aria-label="Instructions"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-            <div className="mt-2 flex justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancel</Button>
-              <Button variant="primary" size="sm" loading={saving} onClick={save}>Save</Button>
+      {/* Its own box, so the last row drops its hairline (last:). */}
+      <div>
+        <Row
+          icon={Notepad}
+          label="Instructions"
+          action={canEdit && !editing && <Button variant="ghost" size="sm" onClick={startEdit}>Edit</Button>}
+        >
+          {editing ? (
+            <div>
+              <Textarea
+                variant="filled"
+                autoGrow
+                rows={4}
+                maxLength={MAX_INSTRUCTIONS}
+                aria-label="Instructions"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <div className="mt-2 flex justify-end gap-2">
+                <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancel</Button>
+                <Button variant="primary" size="sm" loading={saving} onClick={save}>Save</Button>
+              </div>
             </div>
-          </div>
-        ) : instructions ? (
-          <p className="text-body text-[var(--text-secondary)] line-clamp-3 whitespace-pre-wrap">{instructions}</p>
-        ) : null}
-      </Row>
+          ) : instructions ? (
+            <p className="text-body text-[var(--text-secondary)] line-clamp-3 whitespace-pre-wrap">{instructions}</p>
+          ) : null}
+        </Row>
 
-      <Row
-        icon={Paperclip}
-        label="Files"
-        count={files.length ? `${files.length} ${files.length === 1 ? 'file' : 'files'}` : undefined}
-        action={canEdit && <Button variant="ghost" size="sm" onClick={() => inputRef.current?.click()}>Add</Button>}
-      >
-        {files.map((file) => {
-          const Icon = fileIcon(file)
-          return (
-            <div key={file.id} className="group flex items-center gap-2 h-7 text-body text-[var(--text-secondary)]">
-              <Icon size={16} className="shrink-0 text-[var(--text-primary)]" />
-              <span className="truncate flex-1">{file.name}</span>
-              {canEdit && (
-                <Tooltip content="Remove">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Remove ${file.name}`}
-                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                    onClick={() => remove(file)}
-                  >
-                    <X size={16} />
-                  </Button>
-                </Tooltip>
-              )}
-            </div>
-          )
-        })}
-      </Row>
+        <Row
+          icon={Paperclip}
+          label="Files"
+          count={files.length ? `${files.length} ${files.length === 1 ? 'file' : 'files'}` : undefined}
+          action={canEdit && <Button variant="ghost" size="sm" onClick={() => inputRef.current?.click()}>Add</Button>}
+        >
+          {files.map((file) => {
+            const Icon = fileIcon(file.mime)
+            return (
+              <div key={file.id} className={`${FILE_ROW} text-body text-[var(--text-secondary)]`}>
+                <Icon size={16} className="shrink-0 text-[var(--text-primary)]" />
+                <span className="truncate flex-1 text-[var(--text-primary)]">{file.name}</span>
+                {canEdit && (
+                  <Tooltip content="Remove">
+                    <button
+                      type="button"
+                      aria-label={`Remove ${file.name}`}
+                      className={`${SIDEBAR_ICON_BTN} ${FILE_REMOVE_REVEAL}`}
+                      onClick={() => remove(file)}
+                    >
+                      <X size={16} />
+                    </button>
+                  </Tooltip>
+                )}
+              </div>
+            )
+          })}
+        </Row>
+      </div>
 
       {canEdit && (
         <input
@@ -168,7 +165,7 @@ export default function ContextRows({ scope = {}, instructions = '', onSaveInstr
           type="file"
           multiple
           hidden
-          accept="application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,image/*"
+          accept={CONTEXT_FILE_ACCEPT}
           onChange={onPick}
         />
       )}

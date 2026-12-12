@@ -1,25 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { X, Notepad, Paperclip, UploadSimple, FilePdf, FileText, FileImage } from '@phosphor-icons/react'
+import { X, Notepad, Paperclip, UploadSimple } from '@phosphor-icons/react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Textarea from '../ui/Textarea'
 import Field from '../ui/Field'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
-import { ICON_BTN } from '../../constants/buttonStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { ICON_BTN, SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 import { useProjectsStore, PROJECT_NAME_MAX } from '../../store/projectsStore'
 import { uploadContextFile, validateContextFile } from '../../lib/contextFiles'
 import { showToast } from '../../utils/toast'
-
-const HAIRLINE = 'shadow-[inset_0_-1px_0_var(--border-default)]'
-const MAX_INSTRUCTIONS = 20000
-
-function fileIcon(file) {
-  if (file.type === 'application/pdf') return FilePdf
-  if (file.type?.startsWith('image/')) return FileImage
-  return FileText
-}
+import {
+  CONTEXT_ROW, CONTEXT_ROW_HEAD, FILE_ROW, FILE_REMOVE_REVEAL, MAX_INSTRUCTIONS, CONTEXT_FILE_ACCEPT, fileIcon,
+} from './contextStyles'
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`
@@ -28,11 +22,12 @@ function formatSize(bytes) {
 }
 
 // An optional hairline row: icon, label, grey hint, ghost Add / Done. The
-// body opens in place beneath it.
+// same row as the page's context rows (contextStyles). The body opens in
+// place beneath it.
 function Section({ icon: Icon, label, hint, open, onToggle, children }) {
   return (
-    <div className={`${HAIRLINE} ${open ? 'pb-3' : ''}`}>
-      <div className="flex items-center gap-2.5 h-11">
+    <div className={CONTEXT_ROW}>
+      <div className={CONTEXT_ROW_HEAD}>
         <Icon size={16} className="shrink-0 text-[var(--text-primary)]" />
         <span className="flex-1 text-body text-[var(--text-primary)]">{label}</span>
         {!open && <span className="mr-1 text-caption text-[var(--text-secondary)]">{hint}</span>}
@@ -125,7 +120,7 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
         className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}
       >
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-heading font-semibold text-[var(--text-primary)]">Create a project</h2>
+          <h2 className={DIALOG_TITLE}>Create a project</h2>
           <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
             <X />
           </button>
@@ -156,76 +151,79 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
         </div>
 
         <div className="mt-5 text-caption font-[520] text-[var(--text-secondary)]">Optional</div>
-        <Section
-          icon={Notepad}
-          label="Instructions"
-          hint="How Kolumn should work here"
-          open={instrOpen}
-          onToggle={() => setInstrOpen((o) => !o)}
-        >
-          <Textarea
-            variant="filled"
-            autoGrow
-            rows={3}
-            maxLength={MAX_INSTRUCTIONS}
-            aria-label="Instructions"
-            placeholder="How should Kolumn work in this project?"
-            value={instructions}
-            onChange={(e) => setInstructions(e.target.value)}
-          />
-        </Section>
-        <Section
-          icon={Paperclip}
-          label="Files"
-          hint="Briefs, docs, spreadsheets"
-          open={filesOpen}
-          onToggle={() => setFilesOpen((o) => !o)}
-        >
-          {files.length > 0 && (
-            <div className="flex flex-col gap-px mb-2">
-              {files.map((file, i) => {
-                const Icon = fileIcon(file)
-                return (
-                  <div key={`${file.name}-${i}`} className="flex items-center gap-2 h-9 px-2 -mx-2 rounded-lg hover:bg-[var(--fill-ghost-hover)]">
-                    <Icon size={16} className="shrink-0 text-[var(--text-primary)]" />
-                    <span className="flex-1 min-w-0 truncate text-body text-[var(--text-primary)]">{file.name}</span>
-                    <span className="text-caption text-[var(--text-secondary)]">{formatSize(file.size)}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Remove ${file.name}`}
-                      onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
-                    >
-                      <X size={16} />
-                    </Button>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
-            className={`w-full h-10 rounded-xl border border-dashed flex flex-row items-center justify-center gap-2 transition-colors ${dragging ? 'border-[var(--border-default)] bg-[var(--fill-secondary)]' : 'border-[var(--border-default)] hover:bg-[var(--fill-ghost-hover)]'}`}
+        {/* Its own box, so the last row drops its hairline (last:). */}
+        <div>
+          <Section
+            icon={Notepad}
+            label="Instructions"
+            hint="How Kolumn should work here"
+            open={instrOpen}
+            onToggle={() => setInstrOpen((o) => !o)}
           >
-            <UploadSimple size={16} className="text-[var(--text-primary)]" />
-            <span className="text-caption text-[var(--text-secondary)]">
-              {dragging ? 'Drop to add' : <>Drop files or <span className="text-[var(--text-primary)] underline">click to upload</span></>}
-            </span>
-          </button>
-          <p className="mt-1.5 text-caption text-[var(--text-secondary)]">PDF, docs, spreadsheets, images · up to 30 MB each</p>
-          <input
-            ref={inputRef}
-            type="file"
-            multiple
-            hidden
-            accept="application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,image/*"
-            onChange={onPick}
-          />
-        </Section>
+            <Textarea
+              variant="filled"
+              autoGrow
+              rows={3}
+              maxLength={MAX_INSTRUCTIONS}
+              aria-label="Instructions"
+              placeholder="How should Kolumn work in this project?"
+              value={instructions}
+              onChange={(e) => setInstructions(e.target.value)}
+            />
+          </Section>
+          <Section
+            icon={Paperclip}
+            label="Files"
+            hint="Briefs, docs, spreadsheets"
+            open={filesOpen}
+            onToggle={() => setFilesOpen((o) => !o)}
+          >
+            {files.length > 0 && (
+              <div className="flex flex-col gap-px mb-2">
+                {files.map((file, i) => {
+                  const Icon = fileIcon(file.type)
+                  return (
+                    <div key={`${file.name}-${i}`} className={FILE_ROW}>
+                      <Icon size={16} className="shrink-0 text-[var(--text-primary)]" />
+                      <span className="flex-1 min-w-0 truncate text-body text-[var(--text-primary)]">{file.name}</span>
+                      <span className="text-caption text-[var(--text-secondary)]">{formatSize(file.size)}</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${file.name}`}
+                        className={`${SIDEBAR_ICON_BTN} ${FILE_REMOVE_REVEAL}`}
+                        onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={onDrop}
+              className={`w-full h-control-lg rounded-field flex flex-row items-center justify-center gap-2 transition-colors duration-[var(--dur-hover)] ease-hover ${dragging ? 'bg-[var(--fill-secondary)]' : 'bg-[var(--fill-field)] hover:bg-[var(--fill-secondary)]'}`}
+            >
+              <UploadSimple size={16} className="text-[var(--text-primary)]" />
+              <span className="text-body text-[var(--text-secondary)]">
+                {dragging ? 'Drop to add' : 'Drop files or click to upload'}
+              </span>
+            </button>
+            <p className="mt-1.5 text-caption text-[var(--text-secondary)]">PDF, docs, spreadsheets, images · up to 30 MB each</p>
+            <input
+              ref={inputRef}
+              type="file"
+              multiple
+              hidden
+              accept={CONTEXT_FILE_ACCEPT}
+              onChange={onPick}
+            />
+          </Section>
+        </div>
 
         <div className={`mt-6 ${DIALOG_ACTIONS}`}>
           <Button size="sm" variant="secondary" onClick={onClose}>Cancel</Button>

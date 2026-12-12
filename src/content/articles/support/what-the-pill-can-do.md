@@ -10,7 +10,7 @@ The pill is pinned to whatever board you have open. It can't reach into another 
 
 ## What both plans can do, no AI required
 
-Paste a list with commas or line breaks and Kolumn splits it into cards on the spot. This fast path never calls the AI, so it doesn't touch your daily message count on Free. See [Turn a list into cards with the pill](/tutorials/list-to-cards-with-the-pill).
+Paste a list with commas or line breaks and Kolumn splits it into cards on the spot. This fast path never calls the AI, so it doesn't touch your daily message count on Free. See [Turn a list into cards](/tutorials/list-to-cards-with-the-pill).
 
 ## What the Free plan's AI can do
 

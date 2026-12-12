@@ -19,12 +19,9 @@ const block = (sel) => {
 const tokenIn = (sel, name) => new RegExp(`${name}:\\s*([^;]+);`).exec(block(sel))?.[1].trim()
 
 describe('design-debt owner picks', () => {
-  test('3 · QuickAdd keeps its 10% dim as --overlay-scrim-soft, both themes', () => {
-    expect(tokenIn(':root, [data-theme="light"]', '--overlay-scrim-soft')).toBe('rgba(0, 0, 0, 0.10)')
-    expect(tokenIn('[data-theme="dark"]', '--overlay-scrim-soft')).toBe('rgba(0, 0, 0, 0.10)')
-    const qa = src('components/board/QuickAddBar.jsx')
-    expect(qa).toContain('backdropClassName={`bg-[var(--overlay-scrim-soft)] ')
-    expect(qa).not.toContain('bg-black/10')
+  test('3 · QuickAdd\'s 10% dim left with the pill: the docked composer dims nothing', () => {
+    expect(css).not.toContain('--overlay-scrim-soft')
+    expect(src('components/board/composer/BoardComposer.jsx')).not.toMatch(/overlay-scrim|backdrop/)
   })
 
   test('4 · landing art names tokens, not raw ink / black shadows', () => {
@@ -34,14 +31,16 @@ describe('design-debt owner picks', () => {
     }
     expect(hero).not.toMatch(/rgba\(27,\s*27,\s*24|rgba\(0,\s*0,\s*0|rgba\(244|#D4B8C8/)
     expect(src('pages/LandingPage.jsx')).not.toContain('#1B1B18')
-    expect(src('pages/marketing/FeaturePage.jsx')).toContain('shadow-[var(--shadow-raised)]')
+    // FeaturePage's Try-it box dropped its shadow (marketing pass 2026-12-12);
+    // whatever shadow it carries must still be a token.
+    expect(src('pages/marketing/FeaturePage.jsx')).not.toMatch(/shadow-\[(?!var\()/)
   })
 
   test('5 · sidebar and picker rows hover on --dur-hover + --ease-hover; --dur-hover-mid is gone', () => {
     for (const f of [
       'components/layout/Sidebar.jsx',
-      'components/layout/SidebarBoardItem.jsx',
-      'components/layout/SidebarNav.jsx',
+      // SIDEBAR_ROW: SidebarNav, SidebarBoardItem and SidebarProjectItem's row.
+      'constants/buttonStyles.js',
       'components/layout/WorkspaceDropdown.jsx',
       'components/layout/WorkspaceSidebar.jsx',
       'components/board/IconPicker.jsx',
@@ -49,6 +48,9 @@ describe('design-debt owner picks', () => {
       const s = src(f)
       expect(s, f).toContain('transition-colors duration-[var(--dur-hover)] ease-hover')
       expect(s, f).not.toContain('--dur-hover-mid')
+    }
+    for (const f of ['components/layout/SidebarBoardItem.jsx', 'components/layout/SidebarNav.jsx', 'components/layout/SidebarProjectItem.jsx']) {
+      expect(src(f), f).toContain('SIDEBAR_ROW')
     }
     expect(css).not.toContain('--dur-hover-mid')
     expect(src('pages/sandbox/SystemCatalog.jsx')).not.toContain('--dur-hover-mid')

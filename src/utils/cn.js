@@ -33,6 +33,7 @@ export const SPACING = ['control-xs', 'control', 'control-lg', 'bar']
 export const SHADOWS = ['raised'] // the only --shadow-* in @theme; the rest are var() values
 export const EASES = ['enter', 'exit', 'drawer', 'hover', 'standard', 'fade', 'decelerate']
 export const BREAKPOINTS = ['nav-tablet', 'nav-desktop']
+export const TRACKING = ['eyebrow'] // --tracking-eyebrow, the marketing eyebrow
 
 // `text-[var(--text-primary)]`, `text-[var(--color-ink)]`,
 // `text-[var(--accent-sparkle)]`, `text-[color:…]`, `text-[#fff]`, `text-[rgba(…)]`.
@@ -65,6 +66,7 @@ const twMerge = extendTailwindMerge({
       shadow: SHADOWS,
       ease: EASES,
       breakpoint: BREAKPOINTS,
+      tracking: TRACKING,
     },
     classGroups: {
       'text-color': [{ text: [isArbitraryTextColour] }],

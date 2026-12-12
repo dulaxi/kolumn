@@ -14,7 +14,6 @@ const SKIP = [
   /^components\/chat\//,
   /^pages\/ChatPage\.jsx$/,
   /^pages\/ChatListPage\.jsx$/,
-  /QuickAddBar\.jsx$/,
   /^components\/marketing\//,
   /^pages\/marketing\//,
   /^pages\/LandingPage\.jsx$/,

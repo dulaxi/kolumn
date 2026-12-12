@@ -53,11 +53,12 @@ export default memo(function SortableCard({ card, onClick, onComplete, isSelecte
 
   // One wrapper for every device: the whole card is the drag handle. On
   // touch, useBoardDnd's TouchSensor (200ms delay, 8px tolerance) makes that
-  // a long-press, so a quick swipe still scrolls the list. Phones suppress
-  // text selection and the iOS callout so the long-press reads as a pick-up.
+  // a long-press, so a quick swipe still scrolls the list. Touch screens
+  // (phone or tablet) suppress text selection and the iOS callout so the
+  // long-press reads as a pick-up (or, lifted in place, opens the card menu).
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="rounded-2xl max-sm:select-none max-sm:[-webkit-touch-callout:none]" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
-      <Card card={card} onClick={onClick} onComplete={onComplete} isSelected={isSelected} />
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="rounded-2xl pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
+      <Card card={card} onClick={onClick} onComplete={onComplete} isSelected={isSelected} selectable />
     </div>
   )
 })

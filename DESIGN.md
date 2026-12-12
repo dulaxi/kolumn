@@ -12,7 +12,7 @@ Last reconciled: 2026-12-10.
 
 ## Building a new feature
 
-Five steps. The guards (`npm run test`) fail when one is skipped.
+Six steps. The guards (`npm run test`) fail when one of the first five is skipped.
 
 1. **Compose from `src/components/ui/`.** Never hand-roll a button, field,
    menu, dialog, row or tile. Find the part in **Reference → Components**.
@@ -39,6 +39,9 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
    meant: `npm run visual:update`, committed with the change. A diff you did
    not mean is a bug. Baselines are macOS + Chrome font rendering, not
    run in CI: a Linux or CI run can differ with no drift.
+6. **Review it.** Run the `design-review` skill before the work merges into
+   `development`: it checks the choices the guards can't see (a hand-rolled
+   control, a missing state, a look that differs from its sibling surface).
 
 ### Reference
 
@@ -121,6 +124,11 @@ Class carries its own line height. Faces: `--font-sans` Inter Variable,
 | `text-mk-lead` | 20 / 1.6 | lead under a marketing heading |
 | `text-mk-copy` | 17 / 1.6 | marketing section and card copy |
 
+Letter-spacing: Tailwind's named steps (`tracking-tight` on headings, …)
+plus one token, `tracking-eyebrow` (`--tracking-eyebrow`, 0.08em): the
+marketing eyebrow only (owner pick 2026-12-12, marketing pass). No
+arbitrary `tracking-[…]` on a new surface.
+
 ### Font weights
 
 Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
@@ -131,10 +139,9 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 
 | Class | Use |
 |---|---|
-| `font-[300]` | Clash Grotesk light on a marketing h1 (FeaturePage) |
-| `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings |
+| `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings. Every marketing h1 (owner pick 2026-12-12, marketing pass: one h1 weight; FeaturePage's `font-[300]` and the `font-normal` h1s went) |
 | `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips |
-| `font-[520]` | Section labels: sidebar section headings, `Menu.Label` |
+| `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
 | `font-[550]` | Settings-vocabulary section headings on full pages (Workspace, Upgrade) |
 
 ### Radius
@@ -143,7 +150,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 |---|---|---|
 | **6** | `rounded-md` | Chips, badges, tags, key chips, segmented-control thumb, checkboxes, the chat bubble's bottom-right tail (`rounded-br-md`), the landing transcript highlight |
 | **8** | `rounded-lg` | **Every `Button` size** (icon buttons too); inputs, menu items |
-| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner; QuickAdd preview |
+| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
 | **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers (`Popover`/`Menu`, workspace dropdown, label autocomplete) — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
 | **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone |
@@ -216,6 +223,8 @@ Meanings (which hue says what): §1.
 | `--btn-primary-hover` / `-active` | `#3D3D39` / bg + 18% black | `#D6D2CC` / bg + 18% black | Primary button hover / pressed |
 | `--text-accent` | `#1757AC` | `#6AABF1` | Links and upsell text |
 | `--fill-accent`, `--border-focus` | `#257DE0` | `#257DE0` | Focus, accent fills |
+| `--border-mark` | `var(--border-focus)` | `var(--border-focus)` | Composer preview/working/answer rings on cards and the bar's drop outline. Focus blue — decided (owner, 2026-12-12); see §6 The board composer |
+| `--label-blue-bg-active` | `--label-blue-bg` + 8% `--ink` | same | The composer's blue command chip, pressed (owner, 2026-12-12) |
 | `--text-danger` | `#A42528` | `#F49090` | Destructive and invalid-field text |
 | `--text-warning` | `#895902` | `#E49C06` | Warning, overdue, offline |
 | `--color-mauve-cream` | `#F0E8EB` | `#2E2832` | Selected / current |
@@ -235,7 +244,6 @@ fill or border; use `--ink` / `--ink-soft`.
 | `--shadow-overlay` | `0 8px 24px` ink .12 + `0 2px 6px` .08 | `0 8px 24px` black .32 + `0 2px 6px` .20 | Menus, popovers, toasts |
 | `--overlay-ring` | inset 1px ink .08 | inset 1px white .05 | Edge of every floating surface (no outline) |
 | `--overlay-backdrop` | black .40 | black .40 | Dim behind a modal or sheet; no blur |
-| `--overlay-scrim-soft` | black .10 | black .10 | QuickAdd's lighter dim only: the cards being typed land on the board behind it (owner pick 3, 2026-12-10) |
 | `--chat-input-shadow` | `0 4px 20px` black .035 + 1px `--border-default` | same | Every composer, never changes on hover or focus |
 | `--focus-halo` | `0 0 6px 1px` blue .12 | same | Soft glow beside a focus edge |
 | `--focus-halo-danger` | `0 0 6px 1px` `#A42528` .22 | `0 0 6px 1px` `#F49090` .22 | Halo on an invalid field |
@@ -287,7 +295,7 @@ cleanup (the 75ms sidebar rows were folded into `--dur-hover` that way, pick 5).
 | `--dur-hover-long` | 150ms (standard ease) | Hover · marketing cards (blog, customers, tutorials) |
 | `--dur-layout` | 200ms (standard ease) | Layout · the shell resizes: desktop sidebar width + main column margin |
 | `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer; the chat page growing out of the board panel's peek (motion JS: one uniform scale, panel width / page width, from the panel's top-left, opacity 0.6 → 1; never separate scaleX/scaleY, which stretches text) and the panel settling back in from scale 1.04 on the way back (Esc, the crumb, or the browser's Back from a chat opened on the peek). JS mirror: `EXPAND_MS` / `EASE_DECELERATE` |
-| `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width) |
+| `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width); the landing demo slider's track (owner pick 2026-12-12, marketing pass; was a raw 500ms — a slide brings a hidden panel in, the same kind) |
 | `--dur-reveal-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | Reveal · …its contents fade in |
 | `--dur-crossfade` | 500ms (standard ease) | Crossfade · onboarding upsell: the active feature's tag and art swap |
 
@@ -496,7 +504,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Small things on the scale:* colour swatches and skeleton lines are
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
-    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). The one exception is QuickAdd's composer, which dims 10% with `--overlay-scrim-soft` so the board it writes to stays readable (owner pick 3).
+    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). There is no exception: the docked board composer (2026-12-11) dims nothing, so QuickAdd's 10% `--overlay-scrim-soft` (owner pick 3) went with it.
   - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
     icon; the names are in an ordinary menu ("On this board now"), each
     with a 20px avatar in their picked colour (hash colour otherwise).
@@ -623,8 +631,7 @@ Anything else is drift.
 - **Modals:** 40% black backdrop, `--overlay-backdrop` (both themes; pick
   24, 2026-12-10, was 50%), **no backdrop blur**. `Modal`, the phone
   `Popover` sheet, `IconPicker`'s sheet and BoardsPage's loading fallback
-  all use it (pick 42); no `bg-black/*` backdrop remains (QuickAdd's 10%
-  scrim is the parked AI file's).
+  all use it (pick 42); no `bg-black/*` backdrop remains.
 - **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
   the control's edge (offset 0) plus `--focus-halo` (2026-12-09; was 2px, 4px
   off). `Input` focus is a
@@ -709,6 +716,11 @@ Anything else is drift.
     for every menu: full width, 14px top corners, grab handle, 50% black
     scrim, 40px / 15px rows; in on the drawer curve, out in 200ms
     (`SHEET_EXIT_MS`).
+    A submenu inside a sheet drills in: the sheet shows its items under a
+    ‹ back row (decided, owner, 2026-12-12). The back row is a 40px sheet
+    row with a 20px `CaretLeft` and the Sub's label; it, Escape or ← go
+    back and refocus the Sub's row. No side panel, portal or fixed
+    position in a sheet (`Menu.Sub` reads Popover's `SheetDrill`).
 - **The board on phones** (decided 2026-12-07, `/sandbox/board-mobile`, all B):
   - **One row of header:** 24px title, then 28px icon buttons (filter,
     search, …) with no fill or shadow until active, and Share as the last,
@@ -855,6 +867,12 @@ Anything else is drift.
   - The dialog hugs its content (no minimum height).
   - Escape closes the innermost layer only: popovers and the label combobox
     listen on window capture, ahead of `Modal`'s document capture.
+- **Project tiles wear the board card's face** (owner, 2026-12-12): the
+  Projects list's project cards, a project page's board cards and its
+  "New board" tile (`projectTileStyles.js`) use the kanban card's frame —
+  16px, mist border, flat `--surface-page` fill, card-white fill and
+  `--ink-soft` border on hover — not the 12px Home tile. "New board" is
+  that same solid tile with a centred 20px plus, never dashed.
 - **Board card + quick-add editor** (decided 2026-12-07, `/sandbox/card-face`,
   all B): the card dialog's vocabulary at card scale. claude.ai has no card
   to measure (Projects is a list), so the card view is the reference.
@@ -1165,7 +1183,9 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     no 36px button, so the default `md` became 28px in the 2026-12-09 parity
     audit (icon-md keeps its 36px square).
     Marketing pages' in-page actions use `size="marketing"` (36px / 13px
-    w500 — their pre-audit look); heroes and plan cards use `cta`.
+    w500 — their pre-audit look); heroes and plan cards use `cta`; the
+    marketing nav bar uses `size="nav"` (36px / 16px sides / 15px w500,
+    2026-12-12 — §9 Nav buttons).
   - **Hover:** every fill steps to its hover shade; nothing grows a ring
     (parity audit 2026-12-09 — the old 2px ring read as a size change and as
     a second focus outline). Primary → `--btn-primary-hover` (light #3D3D39,
@@ -1279,6 +1299,91 @@ records in `docs/design-mockups/error-style-decisions*.html` are history.
 (claude.ai's sit top-right, 56px down, 16px in) and the field keeps its
 message line.
 
+### The board composer (2026-12-11)
+
+- *Tokens in the bar:* a typed command, date or label is blue; an
+  `@`-mentioned card is mauve-cream; a person or section is a neutral
+  fill. Each is a `box-shadow` pill with no padding, so the highlight
+  mirror's glyphs stay exactly under the textarea's.
+- *Card marks:* a previewed card gets a dashed ring, a working card a
+  solid ring and fades, an answer card a solid ring. All use
+  `--border-mark` and layer on top of the mauve selected fill.
+  *Decided (owner, 2026-12-12):* `--border-mark` is focus blue, and every
+  mark is 2px, inset 2px — the card focus ring's width and inset
+  (`CardVisual` `MARK_CLASSES`). So an answer card and a keyboard-focused
+  card look alike, by choice.
+- *Receipt:* a run that changed the board ends in `showToast.undoable`,
+  the receipt toast with an Undo action.
+- *Drop target — decided (owner, 2026-12-11):* while a card is dragged
+  over the bar, the bar drops its composer shadow and shows a dashed
+  `--border-mark` outline over a `--label-blue-bg` wash. An approved
+  exception, for the composer bar only: §4's "composers never change"
+  and "dashed = ghost / empty slot", and §7's "Not adopted: the
+  drop-target ring", still hold everywhere else. The outline is 2px, like
+  the card marks (owner, 2026-12-12).
+- *Command face — decided (owner, 2026-12-11):* a command is blue mono
+  (JetBrains Mono, `--text-accent`) everywhere outside the field: the
+  `CMD_TOKEN` chip (13px) in the command form, the smart hint and the
+  working line, and the `CmdMark` on Tools / slash-panel rows.
+  The `/word` typed in the bar stays in the field's sans 15px, because the
+  highlight mirror must share the textarea's metrics to keep its glyphs
+  under the caret.
+- *Scope and Mode pickers — decided (owner, 2026-12-11):* the bar keeps a
+  Scope picker (what Kolumn may change: this board / selected cards / all
+  boards) and a Mode picker (Auto / Ask first).
+  *Look — decided (owner, 2026-12-12):* Scope, Mode and the selection's
+  "N cards" are ghost `sm` Buttons with a 16px `CaretDown` at 60% (the
+  `FilterPill` caret), not `FilterPill` itself — claude.ai's own row under
+  its composer is plain text with a caret ("Project ⌄ / Opus ⌄"), and
+  FilterPill's filled chip would outweigh it.
+  *Phone row — decided (owner, 2026-12-12):* under 640px (`useIsMobile`)
+  the row can't fit "N cards" beside the Scope picker, so while the board
+  has a selection "N cards" takes the Scope picker's place (Scope comes
+  back when the selection clears), and Tools is icon-only (named "Tools").
+  640px and up is unchanged.
+- *Touch selection — decided (owner, 2026-12-12):* on a touch screen
+  (`pointer: coarse`, any width) holding a card and lifting it in place
+  opens the card menu; while the board has a selection, a tap toggles a
+  card instead of opening it.
+- *Send and Stop — decided (owner, 2026-12-12):* Send is a ghost ↵
+  (`ArrowElbowDownLeft`); it stays quiet until there is a card to add,
+  when it becomes the primary +. Stop is primary with a filled square. An
+  approved exception to the chat composer's primary ↑ Send, which keeps
+  its look.
+- *Hint command chip — decided (owner, 2026-12-12):* the smart hint's
+  blue `CMD_TOKEN` chip is a button that underlines on hover; pressed, it
+  keeps the underline and fills with `--label-blue-bg-active`.
+- *Floating lists — decided (owner, 2026-12-12):* the slash and `@` lists
+  above the bar are floating menus: `PANEL` is Menu's surface
+  (`--surface-popover`, `shadow-[var(--overlay-ring),var(--shadow-overlay)]`,
+  14px). The slash list is 380px from the bar's left edge (the Tools
+  menu's width); the `@` list is 320px.
+- *Command-form blanks:* an unchosen blank rests on `--fill-secondary`,
+  hovers to `-hover` and is `-active` while its list is open (the opaque
+  raised hover rule).
+- *Small dialogs:* the connector notice and Rename card are simple
+  dialogs (400px, 14px body); Create a tool, with three fields, is 448px.
+- *Deleting a saved tool:* the row's trash turns `--text-danger` on hover;
+  deleting shows `showToast.undoable('Deleted /cmd')`, whose Undo puts the
+  tool back where it was, and focus moves to the next row.
+- *Phone chips:* on phones the context chips stay on one line: the first
+  chip plus a +N chip that opens the rest (decided, owner, 2026-12-12).
+  Under 640px (`useIsMobile`); the +N chip wears the chips' own look and
+  is named "N more cards"; its menu (a sheet on a touch phone) lists the
+  rest, each row removing its card or file. 640px and up is unchanged.
+- *Touch hints:* keyboard hints (⌘J, ⌘ click, the slash footer) are
+  hidden on touch screens (decided, owner, 2026-12-12), read as
+  `pointer: coarse`.
+- *Tooltips:* every icon-only composer button has a Tooltip naming it, as
+  claude.ai's composer does (decided, owner, 2026-12-12): +, @, mic, Send,
+  Add card, Stop, voice cancel / keep, Tools when icon-only, a saved
+  tool's trash. The text is the button's `aria-label`. `Tooltip` never
+  shows from a touch tap and stays down while a popup trigger
+  (`aria-haspopup`) has its popup open.
+- *Card menu placement:* opened at the pointer, the card menu stays
+  on-screen: Popover's portal path flips it above the pointer near the
+  bottom, and its x is clamped 6px inside the right edge.
+
 ---
 
 ## 7. Motion
@@ -1334,6 +1439,8 @@ message line.
     survives.
   - Not adopted: `font-synthesis: none` (no Inter italic is loaded — it
     would erase every italic), the drop-target ring, always-on scrollbars.
+    Exception — decided (owner, 2026-12-11): the board composer bar's
+    dashed drop target (§6 The board composer), that bar only.
 
 ---
 
@@ -1344,6 +1451,11 @@ Short version: 12×14 grid shown at 24×28, three-quarter view facing right,
 black reserved for eyes, whole-pixel positions only, short reactions with
 long pauses. Klay appears only in empty states that carry the product's
 story, never on every list, and is never named in marketing copy.
+
+- *Board composer — decided (owner, 2026-12-11):* Klay taps (`tap`,
+  `px={1}`) in the board composer bar while a run works, beside the
+  `LetterWave` status. An approved exception to "empty states only", for
+  that bar only.
 
 ---
 
@@ -1374,12 +1486,92 @@ page types below).
   (35 → 52) on blog posts and tutorials. Help articles use `text-hero` (32; owner pick 2026-12-09, was 36).
 - **Space above the h1** on every page but the landing: `--hero-top`,
   120 → 156 below the nav. (The landing has its own hero.)
+- **Page tops (owner pick 2026-12-12, marketing pass).** Every page but the
+  landing opens with `MarketingHero` (`src/components/marketing/`), in one
+  of two shapes by page kind. *Centred*: product pages — pricing, features,
+  solutions, templates, compare, connectors and their detail pages.
+  *Left, one column*: resource and company pages — customers, blog,
+  tutorials, support, about, careers, security, status, changelog and their
+  detail pages (About and Careers lost their headline-left / copy-right
+  split). A left hero's `aside` (Customers' featured card, Changelog's
+  links) sits to the right from `lg` and under the copy below it; a centred
+  hero's `aside` (the plan grid, a feature demo, a solution's board) sits
+  under it. Order: label slot → h1 → lead (`text-mk-lead`, every index page
+  has one) → optional mono meta row (wraps) → `Button size="cta"` actions
+  (primary, then secondary) → optional mono caption note. Bottom padding
+  `--section-gap`. **One h1 weight everywhere: `font-heading font-[425]`**
+  (FeaturePage's 300 and the 400 h1s went); the size stays by page type.
+- **Eyebrow (owner pick 2026-12-12).** The label above an h1 or h2 is
+  `Eyebrow`: JetBrains Mono capitals, `text-caption`, `--text-secondary`,
+  `tracking-eyebrow`. Never a bordered chip. Every product index page has
+  one (Pricing, Features, Solutions, Templates, Compare, Connectors);
+  resource and company pages have none — their h1 or lead names the page.
+- **Detail-page breadcrumb (owner pick 2026-12-12).** A detail page's label
+  slot is the breadcrumb, "Section / Page", in mono caption with router
+  links: `MarketingCrumbs`, which is `ui/Breadcrumb` (now taking `to` for a
+  router `Link`) restyled — one implementation. It replaces the detail
+  page's eyebrow.
 - **Landing page** (picked A/B on the live page): the hero keeps its own
   design (headline, sign-in card, animation) inside `max-w-6xl` with
   `px-(--page-margin)`, so its edge lines up with the logo on phones and
   tablets. Every section below it uses the same system as the inner pages:
   `page-container`, `--section-gap`, `text-mk-section` h2s, `text-mk-lead` intros.
   The demo and FAQ sections are `band`s.
+- **Landing, marketing pass (owner picks 2026-12-12).**
+  - *Hero copy:* the h1 takes the one marketing h1 weight (`font-[425]`;
+    was 400) at `text-mk-display`; the sub-line is `text-mk-lead`. Below
+    the hero, sections are `MarketingSection` / `SectionHeading` /
+    `FaqSection` (demo band → plans, padded top → FAQ band → footer). The
+    landing ends with its FAQ, not `ClosingCta`: the hero's sign-in card is
+    its call to action.
+  - *Visible before JavaScript:* nothing on the page starts at opacity 0.
+    The page-wide JS fade-in went, the page renders while auth resolves
+    (no "Loading..." screen; a signed-in visitor is redirected once the
+    session is known), and the hero's first caption ships visible in the
+    prerendered HTML. Entrance animation only on content that is already
+    visible without JS.
+  - *Reduced motion* (OS setting or Settings → Accessibility): the hero
+    shows one still frame — the finished board under the outro — and runs
+    no timers; each demo tile stops on its settled frame; carets
+    (`.caret-blink`, `animate-pulse`) and the slider track (`.slide-motion`)
+    are in both reduced-motion lists. The hero art is `aria-hidden`.
+  - *Autoplay pauses.* The hero storyboard holds while the pointer is over
+    it and while it is off-screen (a pausable clock: it resumes where it
+    stopped). The use-case cycle holds while the pointer or focus is on
+    the examples or the board, while it is off-screen, and under reduced
+    motion (it starts paused there); a ghost `Button size="icon-lg"`
+    pause / play under the board, with a `Tooltip`, stops or restarts it
+    for good. That button sits outside the hover-pause area, so play takes
+    effect at once.
+  - *Use-case examples are a tablist.* Click, tap or ← → / Home / End
+    select one and stop the cycle; hover previews. Selected: mauve-cream
+    fill, primary text (the full stop inside the fill); others
+    `--text-secondary`, underlined in `--border-default`, primary on hover;
+    60ms hover tokens; blue focus ring. The selected example's template
+    page is a link under the board ("Moving house template →"), so the
+    internal link each example carried survives.
+  - *Demo slider tabs* are a tablist too (roving stop, arrows wrap): a
+    40px icon tile over an 11px label; selected tile mauve-cream, idle
+    tiles `--surface-raised` (`--surface-hover` on hover), labels and icons
+    `--text-secondary` → primary; never lime, never 40% opacity. Slides off
+    to the side are `inert`. Prev / next are `Button` secondary `icon-md`.
+  - *Sign-in card:* Continue with Google is `Button` secondary (`lg`, with
+    the card's 44px / `rounded-auth` / 17px overrides, like its other
+    buttons); "Change" is a ghost `Button sm`; Privacy Policy a router
+    `Link`; the card is `w-full max-w-md`, so it fits a 375 column.
+  - *Mock cards:* the hero's and the demo tiles' own Kolumn cards stay
+    mocks, not `CardVisual` — their titles stream in word by word or
+    shimmer, which the real card can't do — but take its glyph sizes (16)
+    and `--shadow-raised`. The imitated apps' chrome (chat, email,
+    transcript headers) keeps those apps' 14px glyphs: illustration.
+  - *Landing illustration timings (owner pick 2026-12-12): art, not UI.*
+    The hero storyboard (`STORYBOARD` beats, cursor and camera moves, card
+    pops and drags, the word reveals, the outro), the demo tiles' 50ms
+    clock and their timelines, the caret blink (1s steps), the audio-bar
+    phases and the email highlight's 30ms follow are art: they keep their
+    own numbers and stay allow-listed (`LANDING_MOTION` in
+    `designSystemAllowList.js` points here). UI motion on the landing —
+    tabs, buttons, links, hovers, the slider track — runs on tokens.
 - **Example boards** (landing use cases, solution pages) keep the app's
   290px column and wrap by the width the columns actually need — landing:
   stacked → 2 per row at 760 → 3 at 1096; solutions: 1 → 2 per row at
@@ -1390,11 +1582,55 @@ page types below).
   card copy `text-mk-copy` (17/27); 15/24 stays for small print. Column / card
   titles `text-heading` (20; was 19, owner pick 2026-12-09) in the heading font.
 - **Articles** (`src/components/marketing/articleStyles.js`, shared by
-  `Prose` and the tutorial markdown map): body 20/28 (`text-heading`'s own line; pick 45, 2026-12-10, was 20/32), h2 `text-hero` 32/40 at every width
+  `Prose` and `ArticleMarkdown`): body 20/28 (`text-heading`'s own line; pick 45, 2026-12-10, was 20/32), h2 `text-hero` 32/40 at every width
   (was 28 phone / 36; owner pick 2026-12-09) with 32 margin above (pick 46, was 34) and 18 below, h3 24/32, list items 10 apart, link
-  underline offset 3, 640 column.
+  underline offset 3, 640 column. Blocks sit 20px apart (`ARTICLE.flow`,
+  gap-5); the h2 / h3 small negative bottom margins are that gap's
+  compensation, kept on purpose.
+- **One article scale (owner pick 2026-12-12, marketing pass).** Blog posts,
+  tutorials, support articles, customer stories and legal documents all use
+  `ARTICLE` on the 640 column inside `page-container` (support articles were
+  15px on an 812 column; legal docs 16px with their own container — both
+  went). Fenced code is `CodeBlock` (with its language), inline code
+  `INLINE_CODE`. The pull quote stays: 2px `--border-default` rule, 20px
+  italic `--text-secondary`, 24px above and below.
+- **One article header (owner pick 2026-12-12, marketing pass).**
+  `ArticleLayout` (`MarketingHero` with `column="article"`, left): breadcrumb
+  ("Blog / Post", "Legal / Terms of service") → h1 by type (`text-mk-article`
+  blog / tutorial / legal, `text-mk-title` customer story, `text-hero` help
+  article) → lead → mono meta row (tag, read time, tier, category, updated
+  date — whichever exist) → body 48px below, header and body on one left
+  edge. A customer story's board and setup facts are the layout's
+  full-width `figure` between the two. No header CTA (the closing band
+  carries it), no tinted header band, no blog glyph. Then `RelatedSection`
+  and `ClosingCta`; support articles' related list became content cards.
+  Legal documents end with their questions line instead of a closing band —
+  a legal document isn't selling. A slug with no content shows
+  `MarketingNotFound`.
+- **Tags and meta chips** are `MK_TAG`: 6px, 24px tall, mono 11px, 1px
+  `--border-default`, `--text-secondary`; 16px icons inside (tutorial read
+  time and tier were pills, owner pick 2026-12-12).
+- **Filtered lists** (Blog, Changelog): an empty filter shows `EmptyState`
+  (funnel icon, no Klay) with a "Show all" button — `FilteredEmpty`
+  (2026-12-12).
+- **Company and resource sections** (2026-12-12): About, Careers, Security,
+  Status, Support, Customers and Changelog sit on `MarketingSection` /
+  `SectionHeading` (left) — the `py-16` + hairline sections went. Security's
+  at-a-glance and compliance facts are small tiles (16px, `p-4`), its
+  controls content cards. Support's topic cards are content cards that jump
+  to that topic's article list; article rows are 48px tall hairline rows
+  (title darkens on hover, 16px caret), no negative margins. Tutorial
+  topic groups sit 64px apart inside one section. Status ends with a
+  closing band ("Visit support").
 - **Cards.** Content cards 24px corners, `p-6 sm:p-8`. Small tiles 16px,
-  `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
+  `p-4`. One content-card look on every index page (owner pick 2026-12-12,
+  marketing pass): `ContentCard` / `CONTENT_CARD` — 1px `--border-default`,
+  `--surface-card`; only a card that is a link hovers, to `--surface-raised`
+  on `--dur-hover-long`, with a trailing "label →" (Connectors' source cards
+  are not links: no hover). The divider-grid tiles on Solutions and Compare
+  became content cards. Card titles `font-heading font-[425] text-heading`
+  everywhere, company pages and `TemplateTile` included; card copy
+  `text-mk-copy` (small tiles keep their small print). Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
   cards scale like claude.com's: radius 16.5 → 24, padding 24 → 32
   (`--plan-card-radius` / `--plan-card-pad`), 32px titles. The in-app plan
   picker uses claude.ai's plan card instead — see "Plan picker and Pro
@@ -1406,8 +1642,11 @@ page types below).
   grid takes its column classes from `relatedGridCols(count)` so a short
   list never leaves an empty column.
 - **Shared marketing pieces** (2026-12-08): story cards (`StoryCard`) are
-  content cards — 24px, the featured card's `--ink` hover and
-  20px body. Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
+  content cards — 24px, 20px body. Picture cards (`PostCard`, `StoryCard`,
+  `TutorialCard`, the Customers featured card) are `MEDIA_CARD`: the
+  content-card shell, the picture flush, text at `p-6 sm:p-8`, and the same
+  `--surface-raised` hover; the `--ink` edge hover and the tutorial lift went
+  (owner pick 2026-12-12). Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
   outline focus. Tags (`ScenarioTag`, changelog tags, template column
   chips) are 6px, not pills; the Scenario tag's text on the lime wash is
   `--accent-lime-text` (AA). `PostCard`'s blog tag is 6px too (2026-12-08;
@@ -1421,19 +1660,60 @@ page types below).
   (`#F1F0EE` / `#EBEAE8`), so what were cream bands are warm grey.
 - **Calls to action:** `Button size="cta"` — 40px, 17px w500 text, 24px
   sides. Every hero, plan card and closing band uses it.
+- **Page endings (owner pick 2026-12-12, marketing pass).** Every marketing
+  page but the landing ends with `ClosingCta`: a full-bleed `band`
+  (`--surface-raised`), centred, `py-(--section-gap)`, h2 `text-mk-section`,
+  one `text-mk-lead` line, a primary `Button size="cta"` and an optional
+  secondary one. It replaced Features' ink band (and its hand-rolled
+  inverse link), the outlined closing panels (Solutions, Compare), the
+  raised and sidebar-tinted strips, Pricing's reassurance strip, Templates'
+  "Don't see yours?" card and Support's "Didn't find it?" row.
+- **Detail-page endings (owner pick 2026-12-12).** A detail page ends FAQ
+  (band) → `RelatedSection` → `ClosingCta`. `RelatedSection`: h2
+  `text-page-title` in the heading face, left, then a `gap-6` grid from
+  `relatedGridCols(count)`; nothing renders when nothing is related.
+  Feature pages show the other feature; solutions the rest of their group;
+  comparisons the other two; templates "More like this".
+- **Shared section pieces (2026-12-12).** `MarketingSection` (page
+  container, `pb-(--section-gap)`; `band`; `padTop` for the section after a
+  band; anchors land under the nav with `scroll-mt-(--mk-nav-h)`),
+  `SectionHeading` (optional eyebrow, h2 `text-mk-section`, lead
+  `text-mk-lead`, centred or left), `FaqSection`, `PlanRow` / `PlanList`
+  (one 14rem plan-name column; 18rem went), `MarketingAction` (a `{ label,
+  to | href }` CTA as a `Button`). Never redefine `SECTION` / `H2` in a page.
 - **Pricing table:** cells 14px with 16px padding (12px, 16×8 on a phone);
   column headers 15px bold.
 - **FAQ** (`FaqItem`): 32px row padding (28 phone), 19px heading-font
   question, 17px answer, 0.5px divider, plus ↔ minus. The list is a 640px
-  column with no gap between rows.
+  column with no gap between rows. Plus / minus are regular weight (owner
+  pick 2026-12-12; was light) in `--text-secondary`, darkening to
+  `--text-primary` on row hover — the quieter of the two hovers, as on
+  claude.com.
+- **Compare table icons** (owner pick 2026-12-12): 16px, a filled check in
+  `--text-primary`, a regular minus in `--text-secondary`, each
+  `role="img"` with its label.
 - **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`; the bar is 68 / 84 / 88px (from 640 / 1104). `--mk-nav-h` mirrors it (Tokens); the sheet, scrim and sticky headers sit at `top-(--mk-nav-h)`. Change the padding and the token together.
-- **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
-  group title, the other links dim while one is hovered (`.nav-menu-dim`),
+- **Nav dropdown:** `Popover`'s own surface — `--overlay-ring` +
+  `--shadow-overlay`, no outline (owner pick 2026-12-12, marketing pass;
+  the 1px border went), 12px corners, a 12px muted group title; it opens on
+  hover, click, Enter / Space or ↓, never on focus alone, the other links dim while one is hovered (`.nav-menu-dim`),
   slides down 8px on open (`.nav-menu-panel`).
+- **Nav buttons (owner pick 2026-12-12, marketing pass).** Sign in /
+  Get started / Open Kolumn are `Button` — secondary / primary — at
+  `size="nav"`: 36px, 16px sides, 15px w500, 8px corners (the bar's height
+  is its padding plus this, so not the 40px `cta`); 44px tall in the phone
+  sheet. They take the primitive's fills, pressed step, focus ring and
+  60ms hover; the hand-rolled page-surface + 1px-ring secondary went. Nav
+  links hover on `--dur-hover-long`, menu rows on `--dur-hover`, the caret
+  on `--dur-toggle`.
+- **Footer (owner pick 2026-12-12, marketing pass).** One footer on every
+  marketing page, the landing included: the ink footer (the landing's
+  light-tone variant and `MarketingFooter`'s `tone` prop went). Links sit
+  on 30px tap rows (`py-1.5`); group headings use `tracking-eyebrow`.
 - **Nav breakpoints** (`nav-desktop:` / `nav-tablet:`, Tokens): full bar from 1104. From 834 to 1104 the links hide,
   Sign in / Get started stay, and the menu is a 480px sheet from the right
   over a light ink scrim. Under 834 it is a full-width sheet: fold-open
-  sections, buttons pinned at the bottom. Bar and sheet use
+  sections (plus / minus regular weight), buttons pinned at the bottom. Bar and sheet use
   `--page-margin`, so the logo lines up with the content. The sheet fades
   down and its rows rise in one after another; claude.com uses a clip-path
   wipe, which §7's transform/opacity rule rules out.
@@ -1441,7 +1721,9 @@ page types below).
   full-bleed, without a wrapper. Used for the FAQ on pages that end with
   one, and the landing's demo and FAQ sections, so long pages alternate.
   A band section pads both ends (`py-(--section-gap)`), and so does the
-  section right after it.
+  section right after it. Two bands never touch (owner pick 2026-12-12): an
+  FAQ that comes straight before the closing band (Pricing, Templates,
+  Connectors) sits on the page surface instead.
 
 ---
 
@@ -1500,12 +1782,17 @@ page types below).
     `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
     ghost / slide / stagger timings and phone touch sizes (`css`). Each
     entry says why; clear them as their surfaces are touched.
-  - **Landing motion is allow-listed** (`LandingPage`, `HeroAnimation`:
-    art and demo timings, `motion` / `motion-js`); tokenise in the
-    marketing pass. So is QuickAddBar's (AI, parked: `duration-300`,
-    `duration-200` and its two arbitrary `pill-bounce` animations);
-    tokenise with the AI rework. The rest of the motion outside `ui/` is
+  - **Landing motion** is settled (2026-12-12, marketing pass): its UI
+    motion is on tokens, and what stays allow-listed (`LandingPage`,
+    `HeroAnimation`, the caret blink in `index.css`) is illustration timing
+    by owner pick — §9 "Landing illustration timings". The rest of the
+    motion outside `ui/` is
     on named tokens since 2026-12-10 (Tokens → Motion).
+  - **The composer's voice waveform is art, like the landing's audio
+    bars** (`composer/VoiceInput.jsx`, 2026-12-12): its per-bar heights,
+    durations and delays stay in the `style` object (they are computed
+    per bar, so the guard's literal scan doesn't see them). Not a
+    pattern for UI motion.
   - **Px breakpoints sort before Tailwind's rem ones.** `nav-tablet` /
     `nav-desktop` are declared in px (834 / 1104), Tailwind's `sm` … `2xl`
     in rem, and Tailwind v4 emits the px media queries first. So on the

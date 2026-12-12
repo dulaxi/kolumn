@@ -1,0 +1,114 @@
+import { addDays, nextMonday, format, isBefore, startOfDay } from 'date-fns'
+
+export const ASK_VERBS = ['move', 'sort', 'delete', 'remove', 'archive', 'rename', 'assign', 'reorder', 'group', 'tidy', 'clean', 'summarize', 'summarise', 'plan', 'find', 'show', 'list', 'what', 'which', 'who', 'when', 'how', 'why', 'can', 'could', 'should']
+
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+const WEEKDAY_FULL = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+const MONTH_FORMS = [
+  ['january', 'jan'], ['february', 'feb'], ['march', 'mar'], ['april', 'apr'],
+  ['may'], ['june', 'jun'], ['july', 'jul'], ['august', 'aug'],
+  ['september', 'sept', 'sep'], ['october', 'oct'], ['november', 'nov'], ['december', 'dec'],
+]
+
+const MONTH_ALT = MONTH_FORMS.flat().join('|')
+const DAY_ALT = WEEKDAY_FULL.concat(WEEKDAYS).join('|')
+// Whole word: not glued to letters/digits, not the start of a domain
+// ("Monday.com") and not a possessive ("today's", "Monday’s").
+const BEFORE = '(?<![\\p{L}\\p{N}_#])'
+const AFTER = "(?![\\p{L}\\p{N}_]|\\.\\p{L}|['’]\\p{L})"
+// One directly-following . or , goes with the date ("Meet Wed. with Sam").
+const TRAILING = '(?:[.,](?=\\s|$))?'
+const DATE_RE = new RegExp(
+  `${BEFORE}(today|tomorrow|tonight|next\\s+week|(?:${MONTH_ALT})\\s+(\\d{1,2})(?!\\d)|${DAY_ALT})${AFTER}${TRAILING}`,
+  'giu',
+)
+const LABEL_RE = /(?<=^|\s)#([\p{L}\p{N}_-]+)/gu
+
+function monthIndex(word) {
+  const w = word.toLowerCase()
+  return MONTH_FORMS.findIndex((forms) => forms.includes(w))
+}
+
+function resolveDate(match, now) {
+  const word = match[1]
+  const lower = word.toLowerCase().replace(/\s+/g, ' ')
+  const today = startOfDay(now)
+  if (lower === 'today' || lower === 'tonight') return today
+  if (lower === 'tomorrow') return addDays(today, 1)
+  if (lower === 'next week') return nextMonday(today)
+  if (match[2] !== undefined) {
+    const [monthWord] = word.split(/\s+/)
+    if (monthWord.toLowerCase() === 'may' && monthWord[0] !== 'M') return null
+    const month = monthIndex(monthWord)
+    const day = Number(match[2])
+    for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
+      const d = new Date(year, month, day)
+      if (d.getMonth() !== month) return null // e.g. Feb 30
+      if (!isBefore(d, today)) return d
+    }
+    return null
+  }
+  const target = WEEKDAYS.indexOf(lower.slice(0, 3))
+  if (target === -1) return null
+  return addDays(today, ((target - today.getDay() + 6) % 7) + 1)
+}
+
+export function parseQuickAdd(text, now) {
+  const tokens = []
+
+  const labels = []
+  for (const m of text.matchAll(LABEL_RE)) {
+    const label = m[1].toLowerCase()
+    if (!labels.includes(label)) labels.push(label)
+    tokens.push({ start: m.index, end: m.index + m[0].length, kind: 'label' })
+  }
+
+  // A date word inside a label ("#follow-up-friday") belongs to the label.
+  const inLabel = (start, end) => tokens.some((t) => start < t.end && end > t.start)
+  let dueDate = null
+  for (const m of text.matchAll(DATE_RE)) {
+    if (inLabel(m.index, m.index + m[0].length)) continue
+    const d = resolveDate(m, now)
+    if (!d) continue
+    dueDate = format(d, 'yyyy-MM-dd')
+    tokens.push({ start: m.index, end: m.index + m[0].length, kind: 'date' })
+    break
+  }
+
+  tokens.sort((a, b) => a.start - b.start)
+  let title = ''
+  let cursor = 0
+  for (const t of tokens) {
+    title += text.slice(cursor, t.start)
+    cursor = t.end
+  }
+  title += text.slice(cursor)
+  title = title.replace(/ {2,}/g, ' ').trim()
+
+  // Nothing left to call the card ("tomorrow", "#urgent"): the text as typed
+  // is the title, with no date or label taken out of it.
+  if (!title) return { title: text.replace(/ {2,}/g, ' ').trim(), dueDate: null, labels: [], tokens: [] }
+
+  return { title, dueDate, labels, tokens }
+}
+
+// The old quick-add pill's splitting rule, moved here unchanged.
+export function splitQuickAdd(text) {
+  const splitParts = (sep) => text.split(sep).map((s) => s.trim()).filter(Boolean)
+  let parts = null
+  if (text.includes('\n')) {
+    parts = splitParts(/\n/)
+  } else if (text.includes(',')) {
+    const candidate = splitParts(',')
+    const commandStart = /^(add|create|make|new\s|i\s+(?:need|want|would|'d))\b/i
+    if (!candidate.some((p) => commandStart.test(p))) parts = candidate
+  }
+  return parts && parts.length > 1 ? parts : [text.trim()]
+}
+
+export function guessIntent(text) {
+  const t = text.trim()
+  if (t.endsWith('?')) return 'ask'
+  const first = t.split(/\s+/)[0]?.toLowerCase()
+  return ASK_VERBS.includes(first) ? 'ask' : 'card'
+}

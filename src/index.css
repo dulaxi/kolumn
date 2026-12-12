@@ -96,6 +96,9 @@
   --text-mk-lead--line-height: 1.6;
   --text-mk-copy: 1.0625rem;   /* 17 */
   --text-mk-copy--line-height: 1.6;
+  /* The marketing eyebrow (mono caps above an h1 or h2, DESIGN.md §9,
+     owner pick 2026-12-12): the one letter-spacing step outside Tailwind's. */
+  --tracking-eyebrow: 0.08em;
   /* Plan cards scale like claude.com's: radius 16.5 (390) → 24 (1440),
      padding 24 (600) → 32 (1440). */
   --plan-card-radius: clamp(1.03125rem, calc(1.03125rem + (100vw - 24.375rem) * 0.00714), 1.5rem);
@@ -191,7 +194,7 @@
   --dur-hover-long: 150ms;     /* hover, colour (+1px lift), standard ease: marketing cards */
   --dur-layout: 200ms;         /* layout: the shell resizes (sidebar width + main column margin) */
   --dur-expand: 300ms;         /* expand, with --ease-decelerate: a box grows to its new extent (progress fill, FAQ answer) */
-  --dur-reveal: 320ms;         /* reveal, with --ease-standard: a hidden strip slides open (board filter drawer) */
+  --dur-reveal: 320ms;         /* reveal, with --ease-standard: a hidden strip slides open (board filter drawer, landing demo slider track) */
   --dur-reveal-fade: 180ms;    /* … its contents fade in, with --ease-fade */
   --dur-reveal-fade-delay: 80ms;  /* … after this */
   --dur-crossfade: 500ms;      /* crossfade: the active item's highlight and art swap (onboarding upsell) */
@@ -291,9 +294,6 @@ html, body {
   --shadow-settings: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
   /* The dim behind a modal (pick 24): 40% black, both themes. */
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
-  /* QuickAdd's lighter dim (owner pick 3, 2026-12-10): 10% black, both
-     themes — the cards being typed land on the board behind it. */
-  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   /* Menu separator (pick 20): 10% ink. */
   --border-divider: rgba(27, 27, 24, 0.10);
   --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.08);
@@ -314,6 +314,7 @@ html, body {
   --border-default: rgba(27, 27, 24, 0.12);
   --border-subtle: rgba(27, 27, 24, 0.08);
   --border-focus: #257DE0;
+  --border-mark: var(--border-focus);
 
   --text-primary: rgba(27, 27, 24, 0.92);
   --text-secondary: rgba(27, 27, 24, 0.62);
@@ -385,6 +386,8 @@ html, body {
   --label-purple-bg: #E2DFEF; --label-purple-text: #524BA0;
   --label-pink-bg: #F7DAE5;   --label-pink-text: #B82E67;
   --label-gray-bg: #E8E2DB;   --label-gray-text: #5C5C57;
+  /* The composer's blue command chip, pressed (owner, 2026-12-12). */
+  --label-blue-bg-active: color-mix(in srgb, var(--label-blue-bg), var(--ink) 8%);
 
   /* Label "light" variants — a softer identity tone per hue, used as the dot
      colour and pill text. The pill background reuses each hue's -bg wash. */
@@ -424,7 +427,6 @@ html, body {
   --shadow-dialog: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --shadow-settings: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
-  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   --border-divider: rgba(240, 237, 232, 0.10);
   --surface-page: #1C1B19;
   --surface-board: #1C1B19;
@@ -439,6 +441,7 @@ html, body {
   --border-default: rgba(240, 237, 232, 0.12);
   --border-subtle: rgba(240, 237, 232, 0.06);
   --border-focus: #257DE0;
+  --border-mark: var(--border-focus);
 
   --text-primary: rgba(240, 237, 232, 0.93);
   --text-secondary: rgba(240, 237, 232, 0.60);
@@ -496,6 +499,8 @@ html, body {
   --label-purple-bg: #221C3B; --label-purple-text: #A298CD;
   --label-pink-bg: #3D1F2A;   --label-pink-text: #D980A8;
   --label-gray-bg: #333330;   --label-gray-text: #9C9A95;
+  /* The composer's blue command chip, pressed (owner, 2026-12-12). */
+  --label-blue-bg-active: color-mix(in srgb, var(--label-blue-bg), var(--ink) 8%);
 
   /* Label "light" variants — dark theme (lighter pastels for dark surfaces). */
   --label-red-light: #EDA6A6;    --label-orange-light: #E8C6AC;
@@ -724,8 +729,8 @@ html, body {
 /* Modal enter/exit — applied by the Modal primitive via data attributes.
    The panel rule targets the backdrop's layout children through the
    display:contents wrapper ([role] = the dialog wrapper), so consumers
-   need zero markup changes. QuickAddBar opts out via animated={false}
-   (no data-animated attribute) to keep its bespoke pill-bounce. */
+   need zero markup changes. A Modal with bespoke motion opts out via
+   animated={false} (no data-animated attribute), as IconPicker's sheet does. */
 @keyframes fadeOut {
   from { opacity: 1; }
   to { opacity: 0; }
@@ -849,11 +854,13 @@ html, body {
   font-family: var(--font-sans);
 }
 
-/* Typing cursor blink (used in DraftNotes typing animation on landing) */
+/* Typing cursor blink (the landing's DraftNotes caret). A landing
+   illustration timing (owner pick 2026-12-12): art, not UI — DESIGN.md §9. */
 @keyframes blink {
   0%, 50% { opacity: 1; }
   50.01%, 100% { opacity: 0; }
 }
+.caret-blink { animation: blink 1s steps(2) infinite; }
 
 /* Live-transcription audio level bars — three bars in `LiveAudioBars`
    each apply this keyframe with a different duration + negative delay so
@@ -886,19 +893,6 @@ html, body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-}
-
-
-/* AI Quick Add pill bounce animations */
-@keyframes pill-bounce-in {
-  0% { transform: scale(0.3); opacity: 0; }
-  60% { transform: scale(1.04); opacity: 1; }
-  100% { transform: scale(1); }
-}
-@keyframes pill-bounce-out {
-  0% { transform: scale(1); opacity: 1; }
-  40% { transform: scale(1.03); opacity: 1; }
-  100% { transform: scale(0.3); opacity: 0; }
 }
 
 /* AI skeleton block shimmer (used by AICardSkeleton during AI tool execution) */
@@ -1029,16 +1023,16 @@ html, body {
    thumb) are in the transition: none rule above each list. Deferred-unmount timers still run — with animation:none the
    closing surface stays visible but inert for ≤150ms, then unmounts. */
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb) { transition: none !important; }
+  :root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb, .slide-motion) { transition: none !important; }
   :root:not([data-motion="full"]) :is(
     .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
     .animate-fade-in-overlay, .animate-fade-out-overlay,
     .ghost-slot, .animate-slide-in-right, .animate-rise-in,
     .animate-fade-through-out, .animate-fade-through-in,
-    .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+    .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .typing-wave > span,
     .animate-nav-sheet, .animate-nav-row,
     .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
-    .ai-skeleton-block, [class*="pill-bounce"],
+    .ai-skeleton-block,
     .animate-skeleton, .animate-greeting-in, .animate-shake,
     [data-modal-backdrop][data-animated],
     [data-modal-backdrop][data-animated] > [role] > *
@@ -1046,16 +1040,16 @@ html, body {
     animation: none !important;
   }
 }
-:root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb) { transition: none !important; }
+:root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb, .slide-motion) { transition: none !important; }
 :root[data-motion="reduced"] :is(
   .animate-dropdown, .animate-dropdown-out, .animate-ghost-in,
   .animate-fade-in-overlay, .animate-fade-out-overlay,
   .ghost-slot, .animate-slide-in-right, .animate-rise-in,
   .animate-fade-through-out, .animate-fade-through-in,
-  .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
+  .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .typing-wave > span,
   .animate-nav-sheet, .animate-nav-row,
   .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
-  .ai-skeleton-block, [class*="pill-bounce"],
+  .ai-skeleton-block,
   .animate-skeleton, .animate-greeting-in, .animate-shake,
   [data-modal-backdrop][data-animated],
   [data-modal-backdrop][data-animated] > [role] > *
