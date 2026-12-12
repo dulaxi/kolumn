@@ -8,7 +8,7 @@ import { usePresenceStore } from '../../store/presenceStore'
 import { othersOnCard } from '../../store/presence'
 import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
 import { useCardMark } from '../../store/composerMarks'
-import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { isTouchEvent } from '../../utils/pointerType'
 import CardVisual from './CardVisual'
 
 // Thin store-reading wrapper around CardVisual (the pure presentational
@@ -52,14 +52,12 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   // The composer's preview / working / answer ring for this card.
   const mark = useCardMark(card.id)
 
-  // A touch screen has no modifier keys: once a long press has started a
-  // selection, a plain tap adds or removes cards until it's empty again.
-  const touch = useMediaQuery('(pointer: coarse)')
-
-  // A modifier-click (or, on touch, a tap while picking) picks the card
-  // instead of opening it.
+  // A modifier-click picks the card instead of opening it. A finger has no
+  // modifier keys: once a long press has started a selection, a tap (decided
+  // per event, so a mouse on a tablet still opens cards) adds or removes
+  // cards until it's empty again.
   const handleClick = (id, e) => {
-    if (canPick && ((e && (e.metaKey || e.ctrlKey || e.shiftKey)) || (touch && boardHasSelection(card.board_id)))) {
+    if (canPick && ((e && (e.metaKey || e.ctrlKey || e.shiftKey)) || (isTouchEvent(e) && boardHasSelection(card.board_id)))) {
       useCardSelection.getState().toggle(card.board_id, id)
       return
     }

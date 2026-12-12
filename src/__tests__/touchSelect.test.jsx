@@ -5,7 +5,7 @@ import Card from '../components/board/Card'
 import CardContextMenu from '../components/board/composer/CardContextMenu'
 import ToolsMenu from '../components/board/composer/ToolsMenu'
 import ScopeModePickers from '../components/board/composer/ScopeModePickers'
-import { TouchSensor, PointerSensor } from '@dnd-kit/core'
+import { TouchSensor, MouseSensor } from '@dnd-kit/core'
 import { useBoardDnd } from '../hooks/useBoardDnd'
 import { useBoardStore } from '../store/boardStore'
 import { useCardSelection, useCardContextMenu } from '../store/cardSelection'
@@ -98,45 +98,58 @@ describe('long press on touch', () => {
 
 describe('tap with a selection', () => {
   const open = (id = 'c1') => screen.getByRole('button', { name: new RegExp(`Task: Title ${id}`) })
+  // The press decides, not the media query: pointerdown records the type the
+  // following click is judged by.
+  const press = (type) => { fireEvent.pointerDown(open(), { pointerType: type }); fireEvent.click(open()) }
 
-  it('on a touch screen, a tap toggles the card while a selection exists', () => {
-    setPointer(true)
+  it('a finger tap toggles the card while a selection exists, even with a fine primary pointer', () => {
+    setPointer(false)
     useCardSelection.getState().toggle('b1', 'c2')
     const onClick = vi.fn()
     render(<Card card={card('c1')} onClick={onClick} selectable />)
-    fireEvent.click(open())
+    press('touch')
     expect(onClick).not.toHaveBeenCalled()
     expect(useCardSelection.getState().ids).toEqual(['c2', 'c1'])
-    fireEvent.click(open())
+    press('touch')
     expect(useCardSelection.getState().ids).toEqual(['c2'])
   })
 
-  it('on a touch screen with no selection, a tap opens the card', () => {
-    setPointer(true)
+  it('a finger tap with no selection opens the card', () => {
     const onClick = vi.fn()
     render(<Card card={card('c1')} onClick={onClick} selectable />)
-    fireEvent.click(open())
+    press('touch')
     expect(onClick).toHaveBeenCalledWith('c1')
     expect(useCardSelection.getState().ids).toEqual([])
   })
 
   it('a selection whose cards are gone does not hold taps', () => {
-    setPointer(true)
     useCardSelection.setState({ boardId: 'b1', ids: ['gone'] })
     const onClick = vi.fn()
     render(<Card card={card('c1')} onClick={onClick} selectable />)
-    fireEvent.click(open())
+    press('touch')
     expect(onClick).toHaveBeenCalledWith('c1')
   })
 
-  it('with a fine pointer, a plain click still opens the card while a selection exists', () => {
-    setPointer(false)
+  it('a mouse click opens the card while a selection exists, even on a coarse-primary tablet', () => {
+    setPointer(true)
     useCardSelection.getState().toggle('b1', 'c2')
     const onClick = vi.fn()
     render(<Card card={card('c1')} onClick={onClick} selectable />)
-    fireEvent.click(open())
+    press('mouse')
     expect(onClick).toHaveBeenCalledWith('c1')
     expect(useCardSelection.getState().ids).toEqual(['c2'])
+  })
+
+  it('a click that is itself a touch PointerEvent toggles without a prior pointerdown', () => {
+    useCardSelection.getState().toggle('b1', 'c2')
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' })
+    const onClick = vi.fn()
+    render(<Card card={card('c1')} onClick={onClick} selectable />)
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    Object.defineProperty(click, 'pointerType', { value: 'touch' })
+    fireEvent(open(), click)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(useCardSelection.getState().ids).toEqual(['c2', 'c1'])
   })
 })
 
@@ -159,21 +172,23 @@ const setMedia = ({ coarse, wide }) => {
   }))
 }
 
-describe('drag sensor by input type', () => {
+describe('drag sensors', () => {
   const sensorsFor = (media) => {
     setMedia(media)
     const { result } = renderHook(() => useBoardDnd({ boardId: 'b1', boardColumns: [] }))
-    return result.current.dndContextProps.sensors.map((s) => s.sensor)
+    return result.current.dndContextProps.sensors
   }
 
-  it('a finger gets the hold-to-pick-up touch sensor at tablet width too', () => {
-    expect(sensorsFor({ coarse: true, wide: true })).toEqual([TouchSensor])
-    expect(sensorsFor({ coarse: true, wide: false })).toEqual([TouchSensor])
-  })
-
-  it('a mouse gets the pointer sensor at any width', () => {
-    expect(sensorsFor({ coarse: false, wide: true })).toEqual([PointerSensor])
-    expect(sensorsFor({ coarse: false, wide: false })).toEqual([PointerSensor])
+  it.each([
+    ['a coarse-primary tablet', { coarse: true, wide: true }],
+    ['a phone', { coarse: true, wide: false }],
+    ['a desktop', { coarse: false, wide: true }],
+    ['a narrow desktop window', { coarse: false, wide: false }],
+  ])('%s gets both the mouse sensor (5px) and the touch sensor (200ms hold)', (_, media) => {
+    const sensors = sensorsFor(media)
+    expect(sensors.map((s) => s.sensor)).toEqual([MouseSensor, TouchSensor])
+    expect(sensors[0].options.activationConstraint).toEqual({ distance: 5 })
+    expect(sensors[1].options.activationConstraint).toEqual({ delay: 200, tolerance: 8 })
   })
 })
 

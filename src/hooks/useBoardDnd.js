@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useMemo } from 'react'
 import {
   pointerWithin,
   rectIntersection,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
@@ -13,13 +13,13 @@ import { useGhostHoverStore } from '../store/ghostHoverStore'
 import { useComposerContext } from '../store/composerContext'
 import { useCardContextMenu } from '../store/cardSelection'
 import { COMPOSER_DROP } from '../constants/composer'
-import { useIsMobile, useMediaQuery } from './useMediaQuery'
+import { useIsMobile } from './useMediaQuery'
 
 // The touch sensor's hold tolerance. A touch drag whose finger stayed within
 // it and whose card never left its place was a long press, not a move.
 const TOUCH_TOLERANCE = 8
 
-const isTouchEvent = (e) => !!e && (e.type?.startsWith('touch') || e.pointerType === 'touch')
+const isTouchDrag = (e) => !!e && (e.type?.startsWith('touch') || e.pointerType === 'touch')
 
 // After a finger lifts, the browser may replay the touch as mouse events. The
 // replayed mousedown would land "outside" the menu the long press just opened
@@ -43,7 +43,7 @@ function swallowReplayedMouseDown() {
  *
  * Owns:
  *   - active card / column tracking (which item is being dragged)
- *   - sensor configuration (pointer for a mouse, touch with delay for a finger)
+ *   - sensor configuration (mouse with a 5px distance, touch with a hold delay)
  *   - collision detection (pointer-first; falls back to rect for column hits)
  *   - drag-start / drag-over / drag-end / drag-cancel handlers
  *
@@ -74,13 +74,13 @@ export function useBoardDnd({ boardId, boardColumns }) {
   const logCardMove = useBoardStore((s) => s.logCardMove)
   const reorderColumns = useBoardStore((s) => s.reorderColumns)
 
-  const pointerSensor = useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+  // Both, always: a mouse drags after 5px of movement, a finger after a
+  // 200ms hold (so a quick swipe still scrolls, and a still hold-and-lift is
+  // a long press: the card menu). They never fire for the same input, so a
+  // touch device with a mouse or trackpad gets both.
+  const mouseSensor = useSensor(MouseSensor, { activationConstraint: { distance: 5 } })
   const touchSensor = useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: TOUCH_TOLERANCE } })
-  // Picked by input, not width: a finger (phone or tablet) gets the hold-to-
-  // pick-up TouchSensor, so a still hold-and-lift is a long press (the card
-  // menu); a mouse gets the PointerSensor at any window width.
-  const coarse = useMediaQuery('(pointer: coarse)')
-  const sensors = useSensors(coarse ? touchSensor : pointerSensor)
+  const sensors = useSensors(mouseSensor, touchSensor)
 
   const collisionDetection = useCallback((args) => {
     if (activeColumnId) return pointerWithin(args)
@@ -192,7 +192,7 @@ export function useBoardDnd({ boardId, boardColumns }) {
     // doesn't also open.)
     const origin = dragOriginRef.current
     const still = !event.delta || Math.hypot(event.delta.x, event.delta.y) < TOUCH_TOLERANCE
-    if (origin && isTouchEvent(event.activatorEvent) && still) {
+    if (origin && isTouchDrag(event.activatorEvent) && still) {
       const card = useBoardStore.getState().cards[active.id]
       const inPlace = card && card.column_id === origin.columnId
         && getColumnCards(origin.columnId).findIndex((c) => c.id === active.id) === origin.index
