@@ -59,6 +59,26 @@ describe('context chips on phones', () => {
     expect(screen.getByRole('button', { name: '1 more card' })).toHaveTextContent('+1')
   })
 
+  it('removing the last overflow card closes the menu and focuses the field', () => {
+    setMedia({ wide: false })
+    function WithField() {
+      const [cards, setCards] = useState(CARDS.slice(0, 2))
+      return (
+        <>
+          <ComposerChips cards={cards} files={[]} onRemoveCard={(id) => setCards((cs) => cs.filter((c) => c.id !== id))} onRemoveFile={() => {}} onFocusField={() => document.getElementById('field').focus()} />
+          <textarea id="field" aria-label="Field" />
+        </>
+      )
+    }
+    render(<WithField />)
+    fireEvent.click(screen.getByRole('button', { name: '1 more card' }))
+    const row = within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Remove Book venue' })
+    row.focus()
+    fireEvent.click(row)
+    expect(screen.queryByRole('button', { name: /more card/ })).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Field' }))
+  })
+
   it('desktop width shows every chip and no "+N"', () => {
     setMedia({ wide: true })
     render(<Chips />)

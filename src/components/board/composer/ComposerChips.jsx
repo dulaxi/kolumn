@@ -38,7 +38,7 @@ const moreLabel = (rest) => {
  * line: the first chip, then a "+N" chip whose menu (a sheet on a phone)
  * lists the rest, each row removing its card or file.
  */
-export default function ComposerChips({ cards, files, onRemoveCard, onRemoveFile }) {
+export default function ComposerChips({ cards, files, onRemoveCard, onRemoveFile, onFocusField }) {
   const phone = useIsMobile()
   const [moreOpen, setMoreOpen] = useState(false)
   if (!cards.length && !files.length) return null
@@ -59,12 +59,18 @@ export default function ComposerChips({ cards, files, onRemoveCard, onRemoveFile
   )
 
   // Removing a row keeps the menu open for the next one; focus moves to the
-  // row after it (or before it, at the end) so it isn't lost.
+  // row after it (or before it, at the end) so it isn't lost. Removing the
+  // last one closes the menu and the +N chip with it: focus goes to the field.
   const removeRow = (c) => (e) => {
+    if (rest.length === 1) {
+      setMoreOpen(false)
+      c.remove()
+      onFocusField?.()
+      return
+    }
     const rows = menuRows(e.currentTarget.closest('[role="menu"]'))
     const i = rows.indexOf(e.currentTarget)
     ;(rows[i + 1] || rows[i - 1])?.focus()
-    if (rest.length === 1) setMoreOpen(false)
     c.remove()
   }
 

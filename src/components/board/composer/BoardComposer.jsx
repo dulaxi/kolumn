@@ -353,6 +353,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             files={attached.files}
             onRemoveCard={ctx.remove}
             onRemoveFile={attached.remove}
+            onFocusField={focusBar}
           />
           <BarField
             voice={voice}
