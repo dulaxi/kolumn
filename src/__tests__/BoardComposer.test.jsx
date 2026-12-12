@@ -223,6 +223,29 @@ describe('BoardComposer chrome', () => {
     expect(document.activeElement).toBe(bar())
   })
 
+  it('⌘J does nothing while a modal is open', () => {
+    render(
+      <>
+        <BoardComposer boardId="b1" />
+        <div role="dialog" aria-modal="true"><button type="button">In dialog</button></div>
+      </>,
+    )
+    const inside = screen.getByRole('button', { name: 'In dialog' })
+    inside.focus()
+    const e = fireEvent.keyDown(document.body, { key: 'j', ...mod() })
+    expect(document.activeElement).toBe(inside)
+    expect(e).toBe(true) // not preventDefault-ed: the dialog keeps the key
+  })
+
+  it('Enter that confirms an IME composition does not send', async () => {
+    render(<BoardComposer boardId="b1" />)
+    type('かいぎ')
+    await act(async () => { enter({ isComposing: true }) })
+    await act(async () => { enter({ keyCode: 229 }) })
+    expect(addCard).not.toHaveBeenCalled()
+    expect(bar().value).toBe('かいぎ')
+  })
+
   it('shows the ⌘J hint only while empty and unfocused', () => {
     render(<BoardComposer boardId="b1" />)
     const key = isMacPlatform() ? '⌘' : 'Ctrl'

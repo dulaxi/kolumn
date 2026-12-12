@@ -72,7 +72,6 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
   const boardName = useBoardStore((s) => s.boards[boardId]?.name)
   const columns = useBoardStore((s) => s.columns)
-  const cards = useBoardStore((s) => s.cards)
   const boardLabels = useBoardStore(selectBoardLabels(boardId))
   const selectedIds = useSelectedCardIds(boardId)
 
@@ -120,6 +119,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     key: 'j',
     mod: true,
     allowInInput: true,
+    // An open dialog keeps the keyboard; ⌘J never pulls focus out of it.
+    when: () => !document.querySelector('[aria-modal="true"]'),
     handler: (e) => { e.preventDefault(); inputRef.current?.focus() },
   }], [])
   useKeyboardShortcuts(shortcuts)
@@ -153,14 +154,15 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setOverride(null)
   }
 
-  // The pill's call, unchanged (QuickAddBar.handleSubmit); its answer comes
-  // back as a toast instead of a notice above the pill.
+  // The old quick-add pill's call, unchanged; its answer comes back as a
+  // toast instead of a notice above the pill.
   const ask = async (value) => {
     runningRef.current = true
     setRunning(true)
     remember(value)
     setText('')
     setOverride(null)
+    const { cards } = useBoardStore.getState()
     const titles = selectedIds.map((id) => `"${cards[id]?.title ?? ''}"`)
     const sent = titles.length ? `About these cards: ${titles.join(', ')}. ${value}` : value
     try {
@@ -201,6 +203,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }
 
   const onKeyDown = (e) => {
+    // Enter that confirms an IME composition (Japanese, Chinese…) is the
+    // input method's, not a send.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       submit(e.metaKey || e.ctrlKey)

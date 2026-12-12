@@ -10,7 +10,9 @@ export default function RenameCardDialog({ cardId, open, onClose }) {
   const [title, setTitle] = useState(current)
   const inputRef = useRef(null)
 
-  // Stays mounted between uses; start each opening from the card's title.
+  // CardContextMenu mounts this fresh for each rename, so the state above
+  // already starts from the card's title; this re-syncs it if the dialog is
+  // reopened, or pointed at another card, while still mounted.
   useEffect(() => {
     if (open) setTitle(current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
