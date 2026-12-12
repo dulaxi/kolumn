@@ -6,7 +6,7 @@ import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import { useMenuState } from '../../hooks/useMenuState'
 import useScrollEdges from '../../hooks/useScrollEdges'
-import { useCardEditState, cardAssigneeRefs } from '../../hooks/useCardEditState'
+import { useCardEditState, cardAssigneeRefs, cardFormValues, cardFormChanges } from '../../hooks/useCardEditState'
 import { useBoardMembers } from '../../hooks/useBoardMemberNames'
 import IconPicker from './IconPicker'
 import LabelAutocomplete from './LabelAutocomplete'
@@ -106,14 +106,16 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   const [showActivity, setShowActivity] = useState(false)
   const [closing, setClosing] = useState(false)
   const [setBodyRef, bodyEdges] = useScrollEdges()
-  // Legacy assignee fallback preserved — formDataRef initialization below still needs this local
-  const initialAssignees = cardAssigneeRefs(card)
   const members = useBoardMembers(card)
 
   const isDirtyRef = useRef(false)
   const autoSaveTimerRef = useRef(null)
   const closeTimerRef = useRef(null)
-  const formDataRef = useRef({ title: card?.title || '', description: card?.description || '', assignees: [...initialAssignees], dueDate: card?.due_date || '', checklist: card?.checklist ? card.checklist.map((item) => ({ ...item })) : [], priority: card?.priority || 'medium' })
+  const formDataRef = useRef(cardFormValues(card))
+  // What the form last loaded from (or saved to) the card. A save sends only
+  // the fields that differ from it, so a field the user didn't touch never
+  // writes the loaded value back over a collaborator's newer one.
+  const baseRef = useRef(cardFormValues(card))
 
   useEffect(() => {
     if (card) fetchAttachments(cardId)
@@ -137,6 +139,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   useEffect(() => {
     if (!card) return
     if (isDirtyRef.current) return
+    baseRef.current = cardFormValues(card)
     setTitle(card.title || '')
     setDescription(card.description || '')
     setPriority(card.priority || 'medium')
@@ -151,24 +154,23 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card?.updated_at, card?.id])
 
+  // Writes what the form changed since baseRef, then makes the form the base.
+  const saveForm = useCallback((form) => {
+    const changes = cardFormChanges(form, baseRef.current)
+    if (Object.keys(changes).length) useBoardStore.getState().updateCard(cardId, changes)
+    baseRef.current = { ...form, title: form.title.trim() || baseRef.current.title }
+  }, [cardId])
+
   const scheduleSave = useCallback(() => {
     isDirtyRef.current = true
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
     autoSaveTimerRef.current = setTimeout(() => {
       if (cardId && formDataRef.current) {
-        const d = formDataRef.current
-        useBoardStore.getState().updateCard(cardId, {
-          title: d.title.trim() || card?.title || 'Untitled task',
-          description: d.description,
-          assigneeRefs: d.assignees,
-          due_date: d.dueDate || null,
-          checklist: d.checklist,
-          priority: d.priority,
-        })
+        saveForm(formDataRef.current)
         isDirtyRef.current = false
       }
     }, 1000)
-  }, [cardId, card?.title])
+  }, [cardId, saveForm])
 
   useEffect(() => {
     formDataRef.current = { title, description, assignees, dueDate, checklist, priority }
@@ -182,25 +184,21 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         // the optimistic spread in updateCard re-inserts a corrupt card row
         // (no id/board_id/column_id) and the user sees it "come back".
         if (!useBoardStore.getState().cards[cardId]) return
-        const d = formDataRef.current
-        useBoardStore.getState().updateCard(cardId, {
-          title: d.title.trim() || 'Untitled task',
-          description: d.description,
-          assigneeRefs: d.assignees,
-          due_date: d.dueDate || null,
-          checklist: d.checklist,
-          priority: d.priority,
-        })
+        saveForm(formDataRef.current)
       }
     }
-  }, [cardId])
+  }, [cardId, saveForm])
 
   if (!card) return null
 
   const handleSave = () => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
     isDirtyRef.current = false
-    updateCard(cardId, { title: title.trim() || card.title, description, assigneeRefs: assignees, due_date: dueDate || null, checklist, priority })
+    // Esc while typing the description: Modal blurs the field and closes in
+    // the same keystroke, before the blur's setDescription has rendered, so
+    // read the text from the field itself while it is open.
+    const liveDescription = descriptionRef.current ? descriptionRef.current.innerText.trim() : description
+    saveForm({ title, description: liveDescription, assignees, dueDate, checklist, priority })
   }
 
   const handleSaveAndClose = () => {
@@ -373,7 +371,16 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             suppressContentEditableWarning
             onInput={(e) => setTitle(e.currentTarget.textContent || '')}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
-            onBlur={() => scheduleSave()}
+            onBlur={(e) => {
+              // An emptied title isn't saved (the card keeps its title), and
+              // React won't rewrite text it thinks is unchanged — put it back.
+              if (!e.currentTarget.textContent.trim()) {
+                const kept = baseRef.current.title || 'Untitled task'
+                e.currentTarget.textContent = kept
+                setTitle(kept)
+              }
+              scheduleSave()
+            }}
             // Inline edit — no border, no focus box. Same look viewing or
             // editing; the text caret is the only affordance.
             className="font-heading font-[425] text-page-title text-[var(--text-primary)] cursor-text focus:outline-none break-words min-w-0 flex-1"
@@ -513,6 +520,12 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               ref={descriptionRef}
               contentEditable
               suppressContentEditableWarning
+              // Kept in state as it is typed (as the title is), so every save
+              // path sees the live text.
+              onInput={(e) => {
+                isDirtyRef.current = true
+                setDescription(e.currentTarget.innerText.trim())
+              }}
               onBlur={(e) => {
                 setDescription(e.currentTarget.innerText.trim())
                 setEditingDescription(false)
