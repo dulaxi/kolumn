@@ -46,6 +46,20 @@ describe('ProjectsPage', () => {
     })
   })
 
+  it('while projects load it shows skeleton tiles, not the empty state (audit DS2)', () => {
+    useProjectsStore.setState({ loaded: false, projects: {} })
+    renderPage()
+    expect(screen.getByTestId('projects-skeleton')).toBeTruthy()
+    expect(screen.queryByText('No projects yet')).toBeNull()
+  })
+
+  it('after a load with zero projects it shows the empty state, no skeleton', () => {
+    useProjectsStore.setState({ loaded: true, projects: {} })
+    renderPage()
+    expect(screen.getByText('No projects yet')).toBeTruthy()
+    expect(screen.queryByTestId('projects-skeleton')).toBeNull()
+  })
+
   it('shows the pinned project under Pinned and the rest under Recent', () => {
     renderPage()
     const pinned = screen.getByRole('region', { name: 'Pinned' })
