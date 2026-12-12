@@ -81,6 +81,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   })
 
   const titleRef = useRef(null)
+  const descriptionRef = useRef(null)
   const rootRef = useRef(null)
 
   // Track pending labels to flush once the tempId resolves to a real card ID.
@@ -145,11 +146,13 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   const isBlank = () => !title.trim() && !description.trim() && !dueDate
     && assignees.length === 0 && pendingLabels.length === 0 && checklist.length === 0
 
+  // A draft with no title but something else in it (a description, a date)
+  // is kept as an "Untitled task", as the card dialog does — dropping the
+  // rest because the title was empty lost what was typed.
   const persist = () => {
-    const trimmedTitle = title.trim()
-    if (!trimmedTitle) return
+    if (isBlank()) return
     updateCard(resolvedId, {
-      title: trimmedTitle,
+      title: title.trim() || 'Untitled task',
       assigneeRefs: assignees,
       priority,
       due_date: dueDate || null,
@@ -195,7 +198,13 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   }
 
   const handleKeyDown = (e) => {
+    // Keys bubble here from every child, portalled menus included: one a
+    // child already handled (the label search's Enter) or an IME's
+    // confirm-Enter isn't the editor's.
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === 'Enter' && !e.shiftKey) {
+      // Only the title and description send; Enter on a button presses it.
+      if (e.target !== titleRef.current && e.target !== descriptionRef.current) return
       e.preventDefault()
       handleSave()
     }
@@ -306,6 +315,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
 
       {/* Description — always one line, auto-grows with content */}
       <Textarea
+        ref={descriptionRef}
         variant="bare"
         autoGrow
         value={description}

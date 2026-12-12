@@ -140,6 +140,50 @@ describe('InlineCardEditor', () => {
     expect(mockDeleteCard).not.toHaveBeenCalled()
   })
 
+  // Audit B4: a draft with no title but other content keeps that content.
+  test('Save with only a description keeps it, as an Untitled task', async () => {
+    const onDone = vi.fn()
+    render(<InlineCardEditor cardId="c1" onDone={onDone} />)
+    await userEvent.type(screen.getByPlaceholderText('Add a description…'), 'Call the venue')
+    screen.getByText('Save').click()
+    expect(mockUpdateCard).toHaveBeenCalledWith('c1', expect.objectContaining({
+      title: 'Untitled task',
+      description: 'Call the venue',
+    }))
+    expect(onDone).toHaveBeenCalled()
+  })
+
+  // Audit B3: Enter only saves from the editor's own title/description.
+  test('Enter on the Discard button discards instead of saving', async () => {
+    const onDone = vi.fn()
+    render(<InlineCardEditor cardId="c1" onDone={onDone} />)
+    await userEvent.type(screen.getByPlaceholderText('Task name'), 'Draft')
+    const discard = screen.getByText('Discard')
+    discard.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(mockUpdateCard).not.toHaveBeenCalled()
+    expect(mockDeleteCard).toHaveBeenCalled()
+  })
+
+  test('Enter already handled by a child (label search) does not save the editor', () => {
+    const onDone = vi.fn()
+    render(<InlineCardEditor cardId="c1" onDone={onDone} />)
+    const title = screen.getByPlaceholderText('Task name')
+    const e = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    e.preventDefault()
+    title.dispatchEvent(e)
+    expect(mockUpdateCard).not.toHaveBeenCalled()
+    expect(onDone).not.toHaveBeenCalled()
+  })
+
+  test('an IME composition Enter in the title does not save', () => {
+    const onDone = vi.fn()
+    render(<InlineCardEditor cardId="c1" onDone={onDone} />)
+    const title = screen.getByPlaceholderText('Task name')
+    title.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, isComposing: true }))
+    expect(onDone).not.toHaveBeenCalled()
+  })
+
   test('Title input auto-focuses', () => {
     render(<InlineCardEditor cardId="c1" onDone={vi.fn()} />)
     expect(screen.getByPlaceholderText('Task name')).toHaveFocus()
