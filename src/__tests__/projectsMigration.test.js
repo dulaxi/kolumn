@@ -59,3 +59,15 @@ test('schema.sql carries the same objects', () => {
   const schema = readFileSync('supabase/schema.sql', 'utf8')
   for (const s of ['create table public.projects', 'create table public.context_files', 'function public.can_see_project']) expect(schema).toContain(s)
 })
+test('no policy is altered by a name the live DB may not have', () => {
+  // alter policy aborts the whole migration when the name is missing; the
+  // boards policies are dropped (if exists) and recreated instead.
+  expect(sql).not.toMatch(/alter policy/i)
+  expect(sql).toMatch(/drop policy if exists "Authenticated users can create boards" on public\.boards;\s+create policy "Authenticated users can create boards"\s+on public\.boards for insert\s+to authenticated\s+with check \(\s+owner_id = \(select auth\.uid\(\)\)\s+and \(project_id is null or exists/)
+  expect(sql).toMatch(/drop policy if exists "Board owners can update boards" on public\.boards;\s+create policy "Board owners can update boards"\s+on public\.boards for update\s+to authenticated\s+using \(owner_id = \(select auth\.uid\(\)\)\)\s+with check \(\s+owner_id = \(select auth\.uid\(\)\)\s+and \(project_id is null or exists/)
+})
+test('schema.sql states the boards insert/update policies as the migration leaves them', () => {
+  const schema = readFileSync('supabase/schema.sql', 'utf8')
+  expect(schema).toMatch(/create policy "Board owners can update boards"\s+on public\.boards for update\s+to authenticated\s+using \(owner_id = \(select auth\.uid\(\)\)\)\s+with check \(\s+owner_id = \(select auth\.uid\(\)\)\s+and \(project_id is null or exists/)
+  expect(schema).toMatch(/create policy "Authenticated users can create boards"\s+on public\.boards for insert\s+to authenticated\s+with check \(\s+owner_id = \(select auth\.uid\(\)\)\s+and \(project_id is null or exists/)
+})

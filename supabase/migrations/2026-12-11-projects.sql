@@ -116,7 +116,15 @@ create policy "projects_delete" on public.projects
 -- Only a project's owner can put a board into it. Without this, a board owner
 -- who learned a project id could attach a board and, through can_see_project,
 -- read someone else's project.
-alter policy "Authenticated users can create boards" on public.boards
+-- Dropped (if exists) and recreated rather than altered in place: altering a
+-- policy by a name the live DB lacks aborts the whole migration. Before applying,
+-- check `select policyname, cmd from pg_policies where tablename = 'boards'`:
+-- a differently named permissive insert/update policy would survive this and
+-- keep the hole open (permissive policies OR together).
+drop policy if exists "Authenticated users can create boards" on public.boards;
+create policy "Authenticated users can create boards"
+  on public.boards for insert
+  to authenticated
   with check (
     owner_id = (select auth.uid())
     and (project_id is null or exists (
@@ -125,7 +133,11 @@ alter policy "Authenticated users can create boards" on public.boards
     ))
   );
 
-alter policy "Board owners can update boards" on public.boards
+drop policy if exists "Board owners can update boards" on public.boards;
+create policy "Board owners can update boards"
+  on public.boards for update
+  to authenticated
+  using (owner_id = (select auth.uid()))
   with check (
     owner_id = (select auth.uid())
     and (project_id is null or exists (

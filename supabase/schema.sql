@@ -320,7 +320,7 @@ create policy "Authenticated users can create boards"
 create policy "Board owners can update boards"
   on public.boards for update
   to authenticated
-  using (owner_id = auth.uid())
+  using (owner_id = (select auth.uid()))
   with check (
     owner_id = (select auth.uid())
     and (project_id is null or exists (
