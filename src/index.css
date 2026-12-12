@@ -96,6 +96,9 @@
   --text-mk-lead--line-height: 1.6;
   --text-mk-copy: 1.0625rem;   /* 17 */
   --text-mk-copy--line-height: 1.6;
+  /* The marketing eyebrow (mono caps above an h1 or h2, DESIGN.md §9,
+     owner pick 2026-12-12): the one letter-spacing step outside Tailwind's. */
+  --tracking-eyebrow: 0.08em;
   /* Plan cards scale like claude.com's: radius 16.5 (390) → 24 (1440),
      padding 24 (600) → 32 (1440). */
   --plan-card-radius: clamp(1.03125rem, calc(1.03125rem + (100vw - 24.375rem) * 0.00714), 1.5rem);

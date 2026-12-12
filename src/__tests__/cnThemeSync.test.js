@@ -7,7 +7,7 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { cn, TEXT_ROLES, RADII, SPACING, SHADOWS, EASES, BREAKPOINTS } from '../utils/cn'
+import { cn, TEXT_ROLES, RADII, SPACING, SHADOWS, EASES, BREAKPOINTS, TRACKING } from '../utils/cn'
 
 const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8')
 
@@ -59,6 +59,7 @@ describe('cn() lists match @theme', () => {
     ['shadow', SHADOWS],
     ['ease', EASES],
     ['breakpoint', BREAKPOINTS],
+    ['tracking', TRACKING],
   ])('--%s-* steps equal cn\'s list', (ns, list) => {
     const theme = steps(ns)
     expect(theme.length).toBeGreaterThan(0)

@@ -10,6 +10,9 @@ import { Plus, Minus } from '@phosphor-icons/react'
 // Row metrics match claude.com's FAQ (DESIGN.md §9, decided 2026-12-07):
 // 32px row padding (28 on a phone), 19px heading-font question, 17px
 // answer, a 0.5px divider, and plus → minus rather than a rotated ×.
+// Hover (owner pick 2026-12-12, the quieter of the two): the plus/minus
+// darkens from --text-secondary to --text-primary, as on claude.com; the
+// icon is regular weight like every other icon.
 export default function FaqItem({ question, answer, index }) {
   const [open, setOpen] = useState(false)
   const panelId = `faq-panel-${index}`
@@ -30,9 +33,9 @@ export default function FaqItem({ question, answer, index }) {
         </span>
         <span
           aria-hidden="true"
-          className="shrink-0 w-5 h-5 flex items-center justify-center text-[var(--text-primary)]"
+          className="shrink-0 w-5 h-5 flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)"
         >
-          {open ? <Minus size={20} weight="light" /> : <Plus size={20} weight="light" />}
+          {open ? <Minus size={20} /> : <Plus size={20} />}
         </span>
       </button>
       </h3>
