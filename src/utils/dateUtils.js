@@ -24,6 +24,14 @@ export function parseDueDate(value) {
   return parseISO(value)
 }
 
+// The local calendar day ('yyyy-MM-dd') of a due_date in any shape the app
+// sees: a bare date, a timestamptz echo, or a Date. null when empty.
+export function dueDay(value) {
+  if (!value) return null
+  const d = parseDueDate(value)
+  return d && !Number.isNaN(d.getTime()) ? format(d, 'yyyy-MM-dd') : null
+}
+
 export function addRecurrenceInterval(date, interval, unit) {
   if (unit === 'months') return addMonths(date, interval)
   return addDays(date, interval)

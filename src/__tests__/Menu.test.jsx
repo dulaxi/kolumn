@@ -144,6 +144,29 @@ function SubHarness({ onPick = () => {} }) {
   )
 }
 
+describe('Menu.Sub — vertical clamp', () => {
+  const rect = (top) => ({ top, bottom: top + 32, left: 10, right: 210, width: 200, height: 32, x: 10, y: top, toJSON() {} })
+  const open = async (rowTop, panelHeight) => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => rect(rowTop))
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(panelHeight)
+    render(<SubHarness />)
+    await userEvent.click(screen.getByRole('menuitem', { name: /Move to/ }))
+    return document.querySelector('[data-submenu-panel]')
+  }
+  afterEach(() => vi.restoreAllMocks())
+
+  test('stays aligned to the row (6px up) when it fits', async () => {
+    const panel = await open(200, 100)
+    expect(panel.style.top).toBe('194px')
+  })
+
+  test('shifts up so its bottom stays inside the viewport near the bottom edge', async () => {
+    const panel = await open(window.innerHeight - 40, 300)
+    expect(parseFloat(panel.style.top) + 300).toBeLessThanOrEqual(window.innerHeight - 6)
+    expect(parseFloat(panel.style.top)).toBeLessThan(window.innerHeight - 40 - 6)
+  })
+})
+
 describe('Menu.Sub', () => {
   const subTrigger = () => screen.getByRole('menuitem', { name: /Move to/ })
 

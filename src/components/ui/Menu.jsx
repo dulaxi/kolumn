@@ -131,7 +131,7 @@ const SUB_GAP = 6
  * hover after SUBMENU_HOVER_MS, on click (never closes it), or on → (focusing its first
  * item); ← or Escape closes only the submenu and returns focus to the row.
  * ↑ ↓ move inside it. It opens to the right and flips left when the
- * viewport has no room. The panel renders in a body-level portal, fixed to
+ * viewport has no room, and shifts up when it would run off the bottom. The panel renders in a body-level portal, fixed to
  * the row's rect, so a scrolling parent list cannot clip it; it counts as
  * inside its Popover for outside clicks (PopoverLayers), and React's
  * enter/leave events follow the component tree, so hover-intent spans the
@@ -176,9 +176,13 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
     if (!row) return
     const width = panelRef.current?.offsetWidth || 200
     const flip = row.right + width + SUB_GAP > window.innerWidth
+    // Aligned to the row when it fits; near the bottom, shifted up so the
+    // panel's last row stays inside the viewport.
+    const height = panelRef.current?.offsetHeight || 0
+    const top = Math.max(SUB_GAP, Math.min(row.top - SUB_GAP, window.innerHeight - height - SUB_GAP))
     const next = flip
-      ? { top: row.top - SUB_GAP, right: document.documentElement.clientWidth - row.left + SUB_GAP, flip }
-      : { top: row.top - SUB_GAP, left: row.right + SUB_GAP, flip }
+      ? { top, right: document.documentElement.clientWidth - row.left + SUB_GAP, flip }
+      : { top, left: row.right + SUB_GAP, flip }
     setPos((prev) =>
       prev && prev.top === next.top && prev.left === next.left && prev.right === next.right ? prev : next
     )

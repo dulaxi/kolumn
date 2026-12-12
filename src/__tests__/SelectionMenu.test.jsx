@@ -122,6 +122,18 @@ describe('SelectionMenu', () => {
     expect(updateCard).toHaveBeenCalledWith('c2', { due_date: null })
   })
 
+  it('Undo still restores when the store echoes the date as timestamptz', async () => {
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Set due date')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
+    await waitFor(() => expect(showToast.undoable).toHaveBeenCalled())
+    useBoardStore.setState((s) => ({ cards: { ...s.cards, c1: { ...s.cards.c1, due_date: '2026-12-12T00:00:00+00:00' } } }))
+    updateCard.mockClear()
+    await showToast.undoable.mock.calls[0][1]()
+    expect(updateCard).toHaveBeenCalledWith('c1', { due_date: null })
+  })
+
   it('Undo keeps a date the user changed by hand since', async () => {
     render(<SelectionMenu boardId="b1" />)
     openMenu()

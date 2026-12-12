@@ -150,7 +150,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }, [text, empty, intent, entities, slash.open])
   const highlighting = tokens.length > 0 && !running
 
-  const hint = statusLine({ agent, empty, running, intent, firstColumn, parts, single, labelText })
+  const hint = statusLine({ agent, empty, running, intent, firstColumn, parts, single, labelText, slash: slash.open })
 
   const syncScroll = () => {
     if (mirrorRef.current && inputRef.current) mirrorRef.current.scrollTop = inputRef.current.scrollTop
@@ -362,7 +362,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
                 previewCount={preview.count}
                 armed={agent.armed}
                 running={running}
-                addCard={!command && !empty && intent === 'card'}
+                addCard={!command && !slash.open && !empty && intent === 'card'}
                 sendDisabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || attached.uploading}
                 onSubmit={() => submit()}
                 onStop={agent.stop}

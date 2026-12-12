@@ -1,4 +1,5 @@
 import { addDays, endOfWeek, format, startOfDay } from 'date-fns'
+import { dueDay } from '../utils/dateUtils'
 
 export const dayKey = (d) => format(d, 'yyyy-MM-dd')
 
@@ -53,10 +54,10 @@ export function matchPreview(text, cards, ctx) {
   const week = weekRange(now)
   const tests = []
 
-  if (DUE_TODAY.test(text)) tests.push((c) => c.due_date === today)
-  if (DUE_TOMORROW.test(text)) tests.push((c) => c.due_date === tomorrow)
-  if (DUE_WEEK.test(text)) tests.push((c) => !!c.due_date && c.due_date >= week.from && c.due_date <= week.to)
-  if (OVERDUE.test(text)) tests.push((c) => !!c.due_date && c.due_date < today)
+  if (DUE_TODAY.test(text)) tests.push((c) => dueDay(c.due_date) === today)
+  if (DUE_TOMORROW.test(text)) tests.push((c) => dueDay(c.due_date) === tomorrow)
+  if (DUE_WEEK.test(text)) tests.push((c) => (() => { const d = dueDay(c.due_date); return !!d && d >= week.from && d <= week.to })())
+  if (OVERDUE.test(text)) tests.push((c) => (() => { const d = dueDay(c.due_date); return !!d && d < today })())
 
   const labels = new Set()
   for (const m of text.matchAll(TAGGED)) labels.add(m[1].toLowerCase())

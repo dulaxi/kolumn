@@ -35,3 +35,12 @@ describe('smartHint', () => {
     expect(smartHint([card('q')], columns, now)).toEqual({ text: '', cmd: null })
   })
 })
+
+describe('smartHint with timestamptz due dates', () => {
+  const tz = (d) => `${d}T00:00:00+00:00`
+  it('counts the last day of the week and overdue', () => {
+    const wk = [card('a', { due_date: tz('2026-12-11') }), card('b', { due_date: tz('2026-12-13') }), card('d', { due_date: tz('2026-12-14') })]
+    expect(smartHint(wk, columns, now)).toEqual({ text: '2 cards due this week', cmd: '/week' })
+    expect(smartHint([card('e', { due_date: tz('2026-12-09') })], columns, now).text).toBe('1 card is overdue')
+  })
+})

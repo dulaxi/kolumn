@@ -61,3 +61,13 @@ describe('matchPreview', () => {
   })
 })
 
+
+describe('matchPreview with timestamptz due dates', () => {
+  const tz = cards.map((c) => (c.due_date ? { ...c, due_date: `${c.due_date}T00:00:00+00:00` } : c))
+  it('matches today, tomorrow, overdue and the whole week like bare dates', () => {
+    expect(matchPreview('due today', tz, ctx)).toEqual(['a'])
+    expect(matchPreview('due tomorrow', tz, ctx)).toEqual(['b'])
+    expect(matchPreview('archive overdue', tz, ctx)).toEqual(['e'])
+    expect(matchPreview('due this week', tz, ctx)).toEqual(['a', 'b', 'c'])
+  })
+})

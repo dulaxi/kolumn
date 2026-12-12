@@ -48,6 +48,13 @@ afterEach(() => {
 })
 
 describe('BoardComposer quick add', () => {
+  it('shows the slash state, not "New card", while the bar holds just a /word', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('/tri')
+    expect(screen.queryByText(/New card in/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add card' })).toBeNull()
+  })
+
   it('reads a card with a date and a label, then adds it to the first column', async () => {
     render(<BoardComposer boardId="b1" />)
     type('Call Sam tomorrow #urgent')

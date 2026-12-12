@@ -52,3 +52,14 @@ describe('snapshots', () => {
   })
 })
 
+
+describe('due_date shapes', () => {
+  it('treats a bare date and its timestamptz echo as the same day', () => {
+    const before = takeSnapshot([card('a', { due_date: '2026-12-11' })])
+    const echo = [card('a', { due_date: '2026-12-11T00:00:00+00:00' })]
+    expect(diffSnapshot(before, echo).changed).toEqual([])
+    const run = takeSnapshot([card('a', { due_date: '2026-12-13' })])
+    const now = [card('a', { due_date: '2026-12-13T00:00:00+00:00' })]
+    expect(undoPlan(before, run, now)).toEqual([{ id: 'a', op: 'update', fields: { due_date: '2026-12-11' } }])
+  })
+})

@@ -9,6 +9,7 @@ import { useCardSelection, useSelectedCardIds } from '../../../store/cardSelecti
 import { selectBoardLabels, selectCardLabels } from '../../../store/selectors'
 import { showToast } from '../../../utils/toast'
 import { logError } from '../../../utils/logger'
+import { dueDay } from '../../../utils/dateUtils'
 import { memberName } from '../../../utils/members'
 
 const EMPTY = []
@@ -61,7 +62,7 @@ export default function SelectionMenu({ boardId }) {
     const { cards, updateCard } = useBoardStore.getState()
     const fields = {}
     for (const f of Object.keys(prev[id])) {
-      if (same(cards[id]?.[f], wrote[f])) fields[f] = prev[id][f]
+      if (f === 'due_date' ? dueDay(cards[id]?.[f]) === dueDay(wrote[f]) : same(cards[id]?.[f], wrote[f])) fields[f] = prev[id][f]
     }
     if (Object.keys(fields).length) updateCard(id, fields)
   }
@@ -69,9 +70,9 @@ export default function SelectionMenu({ boardId }) {
   const setDue = (date) => {
     const due = date ? format(date, DATE_FORMAT) : null
     const { cards, updateCard } = useBoardStore.getState()
-    const targets = ids.filter((id) => (cards[id]?.due_date || null) !== due)
+    const targets = ids.filter((id) => dueDay(cards[id]?.due_date) !== due)
     return run(targets, (id) => updateCard(id, { due_date: due }),
-      (id, s) => (s.cards[id]?.due_date || null) === due, restoreFields(before(targets, ['due_date']), { due_date: due }))
+      (id, s) => dueDay(s.cards[id]?.due_date) === due, restoreFields(before(targets, ['due_date']), { due_date: due }))
   }
 
   const assign = (name) => {

@@ -4,11 +4,14 @@ const ARRAYS = ['assignees']
 // they live in a join table.
 const RESTORABLE = [...SCALARS, ...ARRAYS]
 
+import { dueDay } from '../utils/dateUtils'
+
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
 function snapCard(card, labelsByCard) {
   const out = {}
   for (const f of SCALARS) out[f] = card[f] ?? null
+  out.due_date = dueDay(card.due_date)
   for (const f of ARRAYS) out[f] = Array.isArray(card[f]) ? [...card[f]] : []
   out.labels = (labelsByCard?.get(card.id) || []).map((l) => String(l).toLowerCase()).sort()
   return out
