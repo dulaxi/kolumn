@@ -9,7 +9,7 @@ import { addRecurrenceInterval, localToday, parseDueDate } from '../../../utils/
 import { createRateLimiter, sanitizeTitle, sanitizeDescription } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { cardInsertSchema } from '../../../utils/schemas'
-import { _inFlightCards, _dragEchoes, nextPosition, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
+import { _inFlightCards, _dragEchoes, _pendingDeletes, nextPosition, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
 import { buildLastMove } from '../../../lib/moveGhosts'
 import { waitForRealCardId } from '../waitForRealCardId'
 
@@ -475,43 +475,50 @@ export const createCardsSlice = (set, get) => ({
     const prevCard = get().cards[cardId]
     if (!prevCard) return
 
-    // Optimistic remove from UI
-    set((state) => {
-      const { [cardId]: _, ...restCards } = state.cards
-      return { cards: restCards }
-    })
+    // Until the delete settles (undo window, DB delete), realtime echoes for
+    // this card are ignored so one can't bring it back.
+    _pendingDeletes.add(cardId)
+    try {
+      // Optimistic remove from UI
+      set((state) => {
+        const { [cardId]: _, ...restCards } = state.cards
+        return { cards: restCards }
+      })
 
-    const shouldDelete = silent ? true : await undoableDelete('Task deleted — undo?')
+      const shouldDelete = silent ? true : await undoableDelete('Task deleted — undo?')
 
-    if (shouldDelete) {
-      // Clean up storage files BEFORE cascade deletes card_attachments rows
-      const { data: attachments } = await supabase
-        .from('card_attachments')
-        .select('storage_path')
-        .eq('card_id', cardId)
-      if (attachments?.length) {
-        const paths = attachments.map((a) => a.storage_path)
-        supabase.storage.from('attachments').remove(paths).catch(() => {})
-      }
+      if (shouldDelete) {
+        // Clean up storage files BEFORE cascade deletes card_attachments rows
+        const { data: attachments } = await supabase
+          .from('card_attachments')
+          .select('storage_path')
+          .eq('card_id', cardId)
+        if (attachments?.length) {
+          const paths = attachments.map((a) => a.storage_path)
+          supabase.storage.from('attachments').remove(paths).catch(() => {})
+        }
 
-      const { error } = await supabase.from('cards').delete().eq('id', cardId)
-      if (error) {
-        set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
-        showToast.error('Failed to delete task')
-      } else if (!silent) {
-        logActivity(null, 'deleted', null,
-          { card_title: prevCard.title, card_icon: prevCard.icon || null },
-          prevCard.board_id)
-      }
-    } else {
-      // Verify card still exists in DB before restoring (prevents ghost cards after concurrent remote delete)
-      const { data: exists } = await supabase.from('cards').select('id').eq('id', cardId).maybeSingle()
-      if (exists) {
-        set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
-        showToast.restore('Task restored')
+        const { error } = await supabase.from('cards').delete().eq('id', cardId)
+        if (error) {
+          set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
+          showToast.error('Failed to delete task')
+        } else if (!silent) {
+          logActivity(null, 'deleted', null,
+            { card_title: prevCard.title, card_icon: prevCard.icon || null },
+            prevCard.board_id)
+        }
       } else {
-        showToast.warn('Task was already deleted')
+        // Verify card still exists in DB before restoring (prevents ghost cards after concurrent remote delete)
+        const { data: exists } = await supabase.from('cards').select('id').eq('id', cardId).maybeSingle()
+        if (exists) {
+          set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
+          showToast.restore('Task restored')
+        } else {
+          showToast.warn('Task was already deleted')
+        }
       }
+    } finally {
+      _pendingDeletes.delete(cardId)
     }
   },
 

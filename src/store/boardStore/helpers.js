@@ -1,3 +1,5 @@
+import { createElement } from 'react'
+import { nanoid } from 'nanoid'
 import { showToast } from '../../utils/toast'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../authStore'
@@ -26,6 +28,12 @@ export const _inFlightCards = {
   has(id) { return this._counts.has(id) },
 }
 
+// Cards and boards removed locally whose delete hasn't settled yet (the
+// 5s undo window, then the DB delete). A realtime UPDATE/INSERT for one of
+// them — another user's edit, a next_task_number bump — must not put it
+// back on screen in the meantime.
+export const _pendingDeletes = new Set()
+
 // Set when a realtime card echo is dropped because a drag is in progress
 // (realtimeSlice). The drag's persist refetches the board when it is set, so
 // a collaborator's change made mid-drag isn't lost until the next reload.
@@ -39,7 +47,7 @@ export function mergeCardEcho(state, payload) {
     return { cards: rest }
   }
   const card = payload.new
-  if (_inFlightCards.has(card.id)) return {}
+  if (_inFlightCards.has(card.id) || _pendingDeletes.has(card.id)) return {}
   const existing = state.cards[card.id]
   // Drop an echo that is older than what we already hold locally.
   if (existing?.updated_at && card.updated_at &&
@@ -69,15 +77,20 @@ export function pruneTempIdMap(map, keep = 50) {
 export function undoableDelete(message) {
   return new Promise((resolve) => {
     let settled = false
-    const id = String(Date.now())
+    // Unique per call: two deletes in the same millisecond used to share a
+    // toast and an undo event.
+    const id = nanoid()
 
-    showToast.delete(message, { duration: 5000, id })
+    // The message carries the id, so the Undo button below lands in THIS
+    // toast — not every toast whose text happens to match.
+    showToast.delete(createElement('span', { 'data-undo-toast': id }, message), { duration: 5000, id })
 
     // Inject an Undo button into the toast after it renders using safe DOM methods
     setTimeout(() => {
-      const containers = document.querySelectorAll('[role="status"]')
+      const mark = document.querySelector(`[data-undo-toast="${id}"]`)
+      const containers = mark ? [mark.closest('[role="status"]')].filter(Boolean) : []
       containers.forEach((c) => {
-        if (c.textContent.includes(message) && !c.querySelector(`[data-undo-id]`)) {
+        if (!c.querySelector(`[data-undo-id]`)) {
           const btn = document.createElement('button')
           btn.setAttribute('data-undo-id', id)
           btn.style.cssText = 'color:var(--text-secondary);background:none;border:none;cursor:pointer;margin-left:auto;display:flex;align-items:center;opacity:0.8'

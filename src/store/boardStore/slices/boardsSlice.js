@@ -5,7 +5,7 @@ import { useAuthStore } from '../../authStore'
 import { createRateLimiter, sanitizeTitle } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { boardInsertSchema } from '../../../utils/schemas'
-import { ACTIVE_BOARD_KEY, undoableDelete } from '../helpers'
+import { ACTIVE_BOARD_KEY, _pendingDeletes, undoableDelete } from '../helpers'
 import { emitStoreEvent } from '../../storeEvents'
 
 const boardCreateLimiter = createRateLimiter(5, 30000)   // 5 boards per 30s
@@ -472,10 +472,22 @@ export const createBoardsSlice = (set, get) => ({
       if (now !== activeBefore) get().setActiveBoard(now)
     }
 
-    const shouldDelete = await undoableDelete('Board deleted — undo?')
+    // Realtime UPDATEs for this board are ignored until the delete settles.
+    _pendingDeletes.add(boardId)
+    let shouldDelete
+    let deleteError = null
+    try {
+      shouldDelete = await undoableDelete('Board deleted — undo?')
+      if (shouldDelete) {
+        const { error } = await supabase.from('boards').delete().eq('id', boardId)
+        deleteError = error
+      }
+    } finally {
+      _pendingDeletes.delete(boardId)
+    }
 
     if (shouldDelete) {
-      const { error } = await supabase.from('boards').delete().eq('id', boardId)
+      const error = deleteError
       if (error) {
         logError('Failed to delete board:', error)
         const activeBefore = get().activeBoardId

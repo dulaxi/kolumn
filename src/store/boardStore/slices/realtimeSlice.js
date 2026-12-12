@@ -1,7 +1,7 @@
 import { supabase } from '../../../lib/supabase'
 import { logError } from '../../../utils/logger'
 import { guardRealtimeSetup } from '../../../lib/realtimeGuard'
-import { mergeCardEcho, _dragEchoes } from '../helpers'
+import { mergeCardEcho, _dragEchoes, _pendingDeletes } from '../helpers'
 import { emitStoreEvent } from '../../storeEvents'
 
 // Debounce guard for realtime reconnect — prevents concurrent reconnect races.
@@ -50,6 +50,8 @@ export const createRealtimeSlice = (set, get) => {
               return { boards: rest }
             }
             const board = payload.new
+            // Deleted here, undo window still open: don't bring it back.
+            if (_pendingDeletes.has(board.id)) return {}
             return { boards: { ...state.boards, [board.id]: board } }
           })
         })
