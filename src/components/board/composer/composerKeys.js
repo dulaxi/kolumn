@@ -5,7 +5,7 @@ import { deleteBackward } from '../../../lib/composerEntities'
  * token, Enter sending (⌘/Ctrl flips card ↔ ask), ↑ on an empty bar opening
  * the recent list.
  */
-export default function useComposerKeys({ text, entities, running, hasRecent, setBar, slashKeys, submit, openRecent }) {
+export default function makeComposerKeyHandler({ text, entities, running, hasRecent, setBar, slashKeys, submit, openRecent }) {
   return (e) => {
     // Enter that confirms an IME composition (Japanese, Chinese…) is the
     // input method's, not a send.

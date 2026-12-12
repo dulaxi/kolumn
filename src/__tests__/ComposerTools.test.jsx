@@ -71,6 +71,57 @@ describe('Tools menu', () => {
     expect(bar()).toBeInTheDocument()
   })
 
+  it('Backspace on the form leaves command mode', () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    key(screen.getByRole('group'), 'Backspace')
+    expect(screen.queryByRole('group')).toBeNull()
+  })
+
+  it('Escape and Enter work from a focused blank button, and the trailing words show', async () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    const form = screen.getByRole('group')
+    expect(within(form).getByText('soonest first')).toBeInTheDocument()
+    await act(async () => { key(within(form).getByRole('button', { name: /Due date/ }), 'Enter') })
+    expect(runPillLoop).toHaveBeenCalledTimes(1)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    key(within(screen.getByRole('group')).getByRole('button', { name: /Due date/ }), 'Escape')
+    expect(screen.queryByRole('group')).toBeNull()
+  })
+
+  it('remembers the short command form, not the expanded prompt', async () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    await act(async () => { key(screen.getByRole('group'), 'Enter') })
+    key(bar(), 'ArrowUp')
+    expect(screen.getByRole('menuitem', { name: '/sort To do by Due date' })).toBeInTheDocument()
+  })
+
+  it('picking a no-blank tool while in command mode swaps to it', () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Triage overdue/ }))
+    expect(screen.queryByRole('group')).toBeNull()
+    expect(bar().value).toBe('/triage ')
+  })
+
+  it('switching tools in command mode re-opens the card list', () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Break down a card/ }))
+    expect(screen.getByRole('group', { name: /Break down a card command/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitemradio', { name: 'Write brief' })).toBeInTheDocument()
+  })
+
   it('a card blank has no default: Enter does nothing until a card is chosen', async () => {
     render(<BoardComposer boardId="b1" />)
     openTools()

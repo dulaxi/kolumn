@@ -26,7 +26,8 @@ import SlashPanel from './SlashPanel'
 import CommandForm from './CommandForm'
 import CreateToolDialog from './CreateToolDialog'
 import useComposerTools from './useComposerTools'
-import useComposerKeys from './useComposerKeys'
+import makeComposerKeyHandler from './composerKeys'
+import { commandSummary } from './commandLayout'
 import { recent, remember, highlightTokens, mergeTokens } from './composerBar'
 
 // The textarea and its highlight mirror wear exactly these classes, so the
@@ -180,10 +181,10 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
   // The old quick-add pill's call, unchanged; its answer comes back as a
   // toast instead of a notice above the pill.
-  const ask = async (value) => {
+  const ask = async (value, shown = value) => {
     runningRef.current = true
     setRunning(true)
-    remember(value)
+    remember(shown)
     setBar('', [])
     const byId = useBoardStore.getState().cards
     const titles = selectedIds.map((id) => `"${byId[id]?.title ?? ''}"`)
@@ -221,7 +222,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     const { tool, values } = command
     if (tool.blanks.some((b) => !values[b.key])) return
     tools.leave()
-    ask(buildPrompt({ tool, values, text, entities }))
+    ask(buildPrompt({ tool, values, text, entities }), commandSummary(tool, values))
   }
 
   const submit = (flipped = false) => {
@@ -229,14 +230,14 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     const value = text.trim()
     if (!value || runningRef.current) return
     const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
-    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities }))
+    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities }), value)
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)
     if (chosen === 'ask') ask(value)
     else addCards(value)
   }
 
-  const onKeyDown = useComposerKeys({
+  const onKeyDown = makeComposerKeyHandler({
     text, entities, running, hasRecent: recent.length > 0, setBar,
     slashKeys: tools.slashKeys, submit, openRecent: () => setOverlay('recent'),
   })
@@ -290,6 +291,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           <div className="relative flex-1 min-w-0">
             {command && (
               <CommandForm
+                key={command.tool.cmd}
                 tool={command.tool}
                 values={command.values}
                 columns={columnTitles}

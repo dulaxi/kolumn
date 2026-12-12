@@ -36,6 +36,8 @@ export default function useComposerTools({ text, entities, setBar, overlay, user
   }, [command, focusBar])
 
   const pick = (tool, fromSlash) => {
+    // A new pick replaces whatever command the form was showing.
+    setCommand(null)
     if (tool.blanks.length) {
       // The slash text was only the query; a menu pick leaves the bar as is.
       if (fromSlash) setBar('', [])
@@ -77,6 +79,5 @@ export default function useComposerTools({ text, entities, setBar, overlay, user
     // The text changed: the list starts over on its first row.
     edited: () => { setDismissed(false); setActive(0) },
     slash: { open, items, active: Math.min(active, Math.max(items.length - 1, 0)), setActive },
-    slashText: query,
   }
 }

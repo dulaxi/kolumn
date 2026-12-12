@@ -56,7 +56,7 @@ export function findTools(query, userTools = []) {
   return [...rank(userTools), ...rank(BUILT_IN)]
 }
 
-function fillTemplate(template, values = {}) {
+export function fillTemplate(template, values = {}) {
   const field = values.field ?? ''
   const order = (SORT_FIELD[field] || {}).order ?? DEFAULT_ORDER
   const vars = { ...values, field: String(field).toLowerCase(), by: String(values.by ?? '').toLowerCase(), order }
