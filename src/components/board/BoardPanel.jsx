@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
 import { format } from 'date-fns'
 import { motion } from 'motion/react'
@@ -12,7 +12,7 @@ import { useProjectsStore } from '../../store/projectsStore'
 import { useChatStore } from '../../store/chatStore'
 import { useAuthStore } from '../../store/authStore'
 import { chatsForBoard } from '../../store/chatPlace'
-import { fetchContextFiles } from '../../lib/contextFiles'
+import { fetchContextFiles, subscribeContextFiles, contextFilesVersion } from '../../lib/contextFiles'
 import useReducedMotion from '../../hooks/useReducedMotion'
 import { readReturningFromChat, clearReturningFromChat } from '../../lib/chatPlaceCrumbs'
 import { EXPAND_MS, EASE_DECELERATE } from '../../constants/motion'
@@ -71,15 +71,21 @@ export default function BoardPanel({ boardId, onClose }) {
   const chats = useMemo(() => chatsForBoard(conversations, boardId), [conversations, boardId])
 
   const projectId = project?.id
-  const [projectFiles, setProjectFiles] = useState(0)
+  // { projectId, count }: a count fetched for another project reads as 0.
+  const [projectFileCount, setProjectFileCount] = useState(null)
+  const projectFiles = projectId && projectFileCount?.projectId === projectId ? projectFileCount.count : 0
+  const projectFilesVersion = useSyncExternalStore(
+    subscribeContextFiles,
+    () => (projectId ? contextFilesVersion({ projectId }) : 0),
+  )
   useEffect(() => {
     if (!projectId) return undefined
     let live = true
     fetchContextFiles({ projectId }).then((res) => {
-      if (live) setProjectFiles(res?.ok ? res.data.length : 0)
+      if (live) setProjectFileCount({ projectId, count: res?.ok ? res.data.length : 0 })
     })
-    return () => { live = false; setProjectFiles(0) }
-  }, [projectId])
+    return () => { live = false }
+  }, [projectId, projectFilesVersion])
 
   // Back from the chat page: it left a marker naming its thread (see
   // chatPlaceCrumbs.js). Mounting on that thread's peek, play the shrink once

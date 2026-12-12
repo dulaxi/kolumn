@@ -25,7 +25,10 @@ vi.mock('../lib/supabase', () => ({
   },
 }))
 
-import { validateContextFile, uploadContextFile, MAX_CONTEXT_FILE_BYTES } from '../lib/contextFiles'
+import {
+  validateContextFile, uploadContextFile, deleteContextFile, MAX_CONTEXT_FILE_BYTES,
+  subscribeContextFiles, contextFilesVersion,
+} from '../lib/contextFiles'
 
 const mk = (name, size, type) => ({ name, size, type })
 
@@ -84,5 +87,33 @@ describe('uploadContextFile', () => {
     const res = await uploadContextFile(mk('a.exe', 10, ''), {})
     expect(res).toMatchObject({ ok: false, error: 'type' })
     expect(upload).not.toHaveBeenCalled()
+  })
+})
+
+describe('change signal', () => {
+  test('a successful upload bumps its scope only and notifies subscribers', async () => {
+    const heard = vi.fn()
+    const off = subscribeContextFiles(heard)
+    const before = contextFilesVersion({ projectId: 'p9' })
+    const other = contextFilesVersion({ boardId: 'b9' })
+    await uploadContextFile(mk('a.pdf', 10, 'application/pdf'), { projectId: 'p9' })
+    expect(contextFilesVersion({ projectId: 'p9' })).toBe(before + 1)
+    expect(contextFilesVersion({ boardId: 'b9' })).toBe(other)
+    expect(heard).toHaveBeenCalled()
+    off()
+  })
+
+  test('a failed upload does not bump', async () => {
+    insertResult = { data: null, error: { message: 'x' } }
+    const before = contextFilesVersion({ projectId: 'p8' })
+    await uploadContextFile(mk('a.pdf', 10, 'application/pdf'), { projectId: 'p8' })
+    expect(contextFilesVersion({ projectId: 'p8' })).toBe(before)
+  })
+
+  test('a successful delete bumps the file scope', async () => {
+    insertResult = { data: null, error: null }
+    const before = contextFilesVersion({ boardId: 'b7' })
+    await deleteContextFile({ id: 'f1', project_id: null, board_id: 'b7', storage_path: 'u1/board-b7/x' })
+    expect(contextFilesVersion({ boardId: 'b7' })).toBe(before + 1)
   })
 })

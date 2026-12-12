@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react'
 
 vi.mock('../lib/contextFiles', async (orig) => ({
   ...(await orig()),
@@ -11,7 +11,7 @@ vi.mock('../lib/supabase', () => ({ supabase: {} }))
 vi.mock('../utils/toast', () => ({ showToast: { error: vi.fn(), success: vi.fn() } }))
 
 import ContextRows from '../components/projects/ContextRows'
-import { uploadContextFile } from '../lib/contextFiles'
+import { uploadContextFile, fetchContextFiles, bumpContextFiles } from '../lib/contextFiles'
 
 afterEach(() => cleanup())
 beforeEach(() => vi.clearAllMocks())
@@ -78,5 +78,43 @@ describe('ContextRows', () => {
     fireEvent.change(input, { target: { files: [f] } })
     await waitFor(() => expect(uploadContextFile).toHaveBeenCalledWith(f, { projectId: 'p1' }))
     expect(await screen.findByText('new.pdf')).toBeTruthy()
+  })
+})
+
+describe('ContextRows refresh', () => {
+  const two = { ok: true, data: [
+    { id: 'f1', name: 'brief.pdf', size: 10, mime: 'application/pdf', storage_path: 'u/x' },
+    { id: 'f3', name: 'late.pdf', size: 10, mime: 'application/pdf', storage_path: 'u/z' },
+  ] }
+
+  it('picks up a file uploaded elsewhere after it mounted', async () => {
+    render(<ContextRows scope={{ projectId: 'p1' }} instructions="" canEdit />)
+    await screen.findByText('brief.pdf')
+    fetchContextFiles.mockResolvedValueOnce(two)
+    act(() => bumpContextFiles({ projectId: 'p1' }))
+    expect(await screen.findByText('late.pdf')).toBeTruthy()
+    expect(screen.getByText('brief.pdf')).toBeTruthy()
+  })
+
+  it('ignores changes to another scope', async () => {
+    render(<ContextRows scope={{ projectId: 'p1' }} instructions="" canEdit />)
+    await screen.findByText('brief.pdf')
+    const calls = fetchContextFiles.mock.calls.length
+    act(() => bumpContextFiles({ projectId: 'p2' }))
+    act(() => bumpContextFiles({}))
+    expect(fetchContextFiles.mock.calls.length).toBe(calls)
+  })
+
+  it('two instances on one scope stay in sync', async () => {
+    render(
+      <>
+        <ContextRows scope={{ projectId: 'p1' }} instructions="" canEdit />
+        <ContextRows scope={{ projectId: 'p1' }} instructions="" canEdit />
+      </>,
+    )
+    await waitFor(() => expect(screen.getAllByText('brief.pdf')).toHaveLength(2))
+    fetchContextFiles.mockResolvedValueOnce(two).mockResolvedValueOnce(two)
+    act(() => bumpContextFiles({ projectId: 'p1' }))
+    await waitFor(() => expect(screen.getAllByText('late.pdf')).toHaveLength(2))
   })
 })

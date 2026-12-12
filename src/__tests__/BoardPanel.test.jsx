@@ -8,6 +8,8 @@ vi.mock('../lib/contextFiles', () => ({
   uploadContextFile: vi.fn(),
   deleteContextFile: vi.fn(),
   validateContextFile: vi.fn(),
+  subscribeContextFiles: () => () => {},
+  contextFilesVersion: () => 0,
 }))
 // The board itself is out of scope here; the panel sits over it.
 vi.mock('../components/board/BoardView', () => ({ default: () => <div data-testid="board-view" /> }))

@@ -39,6 +39,30 @@ export function validateContextFile(file) {
 const scopeFolder = ({ projectId, boardId } = {}) =>
   projectId ? `project-${projectId}` : boardId ? `board-${boardId}` : 'user'
 
+// Change signal, keyed by scope: a successful upload or delete bumps its
+// scope's version, and every reader of that scope (ContextRows, the board
+// panel's project file count) refetches. So files the New project dialog
+// uploads after navigating still land on the page, and two readers of one
+// scope never drift apart.
+const scopeKey = ({ projectId, boardId } = {}) => scopeFolder({ projectId, boardId })
+const versions = new Map()
+const changeListeners = new Set()
+
+export function contextFilesVersion(scope) {
+  return versions.get(scopeKey(scope)) || 0
+}
+
+export function subscribeContextFiles(listener) {
+  changeListeners.add(listener)
+  return () => changeListeners.delete(listener)
+}
+
+export function bumpContextFiles(scope) {
+  const key = scopeKey(scope)
+  versions.set(key, (versions.get(key) || 0) + 1)
+  changeListeners.forEach((l) => l())
+}
+
 export async function fetchContextFiles({ projectId, boardId } = {}) {
   try {
     let query = supabase.from('context_files').select('*').order('created_at', { ascending: true })
@@ -99,6 +123,7 @@ export async function uploadContextFile(file, scope = {}) {
       supabase.storage.from(BUCKET).remove([storagePath]).catch(() => {})
       return { ok: false, error }
     }
+    bumpContextFiles(scope)
     return { ok: true, file: data }
   } catch (err) {
     logError('[contextFiles] upload threw:', err)
@@ -115,6 +140,7 @@ export async function deleteContextFile(file) {
       return { ok: false, error }
     }
     supabase.storage.from(BUCKET).remove([file.storage_path]).catch(() => {})
+    bumpContextFiles({ projectId: file.project_id, boardId: file.board_id })
     return { ok: true }
   } catch (err) {
     logError('[contextFiles] delete threw:', err)

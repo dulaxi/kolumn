@@ -7,6 +7,8 @@ vi.mock('../lib/contextFiles', () => ({
   uploadContextFile: vi.fn(),
   deleteContextFile: vi.fn(),
   validateContextFile: vi.fn(),
+  subscribeContextFiles: () => () => {},
+  contextFilesVersion: () => 0,
 }))
 
 import ProjectPage from '../pages/ProjectPage'
