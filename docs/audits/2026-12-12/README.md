@@ -43,6 +43,19 @@ the composer's ask path, and the chat UI.
   - The composer `/week` hint chip (`CMD_TOKEN`).
   - `.subtle-scrollbar`'s raw grey (move it to `--scrollbar-thumb`).
 
+### Owner's picks from the before/after sheets (2026-12-12)
+
+- **Approved:** DB1, DB2, DB6, DB7, DB17, DB19, DB26, DS1, DS26 (done,
+  3e1c9f1); DB13, DB15, DB20, W2; DS2, DS3, DS4, DS6, DS18, DS19; the
+  `/week` chip as option C (15px sans, 21px tall); `.subtle-scrollbar` on
+  `--scrollbar-thumb`.
+- **Keep current:** DB10 (phone column tabs stay mauve pills), DB11 (the
+  column rename field and the red over-limit count stay as they are). Don't
+  raise these again.
+- **On hold:** W4 (the dark card dialog's stronger edge and backdrop): the
+  proposed values aren't tokens yet.
+- **Not yet shown:** the rest of Group 2.
+
 ## Group 3 — owner calls (DESIGN.md has no rule yet)
 
 DB8, DB9, DB18, DB21, DB22, DB40; DS11–DS13, DS15, DS22, DS28, DS32, DS33,
