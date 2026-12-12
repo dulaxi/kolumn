@@ -1317,6 +1317,18 @@ message line.
   column strip hides its scrollbar (`scrollbar-none`); it drew a stray
   line just above the composer. It still scrolls by trackpad, shift +
   wheel, keyboard and touch.
+- *Putting it away (owner, 2026-12-12; picked from a sandbox of A/B/C
+  and five handle versions):* a 36×4 `--ink-soft` grab bar in a 56×16
+  button sits 6px above the bar (`ComposerDock`). It is invisible until
+  the pointer is over the dock; it shows on keyboard focus, and it is
+  always shown on coarse pointers. Dragging it down more than 40px, or
+  clicking it, slides the composer off the bottom (`--dur-drawer` /
+  `--ease-drawer`, translate + opacity). When the slide ends, the dock
+  leaves the layout and the board gets the room. A 24px handle at the
+  bottom edge brings it back by click, a drag up, or ⌘J (which then
+  focuses the field). Height is never animated. The choice persists
+  (`settingsStore.composerHidden`). claude.ai never hides its composer;
+  this is ours, because a board needs vertical room a thread doesn't.
 - *Tokens in the bar:* a typed command, date or label is blue; an
   `@`-mentioned card is mauve-cream; a person or section is a neutral
   fill. Each is a `box-shadow` pill with no padding, so the highlight

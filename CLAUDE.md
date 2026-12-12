@@ -119,7 +119,7 @@ src/
 │   ├── noteStore.js                # Private notes — no UI; kept because toolExecutor + notes table use it
 │   ├── notificationStore.js        # In-app notifications
 │   ├── templateStore.js            # Board/card templates
-│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins, composer `userTools` / `composerScope` / `composerMode`
+│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins, composer `userTools` / `composerScope` / `composerMode` / `composerHidden`
 │   ├── cardSelection.js            # Selected cards on the open board (composer selection menu, right-click menu)
 │   ├── composerMarks.js, composerContext.js   # Card marks (preview / working / answer) and the `@`-mentioned / dropped context cards
 │   └── selectors.js                # Cross-store derived selectors
@@ -400,6 +400,6 @@ full schema — treat it as the source of truth.
 
 - Tailwind v4 uses `@theme {}` blocks in CSS — there is no `tailwind.config.js`.
 - `lucide-react` was removed; `@phosphor-icons/react` is the only icon library. Legacy lucide names persisted in DB are remapped at render time by `DynamicIcon`.
-- `settingsStore` is the only store that persists locally (sidebar, theme, font, composer `userTools` / `composerScope` / `composerMode`, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
+- `settingsStore` is the only store that persists locally (sidebar, theme, font, composer `userTools` / `composerScope` / `composerMode` / `composerHidden`, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
 - Realtime is wired but uses last-write-wins; expect transient flicker on simultaneous edits.
 - Sentry + PostHog are wired in production; check `src/utils/logger.js` before adding ad-hoc `console.error`.

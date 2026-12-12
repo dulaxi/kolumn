@@ -78,6 +78,10 @@ export const useSettingsStore = create(
       composerMode: 'auto',   // 'auto' | 'ask'
       setComposerScope: (composerScope) => set({ composerScope }),
       setComposerMode: (composerMode) => set({ composerMode }),
+      // The composer put away under the board (its hover grab bar); ⌘J or the
+      // handle at the bottom edge brings it back.
+      composerHidden: false,
+      setComposerHidden: (composerHidden) => set({ composerHidden }),
       removeUserTool: (cmd) => set((s) => ({ userTools: s.userTools.filter((t) => t.cmd !== cmd) })),
       toggleSidebar: () =>
         set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),

@@ -11,6 +11,7 @@ import { deriveGhosts } from '../../lib/moveGhosts'
 import Column from './Column'
 import Card from './Card'
 import BoardComposer from './composer/BoardComposer'
+import ComposerDock from './composer/ComposerDock'
 import SelectionMenu from './composer/SelectionMenu'
 import CardContextMenu from './composer/CardContextMenu'
 import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
@@ -285,8 +286,9 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
       {/* The docked composer: in flow under the board, so cards scroll and
           cut off above it — nothing floats over them, nothing dims. It stays
           put while the inline card editor is open. Phones keep the bar
-          clear of the home indicator. */}
-      <div ref={composerRef} className="shrink-0 px-4 pt-2 pb-[env(safe-area-inset-bottom)]">
+          clear of the home indicator. ComposerDock adds the hover grab bar
+          that puts it away (and the handle that brings it back). */}
+      <ComposerDock dockRef={composerRef}>
         {/* Keyed by board: what is typed, mentioned or attached belongs to
             this board and never follows you to the next one. */}
         <BoardComposer
@@ -295,7 +297,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
           onOpenInstructions={onOpenInstructions}
           selectionSlot={<SelectionMenu boardId={boardId} />}
         />
-      </div>
+      </ComposerDock>
       </div>
 
       {/* Deliberately no drop animation: the 2026-07-28 motion pass tried
