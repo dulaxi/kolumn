@@ -61,6 +61,11 @@ const SIZES = {
   // 36px nav button, 16px sides, 15px w500 (DESIGN.md §9 Nav). 36, not 40:
   // the bar's height (--mk-nav-h) is its padding plus this.
   nav: 'h-9 px-4 text-prose font-medium gap-1.5 rounded-lg',
+  // claude.ai's composer controls row (measured 2026-12-12): 24px, 6px
+  // corners, 13px. The drawn button is 24px; an invisible 2px ring brings
+  // the hit area to the 28px tap minimum (DESIGN.md Tap targets).
+  xs: 'relative h-control-xs px-2 text-footnote font-[450] gap-1 rounded-md after:absolute after:-inset-0.5',
+  'icon-xs': 'relative size-control-xs p-0 font-medium rounded-md after:absolute after:-inset-0.5',
   'icon-sm': 'h-control w-control p-0 text-caption font-medium rounded-lg',
   'icon-md': 'h-9 w-9 p-0 font-medium rounded-lg',
   'icon-lg': 'h-control-lg w-control-lg p-0 font-medium rounded-lg',

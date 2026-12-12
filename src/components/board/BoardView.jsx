@@ -11,6 +11,7 @@ import { deriveGhosts } from '../../lib/moveGhosts'
 import Column from './Column'
 import Card from './Card'
 import BoardComposer from './composer/BoardComposer'
+import ComposerDock from './composer/ComposerDock'
 import SelectionMenu from './composer/SelectionMenu'
 import CardContextMenu from './composer/CardContextMenu'
 import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
@@ -211,7 +212,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
            scroll-padding matches that inner padding so a snapped column on
            mobile lands beside the title rather than under the padding — the
            previous scroll-pl-0 was correct only while the padding was 0. */
-        className="relative flex gap-8 sm:gap-5 overflow-x-auto flex-1 min-h-0 snap-x snap-mandatory sm:snap-none overscroll-x-contain -mx-4 sm:-mx-8 px-4 sm:px-8 scroll-pl-4 sm:scroll-pl-8"
+        className="relative flex gap-8 sm:gap-5 overflow-x-auto scrollbar-none flex-1 min-h-0 snap-x snap-mandatory sm:snap-none overscroll-x-contain -mx-4 sm:-mx-8 px-4 sm:px-8 scroll-pl-4 sm:scroll-pl-8"
       >
         {boardColumns.map((column) => (
           <Column
@@ -285,8 +286,9 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
       {/* The docked composer: in flow under the board, so cards scroll and
           cut off above it — nothing floats over them, nothing dims. It stays
           put while the inline card editor is open. Phones keep the bar
-          clear of the home indicator. */}
-      <div ref={composerRef} className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-6">
+          clear of the home indicator. ComposerDock adds the hover grab bar
+          that puts it away (and the handle that brings it back). */}
+      <ComposerDock dockRef={composerRef}>
         {/* Keyed by board: what is typed, mentioned or attached belongs to
             this board and never follows you to the next one. */}
         <BoardComposer
@@ -295,7 +297,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
           onOpenInstructions={onOpenInstructions}
           selectionSlot={<SelectionMenu boardId={boardId} />}
         />
-      </div>
+      </ComposerDock>
       </div>
 
       {/* Deliberately no drop animation: the 2026-07-28 motion pass tried

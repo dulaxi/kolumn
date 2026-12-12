@@ -119,14 +119,14 @@ src/
 │   ├── noteStore.js                # Private notes — no UI; kept because toolExecutor + notes table use it
 │   ├── notificationStore.js        # In-app notifications
 │   ├── templateStore.js            # Board/card templates
-│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins, composer `userTools` / `composerScope` / `composerMode`
+│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins, composer `userTools` / `composerScope` / `composerMode` / `composerHidden`
 │   ├── cardSelection.js            # Selected cards on the open board (composer selection menu, right-click menu)
 │   ├── composerMarks.js, composerContext.js   # Card marks (preview / working / answer) and the `@`-mentioned / dropped context cards
 │   └── selectors.js                # Cross-store derived selectors
 ├── components/
 │   ├── ui/                         # Design-system primitives — see Design System → Primitives
 │   │   ├── Avatar.jsx              # Initials avatar, hash-derived color, 4 sizes
-│   │   ├── Button.jsx              # 4 variants × 9 sizes, loading + asChild support
+│   │   ├── Button.jsx              # 4 variants × 11 sizes, loading + asChild support
 │   │   ├── Input.jsx               # Bordered field, leading-icon + error states
 │   │   ├── Modal.jsx               # Portal, focus trap, body scroll lock, stacked-modal aware
 │   │   ├── Popover.jsx             # Anchored overlay with click-outside + escape
@@ -233,7 +233,7 @@ rules they encoded live on in this file and the components themselves.)
 | Primitive  | API surface                                                       |
 |------------|-------------------------------------------------------------------|
 | `Avatar`   | `name`, `size` (xs/sm/md/lg), `ringed`, `ringColor`. Hash-derived color. |
-| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md — 28px, lg/xl — 40px, marketing cta/marketing/nav, icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
+| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (xs — 24px, the board composer's row; sm/md — 28px, lg/xl — 40px, marketing cta/marketing/nav, icon-{xs,sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
 | `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field / bordered — 36px white bordered field, pre-sign-in pages only), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |
 | `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `panelRole` (default `dialog`), `closeOnEscape`, `closeOnOutsideClick`. |
@@ -400,6 +400,6 @@ full schema — treat it as the source of truth.
 
 - Tailwind v4 uses `@theme {}` blocks in CSS — there is no `tailwind.config.js`.
 - `lucide-react` was removed; `@phosphor-icons/react` is the only icon library. Legacy lucide names persisted in DB are remapped at render time by `DynamicIcon`.
-- `settingsStore` is the only store that persists locally (sidebar, theme, font, composer `userTools` / `composerScope` / `composerMode`, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
+- `settingsStore` is the only store that persists locally (sidebar, theme, font, composer `userTools` / `composerScope` / `composerMode` / `composerHidden`, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
 - Realtime is wired but uses last-write-wins; expect transient flicker on simultaneous edits.
 - Sentry + PostHog are wired in production; check `src/utils/logger.js` before adding ad-hoc `console.error`.

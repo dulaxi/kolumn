@@ -347,7 +347,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           <MentionPanel groups={mention.groups} active={mention.active} onPick={mention.pick} onHover={mention.setActive} />
         )}
 
-        <div className="flex items-end gap-2 py-px">
+        <div className="flex items-end gap-2">
           <ComposerChips
             cards={ctx.chips}
             files={attached.files}
@@ -419,7 +419,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         </div>
       </div>
 
-      <div className="flex items-center gap-1 mt-1.5 min-w-0">
+      {/* Menus wrap their trigger in a block div; flex drops the inline baseline gap that lifted those buttons 1–2px off the row. */}
+      <div className="flex items-center gap-1 h-10 px-1.5 min-w-0 [&>div]:flex">
         <PlusMenu
           open={overlay === 'plus'}
           onOpenChange={openOverlay('plus')}
@@ -438,18 +439,18 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         <Tooltip content="Mention">
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Mention"
             disabled={Boolean(command) || running}
             onClick={startMention}
           >
-            <At size={20} />
+            <At size={16} />
           </Button>
         </Tooltip>
         <VoiceButton voice={voice} disabled={Boolean(command) || running} />
         {selectionSlot}
         {hint && (
-          <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{hint}</span>
+          <span className="min-w-0 truncate text-footnote text-[var(--text-secondary)]">{hint}</span>
         )}
         <div className="flex-1" />
         <ScopeModePickers

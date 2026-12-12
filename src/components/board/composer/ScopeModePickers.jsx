@@ -13,13 +13,13 @@ function Picker({ label, name, open, onOpenChange, disabled, children }) {
     <Menu open={open} onOpenChange={onOpenChange} placement="top-end" panel={children} panelClassName="w-[320px]">
       <Button
         variant="ghost"
-        size="sm"
+        size="xs"
         aria-label={`${name}: ${label}`}
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={disabled}
         onClick={() => onOpenChange(!open)}
-        className="px-2 gap-1 shrink-0 max-w-[9rem] whitespace-nowrap"
+        className="shrink-0 max-w-[9rem] whitespace-nowrap"
       >
         <span className="truncate">{label}</span>
         <CaretDown size={16} aria-hidden="true" className="shrink-0 opacity-60" />
