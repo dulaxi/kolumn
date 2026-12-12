@@ -65,12 +65,13 @@ describe('TutorialsPage (hub)', () => {
 })
 
 describe('TutorialPage (article)', () => {
-  test('the pill tutorial renders its full body, matching QuickAddBar behavior', () => {
+  test('the pill tutorial renders its full body, matching the board composer', () => {
     renderRoute('/tutorials/list-to-cards-with-the-pill', '/tutorials/:slug', TutorialPage)
     expect(screen.getByRole('heading', { level: 1, name: /turn a list into cards with the pill/i })).toBeInTheDocument()
-    expect(screen.getByText(/type a task or paste notes/i)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /step 1 — paste a list, one item per line/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /step 3 — or just say what you want/i })).toBeInTheDocument()
+    expect(screen.getByText(/add a card, or ask kolumn/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /step 1 — type a task and press enter/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /step 3 — or ask kolumn/i })).toBeInTheDocument()
+    expect(screen.getByText(/⌘J/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /limits worth knowing/i })).toBeInTheDocument()
     expect(screen.getByText(/20 messages a day/i)).toBeInTheDocument()
   })

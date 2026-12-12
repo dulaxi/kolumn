@@ -291,9 +291,6 @@ html, body {
   --shadow-settings: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
   /* The dim behind a modal (pick 24): 40% black, both themes. */
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
-  /* QuickAdd's lighter dim (owner pick 3, 2026-12-10): 10% black, both
-     themes — the cards being typed land on the board behind it. */
-  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   /* Menu separator (pick 20): 10% ink. */
   --border-divider: rgba(27, 27, 24, 0.10);
   --overlay-ring: inset 0 0 0 1px rgba(27, 27, 24, 0.08);
@@ -424,7 +421,6 @@ html, body {
   --shadow-dialog: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --shadow-settings: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24);
   --overlay-backdrop: rgba(0, 0, 0, 0.40);
-  --overlay-scrim-soft: rgba(0, 0, 0, 0.10);
   --border-divider: rgba(240, 237, 232, 0.10);
   --surface-page: #1C1B19;
   --surface-board: #1C1B19;
@@ -724,8 +720,8 @@ html, body {
 /* Modal enter/exit — applied by the Modal primitive via data attributes.
    The panel rule targets the backdrop's layout children through the
    display:contents wrapper ([role] = the dialog wrapper), so consumers
-   need zero markup changes. QuickAddBar opts out via animated={false}
-   (no data-animated attribute) to keep its bespoke pill-bounce. */
+   need zero markup changes. A Modal with bespoke motion opts out via
+   animated={false} (no data-animated attribute), as IconPicker's sheet does. */
 @keyframes fadeOut {
   from { opacity: 1; }
   to { opacity: 0; }
@@ -888,19 +884,6 @@ html, body {
   color: transparent;
 }
 
-
-/* AI Quick Add pill bounce animations */
-@keyframes pill-bounce-in {
-  0% { transform: scale(0.3); opacity: 0; }
-  60% { transform: scale(1.04); opacity: 1; }
-  100% { transform: scale(1); }
-}
-@keyframes pill-bounce-out {
-  0% { transform: scale(1); opacity: 1; }
-  40% { transform: scale(1.03); opacity: 1; }
-  100% { transform: scale(0.3); opacity: 0; }
-}
-
 /* AI skeleton block shimmer (used by AICardSkeleton during AI tool execution) */
 @keyframes ai-card-shimmer {
   0% { background-position: -200% 0; }
@@ -1038,7 +1021,7 @@ html, body {
     .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
     .animate-nav-sheet, .animate-nav-row,
     .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
-    .ai-skeleton-block, [class*="pill-bounce"],
+    .ai-skeleton-block,
     .animate-skeleton, .animate-greeting-in, .animate-shake,
     [data-modal-backdrop][data-animated],
     [data-modal-backdrop][data-animated] > [role] > *
@@ -1055,7 +1038,7 @@ html, body {
   .toast-pulse-dot, .audio-bar, .btn-wave > span, .typing-wave > span,
   .animate-nav-sheet, .animate-nav-row,
   .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
-  .ai-skeleton-block, [class*="pill-bounce"],
+  .ai-skeleton-block,
   .animate-skeleton, .animate-greeting-in, .animate-shake,
   [data-modal-backdrop][data-animated],
   [data-modal-backdrop][data-animated] > [role] > *

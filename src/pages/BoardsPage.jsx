@@ -192,6 +192,7 @@ export default function BoardsPage() {
         ) : activeBoardId && activeBoardId !== '__all__' ? (
           <BoardView
             boardId={activeBoardId}
+            onOpenInstructions={() => setPanelOpen(true)}
             onCardClick={handleCardClick}
             onCreateCard={handleCreateCard}
             inlineCardId={inlineCardId}

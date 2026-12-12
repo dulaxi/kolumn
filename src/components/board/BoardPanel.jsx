@@ -28,9 +28,9 @@ const SHRINK_IN = {
 
 const HAIRLINE = 'shadow-[inset_0_-1px_0_var(--border-default)]'
 
-// Floats over the board's right edge, from the board's top to just above the
-// fixed composer (QuickAddBar: 48px tall, 24px off the bottom on lg). The
-// board keeps its full width underneath.
+// Floats over the board's right edge, from the board's top to 96px off the
+// bottom — about where the docked board composer (composer/BoardComposer,
+// in flow under the board) begins. The board keeps its full width underneath.
 const SHELL =
   'absolute right-4 top-0 bottom-24 z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-2xl ' +
   'bg-[var(--surface-popover)] border border-[var(--border-default)] shadow-[var(--shadow-overlay)]'

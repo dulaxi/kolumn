@@ -17,13 +17,12 @@ describe('composer style', () => {
     expect(COMPOSER_TEXT).toContain('leading-[21px]')
   })
 
-  it('is the only composer styling in ChatInput and QuickAddBar', () => {
-    for (const f of ['components/chat/ChatInput.jsx', 'components/board/QuickAddBar.jsx']) {
-      const s = src(f)
-      expect(s).toContain('COMPOSER_SHELL')
-      expect(s).not.toMatch(/rounded-\[20px\]|rgba\(224,219,213|chat-input-shadow-(hover|focus)/)
+  it('is the only composer styling in ChatInput and the board composer', () => {
+    expect(src('components/chat/ChatInput.jsx')).toContain('COMPOSER_SHELL')
+    expect(src('components/board/composer/BoardComposer.jsx')).toContain('COMPOSER_BAR')
+    for (const f of ['components/chat/ChatInput.jsx', 'components/board/composer/BoardComposer.jsx']) {
+      expect(src(f)).not.toMatch(/rounded-\[20px\]|rgba\(224,219,213|chat-input-shadow-(hover|focus)/)
     }
-    expect(src('components/board/QuickAddBar.jsx')).toContain('COMPOSER_BAR')
   })
 
   it('has one shadow token, themed through --border-default', () => {

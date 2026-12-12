@@ -9,7 +9,6 @@ const PARKED = [
   /^components\/chat\//,
   /^pages\/ChatPage\.jsx$/,
   /^pages\/ChatListPage\.jsx$/,
-  /QuickAddBar\.jsx$/,
   /^lib\/(aiClient|pillAgentLoop|toolExecutor)\.js$/,
 ]
 

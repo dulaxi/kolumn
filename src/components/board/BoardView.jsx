@@ -10,7 +10,8 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { deriveGhosts } from '../../lib/moveGhosts'
 import Column from './Column'
 import Card from './Card'
-import QuickAddBar from './QuickAddBar'
+import BoardComposer from './composer/BoardComposer'
+import SelectionMenu from './composer/SelectionMenu'
 import CardContextMenu from './composer/CardContextMenu'
 import { useCardSelection } from '../../store/cardSelection'
 import PixelKlay from '../klay/PixelKlay'
@@ -18,7 +19,7 @@ import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
 import Button from '../ui/Button'
 
-export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
+export default function BoardView({ boardId, onOpenInstructions, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
   const [isAddingColumn, setIsAddingColumn] = useState(false)
   const [newColumnTitle, setNewColumnTitle] = useState('')
   const [addingColumn, setAddingColumn] = useState(false)
@@ -139,7 +140,6 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
 
   return (
     <DndContext {...dndContextProps}>
-      <QuickAddBar boardId={boardId} hidden={!!inlineCardId} />
       <CardContextMenu boardId={boardId} onOpenCard={onCardClick} />
       {/* Cards lazy-loading (first visit to this board this session): columns
           are real, cards are in flight — Klay grows over the empty card area
@@ -256,6 +256,16 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
             </button>
           )}
         </div>
+      </div>
+      {/* The docked composer: in flow under the board, so cards scroll and
+          cut off above it — nothing floats over them, nothing dims. It stays
+          put while the inline card editor is open. */}
+      <div className="shrink-0 px-4 pb-4 lg:pb-6">
+        <BoardComposer
+          boardId={boardId}
+          onOpenInstructions={onOpenInstructions}
+          selectionSlot={<SelectionMenu boardId={boardId} />}
+        />
       </div>
       </div>
 

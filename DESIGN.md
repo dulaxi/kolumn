@@ -143,7 +143,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 |---|---|---|
 | **6** | `rounded-md` | Chips, badges, tags, key chips, segmented-control thumb, checkboxes, the chat bubble's bottom-right tail (`rounded-br-md`), the landing transcript highlight |
 | **8** | `rounded-lg` | **Every `Button` size** (icon buttons too); inputs, menu items |
-| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner; QuickAdd preview |
+| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
 | **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers (`Popover`/`Menu`, workspace dropdown, label autocomplete) — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
 | **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone |
@@ -235,7 +235,6 @@ fill or border; use `--ink` / `--ink-soft`.
 | `--shadow-overlay` | `0 8px 24px` ink .12 + `0 2px 6px` .08 | `0 8px 24px` black .32 + `0 2px 6px` .20 | Menus, popovers, toasts |
 | `--overlay-ring` | inset 1px ink .08 | inset 1px white .05 | Edge of every floating surface (no outline) |
 | `--overlay-backdrop` | black .40 | black .40 | Dim behind a modal or sheet; no blur |
-| `--overlay-scrim-soft` | black .10 | black .10 | QuickAdd's lighter dim only: the cards being typed land on the board behind it (owner pick 3, 2026-12-10) |
 | `--chat-input-shadow` | `0 4px 20px` black .035 + 1px `--border-default` | same | Every composer, never changes on hover or focus |
 | `--focus-halo` | `0 0 6px 1px` blue .12 | same | Soft glow beside a focus edge |
 | `--focus-halo-danger` | `0 0 6px 1px` `#A42528` .22 | `0 0 6px 1px` `#F49090` .22 | Halo on an invalid field |
@@ -496,7 +495,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Small things on the scale:* colour swatches and skeleton lines are
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
-    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). The one exception is QuickAdd's composer, which dims 10% with `--overlay-scrim-soft` so the board it writes to stays readable (owner pick 3).
+    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). There is no exception: the docked board composer (2026-12-11) dims nothing, so QuickAdd's 10% `--overlay-scrim-soft` (owner pick 3) went with it.
   - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
     icon; the names are in an ordinary menu ("On this board now"), each
     with a 20px avatar in their picked colour (hash colour otherwise).
@@ -623,8 +622,7 @@ Anything else is drift.
 - **Modals:** 40% black backdrop, `--overlay-backdrop` (both themes; pick
   24, 2026-12-10, was 50%), **no backdrop blur**. `Modal`, the phone
   `Popover` sheet, `IconPicker`'s sheet and BoardsPage's loading fallback
-  all use it (pick 42); no `bg-black/*` backdrop remains (QuickAdd's 10%
-  scrim is the parked AI file's).
+  all use it (pick 42); no `bg-black/*` backdrop remains.
 - **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
   the control's edge (offset 0) plus `--focus-halo` (2026-12-09; was 2px, 4px
   off). `Input` focus is a
@@ -1502,9 +1500,7 @@ page types below).
     entry says why; clear them as their surfaces are touched.
   - **Landing motion is allow-listed** (`LandingPage`, `HeroAnimation`:
     art and demo timings, `motion` / `motion-js`); tokenise in the
-    marketing pass. So is QuickAddBar's (AI, parked: `duration-300`,
-    `duration-200` and its two arbitrary `pill-bounce` animations);
-    tokenise with the AI rework. The rest of the motion outside `ui/` is
+    marketing pass. The rest of the motion outside `ui/` is
     on named tokens since 2026-12-10 (Tokens → Motion).
   - **Px breakpoints sort before Tailwind's rem ones.** `nav-tablet` /
     `nav-desktop` are declared in px (834 / 1104), Tailwind's `sm` … `2xl`

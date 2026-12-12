@@ -19,12 +19,9 @@ const block = (sel) => {
 const tokenIn = (sel, name) => new RegExp(`${name}:\\s*([^;]+);`).exec(block(sel))?.[1].trim()
 
 describe('design-debt owner picks', () => {
-  test('3 · QuickAdd keeps its 10% dim as --overlay-scrim-soft, both themes', () => {
-    expect(tokenIn(':root, [data-theme="light"]', '--overlay-scrim-soft')).toBe('rgba(0, 0, 0, 0.10)')
-    expect(tokenIn('[data-theme="dark"]', '--overlay-scrim-soft')).toBe('rgba(0, 0, 0, 0.10)')
-    const qa = src('components/board/QuickAddBar.jsx')
-    expect(qa).toContain('backdropClassName={`bg-[var(--overlay-scrim-soft)] ')
-    expect(qa).not.toContain('bg-black/10')
+  test('3 · QuickAdd\'s 10% dim left with the pill: the docked composer dims nothing', () => {
+    expect(css).not.toContain('--overlay-scrim-soft')
+    expect(src('components/board/composer/BoardComposer.jsx')).not.toMatch(/overlay-scrim|backdrop/)
   })
 
   test('4 · landing art names tokens, not raw ink / black shadows', () => {
