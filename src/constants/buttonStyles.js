@@ -61,6 +61,13 @@ export const CARD_CHIP =
 // forced-colors mode.
 const FOCUS_OUTLINE =
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--border-focus)] focus-visible:shadow-[var(--focus-halo)]'
+// The same ring, drawn by a row on its own edge while its open button
+// (marked `data-row-open`, and `outline-none` itself) has keyboard focus.
+// For rows that hold other buttons and so can't be one button themselves
+// (a sidebar board row, a sidebar section heading).
+export const ROW_OPEN_RING =
+  'has-[[data-row-open]:focus-visible]:outline-1 has-[[data-row-open]:focus-visible]:outline-offset-0 ' +
+  'has-[[data-row-open]:focus-visible]:outline-[var(--border-focus)] has-[[data-row-open]:focus-visible]:shadow-[var(--focus-halo)]'
 // Hover-revealed controls (a row's delete, a chip's remove): hidden until the
 // row is hovered or the control has keyboard focus — and always shown where
 // the pointer is a finger, which can't hover (owner, 2026-12-12; audit

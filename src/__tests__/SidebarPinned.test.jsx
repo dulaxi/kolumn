@@ -14,7 +14,9 @@ const renderAt = (path) =>
     </MemoryRouter>,
   )
 
-const pinnedSection = () => screen.getByLabelText('Hide Pinned').parentElement
+// The section's toggle is a real button named for the section; its heading
+// row's parent is the section.
+const pinnedSection = () => screen.getByRole('button', { name: 'Pinned', expanded: true }).parentElement.parentElement
 
 beforeEach(() => {
   useAuthStore.setState({ user: { id: 'u1' }, profile: { tier: 'pro' } })
@@ -31,7 +33,7 @@ beforeEach(() => {
 describe('Sidebar Pinned section', () => {
   it('is hidden with no pins', () => {
     renderAt('/chat')
-    expect(screen.queryByLabelText('Hide Pinned')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Pinned' })).toBeNull()
   })
 
   it('lists a pinned project and a pinned board in pin order', () => {
@@ -59,7 +61,7 @@ describe('Sidebar Pinned section', () => {
     useProjectsStore.setState({ projects: { p1: { id: 'p1', name: 'Launch', archivedAt: 'x' } } })
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')
-    expect(screen.queryByLabelText('Hide Pinned')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Pinned' })).toBeNull()
   })
 
   it('the page of a pinned but archived project selects the Projects nav', () => {
@@ -92,5 +94,29 @@ describe('Sidebar Pinned section', () => {
     renderAt('/chat')
     fireEvent.click(screen.getByLabelText('Unpin Launch'))
     expect(useSettingsStore.getState().pins).toEqual([])
+  })
+})
+
+// Audit A26/A27: a section heading is a real toggle button named for the
+// section, with aria-expanded carrying the state; the plus and menu are its
+// siblings, not children of a role="button".
+describe('Sidebar section heading', () => {
+  it('toggles from the keyboard and names itself by section', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    useSettingsStore.setState({ pins: [{ kind: 'board', id: 'b1' }] })
+    renderAt('/chat')
+    const toggle = screen.getByRole('button', { name: 'Pinned' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    toggle.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Pinned' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps the plus button outside the toggle', () => {
+    renderAt('/chat')
+    const toggle = screen.getByRole('button', { name: 'Boards' })
+    const plus = screen.getByRole('button', { name: 'New board' })
+    expect(toggle.contains(plus)).toBe(false)
+    expect(toggle.closest('[role="button"]')).toBeNull()
   })
 })

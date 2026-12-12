@@ -3,7 +3,7 @@ import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
-import { SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST, HOVER_REVEAL } from '../../constants/buttonStyles'
+import { SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST, HOVER_REVEAL, ROW_OPEN_RING } from '../../constants/buttonStyles'
 
 /**
  * Single board row used inside the sidebar lists.
@@ -53,9 +53,15 @@ export default function SidebarBoardItem({
   )
 
   return (
+    // The row itself takes the mouse click anywhere on it; the keyboard
+    // reaches the board through the name button below (a real <button>, so
+    // the row's icon / delete buttons aren't nested inside another button).
+    // That button's click bubbles here, so Enter and Space open the board.
+    // The row draws the button's focus ring on its own edge (FOCUS_OUTLINE),
+    // like the board card does for its open button.
     <div
       onClick={() => onSelect?.(board.id)}
-      className={`${SIDEBAR_ROW} justify-between pl-2 pr-1 group cursor-pointer relative ${
+      className={`${SIDEBAR_ROW} justify-between pl-2 pr-1 group cursor-pointer relative ${ROW_OPEN_RING} ${
         active ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_REST
       }`}
     >
@@ -95,6 +101,7 @@ export default function SidebarBoardItem({
             }}
             onBlur={onCommitRename}
             onClick={(e) => e.stopPropagation()}
+            aria-label="Board name"
             className="flex-1 text-body bg-[var(--surface-card)] border border-[var(--border-default)] rounded-md px-1.5 py-0.5 focus:outline-none focus:border-[var(--border-focus)] min-w-0"
           />
         ) : (
@@ -105,8 +112,23 @@ export default function SidebarBoardItem({
              short one's box IS its text.
 
              The inner span stays content-sized so double-click-to-rename
-             targets the name rather than the empty space beside it. */
-          <span className="flex-1 min-w-0 fade-out-right">
+             targets the name rather than the empty space beside it.
+
+             The wrapper is the row's keyboard target: no click handler of its
+             own (its click bubbles to the row), aria-current on the open
+             board, F2 renames where double-click does. */
+          <button
+            type="button"
+            data-row-open=""
+            aria-current={active ? 'page' : undefined}
+            onKeyDown={(e) => {
+              if (e.key === 'F2' && editable) {
+                e.preventDefault()
+                onStartRename?.(board)
+              }
+            }}
+            className="flex-1 min-w-0 fade-out-right text-left cursor-pointer outline-none"
+          >
             <span
               onDoubleClick={(e) => {
                 if (!editable) return
@@ -116,7 +138,7 @@ export default function SidebarBoardItem({
             >
               {board.name}
             </span>
-          </span>
+          </button>
         )}
       </span>
 

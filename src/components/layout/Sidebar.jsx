@@ -33,35 +33,42 @@ const SECTION_ICON_BTN = SIDEBAR_ICON_BTN
 import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
-import { ICON_BTN, SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
+import { ICON_BTN, SIDEBAR_ICON_BTN, ROW_OPEN_RING } from '../../constants/buttonStyles'
 
 function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, menu }) {
   // No Tooltip on the row itself: the hover-revealed "Show/Hide" text IS the
   // affordance, and a row-level tooltip would nest around the plus button's
   // tooltip (double bubble, mis-anchored over the full row width).
+  //
+  // The row takes the click anywhere on it; the keyboard and screen readers
+  // get a real toggle button (the label) with the plus and menu as its
+  // siblings, never nested inside a role="button". Its name is the section
+  // ("Boards") and aria-expanded says whether it is open — a name that
+  // flipped Show/Hide read as "Hide Boards, expanded". The button's click
+  // bubbles to the row, and the row draws its focus ring (ROW_OPEN_RING).
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-expanded={!collapsed}
-      aria-label={collapsed ? `Show ${label}` : `Hide ${label}`}
       onClick={onToggle}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle?.() }
-      }}
       // claude.ai section heading (2026-12-07): 12px, 10px indent; 28px tall
       // like claude.ai's (measured 2026-12-08). 2026-12-10 (pick 28): w520,
       // 60% ink, 20px line and 12px above, so groups get more air.
-      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px group/sec cursor-pointer select-none"
+      className={`flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px group/sec cursor-pointer select-none ${ROW_OPEN_RING}`}
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and
           dim even short labels. Two of this component's three call sites pass
           fixed strings ("Boards", "Shared with me") that never reach the fade;
           the third passes a workspace name, which can be any length. */}
-      <span className="text-caption leading-5 font-[520] text-[var(--text-section-label)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <button
+        type="button"
+        data-row-open=""
+        aria-expanded={!collapsed}
+        className="text-caption leading-5 font-[520] text-[var(--text-section-label)] flex-1 min-w-0 fade-out-right text-left cursor-pointer outline-none"
+      >
+        {label}
+      </button>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <span className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
+        <span aria-hidden="true" className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 group-has-[[data-row-open]:focus-visible]/sec:opacity-75 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
         </span>
 
