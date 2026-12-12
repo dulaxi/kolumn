@@ -21,6 +21,7 @@ import { useAppData } from '../../hooks/useAppData'
 import { useBoardStore } from '../../store/boardStore'
 import { resumeStep } from '../../lib/onboardingSteps'
 import OfflineBanner from './OfflineBanner'
+import SkipLink from '../marketing/SkipLink'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarShellError } from './SidebarFallback'
 
@@ -41,6 +42,10 @@ export default function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const toggleSidebar = useSettingsStore((s) => s.toggleSidebar)
+  // While the phone drawer is open the page behind it is inert: Tab stays
+  // in the drawer and screen readers don't wander behind it (audit A12).
+  const mobileMenuOpen = useSettingsStore((s) => s.mobileMenuOpen)
+  const drawerOpen = !isDesktop && mobileMenuOpen
 
   const [searchOpen, setSearchOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -158,6 +163,9 @@ export default function AppLayout() {
 
   return (
     <div className="h-screen flex flex-col bg-[var(--surface-board)] overflow-hidden">
+      {/* First tab stop on every page: past the sidebar to <main> (audit
+          A13). Visually hidden until it takes keyboard focus. */}
+      <SkipLink />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} initialSection={settingsSection} />
@@ -178,6 +186,7 @@ export default function AppLayout() {
       </InlineErrorBoundary>
       <WorkspaceSidebar />
       <div
+        inert={drawerOpen || undefined}
         className={`flex-1 min-h-0 flex flex-col transition-[margin] duration-(--dur-layout) ${
           isDesktop
             ? workspaceSidebarOpen
@@ -207,7 +216,10 @@ export default function AppLayout() {
         {/* Dashboard on phones: no bottom padding, or its sticky composer
             dock would stop 48px short of the screen edge (padding insets
             the sticky area). */}
-        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${basePath === '/dashboard' ? 'max-sm:pb-0' : ''} ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
+        {/* id + tabIndex -1: the skip link's target, and where focus goes
+            when a control on the page disappears with nothing to replace
+            it (FreePlanPill). outline-none: a whole page needs no ring. */}
+        <main id="main" tabIndex={-1} className={`outline-none flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${basePath === '/dashboard' ? 'max-sm:pb-0' : ''} ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
           {/* Migration banner */}
           {showMigration && (
             <InlineNotice variant="success" className="mb-4 justify-between">

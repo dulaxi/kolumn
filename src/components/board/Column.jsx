@@ -167,7 +167,9 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
     // the column never changes size, padding, or position. On phones the
     // column is full width (page padding aside) — one per screen, picked
     // from the tab row in BoardView.
-    <div className="flex flex-col w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] shrink-0 snap-start">
+    // A named region per column, so a screen reader can jump column to
+    // column (audit A13).
+    <div role="region" aria-label={column.title} className="flex flex-col w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] shrink-0 snap-start">
       {/* Header */}
       <div className="flex items-center justify-between px-0.5 pb-3">
         <div className="flex items-baseline gap-2">

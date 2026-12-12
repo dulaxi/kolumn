@@ -148,6 +148,35 @@ export default function Sidebar() {
     prevIsWide.current = isWide
   }, [isDesktop, isWide, workspaceSidebarOpen, setSidebarCollapsed])
 
+  // The phone drawer manages focus like a dialog (audit A12): opening it
+  // moves focus to its first control (the ✕), closing it returns focus to
+  // whatever opened it (the header's menu button). AppLayout makes the page
+  // behind it inert meanwhile. A mouse or finger open moves focus without a
+  // ring (programmatic focus after a pointer press isn't :focus-visible).
+  const asideRef = useRef(null)
+  const drawerOpen = !isDesktop && mobileMenuOpen
+  useEffect(() => {
+    if (!drawerOpen) return undefined
+    const opener = document.activeElement
+    const aside = asideRef.current
+    // The drawer's visibility transitions in, and it is still `hidden` on
+    // the first frame, where focus() is refused: retry a few frames.
+    let raf = 0
+    let tries = 0
+    const focusFirst = () => {
+      const target = aside?.querySelector('button, a[href], [tabindex]:not([tabindex="-1"])')
+      target?.focus()
+      if (target && document.activeElement !== target && ++tries < 10) raf = requestAnimationFrame(focusFirst)
+    }
+    raf = requestAnimationFrame(focusFirst)
+    return () => {
+      cancelAnimationFrame(raf)
+      const active = document.activeElement
+      const focusLeftWithDrawer = !active || active === document.body || aside?.contains(active)
+      if (focusLeftWithDrawer && opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
+  }, [drawerOpen])
+
   // While mobile drawer is open: lock body scroll + Escape closes
   useEffect(() => {
     if (isDesktop || !mobileMenuOpen) return
@@ -358,6 +387,8 @@ export default function Sidebar() {
         <div className="fixed inset-0 z-30" onClick={closeMobileMenu} aria-hidden="true" />
       )}
       <aside
+        ref={asideRef}
+        aria-label="Sidebar"
         className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
             ? `border-r border-[var(--border-default)] transition-[width] duration-(--dur-layout) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
@@ -394,7 +425,7 @@ export default function Sidebar() {
         </div>
 
         {/* Nav items */}
-        <nav className={`flex-1 pt-2 overflow-y-auto ${showCollapsed ? 'px-1' : 'px-2'}`}>
+        <nav aria-label="Primary" className={`flex-1 pt-2 overflow-y-auto ${showCollapsed ? 'px-1' : 'px-2'}`}>
           <SidebarNav
             collapsed={showCollapsed}
             isDesktop={isDesktop}

@@ -33,7 +33,12 @@ export default function FreePlanPill() {
         </Link>
         <button
           type="button"
-          onClick={() => setDismissed(true)}
+          onClick={() => {
+            setDismissed(true)
+            // The button unmounts with the pill; send focus to the page
+            // instead of letting it drop to <body> (audit A21).
+            document.getElementById('main')?.focus()
+          }}
           aria-label="Dismiss"
           className={`${SIDEBAR_ICON_BTN} -my-1`}
         >
