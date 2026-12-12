@@ -124,6 +124,11 @@ Class carries its own line height. Faces: `--font-sans` Inter Variable,
 | `text-mk-lead` | 20 / 1.6 | lead under a marketing heading |
 | `text-mk-copy` | 17 / 1.6 | marketing section and card copy |
 
+Letter-spacing: Tailwind's named steps (`tracking-tight` on headings, …)
+plus one token, `tracking-eyebrow` (`--tracking-eyebrow`, 0.08em): the
+marketing eyebrow only (owner pick 2026-12-12, marketing pass). No
+arbitrary `tracking-[…]` on a new surface.
+
 ### Font weights
 
 Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
@@ -134,8 +139,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 
 | Class | Use |
 |---|---|
-| `font-[300]` | Clash Grotesk light on a marketing h1 (FeaturePage) |
-| `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings |
+| `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings. Every marketing h1 (owner pick 2026-12-12, marketing pass: one h1 weight; FeaturePage's `font-[300]` and the `font-normal` h1s went) |
 | `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips |
 | `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
 | `font-[550]` | Settings-vocabulary section headings on full pages (Workspace, Upgrade) |
@@ -1383,6 +1387,31 @@ page types below).
   (35 → 52) on blog posts and tutorials. Help articles use `text-hero` (32; owner pick 2026-12-09, was 36).
 - **Space above the h1** on every page but the landing: `--hero-top`,
   120 → 156 below the nav. (The landing has its own hero.)
+- **Page tops (owner pick 2026-12-12, marketing pass).** Every page but the
+  landing opens with `MarketingHero` (`src/components/marketing/`), in one
+  of two shapes by page kind. *Centred*: product pages — pricing, features,
+  solutions, templates, compare, connectors and their detail pages.
+  *Left, one column*: resource and company pages — customers, blog,
+  tutorials, support, about, careers, security, status, changelog and their
+  detail pages (About and Careers lost their headline-left / copy-right
+  split). A left hero's `aside` (Customers' featured card, Changelog's
+  links) sits to the right from `lg` and under the copy below it; a centred
+  hero's `aside` (the plan grid, a feature demo, a solution's board) sits
+  under it. Order: label slot → h1 → lead (`text-mk-lead`, every index page
+  has one) → optional mono meta row (wraps) → `Button size="cta"` actions
+  (primary, then secondary) → optional mono caption note. Bottom padding
+  `--section-gap`. **One h1 weight everywhere: `font-heading font-[425]`**
+  (FeaturePage's 300 and the 400 h1s went); the size stays by page type.
+- **Eyebrow (owner pick 2026-12-12).** The label above an h1 or h2 is
+  `Eyebrow`: JetBrains Mono capitals, `text-caption`, `--text-secondary`,
+  `tracking-eyebrow`. Never a bordered chip. Every product index page has
+  one (Pricing, Features, Solutions, Templates, Compare, Connectors);
+  resource and company pages have none — their h1 or lead names the page.
+- **Detail-page breadcrumb (owner pick 2026-12-12).** A detail page's label
+  slot is the breadcrumb, "Section / Page", in mono caption with router
+  links: `MarketingCrumbs`, which is `ui/Breadcrumb` (now taking `to` for a
+  router `Link`) restyled — one implementation. It replaces the detail
+  page's eyebrow.
 - **Landing page** (picked A/B on the live page): the hero keeps its own
   design (headline, sign-in card, animation) inside `max-w-6xl` with
   `px-(--page-margin)`, so its edge lines up with the logo on phones and
@@ -1403,7 +1432,14 @@ page types below).
   (was 28 phone / 36; owner pick 2026-12-09) with 32 margin above (pick 46, was 34) and 18 below, h3 24/32, list items 10 apart, link
   underline offset 3, 640 column.
 - **Cards.** Content cards 24px corners, `p-6 sm:p-8`. Small tiles 16px,
-  `p-4`. Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
+  `p-4`. One content-card look on every index page (owner pick 2026-12-12,
+  marketing pass): `ContentCard` / `CONTENT_CARD` — 1px `--border-default`,
+  `--surface-card`; only a card that is a link hovers, to `--surface-raised`
+  on `--dur-hover-long`, with a trailing "label →" (Connectors' source cards
+  are not links: no hover). The divider-grid tiles on Solutions and Compare
+  became content cards. Card titles `font-heading font-[425] text-heading`
+  everywhere, company pages and `TemplateTile` included; card copy
+  `text-mk-copy` (small tiles keep their small print). Feature and closing-CTA panels 32px from `md`, `p-8 md:p-16`. Plan
   cards scale like claude.com's: radius 16.5 → 24, padding 24 → 32
   (`--plan-card-radius` / `--plan-card-pad`), 32px titles. The in-app plan
   picker uses claude.ai's plan card instead — see "Plan picker and Pro
@@ -1430,11 +1466,38 @@ page types below).
   (`#F1F0EE` / `#EBEAE8`), so what were cream bands are warm grey.
 - **Calls to action:** `Button size="cta"` — 40px, 17px w500 text, 24px
   sides. Every hero, plan card and closing band uses it.
+- **Page endings (owner pick 2026-12-12, marketing pass).** Every marketing
+  page but the landing ends with `ClosingCta`: a full-bleed `band`
+  (`--surface-raised`), centred, `py-(--section-gap)`, h2 `text-mk-section`,
+  one `text-mk-lead` line, a primary `Button size="cta"` and an optional
+  secondary one. It replaced Features' ink band (and its hand-rolled
+  inverse link), the outlined closing panels (Solutions, Compare), the
+  raised and sidebar-tinted strips, Pricing's reassurance strip, Templates'
+  "Don't see yours?" card and Support's "Didn't find it?" row.
+- **Detail-page endings (owner pick 2026-12-12).** A detail page ends FAQ
+  (band) → `RelatedSection` → `ClosingCta`. `RelatedSection`: h2
+  `text-page-title` in the heading face, left, then a `gap-6` grid from
+  `relatedGridCols(count)`; nothing renders when nothing is related.
+  Feature pages show the other feature; solutions the rest of their group;
+  comparisons the other two; templates "More like this".
+- **Shared section pieces (2026-12-12).** `MarketingSection` (page
+  container, `pb-(--section-gap)`; `band`; `padTop` for the section after a
+  band; anchors land under the nav with `scroll-mt-(--mk-nav-h)`),
+  `SectionHeading` (optional eyebrow, h2 `text-mk-section`, lead
+  `text-mk-lead`, centred or left), `FaqSection`, `PlanRow` / `PlanList`
+  (one 14rem plan-name column; 18rem went), `MarketingAction` (a `{ label,
+  to | href }` CTA as a `Button`). Never redefine `SECTION` / `H2` in a page.
 - **Pricing table:** cells 14px with 16px padding (12px, 16×8 on a phone);
   column headers 15px bold.
 - **FAQ** (`FaqItem`): 32px row padding (28 phone), 19px heading-font
   question, 17px answer, 0.5px divider, plus ↔ minus. The list is a 640px
-  column with no gap between rows.
+  column with no gap between rows. Plus / minus are regular weight (owner
+  pick 2026-12-12; was light) in `--text-secondary`, darkening to
+  `--text-primary` on row hover — the quieter of the two hovers, as on
+  claude.com.
+- **Compare table icons** (owner pick 2026-12-12): 16px, a filled check in
+  `--text-primary`, a regular minus in `--text-secondary`, each
+  `role="img"` with its label.
 - **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`; the bar is 68 / 84 / 88px (from 640 / 1104). `--mk-nav-h` mirrors it (Tokens); the sheet, scrim and sticky headers sit at `top-(--mk-nav-h)`. Change the padding and the token together.
 - **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
   group title, the other links dim while one is hovered (`.nav-menu-dim`),
@@ -1450,7 +1513,9 @@ page types below).
   full-bleed, without a wrapper. Used for the FAQ on pages that end with
   one, and the landing's demo and FAQ sections, so long pages alternate.
   A band section pads both ends (`py-(--section-gap)`), and so does the
-  section right after it.
+  section right after it. Two bands never touch (owner pick 2026-12-12): an
+  FAQ that comes straight before the closing band (Pricing, Templates,
+  Connectors) sits on the page surface instead.
 
 ---
 

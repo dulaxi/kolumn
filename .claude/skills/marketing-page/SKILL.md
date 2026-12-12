@@ -139,8 +139,14 @@ anything below. These are the marketing-specific highlights.
   enforcement pattern; copy it into every new page test.
 - **Radii**: `rounded-lg` (8px) for buttons/inputs; marketing content
   cards `rounded-3xl` (24px, `p-6 sm:p-8`), small tiles `rounded-2xl`
-  (16px, `p-4`), feature / closing-CTA panels `md:rounded-[2rem]` (32px,
-  `p-8 md:p-16`). Calls to action are `Button size="cta"`. See DESIGN.md §9.
+  (16px, `p-4`), feature panels `md:rounded-panel` (32px, `p-8 md:p-16`).
+  Calls to action are `Button size="cta"`. See DESIGN.md §9.
+- **Compose from the shared pieces** (`src/components/marketing/`, 2026-12-12):
+  `MarketingHero` (centred for product pages, `align="left"` for resource
+  and company pages; `eyebrow` on product index pages, `crumbs` on detail
+  pages), `MarketingSection` / `SectionHeading`, `ContentCard`,
+  `FaqSection`, `PlanRow`, `RelatedSection`, and every page ends with
+  `ClosingCta`. Never redefine a `SECTION` / `H2` constant in a page.
 - **Icons: Phosphor only** (`@phosphor-icons/react`).
 - **Headings**: `font-heading font-[425]` on every h1 and h2 (Clash
   Grotesk 425, not the default weight). Exactly one h1 per page. No

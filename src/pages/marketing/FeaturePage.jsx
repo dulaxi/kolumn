@@ -5,20 +5,22 @@ import {
   Plus, ArrowsLeftRight, PencilSimple, CheckCircle, ListChecks, Columns,
   Question, Clock, Users, Cards, Star, ShieldCheck, Check, ArrowUp,
 } from '@phosphor-icons/react'
-import Button from '../../components/ui/Button'
 import SegmentedControl from '../../components/ui/SegmentedControl'
 import { USER_BUBBLE } from '../../constants/chatStyles'
-import FaqItem from '../../components/marketing/FaqItem'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import MarketingSection, { SectionHeading } from '../../components/marketing/MarketingSection'
+import FaqSection from '../../components/marketing/FaqSection'
+import ContentCard from '../../components/marketing/ContentCard'
+import RelatedSection from '../../components/marketing/RelatedSection'
+import { PlanList } from '../../components/marketing/PlanRow'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import { FEATURE_PAGES } from '../../content/features'
 
 // One component renders every /features/<slug> detail page — see
 // docs/superpowers/specs/marketing/feature-page.md §3 for the template this
 // follows: Hero → How it works → Try it → What it can do → Plans → FAQ →
-// Sibling banner → Closing band. Section order and copy come entirely from
+// Related (the sibling feature) → Closing band. Section order and copy come entirely from
 // FEATURE_PAGES[slug]; unknown slugs never reach here (routes are literal per slug).
-
-const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight text-center'
 
 // Covers every `icon` value used across FEATURE_PAGES: the six-up grid
 // items and the sibling-banner icon (which reuses the hub's feature icons,
@@ -36,29 +38,25 @@ function GridIcon({ name, ...props }) {
 
 function Hero({ hero }) {
   return (
-    <section className={`${SECTION} pt-(--hero-top) pb-6 text-center`}>
-      <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption leading-[inherit] text-[var(--text-secondary)]">
-        {hero.tag}
-      </span>
-      <h1 className="font-heading font-[300] text-mk-title tracking-tight text-[var(--text-primary)] max-w-3xl mx-auto mb-5">
-        {hero.h1}
-      </h1>
-      <p className="text-mk-lead text-[var(--text-secondary)] max-w-[700px] mx-auto mb-8">
-        {hero.subhead}
-      </p>
-      <div className="flex flex-col items-center gap-3 mb-14">
-        <Button asChild size="cta">
-          <Link to={hero.cta.to}>{hero.cta.label}</Link>
-        </Button>
-        <p className="font-mono text-caption leading-[inherit] text-[var(--text-muted)]">
+    <MarketingHero
+      crumbs={[{ label: 'Features', to: '/features' }, { label: hero.tag }]}
+      size="title"
+      title={hero.h1}
+      lead={hero.subhead}
+      actions={[hero.cta]}
+      note={
+        <>
           {hero.availability}{' '}
-          <Link to={hero.availabilityLink.to} className="underline underline-offset-2 hover:text-[var(--text-secondary)]">
+          <Link
+            to={hero.availabilityLink.to}
+            className="underline underline-offset-2 hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)"
+          >
             {hero.availabilityLink.label} →
           </Link>
-        </p>
-      </div>
-      <HeroDemo demo={hero.demo} />
-    </section>
+        </>
+      }
+      aside={<HeroDemo demo={hero.demo} />}
+    />
   )
 }
 
@@ -106,9 +104,10 @@ function HeroDemo({ demo }) {
 }
 
 function HowItWorks({ rows }) {
+  if (!rows?.length) return null
   return (
-    <section className={`${SECTION} py-(--section-gap)`}>
-      <h2 className={`${H2} mb-14`}>How it works</h2>
+    <MarketingSection>
+      <SectionHeading title="How it works" />
       <div className="flex flex-col gap-14 max-w-3xl mx-auto">
         {rows.map((row, i) => (
           <div key={row.h3} className="grid sm:grid-cols-[3rem_1fr] gap-4 sm:gap-6">
@@ -122,7 +121,7 @@ function HowItWorks({ rows }) {
           </div>
         ))}
       </div>
-    </section>
+    </MarketingSection>
   )
 }
 
@@ -131,8 +130,8 @@ function TryIt({ tabs, slug }) {
   const tab = tabs?.find((t) => t.key === active) || tabs?.[0]
   if (!tab) return null
   return (
-    <section className={`${SECTION} pb-(--section-gap)`}>
-      <h2 className={`${H2} mb-8`}>Try it</h2>
+    <MarketingSection>
+      <SectionHeading title="Try it" className="mb-8" />
       <div className="flex justify-center mb-8">
         <SegmentedControl
           ariaLabel="Example prompts"
@@ -149,34 +148,34 @@ function TryIt({ tabs, slug }) {
             <div className={`${USER_BUBBLE} whitespace-pre-line`}>{tab.prompt}</div>
           </div>
         ) : (
-          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-body leading-[inherit] text-[var(--text-primary)] whitespace-pre-line shadow-[var(--shadow-raised)]">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 mb-8 font-mono text-body leading-[inherit] text-[var(--text-primary)] whitespace-pre-line">
             {tab.prompt}
           </div>
         )}
         <div className="grid sm:grid-cols-2 gap-4 sm:gap-8">
           <h3 className="font-heading font-[425] text-page-title text-[var(--text-primary)]">{tab.h3}</h3>
-          <p className="text-prose leading-6 text-[var(--text-secondary)]">{tab.body}</p>
+          <p className="text-mk-copy text-[var(--text-secondary)]">{tab.body}</p>
         </div>
       </div>
-    </section>
+    </MarketingSection>
   )
 }
 
 function WhatItCanDo({ grid }) {
   if (!grid?.length) return null
   return (
-    <section className={`${SECTION} pb-(--section-gap)`}>
-      <h2 className={`${H2} mb-12`}>What it can do</h2>
+    <MarketingSection>
+      <SectionHeading title="What it can do" />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-10 [&>*:not(:nth-child(3n+1))]:sm:border-l [&>*:not(:nth-child(3n+1))]:sm:border-[var(--border-subtle)] [&>*:not(:nth-child(3n+1))]:sm:pl-8">
         {grid.map((item) => (
           <div key={item.h3}>
             <GridIcon name={item.icon} size={24} weight="regular" className="text-[var(--text-secondary)] mb-3" />
             <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1.5">{item.h3}</h3>
-            <p className="text-prose leading-6 text-[var(--text-secondary)]">{item.body}</p>
+            <p className="text-mk-copy text-[var(--text-secondary)]">{item.body}</p>
           </div>
         ))}
       </div>
-    </section>
+    </MarketingSection>
   )
 }
 
@@ -184,88 +183,28 @@ function Plans({ plans }) {
   const rows = [plans?.free, plans?.pro].filter(Boolean)
   if (rows.length === 0) return null
   return (
-    <section className={`${SECTION} pb-(--section-gap)`}>
-      <h2 className={`${H2} mb-12`}>Plans</h2>
-      <div className="max-w-3xl mx-auto divide-y divide-[var(--border-subtle)]">
-        {rows.map((plan) => (
-          <div key={plan.name} className="py-6 grid sm:grid-cols-[18rem_1fr] gap-3 sm:gap-8 items-start">
-            <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] flex items-center gap-2">
-              <Check size={18} weight="bold" className="text-[var(--accent-lime-dark)]" />
-              {plan.name}
-            </h3>
-            <div>
-              <p className="text-prose leading-6 text-[var(--text-secondary)]">{plan.body}</p>
-              {plan.cta && (
-                <Button asChild size="marketing" className="mt-4">
-                  <Link to={plan.cta.to}>{plan.cta.label}</Link>
-                </Button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
+    <MarketingSection>
+      <SectionHeading title="Plans" />
+      <PlanList plans={rows} />
+    </MarketingSection>
   )
 }
 
-function Faq({ faq }) {
+// The other feature, as the page's related grid (DESIGN.md §9: every detail
+// page ends with its related grid, then the closing band).
+function Related({ sibling }) {
   return (
-    <section className={`${SECTION} band py-(--section-gap)`}>
-      <h2 className={`${H2} mb-12`}>Frequently asked questions</h2>
-      <div className="flex flex-col max-w-[40rem] mx-auto">
-        {faq.map((item, i) => (
-          <FaqItem
-            key={item.q}
-            question={item.q}
-            answer={item.link ? (
-              <>
-                {item.a}{' '}
-                <Link to={item.link.to} className="underline underline-offset-2">{item.link.label}</Link>
-              </>
-            ) : item.a}
-            index={i}
-          />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function SiblingBanner({ sibling }) {
-  if (!sibling) return null
-  return (
-    <section className={`${SECTION} py-(--section-gap)`}>
-      <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
-        <div className="flex-1 flex items-start gap-3">
-          <GridIcon name={sibling.icon} size={22} weight="regular" className="text-[var(--text-secondary)] shrink-0 mt-1" />
-          <div>
-            <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1">{sibling.h3}</h3>
-            <p className="text-mk-copy text-[var(--text-secondary)]">{sibling.body}</p>
-          </div>
-        </div>
-        <Button asChild variant="secondary" size="sm" className="shrink-0">
-          <Link to={sibling.cta.to}>{sibling.cta.label} →</Link>
-        </Button>
-      </div>
-    </section>
-  )
-}
-
-function ClosingBand({ closing }) {
-  return (
-    <section className="bg-[var(--color-ink)] py-(--section-gap) px-(--page-margin)">
-      <div className="max-w-2xl mx-auto text-center">
-        <h2 className="font-heading font-[425] text-mk-section text-[var(--text-on-ink)] tracking-tight mb-8">
-          {closing.h2}
-        </h2>
-        <Link
-          to={closing.cta.to}
-          className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-reading bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors duration-(--dur-hover-long)"
-        >
-          {closing.cta.label}
-        </Link>
-      </div>
-    </section>
+    <RelatedSection title="Related features" count={sibling ? 1 : 0} padTop>
+      {sibling && (
+        <ContentCard
+          to={sibling.cta.to}
+          icon={<GridIcon name={sibling.icon} size={24} />}
+          title={sibling.h3}
+          body={sibling.body}
+          linkLabel={sibling.cta.label}
+        />
+      )}
+    </RelatedSection>
   )
 }
 
@@ -283,9 +222,9 @@ export default function FeaturePage({ slug: slugProp }) {
       <TryIt tabs={page.tabs} slug={slug} />
       <WhatItCanDo grid={page.grid} />
       <Plans plans={page.plans} />
-      <Faq faq={page.faq} />
-      <SiblingBanner sibling={page.sibling} />
-      <ClosingBand closing={page.closing} />
+      <FaqSection items={page.faq} band />
+      <Related sibling={page.sibling} />
+      <ClosingCta title={page.closing.h2} lead={page.closing.lead} primary={page.closing.cta} />
     </>
   )
 }

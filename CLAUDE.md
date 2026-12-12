@@ -249,7 +249,7 @@ rules they encoded live on in this file and the components themselves.)
 | `Stack` / `Row` | `gap` (xs…xl = `--gap-*`), `as`. Column / centred row. |
 | `Tabs` | `value`, `onValueChange`, `items` (`[{value,label,count?}]`), `ariaLabel`. claude.ai underline tabs: 28px, 2px ink underline under the label; tablist, roving tabindex, ←/→ (wrap), Home/End. |
 | `Progress` | `value`, `max` (100), `tone` (neutral/warning/danger), `size` (sm 4px / md 8px), `label?` (13px secondary, becomes `aria-valuetext`). `role="progressbar"`; name it with `aria-label`. |
-| `Breadcrumb` | `items` (`[{label, href?, onClick?}]`), `trailing?` (the ⋯ menu). `nav` + `ol`; earlier crumbs secondary, "/" secondary, last crumb primary `aria-current="page"`. |
+| `Breadcrumb` | `items` (`[{label, to?, href?, onClick?}]` — `to` is a router `Link`), `trailing?` (the ⋯ menu). `nav` + `ol`; earlier crumbs secondary, "/" secondary, last crumb primary `aria-current="page"`. |
 | `CodeBlock` | `code`, `language?`. 12px-radius card, language + ghost copy button (Copy → Check for `COPY_FEEDBACK_MS`, error toast on failure), 13px mono body. Also exports `INLINE_CODE` (class string for inline `<code>`). |
 | `ScrollToLatest` | `visible`, `onClick`, `label` ('Jump to latest'). 36px round floating button, fades on overlay tokens (reduced-motion aware). Presentational: the caller observes scroll and positions it. |
 

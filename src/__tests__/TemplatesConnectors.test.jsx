@@ -93,8 +93,10 @@ describe('TemplatePage (detail)', () => {
 
   test('"Use this template" links to plain /onboarding, not a ?template= URL', () => {
     renderTemplate('job-hunt')
-    const cta = screen.getByRole('link', { name: /use this template/i })
-    expect(cta).toHaveAttribute('href', '/onboarding')
+    // The hero and the closing band both carry it; every one is plain.
+    const ctas = screen.getAllByRole('link', { name: /use this template/i })
+    expect(ctas.length).toBeGreaterThan(0)
+    for (const cta of ctas) expect(cta).toHaveAttribute('href', '/onboarding')
   })
 
   test('unknown slug shows a not-found state instead of crashing', () => {

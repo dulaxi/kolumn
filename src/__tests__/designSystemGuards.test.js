@@ -140,7 +140,7 @@ const GUARDS = [
   {
     rule: 'weight',
     find: findWeights,
-    allowed: 'font-[425] font-[450] !font-[450] font-[520] font-[550] font-[300] font-medium font-semibold font-[var(--w)] font-heading',
+    allowed: 'font-[425] font-[450] !font-[450] font-[520] font-[550] font-medium font-semibold font-[var(--w)] font-heading',
     rejected: 'font-[460] !font-[400] hover:font-[600]',
     expected: ['font-[460]', 'font-[400]', 'font-[600]'],
   },
