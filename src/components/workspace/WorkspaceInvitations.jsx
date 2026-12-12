@@ -54,6 +54,7 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
           value={email}
           onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError('') }}
           placeholder="teammate@example.com"
+          aria-label="Invite by email"
           leadingIcon={<Envelope size={16} />}
           wrapperClassName="flex-1"
           error={!!emailError}

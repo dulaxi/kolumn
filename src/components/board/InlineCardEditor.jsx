@@ -266,6 +266,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Task name"
+              aria-label="Task name"
               className="flex-1 min-w-0 text-body font-[450] text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
             />
             {/* Priority check circle — cycles priority on click */}
@@ -322,6 +323,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Add a description…"
+        aria-label="Description"
         rows={1}
         className="text-footnote leading-[18px] text-[var(--text-secondary)] overflow-hidden"
       />

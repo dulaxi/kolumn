@@ -168,6 +168,7 @@ export default function WorkspaceDropdown({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search workspaces"
+            aria-label="Search workspaces"
             className="flex-1 text-body bg-transparent border-none focus:outline-none placeholder-[var(--text-muted)] text-[var(--text-primary)]"
           />
         </div>

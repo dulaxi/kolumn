@@ -85,6 +85,7 @@ export default function WorkspaceHeader({
                 if (e.key === 'Escape') setEditingName(false)
               }}
               maxLength={64}
+              aria-label="Workspace name"
               className="font-heading font-[425] text-page-title text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)] min-w-0 flex-1"
             />
           ) : (

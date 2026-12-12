@@ -202,6 +202,7 @@ export default function BoardShareModal({ board, onClose }) {
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setError('') }}
                 placeholder="Invite by email..."
+                aria-label="Invite by email"
                 variant="filled"
                 leadingIcon={<Envelope className="w-4 h-4" />}
                 error={!!error}

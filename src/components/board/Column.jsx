@@ -178,6 +178,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={handleRenameKeyDown}
               onBlur={handleRename}
+              aria-label="Section name"
               className="flex-1 min-w-0 mr-2 text-body font-semibold px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)]"
             />
           ) : (
@@ -382,6 +383,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               }}
               autoFocus
               placeholder="No limit"
+              aria-label="WIP limit"
               variant="filled"
               className="mb-6"
             />

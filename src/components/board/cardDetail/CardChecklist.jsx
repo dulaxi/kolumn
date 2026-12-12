@@ -122,6 +122,7 @@ export default function CardChecklist({ checklist, setChecklist, scheduleSave })
           // is a no-op when the input is empty so it's safe to call.
           onBlur={handleAdd}
           placeholder="Add an item"
+          aria-label="New checklist item"
           className="flex-1 min-w-0 text-body text-[var(--text-primary)] bg-transparent focus:outline-none placeholder-[var(--text-faint)]"
         />
       </div>
