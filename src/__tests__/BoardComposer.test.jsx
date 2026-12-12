@@ -1,0 +1,203 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
+
+vi.mock('../lib/pillAgentLoop', () => ({ runPillLoop: vi.fn() }))
+vi.mock('../utils/toast', () => ({
+  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}))
+
+import BoardComposer from '../components/board/composer/BoardComposer'
+import { runPillLoop } from '../lib/pillAgentLoop'
+import { showToast } from '../utils/toast'
+import { useBoardStore } from '../store/boardStore'
+import { useAuthStore } from '../store/authStore'
+import { useCardSelection } from '../store/cardSelection'
+import { isMacPlatform } from '../hooks/useKeyboardShortcuts'
+
+const addCard = vi.fn()
+
+const mod = () => (isMacPlatform() ? { metaKey: true } : { ctrlKey: true })
+const bar = () => screen.getByRole('textbox')
+const type = (text) => fireEvent.change(bar(), { target: { value: text } })
+const enter = (extra = {}) => fireEvent.keyDown(bar(), { key: 'Enter', ...extra })
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 11, 10, 0))
+  addCard.mockReset()
+  runPillLoop.mockReset()
+  Object.values(showToast).forEach((f) => f.mockReset())
+  useAuthStore.setState({ markOnboardingStep: vi.fn() })
+  useCardSelection.setState({ boardId: null, ids: [] })
+  useBoardStore.setState({
+    boards: { b1: { id: 'b1', name: 'Launch' } },
+    columns: {
+      done: { id: 'done', board_id: 'b1', title: 'Done', position: 1 },
+      todo: { id: 'todo', board_id: 'b1', title: 'To do', position: 0 },
+      other: { id: 'other', board_id: 'b2', title: 'Elsewhere', position: -1 },
+    },
+    cards: {},
+    labels: {},
+    addCard,
+  })
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+describe('BoardComposer quick add', () => {
+  it('reads a card with a date and a label, then adds it to the first column', async () => {
+    render(<BoardComposer boardId="b1" />)
+    type('Call Sam tomorrow #urgent')
+    expect(screen.getByText('New card in To do · Sat, Dec 12 · urgent')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add card' })).toBeInTheDocument()
+    await act(async () => { enter() })
+    expect(addCard).toHaveBeenCalledWith('b1', 'todo', { title: 'Call Sam', dueDate: '2026-12-12', labelSpecs: ['urgent'] })
+    expect(bar().value).toBe('')
+    expect(showToast.success).toHaveBeenCalledWith('Added to To do')
+  })
+
+  it('paints the date and label blue in the mirror', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('Call Sam tomorrow #urgent')
+    const mirror = document.querySelector('[data-composer-highlight]')
+    const blue = [...mirror.querySelectorAll('span')].map((s) => s.textContent)
+    expect(blue).toEqual(['tomorrow', '#urgent'])
+  })
+
+  it('adds one card per comma part', async () => {
+    render(<BoardComposer boardId="b1" />)
+    type('milk, eggs')
+    expect(screen.getByText('2 new cards in To do')).toBeInTheDocument()
+    await act(async () => { enter() })
+    expect(addCard).toHaveBeenCalledTimes(2)
+    expect(addCard).toHaveBeenNthCalledWith(1, 'b1', 'todo', { title: 'milk', dueDate: null, labelSpecs: [] })
+    expect(addCard).toHaveBeenNthCalledWith(2, 'b1', 'todo', { title: 'eggs', dueDate: null, labelSpecs: [] })
+    expect(showToast.success).toHaveBeenCalledWith('Added 2 cards to To do')
+  })
+
+  it('uses the board label’s own text', async () => {
+    useBoardStore.setState({ labels: { l1: { id: 'l1', board_id: 'b1', text: 'Urgent', color: 'red' } } })
+    render(<BoardComposer boardId="b1" />)
+    type('Fix it #urgent')
+    await act(async () => { enter() })
+    expect(addCard).toHaveBeenCalledWith('b1', 'todo', { title: 'Fix it', dueDate: null, labelSpecs: ['Urgent'] })
+  })
+
+  it('does nothing on blank text', async () => {
+    render(<BoardComposer boardId="b1" />)
+    type('   ')
+    await act(async () => { enter() })
+    expect(addCard).not.toHaveBeenCalled()
+    expect(runPillLoop).not.toHaveBeenCalled()
+  })
+
+  it('keeps the text and says so when the board has no columns', async () => {
+    useBoardStore.setState({ columns: {} })
+    render(<BoardComposer boardId="b1" />)
+    type('Buy milk')
+    await act(async () => { enter() })
+    expect(addCard).not.toHaveBeenCalled()
+    expect(showToast.error).toHaveBeenCalledWith('Add a section first')
+    expect(bar().value).toBe('Buy milk')
+  })
+
+  it('shows a disabled ghost send button when empty', () => {
+    render(<BoardComposer boardId="b1" />)
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+  })
+})
+
+describe('BoardComposer asking Kolumn', () => {
+  it('sends a question through the pill loop once and toasts the answer', async () => {
+    let resolve
+    runPillLoop.mockImplementation(() => new Promise((r) => { resolve = r }))
+    render(<BoardComposer boardId="b1" />)
+    type('what is overdue?')
+    expect(screen.getByText('Ask Kolumn')).toBeInTheDocument()
+    await act(async () => { enter() })
+    await act(async () => { enter() })
+    expect(runPillLoop).toHaveBeenCalledTimes(1)
+    expect(runPillLoop.mock.calls[0][0]).toEqual({ text: 'what is overdue?', boardId: 'b1', boardName: 'Launch', today: '2026-12-11' })
+    expect(useAuthStore.getState().markOnboardingStep).toHaveBeenCalledWith('ai')
+    expect(bar()).toHaveAttribute('readonly')
+    await act(async () => { resolve({ finalText: '2 cards', rows: [] }) })
+    expect(showToast.info).toHaveBeenCalledWith('2 cards')
+    expect(bar()).not.toHaveAttribute('readonly')
+  })
+
+  it('⌘↵ flips a card into a question', async () => {
+    runPillLoop.mockResolvedValue({ finalText: '', rows: [] })
+    render(<BoardComposer boardId="b1" />)
+    type('Buy milk')
+    await act(async () => { enter(mod()) })
+    expect(runPillLoop).toHaveBeenCalledTimes(1)
+    expect(addCard).not.toHaveBeenCalled()
+    expect(showToast.success).toHaveBeenCalledWith('Done')
+  })
+
+  it('adds the daily-limit upgrade hint to an error', async () => {
+    runPillLoop.mockResolvedValue({ error: 'You hit your daily limit.' })
+    render(<BoardComposer boardId="b1" />)
+    type('sort by due date')
+    await act(async () => { enter() })
+    expect(showToast.error).toHaveBeenCalledWith('You hit your daily limit. Upgrade from Settings → Plan.')
+  })
+
+  it('names the selected cards', async () => {
+    runPillLoop.mockResolvedValue({ finalText: 'ok', rows: [] })
+    useBoardStore.setState({
+      cards: {
+        c1: { id: 'c1', board_id: 'b1', column_id: 'todo', title: 'Alpha' },
+        c2: { id: 'c2', board_id: 'b1', column_id: 'todo', title: 'Beta' },
+      },
+    })
+    useCardSelection.setState({ boardId: 'b1', ids: ['c1', 'c2'] })
+    render(<BoardComposer boardId="b1" />)
+    expect(bar()).toHaveAttribute('placeholder', 'Ask about these 2 cards')
+    type('which is late?')
+    await act(async () => { enter() })
+    expect(runPillLoop.mock.calls[0][0].text).toBe('About these cards: "Alpha", "Beta". which is late?')
+  })
+})
+
+describe('BoardComposer chrome', () => {
+  it('↑ in an empty bar lists what was sent this session', async () => {
+    render(<BoardComposer boardId="b1" />)
+    type('Buy milk')
+    await act(async () => { enter() })
+    type('')
+    fireEvent.keyDown(bar(), { key: 'ArrowUp' })
+    const item = screen.getByRole('menuitem', { name: 'Buy milk' })
+    fireEvent.click(item)
+    expect(bar().value).toBe('Buy milk')
+  })
+
+  it('+ opens Board instructions', () => {
+    const onOpenInstructions = vi.fn()
+    render(<BoardComposer boardId="b1" onOpenInstructions={onOpenInstructions} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add to the board' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Board instructions/ }))
+    expect(onOpenInstructions).toHaveBeenCalledTimes(1)
+  })
+
+  it('⌘J focuses the bar from anywhere', () => {
+    render(<BoardComposer boardId="b1" />)
+    fireEvent.keyDown(document.body, { key: 'j', ...mod() })
+    expect(document.activeElement).toBe(bar())
+  })
+
+  it('shows the ⌘J hint only while empty and unfocused', () => {
+    render(<BoardComposer boardId="b1" />)
+    const key = isMacPlatform() ? '⌘' : 'Ctrl'
+    expect(screen.getByText(key)).toBeInTheDocument()
+    fireEvent.focus(bar())
+    expect(screen.queryByText(key)).toBeNull()
+  })
+
+  it('renders the selection slot in the row', () => {
+    render(<BoardComposer boardId="b1" selectionSlot={<span>2 cards</span>} />)
+    expect(screen.getByText('2 cards')).toBeInTheDocument()
+  })
+})
