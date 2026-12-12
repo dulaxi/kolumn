@@ -7,7 +7,7 @@ import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
-import Textarea from '../ui/Textarea'
+import ColorSwatches from '../ui/ColorSwatches'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
@@ -19,13 +19,12 @@ import { ICON_BTN } from '../../constants/buttonStyles'
  * glyph is rendered everywhere a workspace icon would appear, colored
  * via resolveWorkspaceColor(workspace).
  */
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+const COLOR_OPTIONS = WORKSPACE_COLORS.map((c) => ({ value: c.name, color: c.hex, label: cap(c.name), tooltip: cap(c.name) }))
+
 export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
   const createWorkspace = useWorkspacesStore((s) => s.createWorkspace)
   const [name, setName] = useState('')
-  // NOTE: description is captured but not persisted yet — createWorkspace's
-  // signature is (name, icon). To actually save it, add a `description`
-  // column to the workspaces table and thread it through the store action.
-  const [description, setDescription] = useState('')
   const [color, setColor] = useState(WORKSPACE_COLORS[0].name)
   const [submitting, setSubmitting] = useState(false)
   const [nameError, setNameError] = useState('')
@@ -34,7 +33,6 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
   useEffect(() => {
     if (open) {
       setName('')
-      setDescription('')
       setColor(WORKSPACE_COLORS[0].name)
       setNameError('')
       setSubmitting(false)
@@ -117,56 +115,19 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
           <FieldError>{nameError}</FieldError>
         </div>
 
-        {/* Description — the filled Textarea, growing to 124px then
-            scrolling. UI-only for now; not persisted (createWorkspace
-            doesn't take it). */}
-        <div className="flex flex-col gap-1 mt-3">
-          <label htmlFor="ws-desc" className="text-body font-medium text-[var(--text-secondary)]">
-            Description <span className="text-[var(--text-faint)] font-normal">(optional)</span>
-          </label>
-          <Textarea
-            id="ws-desc"
-            variant="filled"
-            autoGrow
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-            maxLength={500}
-            placeholder="What this workspace is for. Who's in it. What gets worked on here."
-            className="max-h-[124px] overflow-y-auto"
-          />
-        </div>
+        {/* No Description field: workspaces have no column for one, and a
+            field that saves nothing misleads (audit DS19, owner 2026-12-12). */}
 
-        {/* Color picker — 2 rows × 5 cols, exact Anthropic palette */}
+        {/* Colour — the shared swatch look (audit DS18). */}
         <div className="flex flex-col gap-2 mt-4">
-          <label className="text-body font-medium text-[var(--text-secondary)]">Color</label>
-          <div
-            role="radiogroup"
-            aria-label="Workspace color"
-            className="grid grid-cols-7 grid-rows-2 gap-2 w-fit"
-          >
-            {WORKSPACE_COLORS.map((c) => {
-              const selected = c.name === color
-              return (
-                <button
-                  key={c.name}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={c.name.charAt(0).toUpperCase() + c.name.slice(1)}
-                  onClick={() => setColor(c.name)}
-                  style={{ background: c.hex }}
-                  // Same round swatch as the header's colour picker; the ring
-                  // offsets against the dialog's own card surface.
-                  className={`w-8 h-8 rounded-full cursor-pointer transition ${
-                    selected
-                      ? 'ring-2 ring-[var(--ink)] ring-offset-2 ring-offset-[var(--surface-card)]'
-                      : 'hover:opacity-75'
-                  }`}
-                />
-              )
-            })}
-          </div>
+          <span className="text-body font-medium text-[var(--text-secondary)]">Color</span>
+          <ColorSwatches
+            ariaLabel="Workspace color"
+            options={COLOR_OPTIONS}
+            value={color}
+            onChange={setColor}
+            className="grid grid-cols-7 gap-2 w-fit"
+          />
         </div>
 
         {/* Footer */}

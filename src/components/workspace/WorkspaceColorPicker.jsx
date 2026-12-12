@@ -1,28 +1,17 @@
 import { WORKSPACE_COLORS } from '../../constants/colors'
-import Tooltip from '../ui/Tooltip'
+import ColorSwatches from '../ui/ColorSwatches'
 
+const OPTIONS = WORKSPACE_COLORS.map((c) => ({ value: c.name, color: c.hex, label: c.name, tooltip: c.name }))
+
+// The workspace header's colour popover: the shared swatch look (DS18).
 export default function WorkspaceColorPicker({ value, onChange }) {
   return (
-    <div className="grid grid-cols-7 gap-2 p-1">
-      {WORKSPACE_COLORS.map((c) => {
-        const selected = c.name === value
-        return (
-          <Tooltip key={c.name} content={c.name}>
-            <button
-              type="button"
-              onClick={() => onChange(c.name)}
-              aria-label={c.name}
-              aria-pressed={selected}
-              className={`h-6 w-6 rounded-full transition ${
-                selected
-                  ? 'ring-1 ring-[var(--ink)] ring-offset-2 ring-offset-[var(--surface-card)]'
-                  : 'hover:opacity-90'
-              }`}
-              style={{ backgroundColor: c.hex }}
-            />
-          </Tooltip>
-        )
-      })}
-    </div>
+    <ColorSwatches
+      ariaLabel="Workspace color"
+      options={OPTIONS}
+      value={value}
+      onChange={onChange}
+      className="grid grid-cols-7 gap-2 p-1"
+    />
   )
 }

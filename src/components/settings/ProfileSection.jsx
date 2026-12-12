@@ -6,9 +6,13 @@ import { showToast } from '../../utils/toast'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Input from '../ui/Input'
+import ColorSwatches from '../ui/ColorSwatches'
 import FieldError from '../ui/FieldError'
 import SettingsSection from './SettingsSection'
 import SettingsRow from './SettingsRow'
+
+
+const PROFILE_SWATCHES = PROFILE_COLORS.map((c) => ({ value: c.value, color: c.hex, label: `Profile color ${c.hex}` }))
 
 export default function ProfileSection() {
   const profile = useAuthStore((s) => s.profile)
@@ -134,22 +138,13 @@ export default function ProfileSection() {
         </div>
       </SettingsRow>
       <SettingsRow title="Color" description="Avatar background color.">
-        <div className="flex max-w-64 flex-wrap justify-end max-sm:justify-start gap-2">
-          {PROFILE_COLORS.map((c) => (
-            <button
-              key={c.value}
-              type="button"
-              aria-label={`Profile color ${c.hex}`}
-              onClick={() => update({ color: c.value })}
-              className={`h-6 w-6 rounded-full transition-transform ${
-                profile?.color === c.value
-                  ? 'ring-2 ring-[var(--accent-lime-soft)] ring-offset-2'
-                  : 'hover:scale-110'
-              }`}
-              style={{ backgroundColor: c.hex }}
-            />
-          ))}
-        </div>
+        <ColorSwatches
+          ariaLabel="Profile color"
+          options={PROFILE_SWATCHES}
+          value={profile?.color}
+          onChange={(color) => update({ color })}
+          className="max-w-64 justify-end max-sm:justify-start"
+        />
       </SettingsRow>
     </SettingsSection>
   )

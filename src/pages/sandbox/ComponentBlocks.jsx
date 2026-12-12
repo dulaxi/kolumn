@@ -8,6 +8,7 @@ import Calendar from '../../components/ui/Calendar'
 import Card from '../../components/ui/Card'
 import Checkbox from '../../components/ui/Checkbox'
 import CodeBlock from '../../components/ui/CodeBlock'
+import ColorSwatches from '../../components/ui/ColorSwatches'
 import EmptyState from '../../components/ui/EmptyState'
 import Field from '../../components/ui/Field'
 import FieldError from '../../components/ui/FieldError'
@@ -200,8 +201,25 @@ function FormBlocks() {
   const [seg, setSeg] = useState('one')
   const [sel, setSel] = useState('two')
   const [tab, setTab] = useState('all')
+  const [swatch, setSwatch] = useState('blue')
   return (
     <>
+      <Block name="ColorSwatches" note="Every colour picker: 24px dots, the chosen one a 1px ink ring 2px out.">
+        <Demo label={`one chosen · ${HOVER}`}>
+          <ColorSwatches
+            ariaLabel="Example colour"
+            value={swatch}
+            onChange={setSwatch}
+            options={[
+              { value: 'blue', color: 'var(--label-blue-text)', label: 'Blue', tooltip: 'Blue' },
+              { value: 'red', color: 'var(--label-red-text)', label: 'Red', tooltip: 'Red' },
+              { value: 'ink', color: 'var(--ink)', label: 'Ink', tooltip: 'Ink' },
+              { value: 'mist', color: 'var(--color-mist)', label: 'Mist', tooltip: 'Mist' },
+            ]}
+          />
+        </Demo>
+      </Block>
+
       <Block name="Switch">
         <Demo label={`on / off / disabled · ${HOVER}`}>
           <Switch checked={sw} onCheckedChange={setSw} label="Interactive" />

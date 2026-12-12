@@ -155,7 +155,8 @@
      says nothing about whether that state is a default or a change from
      one, so a control at rest is washed just as an engaged one is.
      --accent-lime-soft was the counterpart for "I just toggled this on"
-     and has one caller left (the profile-colour ring). The examples once
+     and has no caller left (the profile-colour ring moved to the shared
+     ink swatch ring, ColorSwatches, 2026-12-12). The examples once
      listed here — filter pills, search keyboard, template pick, mention
      pick, calendar day — all moved to mauve-cream; the list said
      otherwise for a while and a control was built on the wrong reading

@@ -52,6 +52,7 @@ Six steps. The guards (`npm run test`) fail when one of the first five is skippe
 | An action | `Button` (primary / secondary / ghost / destructive); icon-only: `ICON_BTN` family in `buttonStyles.js` |
 | One-line text field / many lines / a choice | `Input` / `Textarea` / `Select` (inside a `Field` for label, help, error) |
 | On-off, tick | `Switch` (a setting) / `Checkbox` (a choice or an agreement) |
+| Pick a colour | `ColorSwatches` |
 | Pick one of few | `SegmentedControl`; sections of a page: `Tabs`; a dropdown trigger: `FilterPill` |
 | Floating menu, anchored panel | `Menu` (`Item`, `Divider`, `Label`, `Sub`, `description`) on `Popover` |
 | Dialog | `Modal` + `DIALOG_PANEL` / `DIALOG_TITLE` / `DIALOG_ACTIONS` (`dialogStyles.js`) |
@@ -955,8 +956,9 @@ Anything else is drift.
     invitation cards are 12px tiles without a shadow; their icon is the
     workspace's filled `Cube` in its colour (the old `DynamicIcon` got a
     colour name and drew nothing), decline is `ROW_ICON_BTN`. The create
-    dialog uses `DIALOG_TITLE` and filled fields (the description
-    textarea matches); colour swatches are round in both pickers.
+    dialog uses `DIALOG_TITLE` and a filled Name field; it has no
+    Description (no column saves one; owner 2026-12-12, audit DS19).
+    Both workspace colour pickers are `ColorSwatches` (§5).
   - **`EmptyState`:** title in the heading face, 20px (`text-heading`, 22 before the type-role picks) / 425, 28px line;
     body 14px muted up to 448px; the action 20px below (claude.ai's empty /
     not-found screen).
@@ -1085,6 +1087,16 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     attribute: `Input` / `Textarea` / `Select`'s trigger draw the red
     border that survives focus; an unchecked `Checkbox` draws its box edge
     red; `Switch` is `aria-invalid` only (either position is an answer).
+  - `ColorSwatches` — every colour picker (Settings → General's profile
+    colour, the workspace header's colour popover, the create-workspace
+    dialog; owner 2026-12-12, audit DS18): 24px round dots, the chosen
+    one a 1px `--ink` ring 2px out, drawn as an outline so the gap is
+    see-through on any surface. No lime ring, no hover scale (hover is
+    opacity .9 on `--dur-hover`). Each dot is a toggle button
+    (`aria-pressed`, `aria-label`, optional Tooltip) in a labelled
+    `role="group"`; Tab reaches each, Enter / Space picks. Focus: an
+    unchosen dot takes the global ring; a chosen one turns its ring blue.
+    `className` sets the layout (a 7-column grid in the workspace pickers).
 - **`Kbd`** — the one key chip (§2): 22px, `--fill-secondary`, 6px, 12px
   sans secondary. One per key.
 - **`Badge`** — 18px pill, 11px w500 sans. `neutral` (`--fill-secondary`

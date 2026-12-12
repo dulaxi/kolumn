@@ -83,6 +83,18 @@ describe('ProfileSection', () => {
     expect(useAuthStore.getState().updateProfile).toHaveBeenCalledWith({ nickname: '' })
   })
 
+  test('profile colours are the shared swatches: the chosen one has the ink ring, no lime (audit DS18)', () => {
+    useAuthStore.setState({ profile: { display_name: 'D', nickname: '', icon: null, color: 'bg-[#D4A843]', tier: 'free' } })
+    render(<ProfileSection />)
+    expect(screen.getByRole('group', { name: 'Profile color' })).toBeTruthy()
+    const chosen = screen.getByRole('button', { name: 'Profile color #D4A843' })
+    expect(chosen).toHaveAttribute('aria-pressed', 'true')
+    expect(chosen.className).toContain('outline-[var(--ink)]')
+    for (const b of screen.getAllByRole('button', { name: /^Profile color/ })) {
+      expect(b.className).not.toMatch(/lime|scale/)
+    }
+  })
+
   test('picking a color calls updateProfile', async () => {
     render(<ProfileSection />)
     const swatches = screen.getAllByRole('button', { name: /^Profile color/ })
