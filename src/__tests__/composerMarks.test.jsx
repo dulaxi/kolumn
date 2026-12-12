@@ -71,6 +71,16 @@ describe('Card marks', () => {
     expect(render(<Card card={card} onClick={vi.fn()} />).container.firstChild.className).not.toContain('--border-mark')
   })
 
+  test('every mark is a 2px ring inset 2px, like the card focus ring (owner, 2026-12-12)', () => {
+    for (const m of ['preview', 'working', 'answer']) {
+      const c = mark(m).className
+      expect(c).toContain('outline-2')
+      expect(c).toContain('-outline-offset-2')
+      expect(c).not.toMatch(/1\.5px|-outline-offset-1\b/)
+      cleanup()
+    }
+  })
+
   test('preview + selected keeps the mauve fill and the dashed mark', () => {
     const c = mark('preview', { isSelected: true }).className
     expect(c).toContain('bg-[var(--color-mauve-cream)]')

@@ -72,7 +72,7 @@ export default function CommandForm({ tool, values, columns, cards, onChange, on
                 aria-haspopup="menu"
                 aria-expanded={openKey === blank.key}
                 onClick={() => setOpenKey((k) => (k === blank.key ? null : blank.key))}
-                className={cn(PLAIN_TOKEN, !value && 'text-[var(--text-secondary)]', 'focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--border-focus)] aria-expanded:bg-[var(--fill-ghost-hover)]')}
+                className={cn(PLAIN_TOKEN, !value && 'text-[var(--text-secondary)]', 'hover:bg-[var(--fill-secondary-hover)] aria-expanded:bg-[var(--fill-secondary-active)] transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--border-focus)]')}
               >
                 {value || EMPTY_LABEL[blank.kind]}
                 <CaretDown size={16} />

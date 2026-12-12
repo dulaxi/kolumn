@@ -316,7 +316,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         data-composer-drop={ctx.dropLook || undefined}
         className={cn(
           COMPOSER_BAR, 'relative p-2',
-          ctx.dropLook && '!shadow-none outline-dashed outline-[1.5px] outline-[var(--border-mark)] bg-[var(--label-blue-bg)]',
+          ctx.dropLook && '!shadow-none outline-dashed outline-2 outline-[var(--border-mark)] bg-[var(--label-blue-bg)]',
         )}
       >
         {/* The recent list hangs off the bar's top-left corner. */}

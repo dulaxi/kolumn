@@ -24,10 +24,12 @@ import { CARD_CHIP } from '../../constants/buttonStyles'
 // The composer's marks (--border-mark: Kolumn understood / acting) sit on top
 // of the selected look: a blue dashed or solid outline over the mauve fill,
 // never instead of it. Outlines don't reflow the card or touch its shadow.
+// Every mark is the card focus ring's 2px inset 2px (owner, 2026-12-12), so
+// an answer card and a focused card look alike by choice (DESIGN.md §6).
 const MARK_CLASSES = {
-  preview: 'outline-[1.5px] outline-dashed outline-[var(--border-mark)] -outline-offset-[1.5px]',
-  working: 'outline-2 outline-[var(--border-mark)] -outline-offset-1 opacity-75',
-  answer: 'outline-2 outline-[var(--border-mark)] -outline-offset-1',
+  preview: 'outline-2 outline-dashed outline-[var(--border-mark)] -outline-offset-2',
+  working: 'outline-2 outline-[var(--border-mark)] -outline-offset-2 opacity-75',
+  answer: 'outline-2 outline-[var(--border-mark)] -outline-offset-2',
 }
 
 export default function CardVisual({

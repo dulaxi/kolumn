@@ -34,7 +34,7 @@ export default function RenameCardDialog({ cardId, open, onClose }) {
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
       initialFocusRef={inputRef}
     >
-      <form onSubmit={submit} className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
+      <form onSubmit={submit} className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-[400px] max-w-[calc(100vw-2rem)]`}>
         <h2 className={`${DIALOG_TITLE} mb-4`}>Rename card</h2>
         <Input
           ref={inputRef}

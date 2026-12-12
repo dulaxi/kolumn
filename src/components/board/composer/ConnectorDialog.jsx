@@ -10,9 +10,9 @@ export default function ConnectorDialog({ name, onClose }) {
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
     >
-      <div className={`${DIALOG_PANEL} flex flex-col gap-3 text-left p-6 max-sm:p-5 w-full max-w-md`}>
+      <div className={`${DIALOG_PANEL} flex flex-col gap-3 text-left p-6 max-sm:p-5 w-[400px] max-w-[calc(100vw-2rem)]`}>
         <h2 className={DIALOG_TITLE}>{name} isn’t connected yet</h2>
-        <p className="text-prose text-[var(--text-secondary)]">
+        <p className="text-body text-[var(--text-secondary)]">
           Connectors are coming. When they land, you’ll pick emails, files or events here and they’ll join this request.
         </p>
         <div className={DIALOG_ACTIONS}>

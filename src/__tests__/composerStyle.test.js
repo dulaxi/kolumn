@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { COMPOSER_SHELL, COMPOSER_BAR, COMPOSER_TEXT } from '../constants/composer'
+import { COMPOSER_SHELL, COMPOSER_BAR, COMPOSER_TEXT, PANEL } from '../constants/composer'
 
 const src = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8')
 
@@ -29,5 +29,48 @@ describe('composer style', () => {
     const css = src('index.css')
     expect(css).not.toMatch(/--chat-input-shadow-(hover|focus)/)
     expect(css.match(/--chat-input-shadow:[^;]*var\(--border-default\)/g)).toHaveLength(2)
+  })
+
+  // Composer design picks (owner, 2026-12-12; composer review findings 4-14).
+  it('the slash and @ panels are floating menus: the popover surface and overlay ring, not the composer shell', () => {
+    expect(PANEL).toContain('bg-[var(--surface-popover)]')
+    expect(PANEL).toContain('shadow-[var(--overlay-ring),var(--shadow-overlay)]')
+    expect(PANEL).not.toContain('chat-input-shadow')
+    expect(PANEL).not.toContain('surface-card')
+    const slash = src('components/board/composer/SlashPanel.jsx')
+    expect(slash).toContain('w-[380px]')
+    expect(slash).not.toMatch(/right-0/)
+  })
+
+  it('dropdown carets are 16px with no disclosure exemption', () => {
+    for (const f of ['ScopeModePickers', 'SelectionMenu', 'CommandForm']) {
+      const s = src(`components/board/composer/${f}.jsx`)
+      expect(s).not.toContain('data-icon-exempt="disclosure"')
+      expect(s).not.toMatch(/CaretDown size=\{12\}/)
+    }
+  })
+
+  it('command-form blanks hover on the secondary fill and press darker when open', () => {
+    const s = src('components/board/composer/CommandForm.jsx')
+    expect(s).toContain('hover:bg-[var(--fill-secondary-hover)]')
+    expect(s).toContain('aria-expanded:bg-[var(--fill-secondary-active)]')
+    expect(s).not.toContain('aria-expanded:bg-[var(--fill-ghost-hover)]')
+  })
+
+  it('the smart hint chip underlines on hover and tints when pressed', () => {
+    const s = src('components/board/composer/BarField.jsx')
+    expect(s).toContain('hover:underline')
+    expect(s).toContain('active:bg-[var(--label-blue-bg-active)]')
+    expect(src('index.css').match(/--label-blue-bg-active:/g)).toHaveLength(2)
+  })
+
+  it('the Connector and Rename dialogs are simple dialogs: 400px, 14px body', () => {
+    for (const f of ['ConnectorDialog', 'RenameCardDialog']) {
+      const s = src(`components/board/composer/${f}.jsx`)
+      expect(s).toContain('w-[400px] max-w-[calc(100vw-2rem)]')
+      expect(s).not.toContain('max-w-md')
+      expect(s).not.toContain('text-prose')
+    }
+    expect(src('components/board/composer/ConnectorDialog.jsx')).toContain('text-body')
   })
 })

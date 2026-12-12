@@ -1,11 +1,29 @@
 import { Plus, SlidersHorizontal, Trash } from '@phosphor-icons/react'
 import { TOOL_GROUPS } from '../../../lib/composerTools'
 import { useSettingsStore } from '../../../store/settingsStore'
+import { showToast } from '../../../utils/toast'
 import Button from '../../ui/Button'
 import Menu from '../../ui/Menu'
+import { menuRows } from '../../ui/menuKeys'
 import { toolIcon } from './toolIcons'
 
 export const CmdMark = ({ cmd }) => <span className="font-mono text-[var(--text-accent)]">{cmd}</span>
+
+// Deletes a saved tool with a receipt whose Undo puts it back where it was
+// (unless a tool with that command exists again by then).
+function deleteUserTool(tool) {
+  const store = useSettingsStore.getState()
+  const index = store.userTools.findIndex((t) => t.cmd === tool.cmd)
+  store.removeUserTool(tool.cmd)
+  showToast.undoable(`Deleted ${tool.cmd}`, () => {
+    useSettingsStore.setState((s) => {
+      if (s.userTools.some((t) => t.cmd === tool.cmd)) return {}
+      const userTools = [...s.userTools]
+      userTools.splice(Math.min(index, userTools.length), 0, tool)
+      return { userTools }
+    })
+  })
+}
 
 /**
  * The Tools button and its menu: your tools (each with a trailing Delete),
@@ -28,8 +46,14 @@ export default function ToolsMenu({ open, onOpenChange, userTools, onPick, onCre
         role="menuitem"
         data-menu-item
         aria-label={`Delete ${t.cmd}`}
-        className="absolute right-1 top-1/2 -translate-y-1/2"
-        onClick={() => useSettingsStore.getState().removeUserTool(t.cmd)}
+        className="absolute right-1 top-1/2 -translate-y-1/2 hover:text-[var(--text-danger)]"
+        onClick={(e) => {
+          // Focus moves to the row after this one (the next tool, or Create
+          // a tool), which outlives the deleted row, so it isn't lost.
+          const rows = menuRows(e.currentTarget.closest('[role="menu"]'))
+          rows[rows.indexOf(e.currentTarget) + 1]?.focus()
+          deleteUserTool(t)
+        }}
       >
         <Trash size={20} />
       </Button>

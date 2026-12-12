@@ -3,11 +3,12 @@ import { render, screen, fireEvent, cleanup, act, within } from '@testing-librar
 
 vi.mock('../lib/pillAgentLoop', () => ({ runPillLoop: vi.fn() }))
 vi.mock('../utils/toast', () => ({
-  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), undoable: vi.fn() },
 }))
 
 import BoardComposer from '../components/board/composer/BoardComposer'
 import { runPillLoop } from '../lib/pillAgentLoop'
+import { showToast } from '../utils/toast'
 import { useBoardStore } from '../store/boardStore'
 import { useAuthStore } from '../store/authStore'
 import { useCardSelection } from '../store/cardSelection'
@@ -288,6 +289,37 @@ describe('your own tools', () => {
     expect(screen.getByRole('menuitem', { name: /Friday wrap/ })).toBeInTheDocument()
     // Catalog tools have no Delete.
     expect(screen.queryByRole('menuitem', { name: 'Delete /sort' })).toBeNull()
+  })
+
+  it('Delete is red on hover, toasts with Undo that restores the tool in place, and moves focus on', () => {
+    showToast.undoable.mockClear()
+    const mine = { cmd: '/kickoff', label: 'Monday kickoff', hint: 'x', icon: 'ChatCircleText', blanks: [], prompt: 'x' }
+    useSettingsStore.setState({ userTools: [mine, { ...mine, cmd: '/wrap', label: 'Friday wrap' }] })
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    const trash = screen.getByRole('menuitem', { name: 'Delete /kickoff' })
+    expect(trash.className).toContain('hover:text-[var(--text-danger)]')
+    trash.focus()
+    fireEvent.click(trash)
+    // Focus lands on the row that took the deleted one's place.
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: /Friday wrap/ }))
+    expect(showToast.undoable).toHaveBeenCalledTimes(1)
+    const [message, undo] = showToast.undoable.mock.calls[0]
+    expect(message).toBe('Deleted /kickoff')
+    act(() => undo())
+    expect(useSettingsStore.getState().userTools.map((t) => t.cmd)).toEqual(['/kickoff', '/wrap'])
+    // Undo twice (or after re-creating it) never duplicates the tool.
+    act(() => undo())
+    expect(useSettingsStore.getState().userTools.map((t) => t.cmd)).toEqual(['/kickoff', '/wrap'])
+  })
+
+  it('deleting the last of your tools moves focus to Create a tool', () => {
+    const mine = { cmd: '/kickoff', label: 'Monday kickoff', hint: 'x', icon: 'ChatCircleText', blanks: [], prompt: 'x' }
+    useSettingsStore.setState({ userTools: [mine] })
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete /kickoff' }))
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: /Create a tool/ }))
   })
 
   it('a taken command shows the field error and blocks Save', () => {

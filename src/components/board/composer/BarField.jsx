@@ -27,7 +27,7 @@ export default function BarField({ voice, onKeep, hint, fieldClass, trailing, ch
         {hint && (
           <div id={hint.id} className={cn(fieldClass, 'absolute inset-0 overflow-hidden pointer-events-none truncate text-[var(--text-secondary)]')}>
             Ask Kolumn anything, or try{' '}
-            <button type="button" className={cn(CMD_TOKEN, 'pointer-events-auto cursor-pointer')} onClick={hint.onPick}>
+            <button type="button" className={cn(CMD_TOKEN, 'pointer-events-auto cursor-pointer underline-offset-2 hover:underline active:underline active:bg-[var(--label-blue-bg-active)]')} onClick={hint.onPick}>
               {hint.cmd}
             </button>
             {' · '}{hint.text}

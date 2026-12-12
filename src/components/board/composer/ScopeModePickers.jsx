@@ -21,7 +21,7 @@ function Picker({ label, name, open, onOpenChange, disabled, children }) {
         className="px-2 gap-1 shrink-0 max-w-[9rem] whitespace-nowrap"
       >
         <span className="truncate">{label}</span>
-        <CaretDown size={12} data-icon-exempt="disclosure" aria-hidden="true" className="text-[var(--text-secondary)]" />
+        <CaretDown size={16} aria-hidden="true" className="shrink-0 opacity-60" />
       </Button>
     </Menu>
   )

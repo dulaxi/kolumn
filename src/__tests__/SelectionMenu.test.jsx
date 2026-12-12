@@ -59,6 +59,14 @@ describe('SelectionMenu', () => {
     expect(screen.getByRole('button', { name: /2 cards/ })).toBeInTheDocument()
   })
 
+  it('its caret is a 16px secondary CaretDown with no icon exemption', () => {
+    render(<SelectionMenu boardId="b1" />)
+    const caret = screen.getByRole('button', { name: /2 cards/ }).querySelector('svg')
+    expect(caret.getAttribute('width')).toBe('16')
+    expect(caret.hasAttribute('data-icon-exempt')).toBe(false)
+    expect(caret.getAttribute('class')).toContain('opacity-60')
+  })
+
   it('sets a due date on every selected card', async () => {
     render(<SelectionMenu boardId="b1" />)
     openMenu()
