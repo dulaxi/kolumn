@@ -10,4 +10,6 @@ export const USER_BUBBLE =
 // ASSISTANT_TEXT — a reply: no bubble, 16px secondary text in the logo face
 // (style object, because the face is a font-family var, not a class).
 export const ASSISTANT_TEXT = 'text-reading leading-[1.7] text-[var(--text-secondary)]'
+// The board panel's chat peek: the same reply voice at body size.
+export const ASSISTANT_TEXT_COMPACT = ASSISTANT_TEXT.replace('text-reading', 'text-body')
 export const ASSISTANT_FONT = { fontFamily: 'var(--font-logo)', fontWeight: 400 }

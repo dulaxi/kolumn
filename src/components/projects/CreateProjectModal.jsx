@@ -206,7 +206,7 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
               onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
-              className={`w-full h-10 rounded-field border border-dashed border-[var(--border-default)] flex flex-row items-center justify-center gap-2 transition-colors duration-[var(--dur-hover)] ease-hover ${dragging ? 'bg-[var(--fill-secondary)]' : 'hover:bg-[var(--fill-ghost-hover)]'}`}
+              className={`w-full h-control-lg rounded-field flex flex-row items-center justify-center gap-2 transition-colors duration-[var(--dur-hover)] ease-hover ${dragging ? 'bg-[var(--fill-secondary)]' : 'bg-[var(--fill-field)] hover:bg-[var(--fill-secondary)]'}`}
             >
               <UploadSimple size={16} className="text-[var(--text-primary)]" />
               <span className="text-body text-[var(--text-secondary)]">

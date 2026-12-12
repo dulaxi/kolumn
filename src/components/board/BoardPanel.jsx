@@ -35,8 +35,8 @@ const SHRINK_IN = {
 // fixed composer (QuickAddBar: 48px tall, 24px off the bottom on lg). The
 // board keeps its full width underneath.
 const SHELL =
-  'absolute right-4 top-0 bottom-24 z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-2xl ' +
-  'bg-[var(--surface-popover)] border border-[var(--border-default)] shadow-[var(--shadow-overlay)]'
+  'absolute right-4 top-0 bottom-24 z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-xl ' +
+  'bg-[var(--surface-popover)] shadow-[var(--overlay-ring),var(--shadow-overlay)]'
 
 // "Also uses the project's instructions and 3 files." Empty clauses drop out;
 // with neither, there is no sentence.

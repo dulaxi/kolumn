@@ -4,10 +4,9 @@ import { useBoardStore } from '../../store/boardStore'
 import Card from '../board/Card'
 import MarkdownRenderer from './MarkdownRenderer'
 import InlineNotice from '../ui/InlineNotice'
-import { USER_BUBBLE, ASSISTANT_TEXT, ASSISTANT_FONT } from '../../constants/chatStyles'
+import { USER_BUBBLE, ASSISTANT_TEXT, ASSISTANT_TEXT_COMPACT, ASSISTANT_FONT } from '../../constants/chatStyles'
 import { Check, Copy, MagnifyingGlass } from '@phosphor-icons/react'
 
-const COMPACT_TEXT = 'text-body text-[var(--text-secondary)]'
 
 // Split assistant text at each activity's atChar. atChar always lands on a
 // round boundary (complete markdown), so segments render safely.
@@ -50,7 +49,7 @@ function CopyMessageButton({ text }) {
   )
 }
 
-// `compact` is the board panel's read-only peek: body-size secondary text,
+// `compact` is the board panel's read-only peek: the chat voice at body size,
 // tighter rhythm, no copy button.
 export default function ChatMessage({ message, onRetry, busy, compact = false }) {
   const navigate = useNavigate()
@@ -86,8 +85,8 @@ export default function ChatMessage({ message, onRetry, busy, compact = false })
   return (
     <div className={`${compact ? 'mb-4' : 'mb-5'} pl-1 group`}>
       <div
-        className={compact ? COMPACT_TEXT : ASSISTANT_TEXT}
-        style={compact ? undefined : ASSISTANT_FONT}
+        className={compact ? ASSISTANT_TEXT_COMPACT : ASSISTANT_TEXT}
+        style={ASSISTANT_FONT}
       >
         {activities.length === 0 ? (
           <MarkdownRenderer content={message.text} />
