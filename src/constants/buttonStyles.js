@@ -61,6 +61,12 @@ export const CARD_CHIP =
 // forced-colors mode.
 const FOCUS_OUTLINE =
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--border-focus)] focus-visible:shadow-[var(--focus-halo)]'
+// Hover-revealed controls (a row's delete, a chip's remove): hidden until the
+// row is hovered or the control has keyboard focus — and always shown where
+// the pointer is a finger, which can't hover (owner, 2026-12-12; audit
+// DB1/DB2/DS1). TOUCH_SHOW alone is for reveals keyed to a named group.
+export const TOUCH_SHOW = '[@media(pointer:coarse)]:opacity-100'
+export const HOVER_REVEAL = `opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW}`
 export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLINE}`
 export const ROW_ICON_BTN =
   `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] ${FOCUS_OUTLINE}`

@@ -4,7 +4,7 @@ import { FolderSimple, PushPin, CheckSquare, Clock, Kanban, DotsThree, Archive, 
 import Menu from '../ui/Menu'
 import ConfirmModal from '../board/ConfirmModal'
 import MemberAvatars from './MemberAvatars'
-import { CARD_CHIP, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { CARD_CHIP, ROW_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 import { PROJECT_TILE, PROJECT_TILE_OPEN } from './projectTileStyles'
 
 // A project on the Projects list. Presentational: the page passes stats and
@@ -69,7 +69,7 @@ export default function ProjectCard({
                 type="button"
                 aria-label={`Project actions for ${project.name}`}
                 onClick={() => setMenuOpen((o) => !o)}
-                className={`${ROW_ICON_BTN} ${menuOpen ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`}
+                className={`${ROW_ICON_BTN} ${menuOpen ? '' : HOVER_REVEAL}`}
               >
                 <DotsThree size={20} />
               </button>

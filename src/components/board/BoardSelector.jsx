@@ -273,7 +273,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                   aria-label={activeFilterCount > 0 ? 'Clear all filters' : 'Close filters'}
                   className={`shrink-0 flex items-center justify-center size-7 rounded-lg hover:bg-[var(--fill-ghost-hover)] transition-colors ${
                     activeFilterCount > 0
-                      ? 'text-[var(--color-copper)] hover:text-[var(--color-copper)]'
+                      ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-secondary)]'
                   }`}
                 >

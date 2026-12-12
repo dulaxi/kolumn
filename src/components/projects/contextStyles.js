@@ -1,4 +1,5 @@
 import { FilePdf, FileImage, FileText } from '@phosphor-icons/react'
+import { HOVER_REVEAL } from '../../constants/buttonStyles'
 
 // Shared by the context rows (Projects rail, project page, board panel) and
 // the New project dialog, so the two can't drift apart again.
@@ -15,7 +16,7 @@ export const CONTEXT_ROW_HEAD = 'flex items-center gap-2 h-control'
 export const FILE_ROW =
   'group flex items-center gap-2 h-8 px-2 -mx-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] ' +
   'transition-colors duration-[var(--dur-hover)] ease-hover'
-export const FILE_REMOVE_REVEAL = 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+export const FILE_REMOVE_REVEAL = HOVER_REVEAL
 
 export const MAX_INSTRUCTIONS = 20000
 export const CONTEXT_FILE_ACCEPT = 'application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,image/*'

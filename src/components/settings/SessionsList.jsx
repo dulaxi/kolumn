@@ -8,6 +8,7 @@ import Menu from '../ui/Menu'
 import Skeleton from '../ui/Skeleton'
 import InlineNotice from '../ui/InlineNotice'
 import Tooltip from '../ui/Tooltip'
+import { HOVER_REVEAL } from '../../constants/buttonStyles'
 
 // "Chrome · Windows" (API shape) → "Chrome (Windows)" (table display)
 function displayDevice(device) {
@@ -130,7 +131,7 @@ export default function SessionsList() {
                       className={
                         openMenuId === s.id || revoking === s.id
                           ? ''
-                          : 'opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100'
+                          : `${HOVER_REVEAL} transition-opacity`
                       }
                     >
                       <DotsThreeVertical size={16} />

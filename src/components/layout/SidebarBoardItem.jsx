@@ -3,7 +3,7 @@ import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
-import { SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST } from '../../constants/buttonStyles'
+import { SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST, HOVER_REVEAL } from '../../constants/buttonStyles'
 
 /**
  * Single board row used inside the sidebar lists.
@@ -159,7 +159,7 @@ export default function SidebarBoardItem({
             <button
               type="button"
               aria-label={`Delete board ${board.name}`}
-              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity`}
+              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL} transition-opacity`}
               onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
             >
               <Trash size={16} />
@@ -171,12 +171,14 @@ export default function SidebarBoardItem({
       {leavable && (
         <span className="flex items-center gap-0.5 shrink-0">
           <Tooltip content="Leave board">
-            <SignOut
-              role="button"
+            <button
+              type="button"
               aria-label={`Leave board ${board.name}`}
-              className="w-4 h-4 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 shrink-0"
+              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL} transition-opacity`}
               onClick={(e) => { e.stopPropagation(); onLeave?.(board.id) }}
-            />
+            >
+              <SignOut size={16} />
+            </button>
           </Tooltip>
         </span>
       )}

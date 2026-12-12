@@ -192,7 +192,7 @@ export default function WorkspaceDropdown({
             </span>
             <span className="truncate flex-1">All workspaces</span>
             {isAll && (
-              <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
+              <Check className="w-4 h-4 text-[var(--fill-accent)] shrink-0" />
             )}
           </button>
         )}
@@ -213,7 +213,7 @@ export default function WorkspaceDropdown({
             </span>
             <span className="truncate flex-1">Personal</span>
             {isPersonal && (
-              <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
+              <Check className="w-4 h-4 text-[var(--fill-accent)] shrink-0" />
             )}
           </button>
         )}
@@ -242,7 +242,7 @@ export default function WorkspaceDropdown({
                 </span>
                 <span className="truncate flex-1">{ws.name}</span>
                 {selected && (
-                  <Check className="w-4 h-4 text-[var(--color-lime-dark)] shrink-0" />
+                  <Check className="w-4 h-4 text-[var(--fill-accent)] shrink-0" />
                 )}
               </button>
             )

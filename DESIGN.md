@@ -1220,9 +1220,14 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
       (1px blue `--border-focus` on the edge + `--focus-halo`).
     - `ROW_ICON_BTN` — the same 28px square in secondary ink, for actions
       inside content rows (column + / ⋯, member remove, archived restore,
-      calendar month arrows, rename). 20px glyph. Destructive ones add a red
-      hover text; hover-revealed ones keep `opacity-0 group-hover:opacity-100`
-      plus `focus-visible:opacity-100`.
+      calendar month arrows, rename). 20px glyph. Destructive ones add a
+      `--text-danger` hover text (never a `--label-*` red). Hover-revealed
+      ones use `HOVER_REVEAL` (`constants/buttonStyles.js`): `opacity-0
+      group-hover:opacity-100 focus-visible:opacity-100`, and **always
+      shown on a coarse pointer** (`TOUCH_SHOW`,
+      `[@media(pointer:coarse)]:opacity-100`), since a finger can't hover
+      (owner, 2026-12-12; audit DB1/DB2/DS1). A reveal keyed to a named
+      group (`group-hover/label:`) adds `TOUCH_SHOW` itself.
     - `SIDEBAR_ICON_BTN` — 24px, 6px radius, 16px glyph: buttons inside a
       sidebar row (invite accept/decline, dismiss, board icon). claude.ai's
       sidebar row ⋯ and section + are this size.

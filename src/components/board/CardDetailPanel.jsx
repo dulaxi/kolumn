@@ -399,7 +399,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                 type="button"
                 onClick={(e) => { e.stopPropagation(); removeLabelFromCard(cardId, l.id) }}
                 aria-label={`Remove label ${l.text}`}
-                className="-mr-1 w-0 overflow-hidden group-hover/label:w-4 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--label-red-text)] cursor-pointer"
+                className="-mr-1 w-0 overflow-hidden group-hover/label:w-4 focus-visible:w-4 [@media(pointer:coarse)]:w-4 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-danger)] cursor-pointer"
               >
                 <X size={16} className="shrink-0" />
               </button>

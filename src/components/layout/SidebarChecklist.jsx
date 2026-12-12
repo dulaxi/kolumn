@@ -34,7 +34,7 @@ export default function SidebarChecklist() {
           type="button"
           onClick={() => markOnboardingStep('dismissed')}
           aria-label="Dismiss checklist"
-          className={`${SIDEBAR_ICON_BTN} absolute! top-2 right-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto`}
+          className={`${SIDEBAR_ICON_BTN} absolute! top-2 right-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:pointer-events-auto`}
         >
           <X size={16} />
         </button>

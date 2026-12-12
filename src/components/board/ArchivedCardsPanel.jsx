@@ -3,7 +3,7 @@ import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
-import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { ICON_BTN, ROW_ICON_BTN, TOUCH_SHOW } from '../../constants/buttonStyles'
 
 // Archived tasks — a dialog built like Activity (owner's pick, 2026-12-09).
 // Was an inline honey box; honey means "warning", and the box sat loose in
@@ -41,7 +41,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                     {columns[card.column_id]?.title || 'Unknown section'}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:opacity-100 transition-opacity">
+                <div className={`flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 ${TOUCH_SHOW} transition-opacity`}>
                   <Button variant="secondary" size="sm" onClick={() => onRestore(card.id)}>
                     <ArrowCounterClockwise className="size-4" />
                     Restore
@@ -51,7 +51,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                       type="button"
                       onClick={() => onDelete(card.id)}
                       aria-label={`Delete ${card.title} permanently`}
-                      className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)]`}
+                      className={`${ROW_ICON_BTN} hover:text-[var(--text-danger)]`}
                     >
                       <Trash className="size-4" />
                     </button>

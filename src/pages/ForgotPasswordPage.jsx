@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-body font-medium text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)]"
+              className="inline-flex items-center gap-1.5 text-body font-medium text-[var(--text-accent)] hover:underline underline-offset-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to sign in
@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
         )}
 
         <p className="text-center text-body text-[var(--text-secondary)] mt-4">
-          <Link to="/" className="text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)] font-medium">
+          <Link to="/" className="text-[var(--text-accent)] hover:underline underline-offset-2 font-medium">
             Back to sign in
           </Link>
         </p>

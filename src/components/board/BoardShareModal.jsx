@@ -22,7 +22,7 @@ import { useNavigate } from 'react-router-dom'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import FieldError from '../ui/FieldError'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
-import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { ICON_BTN, ROW_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 
 export default function BoardShareModal({ board, onClose }) {
   const [email, setEmail] = useState('')
@@ -279,7 +279,7 @@ export default function BoardShareModal({ board, onClose }) {
                       type="button"
                       onClick={() => handleRemoveMember(m.user_id)}
                       aria-label={`Remove ${displayName}`}
-                      className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
+                      className={`${ROW_ICON_BTN} hover:text-[var(--text-danger)] ${HOVER_REVEAL}`}
                     >
                       <Trash />
                     </button>
@@ -325,7 +325,7 @@ export default function BoardShareModal({ board, onClose }) {
                         type="button"
                         onClick={() => handleCancelInvitation(inv.id)}
                         aria-label={`Cancel invitation to ${inv.invited_email}`}
-                        className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
+                        className={`${ROW_ICON_BTN} hover:text-[var(--text-danger)] ${HOVER_REVEAL}`}
                       >
                         <X />
                       </button>
