@@ -63,6 +63,50 @@ describe('parseQuickAdd', () => {
   })
 })
 
+describe('parseQuickAdd edge cases', () => {
+  const overlaps = (tokens) => tokens.some((t, i) => i > 0 && t.start < tokens[i - 1].end)
+
+  it('a date word inside a #label stays part of the label', () => {
+    const r = parseQuickAdd('#follow-up-friday notes', now)
+    expect(r.labels).toEqual(['follow-up-friday'])
+    expect(r.dueDate).toBeNull()
+    expect(r.title).toBe('notes')
+    expect(r.tokens.map((t) => t.kind)).toEqual(['label'])
+    expect(overlaps(r.tokens)).toBe(false)
+  })
+
+  it('a later date outside the label still parses', () => {
+    const r = parseQuickAdd('#ship-monday deploy tomorrow', now)
+    expect(r.labels).toEqual(['ship-monday'])
+    expect(r.dueDate).toBe('2026-12-12')
+    expect(overlaps(r.tokens)).toBe(false)
+  })
+
+  it.each([["today's"], ['today\u2019s'], ["Monday's"]])('a possessive (%s) is never a date', (word) => {
+    const text = `Review ${word} notes`
+    const r = parseQuickAdd(text, now)
+    expect(r.dueDate).toBeNull()
+    expect(r.title).toBe(text)
+  })
+
+  it('a date absorbs one directly-following . or ,', () => {
+    const r = parseQuickAdd('Meet Wed. with Sam', now)
+    expect(r.title).toBe('Meet with Sam')
+    expect(r.dueDate).toBe('2026-12-16')
+    const c = parseQuickAdd('Call tomorrow, then email', now)
+    expect(c.title).toBe('Call then email')
+    expect(c.dueDate).toBe('2026-12-12')
+  })
+
+  it.each([['tomorrow'], ['#urgent'], ['tomorrow #urgent']])('text that would leave no title (%s) stays the title as typed', (text) => {
+    const r = parseQuickAdd(text, now)
+    expect(r.title).toBe(text)
+    expect(r.dueDate).toBeNull()
+    expect(r.labels).toEqual([])
+    expect(r.tokens).toEqual([])
+  })
+})
+
 describe('splitQuickAdd', () => {
   it('splits on newlines and drops empties', () => {
     expect(splitQuickAdd('a\nb\n\n c')).toEqual(['a', 'b', 'c'])

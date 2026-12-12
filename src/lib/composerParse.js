@@ -12,11 +12,14 @@ const MONTH_FORMS = [
 
 const MONTH_ALT = MONTH_FORMS.flat().join('|')
 const DAY_ALT = WEEKDAY_FULL.concat(WEEKDAYS).join('|')
-// Whole word: not glued to letters/digits, and not the start of a domain ("Monday.com").
+// Whole word: not glued to letters/digits, not the start of a domain
+// ("Monday.com") and not a possessive ("today's", "Monday’s").
 const BEFORE = '(?<![\\p{L}\\p{N}_#])'
-const AFTER = '(?![\\p{L}\\p{N}_]|\\.\\p{L})'
+const AFTER = "(?![\\p{L}\\p{N}_]|\\.\\p{L}|['’]\\p{L})"
+// One directly-following . or , goes with the date ("Meet Wed. with Sam").
+const TRAILING = '(?:[.,](?=\\s|$))?'
 const DATE_RE = new RegExp(
-  `${BEFORE}(today|tomorrow|tonight|next\\s+week|(?:${MONTH_ALT})\\s+(\\d{1,2})(?!\\d)|${DAY_ALT})${AFTER}`,
+  `${BEFORE}(today|tomorrow|tonight|next\\s+week|(?:${MONTH_ALT})\\s+(\\d{1,2})(?!\\d)|${DAY_ALT})${AFTER}${TRAILING}`,
   'giu',
 )
 const LABEL_RE = /(?<=^|\s)#([\p{L}\p{N}_-]+)/gu
@@ -52,21 +55,24 @@ function resolveDate(match, now) {
 
 export function parseQuickAdd(text, now) {
   const tokens = []
-  let dueDate = null
-
-  for (const m of text.matchAll(DATE_RE)) {
-    const d = resolveDate(m, now)
-    if (!d) continue
-    dueDate = format(d, 'yyyy-MM-dd')
-    tokens.push({ start: m.index, end: m.index + m[0].length, kind: 'date' })
-    break
-  }
 
   const labels = []
   for (const m of text.matchAll(LABEL_RE)) {
     const label = m[1].toLowerCase()
     if (!labels.includes(label)) labels.push(label)
     tokens.push({ start: m.index, end: m.index + m[0].length, kind: 'label' })
+  }
+
+  // A date word inside a label ("#follow-up-friday") belongs to the label.
+  const inLabel = (start, end) => tokens.some((t) => start < t.end && end > t.start)
+  let dueDate = null
+  for (const m of text.matchAll(DATE_RE)) {
+    if (inLabel(m.index, m.index + m[0].length)) continue
+    const d = resolveDate(m, now)
+    if (!d) continue
+    dueDate = format(d, 'yyyy-MM-dd')
+    tokens.push({ start: m.index, end: m.index + m[0].length, kind: 'date' })
+    break
   }
 
   tokens.sort((a, b) => a.start - b.start)
@@ -79,10 +85,14 @@ export function parseQuickAdd(text, now) {
   title += text.slice(cursor)
   title = title.replace(/ {2,}/g, ' ').trim()
 
+  // Nothing left to call the card ("tomorrow", "#urgent"): the text as typed
+  // is the title, with no date or label taken out of it.
+  if (!title) return { title: text.replace(/ {2,}/g, ' ').trim(), dueDate: null, labels: [], tokens: [] }
+
   return { title, dueDate, labels, tokens }
 }
 
-// The pill's splitting rule, moved from QuickAddBar.handleSubmit.
+// The old quick-add pill's splitting rule, moved here unchanged.
 export function splitQuickAdd(text) {
   const splitParts = (sep) => text.split(sep).map((s) => s.trim()).filter(Boolean)
   let parts = null
