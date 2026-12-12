@@ -1289,6 +1289,24 @@ message line.
   `--border-mark` and layer on top of the mauve selected fill.
 - *Receipt:* a run that changed the board ends in `showToast.undoable`,
   the receipt toast with an Undo action.
+- *Drop target — decided (owner, 2026-12-11):* while a card is dragged
+  over the bar, the bar drops its composer shadow and shows a dashed
+  `--border-mark` outline over a `--label-blue-bg` wash. An approved
+  exception, for the composer bar only: §4's "composers never change"
+  and "dashed = ghost / empty slot", and §7's "Not adopted: the
+  drop-target ring", still hold everywhere else. (Ring width: finding 3
+  of the composer review, open.)
+- *Command face — decided (owner, 2026-12-11):* a command is blue mono
+  (JetBrains Mono, `--text-accent`) everywhere outside the field: the
+  `CMD_TOKEN` chip (13px) in the command form, the smart hint and the
+  working line, and the `CmdMark` on Tools / slash-panel rows.
+  The `/word` typed in the bar stays in the field's sans 15px, because the
+  highlight mirror must share the textarea's metrics to keep its glyphs
+  under the caret.
+- *Scope and Mode pickers — decided (owner, 2026-12-11):* the bar keeps a
+  Scope picker (what Kolumn may change: this board / selected cards / all
+  boards) and a Mode picker (Auto / Ask first).
+  Their look is not decided (composer review finding 6, open).
 
 ---
 
@@ -1345,6 +1363,8 @@ message line.
     survives.
   - Not adopted: `font-synthesis: none` (no Inter italic is loaded — it
     would erase every italic), the drop-target ring, always-on scrollbars.
+    Exception — decided (owner, 2026-12-11): the board composer bar's
+    dashed drop target (§6 The board composer), that bar only.
 
 ---
 
@@ -1355,6 +1375,11 @@ Short version: 12×14 grid shown at 24×28, three-quarter view facing right,
 black reserved for eyes, whole-pixel positions only, short reactions with
 long pauses. Klay appears only in empty states that carry the product's
 story, never on every list, and is never named in marketing copy.
+
+- *Board composer — decided (owner, 2026-12-11):* Klay taps (`tap`,
+  `px={1}`) in the board composer bar while a run works, beside the
+  `LetterWave` status. An approved exception to "empty states only", for
+  that bar only.
 
 ---
 
