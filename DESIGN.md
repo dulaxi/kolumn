@@ -216,7 +216,8 @@ Meanings (which hue says what): §1.
 | `--btn-primary-hover` / `-active` | `#3D3D39` / bg + 18% black | `#D6D2CC` / bg + 18% black | Primary button hover / pressed |
 | `--text-accent` | `#1757AC` | `#6AABF1` | Links and upsell text |
 | `--fill-accent`, `--border-focus` | `#257DE0` | `#257DE0` | Focus, accent fills |
-| `--border-mark` | `var(--border-focus)` | `var(--border-focus)` | Composer preview/working/answer rings on cards. Colour pending owner call (currently focus blue). |
+| `--border-mark` | `var(--border-focus)` | `var(--border-focus)` | Composer preview/working/answer rings on cards and the bar's drop outline. Focus blue — decided (owner, 2026-12-12); see §6 The board composer |
+| `--label-blue-bg-active` | `--label-blue-bg` + 8% `--ink` | same | The composer's blue command chip, pressed (owner, 2026-12-12) |
 | `--text-danger` | `#A42528` | `#F49090` | Destructive and invalid-field text |
 | `--text-warning` | `#895902` | `#E49C06` | Warning, overdue, offline |
 | `--color-mauve-cream` | `#F0E8EB` | `#2E2832` | Selected / current |
@@ -1287,6 +1288,10 @@ message line.
 - *Card marks:* a previewed card gets a dashed ring, a working card a
   solid ring and fades, an answer card a solid ring. All use
   `--border-mark` and layer on top of the mauve selected fill.
+  *Decided (owner, 2026-12-12):* `--border-mark` is focus blue, and every
+  mark is 2px, inset 2px — the card focus ring's width and inset
+  (`CardVisual` `MARK_CLASSES`). So an answer card and a keyboard-focused
+  card look alike, by choice.
 - *Receipt:* a run that changed the board ends in `showToast.undoable`,
   the receipt toast with an Undo action.
 - *Drop target — decided (owner, 2026-12-11):* while a card is dragged
@@ -1294,8 +1299,8 @@ message line.
   `--border-mark` outline over a `--label-blue-bg` wash. An approved
   exception, for the composer bar only: §4's "composers never change"
   and "dashed = ghost / empty slot", and §7's "Not adopted: the
-  drop-target ring", still hold everywhere else. (Ring width: finding 3
-  of the composer review, open.)
+  drop-target ring", still hold everywhere else. The outline is 2px, like
+  the card marks (owner, 2026-12-12).
 - *Command face — decided (owner, 2026-12-11):* a command is blue mono
   (JetBrains Mono, `--text-accent`) everywhere outside the field: the
   `CMD_TOKEN` chip (13px) in the command form, the smart hint and the
@@ -1306,7 +1311,32 @@ message line.
 - *Scope and Mode pickers — decided (owner, 2026-12-11):* the bar keeps a
   Scope picker (what Kolumn may change: this board / selected cards / all
   boards) and a Mode picker (Auto / Ask first).
-  Their look is not decided (composer review finding 6, open).
+  *Look — decided (owner, 2026-12-12):* Scope, Mode and the selection's
+  "N cards" are ghost `sm` Buttons with a 16px `CaretDown` at 60% (the
+  `FilterPill` caret), not `FilterPill` itself — claude.ai's own row under
+  its composer is plain text with a caret ("Project ⌄ / Opus ⌄"), and
+  FilterPill's filled chip would outweigh it.
+- *Send and Stop — decided (owner, 2026-12-12):* Send is a ghost ↵
+  (`ArrowElbowDownLeft`); it stays quiet until there is a card to add,
+  when it becomes the primary +. Stop is primary with a filled square. An
+  approved exception to the chat composer's primary ↑ Send, which keeps
+  its look.
+- *Hint command chip — decided (owner, 2026-12-12):* the smart hint's
+  blue `CMD_TOKEN` chip is a button that underlines on hover; pressed, it
+  keeps the underline and fills with `--label-blue-bg-active`.
+- *Floating lists — decided (owner, 2026-12-12):* the slash and `@` lists
+  above the bar are floating menus: `PANEL` is Menu's surface
+  (`--surface-popover`, `shadow-[var(--overlay-ring),var(--shadow-overlay)]`,
+  14px). The slash list is 380px from the bar's left edge (the Tools
+  menu's width); the `@` list is 320px.
+- *Command-form blanks:* an unchosen blank rests on `--fill-secondary`,
+  hovers to `-hover` and is `-active` while its list is open (the opaque
+  raised hover rule).
+- *Small dialogs:* the connector notice and Rename card are simple
+  dialogs (400px, 14px body); Create a tool, with three fields, is 448px.
+- *Deleting a saved tool:* the row's trash turns `--text-danger` on hover;
+  deleting shows `showToast.undoable('Deleted /cmd')`, whose Undo puts the
+  tool back where it was, and focus moves to the next row.
 
 ---
 
