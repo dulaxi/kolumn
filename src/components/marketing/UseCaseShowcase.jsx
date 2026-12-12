@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { Pause, Play } from '@phosphor-icons/react'
+
 import CardVisual from '../board/CardVisual'
+import Button from '../ui/Button'
+import Tooltip from '../ui/Tooltip'
 import useReducedMotion from '../../hooks/useReducedMotion'
+import useOnScreen from '../../hooks/useOnScreen'
 import { USE_CASES } from '../../content/use-cases'
 
 // The landing page's "is this for me?" section: six examples read as one
@@ -11,20 +16,18 @@ import { USE_CASES } from '../../content/use-cases'
 //
 // Design notes, because each of these is load-bearing:
 //
-// - **The examples stay <Link>s.** They point at real template pages, and
-//   that internal linking from the site's highest-authority page is worth
-//   more than making them buttons. Hover is a pure enhancement layered on
-//   top; it never competes with the click.
+// - **The examples are a tablist** (owner pick 2026-12-12, marketing pass).
+//   Click, tap or ← → / Home / End select one and stop the cycle; hovering
+//   one previews it. Each still leads to a real template page: the selected
+//   example's "… template →" link under the board.
 //
-// - **It cycles on its own until you interact.** A hover-only affordance is
-//   invisible — nobody hovers a paragraph. Letting the board advance every
-//   AUTO_MS teaches the connection by demonstration, then gets out of the
-//   way permanently on the first hover or focus.
-//
-// - **Touch devices get the cycle, not tap-to-switch.** There is no hover on
-//   a phone, and hijacking the tap would trade a real destination (the
-//   template page) for a card shuffle. The auto-cycle carries mobile on its
-//   own.
+// - **It cycles on its own, and pauses whenever you are near it.** A
+//   hover-only affordance is invisible — nobody hovers a paragraph — so the
+//   board advances every AUTO_MS to teach the connection. It holds while the
+//   pointer is over the section or focus is inside it, while it is
+//   off-screen, and under reduced motion; a ghost pause / play button stops
+//   or restarts it for good (WCAG 2.2.2, Pause, Stop, Hide — touch included,
+//   which hover and focus never covered).
 //
 // - **The board's height is pinned.** Use cases have different card counts,
 //   so without a floor the whole page below would jump every few seconds.
@@ -38,13 +41,12 @@ import { USE_CASES } from '../../content/use-cases'
 // - **No aria-live.** This is auto-advancing content, and a live region
 //   would interrupt a screen-reader user every AUTO_MS with a board they
 //   never asked for. Carousel guidance is explicit that auto-rotating
-//   content should not announce itself. The examples above are the
-//   accessible interaction point, and focusing one stops the rotation —
-//   which is also what satisfies WCAG 2.2.2 (Pause, Stop, Hide) here, since
-//   the motion runs longer than five seconds beside other content.
+//   content should not announce itself. The tabs are the accessible
+//   interaction point, and focusing one pauses the rotation.
 //
 // - **Reduced motion skips the state machine entirely** — no fade, no scale,
-//   no cycle. Hovering still switches, instantly.
+//   and the cycle starts paused (the play button can still start it).
+//   Selecting still switches, instantly.
 
 // How long each example holds before the board advances. Tuned for reading,
 // not for pace: a three-column board with four cards takes longer than a
@@ -136,30 +138,42 @@ function BoardColumn({ title, cards }) {
   )
 }
 
+// claude.ai's tab focus: the blue flush ring, never the selected look.
+const TAB_FOCUS =
+  'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]'
+
 export default function UseCaseShowcase() {
   const [active, setActive] = useState(0)
   // 'in' while the board is arriving or settled, 'out' while the previous one
   // is leaving. Flipping the className between the two is what restarts each
   // animation, so no key churn is needed to replay them.
   const [phase, setPhase] = useState('in')
-  // Separate from `active` so that stopping the cycle is permanent: once a
-  // person has taken control, drifting the board under them again would be the
-  // exact annoyance the auto-cycle exists to avoid.
-  const [userTookOver, setUserTookOver] = useState(false)
+  // The person's own choice, once they make one: false after they select an
+  // example or press pause, true after they press play. Until then the cycle
+  // plays — unless reduced motion asks for stillness.
+  const [playChoice, setPlayChoice] = useState(null)
+  const [hovering, setHovering] = useState(false)
+  const [focusWithin, setFocusWithin] = useState(false)
   const reducedMotion = useReducedMotion()
+  const sectionRef = useRef(null)
+  const tabRefs = useRef([])
+  const onScreen = useOnScreen(sectionRef)
+  const playing = playChoice ?? !reducedMotion
+  const running = playing && !hovering && !focusWithin && onScreen
   // A ref, not state, so a hover landing mid-fade retargets the transition
   // already in flight instead of queueing a second one behind it.
   const pendingRef = useRef(null)
 
   const goTo = useCallback((i) => {
-    if (i === active) return
+    if (i === (pendingRef.current ?? active)) return
     if (reducedMotion) { setActive(i); return }
     pendingRef.current = i
     setPhase('out')
   }, [active, reducedMotion])
 
-  const takeOver = useCallback((i) => {
-    setUserTookOver(true)
+  // Click, tap or arrow key: show it and stop the cycle for good.
+  const select = useCallback((i) => {
+    setPlayChoice(false)
     goTo(i)
   }, [goTo])
 
@@ -176,7 +190,7 @@ export default function UseCaseShowcase() {
   }, [phase])
 
   useEffect(() => {
-    if (userTookOver || reducedMotion) return undefined
+    if (!running) return undefined
     const id = setInterval(() => {
       // Advance from whatever is already queued, so a tick that lands during
       // a fade doesn't skip an example.
@@ -184,40 +198,81 @@ export default function UseCaseShowcase() {
       goTo((from + 1) % USE_CASES.length)
     }, AUTO_MS)
     return () => clearInterval(id)
-  }, [userTookOver, reducedMotion, goTo, active])
+  }, [running, goTo, active])
+
+  const onTabKeyDown = (e) => {
+    const last = USE_CASES.length - 1
+    const from = pendingRef.current ?? active
+    let to = null
+    if (e.key === 'ArrowRight') to = from === last ? 0 : from + 1
+    else if (e.key === 'ArrowLeft') to = from === 0 ? last : from - 1
+    else if (e.key === 'Home') to = 0
+    else if (e.key === 'End') to = last
+    if (to === null) return
+    e.preventDefault()
+    select(to)
+    tabRefs.current[to]?.focus()
+  }
 
   const useCase = USE_CASES[active]
+  // The tab that is (or is about to be) selected, so the highlight moves on
+  // the click rather than after the outgoing board has faded.
+  const selected = pendingRef.current ?? active
 
   return (
-    <section className="page-container pb-(--section-gap)">
+    <section ref={sectionRef} className="page-container pb-(--section-gap)">
+      {/* Pointer or focus on the examples or the board pauses the cycle.
+          The control row below sits outside this, so pressing play resumes
+          straight away rather than waiting for the pointer to leave. */}
+      <div
+        onMouseEnter={() => setHovering(true)}
+        onMouseLeave={() => setHovering(false)}
+        onFocus={() => setFocusWithin(true)}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusWithin(false) }}
+      >
       <div className="max-w-3xl mx-auto text-center">
-        <p className="font-heading font-[425] text-page-title sm:text-hero text-[var(--text-primary)] tracking-tight leading-snug">
-          {USE_CASES.map((item, i) => (
-            <span key={item.to}>
-              <Link
-                to={item.to}
-                onMouseEnter={() => takeOver(i)}
-                onFocus={() => takeOver(i)}
-                /* nowrap: without it a phrase breaks across lines at narrow
-                   widths ("Client / work.") and its underline fragments with
-                   it. Breaks now land between examples, never inside one.
-
-                   The active example is inked and thickened rather than given
-                   a new colour — lime is a state colour but never a text
-                   treatment, and a second hue here would fight the cards
-                   below. */
-                className={`whitespace-nowrap underline decoration-1 underline-offset-4 transition-colors ${
-                  i === active
-                    ? 'text-[var(--text-primary)] decoration-[var(--text-primary)] decoration-2'
-                    : 'text-[var(--text-secondary)] decoration-[var(--border-default)] hover:decoration-[var(--text-primary)]'
-                }`}
-              >
-                {item.label}
-              </Link>
-              {i < USE_CASES.length - 1 ? '. ' : '.'}
-            </span>
-          ))}
-        </p>
+        <div
+          role="tablist"
+          aria-label="Examples"
+          onKeyDown={onTabKeyDown}
+          className="font-heading font-[425] text-page-title sm:text-hero text-[var(--text-primary)] tracking-tight leading-snug text-balance"
+        >
+          {USE_CASES.map((item, i) => {
+            const isSelected = i === selected
+            return (
+              <span key={item.to} role="presentation">
+                <button
+                  ref={(el) => { tabRefs.current[i] = el }}
+                  type="button"
+                  role="tab"
+                  id={`usecase-tab-${i}`}
+                  aria-selected={isSelected}
+                  aria-controls="usecase-panel"
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => select(i)}
+                  onMouseEnter={() => goTo(i)}
+                  /* nowrap: a phrase never breaks across lines ("Client /
+                     work."); breaks land between examples. Selected is the
+                     app's selected fill, mauve-cream, with primary text;
+                     the others are secondary, underlined, primary on hover.
+                     The full stop is inside the tab (so the fill covers
+                     it) but hidden from its name. */
+                  className={`whitespace-nowrap rounded-lg px-1 cursor-pointer transition-colors duration-(--dur-hover) ease-hover ${TAB_FOCUS} ${
+                    isSelected
+                      ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span className={isSelected ? '' : 'underline decoration-1 underline-offset-4 decoration-[var(--border-default)]'}>
+                    {item.label}
+                  </span>
+                  <span aria-hidden="true">.</span>
+                </button>
+                {i < USE_CASES.length - 1 ? ' ' : ''}
+              </span>
+            )
+          })}
+        </div>
         <p className="mt-4 text-mk-copy text-[var(--text-secondary)]">
           If it is a list of things that need doing, it goes on a board.
         </p>
@@ -225,6 +280,9 @@ export default function UseCaseShowcase() {
 
       <div
         data-usecase-board
+        id="usecase-panel"
+        role="tabpanel"
+        aria-labelledby={`usecase-tab-${active}`}
         /* --surface-page, not --surface-raised: raised is a heavy grey
            against the page, and this panel is mostly empty space around a
            few cards. Sitting on the page colour with a hairline border keeps
@@ -255,6 +313,29 @@ export default function UseCaseShowcase() {
             <BoardColumn key={`${useCase.label}-${col.title}`} title={col.title} cards={col.cards} />
           ))}
         </div>
+      </div>
+      </div>
+
+      {/* Under the board: the selected example's template page (the
+          internal link each example used to be), and the cycle's pause /
+          play. 40px row: a finger-sized target for both. */}
+      <div className="mt-3 max-w-6xl mx-auto flex items-center justify-between gap-4 min-h-10">
+        <Link
+          to={useCase.to}
+          className="inline-flex items-center min-h-10 text-body font-medium text-[var(--text-primary)] underline-offset-2 hover:underline"
+        >
+          {useCase.label} template →
+        </Link>
+        <Tooltip content={playing ? 'Pause examples' : 'Play examples'}>
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            aria-label={playing ? 'Pause examples' : 'Play examples'}
+            onClick={() => setPlayChoice(!playing)}
+          >
+            {playing ? <Pause size={20} /> : <Play size={20} />}
+          </Button>
+        </Tooltip>
       </div>
     </section>
   )

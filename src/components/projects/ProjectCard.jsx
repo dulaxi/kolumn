@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import { FolderSimple, PushPin, CheckSquare, Clock, Kanban, DotsThree, Archive, ArrowUUpLeft, Trash } from '@phosphor-icons/react'
-import Avatar from '../ui/Avatar'
-import Button from '../ui/Button'
 import Menu from '../ui/Menu'
 import ConfirmModal from '../board/ConfirmModal'
-import { CARD_CHIP } from '../../constants/buttonStyles'
+import MemberAvatars from './MemberAvatars'
+import { CARD_CHIP, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { PROJECT_TILE, PROJECT_TILE_OPEN } from './projectTileStyles'
 
 // A project on the Projects list. Presentational: the page passes stats and
 // callbacks. Only the owner (`canEdit`) can archive or delete.
@@ -19,18 +19,14 @@ export default function ProjectCard({
 
   return (
     <>
-      <div
-        role="link"
-        tabIndex={0}
-        onClick={() => onOpen?.()}
-        onKeyDown={(e) => {
-          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault()
-            onOpen?.()
-          }
-        }}
-        className="group relative h-37.5 p-3.5 flex flex-col gap-3 rounded-2xl border border-[var(--color-mist)] bg-[var(--surface-page)] hover:bg-[var(--surface-card)] hover:border-[var(--ink-soft)] transition-colors cursor-pointer"
-      >
+      <div className={`${PROJECT_TILE} h-37.5`}>
+        <button
+          type="button"
+          data-card-open=""
+          aria-label={`Open ${project.name}`}
+          onClick={() => onOpen?.()}
+          className={PROJECT_TILE_OPEN}
+        />
         <div className="flex items-center gap-2.5">
           <div className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)]">
             <FolderSimple size={20} className="text-[var(--text-primary)]" />
@@ -44,7 +40,7 @@ export default function ProjectCard({
               {stats.boardNames || 'No boards yet'}
             </span>
           </div>
-          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+          <div className="relative shrink-0">
             <Menu
               open={menuOpen}
               onOpenChange={setMenuOpen}
@@ -69,15 +65,14 @@ export default function ProjectCard({
                 </>
               }
             >
-              <Button
-                variant="ghost"
-                size="icon-sm"
+              <button
+                type="button"
                 aria-label={`Project actions for ${project.name}`}
                 onClick={() => setMenuOpen((o) => !o)}
-                className={menuOpen ? '' : 'opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100'}
+                className={`${ROW_ICON_BTN} ${menuOpen ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`}
               >
                 <DotsThree size={20} />
-              </Button>
+              </button>
             </Menu>
           </div>
         </div>
@@ -91,11 +86,9 @@ export default function ProjectCard({
             </span>
             <span className={CARD_CHIP}><Kanban size={16} className="shrink-0" />{stats.boards.length}</span>
           </div>
-          {stats.memberNames.length > 0 && (
-            <span className="flex -space-x-1.5">
-              {stats.memberNames.map((n) => <Avatar key={n} name={n} size="sm" ringed />)}
-            </span>
-          )}
+          <span className="relative">
+            <MemberAvatars names={stats.memberNames} />
+          </span>
         </div>
       </div>
       {confirmDelete && (

@@ -1,154 +1,78 @@
-import { Link, useParams } from 'react-router-dom'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { ArrowLeft, Clock, Sparkle, Crown } from '@phosphor-icons/react'
-import Button from '../../components/ui/Button'
+import { useParams } from 'react-router-dom'
+import { Clock, Sparkle, Crown } from '@phosphor-icons/react'
 import InlineNotice from '../../components/ui/InlineNotice'
+import ArticleLayout from '../../components/marketing/ArticleLayout'
+import ArticleMarkdown from '../../components/marketing/ArticleMarkdown'
+import RelatedSection from '../../components/marketing/RelatedSection'
+import ClosingCta from '../../components/marketing/ClosingCta'
+import MarketingNotFound from '../../components/marketing/MarketingNotFound'
+import { MK_TAG } from '../../components/marketing/articleStyles'
 import TutorialCard from '../../components/tutorials/TutorialCard'
-import { ARTICLE } from '../../components/marketing/articleStyles'
 import { getTutorial, relatedTutorials } from '../../content/tutorials'
 
 // /tutorials/<slug> — one component renders any tutorial. Spec:
 // docs/superpowers/specs/marketing/tutorials.md §3 (article). Reads the
-// slug via the route param, so whoever wires /tutorials/:slug into
-// MARKETING_ROUTES doesn't need a second component (see TemplatePage.jsx
-// for the same convention).
+// slug via the route param (same convention as TemplatePage.jsx).
 // `tutorial.minutes` (read time) is only set on entries with a real body —
-// a read time on an empty page is a fabricated signal — so the "min" pill
+// a read time on an empty page is a fabricated signal — so the minutes tag
 // only renders when it's present.
 //
 // tutorial.body is markdown (src/content/articles/tutorials/<slug>.md via
-// src/lib/content.js), rendered with react-markdown + remark-gfm. The
-// component map below mirrors src/components/marketing/Prose.jsx's type
-// scale exactly, wrapped in the same `flex flex-col gap-5` rhythm, so a
-// migrated tutorial renders identically to its old block-array body.
-const SECTION = 'page-container'
-
-const markdownComponents = {
-  h2: ({ children }) => (
-    <h2 className={ARTICLE.h2}>{children}</h2>
-  ),
-  h3: ({ children }) => (
-    <h3 className={ARTICLE.h3}>{children}</h3>
-  ),
-  p: ({ children }) => <p className={ARTICLE.body}>{children}</p>,
-  ul: ({ children }) => (
-    <ul className={`${ARTICLE.list} list-disc`}>
-      {children}
-    </ul>
-  ),
-  ol: ({ children }) => (
-    <ol className={`${ARTICLE.list} list-decimal`}>
-      {children}
-    </ol>
-  ),
-  li: ({ children }) => <li>{children}</li>,
-  // Fenced code blocks: match Prose's CodeBlock exactly (plain text inside
-  // the <pre>, no nested styled <code>) rather than nesting the inline
-  // `code` component's chip styling inside it.
-  pre: ({ children }) => {
-    const codeEl = Array.isArray(children) ? children[0] : children
-    const text = codeEl?.props?.children ?? children
-    return (
-      <pre className="font-mono text-body leading-6 text-[var(--text-primary)] bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
-        {text}
-      </pre>
-    )
-  },
-  code: ({ children }) => (
-    <code className="font-mono text-footnote leading-[inherit] bg-[var(--surface-raised)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
-      {children}
-    </code>
-  ),
-  blockquote: ({ children }) => (
-    <blockquote className={ARTICLE.quote}>
-      {children}
-    </blockquote>
-  ),
-  strong: ({ children }) => <strong className="text-[var(--text-primary)] font-semibold">{children}</strong>,
-  a: ({ children, href }) => (
-    <a href={href} className={ARTICLE.link}>
-      {children}
-    </a>
-  ),
-}
-
+// src/lib/content.js), rendered by ArticleMarkdown on the one article scale;
+// header + body are ArticleLayout (DESIGN.md §9).
 export default function TutorialPage({ slug: slugProp }) {
   const params = useParams()
   const slug = slugProp || params.slug
   const tutorial = getTutorial(slug)
 
   if (!tutorial) {
-    return (
-      <section className={`${SECTION} pt-(--hero-top) pb-24 text-center`}>
-        <h1 className="font-heading font-[425] text-hero text-[var(--text-primary)] mb-3">Tutorial not found</h1>
-        <p className="text-[var(--text-secondary)] mb-6">That tutorial doesn&rsquo;t exist, or the link is wrong.</p>
-        <Button asChild size="cta">
-          <Link to="/tutorials">Back to all tutorials</Link>
-        </Button>
-      </section>
-    )
+    return <MarketingNotFound title="Tutorial not found" back={{ label: 'Back to all tutorials', to: '/tutorials' }} />
   }
 
   const related = relatedTutorials(tutorial)
+  const pro = tutorial.tier === 'pro'
 
   return (
     <>
-      <section className="bg-[var(--surface-raised)] border-b border-[var(--border-subtle)]">
-        <div className={`${SECTION} pt-10 pb-12 min-h-[240px] flex flex-col justify-center max-w-[768px]`}>
-          <Link
-            to="/tutorials"
-            className="font-mono text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors inline-flex items-center gap-1.5 mb-6 w-fit"
-          >
-            <ArrowLeft size={14} /> Tutorials
-          </Link>
-          <h1 className="font-heading font-[425] text-mk-article tracking-tight text-[var(--text-primary)] mb-3">
-            {tutorial.title}
-          </h1>
-          <p className="text-mk-lead text-[var(--text-secondary)] mb-6">{tutorial.summary}</p>
-          <div className="flex flex-wrap items-center gap-2 mb-6">
+      <ArticleLayout
+        crumbs={[{ label: 'Tutorials', to: '/tutorials' }, { label: tutorial.title }]}
+        title={tutorial.title}
+        lead={tutorial.summary}
+        meta={
+          <>
             {tutorial.minutes != null && (
-              <span className="font-mono text-caption inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-[var(--border-default)] text-[var(--text-secondary)]">
-                <Clock size={13} /> {tutorial.minutes} min
+              <span className={MK_TAG}>
+                <Clock size={16} aria-hidden="true" /> {tutorial.minutes} min
               </span>
             )}
-            <span className="font-mono text-caption inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-[var(--border-default)] text-[var(--text-secondary)]">
-              {tutorial.tier === 'pro' ? <Crown size={13} /> : <Sparkle size={13} />}
-              {tutorial.tier === 'pro' ? 'Pro' : 'Free'}
+            <span className={MK_TAG}>
+              {pro ? <Crown size={16} aria-hidden="true" /> : <Sparkle size={16} aria-hidden="true" />}
+              {pro ? 'Pro' : 'Free'}
             </span>
-          </div>
-          <Button asChild size="cta" className="w-fit">
-            <Link to="/onboarding">Open Kolumn</Link>
-          </Button>
-        </div>
-      </section>
+          </>
+        }
+      >
+        {tutorial.body ? (
+          <ArticleMarkdown>{tutorial.body}</ArticleMarkdown>
+        ) : (
+          <InlineNotice variant="info">
+            This tutorial is being written. In the meantime, the summary above is accurate — {tutorial.summary}
+          </InlineNotice>
+        )}
+      </ArticleLayout>
 
-      <section className={`${SECTION} py-12`}>
-        <div className="mx-auto max-w-[640px]">
-          {tutorial.body ? (
-            <div className="flex flex-col gap-5">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                {tutorial.body}
-              </ReactMarkdown>
-            </div>
-          ) : (
-            <InlineNotice variant="info" icon={false}>
-              This tutorial is being written. In the meantime, the summary above is accurate — {tutorial.summary}
-            </InlineNotice>
-          )}
-        </div>
-      </section>
+      <RelatedSection title="Next up" count={related.length}>
+        {related.map((t, i) => (
+          <TutorialCard key={t.slug} tutorial={t} index={i} />
+        ))}
+      </RelatedSection>
 
-      {related.length > 0 && (
-        <section className={`${SECTION} pb-(--section-gap) max-w-[768px] border-t border-[var(--border-subtle)] pt-12`}>
-          <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)] tracking-tight mb-6">Next up</h2>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {related.map((t, i) => (
-              <TutorialCard key={t.slug} tutorial={t} index={i} />
-            ))}
-          </div>
-        </section>
-      )}
+      <ClosingCta
+        title="Try it on your own board."
+        lead="Open Kolumn in another tab and follow along."
+        primary={{ label: 'Open Kolumn', to: '/onboarding' }}
+        secondary={{ label: 'All tutorials', to: '/tutorials' }}
+      />
     </>
   )
 }

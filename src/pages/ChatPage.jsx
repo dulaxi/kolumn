@@ -19,6 +19,7 @@ import Menu from '../components/ui/Menu'
 import Button from '../components/ui/Button'
 import Breadcrumb from '../components/ui/Breadcrumb'
 import Kbd from '../components/ui/Kbd'
+import { PageHeader } from '../components/layout/headerSlot'
 
 // The chat composer with nothing in it (whitespace counts as nothing). It
 // autofocuses on arrival, so it must not swallow the way back.
@@ -217,9 +218,9 @@ export default function ChatPage() {
 
   return (
     <motion.div ref={scope} style={{ transformOrigin: '0 0' }} className="w-full">
-      {/* Top row: where this chat lives; on the right, the way back. */}
+      {/* The top bar: where this chat lives; on the right, the way back. */}
       {crumbs.length > 0 && (
-        <div className="mt-2 flex h-8 items-center gap-3 lg:mt-4">
+        <PageHeader>
           <Breadcrumb items={crumbs} className="flex-1" />
           {backTo && (
             <span className="ml-auto flex shrink-0 items-center gap-1.5 text-caption text-[var(--text-secondary)]">
@@ -227,7 +228,7 @@ export default function ChatPage() {
               Back to board
             </span>
           )}
-        </div>
+        </PageHeader>
       )}
       <div className="mt-2 grid w-full grid-cols-7 xl:grid-cols-12 lg:mt-4">
         {/* Left column: header, composer, conversation */}

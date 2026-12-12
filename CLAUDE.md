@@ -33,6 +33,11 @@ Klay). The work is bringing every surface onto it:
   catalog of every `ui/` primitive in both themes; `npm run visual` diffs it.
 - Every decision is recorded in DESIGN.md, not here. Clear its "Known debt"
   list as you go.
+- **Before any UI work is committed as done or merged into `development`,
+  run the `design-review` skill** (`.claude/skills/design-review/`). The
+  guard tests check values; the review checks choices (primitives, sibling
+  match, states, spec-vs-DESIGN conflicts). A feature spec or approved
+  mockup never overrides DESIGN.md until the owner's pick is recorded there.
 
 **Parked (not abandoned):**
 - **Board Builder** — `/build` exists as a placeholder page with a
@@ -228,7 +233,7 @@ rules they encoded live on in this file and the components themselves.)
 | Primitive  | API surface                                                       |
 |------------|-------------------------------------------------------------------|
 | `Avatar`   | `name`, `size` (xs/sm/md/lg), `ringed`, `ringColor`. Hash-derived color. |
-| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md — 28px, lg/xl — 40px, marketing cta/marketing, icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
+| `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (sm/md — 28px, lg/xl — 40px, marketing cta/marketing/nav, icon-{sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
 | `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field / bordered — 36px white bordered field, pre-sign-in pages only), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |
 | `Popover`  | `open`, `onOpenChange`, `placement` (bottom-start/bottom-end/top-start/top-end), `panel`, `panelRole` (default `dialog`), `closeOnEscape`, `closeOnOutsideClick`. |
@@ -251,7 +256,7 @@ rules they encoded live on in this file and the components themselves.)
 | `Stack` / `Row` | `gap` (xs…xl = `--gap-*`), `as`. Column / centred row. |
 | `Tabs` | `value`, `onValueChange`, `items` (`[{value,label,count?}]`), `ariaLabel`. claude.ai underline tabs: 28px, 2px ink underline under the label; tablist, roving tabindex, ←/→ (wrap), Home/End. |
 | `Progress` | `value`, `max` (100), `tone` (neutral/warning/danger), `size` (sm 4px / md 8px), `label?` (13px secondary, becomes `aria-valuetext`). `role="progressbar"`; name it with `aria-label`. |
-| `Breadcrumb` | `items` (`[{label, href?, onClick?}]`), `trailing?` (the ⋯ menu). `nav` + `ol`; earlier crumbs secondary, "/" secondary, last crumb primary `aria-current="page"`. |
+| `Breadcrumb` | `items` (`[{label, to?, href?, onClick?}]` — `to` is a router `Link`), `trailing?` (the ⋯ menu). `nav` + `ol`; earlier crumbs secondary, "/" secondary, last crumb primary `aria-current="page"`. |
 | `CodeBlock` | `code`, `language?`. 12px-radius card, language + ghost copy button (Copy → Check for `COPY_FEEDBACK_MS`, error toast on failure), 13px mono body. Also exports `INLINE_CODE` (class string for inline `<code>`). |
 | `ScrollToLatest` | `visible`, `onClick`, `label` ('Jump to latest'). 36px round floating button, fades on overlay tokens (reduced-motion aware). Presentational: the caller observes scroll and positions it. |
 

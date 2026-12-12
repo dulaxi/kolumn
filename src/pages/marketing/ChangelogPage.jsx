@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Article, Bug } from '@phosphor-icons/react'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import ClosingCta from '../../components/marketing/ClosingCta'
+import MarketingSection from '../../components/marketing/MarketingSection'
+import Eyebrow from '../../components/marketing/Eyebrow'
+import FilteredEmpty from '../../components/marketing/FilteredEmpty'
 import SegmentedControl from '../../components/ui/SegmentedControl'
 import ChangelogEntryRow from '../../components/changelog/ChangelogEntryRow'
 import { CHANGELOG_ENTRIES, CHANGELOG_TAGS, changelogMonthGroups } from '../../content/changelog'
@@ -11,7 +16,6 @@ import { CHANGELOG_ENTRIES, CHANGELOG_TAGS, changelogMonthGroups } from '../../c
 // src/content/changelog.js. No version numbers: Kolumn is a web app, and
 // the version you have is the one that's live.
 
-const SECTION = 'page-container'
 const CHIP_OPTIONS = [{ value: 'all', label: 'All' }, ...CHANGELOG_TAGS.map((t) => ({ value: t.id, label: t.label }))]
 
 export default function ChangelogPage() {
@@ -30,55 +34,55 @@ export default function ChangelogPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-8`}>
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
-          <div>
-            <h1 className="font-heading font-[425] text-mk-title tracking-tight text-[var(--text-primary)] mb-3">
-              Changelog
-            </h1>
-            <p className="text-mk-lead text-[var(--text-secondary)] max-w-2xl">
-              Every change you&rsquo;d notice, dated and tagged. No version numbers — Kolumn is a web app; the version
-              you have is the one that&rsquo;s live.
-            </p>
-          </div>
-          <dl className="font-mono text-caption lg:w-[360px] shrink-0 flex flex-col">
+      <MarketingHero
+        align="left"
+        size="title"
+        title="Changelog"
+        lead="Every change you’d notice, dated and tagged. No version numbers — Kolumn is a web app; the version you have is the one that’s live."
+        aside={
+          <dl className="font-mono text-caption lg:w-90 flex flex-col">
             <div className="flex items-center justify-between gap-4 py-2.5 border-t border-[var(--border-subtle)]">
-              <dt className="flex items-center gap-2 text-[var(--text-primary)]"><Article size={14} /> Longer write-ups</dt>
+              <dt className="flex items-center gap-2 text-[var(--text-primary)]"><Article size={16} aria-hidden="true" /> Longer write-ups</dt>
               <dd className="text-[var(--text-muted)]">/blog</dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-2.5 border-t border-b border-[var(--border-subtle)]">
-              <dt className="flex items-center gap-2 text-[var(--text-primary)]"><Bug size={14} /> Something broken?</dt>
+              <dt className="flex items-center gap-2 text-[var(--text-primary)]"><Bug size={16} aria-hidden="true" /> Something broken?</dt>
               <dd className="text-[var(--text-muted)]">/security</dd>
             </div>
           </dl>
-        </div>
-      </section>
+        }
+      />
 
-      <section className={`${SECTION} py-10 border-b border-[var(--border-subtle)]`}>
-        <p className="font-mono text-caption text-[var(--text-muted)] mb-4">Latest</p>
+      <MarketingSection>
+        <Eyebrow className="mb-2">Latest</Eyebrow>
         <h2 className="sr-only">Latest change</h2>
-        <ChangelogEntryRow entry={latest} large />
-      </section>
+        <ChangelogEntryRow entry={latest} large anchor={false} />
+      </MarketingSection>
 
-      <section className={`${SECTION} pb-(--section-gap)`}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-10 mb-2">
+      <MarketingSection>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
           <h2 className="font-heading font-[425] text-page-title text-[var(--text-primary)] tracking-tight">All changes</h2>
           <SegmentedControl ariaLabel="Filter by type" options={CHIP_OPTIONS} value={tag} onChange={setTag} />
         </div>
         <div className="max-w-[880px]">
           {groups.map((group) => (
             <div key={group.key}>
-              <p className="font-mono text-caption uppercase tracking-wide text-[var(--text-muted)] pt-8 pb-2">{group.label}</p>
+              <Eyebrow className="pt-8 pb-2">{group.label}</Eyebrow>
               {group.entries.map((entry) => (
                 <ChangelogEntryRow key={`${entry.date}-${entry.title}`} entry={entry} />
               ))}
             </div>
           ))}
-          {filtered.length === 0 && (
-            <p className="text-body text-[var(--text-secondary)] py-8">Nothing tagged that way yet.</p>
-          )}
+          {filtered.length === 0 && <FilteredEmpty title="Nothing tagged that way yet." onShowAll={() => setTag('all')} />}
         </div>
-      </section>
+      </MarketingSection>
+
+      <ClosingCta
+        title="See it on a board."
+        lead="Everything above is live now. Open a board and try the latest."
+        primary={{ label: 'Start free', to: '/onboarding' }}
+        secondary={{ label: 'Read the blog', to: '/blog' }}
+      />
     </>
   )
 }

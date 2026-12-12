@@ -84,8 +84,9 @@ export const FEATURES_HUB = {
   pricingLink: { label: 'See pricing', to: '/pricing' },
   closing: {
     h2: 'Start with a board. The AI shows up when you type.',
+    lead: `Free to start, with ${freeMessagesPerDay} AI messages a day.`,
     cta: { label: 'Create a free account', to: '/onboarding' },
-    secondary: { label: 'or read about security', to: '/security' },
+    secondary: { label: 'Read about security', to: '/security' },
   },
 }
 
@@ -205,6 +206,7 @@ export const FEATURE_PAGES = {
     },
     closing: {
       h2: 'Open a board and start typing.',
+      lead: `Free accounts get create actions and ${freeMessagesPerDay} AI messages a day.`,
       cta: { label: 'Create a free account', to: '/onboarding' },
     },
   },
@@ -320,6 +322,7 @@ export const FEATURE_PAGES = {
     },
     closing: {
       h2: 'Ask the board. It answers.',
+      lead: `Text answers on Free, ${freeMessagesPerDay} messages a day. No daily limit on Pro.`,
       cta: { label: 'Create a free account', to: '/onboarding' },
     },
   },

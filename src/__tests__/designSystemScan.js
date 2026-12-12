@@ -177,7 +177,7 @@ export const findHeights = (src) => matchAll(HEIGHT, src, bare)
 // Font weights: Tailwind's named weights (font-normal / medium / semibold
 // …) or one of the arbitrary weights in DESIGN.md Tokens → Font weights.
 // Any other font-[N] is a new weight and fails.
-export const FONT_WEIGHTS = ['300', '425', '450', '520', '550']
+export const FONT_WEIGHTS = ['425', '450', '520', '550']
 const WEIGHT = new RegExp(`${B}!?font-\\[(\\d+)\\]`, 'g')
 export const findWeights = (src) =>
   [...src.matchAll(WEIGHT)]

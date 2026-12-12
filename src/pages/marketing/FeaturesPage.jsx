@@ -1,69 +1,33 @@
 import { Link } from 'react-router-dom'
-import { Sparkle, ChatCircle, Cube, Stack, ArrowsClockwise, MagnifyingGlass, Check } from '@phosphor-icons/react'
-import Button from '../../components/ui/Button'
+import { Sparkle, ChatCircle, Cube, Stack, ArrowsClockwise, MagnifyingGlass } from '@phosphor-icons/react'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import MarketingSection, { SectionHeading } from '../../components/marketing/MarketingSection'
+import ContentCard from '../../components/marketing/ContentCard'
+import { PlanList } from '../../components/marketing/PlanRow'
+import ClosingCta from '../../components/marketing/ClosingCta'
 import { FEATURES, FEATURES_HUB } from '../../content/features'
 import { PRICING } from '../../content/pricing'
 
 // /features — the hub spec (docs/superpowers/specs/marketing/features.md
-// §3): hero with an inert pill CTA, the six-feature grid (this page's job
-// per the parent task), a compact plan summary, and a closing band. Static
-// content only — nothing here reads Supabase.
-
-const SECTION = 'page-container'
-const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight text-center'
+// §3): hero, the six-feature grid, a compact plan summary, and the closing
+// band. Static content only — nothing here reads Supabase.
 
 const ICONS = { Sparkle, ChatCircle, Cube, Stack, ArrowsClockwise, MagnifyingGlass }
 
-function FeatureCard({ feature }) {
+// Every feature is real; not every one has a detail page yet. With no `to`,
+// ContentCard renders an inert card — same shape, no link, no hover and no
+// "Explore" affordance — instead of pointing at a page that doesn't exist.
+function FeatureCard({ feature, headingAs }) {
   const Icon = ICONS[feature.icon]
-  const body = (
-    <>
-      {Icon && <Icon size={24} weight="regular" className="text-[var(--text-secondary)] mb-4" />}
-      <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] mb-1.5">{feature.name}</h3>
-      <p className="text-prose leading-6 text-[var(--text-secondary)] flex-1">{feature.summary}</p>
-    </>
-  )
-
-  // Every feature is real; not every one has a detail page yet. With no
-  // `to`, render an inert card — same shape, no link and no "Explore"
-  // affordance — instead of pointing at a page that doesn't exist.
-  if (!feature.to) {
-    return (
-      <div className="rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col">
-        {body}
-      </div>
-    )
-  }
-
   return (
-    <Link
+    <ContentCard
       to={feature.to}
-      className="group rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8 flex flex-col hover:border-[var(--ink-soft)] transition-colors"
-    >
-      {body}
-      <span className="mt-4 text-body font-medium text-[var(--text-primary)] group-hover:underline underline-offset-2">
-        Explore →
-      </span>
-    </Link>
-  )
-}
-
-function PlanRow({ name, body, cta }) {
-  return (
-    <div className="py-6 grid sm:grid-cols-[14rem_1fr] gap-3 sm:gap-8 items-start">
-      <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] flex items-center gap-2">
-        <Check size={18} weight="bold" className="text-[var(--accent-lime-dark)]" />
-        {name}
-      </h3>
-      <div>
-        <p className="text-prose leading-6 text-[var(--text-secondary)]">{body}</p>
-        {cta && (
-          <Button asChild size="marketing" className="mt-4">
-            <Link to={cta.to}>{cta.label}</Link>
-          </Button>
-        )}
-      </div>
-    </div>
+      icon={Icon && <Icon size={24} />}
+      title={feature.name}
+      body={feature.summary}
+      linkLabel="Explore"
+      headingAs={headingAs}
+    />
   )
 }
 
@@ -73,71 +37,40 @@ export default function FeaturesPage() {
 
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-(--section-gap) text-center`}>
-        <span className="inline-flex items-center h-7 px-2.5 mb-5 rounded-lg border border-[var(--border-default)] font-mono text-caption leading-[inherit] text-[var(--text-secondary)]">
-          {eyebrow}
-        </span>
-        <h1 className="font-heading font-[425] text-mk-display text-[var(--text-primary)] tracking-tight mb-5 max-w-3xl mx-auto">
-          {h1}
-        </h1>
-        <p className="text-mk-lead text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed mb-8">{subhead}</p>
-        <div className="flex flex-col items-center gap-3">
-          <Button asChild size="cta">
-            <Link to={heroCta.to}>{heroCta.label}</Link>
-          </Button>
-          <Link to={pricingLink.to} className="text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2">
-            {pricingLink.label} →
-          </Link>
-        </div>
-      </section>
+      <MarketingHero eyebrow={eyebrow} title={h1} lead={subhead} actions={[heroCta, pricingLink]} />
 
-      <section className={`${SECTION} pb-(--section-gap)`}>
-        <h2 className={`${H2} mb-12`}>Six pieces, one board</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <MarketingSection>
+        <SectionHeading title="Six pieces, one board" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {FEATURES.map((feature) => (
             <FeatureCard key={feature.slug} feature={feature} />
           ))}
         </div>
-      </section>
+      </MarketingSection>
 
-      <section className={`${SECTION} pb-(--section-gap)`}>
-        <h2 className={`${H2} mb-8`}>What each plan includes</h2>
-        <div className="max-w-3xl mx-auto divide-y divide-[var(--border-subtle)]">
-          <PlanRow name="Free" body={`Every board feature. ${freeMessagesPerDay} AI messages a day.`} />
-          <PlanRow
-            name="Pro"
-            body={`Every AI write action. $${proMonthlyUsd} a month.`}
-            cta={{ label: 'Start Pro trial', to: '/onboarding' }}
-          />
-        </div>
+      <MarketingSection>
+        <SectionHeading title="What each plan includes" />
+        <PlanList
+          plans={[
+            { name: 'Free', body: `Every board feature. ${freeMessagesPerDay} AI messages a day.` },
+            {
+              name: 'Pro',
+              body: `Every AI write action. $${proMonthlyUsd} a month.`,
+              cta: { label: 'Start Pro trial', to: '/onboarding' },
+            },
+          ]}
+        />
         <p className="mt-6 text-center">
-          <Link to="/pricing" className="text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2">
+          <Link
+            to="/pricing"
+            className="text-body text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2 transition-colors duration-(--dur-hover-long)"
+          >
             Compare plans in full →
           </Link>
         </p>
-      </section>
+      </MarketingSection>
 
-      <section className="bg-[var(--color-ink)] py-(--section-gap) px-(--page-margin)">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-on-ink)] tracking-tight mb-8">
-            {closing.h2}
-          </h2>
-          <div className="flex flex-col items-center gap-4">
-            <Link
-              to={closing.cta.to}
-              className="inline-flex items-center justify-center h-10 px-6 rounded-lg font-medium text-reading bg-[var(--surface-page)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors"
-            >
-              {closing.cta.label}
-            </Link>
-            <Link
-              to={closing.secondary.to}
-              className="text-body text-[var(--text-on-ink-muted)] hover:text-[var(--text-on-ink)] underline underline-offset-2"
-            >
-              {closing.secondary.label} →
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingCta title={closing.h2} lead={closing.lead} primary={closing.cta} secondary={closing.secondary} />
     </>
   )
 }

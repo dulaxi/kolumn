@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { CaretDown, List, Minus, Plus, X } from '@phosphor-icons/react'
 import KolumnLockup from '../layout/KolumnLockup'
 import Popover from '../ui/Popover'
+import Button from '../ui/Button'
 import { lockBodyScroll, unlockBodyScroll } from '../ui/Modal'
 import { NAV_LINKS, NAV_MENUS, PRIMARY_CTA, SIGN_IN } from '../../content/marketing-nav'
 import useMarketingUser from './useMarketingUser'
@@ -25,9 +26,18 @@ import { NAV_DESKTOP_QUERY } from '../../constants/breakpoints'
 
 const CONTAINER = 'max-w-[90rem] mx-auto'
 const CONTAINER_STYLE = { width: 'calc(100% - 2 * var(--page-margin))' }
-const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-prose leading-6 font-normal text-[var(--text-primary)] hover:opacity-70 transition-opacity'
-const SECONDARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose font-medium text-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_0_0_1px_var(--border-default)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-[background-color,box-shadow]'
-const PRIMARY = 'inline-flex items-center justify-center h-9 px-4 whitespace-nowrap text-prose font-medium bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] rounded-lg transition-[color,background-color,box-shadow]'
+const LINK = 'inline-flex items-center h-10 pl-3 pr-2 rounded-lg text-prose leading-6 font-normal text-[var(--text-primary)] hover:opacity-70 transition-opacity duration-(--dur-hover-long)'
+
+// Sign in (secondary) / Get started (primary) are `Button size="nav"` (owner
+// pick 2026-12-12, marketing pass): the primitive's fills, pressed step,
+// focus ring and 60ms hover. Links stay links (asChild).
+function NavButton({ variant, to, href, className, children }) {
+  return (
+    <Button asChild variant={variant} size="nav" className={className ? `whitespace-nowrap ${className}` : 'whitespace-nowrap'}>
+      {href ? <a href={href}>{children}</a> : <Link to={to}>{children}</Link>}
+    </Button>
+  )
+}
 
 function NavMenu({ menu }) {
   const [open, setOpen] = useState(false)
@@ -47,7 +57,9 @@ function NavMenu({ menu }) {
         open={open}
         onOpenChange={setOpen}
         placement="bottom-start"
-        panelClassName={`nav-menu-panel nav-menu-dim ${width} p-2 !rounded-xl border border-[var(--border-subtle)] !shadow-[var(--overlay-ring),var(--shadow-overlay)]`}
+        /* Popover's own surface: --overlay-ring + --shadow-overlay, no
+           outline (DESIGN.md §4); 12px corners and 8px padding here. */
+        panelClassName={`nav-menu-panel nav-menu-dim ${width} p-2 rounded-xl`}
         panel={
           <>
           <p className="px-3 pt-2.5 pb-2 text-caption text-[var(--text-muted)]">{menu.label}</p>
@@ -59,7 +71,7 @@ function NavMenu({ menu }) {
                     <Link
                       to={link.to}
                       onClick={() => setOpen(false)}
-                      className="flex items-center h-9 px-3 rounded-lg text-prose text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
+                      className="flex items-center h-9 px-3 rounded-lg text-prose text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-(--dur-hover) ease-hover"
                     >
                       {link.label}
                     </Link>
@@ -76,11 +88,13 @@ function NavMenu({ menu }) {
           aria-expanded={open}
           aria-haspopup="menu"
           onClick={() => setOpen((v) => !v)}
-          onFocus={() => setOpen(true)}
+          /* Keyboard opens it with Enter / Space (the click) or ↓ — not on
+             focus, which dropped the panel over the next tab stop. */
+          onKeyDown={(e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true) } }}
           className={`${LINK} gap-1 cursor-pointer`}
         >
           {menu.label}
-          <CaretDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+          <CaretDown size={16} className={`transition-transform duration-(--dur-toggle) ${open ? 'rotate-180' : ''}`} />
         </button>
       </Popover>
     </div>
@@ -98,7 +112,7 @@ function MobileAccordion({ menu, index }) {
         className="w-full flex items-center justify-between h-14 text-reading text-[var(--text-primary)] cursor-pointer"
       >
         {menu.label}
-        {open ? <Minus size={20} weight="light" /> : <Plus size={20} weight="light" />}
+        {open ? <Minus size={20} /> : <Plus size={20} />}
       </button>
       {open && (
         <ul className="pb-2">
@@ -151,7 +165,7 @@ export default function MarketingNav() {
       aria-expanded={menuOpen}
       aria-controls="marketing-mobile-menu"
       aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-      className={`w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors cursor-pointer${menuOpen ? ' fixed top-4 sm:top-6 z-[70] bg-[var(--surface-page)] hover:bg-[var(--surface-raised)]' : ' hover:bg-[var(--fill-ghost-hover)]'}`}
+      className={`w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors duration-(--dur-hover) ease-hover cursor-pointer${menuOpen ? ' fixed top-4 sm:top-6 z-[70] bg-[var(--surface-page)] hover:bg-[var(--surface-raised)]' : ' hover:bg-[var(--fill-ghost-hover)]'}`}
       style={menuOpen ? { right: 'var(--page-margin)' } : undefined}
     >
       {menuOpen ? <X size={20} /> : <List size={20} />}
@@ -159,11 +173,11 @@ export default function MarketingNav() {
   )
 
   const authControls = user ? (
-    <Link to="/dashboard" className={PRIMARY}>Open Kolumn</Link>
+    <NavButton variant="primary" to="/dashboard">Open Kolumn</NavButton>
   ) : (
     <>
-      <a href={SIGN_IN.to} className={SECONDARY}>{SIGN_IN.label}</a>
-      <Link to={PRIMARY_CTA.to} className={PRIMARY}>{PRIMARY_CTA.label}</Link>
+      <NavButton variant="secondary" href={SIGN_IN.to}>{SIGN_IN.label}</NavButton>
+      <NavButton variant="primary" to={PRIMARY_CTA.to}>{PRIMARY_CTA.label}</NavButton>
     </>
   )
 
@@ -173,7 +187,7 @@ export default function MarketingNav() {
           controls), 88px from 1104 (h-10 links) = --mk-nav-h; keep the
           two in step. What sits on the right depends on the breakpoint. */}
       <div className={`flex items-center justify-between py-4 sm:py-6 ${CONTAINER}`} style={CONTAINER_STYLE}>
-        <Link to="/" aria-label="Kolumn — home" className="flex items-center hover:opacity-90 transition-opacity">
+        <Link to="/" aria-label="Kolumn — home" className="flex items-center hover:opacity-90 transition-opacity duration-(--dur-hover-long)">
           <KolumnLockup text={28} />
         </Link>
         {/* One right-hand group; each piece shows or hides by width, so the
@@ -243,12 +257,13 @@ export default function MarketingNav() {
                 )}
               </ul>
               <div className="flex gap-3 py-4 nav-tablet:hidden">
+                {/* 44px in the phone sheet: finger-sized (§9 Nav). */}
                 {user ? (
-                  <Link to="/dashboard" className={`${PRIMARY} flex-1 h-11`}>Open Kolumn</Link>
+                  <NavButton variant="primary" to="/dashboard" className="flex-1 h-11">Open Kolumn</NavButton>
                 ) : (
                   <>
-                    <a href={SIGN_IN.to} className={`${SECONDARY} flex-1 h-11`}>{SIGN_IN.label}</a>
-                    <Link to={PRIMARY_CTA.to} className={`${PRIMARY} flex-1 h-11`}>{PRIMARY_CTA.label}</Link>
+                    <NavButton variant="secondary" href={SIGN_IN.to} className="flex-1 h-11">{SIGN_IN.label}</NavButton>
+                    <NavButton variant="primary" to={PRIMARY_CTA.to} className="flex-1 h-11">{PRIMARY_CTA.label}</NavButton>
                   </>
                 )}
               </div>

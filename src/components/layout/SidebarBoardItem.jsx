@@ -3,7 +3,7 @@ import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
-import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
+import { SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST } from '../../constants/buttonStyles'
 
 /**
  * Single board row used inside the sidebar lists.
@@ -55,10 +55,8 @@ export default function SidebarBoardItem({
   return (
     <div
       onClick={() => onSelect?.(board.id)}
-      className={`touch-row flex items-center justify-between w-full h-8 pl-2 pr-1 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover group cursor-pointer overflow-hidden relative ${
-        active
-          ? 'text-[var(--text-primary)] bg-[var(--color-mauve-cream)]'
-          : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
+      className={`${SIDEBAR_ROW} justify-between pl-2 pr-1 group cursor-pointer relative ${
+        active ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_REST
       }`}
     >
       {/* min-w-0 (not an overflow clip) — the name fades itself; clipping here
@@ -81,7 +79,7 @@ export default function SidebarBoardItem({
             </button>
           </Tooltip>
         ) : (
-          <span className="flex items-center justify-center shrink-0" style={{ width: 20, height: 20 }}>
+          <span className="flex items-center justify-center shrink-0 size-5">
             {iconGlyph}
           </span>
         )}
@@ -142,7 +140,7 @@ export default function SidebarBoardItem({
                   className={SIDEBAR_ICON_BTN}
                   onClick={(e) => { e.stopPropagation(); onUnpin(board.id) }}
                 >
-                  <PushPin weight="fill" aria-label="Pinned" className="w-4 h-4 text-[var(--text-primary)]" />
+                  <PushPin weight="fill" className="w-4 h-4 text-[var(--text-primary)]" />
                 </button>
               ) : (
                 <PushPin

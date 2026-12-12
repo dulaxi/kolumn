@@ -1,9 +1,13 @@
+import { Link } from 'react-router-dom'
 import { cn } from '../../utils/cn'
 
 // claude.ai's project header ("Projects / Klay FM ⋯", measured
 // 2026-12-10): 14px, earlier crumbs secondary (primary on hover), "/" in
 // secondary, the current page primary. The header's bottom border and right
 // tools belong to the caller; `trailing` holds the ⋯ menu at the crumb.
+// A crumb is a router `Link` (`to`), a plain `<a>` (`href`), a button
+// (`onClick` only) or text. Marketing detail pages render it in mono caption
+// through `MarketingCrumbs` (DESIGN.md §9, 2026-12-12).
 const CRUMB_ACTION =
   'rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer ' +
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]'
@@ -20,6 +24,12 @@ export default function Breadcrumb({ items = [], trailing, className = '', ...re
               <span aria-current="page" className="truncate text-[var(--text-primary)]">
                 {it.label}
               </span>
+            )
+          } else if (it.to) {
+            node = (
+              <Link to={it.to} onClick={it.onClick} className={cn('truncate', CRUMB_ACTION)}>
+                {it.label}
+              </Link>
             )
           } else if (it.href) {
             node = (

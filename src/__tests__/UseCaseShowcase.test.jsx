@@ -12,11 +12,11 @@ vi.mock('../hooks/useReducedMotion', () => ({ default: () => reduced.value }))
 import UseCaseShowcase, { AUTO_MS, FADE_OUT_MS } from '../components/marketing/UseCaseShowcase'
 import { USE_CASES } from '../content/use-cases'
 
-// The board under the use-case sentence advances on its own until someone
-// hovers an example, then holds. Both halves matter: without the cycle the
-// hover affordance is undiscoverable (nobody hovers a paragraph), and without
-// the permanent stop the board drifts out from under whoever just took
-// control — which is the exact annoyance the cycle exists to avoid.
+// The board under the use-case sentence advances on its own, pauses while
+// someone is pointing at or focused inside it, and stops for good once they
+// pick an example (owner pick 2026-12-12). Without the cycle the examples are
+// undiscoverable (nobody hovers a paragraph); without the stop the board
+// drifts out from under whoever just took control.
 
 function renderShowcase() {
   return render(<MemoryRouter><UseCaseShowcase /></MemoryRouter>)
@@ -45,6 +45,8 @@ function advanceCycles(n = 1) {
     act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
   }
 }
+
+const tab = (i) => screen.getByRole('tab', { name: USE_CASES[i].label })
 
 function showingUseCase(i) {
   const firstCardTitle = USE_CASES[i].columns[0].cards[0].title
@@ -81,39 +83,86 @@ describe('UseCaseShowcase', () => {
     expect(showingUseCase(0)).toBe(true)
   })
 
-  test('hovering an example shows that use case', async () => {
+  test('hovering an example previews that use case', async () => {
     const user = userEvent.setup()
     renderShowcase()
-    await user.hover(screen.getByRole('link', { name: USE_CASES[3].label }))
+    await user.hover(tab(3))
     await waitFor(() => expect(showingUseCase(3)).toBe(true))
   })
 
-  test('hovering stops the cycle permanently', () => {
+  test('the cycle pauses while the pointer is over it, and resumes after', () => {
     // fireEvent rather than userEvent here: userEvent awaits its own internal
     // delays, which deadlocks against fake timers unless its clock is wired
-    // up exactly right. This test is about the interval, not about faithfully
-    // simulating a pointer, so the synchronous event is the better tool.
-    // React synthesises onMouseEnter from a bubbling mouseover.
+    // up exactly right. React synthesises onMouseEnter / onMouseLeave from
+    // bubbling mouseover / mouseout.
     vi.useFakeTimers()
     renderShowcase()
 
-    fireEvent.mouseOver(screen.getByRole('link', { name: USE_CASES[3].label }))
+    fireEvent.mouseOver(tab(3))
     act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
     expect(showingUseCase(3)).toBe(true)
 
-    // Three full cycle intervals with no further interaction: the board must
-    // still be showing what the person chose.
+    // Paused: three full intervals and it still shows what was pointed at.
     advanceCycles(3)
     expect(showingUseCase(3)).toBe(true)
+
+    fireEvent.mouseOut(tab(3), { relatedTarget: document.body })
+    advanceCycles()
+    expect(showingUseCase(4)).toBe(true)
   })
 
-  test('keyboard focus takes over too, not just the mouse', async () => {
+  test('clicking an example selects it and stops the cycle for good', () => {
+    vi.useFakeTimers()
+    renderShowcase()
+    fireEvent.click(tab(2))
+    act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
+    expect(showingUseCase(2)).toBe(true)
+    expect(tab(2)).toHaveAttribute('aria-selected', 'true')
+
+    fireEvent.mouseOut(tab(2), { relatedTarget: document.body })
+    advanceCycles(3)
+    expect(showingUseCase(2)).toBe(true)
+  })
+
+  test('the examples are a tablist: one tab stop, arrows select and wrap', () => {
+    vi.useFakeTimers()
+    renderShowcase()
+    expect(screen.getByRole('tablist', { name: 'Examples' })).toBeInTheDocument()
+    expect(tab(0)).toHaveAttribute('tabindex', '0')
+    expect(tab(1)).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('tabpanel')).toBe(board())
+
+    fireEvent.keyDown(tab(0), { key: 'ArrowLeft' })
+    act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
+    const last = USE_CASES.length - 1
+    expect(showingUseCase(last)).toBe(true)
+    expect(document.activeElement).toBe(tab(last))
+
+    fireEvent.keyDown(tab(last), { key: 'ArrowRight' })
+    act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
+    expect(showingUseCase(0)).toBe(true)
+  })
+
+  test('keyboard focus pauses the cycle too, not just the mouse', async () => {
     const user = userEvent.setup()
     renderShowcase()
     await user.tab()
-    // First focusable in this section is the first example link.
+    // First focusable in this section is the selected tab.
+    expect(document.activeElement).toBe(tab(0))
     expect(showingUseCase(0)).toBe(true)
-    expect(document.activeElement).toHaveAttribute('href', USE_CASES[0].to)
+  })
+
+  test('the pause button stops the cycle and play restarts it', () => {
+    vi.useFakeTimers()
+    renderShowcase()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause examples' }))
+    advanceCycles(2)
+    expect(showingUseCase(0)).toBe(true)
+
+    // The control sits outside the pause-on-hover area: play resumes at once.
+    fireEvent.click(screen.getByRole('button', { name: 'Play examples' }))
+    advanceCycles()
+    expect(showingUseCase(1)).toBe(true)
   })
 
   test('reduced motion suppresses the cycle entirely', () => {
@@ -124,11 +173,14 @@ describe('UseCaseShowcase', () => {
     expect(showingUseCase(0)).toBe(true)
   })
 
-  test('every example links to its template page', () => {
+  test('every example links to its template page once selected', () => {
+    vi.useFakeTimers()
     renderShowcase()
-    for (const { label, to } of USE_CASES) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', to)
-    }
+    USE_CASES.forEach(({ label, to }, i) => {
+      fireEvent.click(tab(i))
+      act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
+      expect(screen.getByRole('link', { name: `${label} template →` })).toHaveAttribute('href', to)
+    })
   })
 
   test('the board is announced politely rather than mutating silently', () => {
@@ -151,7 +203,7 @@ describe('UseCaseShowcase', () => {
     vi.useFakeTimers()
     renderShowcase()
     const sprint = USE_CASES.find((u) => u.label === 'This sprint')
-    fireEvent.mouseOver(screen.getByRole('link', { name: sprint.label }))
+    fireEvent.mouseOver(screen.getByRole('tab', { name: sprint.label }))
     act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
     for (const col of sprint.columns) {
       expect(within(board()).getByText(col.title)).toBeInTheDocument()
@@ -178,7 +230,7 @@ describe('UseCaseShowcase', () => {
     renderShowcase()
     expect(panel().className).toContain('animate-fade-through-in')
 
-    fireEvent.mouseOver(screen.getByRole('link', { name: USE_CASES[3].label }))
+    fireEvent.mouseOver(tab(3))
     // Mid-transition: still showing the OLD content, now leaving.
     expect(panel().className).toContain('animate-fade-through-out')
     expect(showingUseCase(0)).toBe(true)
@@ -193,8 +245,8 @@ describe('UseCaseShowcase', () => {
   test('a hover landing mid-fade retargets instead of queueing a second swap', () => {
     vi.useFakeTimers()
     renderShowcase()
-    fireEvent.mouseOver(screen.getByRole('link', { name: USE_CASES[1].label }))
-    fireEvent.mouseOver(screen.getByRole('link', { name: USE_CASES[4].label }))
+    fireEvent.mouseOver(tab(1))
+    fireEvent.mouseOver(tab(4))
     act(() => { vi.advanceTimersByTime(FADE_OUT_MS) })
     expect(showingUseCase(4)).toBe(true)
     // and it settles there rather than continuing on to the first target
@@ -205,7 +257,7 @@ describe('UseCaseShowcase', () => {
   test('reduced motion swaps instantly, with no out phase at all', () => {
     reduced.value = true
     renderShowcase()
-    fireEvent.mouseOver(screen.getByRole('link', { name: USE_CASES[2].label }))
+    fireEvent.mouseOver(tab(2))
     expect(showingUseCase(2)).toBe(true)
     expect(panel().className).not.toContain('animate-fade-through-out')
   })

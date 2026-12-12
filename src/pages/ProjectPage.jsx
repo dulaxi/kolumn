@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { format } from 'date-fns'
 import { Archive, DotsThree, PencilSimple, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { PageHeader } from '../components/layout/headerSlot'
-import Avatar from '../components/ui/Avatar'
 import Breadcrumb from '../components/ui/Breadcrumb'
-import Button from '../components/ui/Button'
 import Menu from '../components/ui/Menu'
-import Textarea from '../components/ui/Textarea'
+import Skeleton from '../components/ui/Skeleton'
+import { Stack } from '../components/ui/Stack'
 import NotFoundState from '../components/ui/NotFoundState'
 import ChatInput from '../components/chat/ChatInput'
+import ChatRow from '../components/chat/ChatRow'
 import ConfirmModal from '../components/board/ConfirmModal'
 import ContextRows from '../components/projects/ContextRows'
+import MemberAvatars from '../components/projects/MemberAvatars'
 import ProjectBoardCard from '../components/projects/ProjectBoardCard'
+import SectionTitle from '../components/projects/SectionTitle'
 import { useProjectsStore, PROJECT_NAME_MAX } from '../store/projectsStore'
 import { useBoardStore } from '../store/boardStore'
 import { useBoardSharingStore } from '../store/boardSharingStore'
@@ -22,11 +23,34 @@ import { useSettingsStore } from '../store/settingsStore'
 import { projectStats } from '../lib/projectStats'
 import { chatsForProject } from '../store/chatPlace'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
+import { ROW_ICON_BTN } from '../constants/buttonStyles'
 
-function SectionTitle({ children }) {
+// Main column + rail, shared by the page and its loading skeleton.
+const COLUMNS = 'flex flex-col lg:flex-row gap-[var(--gap-xl)]'
+const RAIL = 'lg:w-[320px] lg:shrink-0 lg:sticky lg:top-6 lg:self-start'
+const BOARD_GRID = 'grid grid-cols-1 sm:grid-cols-2 gap-[var(--gap-sm)]'
+
+// While projects load: the title, the chat box and two board tiles, in
+// place (Skeleton waits 500ms, so a fast load shows nothing).
+function ProjectPageSkeleton() {
   return (
-    <div className="flex items-center h-8 mb-2">
-      <h2 className="text-body font-[520] text-[var(--text-primary)]">{children}</h2>
+    <div className="w-full py-6" data-testid="project-skeleton" aria-busy="true">
+      <div className={COLUMNS}>
+        <Stack gap="lg" className="flex-1 min-w-0">
+          <Stack gap="sm">
+            <Skeleton variant="line" className="h-6 w-48" />
+            <Skeleton variant="line" className="w-72" />
+          </Stack>
+          <Skeleton className="h-24 rounded-menu" />
+          <div className={BOARD_GRID}>
+            <Skeleton className="h-25 rounded-2xl" />
+            <Skeleton className="h-25 rounded-2xl" />
+          </div>
+        </Stack>
+        <div className={RAIL}>
+          <Skeleton variant="line" className="w-36" />
+        </div>
+      </div>
     </div>
   )
 }
@@ -87,7 +111,7 @@ export default function ProjectPage() {
   }, [stats, cards])
   const chats = useMemo(() => chatsForProject(conversations, id), [conversations, id])
 
-  if (!loaded) return null
+  if (!loaded) return <ProjectPageSkeleton />
   if (!project && loadError) {
     return (
       <NotFoundState
@@ -134,94 +158,95 @@ export default function ProjectPage() {
     navigate(`/boards?board=${boardId}`)
   }
 
+  const actions = isOwner && (
+    <Menu
+      open={menuOpen}
+      onOpenChange={setMenuOpen}
+      placement="bottom-start"
+      portal
+      panelClassName="w-44"
+      panel={
+        <>
+          <Menu.Item icon={<PencilSimple size={20} />} onSelect={startRename}>Rename</Menu.Item>
+          <Menu.Item
+            icon={<PushPin size={20} weight={pinned ? 'fill' : 'regular'} />}
+            onSelect={() => { setMenuOpen(false); togglePin('project', project.id) }}
+          >
+            {pinned ? 'Unpin' : 'Pin'}
+          </Menu.Item>
+          <Menu.Item
+            icon={<Archive size={20} />}
+            onSelect={() => { setMenuOpen(false); archiveProject(project.id); navigate('/projects') }}
+          >
+            Archive
+          </Menu.Item>
+          <Menu.Divider />
+          <Menu.Item destructive icon={<Trash size={20} />} onSelect={() => { setMenuOpen(false); setConfirmDelete(true) }}>
+            Delete
+          </Menu.Item>
+        </>
+      }
+    >
+      <button
+        type="button"
+        className={ROW_ICON_BTN}
+        aria-label={`Project actions for ${project.name}`}
+        onClick={() => setMenuOpen((o) => !o)}
+      >
+        <DotsThree size={20} />
+      </button>
+    </Menu>
+  )
+
   return (
     <div className="w-full py-6">
       <PageHeader>
+        {/* claude.ai's "Projects / Klay FM ⋯": the ⋯ sits at the crumb. */}
         <Breadcrumb
           items={[
             { label: 'Projects', href: '/projects', onClick: (e) => { e.preventDefault(); navigate('/projects') } },
             { label: project.name },
           ]}
+          trailing={actions || undefined}
         />
       </PageHeader>
 
-      <div className="flex flex-col lg:flex-row gap-10">
-        <div className="flex-1 min-w-0 flex flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              {renaming ? (
-                <Textarea
-                  variant="bare"
-                  autoFocus
-                  rows={1}
-                  maxLength={PROJECT_NAME_MAX}
-                  value={draft}
-                  aria-label="Rename project"
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') { e.preventDefault(); commitRename() }
-                    if (e.key === 'Escape') setRenaming(false)
-                  }}
-                  onBlur={commitRename}
-                  className="min-w-0 flex-1 font-heading font-[425] text-page-title tracking-tight"
-                />
-              ) : (
-                <h1 className="min-w-0 truncate font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">
-                  {project.name}
-                </h1>
-              )}
-              {isOwner && !renaming && (
-                <Menu
-                  open={menuOpen}
-                  onOpenChange={setMenuOpen}
-                  placement="bottom-start"
-                  panelClassName="w-44"
-                  panel={
-                    <>
-                      <Menu.Item icon={<PencilSimple size={20} />} onSelect={startRename}>Rename</Menu.Item>
-                      <Menu.Item
-                        icon={<PushPin size={20} weight={pinned ? 'fill' : 'regular'} />}
-                        onSelect={() => { setMenuOpen(false); togglePin('project', project.id) }}
-                      >
-                        {pinned ? 'Unpin' : 'Pin'}
-                      </Menu.Item>
-                      <Menu.Item
-                        icon={<Archive size={20} />}
-                        onSelect={() => { setMenuOpen(false); archiveProject(project.id); navigate('/projects') }}
-                      >
-                        Archive
-                      </Menu.Item>
-                      <Menu.Divider />
-                      <Menu.Item destructive icon={<Trash size={20} />} onSelect={() => { setMenuOpen(false); setConfirmDelete(true) }}>
-                        Delete
-                      </Menu.Item>
-                    </>
-                  }
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Project actions for ${project.name}`}
-                    onClick={() => setMenuOpen((o) => !o)}
-                  >
-                    <DotsThree size={20} />
-                  </Button>
-                </Menu>
-              )}
-            </div>
+      <div className={COLUMNS}>
+        <Stack gap="lg" className="flex-1 min-w-0">
+          <Stack gap="sm">
+            {renaming ? (
+              // Enter commits and the name never wraps: a one-line field,
+              // underlined in focus blue so it reads as editable (ChatPage's
+              // rename cue). It only lives while focused: blur commits.
+              <input
+                autoFocus
+                maxLength={PROJECT_NAME_MAX}
+                value={draft}
+                aria-label="Rename project"
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') { e.preventDefault(); commitRename() }
+                  if (e.key === 'Escape') setRenaming(false)
+                }}
+                onBlur={commitRename}
+                className="min-w-0 w-full border-b border-transparent focus:border-[var(--border-focus)] bg-transparent font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] focus:outline-none"
+              />
+            ) : (
+              <h1 className="min-w-0 truncate font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">
+                {project.name}
+              </h1>
+            )}
             {stats.memberNames.length > 0 && (
-              <span className="flex -space-x-1.5">
-                {stats.memberNames.map((n) => <Avatar key={n} name={n} size="sm" ringed />)}
-              </span>
+              <div><MemberAvatars names={stats.memberNames} /></div>
             )}
             {project.goal && <p className="text-body text-[var(--text-secondary)]">{project.goal}</p>}
-          </div>
+          </Stack>
 
           <ChatInput onSend={handleSubmit} docked={false} placeholder={`New chat in ${project.name}`} />
 
           <section aria-label="Boards">
             <SectionTitle>Boards</SectionTitle>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className={BOARD_GRID}>
               {stats.boards.map((b) => (
                 <ProjectBoardCard
                   key={b.id}
@@ -234,9 +259,9 @@ export default function ProjectPage() {
                 <button
                   type="button"
                   onClick={() => triggerCreateBoard({ projectId: project.id })}
-                  className="min-h-25 rounded-2xl border border-dashed border-[var(--border-default)] flex items-center justify-center gap-1.5 text-body text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors"
+                  className="min-h-25 rounded-2xl border border-[var(--color-mist)] bg-[var(--surface-page)] hover:bg-[var(--surface-card)] hover:border-[var(--ink-soft)] flex items-center justify-center gap-2 text-body text-[var(--text-primary)] cursor-pointer transition-[background-color,border-color] duration-[var(--dur-hover)] ease-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-focus)]"
                 >
-                  <Plus size={16} />New board
+                  <Plus size={20} />New board
                 </button>
               )}
             </div>
@@ -248,27 +273,17 @@ export default function ProjectPage() {
               <ul className="-mx-3">
                 {chats.map((c) => (
                   <li key={c.id}>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/chat/${c.id}`)}
-                      className="w-full h-10 px-3 flex items-center justify-between gap-3 rounded-lg text-left hover:bg-[var(--fill-ghost-hover)] transition-colors"
-                    >
-                      <span className="min-w-0 truncate text-body text-[var(--text-primary)]">{c.title}</span>
-                      <span className="shrink-0 text-caption text-[var(--text-secondary)]">
-                        {c.updated_at ? format(new Date(c.updated_at), 'MMM d') : ''}
-                      </span>
-                    </button>
+                    <ChatRow title={c.title} updatedAt={c.updated_at} onOpen={() => navigate(`/chat/${c.id}`)} />
                   </li>
                 ))}
               </ul>
             </section>
           )}
-        </div>
+        </Stack>
 
-        <aside className="flex flex-col gap-8 lg:w-[320px] lg:shrink-0 lg:sticky lg:top-6 lg:self-start">
+        <Stack as="aside" gap="lg" className={RAIL}>
           <div>
-            <SectionTitle>This project uses</SectionTitle>
-            <p className="-mt-1.5 mb-2 text-caption text-[var(--text-secondary)]">On top of everything in Every project uses</p>
+            <SectionTitle description="On top of everything in Every project uses">This project uses</SectionTitle>
             <ContextRows
               scope={{ projectId: project.id }}
               instructions={project.instructions}
@@ -276,7 +291,7 @@ export default function ProjectPage() {
               canEdit={isOwner}
             />
           </div>
-        </aside>
+        </Stack>
       </div>
 
       {confirmDelete && (

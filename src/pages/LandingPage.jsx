@@ -12,10 +12,14 @@ import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
 import { useAuthStore } from '../store/authStore'
 import { usePublicTheme } from '../hooks/usePublicTheme'
+import useReducedMotion from '../hooks/useReducedMotion'
+import useOnScreen from '../hooks/useOnScreen'
 import { HeroAnimation } from '../components/landing/HeroAnimation'
-import FaqItem from '../components/marketing/FaqItem'
+import FaqSection from '../components/marketing/FaqSection'
+import MarketingSection, { SectionHeading } from '../components/marketing/MarketingSection'
 import PlanGrid from '../components/marketing/PlanGrid'
 import MarketingNav from '../components/marketing/MarketingNav'
+import SkipLink from '../components/marketing/SkipLink'
 import MarketingFooter from '../components/marketing/MarketingFooter'
 import UseCaseShowcase from '../components/marketing/UseCaseShowcase'
 
@@ -492,12 +496,12 @@ function DraftNotes({ elapsed }) {
   return (
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
       {/* Serif on purpose: this tile imitates a third-party notes app, not Kolumn. */}
-      <h3
+      <p
         className="text-heading text-[var(--color-ink)] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300 }}
       >
         {DRAFT_TITLE}
-      </h3>
+      </p>
       <div className="flex flex-col gap-1.5 text-caption sm:text-body text-[var(--text-secondary)] font-sans">
         <p className="leading-snug">{DRAFT_STATIC_LINE}</p>
         {linesTyped.map((text, i) => {
@@ -507,8 +511,8 @@ function DraftNotes({ elapsed }) {
               {text}
               {cursorLineIdx === i && (
                 <span
-                  className="inline-block align-middle ml-px"
-                  style={{ width: '2px', height: '1.1em', backgroundColor: 'var(--color-lime-dark)', animation: 'blink 1s steps(2) infinite' }}
+                  className="caret-blink inline-block align-middle ml-px"
+                  style={{ width: '2px', height: '1.1em', backgroundColor: 'var(--color-lime-dark)' }}
                 />
               )}
             </p>
@@ -522,12 +526,12 @@ function DraftNotes({ elapsed }) {
 function MirrorNotes({ lineOpacities }) {
   return (
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
-      <h3
+      <p
         className="text-heading text-[var(--color-ink)] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300, opacity: lineOpacities[0] }}
       >
         {DRAFT_TITLE}
-      </h3>
+      </p>
       <div className="flex flex-col gap-1.5 text-caption sm:text-body text-[var(--text-secondary)] font-sans">
         <p className="leading-snug" style={{ opacity: lineOpacities[1] }}>{DRAFT_STATIC_LINE}</p>
         {DRAFT_LINES.map((line, i) => (
@@ -550,7 +554,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
 
   return (
     <div
-      className="w-full flex flex-col gap-3 rounded-2xl border bg-[var(--surface-card)] border-[var(--color-mist)] p-4 shadow-sm"
+      className="w-full flex flex-col gap-3 rounded-2xl border bg-[var(--surface-card)] border-[var(--color-mist)] p-4 shadow-[var(--shadow-raised)]"
       style={{ opacity }}
     >
       {/* Top row: icon + title + check */}
@@ -568,7 +572,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
             >
               {card.title}
             </span>
-            <CheckCircle className={`w-4 h-4 shrink-0 ${checkColor}`} />
+            <CheckCircle size={16} className={`shrink-0 ${checkColor}`} />
           </div>
           <div className="flex items-center gap-1.5 text-caption text-[var(--text-muted)]">
             {card.labels?.length > 0 && card.labels.map((label) => (
@@ -599,7 +603,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
           <div className="flex items-center gap-2">
             {card.dueDate && (
               <span className="font-medium flex items-center gap-1 rounded-full text-caption border-[0.5px] py-px px-1.5 text-[var(--text-muted)] border-[var(--ink-soft)]/30">
-                <CalendarDot size={14} weight="regular" className="shrink-0 -mt-px" />
+                <CalendarDot size={16} weight="regular" className="shrink-0 -mt-px" />
                 {card.dueDate}
               </span>
             )}
@@ -609,7 +613,7 @@ function AICard({ card, opacity, sweepProgress, iconMap }) {
                   ? 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
                   : 'text-[var(--text-muted)] border-[var(--ink-soft)]/30'
               }`}>
-                <CheckSquare size={14} weight="regular" className="shrink-0 -mt-px" />
+                <CheckSquare size={16} weight="regular" className="shrink-0 -mt-px" />
                 {card.checklist.done}/{card.checklist.total}
               </span>
             )}
@@ -628,7 +632,7 @@ function AIGeneratedCards({ cardStates }) {
     <div className="pt-5 px-4 flex justify-center select-none">
       <div className="flex flex-col w-full max-w-[290px]">
         <div className="flex items-baseline gap-2 px-0.5 pb-3">
-          <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+          <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
           <span className="text-caption text-[var(--text-muted)]">{AI_CARDS.length}</span>
         </div>
         <div className="flex flex-col gap-2">
@@ -663,15 +667,28 @@ function RightContent({ elapsed }) {
   )
 }
 
-function EveryDetailDemo({ active = true }) {
+// The demo tiles' clock: 50ms ticks looping over `total` while the slide is
+// active. Under reduced motion it stops on `settledAt`, the moment the
+// cards have all landed, so the tile is a still of its finished state.
+// (The tick and the timelines are landing illustration timings, owner pick
+// 2026-12-12: art, not UI.)
+const DEMO_TICK_MS = 50
+function useDemoClock(active, total, settledAt) {
+  const reducedMotion = useReducedMotion()
   const [elapsed, setElapsed] = useState(0)
   useEffect(() => {
-    if (!active) return
+    if (!active || reducedMotion) return undefined
+    setElapsed(0)
     const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
+      setElapsed((prev) => (prev + DEMO_TICK_MS >= total ? 0 : prev + DEMO_TICK_MS))
+    }, DEMO_TICK_MS)
     return () => clearInterval(id)
-  }, [active])
+  }, [active, reducedMotion, total])
+  return reducedMotion ? settledAt : elapsed
+}
+
+function EveryDetailDemo({ active = true }) {
+  const elapsed = useDemoClock(active, TIMELINE_TOTAL, CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -692,6 +709,11 @@ function EveryDetailDemo({ active = true }) {
 }
 
 /* ── Slack Thread Demo ── */
+
+// Icon sizes: Kolumn's own cards in these tiles follow the icon rules (16 in
+// rows, 20 in tiles). The chrome of the third-party apps they imitate (the
+// chat, email and transcript headers) keeps those apps' 14px glyphs and
+// colours: illustration, not Kolumn UI (DESIGN.md §11 drift sweep).
 
 // Renders message text with @mentions wrapped in an accent-colored span
 function renderMessageText(text, mentions) {
@@ -715,7 +737,7 @@ function SlackThread({ elapsed }) {
           scenario (replaces the old Slack #launch-prep channel header). */}
       <div className="pb-2 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-1.5">
-          <ChatsCircle className="w-3.5 h-3.5 text-[#616061]" weight="regular" />
+          <ChatsCircle size={14} className="text-[#616061]" weight="regular" />
           <span className="text-footnote leading-[inherit] font-semibold text-[#1D1C1D]">Team chat — prod incident</span>
         </div>
       </div>
@@ -776,7 +798,7 @@ function SlackExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
             <span className="text-caption text-[var(--text-muted)]">{CHAT_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
@@ -815,15 +837,7 @@ function SlackChrome() {
 }
 
 function SlackThreadDemo({ active = true }) {
-  const [elapsed, setElapsed] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    setElapsed(0)
-    const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= SLACK_TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
-    return () => clearInterval(id)
-  }, [active])
+  const elapsed = useDemoClock(active, SLACK_TIMELINE_TOTAL, SLACK_CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -911,7 +925,7 @@ function TranscriptThread() {
     <div className="px-5 sm:px-6 pt-4 sm:pt-5 flex flex-col gap-2 select-none h-full">
       <div className="pb-2 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-1.5">
-          <Microphone className="w-3.5 h-3.5 text-[#616061]" weight="regular" />
+          <Microphone size={14} className="text-[#616061]" weight="regular" />
           <span className="text-footnote leading-[inherit] font-semibold text-[#1D1C1D]">Marketing meeting · Q2 campaign</span>
           <span className="w-1.5 h-1.5 rounded-full bg-[#E03B3B] animate-pulse ml-1.5" />
           <span className="text-micro font-semibold text-[#E03B3B] tracking-wide">REC</span>
@@ -949,7 +963,7 @@ function TranscriptExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
             <span className="text-caption text-[var(--text-muted)]">{TRANSCRIPT_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
@@ -970,15 +984,7 @@ function TranscriptExtractedCards({ elapsed }) {
 }
 
 function TranscriptDemo({ active = true }) {
-  const [elapsed, setElapsed] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    setElapsed(0)
-    const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= SLACK_TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
-    return () => clearInterval(id)
-  }, [active])
+  const elapsed = useDemoClock(active, SLACK_TIMELINE_TOTAL, SLACK_CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -1062,7 +1068,7 @@ function GmailEmailBody({ elapsed }) {
   return (
     <div className="px-5 sm:px-6 pt-4 sm:pt-5 flex flex-col gap-3 select-none h-full">
       {/* Subject line */}
-      <h3 className="text-prose font-normal text-[#202124] leading-tight">Board deck gaps — need tonight</h3>
+      <p className="text-prose font-normal text-[#202124] leading-tight">Board deck gaps — need tonight</p>
       {/* Sender row */}
       <div className="flex items-start gap-2.5 pb-2 border-b border-[#E8E8E8]">
         <span className="w-7 h-7 rounded-full bg-[#1A73E8] shrink-0 flex items-center justify-center text-micro leading-[inherit] font-semibold text-white">S</span>
@@ -1092,7 +1098,7 @@ function GmailExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
             <span className="text-caption text-[var(--text-muted)]">{GMAIL_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
@@ -1131,15 +1137,7 @@ function GmailChrome() {
 }
 
 function GmailThreadDemo({ active = true }) {
-  const [elapsed, setElapsed] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    setElapsed(0)
-    const id = setInterval(() => {
-      setElapsed((prev) => (prev + 50 >= GMAIL_TIMELINE_TOTAL ? 0 : prev + 50))
-    }, 50)
-    return () => clearInterval(id)
-  }, [active])
+  const elapsed = useDemoClock(active, GMAIL_TIMELINE_TOTAL, GMAIL_CARDS_END)
   return (
     <div className="w-full max-w-5xl">
       <div
@@ -1171,80 +1169,103 @@ function GmailThreadDemo({ active = true }) {
 // removed — those implied integrations we don't ship. The underlying
 // thread/email demos are reused, but with neutral chrome.
 const SLIDES = [
-  { label: 'Notes', Icon: Notepad, color: null },
-  { label: 'Email', Icon: Envelope, color: null },
-  { label: 'Chat', Icon: ChatsCircle, color: null },
-  { label: 'Transcript', Icon: Waveform, color: null },
+  { label: 'Notes', Icon: Notepad },
+  { label: 'Email', Icon: Envelope },
+  { label: 'Chat', Icon: ChatsCircle },
+  { label: 'Transcript', Icon: Waveform },
 ]
+
+// The demo slider's tabs: a tablist with a roving tab stop (← → wrap, Home /
+// End), like ui/Tabs, drawn as an icon tile over a label. Selected is the
+// app's selected fill, mauve-cream; the others secondary, primary on hover
+// (owner pick 2026-12-12; was a lime tile and stone at 40%).
+const DEMO_TAB_FOCUS =
+  'focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]'
 
 function DemoSlider() {
   const [activeIdx, setActiveIdx] = useState(0)
+  const tabRefs = useRef([])
 
   const prev = () => setActiveIdx((i) => (i === 0 ? SLIDES.length - 1 : i - 1))
   const next = () => setActiveIdx((i) => (i === SLIDES.length - 1 ? 0 : i + 1))
 
+  const onTabKeyDown = (e) => {
+    const last = SLIDES.length - 1
+    let to = null
+    if (e.key === 'ArrowRight') to = activeIdx === last ? 0 : activeIdx + 1
+    else if (e.key === 'ArrowLeft') to = activeIdx === 0 ? last : activeIdx - 1
+    else if (e.key === 'Home') to = 0
+    else if (e.key === 'End') to = last
+    if (to === null) return
+    e.preventDefault()
+    setActiveIdx(to)
+    tabRefs.current[to]?.focus()
+  }
+
   return (
     <div className="w-full max-w-5xl mx-auto">
-      {/* Brand icon tabs */}
-      <div className="flex items-center justify-center gap-6 mb-6">
-        {SLIDES.map((slide, idx) => (
-          <button
-            key={slide.label}
-            onClick={() => setActiveIdx(idx)}
-            className={`flex flex-col items-center gap-1.5 transition-all duration-200 ${
-              idx === activeIdx
-                ? 'opacity-100'
-                : 'opacity-40 hover:opacity-70'
-            }`}
-          >
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors duration-200 ${
-              idx === activeIdx ? 'bg-[var(--color-logo)]' : 'bg-[var(--color-lime-wash)]'
-            }`}>
-              <slide.Icon
-                className="w-5 h-5 transition-colors duration-200"
-                style={{ color: idx === activeIdx ? 'var(--btn-primary-text)' : slide.color || 'var(--text-secondary)' }}
-              />
-            </div>
-            <span className={`text-micro leading-[inherit] font-medium transition-colors duration-200 ${
-              idx === activeIdx ? 'text-[var(--text-primary)]' : 'text-[var(--color-stone)]'
-            }`}>
-              {slide.label}
-            </span>
-          </button>
-        ))}
+      <div
+        role="tablist"
+        aria-label="Demo source"
+        onKeyDown={onTabKeyDown}
+        className="flex items-center justify-center gap-6 mb-6"
+      >
+        {SLIDES.map((slide, idx) => {
+          const selected = idx === activeIdx
+          return (
+            <button
+              key={slide.label}
+              ref={(el) => { tabRefs.current[idx] = el }}
+              type="button"
+              role="tab"
+              id={`demo-tab-${idx}`}
+              aria-selected={selected}
+              aria-controls="demo-panel"
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActiveIdx(idx)}
+              className={`group flex flex-col items-center gap-1.5 rounded-xl cursor-pointer transition-colors duration-(--dur-hover) ease-hover ${DEMO_TAB_FOCUS} ${
+                selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <span className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors duration-(--dur-hover) ease-hover ${
+                selected ? 'bg-[var(--color-mauve-cream)]' : 'bg-[var(--surface-raised)] group-hover:bg-[var(--surface-hover)]'
+              }`}>
+                <slide.Icon size={20} />
+              </span>
+              <span className="text-micro leading-[inherit] font-medium">{slide.label}</span>
+            </button>
+          )
+        })}
       </div>
 
-      {/* Slide viewport */}
-      <div className="relative overflow-hidden rounded-2xl">
+      {/* Slide viewport. The slides off to the side are inert and hidden
+          from assistive tech, so tab order and reading order hold only the
+          one on show. */}
+      <div
+        id="demo-panel"
+        role="tabpanel"
+        aria-labelledby={`demo-tab-${activeIdx}`}
+        className="relative overflow-hidden rounded-2xl"
+      >
         <div
-          className="flex transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
+          className="slide-motion flex transition-transform duration-(--dur-reveal) ease-standard"
           style={{ transform: `translateX(-${activeIdx * 100}%)` }}
         >
-          <div className="w-full shrink-0"><EveryDetailDemo active={activeIdx === 0} /></div>
-          <div className="w-full shrink-0"><GmailThreadDemo active={activeIdx === 1} /></div>
-          <div className="w-full shrink-0"><SlackThreadDemo active={activeIdx === 2} /></div>
-          <div className="w-full shrink-0"><TranscriptDemo active={activeIdx === 3} /></div>
+          {[EveryDetailDemo, GmailThreadDemo, SlackThreadDemo, TranscriptDemo].map((Demo, idx) => (
+            <div key={SLIDES[idx].label} className="w-full shrink-0" inert={idx !== activeIdx} aria-hidden={idx !== activeIdx}>
+              <Demo active={idx === activeIdx} />
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Arrow controls */}
       <div className="flex items-center justify-center gap-4 mt-5">
-        <button
-          onClick={prev}
-          type="button"
-          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--ink)] transition-colors"
-          aria-label="Previous demo"
-        >
-          <CaretLeft className="w-4 h-4" />
-        </button>
-        <button
-          onClick={next}
-          type="button"
-          className="w-8 h-8 rounded-full border border-[var(--color-sand)] flex items-center justify-center text-[var(--color-stone)] hover:text-[var(--text-primary)] hover:border-[var(--ink)] transition-colors"
-          aria-label="Next demo"
-        >
-          <CaretRight className="w-4 h-4" />
-        </button>
+        <Button variant="secondary" size="icon-md" onClick={prev} aria-label="Previous demo">
+          <CaretLeft size={20} />
+        </Button>
+        <Button variant="secondary" size="icon-md" onClick={next} aria-label="Next demo">
+          <CaretRight size={20} />
+        </Button>
       </div>
     </div>
   )
@@ -1364,26 +1385,27 @@ function HeroAuthCard() {
   }
 
   return (
-    <div className="mx-4 sm:mx-auto w-full max-w-md min-w-[20rem]">
+    <div className="w-full max-w-md mx-auto">
       <div className="bg-[var(--surface-card)] border border-[var(--color-sand)] rounded-panel p-7 shadow-[var(--shadow-raised)] space-y-5">
         {error && (
           <InlineNotice variant="error">{error}</InlineNotice>
         )}
 
         <div className="flex flex-col gap-3">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="lg"
             onClick={handleGoogle}
             disabled={googleSubmitting || submitting}
-            className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 rounded-auth text-reading font-normal border-[0.5px] border-[var(--color-sand)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full h-11 text-reading rounded-auth"
           >
             <GoogleGlyph />
             {googleSubmitting ? 'Redirecting…' : 'Continue with Google'}
-          </button>
+          </Button>
 
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-[var(--surface-raised)]" />
-            <span className="text-micro leading-[inherit] tracking-[0.08em] uppercase text-[var(--text-muted)]">or</span>
+            <span className="text-micro leading-[inherit] tracking-eyebrow uppercase text-[var(--text-muted)]">or</span>
             <div className="flex-1 h-px bg-[var(--surface-raised)]" />
           </div>
 
@@ -1404,7 +1426,7 @@ function HeroAuthCard() {
                   disabled={checking}
                   error={!!emailError}
                   aria-invalid={!!emailError}
-                  className={`!h-11 !rounded-auth !text-reading transition-shadow ${
+                  className={`h-11 rounded-auth text-reading transition-shadow ${
                     highlighted
                       ? 'ring-2 ring-[var(--color-olive)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : ''
@@ -1417,22 +1439,23 @@ function HeroAuthCard() {
                 size="lg"
                 loading={checking}
                 loadingText="Checking"
-                className="w-full !h-11 !text-reading !rounded-auth"
+                className="w-full h-11 text-reading rounded-auth"
               >
                 Continue with email
               </Button>
             </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex items-center gap-2 h-11 px-3 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-auth text-reading text-[var(--text-secondary)]">
+              <div className="flex items-center gap-2 h-11 pl-3 pr-1.5 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-auth text-reading text-[var(--text-secondary)]">
                 <span className="truncate flex-1">{email}</span>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => { setMode('email'); setPassword(''); setError('') }}
-                  className="text-caption text-[var(--text-muted)] hover:text-[var(--text-secondary)] shrink-0"
+                  className="shrink-0"
                 >
                   Change
-                </button>
+                </Button>
               </div>
               <Input variant="bordered"
                 type="password"
@@ -1441,14 +1464,14 @@ function HeroAuthCard() {
                 placeholder="Enter your password"
                 required
                 autoFocus
-                className="!h-11 !rounded-auth !text-reading"
+                className="h-11 rounded-auth text-reading"
               />
               <Button
                 type="submit"
                 loading={submitting}
                 loadingText="Signing in"
                 size="lg"
-                className="w-full !h-11 !text-reading !rounded-auth"
+                className="w-full h-11 text-reading rounded-auth"
               >
                 Sign in
               </Button>
@@ -1457,7 +1480,7 @@ function HeroAuthCard() {
                 <Link
                   to="/onboarding"
                   state={{ email }}
-                  className="text-[var(--text-secondary)] underline underline-offset-2 decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)] transition-colors"
+                  className="text-[var(--text-secondary)] underline underline-offset-2 decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)] transition-colors duration-(--dur-hover) ease-hover"
                 >
                   Sign up
                 </Link>
@@ -1468,12 +1491,12 @@ function HeroAuthCard() {
 
         <p className="text-caption text-[var(--text-muted)] leading-relaxed">
           By continuing, you acknowledge Kolumn's{' '}
-          <a
-            href="/privacy"
-            className="underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)] text-[var(--text-secondary)]"
+          <Link
+            to="/privacy"
+            className="underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)] text-[var(--text-secondary)] transition-colors duration-(--dur-hover) ease-hover"
           >
             Privacy Policy
-          </a>{' '}
+          </Link>{' '}
           and agree to get occasional product emails and notifications.
         </p>
       </div>
@@ -1509,6 +1532,11 @@ const HERO_DESIGN_HEIGHT = 830
 function ScaledHero() {
   const ref = useRef(null)
   const [scale, setScale] = useState(1)
+  // Autoplay pauses while the pointer is over the hero and while it is
+  // off-screen; reduced motion gets one still frame (owner pick 2026-12-12).
+  const [hovered, setHovered] = useState(false)
+  const onScreen = useOnScreen(ref)
+  const reducedMotion = useReducedMotion()
 
   useLayoutEffect(() => {
     if (!ref.current) return
@@ -1525,6 +1553,10 @@ function ScaledHero() {
 
   return (
     <div
+      /* Decorative: the h1 and sub-line already say what it shows. */
+      aria-hidden="true"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       /* Capped at 560px so the tile shares the hero evenly with the copy
          column inside the 1152px page container; the 720/830 design
          aspect-ratio is kept and the inner scale math picks the cap up
@@ -1554,7 +1586,7 @@ function ScaledHero() {
             {/* parentScale lets HeroAnimation convert getBoundingClientRect
                 screen-space coords back into design-space — without it the
                 drag/cursor/camera math would land 5% short of targets. */}
-            <HeroAnimation parentScale={scale} />
+            <HeroAnimation parentScale={scale} paused={hovered || !onScreen} still={reducedMotion} />
           </div>
         </div>
       </div>
@@ -1565,29 +1597,21 @@ function ScaledHero() {
 export default function LandingPage() {
   // Public page: pinned light, applied on mount (see usePublicTheme).
   usePublicTheme()
+  // The page renders while auth is still resolving: it needs no user, and
+  // it is what the prerendered HTML already shows, so hydration matches and
+  // a first visit never sees a "Loading..." screen. A signed-in visitor is
+  // sent on to the dashboard once the session is known. No fade-in either:
+  // the page is visible before JavaScript runs (owner pick 2026-12-12).
   const user = useAuthStore((s) => s.user)
-  const loading = useAuthStore((s) => s.loading)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 50)
-    return () => clearTimeout(t)
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--surface-page)] flex items-center justify-center">
-        <div className="text-body text-[var(--text-muted)]">Loading...</div>
-      </div>
-    )
-  }
 
   if (user) {
     return <Navigate to="/dashboard" replace />
   }
 
   return (
-    <div className={`landing-font min-h-screen bg-[var(--surface-page)] transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+    <div className="landing-font min-h-screen bg-[var(--surface-page)]">
+
+      <SkipLink />
 
       {/* ─── Nav ─── */}
       <MarketingNav />
@@ -1597,7 +1621,7 @@ export default function LandingPage() {
           the same structural gap that once left its tab title stale — so
           without this it was the one page on the site with no landmark for
           "skip to content" to reach. */}
-      <main>
+      <main id="main">
 
       {/* ─── Hero ─── */}
       <section className="relative overflow-hidden">
@@ -1628,13 +1652,13 @@ export default function LandingPage() {
                   - Keep the h1 around 20 characters. The type scale here is
                     the original hero's; a longer line forces it down a step
                     and the hero loses its visual weight. */}
-              <h1 className="font-heading font-normal text-balance text-mk-display text-[var(--text-primary)] tracking-tight mb-5">
+              <h1 className="font-heading font-[425] text-balance text-mk-display text-[var(--text-primary)] tracking-tight mb-5">
                 Say what needs doing.
               </h1>
               {/* text-balance on both lines, and a non-breaking space inside
                   "To do" — without it the phone breaks the column name in
                   half ("... columns — To / do, Doing, Done."). */}
-              <p className="text-balance text-reading sm:text-heading text-[var(--text-secondary)] max-w-lg mb-8 leading-relaxed">
+              <p className="text-balance text-mk-lead text-[var(--text-secondary)] max-w-lg mb-8">
                 Kolumn turns it into cards in columns — To&nbsp;do, Doing, Done.
               </p>
               <HeroAuthCard />
@@ -1665,58 +1689,35 @@ export default function LandingPage() {
           the examples double as internal links to real template pages. */}
       <UseCaseShowcase />
 
-      {/* ─── AI Demo Slider (Notes + Slack + Teams + Gmail) ─── */}
-      <section className="page-container band py-(--section-gap)">
-        {/* Heading + intro centered */}
-        <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-4">
-            Notes in, tasks out
-          </h2>
-          <p className="text-mk-lead text-[var(--text-secondary)]">
-            Type how you think. Kolumn reads notes, threads, and emails — then drops
-            structured tasks on the board.
-          </p>
-        </div>
-
-        {/* Slider with all 4 demo canvases */}
+      {/* ─── AI Demo Slider (Notes + Email + Chat + Transcript) ─── */}
+      <MarketingSection band>
+        <SectionHeading
+          title="Notes in, tasks out"
+          lead="Type how you think. Kolumn reads notes, threads, and emails — then drops structured tasks on the board."
+        />
         <div className="flex justify-center">
           <DemoSlider />
         </div>
-      </section>
+      </MarketingSection>
 
       {/* ─── Pricing ─── */}
       {/* Same grid as /pricing: the cards fill page-container and reflow
-          1 → 2 → 3 per row (PlanGrid). */}
-      <section className="page-container py-(--section-gap)">
-        <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-4">
-            Compare plans
-          </h2>
-          <p className="text-mk-lead text-[var(--text-secondary)]">
-            Free for solo and small teams. Pro when you want unlimited AI.
-          </p>
-        </div>
+          1 → 2 → 3 per row (PlanGrid). Pads its top: it follows a band. */}
+      <MarketingSection padTop>
+        <SectionHeading
+          title="Compare plans"
+          lead="Free for solo and small teams. Pro when you want unlimited AI."
+        />
         <PlanGrid />
-      </section>
+      </MarketingSection>
 
       {/* ─── FAQ ─── */}
-      <section className="page-container band py-(--section-gap)">
-        <div className="text-center mb-12">
-          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight">
-            Frequently asked questions
-          </h2>
-        </div>
-        <div className="flex flex-col max-w-[40rem] mx-auto">
-          {FAQ.map((item, i) => (
-            <FaqItem key={item.q} question={item.q} answer={item.a} index={i} />
-          ))}
-        </div>
-      </section>
+      <FaqSection items={FAQ} band />
 
       </main>
 
       {/* ─── Footer ─── */}
-      <MarketingFooter tone="light" />
+      <MarketingFooter />
     </div>
   )
 }

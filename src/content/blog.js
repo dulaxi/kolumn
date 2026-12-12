@@ -139,3 +139,8 @@ export function relatedPosts(post, count = 3) {
     .sort((a, b) => (a.tag === post.tag ? -1 : 0) - (b.tag === post.tag ? -1 : 0))
     .slice(0, count)
 }
+
+// A tag id's display label (PostCard, the post header's meta row).
+export function blogTagLabel(tag) {
+  return BLOG_TAGS.find((t) => t.id === tag)?.label || tag
+}

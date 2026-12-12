@@ -15,7 +15,7 @@ const DASHBOARD = [
 // Every live name must be assigned a timing band (Ruling 3).
 const BANDS = {
   tap: 'loader',
-  look: 'medium', converse: 'upsell', blueprint: 'medium', duo: 'medium',
+  look: 'medium', converse: 'upsell', blueprint: 'medium', duo: 'medium', folder: 'medium',
   sweep: 'medium', ship: 'medium', 'sprout-columns': 'medium', 'push-card': 'medium',
   flow: 'medium', progress: 'medium', checklist: 'medium', 'box-lid': 'medium',
   'last-move': 'medium', lamplight: 'medium', 'night-focus': 'medium', moonsleep: 'medium',
