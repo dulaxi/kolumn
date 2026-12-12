@@ -146,7 +146,7 @@ export default function SelectionMenu({ boardId }) {
         </>
       }
     >
-      <Button variant="ghost" size="sm" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="px-2 gap-1 shrink-0 whitespace-nowrap">
+      <Button variant="ghost" size="xs" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="shrink-0 whitespace-nowrap">
         {count} {noun}
         <CaretDown size={16} aria-hidden="true" className="shrink-0 opacity-60" />
       </Button>

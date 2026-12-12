@@ -167,7 +167,7 @@ Non-numeric values stay legal: `rounded-[inherit]`, `rounded-[var(--…)]`.
 
 | Token | Value | Use |
 |---|---|---|
-| `h-control-xs` (`--spacing-control-xs`) | 24px | sidebar-row buttons (`SIDEBAR_ICON_BTN`) |
+| `h-control-xs` (`--spacing-control-xs`) | 24px | sidebar-row buttons (`SIDEBAR_ICON_BTN`); `Button` xs / icon-xs, the board composer's controls row (claude.ai's composer row, 2026-12-12) |
 | `h-control` (`--spacing-control`) | 28px | the default: `Button` sm / md, header controls, filled `Input`, rows |
 | `h-control-lg` (`--spacing-control-lg`) | 40px | `Button` lg / xl / cta, `Input variant="large"` |
 | `size-control*` | same three | square icon buttons (`ICON_BTN`, `SIDEBAR_ICON_BTN`) |
@@ -751,7 +751,9 @@ Anything else is drift.
   - **Chrome icons come in two sizes, one weight (regular):** 20 in buttons
     (sidebar toggle, bell, header actions), 16 for small in-row affordances
     (section +, chevrons, pin, trash, leave); menu items and the settings
-    nav are 20 (§5 Icons → Sizes).
+    nav are 20 (§5 Icons → Sizes). Exception: the board composer's 24px
+    controls row draws 16, as claude.ai's does (§6 The board composer →
+    Sizing, 2026-12-12).
 - **Borders and text greys are translucent warm ink in both themes**
   (decided 2026-12-07, `/sandbox/border-match` and `/sandbox/text-contrast`;
   values replaced 2026-12-08 by the Claude palette, §1 table): borders
@@ -1301,6 +1303,16 @@ message line.
 
 ### The board composer (2026-12-11)
 
+- *Sizing — claude.ai's thread composer (measured live 2026-12-12, owner
+  pick "apply it"):* the bar is 44px (8px padding round a 28px field, no
+  extra row padding). The controls row under it is 40px with 6px sides and
+  no gap above it, so its 24px buttons sit 8px below the bar and 8px above
+  the window edge: the board view adds only the safe-area inset below it.
+  Row buttons are `Button size="xs"` / `"icon-xs"` (24px, 6px corners,
+  13px / 450, 16px icons — the §5 "20 in buttons" rule's one exception,
+  as claude.ai draws them); each grows an invisible 2px ring so a finger
+  still gets 28px (Tap targets). The smart hint beside them is 13px
+  secondary. claude.ai's row is inset 7px; ours is 6 (`--pad-xs`).
 - *Tokens in the bar:* a typed command, date or label is blue; an
   `@`-mentioned card is mauve-cream; a person or section is a neutral
   fill. Each is a `box-shadow` pill with no padding, so the highlight

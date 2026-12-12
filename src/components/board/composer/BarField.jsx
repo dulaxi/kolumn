@@ -46,8 +46,8 @@ export function VoiceButton({ voice, disabled }) {
   if (!voice.supported) return null
   return (
     <Tooltip content="Voice input">
-      <Button variant="ghost" size="icon-sm" aria-label="Voice input" disabled={disabled || voice.listening} onClick={voice.start}>
-        <Microphone size={20} />
+      <Button variant="ghost" size="icon-xs" aria-label="Voice input" disabled={disabled || voice.listening} onClick={voice.start}>
+        <Microphone size={16} />
       </Button>
     </Tooltip>
   )

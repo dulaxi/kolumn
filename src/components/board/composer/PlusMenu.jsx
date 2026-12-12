@@ -58,14 +58,14 @@ export default function PlusMenu({ open, onOpenChange, onFiles, onInstructions, 
         <Tooltip content="Add to the board">
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             aria-label="Add to the board"
             aria-haspopup="menu"
             aria-expanded={open}
             disabled={disabled}
             onClick={() => onOpenChange(!open)}
           >
-            <Plus size={20} />
+            <Plus size={16} />
           </Button>
         </Tooltip>
       </Menu>

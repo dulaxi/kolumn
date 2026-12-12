@@ -286,7 +286,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
           cut off above it — nothing floats over them, nothing dims. It stays
           put while the inline card editor is open. Phones keep the bar
           clear of the home indicator. */}
-      <div ref={composerRef} className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-6">
+      <div ref={composerRef} className="shrink-0 px-4 pt-2 pb-[env(safe-area-inset-bottom)]">
         {/* Keyed by board: what is typed, mentioned or attached belongs to
             this board and never follows you to the next one. */}
         <BoardComposer

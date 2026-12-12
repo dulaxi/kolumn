@@ -155,8 +155,22 @@ describe('Button', () => {
     expect(cn).not.toMatch(/\bh-9\b/)
   })
 
+  // claude.ai's composer controls row (2026-12-12): 24px, 6px corners, 13px,
+  // with an invisible ring that keeps a 28px tap target.
+  test('xs and icon-xs are 24px, 6px corners, with a 28px hit ring', () => {
+    for (const size of ['xs', 'icon-xs']) {
+      const { unmount } = render(<Button size={size}>x</Button>)
+      const el = screen.getByRole('button')
+      expect(el).toHaveClass('rounded-md', 'relative', 'after:absolute', 'after:-inset-0.5')
+      expect(el.className).toMatch(size === 'xs' ? /\bh-control-xs\b/ : /\bsize-control-xs\b/)
+      unmount()
+    }
+    render(<Button size="xs">x</Button>)
+    expect(screen.getByRole('button')).toHaveClass('text-footnote')
+  })
+
   test('every size carries exactly one font weight (sm is 450)', () => {
-    for (const size of ['sm', 'md', 'lg', 'xl', 'cta', 'marketing', 'icon-sm', 'icon-md', 'icon-lg']) {
+    for (const size of ['xs', 'sm', 'md', 'lg', 'xl', 'cta', 'marketing', 'icon-xs', 'icon-sm', 'icon-md', 'icon-lg']) {
       const { unmount } = render(<Button size={size}>x</Button>)
       const weights = screen.getByRole('button').className.split(/\s+/).filter((c) => /^font-(medium|semibold|bold|normal|\[\d+\])$/.test(c))
       expect(weights, size).toHaveLength(1)

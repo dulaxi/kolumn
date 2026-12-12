@@ -98,15 +98,15 @@ export default function ToolsMenu({ open, onOpenChange, userTools, onPick, onCre
       <Tooltip content={narrow ? 'Tools' : null}>
         <Button
           variant="ghost"
-          size={narrow ? 'icon-sm' : 'sm'}
-          className={narrow ? 'shrink-0' : 'px-2 gap-1.5 shrink-0'}
+          size={narrow ? 'icon-xs' : 'xs'}
+          className="shrink-0"
           aria-label={narrow ? 'Tools' : undefined}
           aria-haspopup="menu"
           aria-expanded={open}
           disabled={disabled}
           onClick={() => onOpenChange(!open)}
         >
-          <SlidersHorizontal size={20} />
+          <SlidersHorizontal size={16} />
           {!narrow && 'Tools'}
         </Button>
       </Tooltip>
