@@ -146,7 +146,10 @@ anything below. These are the marketing-specific highlights.
   and company pages; `eyebrow` on product index pages, `crumbs` on detail
   pages), `MarketingSection` / `SectionHeading`, `ContentCard`,
   `FaqSection`, `PlanRow`, `RelatedSection`, and every page ends with
-  `ClosingCta`. Never redefine a `SECTION` / `H2` constant in a page.
+  `ClosingCta`. Article-shaped pages (blog post, tutorial, support article,
+  customer story, legal doc) use `ArticleLayout` + `ArticleMarkdown` /
+  `Prose` on the one `ARTICLE` scale; tags are `MK_TAG`; picture cards are
+  `MEDIA_CARD`; an empty filter is `FilteredEmpty`. Never redefine a `SECTION` / `H2` constant in a page.
 - **Icons: Phosphor only** (`@phosphor-icons/react`).
 - **Headings**: `font-heading font-[425]` on every h1 and h2 (Clash
   Grotesk 425, not the default weight). Exactly one h1 per page. No

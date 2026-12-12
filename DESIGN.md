@@ -1428,9 +1428,46 @@ page types below).
   card copy `text-mk-copy` (17/27); 15/24 stays for small print. Column / card
   titles `text-heading` (20; was 19, owner pick 2026-12-09) in the heading font.
 - **Articles** (`src/components/marketing/articleStyles.js`, shared by
-  `Prose` and the tutorial markdown map): body 20/28 (`text-heading`'s own line; pick 45, 2026-12-10, was 20/32), h2 `text-hero` 32/40 at every width
+  `Prose` and `ArticleMarkdown`): body 20/28 (`text-heading`'s own line; pick 45, 2026-12-10, was 20/32), h2 `text-hero` 32/40 at every width
   (was 28 phone / 36; owner pick 2026-12-09) with 32 margin above (pick 46, was 34) and 18 below, h3 24/32, list items 10 apart, link
-  underline offset 3, 640 column.
+  underline offset 3, 640 column. Blocks sit 20px apart (`ARTICLE.flow`,
+  gap-5); the h2 / h3 small negative bottom margins are that gap's
+  compensation, kept on purpose.
+- **One article scale (owner pick 2026-12-12, marketing pass).** Blog posts,
+  tutorials, support articles, customer stories and legal documents all use
+  `ARTICLE` on the 640 column inside `page-container` (support articles were
+  15px on an 812 column; legal docs 16px with their own container — both
+  went). Fenced code is `CodeBlock` (with its language), inline code
+  `INLINE_CODE`. The pull quote stays: 2px `--border-default` rule, 20px
+  italic `--text-secondary`, 24px above and below.
+- **One article header (owner pick 2026-12-12, marketing pass).**
+  `ArticleLayout` (`MarketingHero` with `column="article"`, left): breadcrumb
+  ("Blog / Post", "Legal / Terms of service") → h1 by type (`text-mk-article`
+  blog / tutorial / legal, `text-mk-title` customer story, `text-hero` help
+  article) → lead → mono meta row (tag, read time, tier, category, updated
+  date — whichever exist) → body 48px below, header and body on one left
+  edge. A customer story's board and setup facts are the layout's
+  full-width `figure` between the two. No header CTA (the closing band
+  carries it), no tinted header band, no blog glyph. Then `RelatedSection`
+  and `ClosingCta`; support articles' related list became content cards.
+  Legal documents end with their questions line instead of a closing band —
+  a legal document isn't selling. A slug with no content shows
+  `MarketingNotFound`.
+- **Tags and meta chips** are `MK_TAG`: 6px, 24px tall, mono 11px, 1px
+  `--border-default`, `--text-secondary`; 16px icons inside (tutorial read
+  time and tier were pills, owner pick 2026-12-12).
+- **Filtered lists** (Blog, Changelog): an empty filter shows `EmptyState`
+  (funnel icon, no Klay) with a "Show all" button — `FilteredEmpty`
+  (2026-12-12).
+- **Company and resource sections** (2026-12-12): About, Careers, Security,
+  Status, Support, Customers and Changelog sit on `MarketingSection` /
+  `SectionHeading` (left) — the `py-16` + hairline sections went. Security's
+  at-a-glance and compliance facts are small tiles (16px, `p-4`), its
+  controls content cards. Support's topic cards are content cards that jump
+  to that topic's article list; article rows are 48px tall hairline rows
+  (title darkens on hover, 16px caret), no negative margins. Tutorial
+  topic groups sit 64px apart inside one section. Status ends with a
+  closing band ("Visit support").
 - **Cards.** Content cards 24px corners, `p-6 sm:p-8`. Small tiles 16px,
   `p-4`. One content-card look on every index page (owner pick 2026-12-12,
   marketing pass): `ContentCard` / `CONTENT_CARD` — 1px `--border-default`,
@@ -1451,8 +1488,11 @@ page types below).
   grid takes its column classes from `relatedGridCols(count)` so a short
   list never leaves an empty column.
 - **Shared marketing pieces** (2026-12-08): story cards (`StoryCard`) are
-  content cards — 24px, the featured card's `--ink` hover and
-  20px body. Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
+  content cards — 24px, 20px body. Picture cards (`PostCard`, `StoryCard`,
+  `TutorialCard`, the Customers featured card) are `MEDIA_CARD`: the
+  content-card shell, the picture flush, text at `p-6 sm:p-8`, and the same
+  `--surface-raised` hover; the `--ink` edge hover and the tutorial lift went
+  (owner pick 2026-12-12). Template tiles (`TemplateTile`) are small tiles — 16px, `p-4`,
   outline focus. Tags (`ScenarioTag`, changelog tags, template column
   chips) are 6px, not pills; the Scenario tag's text on the lime wash is
   `--accent-lime-text` (AA). `PostCard`'s blog tag is 6px too (2026-12-08;
