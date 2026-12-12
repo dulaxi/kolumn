@@ -1,0 +1,50 @@
+# Full app audit — 2026-12-12
+
+Five read-only audits of `development` at 960cad1 (= master b8ccb35, live),
+plus platform checks. Reports in this folder; IDs below point into them.
+
+| Report | ID | What |
+|---|---|---|
+| [bugs.md](bugs.md) | B1–B30 | Functional bugs (stores, drag and drop, card editors, composer non-AI) |
+| [a11y.md](a11y.md) | A1–A27 | Accessibility (keyboard, screen readers, contrast, motion) |
+| [design-board.md](design-board.md) | DB1–DB40 | DESIGN.md compliance: board, composer, sidebar, layout |
+| [design-screens.md](design-screens.md) | DS1–DS39 | DESIGN.md compliance: settings, projects, workspace, dashboard, auth, onboarding |
+| [walk.md](walk.md) | W1–W5 | Live walk of every route at 1280 and 375 px, light and dark |
+| [platform.md](platform.md) | S1–S5, D1, P1 | Supabase security/performance advisors, npm audit |
+
+The live walk was clean: no console errors, no failed requests, no page overflow,
+no invisible text on any route in either theme.
+
+**Scope rule (owner, 2026-12-12): no AI fixes in this pass.** Out: S1 (chat quota
+RPC), B29 (composer files as ask context), DS14 (chat list), anything in
+`supabase/functions/chat`, `src/lib/{aiClient,pillAgentLoop,toolExecutor}.js`,
+the composer's ask path, and the chat UI.
+
+## Group 1 — fix, no design pick needed (branch `fix/audit-2026-12-12`)
+
+- **Bugs:** B1–B28, B30.
+- **Accessibility wiring:** A1, A2 (keyboard sensor only), A3, A4, A7–A13,
+  A17–A19, A21, A22, A25–A27.
+- **Code-only design:**
+  - Board: DB3, DB4, DB5, DB23–DB25, DB31, DB33–DB35, DB39.
+  - Other screens: DS5, DS10, DS16, DS17, DS20, DS23–DS25, DS29–DS31, DS34, DS35, DS37–DS39.
+  - Walk: W1.
+- **Dependencies:** D1 (`npm audit fix`).
+- **Database (needs the owner's go-ahead, it changes the live DB):** S2, S3.
+
+## Group 2 — visible, DESIGN.md already has the rule (before/after images first)
+
+- **Board:** DB1, DB2, DB6, DB7, DB10–DB17, DB19, DB20, DB26–DB30, DB32,
+  DB36–DB38.
+- **Other screens:** DS1–DS4, DS6–DS9, DS18, DS19, DS21, DS26, DS27.
+- **Accessibility:** A2's "Move to" menu item, A5, A6, A15, A16, A20, A23, A24.
+- **Walk:** W2, W4.
+- **Raised before the audit:**
+  - The composer `/week` hint chip (`CMD_TOKEN`).
+  - `.subtle-scrollbar`'s raw grey (move it to `--scrollbar-thumb`).
+
+## Group 3 — owner calls (DESIGN.md has no rule yet)
+
+DB8, DB9, DB18, DB21, DB22, DB40; DS11–DS13, DS15, DS22, DS28, DS32, DS33,
+DS36; A14 (`--text-faint` was the owner's 54% pick); W3; S4 (Auth dashboard
+toggle).
