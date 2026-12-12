@@ -7,6 +7,7 @@ import { selectCardLabels } from '../../store/selectors'
 import { usePresenceStore } from '../../store/presenceStore'
 import { othersOnCard } from '../../store/presence'
 import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
+import { useCardMark } from '../../store/composerMarks'
 import CardVisual from './CardVisual'
 
 // Thin store-reading wrapper around CardVisual (the pure presentational
@@ -47,6 +48,9 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   // telling apart.
   const picked = useCardSelection((s) => canPick && s.boardId === card.board_id && s.ids.includes(card.id))
 
+  // The composer's preview / working / answer ring for this card.
+  const mark = useCardMark(card.id)
+
   // A modifier-click picks the card instead of opening it.
   const handleClick = (id, e) => {
     if (canPick && e && (e.metaKey || e.ctrlKey || e.shiftKey)) {
@@ -71,6 +75,7 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
       isSelected={isSelected || picked}
       iconOverride={iconOverride}
       ghost={ghost}
+      mark={mark}
       labels={labels}
       profile={profile}
       watchers={watchers}

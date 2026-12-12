@@ -1,0 +1,117 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { render, act } from '@testing-library/react'
+import { useBoardStore } from '../store/boardStore'
+import { useComposerMarks, useCardMark } from '../store/composerMarks'
+import { useCardSelection } from '../store/cardSelection'
+
+vi.mock('../store/authStore', () => ({
+  useAuthStore: vi.fn((sel) => sel({ profile: { display_name: 'Alice', icon: null, color: 'bg-blue-200' } })),
+}))
+vi.mock('../store/settingsStore', () => ({
+  useSettingsStore: vi.fn((sel) =>
+    sel({ font: 'default', labelStyle: 'default', toggleLabelStyle: vi.fn(), iconStyle: 'plain', toggleIconStyle: vi.fn(), ghostBoards: {} }),
+  ),
+}))
+vi.mock('../components/board/DynamicIcon', () => ({ default: ({ name }) => <span>{name}</span> }))
+
+const { default: Card } = await import('../components/board/Card')
+const { default: ComposerHighlight } = await import('../components/board/composer/ComposerHighlight')
+
+const card = {
+  id: 'c1', board_id: 'b1', title: 'Fix login', task_number: 3,
+  priority: 'medium', completed: false, icon: null, checklist: [], assignee_name: '',
+}
+
+beforeEach(() => {
+  useComposerMarks.setState({ marks: {} })
+  useCardSelection.setState({ boardId: null, ids: [] })
+  useBoardStore.setState({ cards: {}, labels: {}, cardLabels: {}, _tempIdMap: {} })
+})
+
+describe('composer marks store', () => {
+  test('setMarks marks every id; clearMarks(kind) drops only that kind; clearMarks() drops all', () => {
+    const { setMarks, clearMarks } = useComposerMarks.getState()
+    setMarks(['a', 'b'], 'preview')
+    setMarks(['c'], 'working')
+    expect(useComposerMarks.getState().marks).toEqual({ a: 'preview', b: 'preview', c: 'working' })
+    clearMarks('preview')
+    expect(useComposerMarks.getState().marks).toEqual({ c: 'working' })
+    clearMarks()
+    expect(useComposerMarks.getState().marks).toEqual({})
+  })
+
+  test('useCardMark re-renders only the card whose mark changed', () => {
+    const renders = { a: 0, b: 0 }
+    const Probe = ({ id }) => { useCardMark(id); renders[id]++; return null }
+    render(<><Probe id="a" /><Probe id="b" /></>)
+    act(() => useComposerMarks.getState().setMarks(['a'], 'answer'))
+    expect(renders).toEqual({ a: 2, b: 1 })
+  })
+})
+
+describe('Card marks', () => {
+  test('a preview mark renders a dashed blue border', () => {
+    useComposerMarks.getState().setMarks(['c1'], 'preview')
+    const { container } = render(<Card card={card} onClick={vi.fn()} />)
+    expect(container.firstChild.style.borderStyle).toBe('dashed')
+    expect(container.firstChild.style.borderColor).toBe('var(--border-focus)')
+  })
+
+  test('working and answer render a ring; no mark renders none', () => {
+    const { container } = render(<Card card={card} onClick={vi.fn()} />)
+    expect(container.firstChild.style.boxShadow).toBe('')
+    act(() => useComposerMarks.getState().setMarks(['c1'], 'working'))
+    expect(container.firstChild.style.boxShadow).toContain('var(--border-focus)')
+    expect(container.firstChild.style.opacity).toBe('0.75')
+    act(() => useComposerMarks.getState().setMarks(['c1'], 'answer'))
+    expect(container.firstChild.style.boxShadow).toContain('var(--border-focus)')
+    expect(container.firstChild.style.opacity).toBe('')
+  })
+
+  test('mark + selected shows both the mauve fill and the blue ring', () => {
+    useComposerMarks.getState().setMarks(['c1'], 'answer')
+    const { container } = render(<Card card={card} onClick={vi.fn()} isSelected />)
+    expect(container.firstChild.className).toContain('bg-[var(--color-mauve-cream)]')
+    expect(container.firstChild.style.boxShadow).toContain('var(--border-focus)')
+  })
+})
+
+describe('ComposerHighlight token looks', () => {
+  const text = 'Move Try labels to #done /sort'
+  const spanFor = (container, kind) => container.querySelector(`[data-token="${kind}"]`)
+
+  test('card token: mauve background, text unchanged', () => {
+    const { container } = render(
+      <ComposerHighlight text={text} tokens={[{ start: 5, end: 15, kind: 'card' }]} className="x" />,
+    )
+    expect(spanFor(container, 'card').className).toContain('bg-[var(--color-mauve-cream)]')
+    expect(container.firstChild.textContent).toBe(text)
+  })
+
+  test('command is blue on label-blue, person uses the secondary fill, label stays plain blue text', () => {
+    const { container } = render(
+      <ComposerHighlight
+        text={text}
+        tokens={[
+          { start: 5, end: 15, kind: 'person' },
+          { start: 19, end: 24, kind: 'label' },
+          { start: 25, end: 30, kind: 'command' },
+        ]}
+        className="x"
+      />,
+    )
+    expect(spanFor(container, 'command').className).toContain('bg-[var(--label-blue-bg)]')
+    expect(spanFor(container, 'command').className).toContain('text-[var(--text-accent)]')
+    expect(spanFor(container, 'person').className).toContain('bg-[var(--fill-secondary)]')
+    expect(spanFor(container, 'label').className).not.toContain('bg-')
+    expect(container.firstChild.textContent).toBe(text)
+  })
+
+  test('no token look uses padding or margin', () => {
+    const kinds = ['date', 'label', 'command', 'card', 'person', 'section']
+    const { container } = render(
+      <ComposerHighlight text="abcdef" tokens={kinds.map((kind, i) => ({ start: i, end: i + 1, kind }))} className="x" />,
+    )
+    for (const k of kinds) expect(spanFor(container, k).className).not.toMatch(/(^|\s)-?[pm][xytblrse]?-/)
+  })
+})
