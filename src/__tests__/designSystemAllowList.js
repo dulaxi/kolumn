@@ -127,6 +127,7 @@ export const ALLOW_LIST = [
   // ---- spacing -----------------------------------------------------
   { file: 'components/chat/CardRail.jsx', rule: 'spacing', value: 'px-[1.375rem]', count: 2, reason: AI },
   { file: 'components/ui/Tooltip.jsx', rule: 'spacing', value: 'py-[3px]', count: 1, reason: CLAUDE_MEASURED },
+  { file: 'components/board/composer/BoardComposer.jsx', rule: 'spacing', value: 'py-[3.5px]', count: 1, reason: 'board composer field: (28px row − 21px line) / 2, so one line sits centred; bitmap-checked 2026-12-12' },
   ...many('pages/LandingPage.jsx', 'spacing', { '-mb-[2px]': 1, 'ml-[1px]': 1 }, TRANSCRIPT),
   { file: 'pages/LandingPage.jsx', rule: 'spacing', value: 'px-[2px]', count: 1, reason: GMAIL },
 

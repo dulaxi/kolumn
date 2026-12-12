@@ -43,8 +43,10 @@ import { commandSummary } from './commandLayout'
 import { recent, remember, entryText, askEntry, liveEntities, highlightTokens, mergeTokens } from './composerBar'
 
 // The textarea and its highlight mirror wear exactly these classes, so the
-// blue tokens sit under the right glyphs.
-const FIELD = cn(COMPOSER_TEXT, 'block max-h-40 overflow-y-auto whitespace-pre-wrap break-words')
+// blue tokens sit under the right glyphs. Even 3.5px padding makes one line
+// 28px, the row's button height, so a single line sits centred in the bar
+// (COMPOSER_TEXT's pt-1 alone left it 3.5px low; bitmap-checked 2026-12-12).
+const FIELD = cn(COMPOSER_TEXT, 'py-[3.5px] block max-h-40 overflow-y-auto whitespace-pre-wrap break-words')
 
 const NO_TOKENS = []
 
@@ -383,7 +385,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             )}
             {!command && highlighting && <ComposerHighlight ref={mirrorRef} text={text} tokens={tokens} className={FIELD} />}
             {!command && running && (
-              <div aria-hidden="true" className={cn(FIELD, 'absolute inset-0 flex items-center gap-2 pt-0 pointer-events-none text-[var(--text-secondary)]')}>
+              <div aria-hidden="true" className={cn(FIELD, 'absolute inset-0 flex items-center gap-2 py-0 pointer-events-none text-[var(--text-secondary)]')}>
                 <PixelKlay animation="tap" px={1} label="Klay working" />
                 {agent.cmd && <span className={CMD_TOKEN}>{agent.cmd}</span>}
                 <LetterWave text={agent.label} />
