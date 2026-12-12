@@ -10,12 +10,16 @@ import { Plus, Minus } from '@phosphor-icons/react'
 // Row metrics match claude.com's FAQ (DESIGN.md §9, decided 2026-12-07):
 // 32px row padding (28 on a phone), 19px heading-font question, 17px
 // answer, a 0.5px divider, and plus → minus rather than a rotated ×.
+// Hover (owner pick 2026-12-12, the quieter of the two): the plus/minus
+// darkens from --text-secondary to --text-primary, as on claude.com; the
+// icon is regular weight like every other icon.
 export default function FaqItem({ question, answer, index }) {
   const [open, setOpen] = useState(false)
   const panelId = `faq-panel-${index}`
   const headerId = `faq-header-${index}`
   return (
     <div className="border-b-[0.5px] border-[var(--border-default)]">
+      <h3>
       <button
         type="button"
         id={headerId}
@@ -24,20 +28,22 @@ export default function FaqItem({ question, answer, index }) {
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between gap-4 py-7 sm:py-8 text-left group cursor-pointer"
       >
-        <h3 className="font-heading font-[425] text-heading text-[var(--text-primary)] tracking-tight leading-snug">
+        <span className="font-heading font-[425] text-heading text-[var(--text-primary)] tracking-tight leading-snug">
           {question}
-        </h3>
+        </span>
         <span
           aria-hidden="true"
-          className="shrink-0 w-5 h-5 flex items-center justify-center text-[var(--text-primary)]"
+          className="shrink-0 w-5 h-5 flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors duration-(--dur-hover-long)"
         >
-          {open ? <Minus size={20} weight="light" /> : <Plus size={20} weight="light" />}
+          {open ? <Minus size={20} /> : <Plus size={20} />}
         </span>
       </button>
+      </h3>
       <div
         id={panelId}
         role="region"
         aria-labelledby={headerId}
+        inert={!open}
         className={`grid transition-[grid-template-rows] duration-(--dur-expand) ease-decelerate ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">

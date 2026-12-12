@@ -85,11 +85,13 @@ describe('LandingPage — explains itself to a first-time visitor', () => {
     expect(question).toBeInTheDocument()
   })
 
-  test('every use-case example links to a page that exists', () => {
+  test('every use-case example is a tab whose template page exists', () => {
     render(<MemoryRouter><LandingPage /></MemoryRouter>)
     for (const { label, to } of USE_CASES) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', to)
+      expect(screen.getByRole('tab', { name: label })).toBeInTheDocument()
       expect(findMarketingRoute(to)).toBeTruthy()
     }
+    // The selected example's template link is in the page (and the prerender).
+    expect(screen.getByRole('link', { name: `${USE_CASES[0].label} template →` })).toHaveAttribute('href', USE_CASES[0].to)
   })
 })

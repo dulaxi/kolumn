@@ -57,6 +57,10 @@ const SIZES = {
   // Marketing in-page action (pricing, features, support, connectors): the
   // 36px button those pages were designed with before `md` became 28px.
   marketing: 'h-9 px-3.5 text-footnote leading-[inherit] font-medium gap-1.5 rounded-lg',
+  // Marketing nav bar (Sign in / Get started / Open Kolumn): claude.com's
+  // 36px nav button, 16px sides, 15px w500 (DESIGN.md §9 Nav). 36, not 40:
+  // the bar's height (--mk-nav-h) is its padding plus this.
+  nav: 'h-9 px-4 text-prose font-medium gap-1.5 rounded-lg',
   'icon-sm': 'h-control w-control p-0 text-caption font-medium rounded-lg',
   'icon-md': 'h-9 w-9 p-0 font-medium rounded-lg',
   'icon-lg': 'h-control-lg w-control-lg p-0 font-medium rounded-lg',

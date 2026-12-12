@@ -6,9 +6,8 @@
 // while the existing prerenderer picks these pages up unchanged.
 //
 // Tutorials moved off this block system to markdown bodies (see
-// src/content/tutorials.js, src/lib/content.js) — TutorialPage.jsx now
-// renders via react-markdown, with its own component map styled to match
-// the type scale below exactly. If blog/customers ever move to markdown
+// src/content/tutorials.js, src/lib/content.js) and render through
+// ArticleMarkdown on the same ARTICLE scale. If blog/customers ever move to markdown
 // too, they should follow that same pattern rather than reintroducing a
 // block system.
 //
@@ -16,16 +15,14 @@
 //   { type: 'heading', level: 2 | 3, text }
 //   { type: 'paragraph', text, quote?: boolean }   // quote: true renders as a pull quote
 //   { type: 'list', items: string[], ordered?: boolean }
-//   { type: 'code', text }
+//   { type: 'code', text, language? }               // the CodeBlock card
 //
+import CodeBlock from '../ui/CodeBlock'
 import { ARTICLE } from './articleStyles'
 
-// Type scale matches claude.com's articles (DESIGN.md §9, 2026-12-07):
-// body 20/32 (19 on a phone), h2 36 (28 phone) with 54px above and 18px
-// below, h3 24, list items 10px apart, link underline 3px below the text.
-// Blocks sit in a gap-5 (20px) column, so the heading margins below are
-// the measured margin minus that gap. TutorialPage's markdown map uses the
-// same ARTICLE classes (./articleStyles.js), so the two renderers can't drift apart.
+// Type scale, spacing and link style live in ./articleStyles.js (values:
+// DESIGN.md §9 Articles), shared with ArticleMarkdown (tutorials, support
+// articles), so the two renderers can't drift apart.
 
 function Heading({ level, text }) {
   if (level === 3) return <h3 className={ARTICLE.h3}>{text}</h3>
@@ -54,14 +51,6 @@ function ListBlock({ items, ordered }) {
   )
 }
 
-function CodeBlock({ text }) {
-  return (
-    <pre className="font-mono text-body leading-6 text-[var(--text-primary)] bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg p-4 overflow-x-auto whitespace-pre-wrap">
-      {text}
-    </pre>
-  )
-}
-
 function Block({ block }) {
   switch (block.type) {
     case 'heading':
@@ -69,7 +58,7 @@ function Block({ block }) {
     case 'list':
       return <ListBlock items={block.items} ordered={block.ordered} />
     case 'code':
-      return <CodeBlock text={block.text} />
+      return <CodeBlock code={block.text} language={block.language} />
     case 'paragraph':
     default:
       return <Paragraph text={block.text} quote={block.quote} />
@@ -79,7 +68,7 @@ function Block({ block }) {
 export default function Prose({ blocks, className = '' }) {
   if (!blocks || blocks.length === 0) return null
   return (
-    <div className={`flex flex-col gap-5 ${className}`}>
+    <div className={`${ARTICLE.flow} ${className}`}>
       {blocks.map((block, i) => (
         <Block key={i} block={block} />
       ))}

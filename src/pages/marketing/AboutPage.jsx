@@ -1,55 +1,40 @@
-import { Link } from 'react-router-dom'
-import Button from '../../components/ui/Button'
+import MarketingHero from '../../components/marketing/MarketingHero'
+import MarketingSection, { SectionHeading } from '../../components/marketing/MarketingSection'
+import ClosingCta from '../../components/marketing/ClosingCta'
+import { CARD_TITLE, CARD_COPY } from '../../components/marketing/ContentCard'
 import Avatar from '../../components/ui/Avatar'
 import { HERO, WHAT_IT_IS, TEAM, VALUES, DETAILS, CTA } from '../../content/about'
 
-// /about — about.md §3. Two-column split (5/7) preserved from the source
-// spec, sections separated by hairlines. Static: no auth, no Supabase.
-// Head meta comes from the route registry via MarketingLayout once wired.
+// /about — about.md §3. Left-aligned one-column hero (DESIGN.md §9, owner
+// pick 2026-12-12); the sections below keep the two-column split (5/7) on
+// the shared section rhythm. Static: no auth, no Supabase.
 
-const SECTION = 'page-container'
 const SPLIT = 'grid md:grid-cols-[5fr_7fr] gap-10'
-const H2 = 'font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight'
 
 export default function AboutPage() {
   return (
     <>
-      <section className={`${SECTION} pt-(--hero-top) pb-16`}>
-        <div className={SPLIT}>
-          <h1 className="font-heading font-[425] text-mk-title text-[var(--text-primary)] tracking-tight">
-            {HERO.heading}
-          </h1>
-          <div>
-            <p className="text-mk-lead text-[var(--text-secondary)] mb-6">{HERO.subhead}</p>
-            <Button asChild size="cta">
-              <Link to={HERO.cta.to}>{HERO.cta.label}</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <MarketingHero align="left" size="title" title={HERO.heading} lead={HERO.subhead} actions={[HERO.cta]} />
 
-      <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
+      <MarketingSection>
         <div className={SPLIT}>
-          <div>
-            <h2 className={`${H2} mb-3`}>{WHAT_IT_IS.heading}</h2>
-            <p className="text-heading text-[var(--text-secondary)] leading-snug">{WHAT_IT_IS.lede}</p>
-          </div>
+          <SectionHeading align="left" title={WHAT_IT_IS.heading} lead={WHAT_IT_IS.lede} className="mb-0" />
           <div className="grid sm:grid-cols-2 gap-x-8 gap-y-10">
             {WHAT_IT_IS.items.map((item) => (
               <div key={item.title}>
-                <h3 className="text-heading font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
-                <p className="text-mk-copy text-[var(--text-secondary)]">{item.body}</p>
+                <h3 className={`${CARD_TITLE} mb-2`}>{item.title}</h3>
+                <p className={CARD_COPY}>{item.body}</p>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </MarketingSection>
 
-      <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
+      <MarketingSection>
         <div className={SPLIT}>
-          <h2 className={H2}>{TEAM.heading}</h2>
+          <SectionHeading align="left" title={TEAM.heading} className="mb-0" />
           <div>
-            <p className="text-mk-copy text-[var(--text-secondary)] max-w-[60ch]">{TEAM.body}</p>
+            <p className={`${CARD_COPY} max-w-[60ch]`}>{TEAM.body}</p>
             {TEAM.members.length > 0 && (
               <div className="mt-8 grid sm:grid-cols-2 gap-x-8 gap-y-6">
                 {TEAM.members.map((m) => (
@@ -57,7 +42,7 @@ export default function AboutPage() {
                     <Avatar name={m.name} size="lg" />
                     <div>
                       <p className="text-body font-medium text-[var(--text-primary)]">{m.name}</p>
-                      <p className="text-caption font-mono text-[var(--text-muted)]">{m.role}</p>
+                      <p className="text-caption font-mono text-[var(--text-secondary)]">{m.role}</p>
                     </div>
                   </div>
                 ))}
@@ -65,59 +50,38 @@ export default function AboutPage() {
             )}
           </div>
         </div>
-      </section>
+      </MarketingSection>
 
-      <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
+      <MarketingSection>
         <div className={SPLIT}>
-          <div>
-            <h2 className={`${H2} mb-3`}>{VALUES.heading}</h2>
-            <p className="text-mk-copy text-[var(--text-secondary)]">{VALUES.lede}</p>
-          </div>
+          <SectionHeading align="left" title={VALUES.heading} lead={VALUES.lede} className="mb-0" />
           <div className="grid md:grid-cols-2 gap-x-10 gap-y-8">
             {VALUES.items.map((item) => (
               <div key={item.index}>
-                <p className="font-mono text-caption text-[var(--text-muted)] mb-1">{item.index}</p>
-                <h3 className="text-heading font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
-                <p className="text-mk-copy text-[var(--text-secondary)]">{item.body}</p>
+                <p className="font-mono text-caption text-[var(--text-secondary)] mb-1">{item.index}</p>
+                <h3 className={`${CARD_TITLE} mb-2`}>{item.title}</h3>
+                <p className={CARD_COPY}>{item.body}</p>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </MarketingSection>
 
-      <section className={`${SECTION} py-16 border-t border-[var(--border-subtle)]`}>
+      <MarketingSection>
         <div className={SPLIT}>
-          <h2 className={H2}>{DETAILS.heading}</h2>
+          <SectionHeading align="left" title={DETAILS.heading} className="mb-0" />
           <dl className="font-mono text-body">
             {DETAILS.rows.map((row) => (
               <div key={row.label} className="flex justify-between gap-4 py-3 border-b border-[var(--border-subtle)]">
-                <dt className="text-[var(--text-muted)]">{row.label}</dt>
+                <dt className="text-[var(--text-secondary)]">{row.label}</dt>
                 <dd className="text-[var(--text-primary)] text-right">{row.value}</dd>
               </div>
             ))}
           </dl>
         </div>
-      </section>
+      </MarketingSection>
 
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
-        <div className={`${SECTION} py-24 text-center max-w-2xl`}>
-          <h2 className="font-heading font-[425] text-mk-section text-[var(--text-primary)] tracking-tight mb-3">
-            {CTA.heading}
-          </h2>
-          <p className="text-[var(--text-secondary)] mb-8">{CTA.body}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <Button asChild size="cta">
-              <Link to={CTA.primary.to}>{CTA.primary.label}</Link>
-            </Button>
-            <Link
-              to={CTA.secondary.to}
-              className="text-body text-[var(--text-secondary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
-            >
-              {CTA.secondary.label} →
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ClosingCta title={CTA.heading} lead={CTA.body} primary={CTA.primary} secondary={CTA.secondary} />
     </>
   )
 }

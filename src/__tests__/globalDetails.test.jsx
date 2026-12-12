@@ -213,13 +213,13 @@ describe('A · global details', () => {
 
   test('every new animation class is in BOTH reduced-motion lists', () => {
     for (const list of reducedLists()) {
-      for (const cls of ['.animate-skeleton', '.animate-greeting-in', '.animate-shake']) expect(list).toContain(cls)
+      for (const cls of ['.animate-skeleton', '.animate-greeting-in', '.animate-shake', '.caret-blink', '.animate-pulse']) expect(list).toContain(cls)
     }
   })
 
   test('the Switch thumb stops sliding under BOTH reduced-motion triggers', () => {
-    expect(css).toContain(':root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb) { transition: none !important; }')
-    expect(css).toContain(':root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb) { transition: none !important; }')
+    expect(css).toContain(':root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb, .slide-motion) { transition: none !important; }')
+    expect(css).toContain(':root[data-motion="reduced"] :is(.drawer-motion, .switch-thumb, .slide-motion) { transition: none !important; }')
     expect(src('components/ui/Switch.jsx')).toMatch(/'switch-thumb /)
   })
 

@@ -72,7 +72,7 @@ const LANDING_MOCK = 'landing mock art: the mock composer line and live carets'
 // Motion literals outside ui/: only the landing page's are left, plus
 // QuickAddBar's (AI, parked: two durations and the pill-bounce keyframes);
 // the rest moved onto named --dur-* tokens (design-debt Task 3, 2026-12-10).
-const LANDING_MOTION = 'landing page art and demo motion; marketing pass'
+const LANDING_MOTION = 'landing illustration timings (owner pick 2026-12-12): art, not UI — DESIGN.md §9'
 // Guard holes closed (design-debt Task 2, 2026-12-10): what each new rule
 // found on day one.
 const LEADING_OVERRIDE = 'role line-height overridden — review when surface is touched'
@@ -161,10 +161,7 @@ export const ALLOW_LIST = [
   { file: 'pages/LandingPage.jsx', rule: 'height', value: 'h-[1em]', count: 1, reason: LANDING_MOCK },
   { file: 'pages/UpgradeProPage.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: ICON_BOX },
   { file: 'pages/marketing/CareersPage.jsx', rule: 'height', value: 'min-h-[72px]', count: 1, reason: MK_FLOOR },
-  { file: 'pages/marketing/ComparisonsPage.jsx', rule: 'height', value: 'min-h-[200px]', count: 1, reason: MK_FLOOR },
   { file: 'pages/marketing/SolutionPage.jsx', rule: 'height', value: 'min-h-[240px]', count: 1, reason: MK_FLOOR },
-  { file: 'pages/marketing/SolutionsPage.jsx', rule: 'height', value: 'min-h-[220px]', count: 1, reason: MK_FLOOR },
-  { file: 'pages/marketing/TutorialPage.jsx', rule: 'height', value: 'min-h-[240px]', count: 1, reason: MK_FLOOR },
 
   // ---- motion ------------------------------------------------------
   ...many('components/board/QuickAddBar.jsx', 'motion', {
@@ -173,8 +170,7 @@ export const ALLOW_LIST = [
     'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]': 1,
   }, AI),
   ...many('pages/LandingPage.jsx', 'motion', {
-    animation: 7, transition: 1, 'duration-200': 4, 'duration-500': 2,
-    'ease-[cubic-bezier(0.4,0,0.2,1)]': 1,
+    animation: 6, transition: 1,
   }, LANDING_MOTION),
 
   // ---- motion-js ---------------------------------------------------
@@ -184,49 +180,28 @@ export const ALLOW_LIST = [
   { file: 'components/PlanCard.jsx', rule: 'leading-override', value: 'leading-12', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/ShortcutsSheet.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/UpsellStep.jsx', rule: 'leading-override', value: 'leading-normal', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/blog/PostCard.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/board/ArchivedCardsPanel.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   ...many('components/board/BoardActivityModal.jsx', 'leading-override', { 'leading-6': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
   { file: 'components/board/BoardShareModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/board/CreateBoardModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/board/QuickAddBar.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/changelog/ChangelogEntryRow.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/customers/StoryCard.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
   ...many('components/landing/HeroAnimation.jsx', 'leading-override', { 'leading-relaxed': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
   { file: 'components/layout/Sidebar.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/marketing/FaqItem.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/marketing/MarketingNav.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/marketing/Prose.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/marketing/UseCaseShowcase.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/settings/BillingSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/settings/SettingsModal.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/settings/SettingsSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
-  ...many('components/templates/TemplateTile.jsx', 'leading-override', { 'leading-relaxed': 1, 'leading-tight': 1 }, LEADING_OVERRIDE),
-  { file: 'components/tutorials/TutorialCard.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/templates/TemplateTile.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/ui/CodeBlock.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'constants/chatStyles.js', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'pages/AssetPreviewSandbox.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
-  ...many('pages/LandingPage.jsx', 'leading-override', { 'leading-relaxed': 6, 'leading-tight': 3 }, LEADING_OVERRIDE),
+  ...many('pages/LandingPage.jsx', 'leading-override', { 'leading-relaxed': 5, 'leading-tight': 3 }, LEADING_OVERRIDE),
   { file: 'pages/OnboardingPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 3, reason: LEADING_OVERRIDE },
   { file: 'pages/UpgradeProPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'pages/marketing/AboutPage.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
-  ...many('pages/marketing/ComparisonPage.jsx', 'leading-override', { 'leading-6': 1, 'leading-7': 3, 'leading-8': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
-  ...many('pages/marketing/ComparisonsPage.jsx', 'leading-override', { 'leading-6': 1, 'leading-8': 1 }, LEADING_OVERRIDE),
-  { file: 'pages/marketing/ConnectorsPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 2, reason: LEADING_OVERRIDE },
-  { file: 'pages/marketing/CustomerStoryPage.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
-  ...many('pages/marketing/CustomersPage.jsx', 'leading-override', { 'leading-8': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
-  ...many('pages/marketing/FeaturePage.jsx', 'leading-override', { 'leading-6': 3, 'leading-8': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
-  ...many('pages/marketing/FeaturesPage.jsx', 'leading-override', { 'leading-6': 2, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
-  { file: 'pages/marketing/PricingPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'pages/marketing/SecurityPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
-  ...many('pages/marketing/SolutionPage.jsx', 'leading-override', { 'leading-8': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
-  ...many('pages/marketing/SolutionsPage.jsx', 'leading-override', { 'leading-6': 2, 'leading-8': 1 }, LEADING_OVERRIDE),
-  { file: 'pages/marketing/StatusPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
-  ...many('pages/marketing/SupportPage.jsx', 'leading-override', { 'leading-5': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
-  { file: 'pages/marketing/TemplatePage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 2, reason: LEADING_OVERRIDE },
-  { file: 'pages/marketing/TemplatesPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 2, reason: LEADING_OVERRIDE },
-  { file: 'pages/marketing/TutorialPage.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'pages/marketing/TutorialsPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'pages/marketing/FeaturePage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
 
   // ---- css (src/**/*.css outside the token blocks) -----------------
   ...many('index.css', 'css', { 'rgba(194, 214, 74, 0.3)': 1, '#E8E5E0': 1, '#EEF2D6': 1, '#1B1B18': 1 }, SELECTION),
@@ -237,6 +212,7 @@ export const ALLOW_LIST = [
   { file: 'index.css', rule: 'css', value: 'animation: 0.26s', count: 2, reason: GHOST_SETTLE },
   ...many('index.css', 'css', { 'animation-delay: 30ms': 1, 'animation-delay: 60ms': 1 }, NAV_STAGGER),
   { file: 'index.css', rule: 'css', value: 'animation: 0.2s', count: 1, reason: SLIDE_IN },
+  { file: 'index.css', rule: 'css', value: 'animation: 1s', count: 1, reason: LANDING_MOTION },
   ...many('index.css', 'css', { '#C2D64A': 1, '#D4A843': 1, '#C27A4A': 1, '#A8969E': 1 }, AI_CSS),
   ...many('index.css', 'css', { 'animation: 1.6s': 1, 'animation-delay: 90ms': 1 }, LETTER_WAVE),
   ...many('index.css', 'css', { 'animation: 1.8s': 1, 'animation-delay: 90ms': 1 }, AI_CSS),

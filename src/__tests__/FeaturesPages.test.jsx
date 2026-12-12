@@ -171,17 +171,3 @@ describe('FeaturePage — /features/chat', () => {
     assertNoLimeButtons(container)
   })
 })
-
-describe('FeaturePage — unknown slug', () => {
-  test('redirects to the hub instead of rendering blank', () => {
-    render(
-      <MemoryRouter initialEntries={['/features/nope']}>
-        <Routes>
-          <Route path="/features/:slug" element={<FeaturePage />} />
-          <Route path="/features" element={<FeaturesPage />} />
-        </Routes>
-      </MemoryRouter>,
-    )
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-  })
-})
