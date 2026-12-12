@@ -44,6 +44,14 @@ import Column from '../components/board/Column'
 describe('Column', () => {
   const column = { id: 'col1', title: 'In Progress', position: 0 }
 
+  // Audit A13/A18: each column is a named region whose title is an h2
+  // under the board's h1.
+  test('is a region named by its title, with an h2 title', () => {
+    render(<Column column={column} boardId="b1" onCardClick={vi.fn()} />)
+    expect(screen.getByRole('region', { name: 'In Progress' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'In Progress' })).toBeInTheDocument()
+  })
+
   test('renders column title', () => {
     render(<Column column={column} boardId="b1" onCardClick={vi.fn()} />)
     expect(screen.getByText('In Progress')).toBeInTheDocument()

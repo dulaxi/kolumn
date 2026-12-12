@@ -184,9 +184,10 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               className="flex-1 min-w-0 mr-2 text-body font-semibold px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)]"
             />
           ) : (
-            <h3 className="text-body font-semibold text-[var(--text-primary)]">
+            // h2 under the board's h1 (audit A18); the class sets the size.
+            <h2 className="text-body font-semibold text-[var(--text-primary)]">
               {column.title}
-            </h3>
+            </h2>
           )}
           {/* Over WIP: same badge recipe as the sidebar Upgrade pill, in red */}
           <span

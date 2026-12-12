@@ -96,11 +96,13 @@ export default function DashboardPage() {
               min-w-0), and a name too long for its own line truncates
               (inline-block truncate), so nothing runs off a phone (final
               review). Desktop renders exactly as the one-line version. */}
-          <div className="flex items-center max-w-full min-w-0 text-hero text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400 }}>
+          {/* The page's h1 (audit A18): Home has no title row, so the
+              greeting is its heading. Same classes, so the same look. */}
+          <h1 className="flex items-center max-w-full min-w-0 text-hero text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400 }}>
             {/* 1em: the mark is the greeting's own size at every width (claude.ai). */}
-            <Sparkle size="1em" weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />
+            <Sparkle size="1em" weight="fill" aria-hidden="true" className="shrink-0 text-[var(--accent-sparkle)]" />
             <span className="min-w-0 select-none">{pickGreeting(slot)}, <span className="inline-block max-w-full truncate align-top text-[var(--color-logo)]">{firstName}</span></span>
-          </div>
+          </h1>
         </div>
 
         {/* Chat input — Klay perches on its shoulder, reading the same

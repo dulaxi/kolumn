@@ -99,6 +99,10 @@ export default function WorkspacePage() {
   // and a 13px count. Each card opens the workspace's detail view.
   return (
     <div className="flex-1 overflow-y-auto">
+      {/* The layout shows no title row here, so the page's h1 is for
+          screen readers only (audit A18); "Your workspaces" and "Pending
+          invitations" sit under it. */}
+      <h1 className="sr-only">Workspaces</h1>
       <div className="flex min-h-full w-full items-center justify-center py-12">
         <div className="flex flex-col items-center gap-10 w-full px-4" style={{ maxWidth: 704 }}>
           <EmptyState

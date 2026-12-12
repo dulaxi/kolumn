@@ -112,3 +112,15 @@ describe('Free plan pill dismiss', () => {
     }
   })
 })
+
+// Audit A18: pages without a title row still get one h1. Same classes as
+// before, so the greeting looks the same; the workspace one is sr-only.
+describe('page headings', () => {
+  test('the Home greeting is the h1; Workspaces has an sr-only h1', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8')
+    expect(read('pages/DashboardPage.jsx')).toMatch(/<h1 className="flex items-center max-w-full min-w-0 text-hero/)
+    expect(read('pages/WorkspacePage.jsx')).toContain('<h1 className="sr-only">Workspaces</h1>')
+  })
+})
