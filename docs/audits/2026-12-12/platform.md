@@ -26,7 +26,7 @@ Scope note (owner, 2026-12-12): no AI fixes in this pass. Skip the chat edge fun
 **S6. The signup trigger `create_getting_started_board` has failed silently since 2026-04-04.** low. CONFIRMED (found while applying S2/S3)
 - The last "Getting Started" board is from April; 116 users since have none. The client's `seedOnboardingBoard` makes the "Welcome" board instead.
 - The trigger catches every error and logs it, so each signup runs a doomed insert.
-- Fix: drop the trigger (`on_auth_user_created_getting_started`) and the function. Owner call, since it's on the live DB.
+- Fixed 2026-12-12 (owner's go-ahead): dropped the trigger and the function (`2026-12-12-drop-getting-started-trigger.sql`). A fresh signup still works and still gets its Welcome board.
 
 **Applied 2026-12-12 (owner's go-ahead):** `supabase/migrations/2026-12-12-lock-rpc-functions.sql` (S2, S3).
 - Checked over REST: anon gets 42501 on next_task_number and leave_board; a member's own board counts 1, 2; another user's board is untouched; an anon select on boards still returns [] rather than an error.

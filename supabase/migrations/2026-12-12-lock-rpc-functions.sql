@@ -52,5 +52,5 @@ begin
   end loop;
 end $$;
 
--- A trigger function (on auth.users insert); nobody calls it over RPC.
-revoke execute on function public.create_getting_started_board() from public, anon, authenticated;
+-- create_getting_started_board: dropped instead, see
+-- 2026-12-12-drop-getting-started-trigger.sql.
