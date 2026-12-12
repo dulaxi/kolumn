@@ -211,7 +211,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
            scroll-padding matches that inner padding so a snapped column on
            mobile lands beside the title rather than under the padding — the
            previous scroll-pl-0 was correct only while the padding was 0. */
-        className="relative flex gap-8 sm:gap-5 overflow-x-auto flex-1 min-h-0 snap-x snap-mandatory sm:snap-none overscroll-x-contain -mx-4 sm:-mx-8 px-4 sm:px-8 scroll-pl-4 sm:scroll-pl-8"
+        className="relative flex gap-8 sm:gap-5 overflow-x-auto scrollbar-none flex-1 min-h-0 snap-x snap-mandatory sm:snap-none overscroll-x-contain -mx-4 sm:-mx-8 px-4 sm:px-8 scroll-pl-4 sm:scroll-pl-8"
       >
         {boardColumns.map((column) => (
           <Column

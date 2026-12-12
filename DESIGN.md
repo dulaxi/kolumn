@@ -1313,6 +1313,10 @@ message line.
   as claude.ai draws them); each grows an invisible 2px ring so a finger
   still gets 28px (Tap targets). The smart hint beside them is 13px
   secondary. claude.ai's row is inset 7px; ours is 6 (`--pad-xs`).
+- *No column-strip scrollbar (owner, 2026-12-12):* the board's sideways
+  column strip hides its scrollbar (`scrollbar-none`); it drew a stray
+  line just above the composer. It still scrolls by trackpad, shift +
+  wheel, keyboard and touch.
 - *Tokens in the bar:* a typed command, date or label is blue; an
   `@`-mentioned card is mauve-cream; a person or section is a neutral
   fill. Each is a `box-shadow` pill with no padding, so the highlight
