@@ -24,8 +24,11 @@ export default function CompareTable({ comparison }) {
   return (
     <div className="max-w-6xl mx-auto">
       <table aria-label="Compare plans" className="w-full border-collapse">
-        <thead className="sticky top-(--mk-nav-h) z-10 bg-[var(--surface-page)]">
-          <tr className="border-b border-[var(--border-default)]">
+        {/* The header's hairline is a 1px shadow on the thead, not a row
+            border: with border-collapse a row border stays in the table
+            grid and is left behind when the header sticks. */}
+        <thead className="sticky top-(--mk-nav-h) z-10 bg-[var(--surface-page)] shadow-[0_1px_0_var(--border-default)]">
+          <tr>
             <th scope="col" className="sr-only">Feature</th>
             {columns.map((name) => (
               <th
