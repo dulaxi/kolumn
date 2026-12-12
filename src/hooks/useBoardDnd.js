@@ -10,6 +10,8 @@ import {
 import { arrayMove } from '@dnd-kit/sortable'
 import { useBoardStore } from '../store/boardStore'
 import { useGhostHoverStore } from '../store/ghostHoverStore'
+import { useComposerContext } from '../store/composerContext'
+import { COMPOSER_DROP } from '../constants/composer'
 import { useIsMobile } from './useMediaQuery'
 
 /**
@@ -149,6 +151,23 @@ export function useBoardDnd({ boardId, boardColumns }) {
           reorderColumns(boardId, arrayMove(colIds, oldIdx, newIdx))
         }
       }
+      return
+    }
+
+    // Dropped on the composer bar: the card joins the ask as context and
+    // stays where it was. Any column it was carried over on the way is undone
+    // locally (nothing was persisted yet), and nothing is persisted now.
+    if (over?.id === COMPOSER_DROP) {
+      const origin = dragOriginRef.current
+      const card = useBoardStore.getState().cards[active.id]
+      if (card && origin && card.column_id !== origin.columnId) {
+        const fromIndex = getColumnCards(card.column_id).findIndex((c) => c.id === active.id)
+        const back = Math.min(origin.position, getColumnCards(origin.columnId).length)
+        moveCardLocal(boardId, card.column_id, origin.columnId, fromIndex, back)
+      }
+      dragOriginRef.current = null
+      affectedCardsRef.current = new Set()
+      if (card) useComposerContext.getState().add(boardId, active.id)
       return
     }
 

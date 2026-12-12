@@ -14,6 +14,7 @@ import BoardComposer from './composer/BoardComposer'
 import SelectionMenu from './composer/SelectionMenu'
 import CardContextMenu from './composer/CardContextMenu'
 import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
+import { useComposerContext } from '../../store/composerContext'
 import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
@@ -90,6 +91,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
     const reset = () => {
       useCardSelection.getState().clear()
       useCardContextMenu.getState().close()
+      useComposerContext.getState().clear()
     }
     reset()
     return reset

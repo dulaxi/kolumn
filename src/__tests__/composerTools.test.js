@@ -113,4 +113,12 @@ describe('buildPrompt', () => {
     expect(buildPrompt({ ...base, text: 'Do it', scope: 'selected', selectedTitles: ['A'], files: ['a.pdf'] }))
       .toBe('Do it Only change the selected cards: "A". Attached files: a.pdf.')
   })
+
+  it('names context cards before the scope sentence, and not at all when there are none', () => {
+    expect(buildPrompt({ ...base, text: 'Which is late?', contextCards: ['A', 'B'] }))
+      .toBe('Which is late? About these cards: "A", "B".')
+    expect(buildPrompt({ ...base, text: 'Do it', contextCards: ['A'], scope: 'selected', selectedTitles: ['A'], files: ['a.pdf'] }))
+      .toBe('Do it About these cards: "A". Only change the selected cards: "A". Attached files: a.pdf.')
+    expect(buildPrompt({ ...base, text: 'Do it', contextCards: [] })).toBe('Do it')
+  })
 })

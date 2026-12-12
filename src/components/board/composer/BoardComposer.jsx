@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { ArrowElbowDownLeft, ClockCounterClockwise, NotePencil, Plus } from '@phosphor-icons/react'
-import { COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
+import { useDroppable } from '@dnd-kit/core'
+import { ArrowElbowDownLeft, At, ClockCounterClockwise, Plus } from '@phosphor-icons/react'
+import { COMPOSER_BAR, COMPOSER_DROP, COMPOSER_TEXT } from '../../../constants/composer'
 import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
 import { applyEdit } from '../../../lib/composerEntities'
 import { buildPrompt, findTools } from '../../../lib/composerTools'
 import { runPillLoop } from '../../../lib/pillAgentLoop'
 import { useBoardStore } from '../../../store/boardStore'
 import { useAuthStore } from '../../../store/authStore'
-import { useSelectedCardIds } from '../../../store/cardSelection'
+import { useCardSelection, useSelectedCardIds } from '../../../store/cardSelection'
+import { useComposerContext, useDroppedCardIds } from '../../../store/composerContext'
 import { useSettingsStore } from '../../../store/settingsStore'
 import { selectBoardLabels } from '../../../store/selectors'
 import { isMacPlatform, useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts'
@@ -23,9 +25,14 @@ import LetterWave from '../../ui/LetterWave'
 import ComposerHighlight from './ComposerHighlight'
 import ToolsMenu from './ToolsMenu'
 import SlashPanel from './SlashPanel'
+import MentionPanel from './MentionPanel'
+import ComposerChips from './ComposerChips'
+import PlusMenu from './PlusMenu'
 import CommandForm from './CommandForm'
 import CreateToolDialog from './CreateToolDialog'
 import useComposerTools from './useComposerTools'
+import useMentions from './useMentions'
+import useComposerFiles from './useComposerFiles'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
 import { recent, remember, entryText, highlightTokens, mergeTokens } from './composerBar'
@@ -49,10 +56,11 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const [override, setOverride] = useState(null)
   const [running, setRunning] = useState(false)
   const [focused, setFocused] = useState(false)
-  // The one open composer overlay: 'recent' | 'plus' | 'tools' (the slash
+  // The one open composer overlay: 'recent' | 'plus' | 'tools' | 'mention' (the slash
   // list is derived from the text and yields to any of these).
   const [overlay, setOverlay] = useState(null)
   const [createOpen, setCreateOpen] = useState(false)
+  const [caret, setCaret] = useState(null)
   const caretRef = useRef(null)
   const runningRef = useRef(false)
   const inputRef = useRef(null)
@@ -64,6 +72,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const cards = useBoardStore((s) => s.cards)
   const boardLabels = useBoardStore(selectBoardLabels(boardId))
   const selectedIds = useSelectedCardIds(boardId)
+  const droppedIds = useDroppedCardIds(boardId)
+  const attached = useComposerFiles(boardId)
+  const { setNodeRef: dropRef, isOver, active: dragged } = useDroppable({ id: COMPOSER_DROP })
   const userTools = useSettingsStore((s) => s.userTools)
 
   const firstColumn = useMemo(() => {
@@ -91,17 +102,33 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setEntities(nextEntities)
     setOverride(null)
     tools.edited()
+    mention.edited()
     if (caret != null) caretRef.current = caret
+    setCaret(caret ?? nextText.length)
   }
   const tools = useComposerTools({
     text, entities, setBar, overlay, userTools, firstTitle: firstColumn?.title, focusBar,
   })
+  const mention = useMentions({ boardId, text, entities, caret, overlay, setOverlay, setBar })
   const { command, slash } = tools
   const openOverlay = (name) => (o) => setOverlay((cur) => (o ? name : cur === name ? null : cur))
 
   const empty = !text.trim()
   const commandEntity = entities.find((e) => e.kind === 'command')
-  const intent = override ?? (commandEntity ? 'ask' : guessIntent(text))
+  // Anything the bar is asking *about* (a mention, a dropped card, a file)
+  // makes it an ask; a plain line still guesses.
+  const hasContext = entities.length > 0 || droppedIds.length > 0 || attached.files.length > 0
+  const intent = override ?? (hasContext ? 'ask' : guessIntent(text))
+
+  // Picked cards first, then the ones dropped on the bar; each once.
+  const contextIds = useMemo(() => [...selectedIds, ...droppedIds.filter((id) => !selectedIds.includes(id))], [selectedIds, droppedIds])
+  const contextCards = contextIds.map((id) => ({ id, title: cards[id]?.title ?? '' }))
+  const contextTitles = contextCards.map((c) => c.title)
+  const dropLook = isOver && Boolean(dragged && cards[dragged.id])
+  const removeCard = (id) => {
+    if (selectedIds.includes(id)) useCardSelection.getState().toggle(boardId, id)
+    useComposerContext.getState().remove(id)
+  }
 
   const labelText = (label) => boardLabels.find((l) => l.text.toLowerCase() === label)?.text ?? label
 
@@ -186,16 +213,15 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setRunning(true)
     remember(shown)
     setBar('', [])
-    const byId = useBoardStore.getState().cards
-    const titles = selectedIds.map((id) => `"${byId[id]?.title ?? ''}"`)
-    const sent = titles.length ? `About these cards: ${titles.join(', ')}. ${value}` : value
+    useComposerContext.getState().clear()
+    attached.reset()
     try {
       const today = new Intl.DateTimeFormat('en-CA', {
         year: 'numeric', month: '2-digit', day: '2-digit',
       }).format(new Date())
       useAuthStore.getState().markOnboardingStep('ai')
       const { finalText, rows, error } = await runPillLoop(
-        { text: sent, boardId, boardName, today },
+        { text: value, boardId, boardName, today },
         { onProgress: () => {} },
       )
       if (error) {
@@ -217,36 +243,57 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     inputRef.current?.focus()
   }
 
+  // What goes along with an ask: the cards (picked + dropped) and file names.
+  const context = { contextCards: contextTitles, files: attached.names }
+
   const runCommand = () => {
-    if (!command || runningRef.current) return
+    if (!command || runningRef.current || attached.uploading) return
     const { tool, values } = command
     if (tool.blanks.some((b) => !values[b.key])) return
     tools.leave()
-    ask(buildPrompt({ tool, values, text, entities }), { shown: commandSummary(tool, values), tool: tool.cmd, values })
+    ask(buildPrompt({ tool, values, text, entities, ...context }), { shown: commandSummary(tool, values), tool: tool.cmd, values })
   }
 
   const submit = (flipped = false) => {
     if (command) return runCommand()
     const value = text.trim()
-    if (!value || runningRef.current) return
+    if (!value || runningRef.current || attached.uploading) return
     const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
-    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities }), { shown: value, tool: tool.cmd, values: {} })
+    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities, ...context }), { shown: value, tool: tool.cmd, values: {} })
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)
-    if (chosen === 'ask') ask(value)
+    if (chosen === 'ask') ask(buildPrompt({ text, entities, ...context }), value)
     else addCards(value)
   }
 
   const onKeyDown = makeComposerKeyHandler({
     text, entities, running, hasRecent: recent.length > 0, setBar,
-    slashKeys: tools.slashKeys, submit, openRecent: () => setOverlay('recent'),
+    slashKeys: tools.slashKeys, mentionKeys: mention.keys, submit, openRecent: () => setOverlay('recent'),
   })
 
   const onChange = (e) => {
-    setEntities(applyEdit(text, e.target.value, entities))
-    setText(e.target.value)
+    const next = e.target.value
+    const nextEntities = applyEdit(text, next, entities)
+    const at = e.target.selectionStart
+    setEntities(nextEntities)
+    setText(next)
+    setCaret(at)
     setOverride(null)
     tools.edited()
+    mention.edited()
+    mention.sync(next, at, nextEntities)
+  }
+  const onSelect = (e) => {
+    const at = e.target.selectionStart
+    setCaret(at)
+    mention.sync(text, at, entities)
+  }
+  // The "@" button: put an @ at the caret and open the list.
+  const startMention = () => {
+    const next = mention.start(caret ?? text.length)
+    setBar(next.text, applyEdit(text, next.text, entities), next.caret)
+    setOverlay('mention')
+    inputRef.current?.focus()
   }
 
   // Recalling a command entry puts the command back: its form (with the
@@ -269,15 +316,26 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
   const placeholder = running
     ? ''
-    : selectedIds.length
-      ? `Ask about these ${selectedIds.length} cards`
-      : 'Add a card, or ask Kolumn'
+    : dropLook
+      ? 'Drop to ask about this card'
+      : contextIds.length === 1
+        ? 'Ask about this card'
+        : contextIds.length > 1
+          ? `Ask about these ${contextIds.length} cards`
+          : 'Add a card, or ask Kolumn'
   const showKeyHint = !text && !focused && !running
 
   return (
     <div className="w-full max-w-3xl mx-auto">
       {/* One 46px line: 8px padding + 1 + the 28px button + 1 + 8. */}
-      <div className={cn(COMPOSER_BAR, 'relative p-2')}>
+      <div
+        ref={dropRef}
+        data-composer-drop={dropLook || undefined}
+        className={cn(
+          COMPOSER_BAR, 'relative p-2',
+          dropLook && '!shadow-none outline-dashed outline-[1.5px] outline-[var(--border-mark)] bg-[var(--label-blue-bg)]',
+        )}
+      >
         {/* The recent list hangs off the bar's top-left corner. */}
         <div ref={recentRef} className="absolute left-0 top-0">
           <Menu
@@ -299,7 +357,17 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           <SlashPanel items={slash.items} active={slash.active} onPick={(t) => tools.pick(t, true)} onHover={slash.setActive} />
         )}
 
+        {mention.open && (
+          <MentionPanel groups={mention.groups} active={mention.active} onPick={mention.pick} onHover={mention.setActive} />
+        )}
+
         <div className="flex items-end gap-2 py-px">
+          <ComposerChips
+            cards={contextCards}
+            files={attached.files}
+            onRemoveCard={removeCard}
+            onRemoveFile={attached.remove}
+          />
           <div className="relative flex-1 min-w-0">
             {command && (
               <CommandForm
@@ -333,8 +401,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               onChange={onChange}
               onKeyDown={onKeyDown}
               onScroll={syncScroll}
+              onSelect={onSelect}
               onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
+              onBlur={() => { setFocused(false); mention.close() }}
               className={cn(FIELD, 'relative', highlighting && 'text-transparent caret-[var(--text-primary)]')}
             />}
           </div>
@@ -354,7 +423,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               variant="ghost"
               size="icon-sm"
               aria-label="Send"
-              disabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || running}
+              disabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || running || attached.uploading}
               onClick={() => submit()}
               className="shrink-0"
             >
@@ -365,31 +434,12 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
       </div>
 
       <div className="flex items-center gap-1 mt-1.5 min-w-0">
-        <Menu
+        <PlusMenu
           open={overlay === 'plus'}
           onOpenChange={openOverlay('plus')}
-          placement="top-start"
-          panel={
-            <Menu.Item
-              icon={<NotePencil />}
-              description="How Kolumn should work on this board"
-              onSelect={() => { setOverlay(null); onOpenInstructions?.() }}
-            >
-              Board instructions
-            </Menu.Item>
-          }
-        >
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Add to the board"
-            aria-haspopup="menu"
-            aria-expanded={overlay === 'plus'}
-            onClick={() => openOverlay('plus')(overlay !== 'plus')}
-          >
-            <Plus size={20} />
-          </Button>
-        </Menu>
+          onFiles={attached.add}
+          onInstructions={onOpenInstructions}
+        />
         <ToolsMenu
           open={overlay === 'tools'}
           onOpenChange={openOverlay('tools')}
@@ -397,6 +447,15 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           onPick={(t) => { setOverlay(null); tools.pick(t, false) }}
           onCreate={() => { setOverlay(null); setCreateOpen(true) }}
         />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Mention"
+          disabled={Boolean(command) || running}
+          onClick={startMention}
+        >
+          <At size={20} />
+        </Button>
         {selectionSlot}
         {hint && (
           <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{hint}</span>

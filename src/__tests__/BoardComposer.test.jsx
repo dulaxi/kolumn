@@ -193,7 +193,7 @@ describe('BoardComposer asking Kolumn', () => {
     expect(bar()).toHaveAttribute('placeholder', 'Ask about these 2 cards')
     type('which is late?')
     await act(async () => { enter() })
-    expect(runPillLoop.mock.calls[0][0].text).toBe('About these cards: "Alpha", "Beta". which is late?')
+    expect(runPillLoop.mock.calls[0][0].text).toBe('which is late? About these cards: "Alpha", "Beta".')
   })
 })
 

@@ -25,3 +25,10 @@ export const PLAIN_TOKEN =
   'h-6 px-1.5 rounded-md bg-[var(--fill-secondary)] text-[var(--text-primary)] text-body inline-flex items-center gap-1'
 // A panel that hangs above the bar (the slash list).
 export const PANEL = 'rounded-menu bg-[var(--surface-card)] shadow-[var(--chat-input-shadow)]'
+
+// The bar's dnd-kit droppable: a card dropped on it joins the request as
+// context and never moves.
+export const COMPOSER_DROP = 'composer-drop'
+// A card or file the bar is asking about.
+export const CARD_TOKEN =
+  'h-6 pl-1.5 pr-1 rounded-md bg-[var(--color-mauve-cream)] text-[var(--text-primary)] text-body inline-flex items-center gap-1'

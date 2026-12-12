@@ -1,15 +1,16 @@
 import { deleteBackward } from '../../../lib/composerEntities'
 
 /**
- * The bar's keyboard: the slash list first, then Backspace removing a whole
+ * The bar's keyboard: the @ list and the slash list first, then Backspace removing a whole
  * token, Enter sending (⌘/Ctrl flips card ↔ ask), ↑ on an empty bar opening
  * the recent list.
  */
-export default function makeComposerKeyHandler({ text, entities, running, hasRecent, setBar, slashKeys, submit, openRecent }) {
+export default function makeComposerKeyHandler({ text, entities, running, hasRecent, setBar, slashKeys, mentionKeys, submit, openRecent }) {
   return (e) => {
     // Enter that confirms an IME composition (Japanese, Chinese…) is the
     // input method's, not a send.
     if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (mentionKeys?.(e)) return
     if (slashKeys(e)) return
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()

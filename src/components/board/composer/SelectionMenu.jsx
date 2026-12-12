@@ -13,7 +13,7 @@ import { logError } from '../../../utils/logger'
 const EMPTY = []
 const DATE_FORMAT = 'yyyy-MM-dd'
 
-function memberName(m) {
+export function memberName(m) {
   return m.profiles?.display_name || m.profiles?.email?.split('@')[0] || ''
 }
 

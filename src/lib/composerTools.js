@@ -81,7 +81,7 @@ function renderText(text, entities) {
 
 const quoteList = (titles) => titles.map((t) => `"${t}"`).join(', ')
 
-export function buildPrompt({ tool, values, text = '', entities = [], scope = 'board', mode = 'auto', selectedTitles = [], files = [] }) {
+export function buildPrompt({ tool, values, text = '', entities = [], scope = 'board', mode = 'auto', selectedTitles = [], contextCards = [], files = [] }) {
   void mode // 'ask' changes nothing in the prompt; the UI handles it
   const typed = renderText(text, entities)
   const parts = []
@@ -93,6 +93,7 @@ export function buildPrompt({ tool, values, text = '', entities = [], scope = 'b
   } else if (typed) {
     parts.push(typed)
   }
+  if (contextCards.length) parts.push(`About these cards: ${quoteList(contextCards)}.`)
   if (scope === 'selected' && selectedTitles.length) parts.push(`Only change the selected cards: ${quoteList(selectedTitles)}.`)
   else if (scope === 'all') parts.push('You may change cards on any of my boards.')
   if (files.length) parts.push(`Attached files: ${files.join(', ')}.`)
