@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, renderHook, act } from '@testing-library/react'
 
 import Card from '../components/board/Card'
-import CardContextMenu, { clampMenuX } from '../components/board/composer/CardContextMenu'
+import CardContextMenu from '../components/board/composer/CardContextMenu'
+import { clampMenuX } from '../components/board/composer/cardMenuPlacement'
 import { useBoardStore } from '../store/boardStore'
 import { useCardSelection, useSelectedCardIds, useCardContextMenu } from '../store/cardSelection'
 

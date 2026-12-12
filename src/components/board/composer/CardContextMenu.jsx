@@ -4,15 +4,8 @@ import Menu from '../../ui/Menu'
 import { isMacPlatform } from '../../../hooks/useKeyboardShortcuts'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import RenameCardDialog from './RenameCardDialog'
+import { clampMenuX } from './cardMenuPlacement'
 import { useCardSelection, useCardContextMenu } from '../../../store/cardSelection'
-
-const MENU_W = 260
-const EDGE = 6
-
-// The menu opens right of the pointer; near the right edge it slides left so
-// its 260px stay 6px inside the viewport (Popover flips it up near the bottom).
-export const clampMenuX = (x, viewportWidth, width = MENU_W, margin = EDGE) =>
-  Math.max(margin, Math.min(x, viewportWidth - width - margin))
 
 // One right-click menu for the whole board (on touch: a long press, opened by
 // useBoardDnd), anchored at the pointer: a fixed 1px element at the click
