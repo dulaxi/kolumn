@@ -153,11 +153,11 @@ function ExpandedComposer({ typed, showCaret }) {
         </div>
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)]">
-            <Plus className="w-5 h-5" />
+            <Plus size={20} />
           </div>
           <div className="flex-1" />
           <div className="h-8 w-8 rounded-lg flex items-center justify-center bg-[var(--ink)] text-[var(--surface-card)]">
-            <ArrowUp className="w-4 h-4" strokeWidth={2.5} />
+            <ArrowUp size={16} />
           </div>
         </div>
       </div>
@@ -265,7 +265,7 @@ const DemoCard = forwardRef(function DemoCard({
   return (
     <motion.div
       ref={ref}
-      className="w-full flex flex-col gap-3 rounded-2xl border bg-[var(--surface-card)] border-[var(--color-mist)] p-4 shadow-sm origin-center"
+      className="w-full flex flex-col gap-3 rounded-2xl border bg-[var(--surface-card)] border-[var(--color-mist)] p-4 shadow-[var(--shadow-raised)] origin-center"
       initial={isStatic
         ? { opacity: baseOpacity, scale: 1, x: dragX, y: dragY, rotate: 0 }
         : { opacity: 0, scale: 0.3 }
@@ -315,7 +315,7 @@ const DemoCard = forwardRef(function DemoCard({
               instant={isStatic}
               className="text-body font-medium flex-1 text-[var(--text-primary)]"
             />
-            <CheckCircle className={`w-4 h-4 shrink-0 ${checkColor}`} />
+            <CheckCircle size={16} className={`shrink-0 ${checkColor}`} />
           </div>
           <div className="flex items-center gap-1.5 text-caption text-[var(--text-muted)]">
             {card.labels?.length > 0 && card.labels.map((label) => (

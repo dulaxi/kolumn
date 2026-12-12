@@ -198,7 +198,7 @@ export const ALLOW_LIST = [
   { file: 'components/ui/CodeBlock.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'constants/chatStyles.js', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'pages/AssetPreviewSandbox.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
-  ...many('pages/LandingPage.jsx', 'leading-override', { 'leading-relaxed': 6, 'leading-tight': 3 }, LEADING_OVERRIDE),
+  ...many('pages/LandingPage.jsx', 'leading-override', { 'leading-relaxed': 5, 'leading-tight': 3 }, LEADING_OVERRIDE),
   { file: 'pages/OnboardingPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 3, reason: LEADING_OVERRIDE },
   { file: 'pages/UpgradeProPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'pages/marketing/FeaturePage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
