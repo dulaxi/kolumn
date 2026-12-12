@@ -103,10 +103,35 @@ describe('OnboardingPage — details step', () => {
     await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'abc')
     screen.getByRole('button', { name: /create account/i }).click()
 
-    await waitFor(() => {
-      expect(screen.getByText('Password must be at least 6 characters')).toBeInTheDocument()
-    })
+    // The message sits under the password field, which turns red (audit
+    // DS3) — not in the form's InlineNotice banner.
+    const line = await screen.findByText('Use at least 6 characters.')
+    const field = screen.getByPlaceholderText('At least 6 characters')
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field.className).toContain('border-[var(--text-danger)]')
+    expect(field).toHaveAttribute('aria-describedby', line.id)
+    expect(line.className).toContain('text-[var(--text-danger)]')
+    expect(screen.queryByText('Password must be at least 6 characters')).not.toBeInTheDocument()
     expect(mockSignUp).not.toHaveBeenCalled()
+
+    // Typing again clears it.
+    await userEvent.type(field, 'd')
+    expect(screen.queryByText('Use at least 6 characters.')).not.toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-invalid', 'false')
+  })
+
+  test('a confirm mismatch turns the confirm field red with its line (audit DS4)', async () => {
+    render(<OnboardingPage />)
+    await passTermsStep()
+    await userEvent.type(screen.getByPlaceholderText('At least 6 characters'), 'password123')
+    const confirm = screen.getByPlaceholderText('Type your password again')
+    await userEvent.type(confirm, 'password1')
+    expect(confirm).toHaveAttribute('aria-invalid', 'true')
+    expect(confirm.className).toContain('border-[var(--text-danger)]')
+    expect(screen.getByText(/match yet/)).toBeInTheDocument()
+    await userEvent.type(confirm, '23')
+    expect(confirm).toHaveAttribute('aria-invalid', 'false')
+    expect(confirm.className).not.toContain('border-[var(--text-danger)]')
   })
 
   test('blocks submit when passwords do not match', async () => {

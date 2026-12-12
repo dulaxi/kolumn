@@ -27,6 +27,7 @@ import { getStarterBoard } from '../data/starterBoards'
 import { seedStarterBoard } from '../lib/seedStarterBoard'
 import { useBoardStore } from '../store/boardStore'
 import { showToast } from '../utils/toast'
+import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE } from '../utils/validation'
 import { useAppTheme } from '../hooks/useAppTheme'
 
 // The account-creation steps (terms, details) are the auth card — DESIGN.md
@@ -89,6 +90,9 @@ export default function OnboardingPage() {
   const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  // One field's validation sits under that field (FieldError + Input error,
+  // DESIGN.md §6 Field tier; audit DS3), not in the form's banner.
+  const [passwordError, setPasswordError] = useState('')
   const [error, setError] = useState('')
   const [errorCode, setErrorCode] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -129,7 +133,8 @@ export default function OnboardingPage() {
     setError('')
     setErrorCode(null)
     if (!email) { setError('Enter your email to continue'); return }
-    if (password.length < 6) { setError('Password must be at least 6 characters'); return }
+    setPasswordError('')
+    if (password.length < PASSWORD_MIN_LENGTH) { setPasswordError(PASSWORD_TOO_SHORT_MESSAGE); return }
     if (password !== confirmPassword) { setError('Passwords do not match'); return }
     setLoading(true)
     setSlow(false)
@@ -281,7 +286,8 @@ export default function OnboardingPage() {
           setEmail={setEmail}
           initialEmail={initialEmail}
           password={password}
-          setPassword={setPassword}
+          setPassword={(v) => { setPassword(v); setPasswordError('') }}
+          passwordError={passwordError}
           confirmPassword={confirmPassword}
           setConfirmPassword={setConfirmPassword}
           error={error}
@@ -475,11 +481,12 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
 
 function DetailsStep({
   email, setEmail, initialEmail,
-  password, setPassword,
+  password, setPassword, passwordError,
   confirmPassword, setConfirmPassword,
   error, errorCode, loading, slow,
   onSubmit,
 }) {
+  const mismatch = confirmPassword.length > 0 && confirmPassword !== password
   return (
     <>
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
@@ -517,11 +524,15 @@ function DetailsStep({
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder={`At least ${PASSWORD_MIN_LENGTH} characters`}
                     required
                     autoFocus={!!initialEmail}
+                    error={!!passwordError}
+                    aria-invalid={!!passwordError}
+                    aria-describedby={passwordError ? 'onboarding-password-error' : undefined}
                     className={AUTH_FIELD}
                   />
+                  <FieldError id="onboarding-password-error">{passwordError}</FieldError>
                 </div>
 
                 <div>
@@ -532,11 +543,14 @@ function DetailsStep({
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Type your password again"
                     required
-                    aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
+                    // The field turns red with its line (audit DS4).
+                    error={mismatch}
+                    aria-invalid={mismatch}
+                    aria-describedby={mismatch ? 'onboarding-confirm-error' : undefined}
                     className={AUTH_FIELD}
                   />
-                  {confirmPassword.length > 0 && confirmPassword !== password && (
-                    <FieldError>Passwords don&rsquo;t match yet.</FieldError>
+                  {mismatch && (
+                    <FieldError id="onboarding-confirm-error">Passwords don&rsquo;t match yet.</FieldError>
                   )}
                 </div>
 
