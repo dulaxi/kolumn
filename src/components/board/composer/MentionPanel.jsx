@@ -8,14 +8,14 @@ const icon = (item) =>
   item.kind === 'person' ? <Avatar name={item.name} size="xs" /> : item.kind === 'section' ? <Hash /> : <Cards />
 
 /** The @ list above the bar: cards, people, sections. The textarea keeps focus. */
-export default function MentionPanel({ groups, active, onPick, onHover }) {
+export default function MentionPanel({ groups, active, onPick, onHover, className }) {
   let index = -1
   return (
     <div
       role="listbox"
       aria-label="Mention"
       onMouseDown={(e) => e.preventDefault()}
-      className={cn(PANEL, 'absolute bottom-full left-0 mb-2 z-50 p-1.5 w-[320px] max-h-80 overflow-auto')}
+      className={cn(PANEL, 'absolute bottom-full left-0 mb-2 z-50 p-1.5 w-[320px] max-h-80 overflow-auto', className)}
     >
       {groups.map((g) => (
         <div key={g.label}>

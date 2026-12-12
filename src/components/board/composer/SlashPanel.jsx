@@ -5,13 +5,13 @@ import { toolIcon } from './toolIcons'
 import { CmdMark } from './ToolsMenu'
 
 /** The /command list above the bar, filtered as you type. The textarea keeps focus. */
-export default function SlashPanel({ items, active, onPick, onHover }) {
+export default function SlashPanel({ items, active, onPick, onHover, className }) {
   return (
     <div
       role="listbox"
       aria-label="Tools"
       onMouseDown={(e) => e.preventDefault()}
-      className={cn(PANEL, 'absolute bottom-full left-0 right-0 mb-2 z-50 p-1.5 max-h-80 overflow-auto')}
+      className={cn(PANEL, 'absolute bottom-full left-0 right-0 mb-2 z-50 p-1.5 max-h-80 overflow-auto', className)}
     >
       {items.map((t, i) => (
         <Menu.Item
