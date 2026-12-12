@@ -5,7 +5,12 @@ import { motion } from 'motion/react'
 import { ArrowSquareOut, FolderSimple, Plus, X } from '@phosphor-icons/react'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
+import ListRow from '../ui/ListRow'
+import { Stack } from '../ui/Stack'
 import ContextRows from '../projects/ContextRows'
+import SectionTitle from '../projects/SectionTitle'
+import { CONTEXT_HAIRLINE } from '../projects/contextStyles'
+import { PANEL_HEADER, PANEL_TITLE } from './boardPanelStyles'
 import BoardChatPeek from './BoardChatPeek'
 import { useBoardStore } from '../../store/boardStore'
 import { useProjectsStore } from '../../store/projectsStore'
@@ -26,23 +31,12 @@ const SHRINK_IN = {
   transition: { duration: EXPAND_MS / 1000, ease: EASE_DECELERATE },
 }
 
-const HAIRLINE = 'shadow-[inset_0_-1px_0_var(--border-default)]'
-
 // Floats over the board's right edge, from the board's top to just above the
 // fixed composer (QuickAddBar: 48px tall, 24px off the bottom on lg). The
 // board keeps its full width underneath.
 const SHELL =
   'absolute right-4 top-0 bottom-24 z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-2xl ' +
   'bg-[var(--surface-popover)] border border-[var(--border-default)] shadow-[var(--shadow-overlay)]'
-
-function SectionTitle({ children, action }) {
-  return (
-    <div className="flex items-center justify-between h-8 mb-2">
-      <h2 className="text-body font-[520] text-[var(--text-primary)]">{children}</h2>
-      {action}
-    </div>
-  )
-}
 
 // "Also uses the project's instructions and 3 files." Empty clauses drop out;
 // with neither, there is no sentence.
@@ -150,73 +144,65 @@ export default function BoardPanel({ boardId, onClose }) {
   const usesLine = project ? projectUsesLine(project, projectFiles) : null
 
   return (
-    <motion.aside {...entry} aria-label="Board details" className={`${SHELL} overflow-y-auto subtle-scrollbar p-4 flex flex-col gap-6`}>
-      <section aria-label="This board uses">
-        <SectionTitle
-          action={
-            <Tooltip content="Close">
-              <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose}>
-                <X size={20} />
-              </Button>
-            </Tooltip>
-          }
-        >
-          This board uses
-        </SectionTitle>
-        {project && (
-          <div className={`pb-3 mb-1 ${HAIRLINE}`}>
-            <Link
-              to={`/projects/${project.id}`}
-              className="inline-flex items-center gap-2 h-7 text-body text-[var(--text-primary)] hover:underline"
-            >
-              <FolderSimple size={16} />
-              Part of {project.name}
-              <ArrowSquareOut size={16} />
-            </Link>
-            {usesLine && <p className="pl-6 text-caption text-[var(--text-secondary)]">{usesLine}</p>}
-          </div>
-        )}
-        <ContextRows
-          scope={{ boardId }}
-          instructions={board.instructions || ''}
-          onSaveInstructions={(text) => setBoardInstructions(boardId, text)}
-          canEdit={canEdit}
-        />
-      </section>
+    <motion.aside {...entry} aria-label="Board details" className={`${SHELL} flex flex-col overflow-hidden`}>
+      <div className={PANEL_HEADER}>
+        <h2 className={`${PANEL_TITLE} pl-2`}>This board uses</h2>
+        <Tooltip content="Close">
+          <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose}>
+            <X size={20} />
+          </Button>
+        </Tooltip>
+      </div>
 
-      <section aria-label="Chats">
-        <SectionTitle
-          action={
-            <Button variant="ghost" size="sm" onClick={newChat}>
-              <Plus size={20} />
-              New chat
-            </Button>
-          }
-        >
-          Chats
-        </SectionTitle>
-        {chats.length > 0 && (
-          <ul className="-mx-2 flex flex-col gap-px">
-            {chats.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  onClick={() => openPeek(c.id)}
-                  aria-current={peekable && c.id === peekId ? 'true' : undefined}
-                  className={`w-full h-9 px-2 flex items-center gap-3 rounded-lg text-left transition-colors ${
-                    peekable && c.id === peekId ? 'bg-[var(--color-mauve-cream)]' : 'hover:bg-[var(--fill-ghost-hover)]'
-                  }`}
-                >
-                  <span className="flex-1 min-w-0 truncate text-body text-[var(--text-primary)]">{c.title}</span>
-                  <span className="shrink-0 text-caption text-[var(--text-secondary)]">
-                    {c.updated_at ? format(new Date(c.updated_at), 'MMM d') : ''}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <Stack gap="lg" className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar p-4">
+        <section aria-label="This board uses">
+          {project && (
+            <div className={`pb-3 mb-1 ${CONTEXT_HAIRLINE}`}>
+              <Link
+                to={`/projects/${project.id}`}
+                className="inline-flex items-center gap-2 h-control text-body text-[var(--text-primary)] hover:underline"
+              >
+                <FolderSimple size={16} />
+                Part of {project.name}
+                <ArrowSquareOut size={16} />
+              </Link>
+              {usesLine && <p className="pl-6 text-caption text-[var(--text-secondary)]">{usesLine}</p>}
+            </div>
+          )}
+          <ContextRows
+            scope={{ boardId }}
+            instructions={board.instructions || ''}
+            onSaveInstructions={(text) => setBoardInstructions(boardId, text)}
+            canEdit={canEdit}
+          />
+        </section>
+
+        <section aria-label="Chats">
+          <SectionTitle
+            action={
+              <Button variant="ghost" size="sm" onClick={newChat}>
+                <Plus size={20} />
+                New chat
+              </Button>
+            }
+          >
+            Chats
+          </SectionTitle>
+          {chats.length > 0 && (
+            <ul className="-mx-2 flex flex-col gap-px">
+              {chats.map((c) => (
+                <li key={c.id}>
+                  <ListRow
+                    title={c.title}
+                    trailing={c.updated_at ? format(new Date(c.updated_at), 'MMM d') : null}
+                    onClick={() => openPeek(c.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </Stack>
     </motion.aside>
   )
 }

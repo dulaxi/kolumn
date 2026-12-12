@@ -170,6 +170,30 @@ describe('the board panel', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
+  it('a peek whose messages are still loading shows a skeleton, then the messages', async () => {
+    let finish
+    ensureMessagesLoaded.mockImplementation(() => new Promise((r) => { finish = r }))
+    useChatStore.setState((st) => ({ messages: { ...st.messages, c1: [] } }))
+    renderAt('/boards?board=b1&panel=1&chat=c1')
+    expect(screen.getByTestId('peek-skeleton')).toBeTruthy()
+    await act(async () => {
+      useChatStore.setState((st) => ({ messages: { ...st.messages, c1: [{ id: 'm9', role: 'user', text: 'Loaded now' }] } }))
+      finish()
+    })
+    expect(screen.queryByTestId('peek-skeleton')).toBeNull()
+    expect(screen.getByText('Loaded now')).toBeTruthy()
+  })
+
+  it('both panel states share one header: the title on the left, × on the right', () => {
+    renderAt('/boards?board=b1&panel=1')
+    const listClose = screen.getByRole('button', { name: 'Close' })
+    const listHeader = listClose.closest('div.h-bar')
+    expect(listHeader).toBeTruthy()
+    fireEvent.click(screen.getByText('Sort To do by due date'))
+    const peekHeader = screen.getByRole('button', { name: 'Close' }).closest('div.h-bar')
+    expect(peekHeader.className).toBe(listHeader.className)
+  })
+
   it('← returns to the list', () => {
     renderAt('/boards?board=b1&panel=1')
     fireEvent.click(screen.getByText('Sort To do by due date'))
