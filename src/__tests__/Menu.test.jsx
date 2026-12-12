@@ -792,6 +792,42 @@ describe('Menu.Sub — inside a phone bottom sheet', () => {
     expect(document.activeElement).toBe(back())
   })
 
+  test('closing resets the drill: a quick reopen shows the parent list', () => {
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    const trigger = screen.getByRole('button', { name: 'Trigger' })
+    fireEvent.click(trigger) // close
+    fireEvent.click(trigger) // reopen, inside the exit animation
+    expect(back()).toBeNull()
+    expect(screen.queryByText('Today')).toBeNull()
+    expect(visible(screen.getByRole('menuitem', { name: 'Set due date' }))).toBe(true)
+  })
+
+  test('leaving sheet mode while drilled clears the drill; Escape then closes', () => {
+    const listeners = new Set()
+    let phone = true
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      get matches() { return phone && (query.includes('pointer: coarse') || query.includes('max-width')) },
+      media: query,
+      addEventListener: (_, fn) => listeners.add({ fn, query }),
+      removeEventListener: () => {},
+    }))
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    expect(back()).not.toBeNull()
+    act(() => {
+      phone = false
+      for (const l of listeners) l.fn({ matches: false })
+    })
+    expect(sheet()).toBeNull()
+    expect(back()).toBeNull()
+    const row = screen.getByRole('menuitem', { name: 'Set due date' })
+    expect(visible(row)).toBe(true)
+    row.focus()
+    fireEvent.keyDown(row, { key: 'Escape' })
+    expect(screen.getByRole('menu')).toHaveAttribute('inert')
+  })
+
   test('picking a drilled item runs it', () => {
     onPick.mockClear()
     render(<MenuHarness panel={panel} />)

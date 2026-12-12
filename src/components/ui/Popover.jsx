@@ -74,6 +74,15 @@ export default function Popover({
   // A Menu.Sub drilled into inside the sheet ({ id, node, back }), or null.
   // Kept through the exit animation; cleared once the panel unmounts.
   const [drill, setDrill] = useState(null)
+  // Cleared during render (no frame of the stale list): when the menu
+  // reopens, even inside its exit animation, and when it stops being a
+  // sheet (a rotation or resize), so Escape and ← work as usual.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open && drill) setDrill(null)
+  }
+  if (!sheet && drill) setDrill(null)
   const drillCtx = useMemo(() => (sheet ? { drill, setDrill } : null), [sheet, drill])
   useEffect(() => {
     if (!rendered) setDrill(null)
