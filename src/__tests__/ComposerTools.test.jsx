@@ -102,6 +102,36 @@ describe('Tools menu', () => {
     expect(screen.getByRole('menuitem', { name: '/sort To do by Due date' })).toBeInTheDocument()
   })
 
+  it('recalling a command from Recent re-enters its form and Enter runs it, no card made', async () => {
+    const addCard = vi.fn()
+    useBoardStore.setState({ addCard })
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: /Due date/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Priority' }))
+    await act(async () => { key(screen.getByRole('group'), 'Enter') })
+    runPillLoop.mockClear()
+    key(bar(), 'ArrowUp')
+    fireEvent.click(screen.getByRole('menuitem', { name: '/sort To do by Priority' }))
+    const form = screen.getByRole('group', { name: /Sort cards command/ })
+    expect(within(form).getByText('Priority')).toBeInTheDocument()
+    await act(async () => { key(form, 'Enter') })
+    expect(runPillLoop.mock.calls[0][0].text).toContain('by priority')
+    expect(addCard).not.toHaveBeenCalled()
+  })
+
+  it('recalling a no-blank command puts it back as a token', async () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Triage overdue/ }))
+    await act(async () => { key(bar(), 'Enter') })
+    key(bar(), 'ArrowUp')
+    fireEvent.click(screen.getByRole('menuitem', { name: '/triage' }))
+    expect(bar().value).toBe('/triage ')
+    expect(document.querySelector('[data-token="command"]')).toHaveTextContent('/triage')
+  })
+
   it('picking a no-blank tool while in command mode swaps to it', () => {
     render(<BoardComposer boardId="b1" />)
     openTools()

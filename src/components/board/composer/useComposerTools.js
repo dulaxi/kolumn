@@ -35,13 +35,13 @@ export default function useComposerTools({ text, entities, setBar, overlay, user
     was.current = Boolean(command)
   }, [command, focusBar])
 
-  const pick = (tool, fromSlash) => {
+  const pick = (tool, fromSlash, values) => {
     // A new pick replaces whatever command the form was showing.
     setCommand(null)
     if (tool.blanks.length) {
       // The slash text was only the query; a menu pick leaves the bar as is.
       if (fromSlash) setBar('', [])
-      setCommand({ tool, values: initialValues(tool, firstTitle) })
+      setCommand({ tool, values: values ?? initialValues(tool, firstTitle) })
       return
     }
     const token = { kind: 'command', id: tool.cmd, label: tool.cmd }

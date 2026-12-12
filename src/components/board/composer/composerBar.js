@@ -1,12 +1,15 @@
 import { parseQuickAdd, splitQuickAdd } from '../../../lib/composerParse'
 
-// What was sent this session, newest first. Not persisted on purpose.
+// What was sent this session, newest first. Not persisted on purpose. An
+// entry is a plain string, or { shown, tool, values } for a command run from
+// the form, so recalling it re-enters command mode.
+export const entryText = (e) => (typeof e === 'string' ? e : e.shown)
 const RECENT_MAX = 10
 export const recent = []
-export function remember(text) {
-  const at = recent.indexOf(text)
+export function remember(entry) {
+  const at = recent.findIndex((r) => entryText(r) === entryText(entry))
   if (at !== -1) recent.splice(at, 1)
-  recent.unshift(text)
+  recent.unshift(entry)
   recent.length = Math.min(recent.length, RECENT_MAX)
 }
 

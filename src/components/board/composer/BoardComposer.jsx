@@ -28,7 +28,7 @@ import CreateToolDialog from './CreateToolDialog'
 import useComposerTools from './useComposerTools'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
-import { recent, remember, highlightTokens, mergeTokens } from './composerBar'
+import { recent, remember, entryText, highlightTokens, mergeTokens } from './composerBar'
 
 // The textarea and its highlight mirror wear exactly these classes, so the
 // blue tokens sit under the right glyphs.
@@ -222,7 +222,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     const { tool, values } = command
     if (tool.blanks.some((b) => !values[b.key])) return
     tools.leave()
-    ask(buildPrompt({ tool, values, text, entities }), commandSummary(tool, values))
+    ask(buildPrompt({ tool, values, text, entities }), { shown: commandSummary(tool, values), tool: tool.cmd, values })
   }
 
   const submit = (flipped = false) => {
@@ -230,7 +230,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     const value = text.trim()
     if (!value || runningRef.current) return
     const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
-    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities }), value)
+    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities }), { shown: value, tool: tool.cmd, values: {} })
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)
     if (chosen === 'ask') ask(value)
@@ -249,9 +249,21 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     tools.edited()
   }
 
-  const pick = (value) => {
+  // Recalling a command entry puts the command back: its form (with the
+  // values it ran with) or its token in the bar; plain entries are text.
+  const pick = (entry) => {
     setOverlay(null)
-    setBar(value, [])
+    const tool = typeof entry === 'string' ? null : findTools('', userTools).find((t) => t.cmd === entry.tool)
+    if (tool?.blanks.length) {
+      setBar('', [])
+      tools.pick(tool, true, entry.values)
+    } else if (tool && entry.shown.startsWith(tool.cmd)) {
+      const end = tool.cmd.length
+      const shown = entry.shown === tool.cmd ? `${tool.cmd} ` : entry.shown
+      setBar(shown, [{ start: 0, end, kind: 'command', id: tool.cmd, label: tool.cmd }], shown.length)
+    } else {
+      setBar(entryText(entry), [])
+    }
     inputRef.current?.focus()
   }
 
@@ -274,8 +286,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             placement="top-start"
             panelClassName="w-[380px]"
             panel={recent.map((r) => (
-              <Menu.Item key={r} icon={<ClockCounterClockwise />} onSelect={() => pick(r)}>
-                {r}
+              <Menu.Item key={entryText(r)} icon={<ClockCounterClockwise />} onSelect={() => pick(r)}>
+                {entryText(r)}
               </Menu.Item>
             ))}
           >
