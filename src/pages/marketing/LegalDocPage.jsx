@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import InlineNotice from '../../components/ui/InlineNotice'
 import { CONTACT_EMAIL } from '../../content/pricing'
 
@@ -70,9 +71,9 @@ export default function LegalDocPage({ doc }) {
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4 mb-8 border-b border-[var(--border-default)]">
         <p className="text-caption font-mono text-[var(--text-muted)]">Last updated {formatDate(lastUpdated)}</p>
-        <a href="/" className={`text-caption font-mono text-[var(--text-muted)] ${LINK}`}>
+        <Link to="/" className={`text-caption font-mono text-[var(--text-muted)] ${LINK}`}>
           Back to Kolumn
-        </a>
+        </Link>
       </div>
 
       {draft && (

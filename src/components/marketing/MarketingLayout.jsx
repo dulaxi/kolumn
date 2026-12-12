@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import MarketingNav from './MarketingNav'
 import MarketingFooter from './MarketingFooter'
+import SkipLink from './SkipLink'
 import { usePublicTheme } from '../../hooks/usePublicTheme'
 
 // Layout route for every prerendered marketing page. Owns the chrome, the
@@ -26,12 +27,7 @@ export default function MarketingLayout() {
 
   return (
     <div className="landing-font min-h-screen bg-[var(--surface-page)] flex flex-col">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:border focus:border-[var(--border-focus)] focus:bg-[var(--surface-card)] focus:text-[var(--text-primary)]"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <MarketingNav />
       <main id="main" className="flex-1">
         <Suspense fallback={null}>

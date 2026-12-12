@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { CaretRight, FileText } from '@phosphor-icons/react'
 import Button from '../../components/ui/Button'
 import InlineNotice from '../../components/ui/InlineNotice'
+import { ARTICLE } from '../../components/marketing/articleStyles'
 import { findArticle, SUPPORT_CONTACT } from '../../content/support'
 
 // /support/<slug> — one component renders any article. Spec:
@@ -37,14 +38,17 @@ const markdownComponents = {
       {children}
     </code>
   ),
-  a: ({ children, href }) => (
-    <a
-      href={href}
-      className="text-[var(--text-primary)] underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)]"
-    >
-      {children}
-    </a>
-  ),
+  // Site-internal links route client-side; anything else stays a plain anchor.
+  a: ({ children, href }) =>
+    href?.startsWith('/') && !href.startsWith('//') ? (
+      <Link to={href} className={ARTICLE.link}>
+        {children}
+      </Link>
+    ) : (
+      <a href={href} className={ARTICLE.link}>
+        {children}
+      </a>
+    ),
 }
 
 export default function SupportArticlePage({ slug: slugProp }) {

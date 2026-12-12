@@ -16,6 +16,7 @@ import { HeroAnimation } from '../components/landing/HeroAnimation'
 import FaqItem from '../components/marketing/FaqItem'
 import PlanGrid from '../components/marketing/PlanGrid'
 import MarketingNav from '../components/marketing/MarketingNav'
+import SkipLink from '../components/marketing/SkipLink'
 import MarketingFooter from '../components/marketing/MarketingFooter'
 import UseCaseShowcase from '../components/marketing/UseCaseShowcase'
 
@@ -492,12 +493,12 @@ function DraftNotes({ elapsed }) {
   return (
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
       {/* Serif on purpose: this tile imitates a third-party notes app, not Kolumn. */}
-      <h3
+      <p
         className="text-heading text-[var(--color-ink)] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300 }}
       >
         {DRAFT_TITLE}
-      </h3>
+      </p>
       <div className="flex flex-col gap-1.5 text-caption sm:text-body text-[var(--text-secondary)] font-sans">
         <p className="leading-snug">{DRAFT_STATIC_LINE}</p>
         {linesTyped.map((text, i) => {
@@ -522,12 +523,12 @@ function DraftNotes({ elapsed }) {
 function MirrorNotes({ lineOpacities }) {
   return (
     <div className="px-6 sm:px-8 pt-5 sm:pt-6 flex flex-col gap-3 select-none">
-      <h3
+      <p
         className="text-heading text-[var(--color-ink)] tracking-tight leading-tight"
         style={{ fontFamily: 'Sentient, Georgia, serif', fontWeight: 300, opacity: lineOpacities[0] }}
       >
         {DRAFT_TITLE}
-      </h3>
+      </p>
       <div className="flex flex-col gap-1.5 text-caption sm:text-body text-[var(--text-secondary)] font-sans">
         <p className="leading-snug" style={{ opacity: lineOpacities[1] }}>{DRAFT_STATIC_LINE}</p>
         {DRAFT_LINES.map((line, i) => (
@@ -628,7 +629,7 @@ function AIGeneratedCards({ cardStates }) {
     <div className="pt-5 px-4 flex justify-center select-none">
       <div className="flex flex-col w-full max-w-[290px]">
         <div className="flex items-baseline gap-2 px-0.5 pb-3">
-          <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+          <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
           <span className="text-caption text-[var(--text-muted)]">{AI_CARDS.length}</span>
         </div>
         <div className="flex flex-col gap-2">
@@ -776,7 +777,7 @@ function SlackExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
             <span className="text-caption text-[var(--text-muted)]">{CHAT_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
@@ -949,7 +950,7 @@ function TranscriptExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
             <span className="text-caption text-[var(--text-muted)]">{TRANSCRIPT_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
@@ -1062,7 +1063,7 @@ function GmailEmailBody({ elapsed }) {
   return (
     <div className="px-5 sm:px-6 pt-4 sm:pt-5 flex flex-col gap-3 select-none h-full">
       {/* Subject line */}
-      <h3 className="text-prose font-normal text-[#202124] leading-tight">Board deck gaps — need tonight</h3>
+      <p className="text-prose font-normal text-[#202124] leading-tight">Board deck gaps — need tonight</p>
       {/* Sender row */}
       <div className="flex items-start gap-2.5 pb-2 border-b border-[#E8E8E8]">
         <span className="w-7 h-7 rounded-full bg-[#1A73E8] shrink-0 flex items-center justify-center text-micro leading-[inherit] font-semibold text-white">S</span>
@@ -1092,7 +1093,7 @@ function GmailExtractedCards({ elapsed }) {
       <div className="pt-5 px-4 flex justify-center select-none">
         <div className="flex flex-col w-full max-w-[290px]">
           <div className="flex items-baseline gap-2 px-0.5 pb-3">
-            <h3 className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</h3>
+            <p className="font-sans text-body font-semibold text-[var(--text-primary)]">to do</p>
             <span className="text-caption text-[var(--text-muted)]">{GMAIL_AI_CARDS.length}</span>
           </div>
           <div className="flex flex-col gap-2">
@@ -1191,21 +1192,21 @@ function DemoSlider() {
           <button
             key={slide.label}
             onClick={() => setActiveIdx(idx)}
-            className={`flex flex-col items-center gap-1.5 transition-all duration-200 ${
+            className={`flex flex-col items-center gap-1.5 transition-all duration-(--dur-hover-long) ${
               idx === activeIdx
                 ? 'opacity-100'
                 : 'opacity-40 hover:opacity-70'
             }`}
           >
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors duration-200 ${
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors duration-(--dur-hover-long) ${
               idx === activeIdx ? 'bg-[var(--color-logo)]' : 'bg-[var(--color-lime-wash)]'
             }`}>
               <slide.Icon
-                className="w-5 h-5 transition-colors duration-200"
+                className="w-5 h-5 transition-colors duration-(--dur-hover-long)"
                 style={{ color: idx === activeIdx ? 'var(--btn-primary-text)' : slide.color || 'var(--text-secondary)' }}
               />
             </div>
-            <span className={`text-micro leading-[inherit] font-medium transition-colors duration-200 ${
+            <span className={`text-micro leading-[inherit] font-medium transition-colors duration-(--dur-hover-long) ${
               idx === activeIdx ? 'text-[var(--text-primary)]' : 'text-[var(--color-stone)]'
             }`}>
               {slide.label}
@@ -1217,7 +1218,7 @@ function DemoSlider() {
       {/* Slide viewport */}
       <div className="relative overflow-hidden rounded-2xl">
         <div
-          className="flex transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
+          className="flex transition-transform duration-500 ease-standard"
           style={{ transform: `translateX(-${activeIdx * 100}%)` }}
         >
           <div className="w-full shrink-0"><EveryDetailDemo active={activeIdx === 0} /></div>
@@ -1404,7 +1405,7 @@ function HeroAuthCard() {
                   disabled={checking}
                   error={!!emailError}
                   aria-invalid={!!emailError}
-                  className={`!h-11 !rounded-auth !text-reading transition-shadow ${
+                  className={`h-11 rounded-auth text-reading transition-shadow ${
                     highlighted
                       ? 'ring-2 ring-[var(--color-olive)] ring-offset-2 ring-offset-[var(--surface-card)]'
                       : ''
@@ -1417,7 +1418,7 @@ function HeroAuthCard() {
                 size="lg"
                 loading={checking}
                 loadingText="Checking"
-                className="w-full !h-11 !text-reading !rounded-auth"
+                className="w-full h-11 text-reading rounded-auth"
               >
                 Continue with email
               </Button>
@@ -1441,14 +1442,14 @@ function HeroAuthCard() {
                 placeholder="Enter your password"
                 required
                 autoFocus
-                className="!h-11 !rounded-auth !text-reading"
+                className="h-11 rounded-auth text-reading"
               />
               <Button
                 type="submit"
                 loading={submitting}
                 loadingText="Signing in"
                 size="lg"
-                className="w-full !h-11 !text-reading !rounded-auth"
+                className="w-full h-11 text-reading rounded-auth"
               >
                 Sign in
               </Button>
@@ -1588,6 +1589,8 @@ export default function LandingPage() {
 
   return (
     <div className={`landing-font min-h-screen bg-[var(--surface-page)] transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+
+      <SkipLink />
 
       {/* ─── Nav ─── */}
       <MarketingNav />

@@ -14,6 +14,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, forwardRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ArrowUp, CalendarDot, CheckCircle, CheckSquare, FileText, Plus, Sparkle, Waveform } from '@phosphor-icons/react'
+import { EASE_ENTER } from '../../constants/motion'
 import KolumnLockup from '../layout/KolumnLockup'
 import Avatar from '../ui/Avatar'
 import { LABEL_OUTLINE } from '../../utils/formatting'
@@ -730,7 +731,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -28, transition: { duration: 0.5, ease: [0.7, 0, 0.84, 0] } }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, ease: EASE_ENTER }}
             className="absolute left-0 right-0 z-30 flex justify-center pointer-events-none"
             style={{ top: '25%', transform: 'translateY(-50%)' }}
           >
@@ -767,7 +768,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
             // Slide-up exit fits within the caption's 2.8s allotment
             // (triggered 0.5s before the next phase by captionShown=false).
             exit={{ opacity: 0, y: -56, transition: { duration: 0.5, ease: [0.7, 0, 0.84, 0] } }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, ease: EASE_ENTER }}
             className="absolute inset-0 z-30 flex items-center justify-center px-10 pointer-events-none"
           >
             <h2
@@ -1005,7 +1006,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.6, ease: EASE_ENTER }}
             // Lighter scrim than a full overlay — cards visibly slide
             // into In Progress behind the text. 0.55 keeps the dark-ink
             // caption legible while letting motion peek through.
@@ -1015,7 +1016,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ delay: 0.05, duration: 0.55, ease: EASE_ENTER }}
               className="absolute left-0 right-0 flex justify-center"
               style={{ top: '25%', transform: 'translateY(-50%)' }}
             >
@@ -1028,7 +1029,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
                 <motion.h2
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ delay: 0.15, duration: 0.6, ease: EASE_ENTER }}
                   className="text-center text-[var(--text-primary)] tracking-tight leading-(--text-mk-title--line-height)"
                   style={{ fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: 'clamp(32px, 4.6vw, 54px)' }}
                 >
@@ -1037,7 +1038,7 @@ export function HeroAnimation({ parentScale = 1 } = {}) {
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.45, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ delay: 0.45, duration: 0.5, ease: EASE_ENTER }}
                   className="inline-flex items-center gap-2 px-5 h-11 rounded-full bg-[var(--ink)] text-[var(--surface-card)] text-body font-medium tracking-tight"
                   style={{ boxShadow: 'var(--shadow-overlay)' }}
                 >

@@ -20,12 +20,11 @@
 //
 import { ARTICLE } from './articleStyles'
 
-// Type scale matches claude.com's articles (DESIGN.md §9, 2026-12-07):
-// body 20/32 (19 on a phone), h2 36 (28 phone) with 54px above and 18px
-// below, h3 24, list items 10px apart, link underline 3px below the text.
-// Blocks sit in a gap-5 (20px) column, so the heading margins below are
-// the measured margin minus that gap. TutorialPage's markdown map uses the
-// same ARTICLE classes (./articleStyles.js), so the two renderers can't drift apart.
+// Type scale, spacing and link style live in ./articleStyles.js (values and
+// the reasoning: DESIGN.md §9 Articles). Blocks sit in a gap-5 (20px)
+// column, so the heading margins there are the measured margin minus that
+// gap. TutorialPage's markdown map uses the same ARTICLE classes, so the
+// two renderers can't drift apart.
 
 function Heading({ level, text }) {
   if (level === 3) return <h3 className={ARTICLE.h3}>{text}</h3>

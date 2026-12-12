@@ -66,11 +66,17 @@ const markdownComponents = {
     </blockquote>
   ),
   strong: ({ children }) => <strong className="text-[var(--text-primary)] font-semibold">{children}</strong>,
-  a: ({ children, href }) => (
-    <a href={href} className={ARTICLE.link}>
-      {children}
-    </a>
-  ),
+  // Site-internal links route client-side; anything else stays a plain anchor.
+  a: ({ children, href }) =>
+    href?.startsWith('/') && !href.startsWith('//') ? (
+      <Link to={href} className={ARTICLE.link}>
+        {children}
+      </Link>
+    ) : (
+      <a href={href} className={ARTICLE.link}>
+        {children}
+      </a>
+    ),
 }
 
 export default function TutorialPage({ slug: slugProp }) {

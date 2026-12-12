@@ -173,8 +173,7 @@ export const ALLOW_LIST = [
     'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]': 1,
   }, AI),
   ...many('pages/LandingPage.jsx', 'motion', {
-    animation: 7, transition: 1, 'duration-200': 4, 'duration-500': 2,
-    'ease-[cubic-bezier(0.4,0,0.2,1)]': 1,
+    animation: 7, transition: 1, 'duration-500': 2,
   }, LANDING_MOTION),
 
   // ---- motion-js ---------------------------------------------------
@@ -214,7 +213,7 @@ export const ALLOW_LIST = [
   ...many('pages/marketing/ComparisonsPage.jsx', 'leading-override', { 'leading-6': 1, 'leading-8': 1 }, LEADING_OVERRIDE),
   { file: 'pages/marketing/ConnectorsPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'pages/marketing/CustomerStoryPage.jsx', rule: 'leading-override', value: 'leading-snug', count: 1, reason: LEADING_OVERRIDE },
-  ...many('pages/marketing/CustomersPage.jsx', 'leading-override', { 'leading-8': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
+  ...many('pages/marketing/CustomersPage.jsx', 'leading-override', { 'leading-snug': 1 }, LEADING_OVERRIDE),
   ...many('pages/marketing/FeaturePage.jsx', 'leading-override', { 'leading-6': 3, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
   ...many('pages/marketing/FeaturesPage.jsx', 'leading-override', { 'leading-6': 2 }, LEADING_OVERRIDE),
   { file: 'pages/marketing/SecurityPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },

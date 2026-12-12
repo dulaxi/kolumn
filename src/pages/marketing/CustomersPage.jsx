@@ -26,7 +26,7 @@ export default function CustomersPage() {
             <h1 className="font-heading font-[425] text-mk-display tracking-tight text-[var(--text-primary)] max-w-[640px] mb-5">
               How people run their work on Kolumn
             </h1>
-            <p className="text-heading leading-8 text-[var(--text-secondary)] max-w-[560px] mb-8">
+            <p className="text-mk-lead text-[var(--text-secondary)] max-w-[560px] mb-8">
               Kolumn is young and we don&rsquo;t have customer logos to show you yet. What we have are four worked
               scenarios — the kinds of teams the product is built for, written out board by board. When real teams
               let us tell their story, they&rsquo;ll appear here first.

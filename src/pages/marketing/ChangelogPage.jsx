@@ -57,7 +57,7 @@ export default function ChangelogPage() {
       <section className={`${SECTION} py-10 border-b border-[var(--border-subtle)]`}>
         <p className="font-mono text-caption text-[var(--text-muted)] mb-4">Latest</p>
         <h2 className="sr-only">Latest change</h2>
-        <ChangelogEntryRow entry={latest} large />
+        <ChangelogEntryRow entry={latest} large anchor={false} />
       </section>
 
       <section className={`${SECTION} pb-(--section-gap)`}>
