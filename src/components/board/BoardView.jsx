@@ -80,7 +80,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
     movedAt: hoverCard.last_move.moved_at || null,
   } : null
 
-  const { dndContextProps, activeCardId, activeCard, isMobile } = useBoardDnd({ boardId })
+  const { dndContextProps, activeCardId, activeCard, isMobile } = useBoardDnd({ boardId, sorted: !!sortBy && sortBy !== 'manual' })
   // Phones show one full-width column at a time — nothing peeks in from the
   // right, so a fade there would only dim the cards you're reading. The
   // column tabs already say there is more board.

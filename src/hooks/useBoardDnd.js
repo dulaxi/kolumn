@@ -59,14 +59,22 @@ function swallowReplayedMouseDown() {
  * Returns the props needed by <DndContext> plus the active-card state
  * needed by <DragOverlay>.
  */
-export function useBoardDnd({ boardId }) {
+// `sorted`: the columns show a sort other than manual, so a card's place in
+// its column comes from the sort, not its position. Reordering within a
+// column is off then (it would rewrite the hidden manual order); moving to
+// another column still works.
+export function useBoardDnd({ boardId, sorted = false }) {
   const [activeCardId, setActiveCardId] = useState(null)
   const affectedCardsRef = useRef(new Set())
   const dragOriginRef = useRef(null)
+  // Where every card on the board sat when the drag began, so Esc can put
+  // back whatever drag-over moved.
+  const placementsRef = useRef(null)
   const isMobile = useIsMobile()
 
   const cards = useBoardStore((s) => s.cards)
   const moveCardLocal = useBoardStore((s) => s.moveCardLocal)
+  const restoreCardPlacements = useBoardStore((s) => s.restoreCardPlacements)
   const persistCardPositions = useBoardStore((s) => s.persistCardPositions)
   const setDragging = useBoardStore((s) => s.setDragging)
   const logCardMove = useBoardStore((s) => s.logCardMove)
@@ -110,6 +118,11 @@ export function useBoardDnd({ boardId }) {
     const id = event.active.id
     const state = useBoardStore.getState()
     const card = state.cards[id]
+    const placements = {}
+    for (const c of Object.values(state.cards)) {
+      if (c.board_id === boardId && !c.archived) placements[c.id] = { column_id: c.column_id, position: c.position, completed: c.completed }
+    }
+    placementsRef.current = placements
     dragOriginRef.current = card
       ? { cardId: id, columnId: card.column_id, position: card.position, index: getColumnCards(card.column_id).findIndex((c) => c.id === id) }
       : null
@@ -117,7 +130,7 @@ export function useBoardDnd({ boardId }) {
     setDragging(true)
     affectedCardsRef.current = new Set([id])
     useGhostHoverStore.getState().clearHoverCard()
-  }, [setDragging, getColumnCards])
+  }, [boardId, setDragging, getColumnCards])
 
   const handleDragOver = useCallback((event) => {
     const { active, over } = event
@@ -147,17 +160,22 @@ export function useBoardDnd({ boardId }) {
     moveCardLocal(boardId, fromColumn.id, toColumn.id, fromIndex, toIndex)
   }, [boardId, getColumns, findCol, getColumnCards, moveCardLocal])
 
+  // Esc mid-drag: drag-over may already have carried the card into another
+  // column locally (nothing persisted yet). Put everything back.
   const handleDragCancel = useCallback(() => {
     setActiveCardId(null)
     setDragging(false)
+    if (placementsRef.current) restoreCardPlacements(placementsRef.current)
+    placementsRef.current = null
     affectedCardsRef.current = new Set()
     dragOriginRef.current = null
-  }, [setDragging])
+  }, [setDragging, restoreCardPlacements])
 
   const handleDragEnd = useCallback((event) => {
     const { active, over } = event
     setActiveCardId(null)
     setDragging(false)
+    placementsRef.current = null
 
     // Long press on touch: the TouchSensor picked the card up after its hold
     // delay, but the finger was lifted without moving it. That is a phone's
@@ -197,7 +215,7 @@ export function useBoardDnd({ boardId }) {
     }
 
     const flush = () => {
-      persistCardPositions([...affectedCardsRef.current])
+      persistCardPositions([...affectedCardsRef.current], { movedCardId: active.id })
       affectedCardsRef.current = new Set()
     }
 
@@ -214,8 +232,8 @@ export function useBoardDnd({ boardId }) {
 
     const toColumn = cols.find((col) => col.id === overId) || findCol(overId)
 
-    // Same-column reorder
-    if (toColumn && fromColumn.id === toColumn.id) {
+    // Same-column reorder (not while sorted: the sort decides the order)
+    if (toColumn && fromColumn.id === toColumn.id && !sorted) {
       const colCards = getColumnCards(fromColumn.id)
       const fromIndex = colCards.findIndex((c) => c.id === activeId)
       const toIndex = colCards.findIndex((c) => c.id === overId)
@@ -237,9 +255,9 @@ export function useBoardDnd({ boardId }) {
       dragOriginRef.current = null
     }
 
-    persistCardPositions([...affectedCardsRef.current], { movedCrossColumn })
+    persistCardPositions([...affectedCardsRef.current], { movedCrossColumn, movedCardId: activeId })
     affectedCardsRef.current = new Set()
-  }, [boardId, getColumns, findCol, getColumnCards, moveCardLocal, persistCardPositions, setDragging, logCardMove])
+  }, [boardId, sorted, getColumns, findCol, getColumnCards, moveCardLocal, persistCardPositions, setDragging, logCardMove])
 
   const dndContextProps = useMemo(() => ({
     sensors,

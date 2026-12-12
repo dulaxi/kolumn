@@ -26,6 +26,11 @@ export const _inFlightCards = {
   has(id) { return this._counts.has(id) },
 }
 
+// Set when a realtime card echo is dropped because a drag is in progress
+// (realtimeSlice). The drag's persist refetches the board when it is set, so
+// a collaborator's change made mid-drag isn't lost until the next reload.
+export const _dragEchoes = { dropped: false }
+
 // Apply a realtime card change, guarding against stale/echo overwrites.
 // Returns a partial state for zustand's set() ({} = no-op).
 export function mergeCardEcho(state, payload) {

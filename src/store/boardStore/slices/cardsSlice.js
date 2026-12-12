@@ -9,7 +9,7 @@ import { addRecurrenceInterval } from '../../../utils/dateUtils'
 import { createRateLimiter, sanitizeTitle, sanitizeDescription } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { cardInsertSchema } from '../../../utils/schemas'
-import { _inFlightCards, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
+import { _inFlightCards, _dragEchoes, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
 import { buildLastMove } from '../../../lib/moveGhosts'
 import { waitForRealCardId } from '../waitForRealCardId'
 
@@ -526,11 +526,13 @@ export const createCardsSlice = (set, get) => ({
   // ============================================================
   setDragging: (isDragging) => set({ _isDragging: isDragging }),
 
+  // Indices are into a column's ACTIVE cards (what useBoardDnd sees):
+  // archived cards loaded for the Archived view stay out of both lists.
   moveCardLocal: (boardId, fromColumnId, toColumnId, fromIndex, toIndex) => {
     const state = get()
 
     const fromCards = Object.values(state.cards)
-      .filter((c) => c.column_id === fromColumnId)
+      .filter((c) => c.column_id === fromColumnId && !c.archived)
       .sort((a, b) => a.position - b.position)
 
     const movedCard = fromCards[fromIndex]
@@ -551,7 +553,7 @@ export const createCardsSlice = (set, get) => ({
       }
     } else {
       const toCards = Object.values(state.cards)
-        .filter((c) => c.column_id === toColumnId)
+        .filter((c) => c.column_id === toColumnId && !c.archived)
         .sort((a, b) => a.position - b.position)
 
       const newFromCards = fromCards.filter((c) => c.id !== movedCard.id)
@@ -572,15 +574,40 @@ export const createCardsSlice = (set, get) => ({
     }
   },
 
-  // Persist the current card positions to Supabase after drag ends
-  persistCardPositions: async (cardIds, { movedCrossColumn = false } = {}) => {
+  // Put cards back where a snapshot ({ [id]: { column_id, position,
+  // completed } }) had them — a drag cancelled with Esc after drag-over had
+  // already moved them locally. Nothing was persisted, so nothing is written.
+  restoreCardPlacements: (snapshot) => {
+    set((s) => {
+      const cards = { ...s.cards }
+      let changed = false
+      for (const id in snapshot) {
+        const card = cards[id]
+        const was = snapshot[id]
+        if (!card) continue
+        if (card.column_id !== was.column_id || card.position !== was.position || card.completed !== was.completed) {
+          cards[id] = { ...card, ...was }
+          changed = true
+        }
+      }
+      return changed ? { cards } : {}
+    })
+  },
+
+  // Persist the current card positions to Supabase after drag ends.
+  // Only placement is written for the cards a drag shifted; `completed` only
+  // for the dragged card itself (a cross-column move reopens it). Writing
+  // every card's local `completed` would undo a collaborator's change whose
+  // echo was dropped mid-drag.
+  persistCardPositions: async (cardIds, { movedCrossColumn = false, movedCardId = null } = {}) => {
     // Capture all positions upfront from a single state snapshot
     const state = get()
     const writes = cardIds
       .map((cardId) => {
         const card = state.cards[cardId]
         if (!card) return null
-        const w = { id: cardId, column_id: card.column_id, position: card.position, completed: card.completed }
+        const w = { id: cardId, column_id: card.column_id, position: card.position }
+        if (cardId === movedCardId) w.completed = card.completed
         // Persist last_move in the SAME write as the position, so cross-column
         // moves don't fire a second, position-less last_move write whose realtime
         // echo carries the pre-move (stale) position — the "cards jump/shift
@@ -609,10 +636,12 @@ export const createCardsSlice = (set, get) => ({
       const anyFailed = results.some((ok) => !ok)
       if (anyFailed) showToast.error('Some card moves failed to save — resyncing')
 
-      // Refetch cards after cross-column moves to recover any realtime updates
-      // that were silently dropped while _isDragging was true
+      // Refetch cards after cross-column moves, or any drag that dropped a
+      // realtime echo while _isDragging was true, to recover those updates.
+      const droppedEchoes = _dragEchoes.dropped
+      _dragEchoes.dropped = false
       const boardId = state.activeBoardId
-      if ((movedCrossColumn || anyFailed) && boardId && boardId !== '__all__') {
+      if ((movedCrossColumn || anyFailed || droppedEchoes) && boardId && boardId !== '__all__') {
         // Active cards only — archived cards for this board load on demand and
         // must NOT be pruned by this reconciliation (they're absent from `data`).
         const { data } = await supabase.from('cards').select('*').eq('board_id', boardId).eq('archived', false)

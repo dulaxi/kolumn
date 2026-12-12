@@ -1,7 +1,7 @@
 import { supabase } from '../../../lib/supabase'
 import { logError } from '../../../utils/logger'
 import { guardRealtimeSetup } from '../../../lib/realtimeGuard'
-import { mergeCardEcho } from '../helpers'
+import { mergeCardEcho, _dragEchoes } from '../helpers'
 import { emitStoreEvent } from '../../storeEvents'
 
 // Debounce guard for realtime reconnect — prevents concurrent reconnect races.
@@ -113,7 +113,7 @@ export const createRealtimeSlice = (set, get) => {
             event: '*', schema: 'public', table: 'cards',
             filter: `board_id=eq.${activeBoardId}`,
           }, (payload) => {
-            if (get()._isDragging && payload.eventType !== 'DELETE') return
+            if (get()._isDragging && payload.eventType !== 'DELETE') { _dragEchoes.dropped = true; return }
             set((state) => mergeCardEcho(state, payload))
           })
           .subscribe((status, err) => {
@@ -138,7 +138,7 @@ export const createRealtimeSlice = (set, get) => {
             })
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'cards' }, (payload) => {
-            if (get()._isDragging && payload.eventType !== 'DELETE') return
+            if (get()._isDragging && payload.eventType !== 'DELETE') { _dragEchoes.dropped = true; return }
             set((state) => mergeCardEcho(state, payload))
           })
           .subscribe((status, err) => {
