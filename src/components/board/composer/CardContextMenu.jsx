@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SelectionPlus, ArrowSquareOut, PencilSimple } from '@phosphor-icons/react'
 import Menu from '../../ui/Menu'
+import { isMacPlatform } from '../../../hooks/useKeyboardShortcuts'
 import RenameCardDialog from './RenameCardDialog'
 import { useCardSelection, useCardContextMenu } from '../../../store/cardSelection'
 
@@ -26,7 +27,7 @@ export default function CardContextMenu({ boardId, onOpenCard }) {
               <>
                 <Menu.Item
                   icon={<SelectionPlus />}
-                  shortcut="⌘ click"
+                  shortcut={isMacPlatform() ? '⌘ click' : 'Ctrl click'}
                   onSelect={() => { useCardSelection.getState().toggle(boardId, cardId); close() }}
                 >
                   {selected ? 'Remove from selection' : 'Add to selection'}

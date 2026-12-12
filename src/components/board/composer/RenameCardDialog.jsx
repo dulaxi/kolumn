@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Modal from '../../ui/Modal'
 import Button from '../../ui/Button'
 import Input from '../../ui/Input'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../../constants/dialogStyles'
 import { useBoardStore } from '../../../store/boardStore'
 
 export default function RenameCardDialog({ cardId, open, onClose }) {
@@ -35,7 +35,7 @@ export default function RenameCardDialog({ cardId, open, onClose }) {
       initialFocusRef={inputRef}
     >
       <form onSubmit={submit} className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
-        <h2 className="text-heading font-semibold text-[var(--text-primary)] mb-4">Rename card</h2>
+        <h2 className={`${DIALOG_TITLE} mb-4`}>Rename card</h2>
         <Input
           ref={inputRef}
           variant="large"

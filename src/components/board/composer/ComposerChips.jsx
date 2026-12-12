@@ -11,7 +11,7 @@ const Remove = ({ label, onClick }) => (
     type="button"
     aria-label={label}
     onClick={onClick}
-    className="inline-flex items-center justify-center size-4 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]"
+    className="relative after:absolute after:-inset-1.5 inline-flex items-center justify-center size-4 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--fill-accent)] focus-visible:shadow-[var(--focus-halo)]"
   >
     <X size={16} />
   </button>

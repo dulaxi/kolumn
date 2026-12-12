@@ -65,7 +65,7 @@ export default function ToolsMenu({ open, onOpenChange, userTools, onPick, onCre
       <Button
         variant="ghost"
         size="sm"
-        className="!px-2 !gap-1.5"
+        className="px-2 gap-1.5"
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={disabled}

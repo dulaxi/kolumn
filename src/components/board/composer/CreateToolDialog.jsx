@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { findTools } from '../../../lib/composerTools'
 import { useSettingsStore } from '../../../store/settingsStore'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../../constants/dialogStyles'
 import Modal from '../../ui/Modal'
 import Button from '../../ui/Button'
 import Input from '../../ui/Input'
@@ -47,7 +47,7 @@ export default function CreateToolDialog({ open, onClose }) {
       initialFocusRef={nameRef}
     >
       <form onSubmit={submit} className={`${DIALOG_PANEL} flex flex-col gap-4 text-left p-6 max-sm:p-5 w-full max-w-md`}>
-        <h2 className="text-heading font-semibold text-[var(--text-primary)]">Create a tool</h2>
+        <h2 className={DIALOG_TITLE}>Create a tool</h2>
         <Field label="Name" htmlFor="tool-name">
           <Input ref={nameRef} id="tool-name" variant="large" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
