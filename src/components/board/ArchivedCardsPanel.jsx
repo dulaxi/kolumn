@@ -43,7 +43,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                 </div>
                 <div className={`flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 ${TOUCH_SHOW} ${NAMED_REVEAL_MOTION}`}>
                   <Button variant="secondary" size="sm" onClick={() => onRestore(card.id)}>
-                    <ArrowCounterClockwise className="size-4" />
+                    <ArrowCounterClockwise />
                     Restore
                   </Button>
                   <Tooltip content="Delete permanently" placement="top">

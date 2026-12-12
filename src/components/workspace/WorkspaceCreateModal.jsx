@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
 
 import { useWorkspacesStore } from '../../store/workspacesStore'
-import { WORKSPACE_COLORS } from '../../constants/colors'
+import { WORKSPACE_COLORS, WORKSPACE_COLOR_OPTIONS } from '../../constants/colors'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
@@ -19,8 +19,6 @@ import { ICON_BTN } from '../../constants/buttonStyles'
  * glyph is rendered everywhere a workspace icon would appear, colored
  * via resolveWorkspaceColor(workspace).
  */
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
-const COLOR_OPTIONS = WORKSPACE_COLORS.map((c) => ({ value: c.name, color: c.hex, label: cap(c.name), tooltip: cap(c.name) }))
 
 export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
   const createWorkspace = useWorkspacesStore((s) => s.createWorkspace)
@@ -123,7 +121,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
           <span className="text-body font-medium text-[var(--text-secondary)]">Color</span>
           <ColorSwatches
             ariaLabel="Workspace color"
-            options={COLOR_OPTIONS}
+            options={WORKSPACE_COLOR_OPTIONS}
             value={color}
             onChange={setColor}
             className="grid grid-cols-7 gap-2 w-fit"

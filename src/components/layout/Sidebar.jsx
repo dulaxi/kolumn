@@ -53,7 +53,7 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
       // claude.ai section heading (2026-12-07): 12px, 10px indent; 28px tall
       // like claude.ai's (measured 2026-12-08). 2026-12-10 (pick 28): w520,
       // 60% ink, 20px line and 12px above, so groups get more air.
-      className={`flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px group/sec cursor-pointer select-none ${ROW_OPEN_RING}`}
+      className={`flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px rounded-lg group/sec cursor-pointer select-none ${ROW_OPEN_RING}`}
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and

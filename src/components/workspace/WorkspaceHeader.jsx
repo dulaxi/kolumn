@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Cube, Pencil } from '@phosphor-icons/react'
 import Popover from '../ui/Popover'
 import WorkspaceColorPicker from './WorkspaceColorPicker'
-import { resolveWorkspaceColor } from '../../constants/colors'
+import { resolveWorkspaceColor, resolveWorkspaceColorName } from '../../constants/colors'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 export default function WorkspaceHeader({
@@ -52,7 +52,7 @@ export default function WorkspaceHeader({
         className="shrink-0"
         panel={
           <WorkspaceColorPicker
-            value={workspace.icon}
+            value={resolveWorkspaceColorName(workspace)}
             onChange={handleColor}
           />
         }

@@ -134,7 +134,9 @@ export default function OnboardingPage() {
     if (!email) { setError('Enter your email to continue'); return }
     setPasswordError('')
     if (password.length < PASSWORD_MIN_LENGTH) { setPasswordError(PASSWORD_TOO_SHORT_MESSAGE); return }
-    if (password !== confirmPassword) { setError('Passwords do not match'); return }
+    // The confirm field already shows its own error line (audit DS4); the
+    // banner is for the sign-up call's failures only.
+    if (password !== confirmPassword) return
     setLoading(true)
     setSlow(false)
     slowTimer.current = setTimeout(() => setSlow(true), 3000)

@@ -30,12 +30,21 @@ const VIEW_LABEL = { all: 'All projects', yours: 'Yours', shared: 'Shared with y
 
 // Two tiles in ProjectCard's shape (150px, 16px corners) while the projects
 // load, so the page never flashes "No projects yet" (audit DS2). Skeleton
-// waits 500ms, so a fast load shows nothing.
-function ProjectsGridSkeleton() {
+// waits 500ms, so a fast load shows nothing. Outside Archived the loaded page
+// opens with a SectionTitle ("Recent"), so the skeleton holds its 28px row
+// and mb-2 too: the tiles don't jump when the real ones arrive.
+function ProjectsGridSkeleton({ heading = true }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--gap-sm)]" data-testid="projects-skeleton" aria-busy="true">
-      <Skeleton className="h-37.5 rounded-2xl" />
-      <Skeleton className="h-37.5 rounded-2xl" />
+    <div data-testid="projects-skeleton" aria-busy="true">
+      {heading && (
+        <div className="mb-2 h-control flex items-center">
+          <Skeleton variant="line" width={64} />
+        </div>
+      )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--gap-sm)]">
+        <Skeleton className="h-37.5 rounded-2xl" />
+        <Skeleton className="h-37.5 rounded-2xl" />
+      </div>
     </div>
   )
 }
@@ -199,7 +208,7 @@ export default function ProjectsPage() {
       <div className="flex flex-col lg:flex-row gap-[var(--gap-xl)]">
         <div className="flex-1 min-w-0">
           {!loaded ? (
-            <ProjectsGridSkeleton />
+            <ProjectsGridSkeleton heading={view !== 'archived'} />
           ) : empty ? (
             needle ? (
               <EmptyState icon={MagnifyingGlass} title="No matching projects" />

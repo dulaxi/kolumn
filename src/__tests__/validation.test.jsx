@@ -143,9 +143,12 @@ describe('OnboardingPage — details step', () => {
     await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'password124')
     screen.getByRole('button', { name: /create account/i }).click()
 
+    // One error, under the confirm field — no banner repeating it.
     await waitFor(() => {
-      expect(screen.getByText('Passwords do not match')).toBeInTheDocument()
+      expect(screen.getByText(/Passwords don.t match yet/)).toBeInTheDocument()
     })
+    expect(screen.queryByText('Passwords do not match')).toBeNull()
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
     expect(mockSignUp).not.toHaveBeenCalled()
   })
 

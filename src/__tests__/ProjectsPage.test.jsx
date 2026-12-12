@@ -53,6 +53,14 @@ describe('ProjectsPage', () => {
     expect(screen.queryByText('No projects yet')).toBeNull()
   })
 
+  it('the skeleton holds the "Recent" heading row, so tiles don\'t jump on load', () => {
+    useProjectsStore.setState({ loaded: false, projects: {} })
+    renderPage()
+    const row = screen.getByTestId('projects-skeleton').firstElementChild
+    expect(row.className).toContain('h-control')
+    expect(row.className).toContain('mb-2')
+  })
+
   it('after a load with zero projects it shows the empty state, no skeleton', () => {
     useProjectsStore.setState({ loaded: true, projects: {} })
     renderPage()
