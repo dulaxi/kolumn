@@ -1579,6 +1579,11 @@ page types below).
     art and demo timings, `motion` / `motion-js`); tokenise in the
     marketing pass. The rest of the motion outside `ui/` is
     on named tokens since 2026-12-10 (Tokens → Motion).
+  - **The composer's voice waveform is art, like the landing's audio
+    bars** (`composer/VoiceInput.jsx`, 2026-12-12): its per-bar heights,
+    durations and delays stay in the `style` object (they are computed
+    per bar, so the guard's literal scan doesn't see them). Not a
+    pattern for UI motion.
   - **Px breakpoints sort before Tailwind's rem ones.** `nav-tablet` /
     `nav-desktop` are declared in px (834 / 1104), Tailwind's `sm` … `2xl`
     in rem, and Tailwind v4 emits the px media queries first. So on the
