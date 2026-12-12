@@ -74,6 +74,9 @@ export default function CardVisual({
   // Styled with the no-urgency branch of dueDateOutlineClass, because
   // without a real date there is no urgency to claim.
   dueDateLabel,
+  // The board's sortable card passes dnd-kit's activator ref + attributes
+  // here: the open button is the keyboard drag handle.
+  dragHandle,
 }) {
   const { title, description, priority, due_date: dueDate, checklist, completed, icon } = card
   // Multi-assignee: prefer new `assignees` array; fall back to legacy single name
@@ -129,6 +132,7 @@ export default function CardVisual({
     >
       {interactive && (
         <button
+          {...dragHandle}
           type="button"
           aria-label={`Task: ${title}`}
           onClick={(e) => onClick(card.id, e)}

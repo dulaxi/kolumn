@@ -32,6 +32,7 @@ export default memo(function SortableCard({ card, onClick, onComplete, isSelecte
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
@@ -51,14 +52,27 @@ export default memo(function SortableCard({ card, onClick, onComplete, isSelecte
     )
   }
 
+  // The keyboard handle is the card's own open button (audit A2/A3). It is
+  // the activator, so Space on it picks the card up while Enter still opens
+  // it, and keys on the card's other buttons never start a drag; it carries
+  // dnd-kit's instructions (aria-describedby) and pressed-while-dragging.
+  // It stays a plain button — no "sortable" role description over "button".
+  // The wrapper no longer takes dnd-kit's role / tabIndex, so a card is one
+  // tab stop, not an inert outer one plus the button.
+  const dragHandle = {
+    ref: setActivatorNodeRef,
+    'aria-describedby': attributes['aria-describedby'],
+    'aria-pressed': attributes['aria-pressed'],
+  }
+
   // One wrapper for every device: the whole card is the drag handle. On
   // touch, useBoardDnd's TouchSensor (200ms delay, 8px tolerance) makes that
   // a long-press, so a quick swipe still scrolls the list. Touch screens
   // (phone or tablet) suppress text selection and the iOS callout so the
   // long-press reads as a pick-up (or, lifted in place, opens the card menu).
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="rounded-2xl pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
-      <Card card={card} onClick={onClick} onComplete={onComplete} isSelected={isSelected} selectable />
+    <div ref={setNodeRef} style={style} {...listeners} className="rounded-2xl pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]" onMouseEnter={onGhostEnter} onMouseLeave={onGhostLeave}>
+      <Card card={card} onClick={onClick} onComplete={onComplete} isSelected={isSelected} selectable dragHandle={dragHandle} />
     </div>
   )
 })

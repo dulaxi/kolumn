@@ -160,8 +160,9 @@ describe('A · global details', () => {
       <button id="open"></button><a id="link" href="#x"></a>
       <input id="in"><textarea id="ta"></textarea><div id="ce" contenteditable="true"></div>`
     const el = (id) => document.getElementById(id)
-    // The dnd-kit sortable wrapper (SortableCard: div role=button tabIndex=0) is covered.
-    expect(src('components/board/SortableCard.jsx')).toMatch(/<div ref=\{setNodeRef\} style=\{style\} \{\.\.\.attributes\}/)
+    // The card's keyboard tab stop is its open button (the dnd-kit drag
+    // activator since audit A2/A3); a role=button wrapper would be covered too.
+    expect(src('components/board/SortableCard.jsx')).toMatch(/ref: setActivatorNodeRef/)
     for (const id of ['wrapper', 'open', 'link']) expect(el(id).matches(lifts)).toBe(true)
     for (const id of ['in', 'ta', 'ce']) expect(el(id).matches(lifts)).toBe(false)
     document.body.innerHTML = ''

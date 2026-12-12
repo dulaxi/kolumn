@@ -4,9 +4,11 @@ import {
   rectIntersection,
   MouseSensor,
   TouchSensor,
+  KeyboardSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useBoardStore } from '../store/boardStore'
 import { useGhostHoverStore } from '../store/ghostHoverStore'
 import { useComposerContext } from '../store/composerContext'
@@ -17,6 +19,11 @@ import { useIsMobile } from './useMediaQuery'
 // The touch sensor's hold tolerance. A touch drag whose finger stayed within
 // it and whose card never left its place was a long press, not a move.
 const TOUCH_TOLERANCE = 8
+
+// Keyboard drag (audit A2): Space picks a card up and drops it, arrows move
+// it, Escape puts it back. Enter is left out of `start` so Enter on the
+// card still opens it (the open button is the drag activator).
+export const KEYBOARD_CODES = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
 
 const isTouchDrag = (e) => !!e && (e.type?.startsWith('touch') || e.pointerType === 'touch')
 
@@ -42,7 +49,8 @@ function swallowReplayedMouseDown() {
  *
  * Owns:
  *   - active card tracking (which card is being dragged)
- *   - sensor configuration (mouse with a 5px distance, touch with a hold delay)
+ *   - sensor configuration (mouse with a 5px distance, touch with a hold
+ *     delay, keyboard: Space / arrows / Escape on a card's open button)
  *   - collision detection (pointer-first; falls back to rect for column hits)
  *   - drag-start / drag-over / drag-end / drag-cancel handlers
  *
@@ -85,7 +93,31 @@ export function useBoardDnd({ boardId, sorted = false }) {
   // touch device with a mouse or trackpad gets both.
   const mouseSensor = useSensor(MouseSensor, { activationConstraint: { distance: 5 } })
   const touchSensor = useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: TOUCH_TOLERANCE } })
-  const sensors = useSensors(mouseSensor, touchSensor)
+  // Up / Down step through cards (dnd-kit's sortable coordinates). Left /
+  // Right jump a whole column: the sortable getter steps to the nearest
+  // droppable to that side, which is often the card list's own edge a
+  // couple of pixels over, so one press would land in the same column.
+  const coordinateGetter = useCallback((event, args) => {
+    if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') {
+      return sortableKeyboardCoordinates(event, args)
+    }
+    event.preventDefault()
+    const { active, droppableRects } = args.context
+    if (!active) return undefined
+    const state = useBoardStore.getState()
+    const cols = Object.values(state.columns)
+      .filter((c) => c.board_id === boardId)
+      .sort((a, b) => a.position - b.position)
+    const at = cols.findIndex((c) => c.id === state.cards[active.id]?.column_id)
+    const next = at === -1 ? null : cols[at + (event.code === 'ArrowRight' ? 1 : -1)]
+    const rect = next && droppableRects.get(next.id)
+    return rect ? { x: rect.left, y: rect.top } : undefined
+  }, [boardId])
+  const keyboardSensor = useSensor(KeyboardSensor, {
+    coordinateGetter,
+    keyboardCodes: KEYBOARD_CODES,
+  })
+  const sensors = useSensors(mouseSensor, touchSensor, keyboardSensor)
 
   const collisionDetection = useCallback((args) => {
     const pointerCollisions = pointerWithin(args)
@@ -259,14 +291,42 @@ export function useBoardDnd({ boardId, sorted = false }) {
     affectedCardsRef.current = new Set()
   }, [boardId, sorted, getColumns, findCol, getColumnCards, moveCardLocal, persistCardPositions, setDragging, logCardMove])
 
+  // What dnd-kit's live region says during a drag, by card and column
+  // title (its defaults read out ids).
+  const accessibility = useMemo(() => {
+    const cardTitle = (id) => useBoardStore.getState().cards[id]?.title || 'Card'
+    const columnTitle = (overId) => {
+      const state = useBoardStore.getState()
+      const col = state.columns[overId] || state.columns[state.cards[overId]?.column_id]
+      return col?.title || 'the board'
+    }
+    const where = (over) => {
+      if (!over) return 'no column'
+      if (over.id === COMPOSER_DROP) return 'the composer'
+      return columnTitle(over.id)
+    }
+    return {
+      screenReaderInstructions: {
+        draggable: 'To pick up a card, press Space. While dragging, use the arrow keys to move it. Press Space again to drop it, or Escape to cancel.',
+      },
+      announcements: {
+        onDragStart: ({ active }) => `Picked up ${cardTitle(active.id)}.`,
+        onDragOver: ({ active, over }) => `${cardTitle(active.id)} is over ${where(over)}.`,
+        onDragEnd: ({ active, over }) => `Dropped ${cardTitle(active.id)} in ${where(over)}.`,
+        onDragCancel: ({ active }) => `Cancelled. ${cardTitle(active.id)} is back where it was.`,
+      },
+    }
+  }, [])
+
   const dndContextProps = useMemo(() => ({
     sensors,
+    accessibility,
     collisionDetection,
     onDragStart: handleDragStart,
     onDragOver: handleDragOver,
     onDragEnd: handleDragEnd,
     onDragCancel: handleDragCancel,
-  }), [sensors, collisionDetection, handleDragStart, handleDragOver, handleDragEnd, handleDragCancel])
+  }), [sensors, accessibility, collisionDetection, handleDragStart, handleDragOver, handleDragEnd, handleDragCancel])
 
   const activeCard = activeCardId ? cards[activeCardId] : null
 

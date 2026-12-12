@@ -647,8 +647,9 @@ Anything else is drift.
   place of Chrome's two-tone default. Zero specificity under every utility,
   so a component's own ring always wins; elements with `outline-none` /
   `outline-hidden` are skipped (their focus is drawn elsewhere). The board
-  card's sortable wrapper carries the card's 16px radius so the ring
-  follows the card's corners. **An own ring wins only for what it sets:**
+  card's tab stop is its open button, which is also the keyboard drag
+  handle (Space lifts, arrows move, Space / Enter drops, Escape cancels;
+  2026-12-12, audit A2/A3); the card draws its ring (below). **An own ring wins only for what it sets:**
   an outline-only `focus-visible:outline-…` ring still gets the fallback's
   `--focus-halo` box-shadow under it. So a ring of your own is outline +
   shadow (`focus-visible:shadow-[var(--focus-halo)]` or `shadow-none`), or
