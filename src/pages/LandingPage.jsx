@@ -1446,13 +1446,13 @@ function HeroAuthCard() {
             </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex items-center gap-2 h-11 px-3 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-auth text-reading text-[var(--text-secondary)]">
+              <div className="flex items-center gap-2 h-11 pl-3 pr-1.5 bg-[var(--surface-raised)] border border-[var(--border-default)] rounded-auth text-reading text-[var(--text-secondary)]">
                 <span className="truncate flex-1">{email}</span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => { setMode('email'); setPassword(''); setError('') }}
-                  className="shrink-0 -mr-1.5"
+                  className="shrink-0"
                 >
                   Change
                 </Button>
