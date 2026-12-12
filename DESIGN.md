@@ -294,7 +294,7 @@ cleanup (the 75ms sidebar rows were folded into `--dur-hover` that way, pick 5).
 | `--dur-hover-long` | 150ms (standard ease) | Hover · marketing cards (blog, customers, tutorials) |
 | `--dur-layout` | 200ms (standard ease) | Layout · the shell resizes: desktop sidebar width + main column margin |
 | `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer; the chat page growing out of the board panel's peek (motion JS: one uniform scale, panel width / page width, from the panel's top-left, opacity 0.6 → 1; never separate scaleX/scaleY, which stretches text) and the panel settling back in from scale 1.04 on the way back (Esc, the crumb, or the browser's Back from a chat opened on the peek). JS mirror: `EXPAND_MS` / `EASE_DECELERATE` |
-| `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width) |
+| `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width); the landing demo slider's track (owner pick 2026-12-12, marketing pass; was a raw 500ms — a slide brings a hidden panel in, the same kind) |
 | `--dur-reveal-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | Reveal · …its contents fade in |
 | `--dur-crossfade` | 500ms (standard ease) | Crossfade · onboarding upsell: the active feature's tag and art swap |
 
@@ -1178,7 +1178,9 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     no 36px button, so the default `md` became 28px in the 2026-12-09 parity
     audit (icon-md keeps its 36px square).
     Marketing pages' in-page actions use `size="marketing"` (36px / 13px
-    w500 — their pre-audit look); heroes and plan cards use `cta`.
+    w500 — their pre-audit look); heroes and plan cards use `cta`; the
+    marketing nav bar uses `size="nav"` (36px / 16px sides / 15px w500,
+    2026-12-12 — §9 Nav buttons).
   - **Hover:** every fill steps to its hover shade; nothing grows a ring
     (parity audit 2026-12-09 — the old 2px ring read as a size change and as
     a second focus outline). Primary → `--btn-primary-hover` (light #3D3D39,
@@ -1418,6 +1420,61 @@ page types below).
   tablets. Every section below it uses the same system as the inner pages:
   `page-container`, `--section-gap`, `text-mk-section` h2s, `text-mk-lead` intros.
   The demo and FAQ sections are `band`s.
+- **Landing, marketing pass (owner picks 2026-12-12).**
+  - *Hero copy:* the h1 takes the one marketing h1 weight (`font-[425]`;
+    was 400) at `text-mk-display`; the sub-line is `text-mk-lead`. Below
+    the hero, sections are `MarketingSection` / `SectionHeading` /
+    `FaqSection` (demo band → plans, padded top → FAQ band → footer). The
+    landing ends with its FAQ, not `ClosingCta`: the hero's sign-in card is
+    its call to action.
+  - *Visible before JavaScript:* nothing on the page starts at opacity 0.
+    The page-wide JS fade-in went, the page renders while auth resolves
+    (no "Loading..." screen; a signed-in visitor is redirected once the
+    session is known), and the hero's first caption ships visible in the
+    prerendered HTML. Entrance animation only on content that is already
+    visible without JS.
+  - *Reduced motion* (OS setting or Settings → Accessibility): the hero
+    shows one still frame — the finished board under the outro — and runs
+    no timers; each demo tile stops on its settled frame; carets
+    (`.caret-blink`, `animate-pulse`) and the slider track (`.slide-motion`)
+    are in both reduced-motion lists. The hero art is `aria-hidden`.
+  - *Autoplay pauses.* The hero storyboard holds while the pointer is over
+    it and while it is off-screen (a pausable clock: it resumes where it
+    stopped). The use-case cycle holds while the pointer or focus is on
+    the examples or the board, while it is off-screen, and under reduced
+    motion (it starts paused there); a ghost `Button size="icon-lg"`
+    pause / play under the board, with a `Tooltip`, stops or restarts it
+    for good. That button sits outside the hover-pause area, so play takes
+    effect at once.
+  - *Use-case examples are a tablist.* Click, tap or ← → / Home / End
+    select one and stop the cycle; hover previews. Selected: mauve-cream
+    fill, primary text (the full stop inside the fill); others
+    `--text-secondary`, underlined in `--border-default`, primary on hover;
+    60ms hover tokens; blue focus ring. The selected example's template
+    page is a link under the board ("Moving house template →"), so the
+    internal link each example carried survives.
+  - *Demo slider tabs* are a tablist too (roving stop, arrows wrap): a
+    40px icon tile over an 11px label; selected tile mauve-cream, idle
+    tiles `--surface-raised` (`--surface-hover` on hover), labels and icons
+    `--text-secondary` → primary; never lime, never 40% opacity. Slides off
+    to the side are `inert`. Prev / next are `Button` secondary `icon-md`.
+  - *Sign-in card:* Continue with Google is `Button` secondary (`lg`, with
+    the card's 44px / `rounded-auth` / 17px overrides, like its other
+    buttons); "Change" is a ghost `Button sm`; Privacy Policy a router
+    `Link`; the card is `w-full max-w-md`, so it fits a 375 column.
+  - *Mock cards:* the hero's and the demo tiles' own Kolumn cards stay
+    mocks, not `CardVisual` — their titles stream in word by word or
+    shimmer, which the real card can't do — but take its glyph sizes (16)
+    and `--shadow-raised`. The imitated apps' chrome (chat, email,
+    transcript headers) keeps those apps' 14px glyphs: illustration.
+  - *Landing illustration timings (owner pick 2026-12-12): art, not UI.*
+    The hero storyboard (`STORYBOARD` beats, cursor and camera moves, card
+    pops and drags, the word reveals, the outro), the demo tiles' 50ms
+    clock and their timelines, the caret blink (1s steps), the audio-bar
+    phases and the email highlight's 30ms follow are art: they keep their
+    own numbers and stay allow-listed (`LANDING_MOTION` in
+    `designSystemAllowList.js` points here). UI motion on the landing —
+    tabs, buttons, links, hovers, the slider track — runs on tokens.
 - **Example boards** (landing use cases, solution pages) keep the app's
   290px column and wrap by the width the columns actually need — landing:
   stacked → 2 per row at 760 → 3 at 1096; solutions: 1 → 2 per row at
@@ -1539,13 +1596,27 @@ page types below).
   `--text-primary`, a regular minus in `--text-secondary`, each
   `role="img"` with its label.
 - **Nav bar padding:** 16px top/bottom on a phone (pick 46, 2026-12-10, was 18), 24px from `sm`; the bar is 68 / 84 / 88px (from 640 / 1104). `--mk-nav-h` mirrors it (Tokens); the sheet, scrim and sticky headers sit at `top-(--mk-nav-h)`. Change the padding and the token together.
-- **Nav dropdown:** shadow `0 4px 24px rgba(27,27,24,0.05)`, a 12px muted
-  group title, the other links dim while one is hovered (`.nav-menu-dim`),
+- **Nav dropdown:** `Popover`'s own surface — `--overlay-ring` +
+  `--shadow-overlay`, no outline (owner pick 2026-12-12, marketing pass;
+  the 1px border went), 12px corners, a 12px muted group title; it opens on
+  hover, click, Enter / Space or ↓, never on focus alone, the other links dim while one is hovered (`.nav-menu-dim`),
   slides down 8px on open (`.nav-menu-panel`).
+- **Nav buttons (owner pick 2026-12-12, marketing pass).** Sign in /
+  Get started / Open Kolumn are `Button` — secondary / primary — at
+  `size="nav"`: 36px, 16px sides, 15px w500, 8px corners (the bar's height
+  is its padding plus this, so not the 40px `cta`); 44px tall in the phone
+  sheet. They take the primitive's fills, pressed step, focus ring and
+  60ms hover; the hand-rolled page-surface + 1px-ring secondary went. Nav
+  links hover on `--dur-hover-long`, menu rows on `--dur-hover`, the caret
+  on `--dur-toggle`.
+- **Footer (owner pick 2026-12-12, marketing pass).** One footer on every
+  marketing page, the landing included: the ink footer (the landing's
+  light-tone variant and `MarketingFooter`'s `tone` prop went). Links sit
+  on 30px tap rows (`py-1.5`); group headings use `tracking-eyebrow`.
 - **Nav breakpoints** (`nav-desktop:` / `nav-tablet:`, Tokens): full bar from 1104. From 834 to 1104 the links hide,
   Sign in / Get started stay, and the menu is a 480px sheet from the right
   over a light ink scrim. Under 834 it is a full-width sheet: fold-open
-  sections, buttons pinned at the bottom. Bar and sheet use
+  sections (plus / minus regular weight), buttons pinned at the bottom. Bar and sheet use
   `--page-margin`, so the logo lines up with the content. The sheet fades
   down and its rows rise in one after another; claude.com uses a clip-path
   wipe, which §7's transform/opacity rule rules out.
@@ -1614,9 +1685,10 @@ page types below).
     `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
     ghost / slide / stagger timings and phone touch sizes (`css`). Each
     entry says why; clear them as their surfaces are touched.
-  - **Landing motion is allow-listed** (`LandingPage`, `HeroAnimation`:
-    art and demo timings, `motion` / `motion-js`); tokenise in the
-    marketing pass. So is QuickAddBar's (AI, parked: `duration-300`,
+  - **Landing motion** is settled (2026-12-12, marketing pass): its UI
+    motion is on tokens, and what stays allow-listed (`LandingPage`,
+    `HeroAnimation`, the caret blink in `index.css`) is illustration timing
+    by owner pick — §9 "Landing illustration timings". QuickAddBar's motion is allow-listed (AI, parked: `duration-300`,
     `duration-200` and its two arbitrary `pill-bounce` animations);
     tokenise with the AI rework. The rest of the motion outside `ui/` is
     on named tokens since 2026-12-10 (Tokens → Motion).
