@@ -25,6 +25,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 11, 10, 0))
   addCard.mockReset()
+  addCard.mockResolvedValue('new-id')
   runPillLoop.mockReset()
   Object.values(showToast).forEach((f) => f.mockReset())
   useAuthStore.setState({ markOnboardingStep: vi.fn() })
@@ -103,6 +104,25 @@ describe('BoardComposer quick add', () => {
     expect(bar().value).toBe('Buy milk')
   })
 
+  it('only counts the cards addCard made, and keeps the rest in the bar', async () => {
+    addCard.mockResolvedValueOnce('id1').mockResolvedValueOnce(null).mockResolvedValueOnce(null)
+    render(<BoardComposer boardId="b1" />)
+    type('milk, eggs, bread')
+    await act(async () => { enter() })
+    expect(addCard).toHaveBeenCalledTimes(3)
+    expect(showToast.success).toHaveBeenCalledWith('Added to To do')
+    expect(bar().value).toBe('eggs\nbread')
+  })
+
+  it('says nothing went in when addCard refuses every card', async () => {
+    addCard.mockResolvedValue(null)
+    render(<BoardComposer boardId="b1" />)
+    type('milk, eggs')
+    await act(async () => { enter() })
+    expect(showToast.success).not.toHaveBeenCalled()
+    expect(bar().value).toBe('milk\neggs')
+  })
+
   it('shows a disabled ghost send button when empty', () => {
     render(<BoardComposer boardId="b1" />)
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
@@ -135,6 +155,21 @@ describe('BoardComposer asking Kolumn', () => {
     expect(runPillLoop).toHaveBeenCalledTimes(1)
     expect(addCard).not.toHaveBeenCalled()
     expect(showToast.success).toHaveBeenCalledWith('Done')
+  })
+
+  it('reports failed steps as an error', async () => {
+    runPillLoop.mockResolvedValueOnce({ finalText: 'Moved one, the other failed', rows: [{ ok: true }, { ok: false }] })
+    render(<BoardComposer boardId="b1" />)
+    type('move both to Done')
+    await act(async () => { enter() })
+    expect(showToast.error).toHaveBeenCalledWith('Moved one, the other failed')
+    expect(showToast.info).not.toHaveBeenCalled()
+
+    runPillLoop.mockResolvedValueOnce({ finalText: '', rows: [{ ok: false }] })
+    type('move both to Done')
+    await act(async () => { enter() })
+    expect(showToast.error).toHaveBeenLastCalledWith('Some steps failed')
+    expect(showToast.success).not.toHaveBeenCalled()
   })
 
   it('adds the daily-limit upgrade hint to an error', async () => {

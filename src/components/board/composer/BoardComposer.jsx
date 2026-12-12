@@ -136,13 +136,20 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     }
     const list = splitQuickAdd(value)
     const addCard = useBoardStore.getState().addCard
+    // addCard returns null without throwing (rate limit, missing board) and
+    // says why itself; parts it refused stay in the bar to try again.
+    const failed = []
     for (const part of list) {
       const { title, dueDate, labels } = parseQuickAdd(part, new Date())
-      await addCard(boardId, firstColumn.id, { title, dueDate, labelSpecs: labels.map(labelText) })
+      const id = await addCard(boardId, firstColumn.id, { title, dueDate, labelSpecs: labels.map(labelText) })
+      if (!id) failed.push(part)
     }
-    showToast.success(list.length === 1 ? `Added to ${firstColumn.title}` : `Added ${list.length} cards to ${firstColumn.title}`)
+    const added = list.length - failed.length
+    if (added) {
+      showToast.success(added === 1 ? `Added to ${firstColumn.title}` : `Added ${added} cards to ${firstColumn.title}`)
+    }
     remember(value)
-    setText('')
+    setText(failed.join('\n'))
     setOverride(null)
   }
 
@@ -161,12 +168,15 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         year: 'numeric', month: '2-digit', day: '2-digit',
       }).format(new Date())
       useAuthStore.getState().markOnboardingStep('ai')
-      const { finalText, error } = await runPillLoop(
+      const { finalText, rows, error } = await runPillLoop(
         { text: sent, boardId, boardName, today },
         { onProgress: () => {} },
       )
       if (error) {
         showToast.error(/daily limit/i.test(error) ? `${error} Upgrade from Settings → Plan.` : error)
+      } else if (rows?.some((r) => !r.ok)) {
+        // As the pill: a failed step is never silent, even without narration.
+        showToast.error(finalText?.trim() || 'Some steps failed')
       } else if (finalText?.trim()) {
         showToast.info(finalText.trim())
       } else {
@@ -221,7 +231,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
   return (
     <div className="w-full max-w-3xl mx-auto">
-      <div className={cn(COMPOSER_BAR, 'relative flex items-end gap-2 p-2')}>
+      {/* One 46px line: 8px padding + 1 + the 28px button + 1 + 8. */}
+      <div className={cn(COMPOSER_BAR, 'relative p-2')}>
         {/* The recent list hangs off the bar's top-left corner. */}
         <div ref={recentRef} className="absolute left-0 top-0">
           <Menu
@@ -239,55 +250,57 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           </Menu>
         </div>
 
-        <div className="relative flex-1 min-w-0">
-          {highlighting && <ComposerHighlight ref={mirrorRef} text={text} tokens={tokens} className={FIELD} />}
-          {running && (
-            <div aria-hidden="true" className={cn(FIELD, 'absolute inset-0 pointer-events-none text-[var(--text-muted)]')}>
-              <LetterWave text="Working" />
-            </div>
-          )}
-          {/* Bare Textarea grows with the text; FIELD caps it at max-h-40. */}
-          <Textarea
-            ref={inputRef}
-            variant="bare"
-            autoGrow
-            rows={1}
-            value={text}
-            readOnly={running}
-            aria-busy={running || undefined}
-            aria-label="Board composer"
-            placeholder={placeholder}
-            onChange={onChange}
-            onKeyDown={onKeyDown}
-            onScroll={syncScroll}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            className={cn(FIELD, 'relative', highlighting && 'text-transparent caret-[var(--text-primary)]')}
-          />
-        </div>
+        <div className="flex items-end gap-2 py-px">
+          <div className="relative flex-1 min-w-0">
+            {highlighting && <ComposerHighlight ref={mirrorRef} text={text} tokens={tokens} className={FIELD} />}
+            {running && (
+              <div aria-hidden="true" className={cn(FIELD, 'absolute inset-0 pointer-events-none text-[var(--text-muted)]')}>
+                <LetterWave text="Working" />
+              </div>
+            )}
+            {/* Bare Textarea grows with the text; FIELD caps it at max-h-40. */}
+            <Textarea
+              ref={inputRef}
+              variant="bare"
+              autoGrow
+              rows={1}
+              value={text}
+              readOnly={running}
+              aria-busy={running || undefined}
+              aria-label="Board composer"
+              placeholder={placeholder}
+              onChange={onChange}
+              onKeyDown={onKeyDown}
+              onScroll={syncScroll}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              className={cn(FIELD, 'relative', highlighting && 'text-transparent caret-[var(--text-primary)]')}
+            />
+          </div>
 
-        {showKeyHint && (
-          <span aria-hidden="true" className="flex items-center gap-1 h-control shrink-0">
-            <Kbd>{isMacPlatform() ? '⌘' : 'Ctrl'}</Kbd>
-            <Kbd>J</Kbd>
-          </span>
-        )}
-        {!empty && intent === 'card' && !running ? (
-          <Button size="icon-sm" aria-label="Add card" onClick={() => submit()} className="shrink-0">
-            <Plus size={20} />
-          </Button>
-        ) : (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Send"
-            disabled={empty || running}
-            onClick={() => submit()}
-            className="shrink-0"
-          >
-            <ArrowElbowDownLeft size={20} />
-          </Button>
-        )}
+          {showKeyHint && (
+            <span aria-hidden="true" className="flex items-center gap-1 h-control shrink-0">
+              <Kbd>{isMacPlatform() ? '⌘' : 'Ctrl'}</Kbd>
+              <Kbd>J</Kbd>
+            </span>
+          )}
+          {!empty && intent === 'card' && !running ? (
+            <Button size="icon-sm" aria-label="Add card" onClick={() => submit()} className="shrink-0">
+              <Plus size={20} />
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Send"
+              disabled={empty || running}
+              onClick={() => submit()}
+              className="shrink-0"
+            >
+              <ArrowElbowDownLeft size={20} />
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center gap-1 mt-1.5 min-w-0">
@@ -318,7 +331,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         </Menu>
         {selectionSlot}
         {hint && (
-          <span className="min-w-0 truncate text-footnote text-[var(--text-secondary)]">{hint}</span>
+          <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{hint}</span>
         )}
       </div>
     </div>
