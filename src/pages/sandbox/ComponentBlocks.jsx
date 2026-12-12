@@ -211,8 +211,8 @@ function FormBlocks() {
             value={swatch}
             onChange={setSwatch}
             options={[
-              { value: 'blue', color: 'var(--label-blue-text)', label: 'Blue', tooltip: 'Blue' },
-              { value: 'red', color: 'var(--label-red-text)', label: 'Red', tooltip: 'Red' },
+              { value: 'blue', color: 'var(--fill-accent)', label: 'Blue', tooltip: 'Blue' },
+              { value: 'soft', color: 'var(--ink-soft)', label: 'Ink soft', tooltip: 'Ink soft' },
               { value: 'ink', color: 'var(--ink)', label: 'Ink', tooltip: 'Ink' },
               { value: 'mist', color: 'var(--color-mist)', label: 'Mist', tooltip: 'Mist' },
             ]}
