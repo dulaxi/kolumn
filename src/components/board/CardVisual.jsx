@@ -24,6 +24,7 @@ import { CARD_CHIP } from '../../constants/buttonStyles'
 export default function CardVisual({
   card,
   onClick,
+  onContextMenu,
   onComplete,
   isSelected,
   iconOverride,
@@ -107,6 +108,7 @@ export default function CardVisual({
   return (
     <div
       style={fontStyle}
+      onContextMenu={onContextMenu}
       className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color,box-shadow,outline-color] cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
@@ -117,7 +119,7 @@ export default function CardVisual({
         <button
           type="button"
           aria-label={`Task: ${title}`}
-          onClick={() => onClick(card.id)}
+          onClick={(e) => onClick(card.id, e)}
           data-card-open=""
           // The card draws this button's focus ring: a 2px outline inset
           // over the card's own border. Outside the card it would be clipped

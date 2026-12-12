@@ -6,6 +6,7 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { selectCardLabels } from '../../store/selectors'
 import { usePresenceStore } from '../../store/presenceStore'
 import { othersOnCard } from '../../store/presence'
+import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
 import CardVisual from './CardVisual'
 
 // Thin store-reading wrapper around CardVisual (the pure presentational
@@ -36,12 +37,32 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
     updateCard(card.id, { checklist: updatedChecklist })
   }
 
+  // Picked with ⌘/Ctrl/Shift-click or the right-click menu; looks like the
+  // open card (mauve-cream) — the two never need telling apart.
+  const picked = useCardSelection((s) => s.boardId === card.board_id && s.ids.includes(card.id))
+
+  // A modifier-click picks the card instead of opening it.
+  const handleClick = (id, e) => {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) {
+      useCardSelection.getState().toggle(card.board_id, id)
+      return
+    }
+    onClick?.(id)
+  }
+
+  const handleContextMenu = (e) => {
+    if (ghost || useBoardStore.getState()._isDragging) return
+    e.preventDefault()
+    useCardContextMenu.getState().openAt(card.id, e.clientX, e.clientY)
+  }
+
   return (
     <CardVisual
       card={card}
-      onClick={onClick}
+      onClick={handleClick}
+      onContextMenu={handleContextMenu}
       onComplete={onComplete}
-      isSelected={isSelected}
+      isSelected={isSelected || picked}
       iconOverride={iconOverride}
       ghost={ghost}
       labels={labels}

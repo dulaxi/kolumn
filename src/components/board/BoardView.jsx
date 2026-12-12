@@ -11,6 +11,8 @@ import { deriveGhosts } from '../../lib/moveGhosts'
 import Column from './Column'
 import Card from './Card'
 import QuickAddBar from './QuickAddBar'
+import CardContextMenu from './composer/CardContextMenu'
+import { useCardSelection } from '../../store/cardSelection'
 import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
@@ -81,6 +83,27 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
   // column tabs already say there is more board.
   const boardMask = isMobile ? undefined : edgeMask(edges)
 
+  // A selection belongs to one board: leaving it (or the page) drops it.
+  useEffect(() => {
+    useCardSelection.getState().clear()
+    return () => useCardSelection.getState().clear()
+  }, [boardId])
+
+  // Escape clears the selection, unless it is meant for something else: a
+  // field being typed in, or an open dialog/menu (those handle their own).
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (!useCardSelection.getState().ids.length) return
+      const t = document.activeElement
+      if (t && (t.matches?.('input, textarea, select') || t.isContentEditable)) return
+      if (document.querySelector('[aria-modal="true"], [role="menu"]')) return
+      useCardSelection.getState().clear()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   useEffect(() => {
     if (isAddingColumn && inputRef.current) inputRef.current.focus()
   }, [isAddingColumn])
@@ -117,6 +140,7 @@ export default function BoardView({ boardId, onCardClick, onCreateCard, inlineCa
   return (
     <DndContext {...dndContextProps}>
       <QuickAddBar boardId={boardId} hidden={!!inlineCardId} />
+      <CardContextMenu boardId={boardId} onOpenCard={onCardClick} />
       {/* Cards lazy-loading (first visit to this board this session): columns
           are real, cards are in flight — Klay grows over the empty card area
           instead of a false empty-board state. Same composition as the route
