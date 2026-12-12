@@ -3,7 +3,8 @@
  *
  *   1. QuickAdd pill sits centered on the mauve bg
  *   2. Mouse cursor slides in and hovers the pill
- *   3. Click → pill morphs into the expanded composer (matches QuickAddBar.jsx)
+ *   3. Click → pill morphs into the expanded composer (the old in-app
+ *      QuickAdd pill's look; the app now docks a board composer instead)
  *   4. Text types out in the textarea
  *   5. Cards stagger in below the composer
  *   6. Hold, then loop
@@ -111,7 +112,7 @@ function Cursor() {
   )
 }
 
-/* Collapsed pill — mirrors QuickAddBar.jsx collapsed state */
+/* Collapsed pill — the retired in-app QuickAdd pill's collapsed state */
 function CollapsedPill() {
   return (
     <div className="flex items-center gap-1 h-12 px-2 rounded-menu bg-[var(--surface-card)] border border-[var(--color-mist)]">
@@ -126,8 +127,8 @@ function CollapsedPill() {
   )
 }
 
-/* Expanded composer — exact size + chrome of QuickAddBar.jsx.
-   Real: outer wrapper `w-full max-w-2xl px-4` ⇒ inner composer width
+/* Expanded composer — the size + chrome the retired QuickAdd pill had.
+   Its outer wrapper was `w-full max-w-2xl px-4` ⇒ inner composer width
    tops out at 672 − 32 = 640px. Its shadow is the composer token
    (--chat-input-shadow) the real one uses. */
 function ExpandedComposer({ typed, showCaret }) {

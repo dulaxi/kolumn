@@ -17,9 +17,10 @@
 // tier + minutes must stay honest against supabase/functions/chat/tier.ts
 // (FREE_DAILY_LIMIT = 20, PRO_ONLY_TOOLS) and src/content/pricing.js: the
 // pill's write actions (move/update/complete/reorganize) are Pro-only,
-// create-type actions and chat Q&A are Free. The placeholder text and the
-// comma/newline heuristic quoted in the pill tutorial must match
-// src/components/board/QuickAddBar.jsx exactly.
+// create-type actions and chat Q&A are Free. The placeholder text, the row
+// copy and the newline/comma split quoted in the pill tutorial must match
+// the board composer exactly: src/components/board/composer/BoardComposer.jsx
+// and src/lib/composerParse.js.
 
 import { getTutorialBody } from '../lib/content'
 
@@ -32,7 +33,7 @@ export const TUTORIAL_TOPICS = [
 const RAW_TUTORIALS = [
   {
     slug: 'list-to-cards-with-the-pill',
-    title: 'Turn a list into cards with the pill',
+    title: 'Turn a list into cards',
     summary: "Paste notes, a comma list, or one sentence. Cards land on the board you're looking at.",
     topic: 'ai',
     tier: 'free',

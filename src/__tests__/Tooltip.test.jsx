@@ -90,6 +90,50 @@ describe('Tooltip', () => {
     fireEvent.focus(screen.getByText('trigger'))
     expect(onFocus).toHaveBeenCalled()
   })
+
+  // A tap fires pointerdown, then the browser's compatibility mouseenter
+  // and focus: none of them may raise the tip on a touch screen.
+  test('a touch tap never shows it; a mouse hover afterwards still does', () => {
+    render(<Tooltip content="Hint" delay={50}><button type="button">trigger</button></Tooltip>)
+    const trigger = screen.getByText('trigger')
+    fireEvent.pointerDown(trigger, { pointerType: 'touch' })
+    fireEvent.mouseEnter(trigger)
+    fireEvent.focus(trigger)
+    act(() => { vi.advanceTimersByTime(200) })
+    expect(screen.queryByRole('tooltip')).toBe(null)
+    fireEvent.mouseLeave(trigger)
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+    fireEvent.mouseEnter(trigger)
+    act(() => { vi.advanceTimersByTime(60) })
+    expect(screen.getByRole('tooltip')).toBeTruthy()
+  })
+
+  // The tip would sit on top of the menu its trigger just opened.
+  test('hides while its trigger is expanded, and stays down when it collapses', () => {
+    const tip = (expanded) => (
+      <Tooltip content="Hint" delay={50}><button type="button" aria-haspopup="menu" aria-expanded={expanded}>trigger</button></Tooltip>
+    )
+    const { rerender } = render(tip(false))
+    const trigger = screen.getByText('trigger')
+    fireEvent.mouseEnter(trigger)
+    act(() => { vi.advanceTimersByTime(60) })
+    expect(screen.getByRole('tooltip')).toBeTruthy()
+    rerender(tip(true))
+    expect(screen.queryByRole('tooltip')).toBe(null)
+    rerender(tip(false))
+    act(() => { vi.advanceTimersByTime(200) })
+    expect(screen.queryByRole('tooltip')).toBe(null)
+    // Same node throughout: the trigger never remounts.
+    expect(screen.getByText('trigger')).toBe(trigger)
+  })
+
+  // A disclosure (an inline field, not a popup) keeps its tip while open.
+  test('an expanded trigger without aria-haspopup still shows its tip', () => {
+    render(<Tooltip content="Search" delay={50}><button type="button" aria-expanded>trigger</button></Tooltip>)
+    fireEvent.mouseEnter(screen.getByText('trigger'))
+    act(() => { vi.advanceTimersByTime(60) })
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Search')
+  })
 })
 
 describe('Tooltip — claude.ai style (2026-12-09)', () => {

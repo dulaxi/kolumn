@@ -69,9 +69,8 @@ const SEARCH_FOOTER = '⌘K dialog footer bar, 42px (DESIGN.md §5 search dialog
 const BOARD_TILE = "dashboard board tile's 88px preview band (DESIGN.md §5)"
 const MK_FLOOR = 'marketing card / hero min-height, a layout floor; marketing pass'
 const LANDING_MOCK = 'landing mock art: the mock composer line and live carets'
-// Motion literals outside ui/: only the landing page's are left, plus
-// QuickAddBar's (AI, parked: two durations and the pill-bounce keyframes);
-// the rest moved onto named --dur-* tokens (design-debt Task 3, 2026-12-10).
+// Motion literals outside ui/: only the landing page's are left; the rest
+// moved onto named --dur-* tokens (design-debt Task 3, 2026-12-10).
 const LANDING_MOTION = 'landing illustration timings (owner pick 2026-12-12): art, not UI — DESIGN.md §9'
 // Guard holes closed (design-debt Task 2, 2026-12-10): what each new rule
 // found on day one.
@@ -127,9 +126,9 @@ export const ALLOW_LIST = [
   ...many('pages/AssetPreviewSandbox.jsx', 'leading', { 'leading-[1.05]': 2, 'leading-[1.1]': 1 }, SANDBOX),
 
   // ---- spacing -----------------------------------------------------
-  { file: 'components/board/QuickAddBar.jsx', rule: 'spacing', value: 'mt-[1px]', count: 1, reason: AI },
   { file: 'components/chat/CardRail.jsx', rule: 'spacing', value: 'px-[1.375rem]', count: 2, reason: AI },
   { file: 'components/ui/Tooltip.jsx', rule: 'spacing', value: 'py-[3px]', count: 1, reason: CLAUDE_MEASURED },
+  { file: 'components/board/composer/BoardComposer.jsx', rule: 'spacing', value: 'py-[3.5px]', count: 1, reason: 'board composer field: (28px row − 21px line) / 2, so one line sits centred; bitmap-checked 2026-12-12' },
   ...many('pages/LandingPage.jsx', 'spacing', { '-mb-[2px]': 1, 'ml-[1px]': 1 }, TRANSCRIPT),
   { file: 'pages/LandingPage.jsx', rule: 'spacing', value: 'px-[2px]', count: 1, reason: GMAIL },
 
@@ -164,11 +163,6 @@ export const ALLOW_LIST = [
   { file: 'pages/marketing/SolutionPage.jsx', rule: 'height', value: 'min-h-[240px]', count: 1, reason: MK_FLOOR },
 
   // ---- motion ------------------------------------------------------
-  ...many('components/board/QuickAddBar.jsx', 'motion', {
-    'duration-300': 1, 'duration-200': 1,
-    'animate-[pill-bounce-out_175ms_ease-in_forwards]': 1,
-    'animate-[pill-bounce-in_275ms_cubic-bezier(0.34,1.56,0.64,1)_forwards]': 1,
-  }, AI),
   ...many('pages/LandingPage.jsx', 'motion', {
     animation: 6, transition: 1,
   }, LANDING_MOTION),
@@ -184,7 +178,6 @@ export const ALLOW_LIST = [
   ...many('components/board/BoardActivityModal.jsx', 'leading-override', { 'leading-6': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
   { file: 'components/board/BoardShareModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/board/CreateBoardModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/board/QuickAddBar.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/changelog/ChangelogEntryRow.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   ...many('components/landing/HeroAnimation.jsx', 'leading-override', { 'leading-relaxed': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
   { file: 'components/layout/Sidebar.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
@@ -223,6 +216,5 @@ export const ALLOW_LIST = [
   }, TOUCH_PHONE),
 
   // ---- native-control ----------------------------------------------
-  { file: 'components/board/QuickAddBar.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: AI },
   { file: 'components/chat/ChatInput.jsx', rule: 'native-control', value: '<textarea', count: 1, reason: AI },
 ]

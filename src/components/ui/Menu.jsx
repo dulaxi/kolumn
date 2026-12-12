@@ -1,8 +1,8 @@
 import { forwardRef, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, CaretRight } from '@phosphor-icons/react'
+import { Check, CaretLeft, CaretRight } from '@phosphor-icons/react'
 import Popover, { PANEL_SURFACE } from './Popover'
-import { PopoverLayers } from './popoverLayers'
+import { PopoverLayers, SheetDrill } from './popoverLayers'
 import { focusFirstRow, handleMenuKeyDown } from './menuKeys'
 import { SUBMENU_HOVER_MS } from '../../constants/motion'
 import { cn } from '../../utils/cn'
@@ -131,11 +131,16 @@ const SUB_GAP = 6
  * hover after SUBMENU_HOVER_MS, on click (never closes it), or on → (focusing its first
  * item); ← or Escape closes only the submenu and returns focus to the row.
  * ↑ ↓ move inside it. It opens to the right and flips left when the
- * viewport has no room. The panel renders in a body-level portal, fixed to
+ * viewport has no room, and shifts up when it would run off the bottom. The panel renders in a body-level portal, fixed to
  * the row's rect, so a scrolling parent list cannot clip it; it counts as
  * inside its Popover for outside clicks (PopoverLayers), and React's
  * enter/leave events follow the component tree, so hover-intent spans the
  * row and the portalled panel.
+ *
+ * In a phone bottom sheet there is no side panel: tapping the row (or →)
+ * drills in — the sheet shows a "‹ label" back row and the Sub's items in
+ * place of its own list (DESIGN.md §4). The back row, ← or Escape go back
+ * and refocus the row.
  */
 function MenuSub({ label, icon, disabled = false, className = '', children }) {
   const [open, setOpen] = useState(false)
@@ -146,10 +151,53 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
   const timer = useRef(null)
   const focusFirst = useRef(false)
   const layers = useContext(PopoverLayers)
+  const drillCtx = useContext(SheetDrill)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const panelId = useId()
+
+  // Sheet mode (drillCtx set): this Sub is drilled into when the sheet's
+  // drill carries its id.
+  const drilledHere = drillCtx?.drill?.id === panelId
+  const focusOnDrill = useRef(null) // 'back' | 'row' | null
+  const setDrill = drillCtx?.setDrill
+  const goBack = useCallback(() => {
+    focusOnDrill.current = 'row'
+    setDrill?.((d) => (d?.id === panelId ? null : d))
+  }, [setDrill, panelId])
+  // The back row renders after this Sub in the sheet, so its ref attaches
+  // after this Sub's layout effects: it takes focus from its own ref.
+  const backRef = useCallback((el) => {
+    if (el && focusOnDrill.current === 'back') {
+      focusOnDrill.current = null
+      el.focus()
+    }
+  }, [])
+  const drillNode = useCallback((items) => (
+    <div key={panelId} data-sheet-drill>
+      <MenuItem ref={backRef} icon={<CaretLeft />} onSelect={goBack}>
+        <span className="sr-only">Back: </span>{label}
+      </MenuItem>
+      {items}
+    </div>
+  ), [panelId, goBack, backRef, label])
+  const drillIn = () => {
+    if (disabled) return
+    focusOnDrill.current = 'back'
+    setDrill({ id: panelId, node: drillNode(children), back: goBack })
+  }
+  // Keep the drilled list live: new items (or label) replace the node.
+  useLayoutEffect(() => {
+    if (!drilledHere) return
+    setDrill((d) => (d?.id === panelId ? { ...d, node: drillNode(children) } : d))
+  }, [drilledHere, children, drillNode, setDrill, panelId])
+  // Coming back out, focus returns to this Sub's row (unhidden by now).
+  useLayoutEffect(() => {
+    if (drilledHere || focusOnDrill.current !== 'row') return
+    focusOnDrill.current = null
+    rowRef.current?.focus()
+  }, [drilledHere])
 
   const later = (next) => {
     clearTimeout(timer.current)
@@ -176,9 +224,13 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
     if (!row) return
     const width = panelRef.current?.offsetWidth || 200
     const flip = row.right + width + SUB_GAP > window.innerWidth
+    // Aligned to the row when it fits; near the bottom, shifted up so the
+    // panel's last row stays inside the viewport.
+    const height = panelRef.current?.offsetHeight || 0
+    const top = Math.max(SUB_GAP, Math.min(row.top - SUB_GAP, window.innerHeight - height - SUB_GAP))
     const next = flip
-      ? { top: row.top - SUB_GAP, right: document.documentElement.clientWidth - row.left + SUB_GAP, flip }
-      : { top: row.top - SUB_GAP, left: row.right + SUB_GAP, flip }
+      ? { top, right: document.documentElement.clientWidth - row.left + SUB_GAP, flip }
+      : { top, left: row.right + SUB_GAP, flip }
     setPos((prev) =>
       prev && prev.top === next.top && prev.left === next.left && prev.right === next.right ? prev : next
     )
@@ -246,6 +298,28 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
     }
   }
 
+  if (drillCtx) {
+    return (
+      <MenuItem
+        ref={rowRef}
+        icon={icon}
+        chevron
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={drilledHere}
+        onSelect={drillIn}
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowRight') return
+          e.preventDefault()
+          drillIn()
+        }}
+        className={className}
+      >
+        {label}
+      </MenuItem>
+    )
+  }
+
   return (
     <div
       ref={wrapRef}
@@ -280,7 +354,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
           data-side={pos?.flip ? 'left' : 'right'}
           onKeyDown={onPanelKeyDown}
           // Hidden for the one layout pass before the row is measured.
-          style={{ position: 'fixed', top: pos?.top, left: pos?.left, right: pos?.right, visibility: pos ? undefined : 'hidden' }}
+          style={{ position: 'fixed', top: pos?.top, left: pos?.left, right: pos?.right, visibility: pos ? undefined : 'hidden', maxHeight: `calc(100vh - ${SUB_GAP * 2}px)`, overflowY: 'auto' }}
           className={cn(
             'z-50 min-w-[200px] animate-dropdown',
             PANEL_SURFACE,

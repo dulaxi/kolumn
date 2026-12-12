@@ -10,11 +10,13 @@
 const ROWS = '[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"]'
 
 // The rows that belong to `panel` itself — a nested submenu's rows live in
-// their own role="menu" (and in a portal), so they are not counted.
+// their own role="menu" (and in a portal), so they are not counted, nor are
+// rows hidden under a sheet's drilled-in submenu.
 export function menuRows(panel) {
   if (!panel) return []
   return Array.from(panel.querySelectorAll(ROWS)).filter(
-    (el) => el.closest('[role="menu"]') === panel && !el.disabled && el.getAttribute('aria-disabled') !== 'true',
+    (el) => el.closest('[role="menu"]') === panel && !el.closest('[hidden]') &&
+      !el.disabled && el.getAttribute('aria-disabled') !== 'true',
   )
 }
 

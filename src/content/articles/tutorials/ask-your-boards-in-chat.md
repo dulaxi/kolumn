@@ -38,7 +38,7 @@ As cards come up in the conversation — searched, summarized, or looked up — 
 
 ## What chat won't do
 
-Ask chat to move, edit, or delete something and it won't — there's no write tool wired to this surface at all, on any plan. For that, go to the board and use the pill instead: see [Turn a list into cards with the pill](/tutorials/list-to-cards-with-the-pill) and [Move, update, and complete cards by typing](/tutorials/move-update-complete-with-the-pill).
+Ask chat to move, edit, or delete something and it won't — there's no write tool wired to this surface at all, on any plan. For that, go to the board and use the pill instead: see [Turn a list into cards](/tutorials/list-to-cards-with-the-pill) and [Move, update, and complete cards by typing](/tutorials/move-update-complete-with-the-pill).
 
 ## Limits worth knowing
 

@@ -1,14 +1,24 @@
 ---
-title: Turn a list into cards with the pill
+title: Turn a list into cards
 ---
 
-Every board in Kolumn has a pill at the bottom. It looks like a text field. It is the fastest way to get things onto the board, because it accepts whatever you already have: a bulleted list from a doc, a sentence you’d say out loud, a pasted thread.
+Every board in Kolumn has a bar at the bottom. It is always there, and it reads “Add a card, or ask Kolumn”. It is the fastest way to get things onto the board.
 
-This tutorial makes cards three ways. By the end you’ll know which one the pill will pick before you press Enter.
+## Step 1 — Type a task and press Enter
 
-## Step 1 — Paste a list, one item per line
+Open any board. Click the bar and type:
 
-Open any board. Click the pill (it reads “Type a task or paste notes...”) and paste this:
+```
+Book the venue tomorrow #events
+```
+
+The bar shows what it understood in blue: the date and the label. Under the bar it says where the card will go: “New card in” your first column, then the date and the label.
+
+Press Enter. The card lands in the first column, due tomorrow, with the label set. Nothing was sent to the AI.
+
+## Step 2 — Paste a list, one item per line
+
+Paste this into the bar:
 
 ```
 Book the venue
@@ -16,41 +26,22 @@ Send the invite list to Priya
 Draft the agenda
 ```
 
-Press Enter. Three cards appear in the first column, one per line, in the order you pasted them.
+Press Enter. You get one card per line, in the order you pasted them. A comma list on one line works the same way.
 
-Nothing was sent to the AI. When the text contains line breaks, the pill splits on them and creates a card per line straight away. It’s instant and it doesn’t count against your daily AI messages.
+## Step 3 — Or ask Kolumn
 
-## Step 2 — Or a comma list
-
-Type this on one line:
+Start with a question, or with a request like “move…”:
 
 ```
-Order lanyards, confirm the caterer, print name badges
+Move the venue card to Done
 ```
 
-Enter. Same result: three cards. Commas work like line breaks, with one exception covered in the next step.
+The bar switches to “Ask Kolumn”. Press Enter and Kolumn does it on this board. The answer shows up as a short note at the top of the screen.
 
-## Step 3 — Or just say what you want
+## Getting there fast
 
-Now type a sentence:
-
-```
-Add a card to follow up with the venue about parking, due Friday, high priority
-```
-
-This one goes to the AI. The pill notices the text starts like an instruction (“Add…”, “Create…”, “I need…”) rather than a list, so it stops splitting on commas and hands the whole sentence over. A moment later one card arrives with the title, the due date, and the priority already set.
-
-The AI only ever works on the board you’re looking at. It can’t create cards on another board from here.
-
-## What the pill decides, and when
-
-- Has line breaks → one card per line. No AI.
-- Has commas and reads like a list → one card per item. No AI.
-- Has commas but starts like an instruction → the AI reads the whole thing.
-- Anything else → the AI reads it.
-
-If a fast-path card lands with the wrong title, open it and fix it. If the AI got something wrong, type a correction into the pill (“rename the parking card to ‘Confirm parking with venue’”) — on Pro, the pill can edit cards as well as create them. That’s the next tutorial.
+Press ⌘J (Ctrl+J on Windows) to jump to the bar from anywhere on the board. Type `/` for tools like Create card or your own, and `@` to mention a card, person or section.
 
 ## Limits worth knowing
 
-On the free plan the pill can create cards and the AI answers up to 20 messages a day. The list-splitting paths don’t use a message. Moving, updating, and completing cards through the pill is a Pro feature.
+On the free plan, Kolumn answers up to 20 messages a day. Adding cards yourself doesn’t use a message. Moving, updating, and completing cards by asking is a Pro feature.

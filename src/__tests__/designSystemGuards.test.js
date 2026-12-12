@@ -29,7 +29,6 @@ const SKIP = [
   /^__tests__\//,
   /^components\/chat\//,
   /^pages\/Chat(List)?Page\.jsx$/,
-  /QuickAddBar\.jsx$/,
   /^components\/(marketing|landing|klay)\//,
   /^pages\/(marketing\/|LandingPage\.jsx$|BlogPostPage\.jsx$)/,
 ]

@@ -21,13 +21,26 @@ import { CARD_CHIP } from '../../constants/buttonStyles'
 // labels, presence, viewer's own profile, settings, interaction callbacks)
 // arrives as separate props, because those come from stores in the app and
 // from static content on marketing pages.
+// The composer's marks (--border-mark: Kolumn understood / acting) sit on top
+// of the selected look: a blue dashed or solid outline over the mauve fill,
+// never instead of it. Outlines don't reflow the card or touch its shadow.
+// Every mark is the card focus ring's 2px inset 2px (owner, 2026-12-12), so
+// an answer card and a focused card look alike by choice (DESIGN.md §6).
+const MARK_CLASSES = {
+  preview: 'outline-2 outline-dashed outline-[var(--border-mark)] -outline-offset-2',
+  working: 'outline-2 outline-[var(--border-mark)] -outline-offset-2 opacity-75',
+  answer: 'outline-2 outline-[var(--border-mark)] -outline-offset-2',
+}
+
 export default function CardVisual({
   card,
   onClick,
+  onContextMenu,
   onComplete,
   isSelected,
   iconOverride,
   ghost,
+  mark,
   labels,
   profile,
   watchers = [],
@@ -107,17 +120,18 @@ export default function CardVisual({
   return (
     <div
       style={fontStyle}
+      onContextMenu={onContextMenu}
       className={`relative w-full flex flex-col gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color,box-shadow,outline-color] cursor-pointer group has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 has-[[data-card-open]:focus-visible]:outline-[var(--border-focus)] ${
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
-      }${ghost ? ' border-dashed' : ''}`}
+      }${ghost ? ' border-dashed' : ''}${mark ? ` ${MARK_CLASSES[mark] ?? ''}` : ''}`}
     >
       {interactive && (
         <button
           type="button"
           aria-label={`Task: ${title}`}
-          onClick={() => onClick(card.id)}
+          onClick={(e) => onClick(card.id, e)}
           data-card-open=""
           // The card draws this button's focus ring: a 2px outline inset
           // over the card's own border. Outside the card it would be clipped

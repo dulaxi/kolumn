@@ -6,6 +6,9 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { selectCardLabels } from '../../store/selectors'
 import { usePresenceStore } from '../../store/presenceStore'
 import { othersOnCard } from '../../store/presence'
+import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
+import { useCardMark } from '../../store/composerMarks'
+import { isTouchEvent } from '../../utils/pointerType'
 import CardVisual from './CardVisual'
 
 // Thin store-reading wrapper around CardVisual (the pure presentational
@@ -14,7 +17,7 @@ import CardVisual from './CardVisual'
 // that way: anything that needs a store, Supabase, or the browser belongs
 // here, not in CardVisual, which marketing pages also render at prerender
 // time in Node.
-export default memo(function Card({ card, onClick, onComplete, isSelected, iconOverride, ghost }) {
+export default memo(function Card({ card, onClick, onComplete, isSelected, iconOverride, ghost, selectable = false }) {
   const labels = useBoardStore(selectCardLabels(card.id))
   const updateCard = useBoardStore((s) => s.updateCard)
   const profile = useAuthStore((s) => s.profile)
@@ -36,14 +39,47 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
     updateCard(card.id, { checklist: updatedChecklist })
   }
 
+  // Picking (⌘/Ctrl/Shift-click) and the right-click menu are the board's
+  // alone: SortableCard opts in with `selectable`. Elsewhere (chat cards) a
+  // modifier-click just opens the card and right-click is the browser's own
+  // menu. Ghost cards are never picked.
+  const canPick = selectable && !ghost
+
+  // Picked cards look like the open card (mauve-cream); the two never need
+  // telling apart.
+  const picked = useCardSelection((s) => canPick && s.boardId === card.board_id && s.ids.includes(card.id))
+
+  // The composer's preview / working / answer ring for this card.
+  const mark = useCardMark(card.id)
+
+  // A modifier-click picks the card instead of opening it. A finger has no
+  // modifier keys: once a long press has started a selection, a tap (decided
+  // per event, so a mouse on a tablet still opens cards) adds or removes
+  // cards until it's empty again.
+  const handleClick = (id, e) => {
+    if (canPick && ((e && (e.metaKey || e.ctrlKey || e.shiftKey)) || (isTouchEvent(e) && boardHasSelection(card.board_id)))) {
+      useCardSelection.getState().toggle(card.board_id, id)
+      return
+    }
+    onClick?.(id)
+  }
+
+  const handleContextMenu = (e) => {
+    if (useBoardStore.getState()._isDragging) return
+    e.preventDefault()
+    useCardContextMenu.getState().openAt(card.id, e.clientX, e.clientY)
+  }
+
   return (
     <CardVisual
       card={card}
-      onClick={onClick}
+      onClick={handleClick}
+      onContextMenu={canPick ? handleContextMenu : undefined}
       onComplete={onComplete}
-      isSelected={isSelected}
+      isSelected={isSelected || picked}
       iconOverride={iconOverride}
       ghost={ghost}
+      mark={mark}
       labels={labels}
       profile={profile}
       watchers={watchers}
@@ -57,3 +93,12 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
     />
   )
 })
+
+// Whether this board has picked cards that still exist (useSelectedCardIds'
+// rule, read at tap time so every card doesn't subscribe to the cards map).
+function boardHasSelection(boardId) {
+  const { boardId: selBoard, ids } = useCardSelection.getState()
+  if (selBoard !== boardId) return false
+  const cards = useBoardStore.getState().cards
+  return ids.some((id) => cards[id])
+}

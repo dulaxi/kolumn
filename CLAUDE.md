@@ -45,7 +45,8 @@ Klay). The work is bringing every surface onto it:
   user before building.
 - **AI workflow** — paused; due for a rework. Don't touch AI files
   (`supabase/functions/chat/`, `src/lib/{aiClient,pillAgentLoop,toolExecutor}.js`,
-  `QuickAddBar.jsx`, chat UI) except in passing. The old write-up is in git
+  the ask path in `components/board/composer/useAgentRun.js`, chat UI)
+  except in passing. The old write-up is in git
   history (CLAUDE.md before this change).
 - **Klay remake** — runs in its own branch/worktree (`feat/klay-remake`).
 
@@ -102,7 +103,10 @@ src/
 │   ├── projectSync.js              # Supabase reads/writes for projects (returns { ok, data })
 │   ├── contextFiles.js             # Context-file upload/list/delete: `context-files` bucket + `context_files` rows, 30 MB cap
 │   ├── projectStats.js             # Derived numbers for a project card (pure; boards, cards, members)
-│   └── chatPlaceCrumbs.js          # Chat page breadcrumb by place: [project /] board / title, plus the way back for board chats
+│   ├── chatPlaceCrumbs.js          # Chat page breadcrumb by place: [project /] board / title, plus the way back for board chats
+│   ├── composerParse.js            # Board composer parsing: dates, #labels, list splitting, card-vs-ask guess (pure)
+│   ├── composerTools.js, composerEntities.js   # Composer tool catalog (built-in + user `/` tools) and `@` mention ranges (pure)
+│   └── composerPreview.js, boardSnapshot.js, composerHint.js   # Live-preview matcher, run snapshot (for Undo), smart hint (pure)
 ├── store/                          # Zustand stores
 │   ├── authStore.js                # User, session, profile
 │   ├── boardStore.js               # Boards, columns, cards + realtime subscriptions
@@ -115,7 +119,9 @@ src/
 │   ├── noteStore.js                # Private notes — no UI; kept because toolExecutor + notes table use it
 │   ├── notificationStore.js        # In-app notifications
 │   ├── templateStore.js            # Board/card templates
-│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins
+│   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins, composer `userTools` / `composerScope` / `composerMode`
+│   ├── cardSelection.js            # Selected cards on the open board (composer selection menu, right-click menu)
+│   ├── composerMarks.js, composerContext.js   # Card marks (preview / working / answer) and the `@`-mentioned / dropped context cards
 │   └── selectors.js                # Cross-store derived selectors
 ├── components/
 │   ├── ui/                         # Design-system primitives — see Design System → Primitives
@@ -133,6 +139,7 @@ src/
 │   ├── workspace/                  # Workspace switcher, settings, member list
 │   ├── layout/                     # AppLayout, Sidebar, Header, OfflineBanner; sidebarSelection.js (the one selected sidebar row)
 │   ├── board/                      # Board, columns, cards, detail panel, modals; BoardPanel (board-as-project panel) + BoardChatPeek
+│   │   └── composer/               # Docked board composer — bar + quick-add, `/` tools menu and slash forms, `@` mentions, context chips and the + menu, agent runs (Stop, answer line, Undo), live preview, voice; `use*` hooks hold the logic
 │   ├── projects/                   # ProjectCard, ProjectBoardCard, ContextRows (instructions + files), CreateProjectModal
 │   ├── settings/                   # Settings modal: shell (SettingsModal) + panes (General = Profile + Preferences, Account = sessions/sign-out/danger zone, Privacy = data protection + export, Billing = plan) + SettingsRedirect
 │   ├── marketing/                   # Public marketing shell: MarketingLayout (nav/footer/head meta), FaqItem, PlanGrid, CompareTable
@@ -256,7 +263,7 @@ rules they encoded live on in this file and the components themselves.)
 ### Other shared helpers
 
 - `src/utils/formatting.js` — `LABEL_BG`, `LABEL_BG_QUIET`, `PRIORITY_DOT`, `AVATAR_COLORS` exported as Tailwind class strings (not components). Use these instead of hand-coding label/priority colors.
-- `src/utils/toast.js` — `showToast.{success|error|delete|archive|restore|info|warn|overdue}`. Powered by `react-hot-toast`. Configured globally as `<Toaster position="top-center">` in `App.jsx`. Style (claude.ai, 2026-12-09): one neutral card for every kind — `--surface-popover`, 1px `--border-default`, `--shadow-overlay`, 12px radius, 14px sans, 420px. Meaning lives only in the icon's colour: `--text-danger` (error, delete — delete carries Undo), `--text-warning` (warn, overdue, offline), `--text-primary` otherwise. **Never roll your own toast — always import this helper.** `showToast.offline(msg)` returns a persistent (duration ∞) toast with a pulse dot for connectivity state; pair with `showToast.dismiss(id)`. Persistent errors use `InlineNotice`; one field's error uses `FieldError`. Full rules: DESIGN.md §6.
+- `src/utils/toast.js` — `showToast.{success|error|delete|archive|restore|info|warn|overdue|undoable}`. Powered by `react-hot-toast`. Configured globally as `<Toaster position="top-center">` in `App.jsx`. Style (claude.ai, 2026-12-09): one neutral card for every kind — `--surface-popover`, 1px `--border-default`, `--shadow-overlay`, 12px radius, 14px sans, 420px. Meaning lives only in the icon's colour: `--text-danger` (error, delete — delete carries Undo), `--text-warning` (warn, overdue, offline), `--text-primary` otherwise. **Never roll your own toast — always import this helper.** `showToast.undoable(msg, onUndo)` is the receipt with an Undo action (composer runs). `showToast.offline(msg)` returns a persistent (duration ∞) toast with a pulse dot for connectivity state; pair with `showToast.dismiss(id)`. Persistent errors use `InlineNotice`; one field's error uses `FieldError`. Full rules: DESIGN.md §6.
 - `src/utils/cn.js` — `cn(...classes)`: joins class names (strings, falsy, arrays) through `tailwind-merge`, taught Kolumn's @theme (text roles, radius steps, `h-control*`/`bar`, shadows, easings), so a caller's `py-0` really replaces a primitive's `py-16` and `text-body` + `text-[var(--text-primary)]` both survive. Every `ui/` primitive merges `className` with it; its scale lists must match `@theme` exactly (`cnThemeSync.test.js` fails otherwise).
 - `src/hooks/useKeyboardShortcuts.js`, `src/hooks/useAppData.js`, `src/hooks/useBoardDnd.js` — extracted hooks. Prefer these over reinventing.
 
@@ -267,7 +274,7 @@ without a deliberate reason discussed with the user.
 
 - **Icons: Phosphor only.** `@phosphor-icons/react` is canonical. `IconContext` in `App.jsx` sets `ICON_DEFAULTS` (regular weight, 20px; `src/constants/icons.js`); 20 in buttons, menu items and the settings nav, 16 for other in-row icons, never muted/faint as an icon colour (DESIGN.md §5, `iconRules.test.js`). `DynamicIcon` has a `LEGACY_ICON_REMAP` table that translates old lucide-style names persisted in DB rows — leave it in place, do not extend it.
 - **Visual rules (color meanings, buttons, inputs, modals, toasts, radius, shadows) live in [DESIGN.md](DESIGN.md).** Summary: tokens only, neutrals = Claude structure with Kolumn warmth (opaque surfaces, translucent text/borders/fills), ink = affirmative on primary buttons only, blue = focus/link, red = destructive, copper = failure, honey = warning, lime = success state (never a button), mauve-cream = selected/current (never converges with blue focus); radius follows the DESIGN.md Tokens → Radius table (6/8/10/12/16/20/24, which mirror claude.ai, plus the owner-kept 9.6 `rounded-auth`, 14 `rounded-menu`, 18 `rounded-bubble` and 32 `rounded-panel`, each allowed only where that table says).
-- **Motion: tokens + `transform`/`opacity` only (2026-07-28 motion pass).** Durations/easings live as `--dur-*`/`--ease-*` tokens in `@theme`; JS deferred-unmount timers mirror them via `src/constants/motion.js` (`OVERLAY_EXIT_MS`/`MODAL_EXIT_MS`) — keep the pair in sync. `Modal` animates via `data-state`/`data-animated` (opt out with `animated={false}` for bespoke animation, e.g. QuickAddBar's pill-bounce). Reduced motion is two-trigger: OS `prefers-reduced-motion` + the Settings → Accessibility `motion` preference stamped as `data-motion` on `<html>` (`src/utils/motion.js`); every new keyframe/animation class must be added to BOTH selector lists in index.css's reduced-motion guard, and JS-driven animation (sprite loops, dnd drop) must consult `useReducedMotion()`.
+- **Motion: tokens + `transform`/`opacity` only (2026-07-28 motion pass).** Durations/easings live as `--dur-*`/`--ease-*` tokens in `@theme`; JS deferred-unmount timers mirror them via `src/constants/motion.js` (`OVERLAY_EXIT_MS`/`MODAL_EXIT_MS`) — keep the pair in sync. `Modal` animates via `data-state`/`data-animated` (opt out with `animated={false}` for bespoke animation, e.g. IconPicker's phone sheet). Reduced motion is two-trigger: OS `prefers-reduced-motion` + the Settings → Accessibility `motion` preference stamped as `data-motion` on `<html>` (`src/utils/motion.js`); every new keyframe/animation class must be added to BOTH selector lists in index.css's reduced-motion guard, and JS-driven animation (sprite loops, dnd drop) must consult `useReducedMotion()`.
 - **Card field names are snake_case** (DB columns). See Key Data Shapes.
 - **Workspace icon vocabulary.** The workspace dropdown uses a tight three-icon typology — re-use it for any future workspace-adjacent surface so the visual language stays consistent:
   - `CubeFocus` (weight=regular) → aggregate / "all workspaces" view (the `null` sentinel, default)
@@ -393,6 +400,6 @@ full schema — treat it as the source of truth.
 
 - Tailwind v4 uses `@theme {}` blocks in CSS — there is no `tailwind.config.js`.
 - `lucide-react` was removed; `@phosphor-icons/react` is the only icon library. Legacy lucide names persisted in DB are remapped at render time by `DynamicIcon`.
-- `settingsStore` is the only store that persists locally (sidebar, theme, font, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
+- `settingsStore` is the only store that persists locally (sidebar, theme, font, composer `userTools` / `composerScope` / `composerMode`, `pins` — an ordered `[{ kind: 'project'|'board', id }]` that replaced `favoriteBoards`). All other state lives in Supabase. Theme is `'system' | 'light' | 'dark'`; a persisted legacy `'default'` value migrates to `'light'`.
 - Realtime is wired but uses last-write-wins; expect transient flicker on simultaneous edits.
 - Sentry + PostHog are wired in production; check `src/utils/logger.js` before adding ad-hoc `console.error`.

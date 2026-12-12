@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, afterEach } from 'vitest'
+import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest'
 import { useState } from 'react'
 import { render, screen, cleanup, fireEvent, act, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -143,6 +143,36 @@ function SubHarness({ onPick = () => {} }) {
     </Menu>
   )
 }
+
+describe('Menu.Sub — vertical clamp', () => {
+  const rect = (top) => ({ top, bottom: top + 32, left: 10, right: 210, width: 200, height: 32, x: 10, y: top, toJSON() {} })
+  const open = async (rowTop, panelHeight) => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => rect(rowTop))
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(panelHeight)
+    render(<SubHarness />)
+    await userEvent.click(screen.getByRole('menuitem', { name: /Move to/ }))
+    return document.querySelector('[data-submenu-panel]')
+  }
+  afterEach(() => vi.restoreAllMocks())
+
+  test('stays aligned to the row (6px up) when it fits', async () => {
+    const panel = await open(200, 100)
+    expect(panel.style.top).toBe('194px')
+  })
+
+  test('a panel taller than the viewport scrolls inside a viewport-high cap', async () => {
+    const panel = await open(300, window.innerHeight + 400)
+    expect(panel.style.maxHeight).toBe('calc(100vh - 12px)')
+    expect(panel.style.overflowY).toBe('auto')
+    expect(panel.style.top).toBe('6px')
+  })
+
+  test('shifts up so its bottom stays inside the viewport near the bottom edge', async () => {
+    const panel = await open(window.innerHeight - 40, 300)
+    expect(parseFloat(panel.style.top) + 300).toBeLessThanOrEqual(window.innerHeight - 6)
+    expect(parseFloat(panel.style.top)).toBeLessThan(window.innerHeight - 40 - 6)
+  })
+})
 
 describe('Menu.Sub', () => {
   const subTrigger = () => screen.getByRole('menuitem', { name: /Move to/ })
@@ -680,5 +710,129 @@ describe('Menu keyboard', () => {
     screen.getByRole('button', { name: 'A' }).focus()
     fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'A' }))
+  })
+})
+
+// A touch phone: every Menu is a bottom sheet (Popover), and a Menu.Sub in
+// it drills in instead of opening a side panel.
+describe('Menu.Sub — inside a phone bottom sheet', () => {
+  const realMatchMedia = window.matchMedia
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query.includes('pointer: coarse') || query.includes('max-width'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+  })
+  afterEach(() => { window.matchMedia = realMatchMedia })
+
+  const onPick = vi.fn()
+  const panel = (
+    <>
+      <Menu.Label>2 cards</Menu.Label>
+      <Menu.Sub label="Set due date">
+        <Menu.Item onSelect={onPick}>Today</Menu.Item>
+        <Menu.Item onSelect={() => {}}>Tomorrow</Menu.Item>
+      </Menu.Sub>
+      <Menu.Item onSelect={() => {}}>Clear selection</Menu.Item>
+    </>
+  )
+  const sheet = () => document.querySelector('[data-sheet]')
+  const visible = (el) => !el.closest('[hidden]')
+  const back = () => screen.queryByRole('menuitem', { name: /^Back/ })
+
+  test('tapping a Sub row shows its items under a back row and hides the parent rows', () => {
+    render(<MenuHarness panel={panel} />)
+    expect(sheet()).not.toBeNull()
+    const row = screen.getByRole('menuitem', { name: 'Set due date' })
+    fireEvent.click(row)
+    expect(back()).toHaveTextContent('Set due date')
+    expect(document.activeElement).toBe(back())
+    expect(visible(screen.getByRole('menuitem', { name: 'Today' }))).toBe(true)
+    expect(visible(screen.getByText('Clear selection'))).toBe(false)
+    expect(visible(row)).toBe(false)
+    // Inside the sheet: no portalled, fixed-position side panel.
+    expect(document.querySelector('[data-submenu-panel]')).toBeNull()
+    expect(sheet().contains(screen.getByRole('menuitem', { name: 'Today' }))).toBe(true)
+  })
+
+  test('the back row restores the parent list and focuses the Sub row', () => {
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    fireEvent.click(back())
+    expect(back()).toBeNull()
+    expect(screen.queryByText('Today')).toBeNull()
+    const row = screen.getByRole('menuitem', { name: 'Set due date' })
+    expect(visible(row)).toBe(true)
+    expect(document.activeElement).toBe(row)
+  })
+
+  test('Escape and ← go back one level; a second Escape closes the menu', () => {
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    expect(screen.queryByText('Today')).toBeNull()
+    expect(sheet()).not.toHaveAttribute('inert')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowLeft' })
+    expect(screen.queryByText('Today')).toBeNull()
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    expect(sheet()).toHaveAttribute('inert')
+  })
+
+  test('↑↓ move among the drilled rows only', () => {
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Today' }))
+    fireEvent.keyDown(document.activeElement, { key: 'End' })
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Tomorrow' }))
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(back())
+  })
+
+  test('closing resets the drill: a quick reopen shows the parent list', () => {
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    const trigger = screen.getByRole('button', { name: 'Trigger' })
+    fireEvent.click(trigger) // close
+    fireEvent.click(trigger) // reopen, inside the exit animation
+    expect(back()).toBeNull()
+    expect(screen.queryByText('Today')).toBeNull()
+    expect(visible(screen.getByRole('menuitem', { name: 'Set due date' }))).toBe(true)
+  })
+
+  test('leaving sheet mode while drilled clears the drill; Escape then closes', () => {
+    const listeners = new Set()
+    let phone = true
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      get matches() { return phone && (query.includes('pointer: coarse') || query.includes('max-width')) },
+      media: query,
+      addEventListener: (_, fn) => listeners.add({ fn, query }),
+      removeEventListener: () => {},
+    }))
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    expect(back()).not.toBeNull()
+    act(() => {
+      phone = false
+      for (const l of listeners) l.fn({ matches: false })
+    })
+    expect(sheet()).toBeNull()
+    expect(back()).toBeNull()
+    const row = screen.getByRole('menuitem', { name: 'Set due date' })
+    expect(visible(row)).toBe(true)
+    row.focus()
+    fireEvent.keyDown(row, { key: 'Escape' })
+    expect(screen.getByRole('menu')).toHaveAttribute('inert')
+  })
+
+  test('picking a drilled item runs it', () => {
+    onPick.mockClear()
+    render(<MenuHarness panel={panel} />)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set due date' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Today' }))
+    expect(onPick).toHaveBeenCalledTimes(1)
   })
 })

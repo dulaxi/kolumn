@@ -150,7 +150,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 |---|---|---|
 | **6** | `rounded-md` | Chips, badges, tags, key chips, segmented-control thumb, checkboxes, the chat bubble's bottom-right tail (`rounded-br-md`), the landing transcript highlight |
 | **8** | `rounded-lg` | **Every `Button` size** (icon buttons too); inputs, menu items |
-| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner; QuickAdd preview |
+| **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
 | **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers (`Popover`/`Menu`, workspace dropdown, label autocomplete) — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
 | **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone |
@@ -223,6 +223,8 @@ Meanings (which hue says what): §1.
 | `--btn-primary-hover` / `-active` | `#3D3D39` / bg + 18% black | `#D6D2CC` / bg + 18% black | Primary button hover / pressed |
 | `--text-accent` | `#1757AC` | `#6AABF1` | Links and upsell text |
 | `--fill-accent`, `--border-focus` | `#257DE0` | `#257DE0` | Focus, accent fills |
+| `--border-mark` | `var(--border-focus)` | `var(--border-focus)` | Composer preview/working/answer rings on cards and the bar's drop outline. Focus blue — decided (owner, 2026-12-12); see §6 The board composer |
+| `--label-blue-bg-active` | `--label-blue-bg` + 8% `--ink` | same | The composer's blue command chip, pressed (owner, 2026-12-12) |
 | `--text-danger` | `#A42528` | `#F49090` | Destructive and invalid-field text |
 | `--text-warning` | `#895902` | `#E49C06` | Warning, overdue, offline |
 | `--color-mauve-cream` | `#F0E8EB` | `#2E2832` | Selected / current |
@@ -242,7 +244,6 @@ fill or border; use `--ink` / `--ink-soft`.
 | `--shadow-overlay` | `0 8px 24px` ink .12 + `0 2px 6px` .08 | `0 8px 24px` black .32 + `0 2px 6px` .20 | Menus, popovers, toasts |
 | `--overlay-ring` | inset 1px ink .08 | inset 1px white .05 | Edge of every floating surface (no outline) |
 | `--overlay-backdrop` | black .40 | black .40 | Dim behind a modal or sheet; no blur |
-| `--overlay-scrim-soft` | black .10 | black .10 | QuickAdd's lighter dim only: the cards being typed land on the board behind it (owner pick 3, 2026-12-10) |
 | `--chat-input-shadow` | `0 4px 20px` black .035 + 1px `--border-default` | same | Every composer, never changes on hover or focus |
 | `--focus-halo` | `0 0 6px 1px` blue .12 | same | Soft glow beside a focus edge |
 | `--focus-halo-danger` | `0 0 6px 1px` `#A42528` .22 | `0 0 6px 1px` `#F49090` .22 | Halo on an invalid field |
@@ -503,7 +504,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
   - *Small things on the scale:* colour swatches and skeleton lines are
     6px (`rounded-md`), list-row hovers 8px. Raised surfaces use
     `--shadow-raised` (a hard-coded shadow only matched light mode).
-    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). The one exception is QuickAdd's composer, which dims 10% with `--overlay-scrim-soft` so the board it writes to stays readable (owner pick 3).
+    Every backdrop is `--overlay-backdrop` (40%, 2026-12-10): Modal, the phone Popover sheet, the icon-picker sheet and the board-loading fallback (pick 42). There is no exception: the docked board composer (2026-12-11) dims nothing, so QuickAdd's 10% `--overlay-scrim-soft` (owner pick 3) went with it.
   - *Who's on a board:* a quiet `TOOLBAR_BTN` "N here" with a 16px Users
     icon; the names are in an ordinary menu ("On this board now"), each
     with a 20px avatar in their picked colour (hash colour otherwise).
@@ -630,8 +631,7 @@ Anything else is drift.
 - **Modals:** 40% black backdrop, `--overlay-backdrop` (both themes; pick
   24, 2026-12-10, was 50%), **no backdrop blur**. `Modal`, the phone
   `Popover` sheet, `IconPicker`'s sheet and BoardsPage's loading fallback
-  all use it (pick 42); no `bg-black/*` backdrop remains (QuickAdd's 10%
-  scrim is the parked AI file's).
+  all use it (pick 42); no `bg-black/*` backdrop remains.
 - **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
   the control's edge (offset 0) plus `--focus-halo` (2026-12-09; was 2px, 4px
   off). `Input` focus is a
@@ -716,6 +716,11 @@ Anything else is drift.
     for every menu: full width, 14px top corners, grab handle, 50% black
     scrim, 40px / 15px rows; in on the drawer curve, out in 200ms
     (`SHEET_EXIT_MS`).
+    A submenu inside a sheet drills in: the sheet shows its items under a
+    ‹ back row (decided, owner, 2026-12-12). The back row is a 40px sheet
+    row with a 20px `CaretLeft` and the Sub's label; it, Escape or ← go
+    back and refocus the Sub's row. No side panel, portal or fixed
+    position in a sheet (`Menu.Sub` reads Popover's `SheetDrill`).
 - **The board on phones** (decided 2026-12-07, `/sandbox/board-mobile`, all B):
   - **One row of header:** 24px title, then 28px icon buttons (filter,
     search, …) with no fill or shadow until active, and Share as the last,
@@ -1294,6 +1299,91 @@ records in `docs/design-mockups/error-style-decisions*.html` are history.
 (claude.ai's sit top-right, 56px down, 16px in) and the field keeps its
 message line.
 
+### The board composer (2026-12-11)
+
+- *Tokens in the bar:* a typed command, date or label is blue; an
+  `@`-mentioned card is mauve-cream; a person or section is a neutral
+  fill. Each is a `box-shadow` pill with no padding, so the highlight
+  mirror's glyphs stay exactly under the textarea's.
+- *Card marks:* a previewed card gets a dashed ring, a working card a
+  solid ring and fades, an answer card a solid ring. All use
+  `--border-mark` and layer on top of the mauve selected fill.
+  *Decided (owner, 2026-12-12):* `--border-mark` is focus blue, and every
+  mark is 2px, inset 2px — the card focus ring's width and inset
+  (`CardVisual` `MARK_CLASSES`). So an answer card and a keyboard-focused
+  card look alike, by choice.
+- *Receipt:* a run that changed the board ends in `showToast.undoable`,
+  the receipt toast with an Undo action.
+- *Drop target — decided (owner, 2026-12-11):* while a card is dragged
+  over the bar, the bar drops its composer shadow and shows a dashed
+  `--border-mark` outline over a `--label-blue-bg` wash. An approved
+  exception, for the composer bar only: §4's "composers never change"
+  and "dashed = ghost / empty slot", and §7's "Not adopted: the
+  drop-target ring", still hold everywhere else. The outline is 2px, like
+  the card marks (owner, 2026-12-12).
+- *Command face — decided (owner, 2026-12-11):* a command is blue mono
+  (JetBrains Mono, `--text-accent`) everywhere outside the field: the
+  `CMD_TOKEN` chip (13px) in the command form, the smart hint and the
+  working line, and the `CmdMark` on Tools / slash-panel rows.
+  The `/word` typed in the bar stays in the field's sans 15px, because the
+  highlight mirror must share the textarea's metrics to keep its glyphs
+  under the caret.
+- *Scope and Mode pickers — decided (owner, 2026-12-11):* the bar keeps a
+  Scope picker (what Kolumn may change: this board / selected cards / all
+  boards) and a Mode picker (Auto / Ask first).
+  *Look — decided (owner, 2026-12-12):* Scope, Mode and the selection's
+  "N cards" are ghost `sm` Buttons with a 16px `CaretDown` at 60% (the
+  `FilterPill` caret), not `FilterPill` itself — claude.ai's own row under
+  its composer is plain text with a caret ("Project ⌄ / Opus ⌄"), and
+  FilterPill's filled chip would outweigh it.
+  *Phone row — decided (owner, 2026-12-12):* under 640px (`useIsMobile`)
+  the row can't fit "N cards" beside the Scope picker, so while the board
+  has a selection "N cards" takes the Scope picker's place (Scope comes
+  back when the selection clears), and Tools is icon-only (named "Tools").
+  640px and up is unchanged.
+- *Touch selection — decided (owner, 2026-12-12):* on a touch screen
+  (`pointer: coarse`, any width) holding a card and lifting it in place
+  opens the card menu; while the board has a selection, a tap toggles a
+  card instead of opening it.
+- *Send and Stop — decided (owner, 2026-12-12):* Send is a ghost ↵
+  (`ArrowElbowDownLeft`); it stays quiet until there is a card to add,
+  when it becomes the primary +. Stop is primary with a filled square. An
+  approved exception to the chat composer's primary ↑ Send, which keeps
+  its look.
+- *Hint command chip — decided (owner, 2026-12-12):* the smart hint's
+  blue `CMD_TOKEN` chip is a button that underlines on hover; pressed, it
+  keeps the underline and fills with `--label-blue-bg-active`.
+- *Floating lists — decided (owner, 2026-12-12):* the slash and `@` lists
+  above the bar are floating menus: `PANEL` is Menu's surface
+  (`--surface-popover`, `shadow-[var(--overlay-ring),var(--shadow-overlay)]`,
+  14px). The slash list is 380px from the bar's left edge (the Tools
+  menu's width); the `@` list is 320px.
+- *Command-form blanks:* an unchosen blank rests on `--fill-secondary`,
+  hovers to `-hover` and is `-active` while its list is open (the opaque
+  raised hover rule).
+- *Small dialogs:* the connector notice and Rename card are simple
+  dialogs (400px, 14px body); Create a tool, with three fields, is 448px.
+- *Deleting a saved tool:* the row's trash turns `--text-danger` on hover;
+  deleting shows `showToast.undoable('Deleted /cmd')`, whose Undo puts the
+  tool back where it was, and focus moves to the next row.
+- *Phone chips:* on phones the context chips stay on one line: the first
+  chip plus a +N chip that opens the rest (decided, owner, 2026-12-12).
+  Under 640px (`useIsMobile`); the +N chip wears the chips' own look and
+  is named "N more cards"; its menu (a sheet on a touch phone) lists the
+  rest, each row removing its card or file. 640px and up is unchanged.
+- *Touch hints:* keyboard hints (⌘J, ⌘ click, the slash footer) are
+  hidden on touch screens (decided, owner, 2026-12-12), read as
+  `pointer: coarse`.
+- *Tooltips:* every icon-only composer button has a Tooltip naming it, as
+  claude.ai's composer does (decided, owner, 2026-12-12): +, @, mic, Send,
+  Add card, Stop, voice cancel / keep, Tools when icon-only, a saved
+  tool's trash. The text is the button's `aria-label`. `Tooltip` never
+  shows from a touch tap and stays down while a popup trigger
+  (`aria-haspopup`) has its popup open.
+- *Card menu placement:* opened at the pointer, the card menu stays
+  on-screen: Popover's portal path flips it above the pointer near the
+  bottom, and its x is clamped 6px inside the right edge.
+
 ---
 
 ## 7. Motion
@@ -1349,6 +1439,8 @@ message line.
     survives.
   - Not adopted: `font-synthesis: none` (no Inter italic is loaded — it
     would erase every italic), the drop-target ring, always-on scrollbars.
+    Exception — decided (owner, 2026-12-11): the board composer bar's
+    dashed drop target (§6 The board composer), that bar only.
 
 ---
 
@@ -1359,6 +1451,11 @@ Short version: 12×14 grid shown at 24×28, three-quarter view facing right,
 black reserved for eyes, whole-pixel positions only, short reactions with
 long pauses. Klay appears only in empty states that carry the product's
 story, never on every list, and is never named in marketing copy.
+
+- *Board composer — decided (owner, 2026-12-11):* Klay taps (`tap`,
+  `px={1}`) in the board composer bar while a run works, beside the
+  `LetterWave` status. An approved exception to "empty states only", for
+  that bar only.
 
 ---
 
@@ -1688,10 +1785,14 @@ page types below).
   - **Landing motion** is settled (2026-12-12, marketing pass): its UI
     motion is on tokens, and what stays allow-listed (`LandingPage`,
     `HeroAnimation`, the caret blink in `index.css`) is illustration timing
-    by owner pick — §9 "Landing illustration timings". QuickAddBar's motion is allow-listed (AI, parked: `duration-300`,
-    `duration-200` and its two arbitrary `pill-bounce` animations);
-    tokenise with the AI rework. The rest of the motion outside `ui/` is
+    by owner pick — §9 "Landing illustration timings". The rest of the
+    motion outside `ui/` is
     on named tokens since 2026-12-10 (Tokens → Motion).
+  - **The composer's voice waveform is art, like the landing's audio
+    bars** (`composer/VoiceInput.jsx`, 2026-12-12): its per-bar heights,
+    durations and delays stay in the `style` object (they are computed
+    per bar, so the guard's literal scan doesn't see them). Not a
+    pattern for UI motion.
   - **Px breakpoints sort before Tailwind's rem ones.** `nav-tablet` /
     `nav-desktop` are declared in px (834 / 1104), Tailwind's `sm` … `2xl`
     in rem, and Tailwind v4 emits the px media queries first. So on the

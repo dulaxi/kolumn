@@ -31,11 +31,14 @@ const SHRINK_IN = {
   transition: { duration: EXPAND_MS / 1000, ease: EASE_DECELERATE },
 }
 
-// Floats over the board's right edge, from the board's top to just above the
-// fixed composer (QuickAddBar: 48px tall, 24px off the bottom on lg). The
-// board keeps its full width underneath.
+// Floats over the board's right edge, from the board's top to 6px above the
+// docked board composer (composer/BoardComposer, in flow under the board).
+// The composer grows with its text, so BoardView publishes its block's live
+// height on the board area as --composer-h. Until it lands, the fallbacks
+// keep the panel's earlier fixed ends (bottom-26 / lg:bottom-28).
 const SHELL =
-  'absolute right-4 top-0 bottom-24 z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-xl ' +
+  'absolute right-4 top-0 bottom-[calc(var(--composer-h,98px)+6px)] lg:bottom-[calc(var(--composer-h,106px)+6px)] ' +
+  'z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-xl ' +
   'bg-[var(--surface-popover)] shadow-[var(--overlay-ring),var(--shadow-overlay)]'
 
 // "Also uses the project's instructions and 3 files." Empty clauses drop out;
