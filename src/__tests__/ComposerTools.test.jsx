@@ -1,0 +1,181 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, fireEvent, cleanup, act, within } from '@testing-library/react'
+
+vi.mock('../lib/pillAgentLoop', () => ({ runPillLoop: vi.fn() }))
+vi.mock('../utils/toast', () => ({
+  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}))
+
+import BoardComposer from '../components/board/composer/BoardComposer'
+import { runPillLoop } from '../lib/pillAgentLoop'
+import { useBoardStore } from '../store/boardStore'
+import { useAuthStore } from '../store/authStore'
+import { useCardSelection } from '../store/cardSelection'
+import { useSettingsStore, migrateSettingsState } from '../store/settingsStore'
+
+const bar = () => screen.getByRole('textbox', { name: 'Board composer' })
+const type = (text) => fireEvent.change(bar(), { target: { value: text } })
+const key = (el, k, extra = {}) => fireEvent.keyDown(el, { key: k, ...extra })
+
+beforeEach(() => {
+  runPillLoop.mockReset()
+  runPillLoop.mockResolvedValue({ finalText: 'Done', rows: [] })
+  useAuthStore.setState({ markOnboardingStep: vi.fn() })
+  useCardSelection.setState({ boardId: null, ids: [] })
+  useSettingsStore.setState({ userTools: [] })
+  useBoardStore.setState({
+    boards: { b1: { id: 'b1', name: 'Launch' } },
+    columns: {
+      todo: { id: 'todo', board_id: 'b1', title: 'To do', position: 0 },
+      done: { id: 'done', board_id: 'b1', title: 'Done', position: 1 },
+    },
+    cards: { c1: { id: 'c1', board_id: 'b1', title: 'Write brief' } },
+    labels: {},
+  })
+})
+afterEach(cleanup)
+
+const openTools = () => fireEvent.click(screen.getByRole('button', { name: /Tools/ }))
+
+describe('Tools menu', () => {
+  it('lists the catalog groups with their commands', () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    for (const g of ['Organize', 'Plan', 'Report']) expect(screen.getByText(g)).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Sort cards/ })).toHaveTextContent('/sort')
+    expect(screen.queryByText('Your tools')).toBeNull()
+  })
+
+  it('a tool with blanks opens the form; changing the field then Enter runs it', async () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    const form = screen.getByRole('group', { name: /Sort cards command/ })
+    expect(within(form).getByText('/sort')).toBeInTheDocument()
+    expect(within(form).getByText('To do')).toBeInTheDocument()
+    expect(within(form).getByText('by')).toBeInTheDocument()
+    fireEvent.click(within(form).getByRole('button', { name: /Due date/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Priority' }))
+    await act(async () => { key(form, 'Enter') })
+    expect(runPillLoop).toHaveBeenCalledTimes(1)
+    expect(runPillLoop.mock.calls[0][0].text).toContain('by priority')
+    expect(runPillLoop.mock.calls[0][0].text).toContain('"To do"')
+  })
+
+  it('Escape and Backspace leave command mode', () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    key(screen.getByRole('group'), 'Escape')
+    expect(screen.queryByRole('group')).toBeNull()
+    expect(bar()).toBeInTheDocument()
+  })
+
+  it('a card blank has no default: Enter does nothing until a card is chosen', async () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Break down a card/ }))
+    const form = screen.getByRole('group')
+    await act(async () => { key(form, 'Enter') })
+    expect(runPillLoop).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Write brief' }))
+    await act(async () => { key(screen.getByRole('group'), 'Enter') })
+    expect(runPillLoop.mock.calls[0][0].text).toContain('"Write brief"')
+  })
+
+  it('a tool without blanks puts its command in the bar as a blue token', async () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Triage overdue/ }))
+    expect(bar().value).toBe('/triage ')
+    expect(document.querySelector('[data-token="command"]')).toHaveTextContent('/triage')
+    await act(async () => { key(bar(), 'Enter') })
+    expect(runPillLoop.mock.calls[0][0].text).toContain('Triage overdue cards')
+  })
+
+  it('Backspace after the token removes all of it', () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Triage overdue/ }))
+    bar().setSelectionRange(8, 8)
+    key(bar(), 'Backspace')
+    expect(bar().value).toBe('')
+  })
+})
+
+describe('slash commands', () => {
+  it('/tr filters to Triage first; Enter puts /triage in the bar', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('/tr')
+    const list = screen.getByRole('listbox', { name: 'Tools' })
+    const rows = within(list).getAllByRole('option')
+    expect(rows[0]).toHaveTextContent('Triage overdue')
+    expect(rows[0]).toHaveAttribute('aria-selected', 'true')
+    expect(document.querySelector('[data-token="command"]')).toHaveTextContent('/tr')
+    key(bar(), 'Enter')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(bar().value).toBe('/triage ')
+    expect(runPillLoop).not.toHaveBeenCalled()
+  })
+
+  it('arrows move, Tab fills in, Escape closes only the list', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('/')
+    key(bar(), 'ArrowDown')
+    expect(within(screen.getByRole('listbox')).getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true')
+    key(bar(), 'Escape')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(bar().value).toBe('/')
+    type('/sor')
+    key(bar(), 'Tab')
+    expect(screen.getByRole('group', { name: /Sort cards command/ })).toBeInTheDocument()
+  })
+
+  it('opens only while no other overlay is', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('/s')
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+    openTools()
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+})
+
+describe('your own tools', () => {
+  const create = () => {
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Create a tool/ }))
+  }
+
+  it('saves to the settings store and lists under Your tools', () => {
+    render(<BoardComposer boardId="b1" />)
+    create()
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Monday kickoff' } })
+    fireEvent.change(screen.getByLabelText('Command'), { target: { value: 'Kick Off!' } })
+    expect(screen.getByLabelText('Command').value).toBe('/kickoff')
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'Pull the week together' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(useSettingsStore.getState().userTools).toEqual([
+      { cmd: '/kickoff', label: 'Monday kickoff', hint: 'Pull the week together', icon: 'ChatCircleText', blanks: [], prompt: 'Pull the week together' },
+    ])
+    openTools()
+    expect(screen.getByText('Your tools')).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Monday kickoff/ })).toHaveTextContent('/kickoff')
+  })
+
+  it('a taken command shows the field error and blocks Save', () => {
+    render(<BoardComposer boardId="b1" />)
+    create()
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Mine' } })
+    fireEvent.change(screen.getByLabelText('Command'), { target: { value: 'sort' } })
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'x' } })
+    expect(screen.getByText('That command is already taken')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  })
+})
+
+describe('settings migration', () => {
+  it('gives old persisted state userTools: []', () => {
+    expect(migrateSettingsState({ theme: 'dark', pins: [] }, 3).userTools).toEqual([])
+    expect(migrateSettingsState({ userTools: [{ cmd: '/a' }] }, 3).userTools).toEqual([{ cmd: '/a' }])
+  })
+})

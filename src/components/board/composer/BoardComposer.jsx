@@ -1,12 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { ArrowElbowDownLeft, ClockCounterClockwise, NotePencil, Plus } from '@phosphor-icons/react'
 import { COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
 import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
+import { applyEdit } from '../../../lib/composerEntities'
+import { buildPrompt, findTools } from '../../../lib/composerTools'
 import { runPillLoop } from '../../../lib/pillAgentLoop'
 import { useBoardStore } from '../../../store/boardStore'
 import { useAuthStore } from '../../../store/authStore'
 import { useSelectedCardIds } from '../../../store/cardSelection'
+import { useSettingsStore } from '../../../store/settingsStore'
 import { selectBoardLabels } from '../../../store/selectors'
 import { isMacPlatform, useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts'
 import { showToast } from '../../../utils/toast'
@@ -18,38 +21,19 @@ import Textarea from '../../ui/Textarea'
 import Menu from '../../ui/Menu'
 import LetterWave from '../../ui/LetterWave'
 import ComposerHighlight from './ComposerHighlight'
+import ToolsMenu from './ToolsMenu'
+import SlashPanel from './SlashPanel'
+import CommandForm from './CommandForm'
+import CreateToolDialog from './CreateToolDialog'
+import useComposerTools from './useComposerTools'
+import useComposerKeys from './useComposerKeys'
+import { recent, remember, highlightTokens, mergeTokens } from './composerBar'
 
 // The textarea and its highlight mirror wear exactly these classes, so the
 // blue tokens sit under the right glyphs.
 const FIELD = cn(COMPOSER_TEXT, 'block max-h-40 overflow-y-auto whitespace-pre-wrap break-words')
 
-// What was sent this session, newest first. Not persisted on purpose.
-const RECENT_MAX = 10
-const recent = []
-function remember(text) {
-  const at = recent.indexOf(text)
-  if (at !== -1) recent.splice(at, 1)
-  recent.unshift(text)
-  recent.length = Math.min(recent.length, RECENT_MAX)
-}
-
 const NO_TOKENS = []
-
-// Blue tokens for the whole text. Several cards (lines or a comma list) are
-// parsed part by part, so each part's own date lights up.
-function highlightTokens(text) {
-  if (splitQuickAdd(text).length < 2) return parseQuickAdd(text, new Date()).tokens
-  const sep = text.includes('\n') ? '\n' : ','
-  const out = []
-  let offset = 0
-  for (const seg of text.split(sep)) {
-    for (const t of parseQuickAdd(seg, new Date()).tokens) {
-      out.push({ ...t, start: t.start + offset, end: t.end + offset })
-    }
-    offset += seg.length + 1
-  }
-  return out
-}
 
 const flip = (intent) => (intent === 'ask' ? 'card' : 'ask')
 
@@ -60,11 +44,15 @@ const flip = (intent) => (intent === 'ask' ? 'card' : 'ask')
  */
 export default function BoardComposer({ boardId, onOpenInstructions, selectionSlot = null }) {
   const [text, setText] = useState('')
+  const [entities, setEntities] = useState([])
   const [override, setOverride] = useState(null)
   const [running, setRunning] = useState(false)
   const [focused, setFocused] = useState(false)
-  const [recentOpen, setRecentOpen] = useState(false)
-  const [plusOpen, setPlusOpen] = useState(false)
+  // The one open composer overlay: 'recent' | 'plus' | 'tools' (the slash
+  // list is derived from the text and yields to any of these).
+  const [overlay, setOverlay] = useState(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const caretRef = useRef(null)
   const runningRef = useRef(false)
   const inputRef = useRef(null)
   const mirrorRef = useRef(null)
@@ -72,8 +60,10 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
   const boardName = useBoardStore((s) => s.boards[boardId]?.name)
   const columns = useBoardStore((s) => s.columns)
+  const cards = useBoardStore((s) => s.cards)
   const boardLabels = useBoardStore(selectBoardLabels(boardId))
   const selectedIds = useSelectedCardIds(boardId)
+  const userTools = useSettingsStore((s) => s.userTools)
 
   const firstColumn = useMemo(() => {
     let first = null
@@ -84,18 +74,46 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     return first
   }, [columns, boardId])
 
+  const columnTitles = useMemo(
+    () => Object.values(columns).filter((c) => c.board_id === boardId).sort((a, b) => a.position - b.position).map((c) => c.title),
+    [columns, boardId],
+  )
+  const cardTitles = useMemo(
+    () => Object.values(cards).filter((c) => c.board_id === boardId).map((c) => c.title).sort((a, b) => a.localeCompare(b)),
+    [cards, boardId],
+  )
+
+  const focusBar = useCallback(() => inputRef.current?.focus(), [])
+  // Writes the bar; `caret` (optional) is where the cursor lands after render.
+  const setBar = (nextText, nextEntities, caret) => {
+    setText(nextText)
+    setEntities(nextEntities)
+    setOverride(null)
+    tools.edited()
+    if (caret != null) caretRef.current = caret
+  }
+  const tools = useComposerTools({
+    text, entities, setBar, overlay, userTools, firstTitle: firstColumn?.title, focusBar,
+  })
+  const { command, slash } = tools
+  const openOverlay = (name) => (o) => setOverlay((cur) => (o ? name : cur === name ? null : cur))
+
   const empty = !text.trim()
-  const intent = override ?? guessIntent(text)
+  const commandEntity = entities.find((e) => e.kind === 'command')
+  const intent = override ?? (commandEntity ? 'ask' : guessIntent(text))
 
   const labelText = (label) => boardLabels.find((l) => l.text.toLowerCase() === label)?.text ?? label
 
   const parts = useMemo(() => (empty ? [] : splitQuickAdd(text)), [text, empty])
   const single = parts.length === 1 ? parseQuickAdd(parts[0], new Date()) : null
 
-  const tokens = useMemo(
-    () => (!empty && intent === 'card' ? highlightTokens(text) : NO_TOKENS),
-    [text, empty, intent],
-  )
+  const tokens = useMemo(() => {
+    // The /word being typed in the slash list is blue; otherwise dates and
+    // labels (card intent) plus any command or mention entities.
+    if (slash.open) return [{ start: 0, end: text.length, kind: 'command' }]
+    const parsed = !empty && intent === 'card' ? highlightTokens(text) : NO_TOKENS
+    return entities.length ? mergeTokens(parsed, entities) : parsed
+  }, [text, empty, intent, entities, slash.open])
   const highlighting = tokens.length > 0 && !running
 
   let hint = null
@@ -113,7 +131,14 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     if (mirrorRef.current && inputRef.current) mirrorRef.current.scrollTop = inputRef.current.scrollTop
   }
   // Also after each render: the mirror mounts, and the text grows, mid-scroll.
-  useLayoutEffect(syncScroll)
+  // A pending caret (after a token was inserted or removed) lands here too.
+  useLayoutEffect(() => {
+    if (caretRef.current != null && inputRef.current) {
+      inputRef.current.setSelectionRange(caretRef.current, caretRef.current)
+      caretRef.current = null
+    }
+    syncScroll()
+  })
 
   const shortcuts = useMemo(() => [{
     key: 'j',
@@ -127,8 +152,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
   // A keyboard-opened recent list starts on its first row.
   useEffect(() => {
-    if (recentOpen) recentRef.current?.querySelector('[data-menu-item]')?.focus()
-  }, [recentOpen])
+    if (overlay === 'recent') recentRef.current?.querySelector('[data-menu-item]')?.focus()
+  }, [overlay])
 
   const addCards = async (value) => {
     if (!firstColumn) {
@@ -150,8 +175,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
       showToast.success(added === 1 ? `Added to ${firstColumn.title}` : `Added ${added} cards to ${firstColumn.title}`)
     }
     remember(value)
-    setText(failed.join('\n'))
-    setOverride(null)
+    setBar(failed.join('\n'), [])
   }
 
   // The old quick-add pill's call, unchanged; its answer comes back as a
@@ -160,10 +184,9 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     runningRef.current = true
     setRunning(true)
     remember(value)
-    setText('')
-    setOverride(null)
-    const { cards } = useBoardStore.getState()
-    const titles = selectedIds.map((id) => `"${cards[id]?.title ?? ''}"`)
+    setBar('', [])
+    const byId = useBoardStore.getState().cards
+    const titles = selectedIds.map((id) => `"${byId[id]?.title ?? ''}"`)
     const sent = titles.length ? `About these cards: ${titles.join(', ')}. ${value}` : value
     try {
       const today = new Intl.DateTimeFormat('en-CA', {
@@ -193,37 +216,41 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     inputRef.current?.focus()
   }
 
+  const runCommand = () => {
+    if (!command || runningRef.current) return
+    const { tool, values } = command
+    if (tool.blanks.some((b) => !values[b.key])) return
+    tools.leave()
+    ask(buildPrompt({ tool, values, text, entities }))
+  }
+
   const submit = (flipped = false) => {
+    if (command) return runCommand()
     const value = text.trim()
     if (!value || runningRef.current) return
+    const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
+    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities }))
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)
     if (chosen === 'ask') ask(value)
     else addCards(value)
   }
 
-  const onKeyDown = (e) => {
-    // Enter that confirms an IME composition (Japanese, Chinese…) is the
-    // input method's, not a send.
-    if (e.nativeEvent.isComposing || e.keyCode === 229) return
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      submit(e.metaKey || e.ctrlKey)
-    } else if (e.key === 'ArrowUp' && !text && recent.length && !running) {
-      e.preventDefault()
-      setRecentOpen(true)
-    }
-  }
+  const onKeyDown = useComposerKeys({
+    text, entities, running, hasRecent: recent.length > 0, setBar,
+    slashKeys: tools.slashKeys, submit, openRecent: () => setOverlay('recent'),
+  })
 
   const onChange = (e) => {
+    setEntities(applyEdit(text, e.target.value, entities))
     setText(e.target.value)
     setOverride(null)
+    tools.edited()
   }
 
   const pick = (value) => {
-    setRecentOpen(false)
-    setText(value)
-    setOverride(null)
+    setOverlay(null)
+    setBar(value, [])
     inputRef.current?.focus()
   }
 
@@ -241,8 +268,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
         {/* The recent list hangs off the bar's top-left corner. */}
         <div ref={recentRef} className="absolute left-0 top-0">
           <Menu
-            open={recentOpen}
-            onOpenChange={(o) => { if (!o) { setRecentOpen(false); inputRef.current?.focus() } }}
+            open={overlay === 'recent'}
+            onOpenChange={(o) => { if (!o) { setOverlay(null); inputRef.current?.focus() } }}
             placement="top-start"
             panelClassName="w-[380px]"
             panel={recent.map((r) => (
@@ -255,16 +282,31 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           </Menu>
         </div>
 
+        {slash.open && (
+          <SlashPanel items={slash.items} active={slash.active} onPick={(t) => tools.pick(t, true)} onHover={slash.setActive} />
+        )}
+
         <div className="flex items-end gap-2 py-px">
           <div className="relative flex-1 min-w-0">
-            {highlighting && <ComposerHighlight ref={mirrorRef} text={text} tokens={tokens} className={FIELD} />}
-            {running && (
+            {command && (
+              <CommandForm
+                tool={command.tool}
+                values={command.values}
+                columns={columnTitles}
+                cards={cardTitles}
+                onChange={tools.setValue}
+                onLeave={tools.leave}
+                onRun={runCommand}
+              />
+            )}
+            {!command && highlighting && <ComposerHighlight ref={mirrorRef} text={text} tokens={tokens} className={FIELD} />}
+            {!command && running && (
               <div aria-hidden="true" className={cn(FIELD, 'absolute inset-0 pointer-events-none text-[var(--text-muted)]')}>
                 <LetterWave text="Working" />
               </div>
             )}
             {/* Bare Textarea grows with the text; FIELD caps it at max-h-40. */}
-            <Textarea
+            {!command && <Textarea
               ref={inputRef}
               variant="bare"
               autoGrow
@@ -280,16 +322,16 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               className={cn(FIELD, 'relative', highlighting && 'text-transparent caret-[var(--text-primary)]')}
-            />
+            />}
           </div>
 
-          {showKeyHint && (
+          {showKeyHint && !command && (
             <span aria-hidden="true" className="flex items-center gap-1 h-control shrink-0">
               <Kbd>{isMacPlatform() ? '⌘' : 'Ctrl'}</Kbd>
               <Kbd>J</Kbd>
             </span>
           )}
-          {!empty && intent === 'card' && !running ? (
+          {!command && !empty && intent === 'card' && !running ? (
             <Button size="icon-sm" aria-label="Add card" onClick={() => submit()} className="shrink-0">
               <Plus size={20} />
             </Button>
@@ -298,7 +340,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               variant="ghost"
               size="icon-sm"
               aria-label="Send"
-              disabled={empty || running}
+              disabled={command ? command.tool.blanks.some((b) => !command.values[b.key]) : empty || running}
               onClick={() => submit()}
               className="shrink-0"
             >
@@ -310,14 +352,14 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
       <div className="flex items-center gap-1 mt-1.5 min-w-0">
         <Menu
-          open={plusOpen}
-          onOpenChange={setPlusOpen}
+          open={overlay === 'plus'}
+          onOpenChange={openOverlay('plus')}
           placement="top-start"
           panel={
             <Menu.Item
               icon={<NotePencil />}
               description="How Kolumn should work on this board"
-              onSelect={() => { setPlusOpen(false); onOpenInstructions?.() }}
+              onSelect={() => { setOverlay(null); onOpenInstructions?.() }}
             >
               Board instructions
             </Menu.Item>
@@ -328,17 +370,25 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
             size="icon-sm"
             aria-label="Add to the board"
             aria-haspopup="menu"
-            aria-expanded={plusOpen}
-            onClick={() => setPlusOpen((o) => !o)}
+            aria-expanded={overlay === 'plus'}
+            onClick={() => openOverlay('plus')(overlay !== 'plus')}
           >
             <Plus size={20} />
           </Button>
         </Menu>
+        <ToolsMenu
+          open={overlay === 'tools'}
+          onOpenChange={openOverlay('tools')}
+          userTools={userTools}
+          onPick={(t) => { setOverlay(null); tools.pick(t, false) }}
+          onCreate={() => { setOverlay(null); setCreateOpen(true) }}
+        />
         {selectionSlot}
         {hint && (
           <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{hint}</span>
         )}
       </div>
+      <CreateToolDialog open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
   )
 }

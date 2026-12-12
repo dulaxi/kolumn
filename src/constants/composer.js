@@ -16,3 +16,12 @@ export const COMPOSER_BAR =
 // (--text-faint; pick 31, 2026-12-10).
 export const COMPOSER_TEXT =
   'w-full resize-none bg-transparent text-prose leading-[21px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none min-h-[1.5rem] max-h-96 pl-1.5 pt-1'
+
+// The composer's tool looks. Blue = a command Kolumn understood (the link and
+// focus hue); the neutral fill is a blank you can still change.
+export const CMD_TOKEN =
+  'h-6 px-1.5 rounded-md bg-[var(--label-blue-bg)] text-[var(--text-accent)] font-mono text-footnote inline-flex items-center'
+export const PLAIN_TOKEN =
+  'h-6 px-1.5 rounded-md bg-[var(--fill-secondary)] text-[var(--text-primary)] text-body inline-flex items-center gap-1'
+// A panel that hangs above the bar (the slash list).
+export const PANEL = 'rounded-menu bg-[var(--surface-card)] shadow-[var(--chat-input-shadow)]'
