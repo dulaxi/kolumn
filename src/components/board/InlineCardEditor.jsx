@@ -10,6 +10,7 @@ import { useCardEditState } from '../../hooks/useCardEditState'
 import { useBoardMembers } from '../../hooks/useBoardMemberNames'
 import { PRIORITY_OPTIONS } from '../../constants/colors'
 import CalendarPicker from '../ui/Calendar'
+import { focusAfterRemove } from '../../utils/focusAfterRemove'
 import { formatDueDateLabel, dueDateOutlineClass, parseDueDate } from '../../utils/dateUtils'
 import { CARD_CHIP, TOUCH_SHOW } from '../../constants/buttonStyles'
 import AssigneePicker from './cardDetail/AssigneePicker'
@@ -295,11 +296,15 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
           {displayedLabels.length > 0 && (
             <div className="flex items-center gap-1.5 text-caption text-[var(--text-secondary)] flex-wrap">
             {displayedLabels.map((d) => (
-              <span key={d.key} className="relative inline-flex items-center group/label">
+              <span key={d.key} data-row="" className="relative inline-flex items-center group/label">
                 <span className="text-[var(--text-secondary)] lowercase">/{d.text}</span>
                 <button
                   type="button"
-                  onClick={() => {
+                  data-row-remove=""
+                  onClick={(e) => {
+                    // Focus goes to the next label's remove, else the
+                    // Label chip, not <body> (audit A22).
+                    focusAfterRemove(e.currentTarget, { fallback: () => labelBtnRef.current })
                     if (isExistingCard) removeLabelFromCard(resolvedId, d.persistedId)
                     else setPendingLabels(pendingLabels.filter((_, i) => i !== d.pendingIdx))
                   }}

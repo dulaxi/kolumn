@@ -120,3 +120,31 @@ describe('Sidebar section heading', () => {
     expect(toggle.closest('[role="button"]')).toBeNull()
   })
 })
+
+// Audit A22: a confirmed board delete hands focus to the next board row,
+// not <body>.
+describe('Sidebar board delete focus', () => {
+  it('focuses the next board after confirming', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const { act } = await import('@testing-library/react')
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', name: 'Alpha', icon: 'kanban', owner_id: 'u1', workspace_id: null },
+        b2: { id: 'b2', name: 'Beta', icon: 'kanban', owner_id: 'u1', workspace_id: null },
+      },
+      deleteBoard: (id) => useBoardStore.setState((s) => {
+        const boards = { ...s.boards }
+        delete boards[id]
+        return { boards }
+      }),
+    })
+    useSettingsStore.setState({ boardSort: 'name', boardShow: 'all' })
+    renderAt('/chat')
+    screen.getByRole('button', { name: 'Delete board Alpha' }).focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard('{Enter}') // the dialog's Delete has focus
+    await act(() => new Promise((r) => requestAnimationFrame(r)))
+    expect(screen.queryByRole('button', { name: 'Alpha' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Beta' })).toHaveFocus()
+  })
+})

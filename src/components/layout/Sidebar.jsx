@@ -33,6 +33,7 @@ const SECTION_ICON_BTN = SIDEBAR_ICON_BTN
 import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
+import { nextFocusTarget } from '../../utils/focusAfterRemove'
 import { ICON_BTN, SIDEBAR_ICON_BTN, ROW_OPEN_RING } from '../../constants/buttonStyles'
 
 function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, menu }) {
@@ -206,6 +207,10 @@ export default function Sidebar() {
   const [renamingBoardId, setRenamingBoardId] = useState(null)
   const [renameValue, setRenameValue] = useState('')
   const [confirmDeleteBoardId, setConfirmDeleteBoardId] = useState(null)
+  // Where focus goes once a confirmed delete removes the row (audit A22):
+  // the next board, else the previous, else the section's toggle. Picked on
+  // the delete click, used on confirm.
+  const deleteFocusRef = useRef(null)
   const [confirmLeaveBoardId, setConfirmLeaveBoardId] = useState(null)
 
   // "Boards" section = personal boards only (owned by me, not tied to a workspace).
@@ -363,7 +368,13 @@ export default function Sidebar() {
     leavable,
     onSelect: handleSelectBoard,
     onUpdateIcon: updateBoardIcon,
-    onDelete: (id) => setConfirmDeleteBoardId(id),
+    onDelete: (id, control) => {
+      deleteFocusRef.current = nextFocusTarget(control, {
+        match: '[data-row-open]',
+        fallback: () => control?.closest('[data-row]')?.parentElement?.previousElementSibling?.querySelector('[data-row-open]'),
+      })
+      setConfirmDeleteBoardId(id)
+    },
     onLeave: (id) => setConfirmLeaveBoardId(id),
     iconPickerOpen: iconPickerBoardId === board.id,
     onToggleIconPicker: (id) => setIconPickerBoardId(id ?? null),
@@ -607,8 +618,12 @@ export default function Sidebar() {
           onConfirm={() => {
             deleteBoard(confirmDeleteBoardId)
             setConfirmDeleteBoardId(null)
+            // After the dialog unmounts (and #root stops being inert).
+            const target = deleteFocusRef.current
+            deleteFocusRef.current = null
+            if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
           }}
-          onCancel={() => setConfirmDeleteBoardId(null)}
+          onCancel={() => { deleteFocusRef.current = null; setConfirmDeleteBoardId(null) }}
         />
       )}
 

@@ -60,6 +60,7 @@ export default function SidebarBoardItem({
     // The row draws the button's focus ring on its own edge (FOCUS_OUTLINE),
     // like the board card does for its open button.
     <div
+      data-row=""
       onClick={() => onSelect?.(board.id)}
       className={`${SIDEBAR_ROW} justify-between pl-2 pr-1 group cursor-pointer relative ${ROW_OPEN_RING} ${
         active ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_REST
@@ -182,7 +183,7 @@ export default function SidebarBoardItem({
               type="button"
               aria-label={`Delete board ${board.name}`}
               className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL} transition-opacity`}
-              onClick={(e) => { e.stopPropagation(); onDelete?.(board.id) }}
+              onClick={(e) => { e.stopPropagation(); onDelete?.(board.id, e.currentTarget) }}
             >
               <Trash size={16} />
             </button>

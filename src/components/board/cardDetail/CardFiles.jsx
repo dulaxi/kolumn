@@ -1,6 +1,7 @@
 import { X } from '@phosphor-icons/react'
 import { showToast } from '../../../utils/toast'
 import { TOUCH_SHOW } from '../../../constants/buttonStyles'
+import { focusAfterRemove } from '../../../utils/focusAfterRemove'
 
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`
@@ -22,6 +23,9 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
 
   const handleDelete = async (e, fileId, storagePath) => {
     e.stopPropagation()
+    // Focus goes to the next file's delete button, not <body> (A22).
+    const btn = e.currentTarget
+    focusAfterRemove(btn, { fallback: () => btn.closest('[role="dialog"]') })
     try {
       await deleteAttachment(cardId, fileId, storagePath)
     } catch {
@@ -39,7 +43,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
         {attachmentItems.map((file) => {
           const ext = (file.file_name || '').split('.').pop()?.toLowerCase() || 'file'
           return (
-            <li key={file.id} className="relative group/file">
+            <li key={file.id} data-row="" className="relative group/file">
               <button
                 type="button"
                 onClick={() => openFile(file.storage_path)}
@@ -69,6 +73,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
               </button>
               <button
                 type="button"
+                data-row-remove=""
                 onClick={(e) => handleDelete(e, file.id, file.storage_path)}
                 aria-label={`Delete ${file.file_name}`}
                 className={`absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-danger)] hover:bg-[var(--surface-raised)] opacity-0 group-hover/file:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} transition-[color,background-color,opacity]`}

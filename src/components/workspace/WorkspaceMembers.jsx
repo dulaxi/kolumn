@@ -4,6 +4,7 @@ import Skeleton from '../ui/Skeleton'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import SettingsSection from '../settings/SettingsSection'
+import { focusAfterRemove } from '../../utils/focusAfterRemove'
 
 // Settings-row vocabulary (DESIGN.md §4, round 2): no box, rows 12px above
 // and below with a --border-subtle hairline between them, 14px name over a
@@ -39,7 +40,7 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
               const bg = m.color || getAvatarColor(m.display_name || 'User')
               const textColor = getAvatarTextColor(bg)
               return (
-                <li key={m.user_id} className={ROW}>
+                <li key={m.user_id} data-row="" className={ROW}>
                   <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${bg} ${textColor}`}>
                     {m.icon ? (
                       <DynamicIcon name={m.icon} className="w-4 h-4" />
@@ -63,7 +64,12 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                   {isOwner && m.role !== 'owner' && (
                     <button
                       type="button"
-                      onClick={() => onRemove(m.user_id)}
+                      data-row-remove=""
+                      onClick={(e) => {
+                        // Focus goes to the next member's remove, not <body> (A22).
+                        focusAfterRemove(e.currentTarget, { fallback: () => document.getElementById('main') })
+                        onRemove(m.user_id)
+                      }}
                       aria-label={`Remove ${m.display_name}`}
                       className={ROW_ICON_BTN}
                     >
