@@ -94,18 +94,18 @@ export const PRIORITY_OPTIONS = [
 // `token` references the theme-aware CSS variable (`--profile-N`); use
 // resolveProfileColor() below to map any stored value to a {bgClass, fgClass}.
 export const PROFILE_COLORS = [
-  { value: 'bg-[#C2D64A]', hex: '#C2D64A', token: '--profile-1' },
-  { value: 'bg-[#A8BA32]', hex: '#A8BA32', token: '--profile-2' },
-  { value: 'bg-[#D4A843]', hex: '#D4A843', token: '--profile-3' },
-  { value: 'bg-[#C27A4A]', hex: '#C27A4A', token: '--profile-4' },
-  { value: 'bg-[#A8969E]', hex: '#A8969E', token: '--profile-5' },
-  { value: 'bg-[#8B7355]', hex: '#8B7355', token: '--profile-6' },
-  { value: 'bg-[#7A5C44]', hex: '#7A5C44', token: '--profile-7' },
-  { value: 'bg-[#E0DBD5]', hex: '#E0DBD5', token: '--profile-8' },
-  { value: 'bg-[#E8E2DB]', hex: '#E8E2DB', token: '--profile-9' },
-  { value: 'bg-[#8E8E89]', hex: '#8E8E89', token: '--profile-10' },
-  { value: 'bg-[#5C5C57]', hex: '#5C5C57', token: '--profile-11' },
-  { value: 'bg-[#1B1B18]', hex: '#1B1B18', token: '--profile-12' },
+  { value: 'bg-[#C2D64A]', hex: '#C2D64A', token: '--profile-1', name: 'Lime' },
+  { value: 'bg-[#A8BA32]', hex: '#A8BA32', token: '--profile-2', name: 'Olive' },
+  { value: 'bg-[#D4A843]', hex: '#D4A843', token: '--profile-3', name: 'Honey' },
+  { value: 'bg-[#C27A4A]', hex: '#C27A4A', token: '--profile-4', name: 'Copper' },
+  { value: 'bg-[#A8969E]', hex: '#A8969E', token: '--profile-5', name: 'Mauve' },
+  { value: 'bg-[#8B7355]', hex: '#8B7355', token: '--profile-6', name: 'Walnut' },
+  { value: 'bg-[#7A5C44]', hex: '#7A5C44', token: '--profile-7', name: 'Bark' },
+  { value: 'bg-[#E0DBD5]', hex: '#E0DBD5', token: '--profile-8', name: 'Sand' },
+  { value: 'bg-[#E8E2DB]', hex: '#E8E2DB', token: '--profile-9', name: 'Cream' },
+  { value: 'bg-[#8E8E89]', hex: '#8E8E89', token: '--profile-10', name: 'Stone' },
+  { value: 'bg-[#5C5C57]', hex: '#5C5C57', token: '--profile-11', name: 'Charcoal' },
+  { value: 'bg-[#1B1B18]', hex: '#1B1B18', token: '--profile-12', name: 'Ink' },
 ]
 
 const PROFILE_VALUE_TO_TOKEN = new Map(PROFILE_COLORS.map((p) => [p.value, p.token]))

@@ -12,7 +12,7 @@ import { PRIORITY_OPTIONS } from '../../constants/colors'
 import CalendarPicker from '../ui/Calendar'
 import { focusAfterRemove } from '../../utils/focusAfterRemove'
 import { formatDueDateLabel, dueDateOutlineClass, parseDueDate } from '../../utils/dateUtils'
-import { CARD_CHIP, TOUCH_SHOW } from '../../constants/buttonStyles'
+import { CARD_CHIP, TOUCH_SHOW, NAMED_REVEAL_MOTION } from '../../constants/buttonStyles'
 import AssigneePicker from './cardDetail/AssigneePicker'
 import LabelAutocomplete from './LabelAutocomplete'
 import PriorityMenu from './PriorityMenu'
@@ -309,7 +309,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                     else setPendingLabels(pendingLabels.filter((_, i) => i !== d.pendingIdx))
                   }}
                   aria-label={`Remove label ${d.text}`}
-                  className={`ml-0.5 opacity-0 group-hover/label:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} text-[var(--text-secondary)] hover:text-[var(--text-danger)] transition-opacity`}
+                  className={`ml-0.5 opacity-0 group-hover/label:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} text-[var(--text-secondary)] hover:text-[var(--text-danger)] ${NAMED_REVEAL_MOTION}`}
                 >
                   <X data-icon-exempt="tick" className="w-2.5 h-2.5" />
                 </button>

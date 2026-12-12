@@ -87,7 +87,7 @@ describe('ProfileSection', () => {
     useAuthStore.setState({ profile: { display_name: 'D', nickname: '', icon: null, color: 'bg-[#D4A843]', tier: 'free' } })
     render(<ProfileSection />)
     expect(screen.getByRole('group', { name: 'Profile color' })).toBeTruthy()
-    const chosen = screen.getByRole('button', { name: 'Profile color #D4A843' })
+    const chosen = screen.getByRole('button', { name: 'Profile color Honey' })
     expect(chosen).toHaveAttribute('aria-pressed', 'true')
     expect(chosen.className).toContain('outline-[var(--ink)]')
     for (const b of screen.getAllByRole('button', { name: /^Profile color/ })) {

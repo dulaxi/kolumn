@@ -76,7 +76,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
                 data-row-remove=""
                 onClick={(e) => handleDelete(e, file.id, file.storage_path)}
                 aria-label={`Delete ${file.file_name}`}
-                className={`absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-danger)] hover:bg-[var(--surface-raised)] opacity-0 group-hover/file:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} transition-[color,background-color,opacity]`}
+                className={`absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-raised)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-danger)] hover:bg-[var(--surface-raised)] opacity-0 group-hover/file:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} transition-[color,background-color,opacity] duration-[var(--dur-hover)] ease-hover`}
               >
                 <X className="w-4 h-4" />
               </button>

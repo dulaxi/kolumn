@@ -131,7 +131,7 @@ export default function SessionsList() {
                       className={
                         openMenuId === s.id || revoking === s.id
                           ? ''
-                          : `${HOVER_REVEAL} transition-opacity`
+                          : HOVER_REVEAL
                       }
                     >
                       <DotsThreeVertical size={16} />

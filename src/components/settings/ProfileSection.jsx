@@ -12,7 +12,7 @@ import SettingsSection from './SettingsSection'
 import SettingsRow from './SettingsRow'
 
 
-const PROFILE_SWATCHES = PROFILE_COLORS.map((c) => ({ value: c.value, color: c.hex, label: `Profile color ${c.hex}` }))
+const PROFILE_SWATCHES = PROFILE_COLORS.map((c) => ({ value: c.value, color: c.hex, label: `Profile color ${c.name}` }))
 
 export default function ProfileSection() {
   const profile = useAuthStore((s) => s.profile)

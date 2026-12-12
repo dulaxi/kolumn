@@ -17,7 +17,7 @@ import ConfirmModal from './ConfirmModal'
 import { boardMenuRows } from './boardMenuRows'
 import { useSettingsStore } from '../../store/settingsStore'
 import { pinnedBoardIds } from '../../store/pins'
-import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
+import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL, ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 const BoardShareModal = lazy(() => import('./BoardShareModal'))
 const BoardDetailsModal = lazy(() => import('./BoardDetailsModal'))
@@ -271,11 +271,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                     else setShowFilters(false)
                   }}
                   aria-label={activeFilterCount > 0 ? 'Clear all filters' : 'Close filters'}
-                  className={`shrink-0 flex items-center justify-center size-7 rounded-lg hover:bg-[var(--fill-ghost-hover)] transition-colors ${
-                    activeFilterCount > 0
-                      ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-secondary)]'
-                  }`}
+                  className={ROW_ICON_BTN}
                 >
                   <X className="w-5 h-5" />
                 </button>

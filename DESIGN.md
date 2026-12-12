@@ -651,7 +651,10 @@ Anything else is drift.
   `outline-hidden` are skipped (their focus is drawn elsewhere). The board
   card's tab stop is its open button, which is also the keyboard drag
   handle (Space lifts, arrows move, Space / Enter drops, Escape cancels;
-  2026-12-12, audit A2/A3); the card draws its ring (below). **An own ring wins only for what it sets:**
+  2026-12-12, audit A2/A3); the card draws its ring (below). Sidebar board
+  rows and section headings do the same: the row draws its open button's
+  1px ring + halo on its own edge (`ROW_OPEN_RING`, `data-row-open`;
+  2026-12-12, audit A1/A26). **An own ring wins only for what it sets:**
   an outline-only `focus-visible:outline-…` ring still gets the fallback's
   `--focus-halo` box-shadow under it. So a ring of your own is outline +
   shadow (`focus-visible:shadow-[var(--focus-halo)]` or `shadow-none`), or

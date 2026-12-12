@@ -182,7 +182,7 @@ export default function SidebarBoardItem({
             <button
               type="button"
               aria-label={`Delete board ${board.name}`}
-              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL} transition-opacity`}
+              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL}`}
               onClick={(e) => { e.stopPropagation(); onDelete?.(board.id, e.currentTarget) }}
             >
               <Trash size={16} />
@@ -197,7 +197,7 @@ export default function SidebarBoardItem({
             <button
               type="button"
               aria-label={`Leave board ${board.name}`}
-              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL} transition-opacity`}
+              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL}`}
               onClick={(e) => { e.stopPropagation(); onLeave?.(board.id) }}
             >
               <SignOut size={16} />

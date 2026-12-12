@@ -84,7 +84,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
         }}
         aria-label="Remove item"
         // claude.ai's row button: a 24px box with a grey hover, not a bare glyph.
-        className={`${SIDEBAR_ICON_BTN} -my-1 -mr-1 opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} hover:!text-[var(--text-danger)] transition-opacity`}
+        className={`${SIDEBAR_ICON_BTN} -my-1 -mr-1 opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} hover:!text-[var(--text-danger)] transition-[color,background-color,opacity] duration-[var(--dur-hover)] ease-hover`}
       >
         <X size={16} />
       </button>

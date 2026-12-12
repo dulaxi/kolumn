@@ -72,8 +72,11 @@ export const ROW_OPEN_RING =
 // row is hovered or the control has keyboard focus — and always shown where
 // the pointer is a finger, which can't hover (owner, 2026-12-12; audit
 // DB1/DB2/DS1). TOUCH_SHOW alone is for reveals keyed to a named group.
+// Both carry the hover timing (--dur-hover), so callers add no transition.
 export const TOUCH_SHOW = '[@media(pointer:coarse)]:opacity-100'
-export const HOVER_REVEAL = `opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW}`
+const REVEAL_MOTION = 'transition-opacity duration-[var(--dur-hover)] ease-hover'
+export const HOVER_REVEAL = `opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} ${REVEAL_MOTION}`
+export const NAMED_REVEAL_MOTION = REVEAL_MOTION
 export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLINE}`
 export const ROW_ICON_BTN =
   `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] ${FOCUS_OUTLINE}`
