@@ -1,6 +1,6 @@
 # Board composer — design decisions
 
-Date: 2026-12-11. Status: **First build shipped on `feat/board-composer`** (see "First build" below; the rest stays parked). The owner settled the look and
+Date: 2026-12-11. Status: **Full front end shipped on `feat/board-composer`**. The owner settled the look and
 behaviour over four mockup rounds and asked to save the decisions without
 building them. Screenshots of every round are in
 [`2026-12-11-board-composer/`](2026-12-11-board-composer/). The live sandbox

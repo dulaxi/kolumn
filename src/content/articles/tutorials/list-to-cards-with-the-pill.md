@@ -40,7 +40,7 @@ The bar switches to “Ask Kolumn”. Press Enter and Kolumn does it on this boa
 
 ## Getting there fast
 
-Press ⌘J (Ctrl+J on Windows) to jump to the bar from anywhere on the board.
+Press ⌘J (Ctrl+J on Windows) to jump to the bar from anywhere on the board. Type `/` for tools like Create card or your own, and `@` to mention a card, person or section.
 
 ## Limits worth knowing
 

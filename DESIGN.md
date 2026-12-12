@@ -1278,6 +1278,18 @@ records in `docs/design-mockups/error-style-decisions*.html` are history.
 (claude.ai's sit top-right, 56px down, 16px in) and the field keeps its
 message line.
 
+### The board composer (2026-12-11)
+
+- *Tokens in the bar:* a typed command, date or label is blue; an
+  `@`-mentioned card is mauve-cream; a person or section is a neutral
+  fill. Each is a `box-shadow` pill with no padding, so the highlight
+  mirror's glyphs stay exactly under the textarea's.
+- *Card marks:* a previewed card gets a dashed ring, a working card a
+  solid ring and fades, an answer card a solid ring. All use
+  `--border-mark` and layer on top of the mauve selected fill.
+- *Receipt:* a run that changed the board ends in `showToast.undoable`,
+  the one toast with an Undo action.
+
 ---
 
 ## 7. Motion
