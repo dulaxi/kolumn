@@ -22,6 +22,7 @@ const ROLES = {
   footnote: ['13px', '18px'],
   body: ['14px', '20px'],
   prose: ['15px', '22px'],
+  composer: ['15px', '21px'],
   reading: ['16px', '24px'],
   heading: ['20px', '28px'],
   'page-title': ['24px', '32px'],

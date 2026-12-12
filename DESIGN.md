@@ -113,6 +113,7 @@ Class carries its own line height. Faces: `--font-sans` Inter Variable,
 | `text-footnote` | 13 / 18 | dense UI, tooltips, field errors |
 | `text-body` | 14 / 20 | default UI and body text |
 | `text-prose` | 15 / 22 | chat and long reading in the app |
+| `text-composer` | 15 / 21 | the board composer's line (claude.ai's 21px composer line): the `CMD_TOKEN` command chip (owner, 2026-12-12) |
 | `text-reading` | 16 / 24 | large controls, marketing small copy |
 | `text-heading` | 20 / 28 | section and dialog headings, error/404 titles |
 | `text-page-title` | 24 / 32 | page titles |
@@ -1360,10 +1361,13 @@ message line.
   and "dashed = ghost / empty slot", and §7's "Not adopted: the
   drop-target ring", still hold everywhere else. The outline is 2px, like
   the card marks (owner, 2026-12-12).
-- *Command face — decided (owner, 2026-12-11):* a command is blue mono
-  (JetBrains Mono, `--text-accent`) everywhere outside the field: the
-  `CMD_TOKEN` chip (13px) in the command form, the smart hint and the
-  working line, and the `CmdMark` on Tools / slash-panel rows.
+- *Command face — decided (owner, 2026-12-11):* a command is blue
+  (`--text-accent`) everywhere outside the field. The `CMD_TOKEN` chip in
+  the command form, the smart hint and the working line is the field's
+  own face (owner, option C, 2026-12-12; was 13px mono in a 24px box):
+  15px sans on the composer's 21px line (`text-composer`), 21px tall, 6px
+  side padding, 6px radius (`rounded-md`), `--label-blue-bg` fill. The
+  `CmdMark` on Tools / slash-panel rows stays mono.
   The `/word` typed in the bar stays in the field's sans 15px, because the
   highlight mirror must share the textarea's metrics to keep its glyphs
   under the caret.
