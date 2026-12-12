@@ -122,18 +122,29 @@ export const createBoardsSlice = (set, get) => ({
         cardLabelMap[cl.card_id] = next
       })
 
+      // A board picked while this fetch was in flight (a ?board= link applied
+      // by BoardsPage, a sidebar click, or an overlapping fetch's result) wins
+      // over the one resolved above — otherwise the late landing puts the
+      // restored board back. Its cards load below, since this set replaces
+      // the cards map with the restored board's.
+      const live = get().activeBoardId
+      const activeId = live && live !== restoredId && (live === '__all__' || boardMap[live])
+        ? live
+        : restoredId
+
       set({
         boards: boardMap,
         columns: columnMap,
         cards: cardMap,
         labels: labelMap,
         cardLabels: cardLabelMap,
-        activeBoardId: restoredId,
+        activeBoardId: activeId,
         loading: false,
         _loadedBoardCards: loaded,
         _allCardsLoaded: loadAll,
         error: fetchError ? { message: fetchError.message, action: 'fetchBoards' } : null,
       })
+      if (activeId !== restoredId) get().fetchBoardCards(activeId)
     } catch (err) {
       logError('fetchBoards failed:', err)
       if (!navigator.onLine) {
