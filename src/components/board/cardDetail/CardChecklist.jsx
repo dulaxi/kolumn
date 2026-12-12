@@ -41,6 +41,8 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
           ref={spanRef}
           contentEditable
           suppressContentEditableWarning
+          role="textbox"
+          aria-label="Checklist item"
           onKeyDown={(e) => {
             if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() }
             else if (e.key === 'Escape') {
@@ -57,7 +59,16 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
           className={textClasses}
         />
       ) : (
-        <span className={textClasses} onClick={() => setEditing(true)}>
+        // A named textbox and a tab stop: focusing it starts the edit, as a
+        // click does (audit A8/A9).
+        <span
+          role="textbox"
+          aria-label="Checklist item"
+          tabIndex={0}
+          onFocus={() => setEditing(true)}
+          className={textClasses}
+          onClick={() => setEditing(true)}
+        >
           {item.text}
         </span>
       )}

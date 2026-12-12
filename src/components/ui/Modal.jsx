@@ -70,10 +70,16 @@ export function unlockBodyScroll() {
   }
 }
 
+// Rendered tab stops only: a display:none control (the card dialog's
+// hidden file input) can't take focus, so as the "first" stop it left the
+// initial focus and the Tab trap on <body> — Tab did nothing in the dialog.
+// checkVisibility() is absent in jsdom; there everything counts as shown.
 function getFocusables(container) {
   if (!container) return []
   return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
-    (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
+    (el) => !el.hasAttribute('disabled')
+      && el.getAttribute('aria-hidden') !== 'true'
+      && (typeof el.checkVisibility !== 'function' || el.checkVisibility()),
   )
 }
 

@@ -84,3 +84,24 @@ describe('CardDetailPanel saving', () => {
     expect(title.textContent).toBe('Write brief')
   })
 })
+
+// Audit A8/A9: the title and description are named textboxes, and the
+// description (click-to-edit) is reachable from the keyboard: focusing it
+// starts the edit, as a click does.
+describe('CardDetailPanel editors from the keyboard', () => {
+  test('title and description are named textboxes', () => {
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.getByRole('textbox', { name: 'Task title' })).toHaveAttribute('contenteditable', 'true')
+    const desc = screen.getByRole('textbox', { name: 'Description' })
+    expect(desc).toHaveAttribute('tabindex', '0')
+    expect(desc).toHaveAttribute('aria-placeholder', 'Add a description…')
+  })
+
+  test('focusing the description starts editing it', () => {
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    act(() => { screen.getByRole('textbox', { name: 'Description' }).focus() })
+    const desc = screen.getByRole('textbox', { name: 'Description' })
+    expect(desc).toHaveAttribute('contenteditable', 'true')
+    expect(desc).toHaveFocus()
+  })
+})

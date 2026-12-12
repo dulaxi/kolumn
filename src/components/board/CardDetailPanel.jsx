@@ -369,6 +369,9 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             ref={titleRef}
             contentEditable
             suppressContentEditableWarning
+            role="textbox"
+            aria-label="Task title"
+            aria-multiline="false"
             onInput={(e) => setTitle(e.currentTarget.textContent || '')}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
             onBlur={(e) => {
@@ -514,12 +517,18 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             className={`sticky top-0 z-10 h-0 -mx-2 -mb-px border-t ${bodyEdges.top ? 'border-[var(--border-default)]' : 'border-transparent'}`}
           />
           {/* Description — same DOM element across view + edit modes so the
-              box never shifts on click; all three share one footprint. */}
+              box never shifts on click; all three share one footprint.
+              It is a named textbox in every state, and the view states are
+              tab stops that switch to editing when focused, so the keyboard
+              edits it the way a click does (audit A8/A9). */}
           {editingDescription ? (
             <div
               ref={descriptionRef}
               contentEditable
               suppressContentEditableWarning
+              role="textbox"
+              aria-label="Description"
+              aria-multiline="true"
               // Kept in state as it is typed (as the title is), so every save
               // path sees the live text.
               onInput={(e) => {
@@ -540,12 +549,29 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               className={`${DESC_TEXT} text-[var(--text-primary)] focus:outline-none`}
             />
           ) : description ? (
-            <div className={`${DESC_TEXT} text-[var(--text-primary)]`} onClick={() => setEditingDescription(true)}>
+            <div
+              role="textbox"
+              aria-label="Description"
+              aria-multiline="true"
+              tabIndex={0}
+              onFocus={() => setEditingDescription(true)}
+              className={`${DESC_TEXT} text-[var(--text-primary)]`}
+              onClick={() => setEditingDescription(true)}
+            >
               {description}
             </div>
           ) : (
-            <div className={`${DESC_TEXT} text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`} onClick={() => setEditingDescription(true)}>
-              Add a description…
+            <div
+              role="textbox"
+              aria-label="Description"
+              aria-multiline="true"
+              aria-placeholder="Add a description…"
+              tabIndex={0}
+              onFocus={() => setEditingDescription(true)}
+              className={`${DESC_TEXT} text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`}
+              onClick={() => setEditingDescription(true)}
+            >
+              <span aria-hidden="true">Add a description…</span>
             </div>
           )}
 

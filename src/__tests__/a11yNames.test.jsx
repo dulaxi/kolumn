@@ -33,3 +33,17 @@ describe('fields have accessible names (audit A7)', () => {
     expect(src(file)).toContain(label)
   })
 })
+
+// Audit A8/A9: a checklist item's text is a named textbox and a tab stop;
+// focusing it starts the edit, as a click does.
+describe('checklist item text from the keyboard', () => {
+  test('focus edits the item', async () => {
+    const { act } = await import('@testing-library/react')
+    render(<CardChecklist checklist={[{ id: 'i1', text: 'Draft', done: false }]} setChecklist={vi.fn()} scheduleSave={vi.fn()} />)
+    const item = screen.getByRole('textbox', { name: 'Checklist item' })
+    expect(item).toHaveAttribute('tabindex', '0')
+    act(() => { item.focus() })
+    const editing = screen.getByRole('textbox', { name: 'Checklist item' })
+    expect(editing).toHaveAttribute('contenteditable', 'true')
+  })
+})
