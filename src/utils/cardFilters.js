@@ -28,3 +28,17 @@ export function filterCards(cards, filters) {
     return true
   })
 }
+
+// How many of a board's cards a filter leaves (every column, every page of
+// a long column), the way Column applies it: label texts resolved from the
+// store's cardLabels / labels. For the filter change announcement (audit A19).
+export function countFilteredCards({ cards, columns, cardLabels = {}, labels = {} }, boardId, filters) {
+  const columnIds = new Set(Object.values(columns).filter((c) => c.board_id === boardId).map((c) => c.id))
+  const onBoard = Object.values(cards)
+    .filter((c) => columnIds.has(c.column_id) && !c.archived)
+    .map((c) => ({
+      ...c,
+      _labelTexts: [...(cardLabels[c.id] || new Set())].map((lid) => labels[lid]?.text).filter(Boolean),
+    }))
+  return filterCards(onBoard, filters).length
+}

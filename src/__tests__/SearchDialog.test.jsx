@@ -69,3 +69,59 @@ describe('SearchDialog', () => {
     expect(icon.className).not.toContain('text-muted')
   })
 })
+
+// Audit A4/A19: the field is a combobox over a listbox; ↑ ↓ move
+// aria-activedescendant (focus stays in the field) and the result count or
+// empty line is read out by the app's live region.
+describe('SearchDialog combobox', () => {
+  beforeEach(() => {
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', name: 'Launch plan', icon: 'rocket' },
+        b2: { id: 'b2', name: 'Hiring', icon: 'users' },
+      },
+      cards: {},
+      ensureAllCardsLoaded: () => {},
+    })
+  })
+
+  it('wires combobox, listbox and options', () => {
+    render(<MemoryRouter><SearchDialog open onClose={() => {}} /></MemoryRouter>)
+    const input = screen.getByRole('combobox', { name: 'Search boards and cards' })
+    const listbox = screen.getByRole('listbox', { name: 'Search results' })
+    expect(input).toHaveAttribute('aria-controls', listbox.id)
+    expect(input).toHaveAttribute('aria-expanded', 'true')
+    const options = screen.getAllByRole('option')
+    expect(options).toHaveLength(2)
+    expect(options[0]).toHaveAttribute('aria-selected', 'true')
+    expect(options[0]).toHaveAttribute('tabindex', '-1')
+    expect(input).toHaveAttribute('aria-activedescendant', options[0].id)
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    expect(input).toHaveAttribute('aria-activedescendant', options[1].id)
+    expect(options[1]).toHaveAttribute('aria-selected', 'true')
+    expect(options[0]).toHaveAttribute('aria-selected', 'false')
+  })
+
+  it('collapses with no results and announces the count and the empty line', async () => {
+    vi.useFakeTimers()
+    try {
+      render(<MemoryRouter><SearchDialog open onClose={() => {}} /></MemoryRouter>)
+      const region = () => document.getElementById('kolumn-announcer')
+      await vi.advanceTimersByTimeAsync(400)
+      expect(region()).toHaveAttribute('role', 'status')
+      expect(region()).toHaveAttribute('aria-live', 'polite')
+      expect(region().textContent).toBe('2 results')
+
+      const input = screen.getByRole('combobox')
+      fireEvent.change(input, { target: { value: 'zzz' } })
+      await vi.advanceTimersByTimeAsync(400)
+      expect(input).toHaveAttribute('aria-expanded', 'false')
+      expect(input).not.toHaveAttribute('aria-activedescendant')
+      expect(screen.queryByRole('listbox')).toBeNull()
+      expect(region().textContent).toBe('No results found')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

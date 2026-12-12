@@ -14,6 +14,7 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { useAuthStore } from '../../store/authStore'
 import { useAppTheme } from '../../hooks/useAppTheme'
 import { applyMotion } from '../../utils/motion'
+import { mountAnnouncer } from '../../utils/announce'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
 import { useAppData } from '../../hooks/useAppData'
@@ -58,6 +59,9 @@ export default function AppLayout() {
   useEffect(() => {
     applyMotion(motion)
   }, [motion])
+
+  // The app's polite live region, in place before its first message.
+  useEffect(() => { mountAnnouncer() }, [])
 
   useEffect(() => {
     document.documentElement.style.removeProperty('font-family')

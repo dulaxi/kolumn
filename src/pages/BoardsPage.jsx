@@ -18,6 +18,8 @@ import Spinner from '../components/ui/Spinner'
 import Tooltip from '../components/ui/Tooltip'
 import { PageHeader } from '../components/layout/headerSlot'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
+import { countFilteredCards } from '../utils/cardFilters'
+import { announce } from '../utils/announce'
 
 const CardDetailPanel = lazy(() => import('../components/board/CardDetailPanel'))
 
@@ -49,6 +51,19 @@ export default function BoardsPage() {
     setEditingCardId(null)
     setInlineCardId(null)
   }
+
+  // A filter change is read out with how many cards it leaves (audit A19):
+  // the board re-renders silently otherwise. Not on a board switch, whose
+  // reset above also changes the filters.
+  const filtersKey = JSON.stringify(filters)
+  const announcedFilters = useRef({ board: activeBoardId, key: filtersKey })
+  useEffect(() => {
+    const prev = announcedFilters.current
+    announcedFilters.current = { board: activeBoardId, key: filtersKey }
+    if (prev.board !== activeBoardId || prev.key === filtersKey || !isRealBoard) return
+    const n = countFilteredCards(useBoardStore.getState(), activeBoardId, JSON.parse(filtersKey))
+    announce(n === 1 ? '1 card shown' : `${n} cards shown`)
+  }, [filtersKey, activeBoardId, isRealBoard])
 
   // URL state: ?board=<id> picks the board, ?panel=1 opens the board panel,
   // ?chat=<id> (owned by BoardPanel) peeks at one of its chats.
