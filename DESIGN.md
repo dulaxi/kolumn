@@ -709,6 +709,11 @@ Anything else is drift.
     for every menu: full width, 14px top corners, grab handle, 50% black
     scrim, 40px / 15px rows; in on the drawer curve, out in 200ms
     (`SHEET_EXIT_MS`).
+    A submenu inside a sheet drills in: the sheet shows its items under a
+    ‹ back row (decided, owner, 2026-12-12). The back row is a 40px sheet
+    row with a 20px `CaretLeft` and the Sub's label; it, Escape or ← go
+    back and refocus the Sub's row. No side panel, portal or fixed
+    position in a sheet (`Menu.Sub` reads Popover's `SheetDrill`).
 - **The board on phones** (decided 2026-12-07, `/sandbox/board-mobile`, all B):
   - **One row of header:** 24px title, then 28px icon buttons (filter,
     search, …) with no fill or shadow until active, and Share as the last,
@@ -1346,6 +1351,22 @@ message line.
 - *Deleting a saved tool:* the row's trash turns `--text-danger` on hover;
   deleting shows `showToast.undoable('Deleted /cmd')`, whose Undo puts the
   tool back where it was, and focus moves to the next row.
+- *Phone chips:* on phones the context chips stay on one line: the first
+  chip plus a +N chip that opens the rest (decided, owner, 2026-12-12).
+  Under 640px (`useIsMobile`); the +N chip wears the chips' own look and
+  is named "N more cards"; its menu (a sheet on a touch phone) lists the
+  rest, each row removing its card or file. 640px and up is unchanged.
+- *Touch hints:* keyboard hints (⌘J, ⌘ click, the slash footer) are
+  hidden on touch screens (decided, owner, 2026-12-12), read as
+  `pointer: coarse`.
+- *Tooltips:* every icon-only composer button has a Tooltip naming it, as
+  claude.ai's composer does (decided, owner, 2026-12-12): +, @, mic, Send,
+  Add card, Stop, voice cancel / keep, Tools when icon-only, a saved
+  tool's trash. The text is the button's `aria-label`. `Tooltip` never
+  shows from a touch tap and stays down while its trigger is expanded.
+- *Card menu placement:* opened at the pointer, the card menu stays
+  on-screen: Popover's portal path flips it above the pointer near the
+  bottom, and its x is clamped 6px inside the right edge.
 
 ---
 
