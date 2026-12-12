@@ -12,7 +12,7 @@ Last reconciled: 2026-12-10.
 
 ## Building a new feature
 
-Five steps. The guards (`npm run test`) fail when one is skipped.
+Six steps. The guards (`npm run test`) fail when one of the first five is skipped.
 
 1. **Compose from `src/components/ui/`.** Never hand-roll a button, field,
    menu, dialog, row or tile. Find the part in **Reference → Components**.
@@ -39,6 +39,9 @@ Five steps. The guards (`npm run test`) fail when one is skipped.
    meant: `npm run visual:update`, committed with the change. A diff you did
    not mean is a bug. Baselines are macOS + Chrome font rendering, not
    run in CI: a Linux or CI run can differ with no drift.
+6. **Review it.** Run the `design-review` skill before the work merges into
+   `development`: it checks the choices the guards can't see (a hand-rolled
+   control, a missing state, a look that differs from its sibling surface).
 
 ### Reference
 

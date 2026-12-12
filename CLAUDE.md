@@ -33,6 +33,11 @@ Klay). The work is bringing every surface onto it:
   catalog of every `ui/` primitive in both themes; `npm run visual` diffs it.
 - Every decision is recorded in DESIGN.md, not here. Clear its "Known debt"
   list as you go.
+- **Before any UI work is committed as done or merged into `development`,
+  run the `design-review` skill** (`.claude/skills/design-review/`). The
+  guard tests check values; the review checks choices (primitives, sibling
+  match, states, spec-vs-DESIGN conflicts). A feature spec or approved
+  mockup never overrides DESIGN.md until the owner's pick is recorded there.
 
 **Parked (not abandoned):**
 - **Board Builder** — `/build` exists as a placeholder page with a
