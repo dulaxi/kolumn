@@ -988,14 +988,20 @@ Anything else is drift.
     shared with the landing sign-in card: 32px card, 1px border, no
     shadow, 44px fields and buttons at 0.6rem.
   - **The later steps use the app scale:** 40px `Button size="xl"`; the
-    name field is a centred 40px `Input`; the role picker is a 40px field
-    (8px, border → mist on hover, focus border); starter boards and the
+    name field is a centred 40px `Input`; the role picker is the `Select`
+    primitive (28px filled trigger, owner 2026-12-12, audit DS6; was a
+    hand-rolled 40px bordered field); starter boards and the
     disclaimer list are 12px tiles with a 1px border and no shadow. Every
     step title is 32px (the plan step was 40).
   - **The Pro upsell's accent is blue:** the tag of the card Klay is
     performing at turns `--label-blue-bg/-text` (was lime). Card borders
     and dividers are `--border-default`, no resting shadow. Klay's art and
     geometry are untouched (station positions measured identical).
+  - The details step's password errors use the field tier (owner
+    2026-12-12, audit DS3, DS4): a short password is a `FieldError` under
+    the password `Input error`, and a confirm mismatch turns the confirm
+    `Input error` beside its line. The banner (`InlineNotice`) is for the
+    sign-up call's own failures.
   - The terms checkbox is the shared `Checkbox` (2026-12-10): accent blue
     with a white tick, focus ring 1px out (§5). It was ink with a paper
     tick and a 2px outline 2px out.

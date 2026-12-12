@@ -327,18 +327,28 @@ describe('OnboardingPage — role step', () => {
     })
   })
 
+  test('the role picker is the Select primitive: a 28px combobox (audit DS6)', async () => {
+    await reachRoleStep()
+    const trigger = screen.getByTestId('role-selector-dropdown')
+    expect(trigger).toHaveAttribute('role', 'combobox')
+    expect(trigger).toHaveAttribute('aria-label', 'Your role')
+    expect(trigger.className).toContain('h-control')
+    expect(trigger.className).toContain('bg-[var(--fill-field)]')
+    expect(trigger).toHaveTextContent('Select your role')
+  })
+
   test('Opening the role dropdown reveals selectable options', async () => {
     await reachRoleStep()
-    expect(screen.queryByRole('menuitemradio', { name: /^Engineering$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /^Engineering$/i })).not.toBeInTheDocument()
     screen.getByTestId('role-selector-dropdown').click()
-    expect(await screen.findByRole('menuitemradio', { name: /^Engineering$/i })).toBeInTheDocument()
-    expect(screen.getByRole('menuitemradio', { name: /^Design$/i })).toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: /^Engineering$/i })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /^Design$/i })).toBeInTheDocument()
   })
 
   test('Selecting a role reveals tailored starter prompts without navigating, and persists the role', async () => {
     await reachRoleStep()
     screen.getByTestId('role-selector-dropdown').click()
-    const sales = await screen.findByRole('menuitemradio', { name: /^Sales$/i })
+    const sales = await screen.findByRole('option', { name: /^Sales$/i })
     sales.click()
 
     // The 3 Sales starter prompts now appear.
@@ -358,7 +368,7 @@ describe('OnboardingPage — role step', () => {
     setMockUser({ id: 'u1' })
 
     screen.getByTestId('role-selector-dropdown').click()
-    const eng = await screen.findByRole('menuitemradio', { name: /^Engineering$/i })
+    const eng = await screen.findByRole('option', { name: /^Engineering$/i })
     eng.click()
 
     const sprint = await screen.findByRole('button', { name: /Plan a sprint board/i })
@@ -381,7 +391,7 @@ describe('OnboardingPage — role step', () => {
     // mockUser stays null here — handlePickStarter should fall into the
     // handleSkipRole() branch rather than throw.
     screen.getByTestId('role-selector-dropdown').click()
-    const eng = await screen.findByRole('menuitemradio', { name: /^Engineering$/i })
+    const eng = await screen.findByRole('option', { name: /^Engineering$/i })
     eng.click()
 
     const sprint = await screen.findByRole('button', { name: /Plan a sprint board/i })

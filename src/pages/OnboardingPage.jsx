@@ -17,10 +17,9 @@ import { PLANS } from '../data/plans'
 import {
   EyeSlash,
   ArrowCounterClockwise,
-  CaretDown,
   GraduationCap,
 } from '@phosphor-icons/react'
-import Menu from '../components/ui/Menu'
+import Select from '../components/ui/Select'
 import LetterWave from '../components/ui/LetterWave'
 import { ROLES, STARTER_PROMPTS } from '../data/starterPrompts'
 import { getStarterBoard } from '../data/starterBoards'
@@ -594,8 +593,9 @@ function DetailsStep({
   )
 }
 
+const ROLE_OPTIONS = ROLES.map((r) => ({ value: r.id, label: r.label }))
+
 function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
-  const [open, setOpen] = useState(false)
   const selected = ROLES.find((r) => r.id === role)
   const starters = role ? STARTER_PROMPTS[role] : null
 
@@ -612,46 +612,18 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
 
       <div className="flex w-full max-w-[450px] flex-col items-center gap-5">
         <fieldset className="flex w-full flex-col gap-3 border-0 p-0 m-0">
-          <Menu
-            open={open}
-            onOpenChange={setOpen}
-            placement="bottom-start"
-            panelClassName="!w-full"
+          {/* The Select primitive: a 28px filled trigger + a Menu list with
+              select-only combobox keys (audit DS6, owner 2026-12-12). */}
+          <Select
+            data-testid="role-selector-dropdown"
+            aria-label="Your role"
+            value={role}
+            onValueChange={onPick}
+            options={ROLE_OPTIONS}
+            placeholder="Select your role"
             className="w-full"
-            panel={
-              <div className="flex flex-col gap-0.5 max-h-[min(60vh,280px)] overflow-y-auto">
-                {ROLES.map((r) => (
-                  <Menu.Item
-                    key={r.id}
-                    selected={r.id === role}
-                    onSelect={() => {
-                      setOpen(false)
-                      onPick(r.id)
-                    }}
-                  >
-                    {r.label}
-                  </Menu.Item>
-                ))}
-              </div>
-            }
-          >
-            <button
-              type="button"
-              data-testid="role-selector-dropdown"
-              aria-haspopup="menu"
-              aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
-              className="h-10 w-full flex items-center justify-between px-3 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg text-reading font-normal hover:border-[var(--color-mist)] focus:outline-none focus:border-[var(--border-focus)] transition-colors"
-            >
-              <span className={selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}>
-                {selected ? selected.label : 'Select your role'}
-              </span>
-              <CaretDown
-                size={16}
-                className={`text-[var(--text-secondary)] transition-transform ${open ? 'rotate-180' : ''}`}
-              />
-            </button>
-          </Menu>
+            panelClassName="!w-full"
+          />
 
           {starters && (
             <ul
