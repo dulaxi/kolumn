@@ -59,5 +59,12 @@ the composer's ask path, and the chat UI.
 ## Group 3 — owner calls (DESIGN.md has no rule yet)
 
 DB8, DB9, DB18, DB21, DB22, DB40; DS11–DS13, DS15, DS22, DS28, DS32, DS33,
-DS36; A14 (`--text-faint` was the owner's 54% pick); W3; S4 (Auth dashboard
+DS36; A14 (`--text-faint` was the owner's 54% pick); A17 and A9's ring half (a
+focus ring on bare inline editors would also show on a mouse click, and
+DESIGN.md says the caret is the cue); W3; S4 (Auth dashboard
 toggle).
+
+## Found while fixing (not in the audit)
+
+- The card dialog's "Attach files" is a `<label>` around a hidden input, so
+  the keyboard can't reach it.
