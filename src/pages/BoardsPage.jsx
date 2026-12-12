@@ -183,7 +183,7 @@ export default function BoardsPage() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 min-h-0 relative">
+      <div data-board-area className="flex-1 min-h-0 relative">
         {panelOpen && !boardsLoading && (
           <BoardPanel boardId={activeBoardId} onClose={() => setPanelOpen(false)} />
         )}

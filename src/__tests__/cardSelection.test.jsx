@@ -63,7 +63,7 @@ describe('Card selection clicks', () => {
 
   it('a plain click opens the card', () => {
     const onClick = vi.fn()
-    render(<Card card={card('c1')} onClick={onClick} />)
+    render(<Card card={card('c1')} onClick={onClick} selectable />)
     fireEvent.click(open())
     expect(onClick).toHaveBeenCalledWith('c1')
     expect(useCardSelection.getState().ids).toEqual([])
@@ -71,7 +71,7 @@ describe('Card selection clicks', () => {
 
   it.each([['metaKey'], ['ctrlKey'], ['shiftKey']])('%s-click selects instead of opening', (mod) => {
     const onClick = vi.fn()
-    render(<Card card={card('c1')} onClick={onClick} />)
+    render(<Card card={card('c1')} onClick={onClick} selectable />)
     fireEvent.click(open(), { [mod]: true })
     expect(onClick).not.toHaveBeenCalled()
     expect(useCardSelection.getState().ids).toEqual(['c1'])
@@ -79,7 +79,7 @@ describe('Card selection clicks', () => {
   })
 
   it('a second modifier click deselects', () => {
-    render(<Card card={card('c1')} onClick={vi.fn()} />)
+    render(<Card card={card('c1')} onClick={vi.fn()} selectable />)
     fireEvent.click(open(), { metaKey: true })
     fireEvent.click(open(), { metaKey: true })
     expect(useCardSelection.getState().ids).toEqual([])
@@ -87,11 +87,44 @@ describe('Card selection clicks', () => {
   })
 })
 
+describe('Card outside the board (chat)', () => {
+  const open = () => screen.getByRole('button', { name: /Task: Title c1/ })
+
+  it.each([['metaKey'], ['ctrlKey'], ['shiftKey']])('%s-click just opens the card', (mod) => {
+    const onClick = vi.fn()
+    render(<Card card={card('c1')} onClick={onClick} />)
+    fireEvent.click(open(), { [mod]: true })
+    expect(onClick).toHaveBeenCalledWith('c1')
+    expect(useCardSelection.getState().ids).toEqual([])
+  })
+
+  it('right-click is the browser’s own menu', () => {
+    render(<Card card={card('c1')} onClick={vi.fn()} />)
+    const notPrevented = fireEvent.contextMenu(open().parentElement)
+    expect(notPrevented).toBe(true)
+    expect(useCardContextMenu.getState().menu).toBeNull()
+  })
+
+  it('a ghost card is never picked, even on the board', () => {
+    const ghost = { moverName: 'Sam', moverColor: null, moverIcon: null, when: null }
+    render(<Card card={card('c1')} onClick={vi.fn()} ghost={ghost} selectable />)
+    const root = screen.getAllByRole('button')[0].closest('[class*="rounded"]')
+    expect(fireEvent.contextMenu(root)).toBe(true)
+    expect(useCardContextMenu.getState().menu).toBeNull()
+  })
+
+  it('a picked card does not show as picked outside the board', () => {
+    useCardSelection.getState().toggle('b1', 'c1')
+    render(<Card card={card('c1')} onClick={vi.fn()} />)
+    expect(open().parentElement.className).not.toContain('bg-[var(--color-mauve-cream)]')
+  })
+})
+
 describe('CardContextMenu', () => {
   it('right-click shows the menu; Rename + Enter updates the title', () => {
     const updateCard = vi.fn()
     useBoardStore.setState({ updateCard })
-    render(<><Card card={card('c1')} onClick={vi.fn()} /><CardContextMenu boardId="b1" onOpenCard={vi.fn()} /></>)
+    render(<><Card card={card('c1')} onClick={vi.fn()} selectable /><CardContextMenu boardId="b1" onOpenCard={vi.fn()} /></>)
 
     fireEvent.contextMenu(screen.getByRole('button', { name: /Task: Title c1/ }).parentElement, { clientX: 40, clientY: 50 })
     expect(screen.getByRole('menuitem', { name: /Add to selection/ })).toBeTruthy()

@@ -28,13 +28,14 @@ const SHRINK_IN = {
 
 const HAIRLINE = 'shadow-[inset_0_-1px_0_var(--border-default)]'
 
-// Floats over the board's right edge, from the board's top to just above the
+// Floats over the board's right edge, from the board's top to 6px above the
 // docked board composer (composer/BoardComposer, in flow under the board).
-// That block measures 98px below lg (pb-4) and 106px on lg (pb-6), so the
-// panel ends 6px above it: bottom-26 / lg:bottom-28. The board keeps its full
-// width underneath.
+// The composer grows with its text, so BoardView publishes its block's live
+// height on the board area as --composer-h. Until it lands, the fallbacks
+// keep the panel's earlier fixed ends (bottom-26 / lg:bottom-28).
 const SHELL =
-  'absolute right-4 top-0 bottom-26 lg:bottom-28 z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-2xl ' +
+  'absolute right-4 top-0 bottom-[calc(var(--composer-h,98px)+6px)] lg:bottom-[calc(var(--composer-h,106px)+6px)] ' +
+  'z-30 w-[340px] max-w-[calc(100%-2rem)] rounded-2xl ' +
   'bg-[var(--surface-popover)] border border-[var(--border-default)] shadow-[var(--shadow-overlay)]'
 
 function SectionTitle({ children, action }) {

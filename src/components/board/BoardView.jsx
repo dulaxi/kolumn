@@ -13,7 +13,7 @@ import Card from './Card'
 import BoardComposer from './composer/BoardComposer'
 import SelectionMenu from './composer/SelectionMenu'
 import CardContextMenu from './composer/CardContextMenu'
-import { useCardSelection } from '../../store/cardSelection'
+import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
 import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
@@ -84,11 +84,34 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
   // column tabs already say there is more board.
   const boardMask = isMobile ? undefined : edgeMask(edges)
 
-  // A selection belongs to one board: leaving it (or the page) drops it.
+  // A selection, and an open card menu, belong to one board: leaving it (or
+  // the page) drops both, so a stale menu never comes back.
   useEffect(() => {
-    useCardSelection.getState().clear()
-    return () => useCardSelection.getState().clear()
+    const reset = () => {
+      useCardSelection.getState().clear()
+      useCardContextMenu.getState().close()
+    }
+    reset()
+    return reset
   }, [boardId])
+
+  // The composer grows with its text. Its live height goes on the board area
+  // as --composer-h, so the board panel (a sibling there) always ends above it.
+  const composerRef = useRef(null)
+  const hasBoard = !!board
+  useEffect(() => {
+    const el = composerRef.current
+    const area = el?.closest('[data-board-area]')
+    if (!el || !area) return undefined
+    const publish = () => area.style.setProperty('--composer-h', `${el.offsetHeight}px`)
+    publish()
+    const ro = new ResizeObserver(publish)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      area.style.removeProperty('--composer-h')
+    }
+  }, [hasBoard])
 
   // Escape clears the selection, unless it is meant for something else: a
   // field being typed in, or an open dialog/menu (those handle their own).
@@ -259,8 +282,9 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
       </div>
       {/* The docked composer: in flow under the board, so cards scroll and
           cut off above it — nothing floats over them, nothing dims. It stays
-          put while the inline card editor is open. */}
-      <div className="shrink-0 px-4 pb-4 lg:pb-6">
+          put while the inline card editor is open. Phones keep the bar
+          clear of the home indicator. */}
+      <div ref={composerRef} className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-6">
         <BoardComposer
           boardId={boardId}
           onOpenInstructions={onOpenInstructions}

@@ -15,7 +15,7 @@ import CardVisual from './CardVisual'
 // that way: anything that needs a store, Supabase, or the browser belongs
 // here, not in CardVisual, which marketing pages also render at prerender
 // time in Node.
-export default memo(function Card({ card, onClick, onComplete, isSelected, iconOverride, ghost }) {
+export default memo(function Card({ card, onClick, onComplete, isSelected, iconOverride, ghost, selectable = false }) {
   const labels = useBoardStore(selectCardLabels(card.id))
   const updateCard = useBoardStore((s) => s.updateCard)
   const profile = useAuthStore((s) => s.profile)
@@ -37,13 +37,19 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
     updateCard(card.id, { checklist: updatedChecklist })
   }
 
-  // Picked with ⌘/Ctrl/Shift-click or the right-click menu; looks like the
-  // open card (mauve-cream) — the two never need telling apart.
-  const picked = useCardSelection((s) => s.boardId === card.board_id && s.ids.includes(card.id))
+  // Picking (⌘/Ctrl/Shift-click) and the right-click menu are the board's
+  // alone: SortableCard opts in with `selectable`. Elsewhere (chat cards) a
+  // modifier-click just opens the card and right-click is the browser's own
+  // menu. Ghost cards are never picked.
+  const canPick = selectable && !ghost
+
+  // Picked cards look like the open card (mauve-cream); the two never need
+  // telling apart.
+  const picked = useCardSelection((s) => canPick && s.boardId === card.board_id && s.ids.includes(card.id))
 
   // A modifier-click picks the card instead of opening it.
   const handleClick = (id, e) => {
-    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) {
+    if (canPick && e && (e.metaKey || e.ctrlKey || e.shiftKey)) {
       useCardSelection.getState().toggle(card.board_id, id)
       return
     }
@@ -51,7 +57,7 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   }
 
   const handleContextMenu = (e) => {
-    if (ghost || useBoardStore.getState()._isDragging) return
+    if (useBoardStore.getState()._isDragging) return
     e.preventDefault()
     useCardContextMenu.getState().openAt(card.id, e.clientX, e.clientY)
   }
@@ -60,7 +66,7 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
     <CardVisual
       card={card}
       onClick={handleClick}
-      onContextMenu={handleContextMenu}
+      onContextMenu={canPick ? handleContextMenu : undefined}
       onComplete={onComplete}
       isSelected={isSelected || picked}
       iconOverride={iconOverride}
