@@ -2,6 +2,7 @@ import { Microphone } from '@phosphor-icons/react'
 import { CMD_TOKEN } from '../../../constants/composer'
 import { cn } from '../../../utils/cn'
 import Button from '../../ui/Button'
+import Tooltip from '../../ui/Tooltip'
 import VoiceInput from './VoiceInput'
 
 /**
@@ -44,8 +45,10 @@ export default function BarField({ voice, onKeep, hint, fieldClass, trailing, ch
 export function VoiceButton({ voice, disabled }) {
   if (!voice.supported) return null
   return (
-    <Button variant="ghost" size="icon-sm" aria-label="Voice input" disabled={disabled || voice.listening} onClick={voice.start}>
-      <Microphone size={20} />
-    </Button>
+    <Tooltip content="Voice input">
+      <Button variant="ghost" size="icon-sm" aria-label="Voice input" disabled={disabled || voice.listening} onClick={voice.start}>
+        <Microphone size={20} />
+      </Button>
+    </Tooltip>
   )
 }

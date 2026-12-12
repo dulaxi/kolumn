@@ -1,6 +1,7 @@
 import { Check, X } from '@phosphor-icons/react'
 import { cn } from '../../../utils/cn'
 import Button from '../../ui/Button'
+import Tooltip from '../../ui/Tooltip'
 
 // The sandbox's 12 bar heights; each bar breathes on its own beat
 // (.audio-bar, already in both reduced-motion lists: static when reduced).
@@ -31,12 +32,16 @@ export default function VoiceInput({ live = true, transcript, interim, onCancel,
           {interim && <span aria-live="off" className="text-[var(--text-secondary)]">{transcript ? ' ' : ''}{interim}</span>}
         </span>
       </div>
-      <Button variant="ghost" size="icon-sm" aria-label="Cancel voice input" onClick={onCancel} className="shrink-0">
-        <X size={20} />
-      </Button>
-      <Button size="icon-sm" aria-label="Use transcript" onClick={onDone} className="shrink-0">
-        <Check size={20} />
-      </Button>
+      <Tooltip content="Cancel voice input">
+        <Button variant="ghost" size="icon-sm" aria-label="Cancel voice input" onClick={onCancel} className="shrink-0">
+          <X size={20} />
+        </Button>
+      </Tooltip>
+      <Tooltip content="Use transcript">
+        <Button size="icon-sm" aria-label="Use transcript" onClick={onDone} className="shrink-0">
+          <Check size={20} />
+        </Button>
+      </Tooltip>
     </>
   )
 }

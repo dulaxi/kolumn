@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { CalendarBlank, EnvelopeSimple, GoogleDriveLogo, NotePencil, Paperclip, Plug, Plus } from '@phosphor-icons/react'
 import Button from '../../ui/Button'
 import Menu from '../../ui/Menu'
+import Tooltip from '../../ui/Tooltip'
 import ConnectorDialog from './ConnectorDialog'
 
 const CONNECTORS = [
@@ -54,17 +55,19 @@ export default function PlusMenu({ open, onOpenChange, onFiles, onInstructions, 
           </>
         }
       >
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Add to the board"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          disabled={disabled}
-          onClick={() => onOpenChange(!open)}
-        >
-          <Plus size={20} />
-        </Button>
+        <Tooltip content="Add to the board">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Add to the board"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            disabled={disabled}
+            onClick={() => onOpenChange(!open)}
+          >
+            <Plus size={20} />
+          </Button>
+        </Tooltip>
       </Menu>
       <input
         ref={inputRef}

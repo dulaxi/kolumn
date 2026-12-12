@@ -4,6 +4,7 @@ import { useSettingsStore } from '../../../store/settingsStore'
 import { showToast } from '../../../utils/toast'
 import Button from '../../ui/Button'
 import Menu from '../../ui/Menu'
+import Tooltip from '../../ui/Tooltip'
 import { menuRows } from '../../ui/menuKeys'
 import { useIsMobile } from '../../../hooks/useMediaQuery'
 import { toolIcon } from './toolIcons'
@@ -43,23 +44,27 @@ export default function ToolsMenu({ open, onOpenChange, userTools, onPick, onCre
   const userRow = (t) => (
     <div key={t.cmd} className="relative">
       {row(t, 'pr-10')}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        role="menuitem"
-        data-menu-item
-        aria-label={`Delete ${t.cmd}`}
-        className="absolute right-1 top-1/2 -translate-y-1/2 hover:text-[var(--text-danger)]"
-        onClick={(e) => {
-          // Focus moves to the row after this one (the next tool, or Create
-          // a tool), which outlives the deleted row, so it isn't lost.
-          const rows = menuRows(e.currentTarget.closest('[role="menu"]'))
-          rows[rows.indexOf(e.currentTarget) + 1]?.focus()
-          deleteUserTool(t)
-        }}
-      >
-        <Trash size={20} />
-      </Button>
+      <span className="absolute right-1 top-1/2 -translate-y-1/2 flex">
+        <Tooltip content={`Delete ${t.cmd}`}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            role="menuitem"
+            data-menu-item
+            aria-label={`Delete ${t.cmd}`}
+            className="hover:text-[var(--text-danger)]"
+            onClick={(e) => {
+              // Focus moves to the row after this one (the next tool, or Create
+              // a tool), which outlives the deleted row, so it isn't lost.
+              const rows = menuRows(e.currentTarget.closest('[role="menu"]'))
+              rows[rows.indexOf(e.currentTarget) + 1]?.focus()
+              deleteUserTool(t)
+            }}
+          >
+            <Trash size={20} />
+          </Button>
+        </Tooltip>
+      </span>
     </div>
   )
   return (
@@ -89,19 +94,22 @@ export default function ToolsMenu({ open, onOpenChange, userTools, onPick, onCre
         </>
       }
     >
-      <Button
-        variant="ghost"
-        size={narrow ? 'icon-sm' : 'sm'}
-        className={narrow ? 'shrink-0' : 'px-2 gap-1.5 shrink-0'}
-        aria-label={narrow ? 'Tools' : undefined}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        disabled={disabled}
-        onClick={() => onOpenChange(!open)}
-      >
-        <SlidersHorizontal size={20} />
-        {!narrow && 'Tools'}
-      </Button>
+      {/* Icon-only on phones, so it names itself in a tooltip there. */}
+      <Tooltip content={narrow ? 'Tools' : null}>
+        <Button
+          variant="ghost"
+          size={narrow ? 'icon-sm' : 'sm'}
+          className={narrow ? 'shrink-0' : 'px-2 gap-1.5 shrink-0'}
+          aria-label={narrow ? 'Tools' : undefined}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          disabled={disabled}
+          onClick={() => onOpenChange(!open)}
+        >
+          <SlidersHorizontal size={20} />
+          {!narrow && 'Tools'}
+        </Button>
+      </Tooltip>
     </Menu>
   )
 }

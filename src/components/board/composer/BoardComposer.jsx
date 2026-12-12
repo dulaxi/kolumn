@@ -14,6 +14,7 @@ import { cn } from '../../../utils/cn'
 import Button from '../../ui/Button'
 import Textarea from '../../ui/Textarea'
 import Menu from '../../ui/Menu'
+import Tooltip from '../../ui/Tooltip'
 import LetterWave from '../../ui/LetterWave'
 import PixelKlay from '../../klay/PixelKlay'
 import ComposerHighlight from './ComposerHighlight'
@@ -433,15 +434,17 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           onCreate={() => { setOverlay(null); setCreateOpen(true) }}
           disabled={running}
         />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Mention"
-          disabled={Boolean(command) || running}
-          onClick={startMention}
-        >
-          <At size={20} />
-        </Button>
+        <Tooltip content="Mention">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Mention"
+            disabled={Boolean(command) || running}
+            onClick={startMention}
+          >
+            <At size={20} />
+          </Button>
+        </Tooltip>
         <VoiceButton voice={voice} disabled={Boolean(command) || running} />
         {selectionSlot}
         {hint && (
