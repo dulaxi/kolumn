@@ -259,9 +259,9 @@ export default function ProjectPage() {
                 <button
                   type="button"
                   onClick={() => triggerCreateBoard({ projectId: project.id })}
-                  className="min-h-25 rounded-2xl border border-dashed border-[var(--border-default)] flex items-center justify-center gap-1.5 text-body text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover"
+                  className="min-h-25 rounded-2xl border border-[var(--color-mist)] bg-[var(--surface-page)] hover:bg-[var(--surface-card)] hover:border-[var(--ink-soft)] flex items-center justify-center gap-2 text-body text-[var(--text-primary)] cursor-pointer transition-[background-color,border-color] duration-[var(--dur-hover)] ease-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-focus)]"
                 >
-                  <Plus size={16} />New board
+                  <Plus size={20} />New board
                 </button>
               )}
             </div>

@@ -855,6 +855,12 @@ Anything else is drift.
   - The dialog hugs its content (no minimum height).
   - Escape closes the innermost layer only: popovers and the label combobox
     listen on window capture, ahead of `Modal`'s document capture.
+- **Project tiles wear the board card's face** (owner, 2026-12-12): the
+  Projects list's project cards, a project page's board cards and its
+  "New board" tile (`projectTileStyles.js`) use the kanban card's frame —
+  16px, mist border, flat `--surface-page` fill, card-white fill and
+  `--ink-soft` border on hover — not the 12px Home tile. "New board" is
+  that same solid tile with a centred 20px plus, never dashed.
 - **Board card + quick-add editor** (decided 2026-12-07, `/sandbox/card-face`,
   all B): the card dialog's vocabulary at card scale. claude.ai has no card
   to measure (Projects is a list), so the card view is the reference.
