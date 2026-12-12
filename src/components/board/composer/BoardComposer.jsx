@@ -40,7 +40,7 @@ import useLivePreview from './useLivePreview'
 import useQuickAdd from './useQuickAdd'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
-import { recent, remember, entryText, highlightTokens, mergeTokens } from './composerBar'
+import { recent, remember, entryText, askEntry, liveEntities, highlightTokens, mergeTokens } from './composerBar'
 
 // The textarea and its highlight mirror wear exactly these classes, so the
 // blue tokens sit under the right glyphs.
@@ -115,6 +115,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     setOverride(null)
     tools.edited()
     mention.edited()
+    agent.clearAnswer()
     agent.disarm()
     if (caret != null) caretRef.current = caret
     setCaret(caret ?? nextText.length)
@@ -226,27 +227,24 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     const value = text.trim()
     if (!value || running || attached.uploading) return
     const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
-    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities, ...context }), { shown: value, tool: tool.cmd, values: {} }, workingLabel(tool), tool.cmd)
+    if (tool) return ask(buildPrompt({ tool, values: {}, text, entities, ...context }), { ...askEntry(text, entities), tool: tool.cmd, values: {} }, workingLabel(tool), tool.cmd)
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)
-    if (chosen === 'ask') ask(buildPrompt({ text, entities, ...context }), value)
+    if (chosen === 'ask') ask(buildPrompt({ text, entities, ...context }), askEntry(text, entities))
     else addCards(value)
   }
 
   const barKeys = makeComposerKeyHandler({
     text, entities, running, hasRecent: recent.length > 0, setBar,
     slashKeys: tools.slashKeys, mentionKeys: mention.keys, submit, openRecent: () => setOverlay('recent'),
-  })
-  // Esc puts an answer (or a held Ask first run) away before anything else.
-  const onKeyDown = (e) => {
-    if (e.key === 'Escape' && (agent.answer || agent.armed)) {
-      e.preventDefault()
+    // Esc puts an answer (or a held Ask first run) away once no list is open.
+    dismiss: () => {
+      if (!agent.answer && !agent.armed) return false
       agent.clearAnswer()
       agent.disarm()
-      return
-    }
-    barKeys(e)
-  }
+      return true
+    },
+  })
 
   const onChange = (e) => {
     const next = e.target.value
@@ -276,19 +274,29 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }
 
   // Recalling a command entry puts the command back: its form (with the
-  // values it ran with) or its token in the bar; plain entries are text.
+  // values it ran with, less any section or card this board no longer has —
+  // that blank's list opens instead) or its token in the bar. An ask comes
+  // back with its mentions, still an ask; a card add is text.
   const pick = (entry) => {
     setOverlay(null)
     const tool = typeof entry === 'string' ? null : findTools('', userTools).find((t) => t.cmd === entry.tool)
+    const live = (ents) => liveEntities(ents, { boardId, cards, columns })
     if (tool?.blanks.length) {
+      const values = { ...entry.values }
+      for (const b of tool.blanks) {
+        const known = b.kind === 'column' ? columnTitles : b.kind === 'card' ? cardTitles : null
+        if (known && !known.includes(values[b.key])) delete values[b.key]
+      }
       setBar('', [])
-      tools.pick(tool, true, entry.values)
+      tools.pick(tool, true, values)
     } else if (tool && entry.shown.startsWith(tool.cmd)) {
       const end = tool.cmd.length
       const shown = entry.shown === tool.cmd ? `${tool.cmd} ` : entry.shown
-      setBar(shown, [{ start: 0, end, kind: 'command', id: tool.cmd, label: tool.cmd }], shown.length)
+      const token = { start: 0, end, kind: 'command', id: tool.cmd, label: tool.cmd }
+      setBar(shown, entry.entities ? live(entry.entities) : [token], shown.length)
     } else {
-      setBar(entryText(entry), [])
+      setBar(entryText(entry), live(entry.entities))
+      if (entry.intent === 'ask') setOverride('ask')
     }
     inputRef.current?.focus()
   }
@@ -396,7 +404,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
               aria-describedby={idleHint?.id}
               placeholder={agent.answer || idleHint ? '' : ctx.placeholder}
               onChange={onChange}
-              onKeyDown={onKeyDown}
+              onKeyDown={barKeys}
               onScroll={syncScroll}
               onSelect={onSelect}
               onFocus={() => setFocused(true)}
@@ -413,6 +421,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           onOpenChange={openOverlay('plus')}
           onFiles={attached.add}
           onInstructions={onOpenInstructions}
+          disabled={running}
         />
         <ToolsMenu
           open={overlay === 'tools'}
@@ -420,6 +429,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
           userTools={userTools}
           onPick={(t) => { setOverlay(null); tools.pick(t, false) }}
           onCreate={() => { setOverlay(null); setCreateOpen(true) }}
+          disabled={running}
         />
         <Button
           variant="ghost"

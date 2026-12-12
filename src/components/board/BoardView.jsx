@@ -287,7 +287,10 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
           put while the inline card editor is open. Phones keep the bar
           clear of the home indicator. */}
       <div ref={composerRef} className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-6">
+        {/* Keyed by board: what is typed, mentioned or attached belongs to
+            this board and never follows you to the next one. */}
         <BoardComposer
+          key={boardId}
           boardId={boardId}
           onOpenInstructions={onOpenInstructions}
           selectionSlot={<SelectionMenu boardId={boardId} />}

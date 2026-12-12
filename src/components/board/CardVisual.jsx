@@ -123,7 +123,7 @@ export default function CardVisual({
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
-      }${ghost ? ' border-dashed' : ''}${mark ? ` ${MARK_CLASSES[mark]}` : ''}`}
+      }${ghost ? ' border-dashed' : ''}${mark ? ` ${MARK_CLASSES[mark] ?? ''}` : ''}`}
     >
       {interactive && (
         <button

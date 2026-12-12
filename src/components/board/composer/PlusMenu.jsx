@@ -15,7 +15,7 @@ const CONNECTORS = [
  * (which say so — they are not built yet). The file input lives outside the
  * menu panel so closing the menu cannot unmount it before it reports.
  */
-export default function PlusMenu({ open, onOpenChange, onFiles, onInstructions }) {
+export default function PlusMenu({ open, onOpenChange, onFiles, onInstructions, disabled = false }) {
   const inputRef = useRef(null)
   const [connector, setConnector] = useState(null)
 
@@ -60,6 +60,7 @@ export default function PlusMenu({ open, onOpenChange, onFiles, onInstructions }
           aria-label="Add to the board"
           aria-haspopup="menu"
           aria-expanded={open}
+          disabled={disabled}
           onClick={() => onOpenChange(!open)}
         >
           <Plus size={20} />

@@ -56,10 +56,18 @@ export function findTools(query, userTools = []) {
   return [...rank(userTools), ...rank(BUILT_IN)]
 }
 
+// A title inside the prompt's double quotes: its own quotes are escaped so
+// the title can't end the quote early.
+const escapeQuotes = (title) => String(title).replace(/"/g, '\\"')
+const quoted = (title) => `"${escapeQuotes(title)}"`
+
 export function fillTemplate(template, values = {}) {
   const field = values.field ?? ''
   const order = (SORT_FIELD[field] || {}).order ?? DEFAULT_ORDER
-  const vars = { ...values, field: String(field).toLowerCase(), by: String(values.by ?? '').toLowerCase(), order }
+  // {column} and {card} sit inside the templates' double quotes.
+  const titles = {}
+  for (const key of ['column', 'card']) if (values[key] != null) titles[key] = escapeQuotes(values[key])
+  const vars = { ...values, ...titles, field: String(field).toLowerCase(), by: String(values.by ?? '').toLowerCase(), order }
   return template.replace(/\{(\w+)\}/g, (_, key) => (vars[key] ?? ''))
 }
 
@@ -71,15 +79,15 @@ function renderText(text, entities) {
   for (const e of sorted) {
     if (e.start < at) continue
     out += text.slice(at, e.start)
-    if (e.kind === 'card') out += `card "${e.label}"`
+    if (e.kind === 'card') out += `card ${quoted(e.label)}`
     else if (e.kind === 'person') out += `@${e.label.replace(/^@/, '')}`
-    else if (e.kind === 'section') out += `section "${e.label}"`
+    else if (e.kind === 'section') out += `section ${quoted(e.label)}`
     at = e.end
   }
   return (out + text.slice(at)).replace(/\s+/g, ' ').trim()
 }
 
-const quoteList = (titles) => titles.map((t) => `"${t}"`).join(', ')
+const quoteList = (titles) => titles.map(quoted).join(', ')
 
 export function buildPrompt({ tool, values, text = '', entities = [], scope = 'board', mode = 'auto', selectedTitles = [], contextCards = [], files = [] }) {
   void mode // 'ask' changes nothing in the prompt; the UI handles it

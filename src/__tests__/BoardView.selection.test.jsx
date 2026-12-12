@@ -1,9 +1,19 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, act } from '@testing-library/react'
+import { render, act, screen } from '@testing-library/react'
 
 // Only BoardView's own effects are under test; its children are stubs.
 vi.mock('../components/board/Column', () => ({ default: () => null }))
-vi.mock('../components/board/composer/BoardComposer', () => ({ default: () => null }))
+// The composer stub remembers the board it mounted on, the way the real
+// one holds its text, mentions and files.
+vi.mock('../components/board/composer/BoardComposer', async () => {
+  const { useState } = await import('react')
+  return {
+    default: function ComposerStub({ boardId }) {
+      const [mountedOn] = useState(boardId)
+      return <span data-testid="composer">{mountedOn}</span>
+    },
+  }
+})
 vi.mock('../components/board/composer/SelectionMenu', () => ({ default: () => null }))
 vi.mock('../components/board/composer/CardContextMenu', () => ({ default: () => null }))
 vi.mock('../components/klay/PixelKlay', () => ({ default: () => null }))
@@ -35,6 +45,13 @@ describe('BoardView leaving a board', () => {
     rerender(<BoardView boardId="b2" />)
     expect(useCardContextMenu.getState().menu).toBeNull()
     expect(useCardSelection.getState().ids).toEqual([])
+  })
+
+  it('gives the next board a fresh composer (nothing typed or attached follows)', () => {
+    const { rerender } = render(<BoardView boardId="b1" />)
+    expect(screen.getByTestId('composer')).toHaveTextContent('b1')
+    rerender(<BoardView boardId="b2" />)
+    expect(screen.getByTestId('composer')).toHaveTextContent('b2')
   })
 
   it('closes an open card menu on unmount', () => {

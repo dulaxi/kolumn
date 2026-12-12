@@ -90,6 +90,58 @@ describe('@ mentions', () => {
     expect(screen.getByRole('listbox', { name: 'Mention' })).toBeInTheDocument()
   })
 
+  it('a mention ask recalled from Recent keeps its mention and stays an ask', async () => {
+    const addCard = vi.fn()
+    useBoardStore.setState({ addCard })
+    render(<BoardComposer boardId="b1" />)
+    type('@try')
+    key('Enter')
+    await act(async () => { key('Enter') })
+    expect(runPillLoop.mock.calls[0][0].text).toBe('card "Try labels"')
+    key('Escape') // put the answer away
+    key('ArrowUp')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Try labels' }))
+    expect(document.querySelector('[data-token="card"]')).toHaveTextContent('Try labels')
+    await act(async () => { key('Enter') })
+    expect(runPillLoop).toHaveBeenCalledTimes(2)
+    expect(runPillLoop.mock.calls[1][0].text).toBe('card "Try labels"')
+    expect(addCard).not.toHaveBeenCalled()
+  })
+
+  it('a recalled ask drops a mention whose card is gone, and is still an ask', async () => {
+    const addCard = vi.fn()
+    useBoardStore.setState({ addCard })
+    render(<BoardComposer boardId="b1" />)
+    type('@set')
+    key('Enter')
+    await act(async () => { key('Enter') })
+    key('Escape')
+    act(() => useBoardStore.setState((s) => {
+      const { c1: _gone, ...cards } = s.cards
+      return { cards }
+    }))
+    key('ArrowUp')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set a due date' }))
+    expect(document.querySelector('[data-token="card"]')).toBeNull()
+    await act(async () => { key('Enter') })
+    expect(runPillLoop.mock.calls[1][0].text).toBe('Set a due date')
+    expect(addCard).not.toHaveBeenCalled()
+  })
+
+  it('with an answer showing, Escape closes an open @ list first', async () => {
+    render(<BoardComposer boardId="b1" />)
+    type('what is late?')
+    await act(async () => { key('Enter') })
+    expect(screen.getByRole('status')).toHaveTextContent('Done')
+    fireEvent.click(screen.getByRole('button', { name: 'Mention' }))
+    expect(screen.getByRole('listbox', { name: 'Mention' })).toBeInTheDocument()
+    key('Escape')
+    expect(screen.queryByRole('listbox', { name: 'Mention' })).toBeNull()
+    expect(bar().value).toBe('@')
+    // The answer went when the bar was written, not on this Escape.
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/)
+  })
+
   it('only opens at the start or after whitespace', () => {
     render(<BoardComposer boardId="b1" />)
     type('mail@se')

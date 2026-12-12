@@ -18,7 +18,6 @@ const DATE_FORMAT = 'yyyy-MM-dd'
 const norm = (v) => (v == null || v === '' || (Array.isArray(v) && !v.length) ? null : v)
 const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b))
 
-
 // "N cards ⌄" — bulk actions for the cards picked on the board. Lives in the
 // composer bar's row (selectionSlot); the selection stays after an action so
 // several can be applied in a row.

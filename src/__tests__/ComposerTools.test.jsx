@@ -121,6 +121,40 @@ describe('Tools menu', () => {
     expect(addCard).not.toHaveBeenCalled()
   })
 
+  it('a recalled section that is gone is cleared, so its list opens instead', async () => {
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
+    fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: /To do/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Done' }))
+    await act(async () => { key(screen.getByRole('group'), 'Enter') })
+    act(() => useBoardStore.setState((s) => {
+      const { done: _gone, ...columns } = s.columns
+      return { columns }
+    }))
+    key(bar(), 'ArrowUp')
+    fireEvent.click(screen.getByRole('menuitem', { name: '/sort Done by Due date' }))
+    const form = screen.getByRole('group', { name: /Sort cards command/ })
+    expect(within(form).getByRole('button', { name: /Choose a section/ })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(form).getByText('Due date')).toBeInTheDocument()
+    runPillLoop.mockClear()
+    await act(async () => { key(form, 'Enter') })
+    expect(runPillLoop).not.toHaveBeenCalled()
+  })
+
+  it('Tools and + are disabled while a run is in progress', async () => {
+    let resolve
+    runPillLoop.mockImplementationOnce(() => new Promise((r) => { resolve = r }))
+    render(<BoardComposer boardId="b1" />)
+    type('what is late?')
+    await act(async () => { key(bar(), 'Enter') })
+    expect(screen.getByRole('button', { name: /Tools/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add to the board' })).toBeDisabled()
+    await act(async () => { resolve({ finalText: '', rows: [] }) })
+    expect(screen.getByRole('button', { name: /Tools/ })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add to the board' })).not.toBeDisabled()
+  })
+
   it('recalling a no-blank command puts it back as a token', async () => {
     render(<BoardComposer boardId="b1" />)
     openTools()
@@ -241,6 +275,19 @@ describe('your own tools', () => {
     openTools()
     expect(screen.getByText('Your tools')).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: /Monday kickoff/ })).toHaveTextContent('/kickoff')
+  })
+
+  it('each of your tools has a Delete that removes it', () => {
+    const mine = { cmd: '/kickoff', label: 'Monday kickoff', hint: 'x', icon: 'ChatCircleText', blanks: [], prompt: 'x' }
+    useSettingsStore.setState({ userTools: [mine, { ...mine, cmd: '/wrap', label: 'Friday wrap' }] })
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete /kickoff' }))
+    expect(useSettingsStore.getState().userTools.map((t) => t.cmd)).toEqual(['/wrap'])
+    expect(screen.queryByRole('menuitem', { name: /Monday kickoff/ })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: /Friday wrap/ })).toBeInTheDocument()
+    // Catalog tools have no Delete.
+    expect(screen.queryByRole('menuitem', { name: 'Delete /sort' })).toBeNull()
   })
 
   it('a taken command shows the field error and blocks Save', () => {

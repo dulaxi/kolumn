@@ -100,6 +100,24 @@ describe('buildPrompt', () => {
     expect(out).toBe('Move card "Try labels" to section "Done" for @Ana')
   })
 
+  it('escapes double quotes inside titles so they cannot end the quote', () => {
+    const out = buildPrompt({
+      ...base, text: 'Move The "big" one to To "do"',
+      entities: [
+        { start: 5, end: 18, kind: 'card', id: 'c1', label: 'The "big" one' },
+        { start: 22, end: 29, kind: 'section', id: 's1', label: 'To "do"' },
+      ],
+      contextCards: ['Say "hi"'],
+      scope: 'selected',
+      selectedTitles: ['A "b"'],
+    })
+    expect(out).toBe(
+      'Move card "The \\"big\\" one" to section "To \\"do\\"" About these cards: "Say \\"hi\\"". Only change the selected cards: "A \\"b\\"".',
+    )
+    expect(buildPrompt({ ...base, tool: byCmd('/sort'), values: { column: 'The "now" list', field: 'Title' } }))
+      .toBe('Sort the cards in "The \\"now\\" list" by title, A to Z.')
+  })
+
   it('adds the scope sentence', () => {
     expect(buildPrompt({ ...base, text: 'Do it', scope: 'selected', selectedTitles: ['A', 'B'] }))
       .toBe('Do it Only change the selected cards: "A", "B".')

@@ -81,6 +81,20 @@ describe('live preview', () => {
     expect(screen.queryByText('1 card')).toBeNull()
   })
 
+  it('typing on keeps the rings up: they never go empty between keystrokes', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('move everything due this week')
+    settle()
+    const rings = { a: 'preview', b: 'preview', c: 'preview' }
+    expect(useComposerMarks.getState().marks).toEqual(rings)
+    type('move everything due this week ')
+    expect(useComposerMarks.getState().marks).toEqual(rings)
+    settle(100)
+    expect(useComposerMarks.getState().marks).toEqual(rings)
+    settle()
+    expect(useComposerMarks.getState().marks).toEqual(rings)
+  })
+
   it('does not preview a card add', () => {
     render(<BoardComposer boardId="b1" />)
     type('Buy milk')

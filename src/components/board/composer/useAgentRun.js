@@ -63,10 +63,9 @@ export default function useAgentRun(boardId, { scope = 'board', previewIds = NO_
     useComposerMarks.getState().clearMarks('answer')
   }, [])
 
-  const disarm = useCallback(() => {
-    setArmed(false)
-    useComposerMarks.getState().clearMarks('preview')
-  }, [])
+  // Preview marks belong to the live preview (useLivePreview): disarming
+  // only lets go of the held run, so typing never blinks the rings.
+  const disarm = useCallback(() => setArmed(false), [])
 
   const arm = () => {
     setArmed(true)
@@ -107,7 +106,8 @@ export default function useAgentRun(boardId, { scope = 'board', previewIds = NO_
   }, [finish])
 
   // Leaving the board (or the composer) ends a run as Stop would, drops every
-  // mark and puts the bar back to idle — the composer isn't keyed by board.
+  // mark and puts the bar back to idle (BoardView keys the composer by board,
+  // so this is mostly unmount; a bare boardId change is covered too).
   useEffect(() => () => {
     finish()
     const { clearMarks } = useComposerMarks.getState()

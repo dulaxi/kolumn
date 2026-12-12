@@ -1288,7 +1288,7 @@ message line.
   solid ring and fades, an answer card a solid ring. All use
   `--border-mark` and layer on top of the mauve selected fill.
 - *Receipt:* a run that changed the board ends in `showToast.undoable`,
-  the one toast with an Undo action.
+  the receipt toast with an Undo action.
 
 ---
 
