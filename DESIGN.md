@@ -114,7 +114,7 @@ Class carries its own line height. Faces: `--font-sans` Inter Variable,
 | `text-footnote` | 13 / 18 | dense UI, tooltips, field errors |
 | `text-body` | 14 / 20 | default UI and body text |
 | `text-prose` | 15 / 22 | chat and long reading in the app |
-| `text-composer` | 15 / 21 | the board composer's line (claude.ai's 21px composer line): the `CMD_TOKEN` command chip (owner, 2026-12-12) |
+| `text-composer` | 15 / 19 | the board composer's chips (`CMD_TOKEN`, the command form's blanks): with the chip's 2px bottom padding, 21px tall (claude.ai's composer line) and the text 1px high, optically centred (owner, option C, 2026-12-12) |
 | `text-reading` | 16 / 24 | large controls, marketing small copy |
 | `text-heading` | 20 / 28 | section and dialog headings, error/404 titles |
 | `text-page-title` | 24 / 32 | page titles |
@@ -1386,8 +1386,10 @@ message line.
   (`--text-accent`) everywhere outside the field. The `CMD_TOKEN` chip in
   the command form, the smart hint and the working line is the field's
   own face (owner, option C, 2026-12-12; was 13px mono in a 24px box):
-  15px sans on the composer's 21px line (`text-composer`), 21px tall, 6px
-  side padding, 6px radius (`rounded-md`), `--label-blue-bg` fill. The
+  15px sans on a 19px line (`text-composer`) plus 2px bottom padding, so
+  21px tall with the text 1px high: a lowercase command with descenders
+  ("/group") sits optically centred (owner pick, 2026-12-12). 6px side
+  padding, 6px radius (`rounded-md`), `--label-blue-bg` fill. The
   `CmdMark` on Tools / slash-panel rows stays mono.
   The `/word` typed in the bar stays in the field's sans 15px, because the
   highlight mirror must share the textarea's metrics to keep its glyphs
@@ -1422,7 +1424,10 @@ message line.
   (`--surface-popover`, `shadow-[var(--overlay-ring),var(--shadow-overlay)]`,
   14px). The slash list is 380px from the bar's left edge (the Tools
   menu's width); the `@` list is 320px.
-- *Command-form blanks:* an unchosen blank rests on `--fill-secondary`,
+- *Command-form blanks* (`BLANK_TOKEN`): the command chip's face
+  (`text-composer`, 21px, text 1px high; owner, 2026-12-12 — were 24px /
+  14px), so chip and blank line up. Context chips (files, "+N") keep
+  `PLAIN_TOKEN`, the 24px row of `CARD_TOKEN`. An unchosen blank rests on `--fill-secondary`,
   hovers to `-hover` and is `-active` while its list is open (the opaque
   raised hover rule).
 - *Small dialogs:* the connector notice and Rename card are simple

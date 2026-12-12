@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { COMPOSER_SHELL, COMPOSER_BAR, COMPOSER_TEXT, PANEL, CMD_TOKEN } from '../constants/composer'
+import { COMPOSER_SHELL, COMPOSER_BAR, COMPOSER_TEXT, PANEL, CMD_TOKEN, BLANK_TOKEN, PLAIN_TOKEN } from '../constants/composer'
 
 const src = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8')
 
@@ -59,6 +59,7 @@ describe('composer style', () => {
 
   it('the command chip is the field face: 15px sans on the 21px line, 6px sides and corners (option C)', () => {
     expect(CMD_TOKEN).toContain('text-composer')
+    expect(CMD_TOKEN).toContain('pb-0.5')
     expect(CMD_TOKEN).toContain('px-1.5')
     expect(CMD_TOKEN).toContain('rounded-md')
     expect(CMD_TOKEN).toContain('bg-[var(--label-blue-bg)]')
@@ -81,5 +82,15 @@ describe('composer style', () => {
       expect(s).not.toContain('text-prose')
     }
     expect(src('components/board/composer/ConnectorDialog.jsx')).toContain('text-body')
+  })
+
+  it('the command form\'s blank shares the chip\'s face, so the two line up (owner, option C)', () => {
+    expect(BLANK_TOKEN).toContain('text-composer')
+    expect(BLANK_TOKEN).toContain('pb-0.5')
+    expect(BLANK_TOKEN).toContain('px-1.5')
+    expect(BLANK_TOKEN).toContain('rounded-md')
+    expect(BLANK_TOKEN).not.toMatch(/\bh-6\b|text-body/)
+    // Context chips keep CARD_TOKEN's 24px row.
+    expect(PLAIN_TOKEN).toContain('h-6')
   })
 })

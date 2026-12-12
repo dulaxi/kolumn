@@ -33,8 +33,8 @@
   --text-body--line-height: calc(20 / 14);
   --text-prose: 15px;       /* chat and long-form reading in the app */
   --text-prose--line-height: calc(22 / 15);
-  --text-composer: 15px;    /* the board composer's line: its command chip (claude.ai's 21px composer line) */
-  --text-composer--line-height: calc(21 / 15);
+  --text-composer: 15px;    /* the board composer's chips: 15px on a 19px line; the chip's 2px bottom padding makes 21px and lifts the text 1px (owner, option C) */
+  --text-composer--line-height: calc(19 / 15);
   --text-reading: 16px;     /* large controls, marketing small copy */
   --text-reading--line-height: calc(24 / 16);
   --text-heading: 20px;     /* section and dialog headings */

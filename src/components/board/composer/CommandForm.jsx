@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CaretDown } from '@phosphor-icons/react'
-import { CMD_TOKEN, PLAIN_TOKEN } from '../../../constants/composer'
+import { CMD_TOKEN, BLANK_TOKEN } from '../../../constants/composer'
 import { cn } from '../../../utils/cn'
 import Menu from '../../ui/Menu'
 import { commandLayout } from './commandLayout'
@@ -72,7 +72,7 @@ export default function CommandForm({ tool, values, columns, cards, onChange, on
                 aria-haspopup="menu"
                 aria-expanded={openKey === blank.key}
                 onClick={() => setOpenKey((k) => (k === blank.key ? null : blank.key))}
-                className={cn(PLAIN_TOKEN, !value && 'text-[var(--text-secondary)]', 'hover:bg-[var(--fill-secondary-hover)] aria-expanded:bg-[var(--fill-secondary-active)] transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--border-focus)]')}
+                className={cn(BLANK_TOKEN, !value && 'text-[var(--text-secondary)]', 'hover:bg-[var(--fill-secondary-hover)] aria-expanded:bg-[var(--fill-secondary-active)] transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--border-focus)]')}
               >
                 {value || EMPTY_LABEL[blank.kind]}
                 <CaretDown size={16} aria-hidden="true" className="shrink-0 opacity-60" />

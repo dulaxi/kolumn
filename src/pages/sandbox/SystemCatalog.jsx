@@ -22,7 +22,7 @@ const TYPE_ROLES = [
   ['--text-footnote', 'text-footnote', 'Dense UI, tooltips, field errors'],
   ['--text-body', 'text-body', 'Default UI and body text'],
   ['--text-prose', 'text-prose', 'Chat and long-form reading'],
-  ['--text-composer', 'text-composer', 'The board composer line: its command chip'],
+  ['--text-composer', 'text-composer', 'The board composer chips: 15 / 19, + 2px below = 21px'],
   ['--text-reading', 'text-reading', 'Large controls, marketing small copy'],
   ['--text-heading', 'text-heading', 'Section and dialog headings'],
   ['--text-page-title', 'text-page-title', 'Page titles'],

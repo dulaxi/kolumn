@@ -19,11 +19,18 @@ export const COMPOSER_TEXT =
 
 // The composer's tool looks. Blue = a command Kolumn understood (the link and
 // focus hue); the neutral fill is a blank you can still change.
-// The command chip sits in the field's own line: 15px sans on the 21px
-// composer line (text-composer), 6px sides, 6px corners (owner, option C,
-// 2026-12-12; was a 24px box of 13px mono).
+// The command chip and the form's blanks share one face (owner, option C,
+// 2026-12-12; the chip was a 24px box of 13px mono, the blanks 24px / 14px):
+// 15px sans on a 19px line (text-composer) + 2px below = 21px, the field's
+// own line, with the text 1px high so lowercase words like "/group" sit
+// optically centred. 6px sides, 6px corners.
+const CHIP_FACE = 'px-1.5 pb-0.5 rounded-md text-composer inline-flex items-center'
 export const CMD_TOKEN =
-  'px-1.5 rounded-md bg-[var(--label-blue-bg)] text-[var(--text-accent)] text-composer inline-flex items-center'
+  `${CHIP_FACE} bg-[var(--label-blue-bg)] text-[var(--text-accent)]`
+// A blank in the command form (`/group Label ⌄`): the chip's face, neutral.
+export const BLANK_TOKEN =
+  `${CHIP_FACE} gap-1 bg-[var(--fill-secondary)] text-[var(--text-primary)]`
+// A neutral context chip (a file, the "+N" overflow): CARD_TOKEN's 24px row.
 export const PLAIN_TOKEN =
   'h-6 px-1.5 rounded-md bg-[var(--fill-secondary)] text-[var(--text-primary)] text-body inline-flex items-center gap-1'
 // A panel that hangs above the bar (the slash and @ lists): a floating menu,
