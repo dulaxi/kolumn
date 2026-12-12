@@ -1,0 +1,102 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
+
+import SelectionMenu from '../components/board/composer/SelectionMenu'
+import { useBoardStore } from '../store/boardStore'
+import { useBoardSharingStore } from '../store/boardSharingStore'
+import { useCardSelection } from '../store/cardSelection'
+import { showToast } from '../utils/toast'
+
+vi.mock('../utils/toast', () => ({
+  showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+}))
+
+const card = (id) => ({ id, board_id: 'b1', column_id: 'col1', position: 0, title: id, assignees: [] })
+
+let updateCard
+let addLabelToCard
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 11, 10, 0, 0) })
+  updateCard = vi.fn().mockResolvedValue(undefined)
+  addLabelToCard = vi.fn().mockResolvedValue(undefined)
+  useBoardStore.setState({
+    cards: { c1: card('c1'), c2: card('c2') },
+    labels: { l1: { id: 'l1', board_id: 'b1', text: 'urgent', color: 'red' } },
+    cardLabels: { c1: new Set(['l1']) },
+    updateCard,
+    addLabelToCard,
+  })
+  useBoardSharingStore.setState({
+    boardMembers: {
+      b1: [{ user_id: 'u1', profiles: { display_name: 'Sam Ortega', email: 'sam@x.io' } }],
+    },
+  })
+  useCardSelection.setState({ boardId: 'b1', ids: ['c1', 'c2'] })
+  showToast.success.mockClear()
+  showToast.error.mockClear()
+})
+afterEach(() => { cleanup(); vi.useRealTimers() })
+
+const openMenu = () => fireEvent.click(screen.getByRole('button', { name: /2 cards/ }))
+const openSub = (name) => fireEvent.click(screen.getByRole('menuitem', { name }))
+
+describe('SelectionMenu', () => {
+  it('renders nothing with no selection', () => {
+    useCardSelection.setState({ boardId: null, ids: [] })
+    const { container } = render(<SelectionMenu boardId="b1" />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('shows the count', () => {
+    render(<SelectionMenu boardId="b1" />)
+    expect(screen.getByRole('button', { name: /2 cards/ })).toBeInTheDocument()
+  })
+
+  it('sets a due date on every selected card', async () => {
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Set due date')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
+    await waitFor(() => expect(updateCard).toHaveBeenCalledTimes(2))
+    expect(updateCard).toHaveBeenCalledWith('c1', { due_date: '2026-12-12' })
+    expect(updateCard).toHaveBeenCalledWith('c2', { due_date: '2026-12-12' })
+    await waitFor(() => expect(showToast.success).toHaveBeenCalledWith('Updated 2 cards'))
+    expect(useCardSelection.getState().ids).toEqual(['c1', 'c2'])
+  })
+
+  it('assigns a member', async () => {
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Assign')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Sam Ortega' }))
+    await waitFor(() => expect(updateCard).toHaveBeenCalledTimes(2))
+    expect(updateCard).toHaveBeenCalledWith('c1', { assignees: ['Sam Ortega'], assignee_name: 'Sam Ortega' })
+  })
+
+  it('skips cards that already have the label', async () => {
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Label')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'urgent' }))
+    await waitFor(() => expect(addLabelToCard).toHaveBeenCalledTimes(1))
+    expect(addLabelToCard).toHaveBeenCalledWith('c2', 'urgent', 'red')
+  })
+
+  it('reports a failure instead of success', async () => {
+    updateCard.mockRejectedValueOnce(new Error('nope'))
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Set due date')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'No date' }))
+    await waitFor(() => expect(showToast.error).toHaveBeenCalledWith("Couldn't update every card"))
+    expect(showToast.success).not.toHaveBeenCalled()
+  })
+
+  it('clears the selection', () => {
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Clear selection' }))
+    expect(useCardSelection.getState().ids).toEqual([])
+  })
+})
