@@ -18,8 +18,13 @@ let addLabelToCard
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 11, 10, 0, 0) })
-  updateCard = vi.fn().mockResolvedValue(undefined)
-  addLabelToCard = vi.fn().mockResolvedValue(undefined)
+  // Model the real store: an optimistic write lands in state, then resolves.
+  updateCard = vi.fn(async (id, patch) => {
+    useBoardStore.setState((s) => ({ cards: { ...s.cards, [id]: { ...s.cards[id], ...patch } } }))
+  })
+  addLabelToCard = vi.fn(async (id) => {
+    useBoardStore.setState((s) => ({ cardLabels: { ...s.cardLabels, [id]: new Set([...(s.cardLabels[id] || []), 'l1']) } }))
+  })
   useBoardStore.setState({
     cards: { c1: card('c1'), c2: card('c2') },
     labels: { l1: { id: 'l1', board_id: 'b1', text: 'urgent', color: 'red' } },
@@ -83,13 +88,34 @@ describe('SelectionMenu', () => {
     expect(addLabelToCard).toHaveBeenCalledWith('c2', 'urgent', 'red')
   })
 
-  it('reports a failure instead of success', async () => {
-    updateCard.mockRejectedValueOnce(new Error('nope'))
+  it('shows no success toast when the store rolls every write back', async () => {
+    updateCard.mockImplementation(async () => {})
     render(<SelectionMenu boardId="b1" />)
     openMenu()
     openSub('Set due date')
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'No date' }))
-    await waitFor(() => expect(showToast.error).toHaveBeenCalledWith("Couldn't update every card"))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
+    await waitFor(() => expect(updateCard).toHaveBeenCalledTimes(2))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(showToast.success).not.toHaveBeenCalled()
+  })
+
+  it('counts only the cards that changed', async () => {
+    updateCard.mockImplementationOnce(async () => {})
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Set due date')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Tomorrow' }))
+    await waitFor(() => expect(showToast.success).toHaveBeenCalledWith('Updated 1 card'))
+  })
+
+  it('shows no toast when every card already has the label', async () => {
+    useBoardStore.setState({ cardLabels: { c1: new Set(['l1']), c2: new Set(['l1']) } })
+    render(<SelectionMenu boardId="b1" />)
+    openMenu()
+    openSub('Label')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'urgent' }))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(addLabelToCard).not.toHaveBeenCalled()
     expect(showToast.success).not.toHaveBeenCalled()
   })
 

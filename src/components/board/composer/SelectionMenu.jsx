@@ -6,8 +6,9 @@ import Menu from '../../ui/Menu'
 import { useBoardStore } from '../../../store/boardStore'
 import { useBoardSharingStore } from '../../../store/boardSharingStore'
 import { useCardSelection, useSelectedCardIds } from '../../../store/cardSelection'
-import { selectBoardLabels } from '../../../store/selectors'
+import { selectBoardLabels, selectCardLabels } from '../../../store/selectors'
 import { showToast } from '../../../utils/toast'
+import { logError } from '../../../utils/logger'
 
 const EMPTY = []
 const DATE_FORMAT = 'yyyy-MM-dd'
@@ -31,32 +32,43 @@ export default function SelectionMenu({ boardId }) {
   const noun = count === 1 ? 'card' : 'cards'
   const names = members.map(memberName).filter(Boolean)
 
-  const run = async (jobs) => {
+  // The store never rejects: a failed write rolls back, toasts its own error
+  // and resolves. So count the cards whose state now matches the intent, and
+  // stay quiet when none do.
+  const run = async (targets, job, isDone) => {
     setOpen(false)
     try {
-      await Promise.all(jobs)
-      showToast.success(`Updated ${count} ${noun}`)
-    } catch {
-      showToast.error("Couldn't update every card")
+      await Promise.all(targets.map(job))
+    } catch (err) {
+      logError('Bulk card update failed:', err)
     }
+    const state = useBoardStore.getState()
+    const done = targets.filter((id) => isDone(id, state)).length
+    if (done > 0) showToast.success(`Updated ${done} ${done === 1 ? 'card' : 'cards'}`)
   }
 
   const setDue = (date) => {
-    const due_date = date ? format(date, DATE_FORMAT) : null
-    const { updateCard } = useBoardStore.getState()
-    return run(ids.map((id) => updateCard(id, { due_date })))
+    const due = date ? format(date, DATE_FORMAT) : null
+    const { cards, updateCard } = useBoardStore.getState()
+    const targets = ids.filter((id) => (cards[id]?.due_date || null) !== due)
+    return run(targets, (id) => updateCard(id, { due_date: due }),
+      (id, s) => (s.cards[id]?.due_date || null) === due)
   }
 
   const assign = (name) => {
-    const { updateCard } = useBoardStore.getState()
+    const { cards, updateCard } = useBoardStore.getState()
+    const want = name || ''
     const patch = name ? { assignees: [name], assignee_name: name } : { assignees: [], assignee_name: '' }
-    return run(ids.map((id) => updateCard(id, patch)))
+    const targets = ids.filter((id) => (cards[id]?.assignee_name || '') !== want)
+    return run(targets, (id) => updateCard(id, patch),
+      (id, s) => (s.cards[id]?.assignee_name || '') === want)
   }
 
   const addLabel = (label) => {
-    const { addLabelToCard, cardLabels } = useBoardStore.getState()
-    const missing = ids.filter((id) => !cardLabels[id]?.has(label.id))
-    return run(missing.map((id) => addLabelToCard(id, label.text, label.color)))
+    const { addLabelToCard } = useBoardStore.getState()
+    const has = (id, s) => selectCardLabels(id)(s).some((l) => l.id === label.id)
+    const targets = ids.filter((id) => !has(id, useBoardStore.getState()))
+    return run(targets, (id) => addLabelToCard(id, label.text, label.color), has)
   }
 
   const today = new Date()
