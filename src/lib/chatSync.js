@@ -14,6 +14,8 @@ export function threadToRow(userId, conv) {
     title_edited: !!conv.titleEdited,
     ai_titled: !!conv.aiTitled,
     rail_group_by: conv.railGroupBy || null,
+    board_id: conv.boardId || null,
+    project_id: conv.projectId || null,
     created_at: conv.created_at,
     updated_at: conv.updated_at,
   }
@@ -30,6 +32,8 @@ export function rowToThread(row) {
   if (row.title_edited) conv.titleEdited = true
   if (row.ai_titled) conv.aiTitled = true
   if (row.rail_group_by) conv.railGroupBy = row.rail_group_by
+  if (row.board_id) conv.boardId = row.board_id
+  if (row.project_id) conv.projectId = row.project_id
   return conv
 }
 

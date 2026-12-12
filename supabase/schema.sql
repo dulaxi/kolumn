@@ -22,6 +22,9 @@ create table public.profiles (
   trial_ends_at timestamptz,
   -- onboarding checklist step timestamps (2026-07-23): { board, card, ai, dismissed }
   onboarding_steps jsonb not null default '{}'::jsonb,
+  -- "Every project uses": instructions applied to all of the user's projects (2026-12-11)
+  project_instructions text not null default ''
+    check (char_length(project_instructions) <= 20000),
   created_at timestamptz default now()
 );
 
@@ -224,6 +227,27 @@ create trigger on_workspace_created
   for each row execute function public.handle_workspace_owner();
 
 -- ============================================================
+-- 1.6 PROJECTS (2026-12-11)
+-- ============================================================
+-- A project groups boards and chats and carries shared context. Sharing is
+-- derived: you see a project if you own it or are a member of any board in it
+-- (can_see_project, declared after BOARD_MEMBERS). Only the owner edits it.
+-- Declared before BOARDS so the boards.project_id FK resolves. RLS policies
+-- and the updated_at trigger follow can_see_project / handle_updated_at.
+create table public.projects (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  goal text not null default '' check (char_length(goal) <= 2000),
+  instructions text not null default '' check (char_length(instructions) <= 20000),
+  archived_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists projects_owner_id on public.projects (owner_id);
+
+-- ============================================================
 -- 2. BOARDS
 -- ============================================================
 create table public.boards (
@@ -235,10 +259,16 @@ create table public.boards (
   -- NULL = personal board; non-null = belongs to a workspace.
   workspace_id uuid references public.workspaces(id) on delete cascade,
   is_tour boolean not null default false,
+  -- Deleting a project keeps its boards (2026-12-11).
+  project_id uuid references public.projects(id) on delete set null,
+  -- "This board uses"
+  instructions text not null default '' check (char_length(instructions) <= 20000),
   created_at timestamptz default now()
 );
 
 comment on column public.boards.workspace_id is 'NULL = personal board; non-null = belongs to a workspace';
+
+create index if not exists boards_project_id on public.boards (project_id);
 
 -- At most one tour board per user.
 create unique index if not exists boards_tour_owner_uq
@@ -273,15 +303,31 @@ create policy "Members can view boards"
     id in (select get_my_board_ids())
   );
 
+-- Only a project's owner can put a board into it (2026-12-11): otherwise a
+-- board owner who learned a project id could attach a board and, through
+-- can_see_project, read someone else's project.
 create policy "Authenticated users can create boards"
   on public.boards for insert
   to authenticated
-  with check (owner_id = auth.uid());
+  with check (
+    owner_id = (select auth.uid())
+    and (project_id is null or exists (
+      select 1 from public.projects p
+      where p.id = boards.project_id and p.owner_id = (select auth.uid())
+    ))
+  );
 
 create policy "Board owners can update boards"
   on public.boards for update
   to authenticated
-  using (owner_id = auth.uid());
+  using (owner_id = (select auth.uid()))
+  with check (
+    owner_id = (select auth.uid())
+    and (project_id is null or exists (
+      select 1 from public.projects p
+      where p.id = boards.project_id and p.owner_id = (select auth.uid())
+    ))
+  );
 
 create policy "Board owners can delete boards"
   on public.boards for delete
@@ -332,6 +378,65 @@ as $$
   where invited_email = (select auth.jwt()->>'email')
   and status = 'pending'
 $$;
+
+-- Helper: boards the user can read as a member — a board_members row, or a
+-- workspace board in one of their workspaces. Same access as the boards read
+-- policy's member + workspace branches (get_my_board_ids covers board_members
+-- only). Pending invitees are left out (2026-12-11).
+create or replace function public.get_my_visible_board_ids()
+returns setof uuid
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select board_id from public.board_members where user_id = (select auth.uid())
+  union
+  select b.id from public.boards b
+  join public.workspace_members wm on wm.workspace_id = b.workspace_id
+  where wm.user_id = (select auth.uid())
+$$;
+
+-- Helper: can the current user see a project? Owner, or can see any board in
+-- it. security definer so policies calling it never recurse through
+-- projects / boards / board_members RLS (2026-12-11).
+create or replace function public.can_see_project(p uuid)
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.projects
+    where id = p and owner_id = (select auth.uid())
+  ) or exists (
+    select 1 from public.boards b
+    where b.project_id = p
+      and b.id in (select public.get_my_visible_board_ids())
+  )
+$$;
+
+alter table public.projects enable row level security;
+
+-- owner_id first: can_see_project is STABLE and can't see a row being
+-- inserted, so insert().select() / upsert-returning needs the direct check.
+create policy "projects_select" on public.projects
+  for select to authenticated
+  using (owner_id = (select auth.uid()) or public.can_see_project(id));
+
+create policy "projects_insert" on public.projects
+  for insert to authenticated
+  with check (owner_id = (select auth.uid()));
+
+create policy "projects_update" on public.projects
+  for update to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+
+create policy "projects_delete" on public.projects
+  for delete to authenticated
+  using (owner_id = (select auth.uid()));
 
 -- Label management functions
 create or replace function public.upsert_label(
@@ -943,6 +1048,10 @@ create trigger set_notes_updated_at
   before update on public.notes
   for each row execute function public.handle_updated_at();
 
+create trigger set_projects_updated_at
+  before update on public.projects
+  for each row execute function public.handle_updated_at();
+
 -- ============================================================
 -- 9. ENABLE REALTIME
 -- ============================================================
@@ -1263,8 +1372,13 @@ create table public.chat_threads (
   title_edited boolean not null default false,
   ai_titled boolean not null default false,
   rail_group_by text,
+  -- A chat's place (2026-12-11): a board, a project, or neither — never both.
+  -- Deleting the board or project keeps the chat.
+  board_id uuid references public.boards(id) on delete set null,
+  project_id uuid references public.projects(id) on delete set null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint chat_threads_one_place check (num_nonnulls(board_id, project_id) <= 1)
 );
 
 create table public.chat_messages (
@@ -1284,12 +1398,65 @@ create index if not exists chat_threads_user_recency
   on public.chat_threads (user_id, updated_at desc);
 create index if not exists chat_messages_thread_recency
   on public.chat_messages (thread_id, created_at desc);
+create index if not exists chat_threads_board_id on public.chat_threads (board_id);
+create index if not exists chat_threads_project_id on public.chat_threads (project_id);
 
 alter table public.chat_threads enable row level security;
 alter table public.chat_messages enable row level security;
 
 create policy "chat_threads_owner" on public.chat_threads
   for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- A chat's place is checked only when it is set or changed (2026-12-11), so a
+-- user who later loses access to the board or project can still rename, star
+-- and message their own chat.
+create or replace function public.check_chat_thread_place()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  prev_board uuid;
+  prev_project uuid;
+  had_row boolean := false;
+begin
+  -- Service-role writes (no auth.uid()) are trusted, as RLS would be bypassed.
+  if (select auth.uid()) is null then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' then
+    prev_board := old.board_id;
+    prev_project := old.project_id;
+    had_row := true;
+  else
+    -- The client saves threads with upsert, and BEFORE INSERT fires for every
+    -- upsert row before the conflict is resolved. If the row already exists,
+    -- this "insert" is really an update: compare against the stored place.
+    select t.board_id, t.project_id into prev_board, prev_project
+    from public.chat_threads t where t.id = new.id;
+    had_row := found;
+  end if;
+  if new.board_id is not null
+     and not (had_row and new.board_id is not distinct from prev_board)
+     and new.board_id not in (select public.get_my_visible_board_ids()) then
+    raise exception 'cannot file a chat under a board you cannot see'
+      using errcode = '42501';
+  end if;
+  if new.project_id is not null
+     and not (had_row and new.project_id is not distinct from prev_project)
+     and not public.can_see_project(new.project_id) then
+    raise exception 'cannot file a chat under a project you cannot see'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.check_chat_thread_place() from public, anon, authenticated;
+
+create trigger check_chat_thread_place
+  before insert or update of board_id, project_id on public.chat_threads
+  for each row execute function public.check_chat_thread_place();
 
 -- with check also confirms thread_id belongs to the same user — the FK to
 -- chat_threads(id) only proves the thread exists, not who owns it, so
@@ -1332,3 +1499,106 @@ create table public.ip_geo_cache (
 
 alter table public.ip_geo_cache enable row level security;
 revoke all on public.ip_geo_cache from anon, authenticated;
+
+-- ============================================================
+-- 19. CONTEXT FILES (2026-12-11)
+-- ============================================================
+-- Files scoped to a project, a board, or the user ("Every project uses").
+-- Bytes live in the context-files bucket under <user_id>/...; this row is the
+-- index and the access check. A file has at most one scope.
+create table public.context_files (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  project_id uuid references public.projects(id) on delete cascade,
+  board_id uuid references public.boards(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 255),
+  size bigint not null check (size >= 0 and size <= 31457280),
+  mime text not null default '',
+  -- Unique, and the insert policy pins its first segment to the uploader.
+  storage_path text not null unique,
+  created_at timestamptz not null default now(),
+  constraint context_files_one_scope check (num_nonnulls(project_id, board_id) <= 1)
+);
+
+create index if not exists context_files_user_id on public.context_files (user_id);
+create index if not exists context_files_project_id on public.context_files (project_id);
+create index if not exists context_files_board_id on public.context_files (board_id);
+
+alter table public.context_files enable row level security;
+
+create policy "context_files_select" on public.context_files
+  for select to authenticated
+  using (
+    user_id = (select auth.uid())
+    or (project_id is not null and public.can_see_project(project_id))
+    or (board_id is not null and board_id in (select public.get_my_visible_board_ids()))
+  );
+
+create policy "context_files_insert" on public.context_files
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    -- The row may only point into the uploader's own folder; the storage read
+    -- policy trusts storage_path, so this is what keeps it honest.
+    and split_part(storage_path, '/', 1) = (select auth.uid())::text
+    and (
+      (project_id is not null and exists (
+        select 1 from public.projects p
+        where p.id = context_files.project_id and p.owner_id = (select auth.uid())
+      ))
+      or (board_id is not null and board_id in (select public.get_my_visible_board_ids()))
+      or (project_id is null and board_id is null)
+    )
+  );
+
+create policy "context_files_delete" on public.context_files
+  for delete to authenticated
+  using (
+    user_id = (select auth.uid())
+    and (
+      (project_id is not null and exists (
+        select 1 from public.projects p
+        where p.id = context_files.project_id and p.owner_id = (select auth.uid())
+      ))
+      or (board_id is not null and board_id in (select public.get_my_visible_board_ids()))
+      or (project_id is null and board_id is null)
+    )
+  );
+
+-- Private bucket, 30 MB per file. Uploads and deletes only in your own
+-- <user_id>/ folder (the attachments shape); reads are allowed for your own
+-- folder or any object a context_files row you can see points at.
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('context-files', 'context-files', false, 31457280)
+on conflict (id) do update
+  set public = false, file_size_limit = excluded.file_size_limit;
+
+create policy "Users can upload own context files"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'context-files'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+create policy "Users can read visible context files"
+  on storage.objects for select
+  to authenticated
+  using (
+    bucket_id = 'context-files'
+    and (
+      (storage.foldername(name))[1] = (select auth.uid())::text
+      or exists (
+        select 1 from public.context_files f
+        where f.storage_path = storage.objects.name
+      )
+    )
+  );
+
+create policy "Users can delete own context files"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'context-files'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );

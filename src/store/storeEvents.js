@@ -16,6 +16,9 @@ import { logError } from '../utils/logger'
 //                      stores reset their own state.
 //   'boards:refetch' — the set of accessible boards changed (workspace join /
 //                      leave); the board stores reload themselves.
+//   'board:deleted'  — { boardId }: a board is gone on the server (own delete
+//                      committed, or a realtime DELETE). chatStore unfiles it.
+//   'project:deleted'— { projectId }: a project delete committed.
 const listeners = new Map()
 
 export function onStoreEvent(event, handler) {
@@ -24,10 +27,10 @@ export function onStoreEvent(event, handler) {
   return () => listeners.get(event)?.delete(handler)
 }
 
-export function emitStoreEvent(event) {
+export function emitStoreEvent(event, payload) {
   listeners.get(event)?.forEach((handler) => {
     try {
-      handler()
+      handler(payload)
     } catch (err) {
       logError(`storeEvent "${event}" handler failed:`, err)
     }

@@ -286,7 +286,7 @@ cleanup (the 75ms sidebar rows were folded into `--dur-hover` that way, pick 5).
 |---|---|---|
 | `--dur-hover-long` | 150ms (standard ease) | Hover · marketing cards (blog, customers, tutorials) |
 | `--dur-layout` | 200ms (standard ease) | Layout · the shell resizes: desktop sidebar width + main column margin |
-| `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer |
+| `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer; the chat page growing out of the board panel's peek (motion JS: one uniform scale, panel width / page width, from the panel's top-left, opacity 0.6 → 1; never separate scaleX/scaleY, which stretches text) and the panel settling back in from scale 1.04 on the way back (Esc, the crumb, or the browser's Back from a chat opened on the peek). JS mirror: `EXPAND_MS` / `EASE_DECELERATE` |
 | `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width) |
 | `--dur-reveal-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | Reveal · …its contents fade in |
 | `--dur-crossfade` | 500ms (standard ease) | Crossfade · onboarding upsell: the active feature's tag and art swap |

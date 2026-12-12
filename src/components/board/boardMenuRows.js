@@ -58,6 +58,9 @@ export function boardMenuRows({
     { key: 'divider-board', divider: true },
     { key: 'details', label: 'Edit details' },
     { key: 'pin', label: isPinned ? 'Unpin board' : 'Pin board' },
+    // A submenu, not an action: BoardSelector fills it with your projects.
+    // Owner-only because the DB only lets the owner set boards.project_id.
+    { key: 'project', label: 'Move to project', sub: true },
     { key: 'divider-danger', divider: true },
     { key: 'delete', label: 'Delete board', destructive: true },
   ]

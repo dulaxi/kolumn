@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback, useEffect, lazy, Suspense } from 'react'
-import { Archive, ClockCounterClockwise, DotsThreeVertical, Funnel, Ghost, PencilSimple, PushPin, Tag, Trash, X, Kanban, Rows } from '@phosphor-icons/react'
+import { Archive, ClockCounterClockwise, DotsThreeVertical, FolderSimple, Funnel, Ghost, PencilSimple, PushPin, Tag, Trash, X, Kanban, Rows } from '@phosphor-icons/react'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
+import { useProjectsStore } from '../../store/projectsStore'
 import PriorityFilter from './filters/PriorityFilter'
 import AssigneeFilter from './filters/AssigneeFilter'
 import LabelFilter from './filters/LabelFilter'
@@ -15,6 +16,7 @@ import SegmentedControl from '../ui/SegmentedControl'
 import ConfirmModal from './ConfirmModal'
 import { boardMenuRows } from './boardMenuRows'
 import { useSettingsStore } from '../../store/settingsStore'
+import { pinnedBoardIds } from '../../store/pins'
 import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL } from '../../constants/buttonStyles'
 
 const BoardShareModal = lazy(() => import('./BoardShareModal'))
@@ -48,10 +50,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
   const [viewMode, setViewMode] = useState('board')
 
   const deleteBoard = useBoardStore((s) => s.deleteBoard)
-  // Read the array, not isFavorite(): a selector returning a function gives a
+  // Read the array, not isPinned(): a selector returning a function gives a
   // new reference every render. See selectors.js on referential stability.
-  const favoriteBoards = useSettingsStore((s) => s.favoriteBoards)
-  const toggleFavorite = useSettingsStore((s) => s.toggleFavorite)
+  const pins = useSettingsStore((s) => s.pins)
+  const togglePinStore = useSettingsStore((s) => s.togglePin)
   const [showFilters, setShowFilters] = useState(false)
   const [showActivity, setShowActivity] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
@@ -71,7 +73,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
 
   const boards = useBoardStore((s) => s.boards)
   const activeBoardId = useBoardStore((s) => s.activeBoardId)
-  const isPinned = favoriteBoards.includes(activeBoardId)
+  const isPinned = pinnedBoardIds(pins).includes(activeBoardId)
   // Ghost mode was its own toolbar button; it is a menu row now, so the
   // preference is read and written here instead.
   const ghostArmed = useSettingsStore((s) => !!s.ghostBoards[activeBoardId])
@@ -87,10 +89,23 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
   const archivedLoaded = useBoardStore((s) => s._loadedArchivedBoards.has(activeBoardId))
   const archivedCountRemote = useBoardStore((s) => s._archivedCounts[activeBoardId])
   const user = useAuthStore((s) => s.user)
+  const projects = useProjectsStore((s) => s.projects)
+  const setBoardProject = useBoardStore((s) => s.setBoardProject)
 
   const activeBoard = boards[activeBoardId]
   const isOwner = activeBoard && user && activeBoard.owner_id === user.id
   const isRealBoard = !!activeBoardId && activeBoardId !== '__all__'
+  // "Move to project" offers the projects you own and haven't archived.
+  const movableProjects = useMemo(
+    () => Object.values(projects)
+      .filter((p) => user && p.ownerId === user.id && !p.archivedAt)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [projects, user],
+  )
+  const moveToProject = (projectId) => {
+    setBoardMenuOpen(false)
+    if ((activeBoard?.project_id || null) !== (projectId || null)) setBoardProject(activeBoardId, projectId)
+  }
 
   const boardCards = useMemo(() => {
     if (!isRealBoard) return []
@@ -171,10 +186,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
       // reads as an error.
       toggleGhost: () => toggleGhostMode(activeBoardId),
       editDetails: close(() => setShowDetails(true)),
-      togglePin: close(() => toggleFavorite(activeBoardId)),
+      togglePin: close(() => togglePinStore('board', activeBoardId)),
       deleteBoard: close(() => setConfirmDeleteBoard(true)),
     }
-  }, [onManageLabels, toggleGhostMode, toggleFavorite, activeBoardId])
+  }, [onManageLabels, toggleGhostMode, togglePinStore, activeBoardId])
 
   return (
     <>
@@ -323,6 +338,24 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                     isPinned,
                   }).map((row) => {
                     if (row.divider) return <Menu.Divider key={row.key} />
+                    if (row.key === 'project') {
+                      return (
+                        <Menu.Sub key={row.key} label={row.label} icon={<FolderSimple />}>
+                          <Menu.Item selected={!activeBoard?.project_id} onSelect={() => moveToProject(null)}>
+                            No project
+                          </Menu.Item>
+                          {movableProjects.map((p) => (
+                            <Menu.Item
+                              key={p.id}
+                              selected={activeBoard?.project_id === p.id}
+                              onSelect={() => moveToProject(p.id)}
+                            >
+                              {p.name}
+                            </Menu.Item>
+                          ))}
+                        </Menu.Sub>
+                      )
+                    }
                     const { icon, run } = BOARD_MENU_ACTIONS[row.key]
                     return (
                       <Menu.Item

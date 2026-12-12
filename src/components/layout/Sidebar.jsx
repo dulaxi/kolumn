@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useRef, useMemo } from 'react'
 
 import { useSettingsStore } from '../../store/settingsStore'
+import { pinnedBoardIds, visiblePins } from '../../store/pins'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
@@ -13,6 +14,9 @@ import SidebarNav from './SidebarNav'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarListError } from './SidebarFallback'
 import SidebarBoardItem from './SidebarBoardItem'
+import SidebarProjectItem from './SidebarProjectItem'
+import { selectedRow } from './sidebarSelection'
+import { useProjectsStore } from '../../store/projectsStore'
 import SidebarBottom from './SidebarBottom'
 import SidebarChecklist from './SidebarChecklist'
 import DynamicIcon from '../board/DynamicIcon'
@@ -183,10 +187,17 @@ export default function Sidebar() {
   const sharedBoardsCollapsed = useSettingsStore((s) => s.sharedBoardsCollapsed)
   const toggleSharedBoardsCollapsed = useSettingsStore((s) => s.toggleSharedBoardsCollapsed)
   // Pinned boards sort to the top of their own section — see boardListOrder.js
-  // for the rules. favoriteBoards has lived in settingsStore since long before
-  // anything read it, and it is local: a pin is per-device and does not follow
-  // you to another browser. That is the trade for needing no schema change.
-  const favoriteBoards = useSettingsStore((s) => s.favoriteBoards)
+  // for the rules. Pins live in settingsStore and are local: a pin is
+  // per-device and does not follow you to another browser. That is the trade
+  // for needing no schema change. Select the stable array, derive ids below.
+  const pins = useSettingsStore((s) => s.pins)
+  const pinnedIds = useMemo(() => pinnedBoardIds(pins), [pins])
+
+  const togglePin = useSettingsStore((s) => s.togglePin)
+  const projects = useProjectsStore((s) => s.projects)
+  const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
+  const shownPins = useMemo(() => visiblePins(pins, { projects, boards: allBoards }), [pins, projects, allBoards])
+  const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins: shownPins })
 
   const boardSort = useSettingsStore((s) => s.boardSort)
   const boardShow = useSettingsStore((s) => s.boardShow)
@@ -196,9 +207,9 @@ export default function Sidebar() {
   const personalBoards = useMemo(
     () => arrangeBoards(
       Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
-      { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+      { sort: boardSort, show: boardShow, pinned: pinnedIds },
     ),
-    [allBoards, user?.id, boardSort, boardShow, favoriteBoards],
+    [allBoards, user?.id, boardSort, boardShow, pinnedIds],
   )
 
   // Two levels, like the reference: the top panel is a list of settings
@@ -309,8 +320,8 @@ export default function Sidebar() {
   // Per-row prop-builder so each row gets the right rename / icon-picker context
   const itemPropsFor = (board, { editable, deletable, leavable = false }) => ({
     board,
-    active: isBoardsActive && activeBoardId === board.id,
-    pinned: favoriteBoards.includes(board.id),
+    active: selection?.kind === 'board' && selection.id === board.id,
+    pinned: pinnedIds.includes(board.id),
     editable,
     deletable,
     leavable,
@@ -386,12 +397,49 @@ export default function Sidebar() {
             navigate={navigate}
             closeMobileMenu={closeMobileMenu}
             invitationCount={invitationCount}
+            projectsActive={selection?.kind === 'nav'}
           />
 
           {/* The board lists are the part that reads live data; if they
               crash, only they are swapped out (owner's pick 2026-12-09). */}
           <InlineErrorBoundary name="boards" fallback={(retry) => (showCollapsed ? null : <SidebarListError onRetry={retry} />)}>
           <RenderInside>{() => (<>
+          {/* ── Pinned section ── projects and boards in pin order; no plus or
+              menu, and gone with the sidebar's other lists when collapsed. */}
+          {!showCollapsed && shownPins.length > 0 && (
+            <div className="flex flex-col pt-4">
+              <SectionHeader label="Pinned" collapsed={pinnedCollapsed} onToggle={() => setPinnedCollapsed((c) => !c)} />
+              <div className={`flex flex-col gap-px ${pinnedCollapsed ? 'hidden' : ''}`}>
+                {shownPins.map((pin) => {
+                  if (pin.kind === 'project') {
+                    const project = projects[pin.id]
+                    return (
+                      <SidebarProjectItem
+                        key={`project:${pin.id}`}
+                        project={project}
+                        active={selection?.kind === 'pin' && selection.id === pin.id}
+                        onSelect={(id) => { navigate(`/projects/${id}`); closeMobileMenu() }}
+                        onUnpin={(id) => togglePin('project', id)}
+                      />
+                    )
+                  }
+                  const board = allBoards[pin.id]
+                  return (
+                    <div key={`board:${pin.id}`} data-testid="pinned-row">
+                      <SidebarBoardItem
+                        board={board}
+                        active={selection?.kind === 'board' && selection.id === board.id}
+                        pinned
+                        onSelect={handleSelectBoard}
+                        onUnpin={(id) => togglePin('board', id)}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           {/* ── Boards section ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showPersonalBoards && (
             <div className="flex flex-col pt-4">
@@ -415,7 +463,7 @@ export default function Sidebar() {
           {!showCollapsed && workspaceList.map((ws) => {
             const wsBoards = arrangeBoards(
               Object.values(allBoards).filter((b) => b.workspace_id === ws.id),
-              { sort: boardSort, show: boardShow, pinned: favoriteBoards },
+              { sort: boardSort, show: boardShow, pinned: pinnedIds },
             )
             const isCollapsed = !!collapsedSpaces[ws.id]
             return (

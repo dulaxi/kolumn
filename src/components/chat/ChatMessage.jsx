@@ -7,6 +7,8 @@ import InlineNotice from '../ui/InlineNotice'
 import { USER_BUBBLE, ASSISTANT_TEXT, ASSISTANT_FONT } from '../../constants/chatStyles'
 import { Check, Copy, MagnifyingGlass } from '@phosphor-icons/react'
 
+const COMPACT_TEXT = 'text-body text-[var(--text-secondary)]'
+
 // Split assistant text at each activity's atChar. atChar always lands on a
 // round boundary (complete markdown), so segments render safely.
 function segmentText(text, activities) {
@@ -48,7 +50,9 @@ function CopyMessageButton({ text }) {
   )
 }
 
-export default function ChatMessage({ message, onRetry, busy }) {
+// `compact` is the board panel's read-only peek: body-size secondary text,
+// tighter rhythm, no copy button.
+export default function ChatMessage({ message, onRetry, busy, compact = false }) {
   const navigate = useNavigate()
   const cards = useBoardStore((s) => s.cards)
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
@@ -64,7 +68,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
 
   if (message.role === 'user') {
     return (
-      <div className="flex justify-end mb-5">
+      <div className={`flex justify-end ${compact ? 'mb-4' : 'mb-5'}`}>
         <div
           className={USER_BUBBLE}
         >
@@ -80,10 +84,10 @@ export default function ChatMessage({ message, onRetry, busy }) {
   const activities = message.activities || []
 
   return (
-    <div className="mb-5 pl-1 group">
+    <div className={`${compact ? 'mb-4' : 'mb-5'} pl-1 group`}>
       <div
-        className={ASSISTANT_TEXT}
-        style={ASSISTANT_FONT}
+        className={compact ? COMPACT_TEXT : ASSISTANT_TEXT}
+        style={compact ? undefined : ASSISTANT_FONT}
       >
         {activities.length === 0 ? (
           <MarkdownRenderer content={message.text} />
@@ -107,7 +111,7 @@ export default function ChatMessage({ message, onRetry, busy }) {
         <div className="mt-2 font-mono text-caption text-[var(--text-muted)]">Stopped</div>
       )}
 
-      {message.text && !message.error && !busy && <CopyMessageButton text={message.text} />}
+      {message.text && !message.error && !busy && !compact && <CopyMessageButton text={message.text} />}
 
       {message.error && (
         <InlineNotice

@@ -50,6 +50,7 @@ describe('row mapping', () => {
     expect(row).toEqual({
       id: 't1', user_id: 'u1', title: 'Sprint chat', starred: true,
       title_edited: true, ai_titled: true, rail_group_by: 'board',
+      board_id: null, project_id: null,
       created_at: conv.created_at, updated_at: conv.updated_at,
     })
     expect(rowToThread(row)).toEqual({ ...conv })
@@ -63,6 +64,27 @@ describe('row mapping', () => {
     const back = rowToThread(row)
     expect(back.starred).toBeUndefined()
     expect(back.railGroupBy).toBeUndefined()
+  })
+
+  test('a board place round-trips', () => {
+    const row = threadToRow('u1', { ...conv, boardId: 'b1' })
+    expect(row.board_id).toBe('b1')
+    expect(row.project_id).toBeNull()
+    expect(rowToThread(row).boardId).toBe('b1')
+    expect(rowToThread(row).projectId).toBeUndefined()
+  })
+
+  test('a project place round-trips', () => {
+    const row = threadToRow('u1', { ...conv, projectId: 'p1' })
+    expect(row.project_id).toBe('p1')
+    expect(row.board_id).toBeNull()
+    expect(rowToThread(row).projectId).toBe('p1')
+  })
+
+  test('a thread with no place maps to null columns', () => {
+    const row = threadToRow('u1', { id: 't3', title: 'x', created_at: 'a', updated_at: 'b' })
+    expect(row.board_id).toBeNull()
+    expect(row.project_id).toBeNull()
   })
 
   test('message mapping round-trips', () => {

@@ -31,6 +31,8 @@ const SettingsRedirect = lazy(() => import('./components/settings/SettingsRedire
 const WorkspacePage = lazy(() => import('./pages/WorkspacePage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const ChatListPage = lazy(() => import('./pages/ChatListPage'))
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'))
+const ProjectPage = lazy(() => import('./pages/ProjectPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 // Dev-only pages: the import() sits behind import.meta.env.DEV so a
 // production build drops the chunks entirely (the routes below are DEV-gated
@@ -123,6 +125,8 @@ export default function App() {
             <Route path="dashboard" element={<ErrorBoundary><DashboardPage /></ErrorBoundary>} />
             <Route path="chat" element={<ErrorBoundary><ChatListPage /></ErrorBoundary>} />
             <Route path="chat/:id" element={<ErrorBoundary><ChatPage /></ErrorBoundary>} />
+            <Route path="projects" element={<ErrorBoundary><ProjectsPage /></ErrorBoundary>} />
+            <Route path="projects/:id" element={<ErrorBoundary><ProjectPage /></ErrorBoundary>} />
             <Route path="boards/*" element={<ErrorBoundary><BoardsPage /></ErrorBoundary>} />
             <Route path="build" element={<ErrorBoundary><BuilderPage /></ErrorBoundary>} />
             <Route path="workspace" element={<ErrorBoundary><WorkspacePage /></ErrorBoundary>} />

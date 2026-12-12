@@ -72,7 +72,7 @@ export default function AppLayout() {
       setSettingsOpen(true)
     }
     const openCreateBoard = (e) => {
-      setCreateBoard({ workspaceId: e?.detail?.workspaceId || null })
+      setCreateBoard({ workspaceId: e?.detail?.workspaceId || null, projectId: e?.detail?.projectId || null })
     }
     window.addEventListener('kolumn:focus-search', openSearch)
     window.addEventListener('kolumn:open-shortcuts', openShortcuts)
@@ -158,6 +158,7 @@ export default function AppLayout() {
       {createBoard && (
         <CreateBoardModal
           workspaceId={createBoard.workspaceId}
+          projectId={createBoard.projectId}
           onClose={() => setCreateBoard(null)}
           onCreated={() => navigate('/boards')}
         />
@@ -188,7 +189,7 @@ export default function AppLayout() {
         {/* Page heading — OUTSIDE the scroll container so it stays pinned.
             /boards owns its own heading row (inline with Share/Sort/Filter). */}
         {/* Shown on phones too — the 48px phone bar carries no title. */}
-        {!['/dashboard', '/workspace', '/boards', '/build', '/chat'].includes(basePath) && (
+        {!['/dashboard', '/workspace', '/boards', '/build', '/chat', '/projects'].includes(basePath) && (
           <div className="shrink-0 px-4 sm:px-8 w-full max-w-5xl mx-auto">
             <header className="flex items-end h-9 md:h-9 shrink-0 mb-6">
               <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
