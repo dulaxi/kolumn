@@ -149,7 +149,10 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-[var(--surface-board)] overflow-hidden">
+    // h-dvh, not h-screen: on iPhone 100vh includes the strip behind Safari's
+    // bar, so the page grew taller than the screen and scrolled, and the
+    // composer's controls sat under the bar. The visible height fits.
+    <div className="h-dvh flex flex-col bg-[var(--surface-board)] overflow-hidden">
       {/* First tab stop on every page: past the sidebar to <main> (audit
           A13). Visually hidden until it takes keyboard focus. */}
       <SkipLink />

@@ -191,6 +191,12 @@ are layout and stay legal. Spacing uses Tailwind's steps (integers and
 0.5 / 1.5 / 2.5 / 3.5); any other fraction (`p-1.25`) and any fractional
 `leading-*` fails the `fraction` guard.
 
+**Full-height frames use the visible height.** The app frame, side panels and
+the route loading shell are `h-dvh` / `min-h-dvh`, never `h-screen`: on
+iPhone `100vh` includes the strip behind Safari's bar, so a `100vh` frame is
+taller than the screen, the page scrolls and the composer's controls sit under
+the bar (owner, 2026-12-13). Scrolling marketing pages keep `min-h-screen`.
+
 **Hangs — the one use of a negative margin.** A ghost control or a list of
 hover rows inside a padded panel may pull out by exactly its own inline
 padding, so its text lines up with the panel's text edge and only the hover

@@ -42,7 +42,7 @@ export default function RouteLoadingShell({ klayDelayMs = 600, pathname: pathnam
   }, [klayDelayMs])
 
   return (
-    <div className="min-h-screen flex bg-[var(--surface-page)]" aria-busy="true">
+    <div className="min-h-dvh flex bg-[var(--surface-page)]" aria-busy="true">
       <span className="sr-only">Loading Kolumn</span>
 
       {collapsed ? (

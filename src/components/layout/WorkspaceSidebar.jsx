@@ -66,7 +66,7 @@ export default function WorkspaceSidebar() {
 
   return (
     <>
-    <aside className="fixed top-0 left-12 h-screen w-[280px] bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] flex flex-col z-30 animate-slide-in-right">
+    <aside className="fixed top-0 left-12 h-dvh w-[280px] bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] flex flex-col z-30 animate-slide-in-right">
       {/* Header */}
       {/* The sidebar's 45px bar, like the main sidebar's logo row. */}
       <div className="flex items-center gap-2 h-bar shrink-0 px-3">
