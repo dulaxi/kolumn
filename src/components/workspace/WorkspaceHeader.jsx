@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Cube, Pencil } from '@phosphor-icons/react'
 import Popover from '../ui/Popover'
 import WorkspaceColorPicker from './WorkspaceColorPicker'
@@ -19,11 +19,6 @@ export default function WorkspaceHeader({
   const [pickerOpen, setPickerOpen] = useState(false)
   const [editingName, setEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
-  const inputRef = useRef(null)
-
-  useEffect(() => {
-    if (editingName) setTimeout(() => inputRef.current?.focus(), 50)
-  }, [editingName])
 
   const startRename = () => {
     setNameDraft(workspace.name)
@@ -76,7 +71,9 @@ export default function WorkspaceHeader({
         <div className="flex items-center gap-2">
           {editingName ? (
             <input
-              ref={inputRef}
+              // Mounts on Rename; the Rename button unmounts with it, so
+              // nothing takes focus back (was a 50ms focus timer, audit DS20).
+              autoFocus
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
               onBlur={saveRename}

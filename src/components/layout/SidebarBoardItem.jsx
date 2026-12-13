@@ -166,9 +166,12 @@ export default function SidebarBoardItem({
                   <PushPin weight="fill" className="w-4 h-4 text-[var(--text-primary)]" />
                 </button>
               ) : (
+                // A sign, not a control: no Tab stop, but a screen reader
+                // reads the tooltip's words from it (audit DB35).
                 <PushPin
                   weight="fill"
-                  aria-label="Pinned"
+                  role="img"
+                  aria-label="Pinned to the top"
                   // Ink, not muted. The pin is a state the board is in, and a
                   // greyed state marker reads as disabled — the muted grey on this row
                   // is for the hover-revealed actions beside it (trash, leave),

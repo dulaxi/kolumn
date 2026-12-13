@@ -126,4 +126,24 @@ describe('SearchDialog combobox', () => {
       vi.useRealTimers()
     }
   })
+
+  // Audit DS10: ↓ past the visible results brings the picked row into view.
+  it('scrolls the picked result into view as the arrows move', () => {
+    useBoardStore.setState({
+      boards: { b1: { id: 'b1', name: 'Launch plan', icon: 'rocket' }, b2: { id: 'b2', name: 'Launch party', icon: 'rocket' } },
+    })
+    const spy = vi.fn()
+    Element.prototype.scrollIntoView = spy
+    try {
+      render(<MemoryRouter><SearchDialog open onClose={() => {}} /></MemoryRouter>)
+      const input = screen.getByRole('combobox')
+      fireEvent.change(input, { target: { value: 'launch' } })
+      spy.mockClear()
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      expect(spy).toHaveBeenCalledWith({ block: 'nearest' })
+      expect(spy.mock.contexts.at(-1)).toHaveTextContent('Launch party')
+    } finally {
+      delete Element.prototype.scrollIntoView
+    }
+  })
 })

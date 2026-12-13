@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bug, Calendar, ClipboardText, Columns, Lightning, MagnifyingGlass, Plus, Sparkle } from '@phosphor-icons/react'
 
@@ -69,11 +69,21 @@ export default function DashboardPage() {
 
   const handleNewBoard = () => triggerCreateBoard()
 
+  // One board per click: a second click while the first is still creating
+  // is ignored, so a double click doesn't make two boards (audit DS24).
+  // addBoard shows its own error toast when it fails.
+  const creatingRef = useRef(false)
   const handleCreateFromTemplate = async (template) => {
-    const newBoardId = await addBoard(template.name, null, template.columns)
-    if (newBoardId) {
-      setActiveBoard(newBoardId)
-      navigate('/boards')
+    if (creatingRef.current) return
+    creatingRef.current = true
+    try {
+      const newBoardId = await addBoard(template.name, null, template.columns)
+      if (newBoardId) {
+        setActiveBoard(newBoardId)
+        navigate('/boards')
+      }
+    } finally {
+      creatingRef.current = false
     }
   }
 

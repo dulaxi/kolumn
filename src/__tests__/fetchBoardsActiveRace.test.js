@@ -73,6 +73,27 @@ describe('fetchBoards keeps a board picked while it was loading', () => {
     expect(s._loadedBoardCards.has('launch')).toBe(true)
   })
 
+  // Audit B22: a refetch while "All boards" is open keeps All boards, even
+  // when localStorage still names a single board.
+  test('a refetch on All boards stays on All boards', async () => {
+    mockTables(Promise.resolve())
+    const asked = []
+    const from = supabase.from.getMockImplementation()
+    supabase.from.mockImplementation((table) => {
+      const q = from(table)
+      if (table === 'cards') {
+        const eq = q.eq
+        q.eq = vi.fn((col, val) => { if (col === 'board_id') asked.push(val); return eq(col, val) })
+      }
+      return q
+    })
+    useBoardStore.setState({ activeBoardId: '__all__' })
+    await useBoardStore.getState().fetchBoards()
+    expect(useBoardStore.getState().activeBoardId).toBe('__all__')
+    // and it didn't fetch the remembered single board's cards for nothing
+    expect(asked).toEqual([])
+  })
+
   test('with no mid-fetch pick, the restored board still wins', async () => {
     mockTables(Promise.resolve())
     await useBoardStore.getState().fetchBoards()

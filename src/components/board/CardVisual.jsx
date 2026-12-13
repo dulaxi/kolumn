@@ -156,16 +156,18 @@ export default function CardVisual({
           (dashed) border in full colour. `contents` = no layout change for
           normal cards. */}
       <div
-        className={ghost ? 'flex flex-col gap-3 w-full' : 'contents'}
-        style={ghost ? { opacity: 0.5 } : undefined}
+        className={ghost ? 'flex flex-col gap-3 w-full opacity-50' : 'contents'}
       >
       {/* Top row: icon + title + check */}
       <div className="flex items-center gap-2.5">
         {/* Icon — toggleable between "boxed" (40×40 raised container) and
             "plain" (bare 20×20 icon). Click toggles iconStyle in settingsStore.
-            stopPropagation so card-open click handler doesn't fire. */}
+            stopPropagation so card-open click handler doesn't fire. A real
+            button, like the labels, so the keyboard reaches it (audit DB23). */}
         {iconStyle === 'plain' ? (
-          <div
+          <button
+            type="button"
+            aria-label="Switch card icons to boxed"
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
             className={`${ABOVE} w-5 h-5 shrink-0 flex items-center justify-center cursor-pointer`}
           >
@@ -174,9 +176,11 @@ export default function CardVisual({
             ) : (
               <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
             )}
-          </div>
+          </button>
         ) : (
-          <div
+          <button
+            type="button"
+            aria-label="Switch card icons to plain"
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
             // Borderless 36px tile (card-face B) — the fill alone marks it.
             className={`${ABOVE} flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] cursor-pointer`}
@@ -188,7 +192,7 @@ export default function CardVisual({
                 <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
               )}
             </div>
-          </div>
+          </button>
         )}
 
         {/* Title + meta */}
@@ -220,7 +224,9 @@ export default function CardVisual({
               if (labelStyle === 'dot') {
                 return (
                   <Tooltip key={`${label.text}-${label.color}`} content={label.text}>
-                    <span
+                    <button
+                      type="button"
+                      aria-label={`Label ${label.text}, switch label style`}
                       onClick={onLabelClick}
                       className={`${ABOVE} cursor-pointer w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_DOT_CLASSES[label.color] || COLOR_DOT_CLASSES.gray}`}
                     />
@@ -230,23 +236,27 @@ export default function CardVisual({
               if (labelStyle === 'alt') {
                 const colorClasses = LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray
                 return (
-                  <span
+                  <button
+                    type="button"
                     key={`${label.text}-${label.color}`}
+                    aria-label={`Label ${label.text}, switch label style`}
                     onClick={onLabelClick}
                     className={`${ABOVE} cursor-pointer text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
                   >
                     {label.text}
-                  </span>
+                  </button>
                 )
               }
               return (
-                <span
+                <button
+                  type="button"
                   key={`${label.text}-${label.color}`}
+                  aria-label={`Label ${label.text}, switch label style`}
                   onClick={onLabelClick}
                   className={`${ABOVE} cursor-pointer text-[var(--text-secondary)] lowercase`}
                 >
                   /{label.text}
-                </span>
+                </button>
               )
             })}
           </div>

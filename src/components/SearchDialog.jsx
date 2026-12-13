@@ -105,6 +105,13 @@ export default function SearchDialog({ open, onClose }) {
     setSelectedIdx(0)
   }, [query, scope])
 
+  // ↑ ↓ can reach rows below the list's fold: bring the picked one into
+  // view (audit DS10). `nearest` leaves a row that's already visible alone.
+  useEffect(() => {
+    if (!open) return
+    document.getElementById(optionId(selectedIdx))?.scrollIntoView?.({ block: 'nearest' })
+  }, [open, selectedIdx]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSelect = useCallback((card) => {
     if (card.board_id) setActiveBoard(card.board_id)
     navigate('/boards')

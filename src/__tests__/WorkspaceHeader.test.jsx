@@ -14,3 +14,14 @@ describe('WorkspaceHeader colour picker', () => {
     expect(pressed[0].getAttribute('aria-label').toLowerCase()).toBe(name.replace(/-/g, ' '))
   })
 })
+
+// Audit DS20: the rename field takes focus as it appears (no 50ms timer), and
+// a rename that throws (dropped connection) says so.
+describe('WorkspaceHeader rename', () => {
+  it('focuses the name field as soon as Rename is pressed', () => {
+    const workspace = { id: 'ws-1', name: 'Studio', icon: null }
+    render(<WorkspaceHeader workspace={workspace} isOwner onRename={vi.fn()} onIconChange={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Rename workspace' }))
+    expect(screen.getByRole('textbox', { name: 'Workspace name' })).toHaveFocus()
+  })
+})

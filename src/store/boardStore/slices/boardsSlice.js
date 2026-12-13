@@ -71,7 +71,9 @@ export const createBoardsSlice = (set, get) => ({
       const firstBoardId = boardsRes.data?.length ? boardsRes.data[0].id : null
       const current = get().activeBoardId
       const saved = localStorage.getItem(ACTIVE_BOARD_KEY)
-      const restoredId = current && boardMap[current] ? current
+      // '__all__' (All boards) is a valid current pick too, or a refetch there
+      // would fall back to the remembered single board (audit B22).
+      const restoredId = current && (current === '__all__' || boardMap[current]) ? current
         : saved && (saved === '__all__' || boardMap[saved]) ? saved
         : firstBoardId
 

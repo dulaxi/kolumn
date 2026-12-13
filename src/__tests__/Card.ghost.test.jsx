@@ -37,7 +37,7 @@ describe('Card ghost mode', () => {
     )
     expect(container.firstChild.className).toContain('border-dashed')
     const contentLayer = container.firstChild.querySelector(':scope > div')
-    expect(contentLayer.style.opacity).toBe('0.5')
+    expect(contentLayer).toHaveClass('opacity-50') // a class since audit DB31, was an inline style
     expect(contentLayer.style.filter).toBe('')
     expect(container.textContent).toContain('Maya moved 3 hours ago')
   })

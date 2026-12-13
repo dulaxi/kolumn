@@ -303,7 +303,10 @@ export const useWorkspacesStore = create(
             workspaces: { ...s.workspaces, [workspaceId]: { ...s.workspaces[workspaceId], name: trimmed } },
           }))
         } catch (err) {
+          // A dropped connection throws instead of returning an error; say so
+          // too (audit DS20).
           logError('renameWorkspace failed:', err)
+          showToast.error('Failed to rename workspace')
         }
       },
 

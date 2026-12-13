@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import CardVisual from '../components/board/CardVisual'
 
@@ -33,5 +33,21 @@ describe('card names for screen readers', () => {
     cleanup()
     render(<CardVisual card={card()} onClick={noop} />)
     expect(screen.getByRole('button', { name: 'Task: Send the invoice' })).toBeInTheDocument()
+  })
+})
+
+// Audit DB23: the card's icon tile and label chips switch the board's icon
+// and label style; they're real buttons so the keyboard reaches them.
+describe('card face switches are buttons', () => {
+  it('the icon tile and each label are buttons that call their switch', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const toggleIconStyle = vi.fn(), toggleLabelStyle = vi.fn()
+    render(<CardVisual card={card()} labels={[{ text: 'design', color: 'blue' }]} iconStyle="boxed"
+      toggleIconStyle={toggleIconStyle} toggleLabelStyle={toggleLabelStyle} />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Switch card icons to plain' }))
+    await user.click(screen.getByRole('button', { name: 'Label design, switch label style' }))
+    expect(toggleIconStyle).toHaveBeenCalledOnce()
+    expect(toggleLabelStyle).toHaveBeenCalledOnce()
   })
 })

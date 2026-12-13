@@ -252,10 +252,8 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
               aria-hidden={!showFilters || undefined}
               className={`inline-flex items-center gap-1 ${
                 drawerOverflowVisible ? 'overflow-visible' : 'overflow-hidden'
-              }`}
+              } ${showFilters ? 'max-w-[800px] opacity-100' : 'max-w-0 opacity-0'}`}
               style={{
-                maxWidth: showFilters ? '800px' : 0,
-                opacity: showFilters ? 1 : 0,
                 transition:
                   'max-width var(--dur-reveal) var(--ease-standard), opacity var(--dur-reveal-fade) var(--ease-fade) var(--dur-reveal-fade-delay)',
               }}

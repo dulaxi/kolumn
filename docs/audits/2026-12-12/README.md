@@ -117,3 +117,29 @@ branch's own changes (abbd919, owner's go-ahead). Still open:
   instead of initials, and a picked or marked card says "selected" /
   the mark. The unread dot was already read by Chrome (the span's label
   is part of the button's name), so it was left as it is.
+
+### Group 1 leftovers (checked against the code 2026-12-13)
+
+Already fixed by earlier work: A10, A11, DB24, DB39. Of the 26 still open,
+7 change nothing on screen and were fixed (owner's go-ahead, 2026-12-13),
+checked pixel-identical in both themes on the board (filters shut and
+open), workspace and Home pages:
+
+- **B22:** a refetch on All boards keeps All boards and no longer loads the
+  remembered board's cards for nothing.
+- **DB23:** the card's icon tile and label chips are real buttons (the
+  keyboard reaches them; screen readers name them).
+- **DB31:** the ghost-card fade, the filter drawer's reveal and the
+  workspace glyph box are classes, not inline literals.
+- **DB35:** the static sidebar pin reads "Pinned to the top" to screen
+  readers (no Tab stop; it isn't a control). The checklist's negative
+  margin moves pixels, so it goes with the visible items.
+- **DS10:** arrowing through search results scrolls the picked row into
+  view.
+- **DS20:** a workspace rename that throws, and a failed colour change,
+  show an error toast; the rename field focuses on mount (no timer).
+- **DS24:** a double click on a Home template makes one board.
+
+Still to show the owner one by one (small visible changes): DB3, DB4,
+DB5, DB25, DB33, DB34, DS5, DS16, DS17, DS23, DS25, DS29, DS30, DS31, DS34,
+DS35, DS37, DS38, DS39.

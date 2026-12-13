@@ -146,7 +146,7 @@ export default function WorkspaceSidebar() {
                       className="flex items-center justify-between w-full h-8 py-1.5 px-4 rounded-lg text-body text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors group"
                     >
                       <span className="flex items-center gap-3 min-w-0 flex-1">
-                        <span className="flex items-center justify-center shrink-0" style={{ width: 16, height: 16 }}>
+                        <span className="flex items-center justify-center shrink-0 size-4">
                           <DynamicIcon
                             name={boardIcon || 'cards-three'}
                             className="w-4 h-4 text-[var(--text-secondary)]"
