@@ -1,4 +1,4 @@
-import { BASE, LOOK_L } from '../poses'
+import { BASE, LOOK_L, JUMP_AIR } from '../poses'
 import { blink } from '../engine'
 import { dip, leftCols, LOOK_R_IN } from './helpers'
 import { mushroom } from './mushroom'
@@ -8,6 +8,9 @@ import { mushroom } from './mushroom'
 //   blueprint — BuilderPage
 //   duo       — WorkspacePage
 //   folder    — ProjectsPage
+//   pick      — BoardsPage, no board picked
+// and one page badge on the same grammar:
+//   sent      — ForgotPasswordPage, reset link sent (always on the light page)
 // Bible Klay, default three-quarter-right facing, no arms: every "hand"
 // action is body contact. Props are positioned layers and never use mauve;
 // `k` appears only as the mushroom's eyes (eyes: true).
@@ -284,5 +287,92 @@ export const folder = {
     F(BASE, 0, 200, 'act', inside(BOARD_UP, CHAT_PEEK)), // a chat peeks out...
     F(LOOK_R_IN, 0, 1500, 'hold', inside(BOARD_UP, CHAT_UP)), // ...up beside it
     F(BASE, 0, 800, 'hold', inside(BOARD_UP, CHAT_UP)),
+  ],
+}
+
+// ---- pick ------------------------------------------------------------------
+// "Your boards are over there." He faces left, toward the sidebar where the
+// boards are (facing: 'left'), glances over, crouches and hops one step
+// toward it, then waits there, looking. Before the loop comes round he
+// shuffles back, so the seam is the same Klay in the same place. No props.
+const FL = (pose, x, ms, beat) => ({ klay: { pose, x, facing: 'left' }, ms, beat })
+const PK = { w: 28, h: 28 }
+
+export const pick = {
+  ...PK,
+  frames: [
+    FL(BASE, 4, 1200, 'hold'),
+    FL(blink(BASE), 4, 140, 'blink'),
+    FL(BASE, 4, 600, 'hold'),
+    FL(LOOK_R_IN, 4, 200, 'act'), // glances toward the sidebar
+    FL(LOOK_R_IN, 4, 700, 'hold'),
+    FL(dip(LOOK_R_IN), 4, 150, 'act'), // crouch
+    FL(JUMP_AIR, 2, 150, 'act'), // hop toward it
+    FL(dip(LOOK_R_IN), 0, 150, 'act'), // lands a step closer
+    FL(LOOK_R_IN, 0, 1400, 'hold'), // waits, looking over
+    FL(blink(LOOK_R_IN), 0, 140, 'blink'),
+    FL(LOOK_R_IN, 0, 800, 'hold'),
+    FL(BASE, 2, 200, 'act'), // shuffles back...
+    FL(BASE, 4, 200, 'act'), // ...to where he started
+  ],
+}
+
+// ---- sent ------------------------------------------------------------------
+// "It's on its way." A sealed envelope stands beside him (cream, mist edge,
+// charcoal flap lines meeting at a honey seal). He winds up, bumps it, and
+// it slides off the right edge; he watches it go. A honey tick appears where
+// it stood. Later a fresh envelope slides in from the right, so the loop
+// seam is "Klay with an envelope" on both sides. Fine-resolution props.
+export const ENVELOPE = [
+  'SSSSSSSSSSSSSSSS',
+  'SKCCCCCCCCCCCCKS',
+  'SCKCCCCCCCCCCKCS',
+  'SCCKCCCCCCCCKCCS',
+  'SCCCKCCCCCCKCCCS',
+  'SCCCCKKhhKKCCCCS',
+  'SCCCCCChhCCCCCCS',
+  'SCCCCCCCCCCCCCCS',
+  'SCCCCCCCCCCCCCCS',
+  'SSSSSSSSSSSSSSSS',
+]
+// The tick: a 2-px honey stroke with a copper underside, so it reads on the
+// cream page (honey alone washes out there, like lime in tick-sweep).
+export const SENT_TICK = [
+  '.........hh',
+  '........hh.',
+  '.......hh..',
+  'hh....hh...',
+  '.hh..hh....',
+  '..hhhh.....',
+  '...hh......',
+].map((r, y, rows) => [...r].map((c, x) => (c === '.' && rows[y - 1]?.[x] === 'h' ? 'c' : c)).join(''))
+
+const SN = { w: 48, h: 28 }
+const EX = 26 // envelope's resting left edge; Klay bumps from x 0 to 2
+const EY = SN.h - ENVELOPE.length
+// env(x) — the envelope with its left edge at x, cropped at the canvas edge.
+const env = (x) => [{ art: leftCols(ENVELOPE, Math.min(ENVELOPE[0].length, SN.w - x)), x, y: EY }]
+// arriving(n) — a fresh envelope with its left n columns on canvas.
+const arriving = (n) => [{ art: leftCols(ENVELOPE, n), x: SN.w - n, y: EY }]
+const TICKED = [{ art: SENT_TICK, x: EX + 3, y: 11 }]
+
+export const sent = {
+  ...SN,
+  frames: [
+    F(BASE, 0, 1100, 'hold', env(EX)),
+    F(blink(BASE), 0, 140, 'blink', env(EX)),
+    F(BASE, 0, 700, 'hold', env(EX)),
+    F(dip(BASE), 0, 150, 'act', env(EX)), // winds up
+    F(BASE, 2, 200, 'act', env(EX)), // bump: body to the envelope
+    F(BASE, 0, 150, 'act', env(34)), // it slides...
+    F(LOOK_R_IN, 0, 150, 'act', env(42)), // ...off; he watches
+    F(LOOK_R_IN, 0, 500, 'hold'), // gone
+    F(LOOK_R_IN, 0, 200, 'act', TICKED), // a tick where it stood
+    F(LOOK_R_IN, 0, 900, 'hold', TICKED),
+    F(blink(LOOK_R_IN), 0, 140, 'blink', TICKED),
+    F(BASE, 0, 800, 'hold', TICKED),
+    F(BASE, 0, 200, 'act', arriving(6)), // a fresh one slides in...
+    F(BASE, 0, 200, 'act', arriving(14)),
+    F(BASE, 0, 500, 'hold', env(EX)), // ...and stands ready
   ],
 }

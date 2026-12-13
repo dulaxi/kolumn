@@ -118,7 +118,7 @@ const body = sheetRows()
 const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8')
 const token = (selector, name) => {
   const block = css.slice(css.indexOf(selector))
-  const m = block.slice(0, block.indexOf('}')).match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{3,8})`))
+  const m = block.slice(0, block.indexOf('}')).match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{3,8}|rgba?\\([^)]*\\))`))
   if (!m) { console.error(`token ${name} not found under ${selector}`); process.exit(1) }
   return m[1]
 }
