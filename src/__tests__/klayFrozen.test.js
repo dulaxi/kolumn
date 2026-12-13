@@ -19,6 +19,8 @@ const FROZEN = {
   blueprint: '1f4ed8230d21faf1',
   duo: 'c0e000465142e40a',
   folder: '1f29fad34ccc0284', // Projects empty state, 2026-12-12
+  pick: '2526146580496642', // Boards page, no board picked (owner, 2026-12-12)
+  sent: '19b4d03ca8ad5af4', // reset password, link sent (owner, 2026-12-12)
   sweep: 'b0218481095e8978',
   ship: 'dfd7ed953f0b74d9',
   'sprout-columns': '4fb719c9aa9e26d1',

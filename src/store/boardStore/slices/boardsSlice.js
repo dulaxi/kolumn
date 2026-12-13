@@ -5,7 +5,7 @@ import { useAuthStore } from '../../authStore'
 import { createRateLimiter, sanitizeTitle } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { boardInsertSchema } from '../../../utils/schemas'
-import { ACTIVE_BOARD_KEY, undoableDelete } from '../helpers'
+import { ACTIVE_BOARD_KEY, _pendingDeletes, undoableDelete } from '../helpers'
 import { emitStoreEvent } from '../../storeEvents'
 
 const boardCreateLimiter = createRateLimiter(5, 30000)   // 5 boards per 30s
@@ -71,7 +71,9 @@ export const createBoardsSlice = (set, get) => ({
       const firstBoardId = boardsRes.data?.length ? boardsRes.data[0].id : null
       const current = get().activeBoardId
       const saved = localStorage.getItem(ACTIVE_BOARD_KEY)
-      const restoredId = current && boardMap[current] ? current
+      // '__all__' (All boards) is a valid current pick too, or a refetch there
+      // would fall back to the remembered single board (audit B22).
+      const restoredId = current && (current === '__all__' || boardMap[current]) ? current
         : saved && (saved === '__all__' || boardMap[saved]) ? saved
         : firstBoardId
 
@@ -160,7 +162,9 @@ export const createBoardsSlice = (set, get) => ({
   // BOARD ACTIONS
   // ============================================================
   setActiveBoard: (boardId) => {
-    localStorage.setItem(ACTIVE_BOARD_KEY, boardId)
+    // No board: forget the key rather than storing the string "null".
+    if (boardId) localStorage.setItem(ACTIVE_BOARD_KEY, boardId)
+    else localStorage.removeItem(ACTIVE_BOARD_KEY)
     set({ activeBoardId: boardId })
     // Lazy-load this board's cards if we haven't yet (scoped-load path).
     if (boardId && boardId !== '__all__') get().fetchBoardCards(boardId)
@@ -184,7 +188,12 @@ export const createBoardsSlice = (set, get) => ({
     })
     try {
       const cardsRes = await supabase.from('cards').select('*').eq('board_id', boardId).eq('archived', false).order('position')
-      if (cardsRes.error) { logError('Failed to fetch board cards:', cardsRes.error); return }
+      if (cardsRes.error) {
+        logError('Failed to fetch board cards:', cardsRes.error)
+        // Not marked loaded, so opening the board again retries.
+        showToast.error("Couldn't load this board's tasks — reopen it to try again")
+        return
+      }
       const newCards = cardsRes.data || []
       const ids = newCards.map((c) => c.id)
       const clRes = ids.length
@@ -205,6 +214,7 @@ export const createBoardsSlice = (set, get) => ({
       })
     } catch (err) {
       logError('fetchBoardCards failed:', err)
+      showToast.error("Couldn't load this board's tasks — reopen it to try again")
     } finally {
       set((state) => {
         const loadingNext = new Set(state._loadingBoardCards || [])
@@ -227,7 +237,11 @@ export const createBoardsSlice = (set, get) => ({
       const cardsRes = missing.length === 0
         ? { data: [] }
         : await supabase.from('cards').select('*').in('board_id', missing).eq('archived', false).order('position')
-      if (cardsRes.error) { logError('Failed to fetch all cards:', cardsRes.error); return }
+      if (cardsRes.error) {
+        logError('Failed to fetch all cards:', cardsRes.error)
+        showToast.error("Couldn't load every board's tasks — try again")
+        return
+      }
       const newCards = cardsRes.data || []
       const ids = newCards.map((c) => c.id)
       const clRes = ids.length
@@ -246,6 +260,7 @@ export const createBoardsSlice = (set, get) => ({
       })
     } catch (err) {
       logError('ensureAllCardsLoaded failed:', err)
+      showToast.error("Couldn't load every board's tasks — try again")
     }
   },
 
@@ -270,7 +285,11 @@ export const createBoardsSlice = (set, get) => ({
     if (get()._loadedArchivedBoards?.has(boardId)) return
     try {
       const cardsRes = await supabase.from('cards').select('*').eq('board_id', boardId).eq('archived', true).order('position')
-      if (cardsRes.error) { logError('Failed to fetch archived cards:', cardsRes.error); return }
+      if (cardsRes.error) {
+        logError('Failed to fetch archived cards:', cardsRes.error)
+        showToast.error("Couldn't load archived tasks — try again")
+        return
+      }
       const rows = cardsRes.data || []
       const ids = rows.map((c) => c.id)
       const clRes = ids.length
@@ -291,6 +310,7 @@ export const createBoardsSlice = (set, get) => ({
       })
     } catch (err) {
       logError('fetchArchivedCards failed:', err)
+      showToast.error("Couldn't load archived tasks — try again")
     }
   },
 
@@ -344,18 +364,25 @@ export const createBoardsSlice = (set, get) => ({
       return null
     }
 
-    localStorage.setItem(ACTIVE_BOARD_KEY, board.id)
     set((state) => {
       const columnMap = { ...state.columns }
       ;(cols || []).forEach((c) => { columnMap[c.id] = c })
       return {
         boards: { ...state.boards, [board.id]: board },
         columns: columnMap,
-        activeBoardId: board.id,
       }
     })
+    // Through setActiveBoard, so realtime re-subscribes to the new board.
+    get().setActiveBoard(board.id)
 
-    showToast.success(`Board "${name}" created`)
+    if (colsRes.error) {
+      // The board exists but its sections didn't save: say so instead of a
+      // success toast over a board with no sections.
+      logError('Board created but its sections failed to save:', colsRes.error)
+      showToast.error(`Board "${sanitizedName}" created, but its sections didn't save — add them from the board`)
+    } else {
+      showToast.success(`Board "${sanitizedName}" created`)
+    }
     capture('board_created', { template: customColumns ? 'custom' : 'default' })
     useAuthStore.getState().markOnboardingStep('board')
     return board.id
@@ -433,18 +460,39 @@ export const createBoardsSlice = (set, get) => ({
       const cards = {}
       Object.values(s.columns).forEach((c) => { if (c.board_id !== boardId) columns[c.id] = c })
       Object.values(s.cards).forEach((c) => { if (c.board_id !== boardId) cards[c.id] = c })
-      const remainingIds = Object.keys(restBoards)
-      const newActiveId = s.activeBoardId === boardId ? remainingIds[0] || null : s.activeBoardId
-      localStorage.setItem(ACTIVE_BOARD_KEY, newActiveId || '')
-      return { boards: restBoards, columns, cards, activeBoardId: newActiveId }
+      return { boards: restBoards, columns, cards }
     })
+    // The fallback board goes through setActiveBoard: it may never have been
+    // opened (its cards aren't loaded) and realtime is still on the old one.
+    if (prevActiveId === boardId) {
+      const remainingIds = Object.keys(get().boards)
+      get().setActiveBoard(remainingIds[0] || null)
+    }
+    // Undo or a failed delete may put the user back on the restored board.
+    const reactivate = (activeBefore) => {
+      const now = get().activeBoardId
+      if (now !== activeBefore) get().setActiveBoard(now)
+    }
 
-    const shouldDelete = await undoableDelete('Board deleted — undo?')
+    // Realtime UPDATEs for this board are ignored until the delete settles.
+    _pendingDeletes.add(boardId)
+    let shouldDelete
+    let deleteError = null
+    try {
+      shouldDelete = await undoableDelete('Board deleted — undo?')
+      if (shouldDelete) {
+        const { error } = await supabase.from('boards').delete().eq('id', boardId)
+        deleteError = error
+      }
+    } finally {
+      _pendingDeletes.delete(boardId)
+    }
 
     if (shouldDelete) {
-      const { error } = await supabase.from('boards').delete().eq('id', boardId)
+      const error = deleteError
       if (error) {
         logError('Failed to delete board:', error)
+        const activeBefore = get().activeBoardId
         set((s) => {
           const columns = { ...s.columns }
           const cards = { ...s.cards }
@@ -461,13 +509,14 @@ export const createBoardsSlice = (set, get) => ({
             activeBoardId: shouldRestoreActive ? prevActiveId : currentActiveId,
           }
         })
-        localStorage.setItem(ACTIVE_BOARD_KEY, get().activeBoardId || '')
+        reactivate(activeBefore)
         showToast.error('Failed to delete board — it was restored')
       } else {
         // The DB nulls board_id on the board's chats; mirror it locally.
         emitStoreEvent('board:deleted', { boardId })
       }
     } else {
+      const activeBefore = get().activeBoardId
       set((s) => {
         const columns = { ...s.columns }
         const cards = { ...s.cards }
@@ -478,7 +527,7 @@ export const createBoardsSlice = (set, get) => ({
         const shouldRestoreActive = currentActiveId === null || !s.boards[currentActiveId]
         return { boards: { ...s.boards, [boardId]: prevBoard }, columns, cards, activeBoardId: shouldRestoreActive ? prevActiveId : currentActiveId }
       })
-      localStorage.setItem(ACTIVE_BOARD_KEY, get().activeBoardId || '')
+      reactivate(activeBefore)
       showToast.restore('Board restored')
     }
   },

@@ -33,35 +33,43 @@ const SECTION_ICON_BTN = SIDEBAR_ICON_BTN
 import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
-import { ICON_BTN, SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
+import { nextFocusTarget } from '../../utils/focusAfterRemove'
+import { ICON_BTN, SIDEBAR_ICON_BTN, ROW_OPEN_RING } from '../../constants/buttonStyles'
 
 function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, menu }) {
   // No Tooltip on the row itself: the hover-revealed "Show/Hide" text IS the
   // affordance, and a row-level tooltip would nest around the plus button's
   // tooltip (double bubble, mis-anchored over the full row width).
+  //
+  // The row takes the click anywhere on it; the keyboard and screen readers
+  // get a real toggle button (the label) with the plus and menu as its
+  // siblings, never nested inside a role="button". Its name is the section
+  // ("Boards") and aria-expanded says whether it is open — a name that
+  // flipped Show/Hide read as "Hide Boards, expanded". The button's click
+  // bubbles to the row, and the row draws its focus ring (ROW_OPEN_RING).
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-expanded={!collapsed}
-      aria-label={collapsed ? `Show ${label}` : `Hide ${label}`}
       onClick={onToggle}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle?.() }
-      }}
       // claude.ai section heading (2026-12-07): 12px, 10px indent; 28px tall
       // like claude.ai's (measured 2026-12-08). 2026-12-10 (pick 28): w520,
       // 60% ink, 20px line and 12px above, so groups get more air.
-      className="flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px group/sec cursor-pointer select-none"
+      className={`flex w-full h-7 items-center justify-between gap-2 pl-2.5 pr-1 mt-3 mb-px rounded-lg group/sec cursor-pointer select-none ${ROW_OPEN_RING}`}
     >
       {/* flex-1 so the label can grow into the free space and therefore
           overflow: on a shrink-wrapped box the fade would land on the text and
           dim even short labels. Two of this component's three call sites pass
           fixed strings ("Boards", "Shared with me") that never reach the fade;
           the third passes a workspace name, which can be any length. */}
-      <span className="text-caption leading-5 font-[520] text-[var(--text-section-label)] flex-1 min-w-0 fade-out-right">{label}</span>
+      <button
+        type="button"
+        data-row-open=""
+        aria-expanded={!collapsed}
+        className="text-caption leading-5 font-[520] text-[var(--text-section-label)] flex-1 min-w-0 fade-out-right text-left cursor-pointer outline-none"
+      >
+        {label}
+      </button>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <span className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 transition-opacity">
+        <span aria-hidden="true" className="text-caption text-[var(--text-secondary)] opacity-0 group-hover/sec:opacity-100 group-has-[[data-row-open]:focus-visible]/sec:opacity-100 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
         </span>
 
@@ -141,6 +149,35 @@ export default function Sidebar() {
     prevIsWide.current = isWide
   }, [isDesktop, isWide, workspaceSidebarOpen, setSidebarCollapsed])
 
+  // The phone drawer manages focus like a dialog (audit A12): opening it
+  // moves focus to its first control (the ✕), closing it returns focus to
+  // whatever opened it (the header's menu button). AppLayout makes the page
+  // behind it inert meanwhile. A mouse or finger open moves focus without a
+  // ring (programmatic focus after a pointer press isn't :focus-visible).
+  const asideRef = useRef(null)
+  const drawerOpen = !isDesktop && mobileMenuOpen
+  useEffect(() => {
+    if (!drawerOpen) return undefined
+    const opener = document.activeElement
+    const aside = asideRef.current
+    // The drawer's visibility transitions in, and it is still `hidden` on
+    // the first frame, where focus() is refused: retry a few frames.
+    let raf = 0
+    let tries = 0
+    const focusFirst = () => {
+      const target = aside?.querySelector('button, a[href], [tabindex]:not([tabindex="-1"])')
+      target?.focus()
+      if (target && document.activeElement !== target && ++tries < 10) raf = requestAnimationFrame(focusFirst)
+    }
+    raf = requestAnimationFrame(focusFirst)
+    return () => {
+      cancelAnimationFrame(raf)
+      const active = document.activeElement
+      const focusLeftWithDrawer = !active || active === document.body || aside?.contains(active)
+      if (focusLeftWithDrawer && opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
+  }, [drawerOpen])
+
   // While mobile drawer is open: lock body scroll + Escape closes
   useEffect(() => {
     if (isDesktop || !mobileMenuOpen) return
@@ -170,6 +207,10 @@ export default function Sidebar() {
   const [renamingBoardId, setRenamingBoardId] = useState(null)
   const [renameValue, setRenameValue] = useState('')
   const [confirmDeleteBoardId, setConfirmDeleteBoardId] = useState(null)
+  // Where focus goes once a confirmed delete removes the row (audit A22):
+  // the next board, else the previous, else the section's toggle. Picked on
+  // the delete click, used on confirm.
+  const deleteFocusRef = useRef(null)
   const [confirmLeaveBoardId, setConfirmLeaveBoardId] = useState(null)
 
   // "Boards" section = personal boards only (owned by me, not tied to a workspace).
@@ -327,7 +368,13 @@ export default function Sidebar() {
     leavable,
     onSelect: handleSelectBoard,
     onUpdateIcon: updateBoardIcon,
-    onDelete: (id) => setConfirmDeleteBoardId(id),
+    onDelete: (id, control) => {
+      deleteFocusRef.current = nextFocusTarget(control, {
+        match: '[data-row-open]',
+        fallback: () => control?.closest('[data-row]')?.parentElement?.previousElementSibling?.querySelector('[data-row-open]'),
+      })
+      setConfirmDeleteBoardId(id)
+    },
     onLeave: (id) => setConfirmLeaveBoardId(id),
     iconPickerOpen: iconPickerBoardId === board.id,
     onToggleIconPicker: (id) => setIconPickerBoardId(id ?? null),
@@ -351,9 +398,11 @@ export default function Sidebar() {
         <div className="fixed inset-0 z-30" onClick={closeMobileMenu} aria-hidden="true" />
       )}
       <aside
+        ref={asideRef}
+        aria-label="Sidebar"
         className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
-            ? `border-r border-[var(--border-default)] transition-[width] duration-(--dur-layout) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
+            ? `border-r border-[var(--border-default)] slide-motion transition-[width] duration-(--dur-layout) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
             // Slides on `translate` only, 300ms easeOutQuart — claude.ai's
             // drawer motion. `invisible` when shut keeps it out of the tab order.
             : `drawer-motion w-full sm:w-[288px] sm:shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-[translate,visibility] duration-(--dur-drawer) ease-(--ease-drawer) ${
@@ -387,7 +436,7 @@ export default function Sidebar() {
         </div>
 
         {/* Nav items */}
-        <nav className={`flex-1 pt-2 overflow-y-auto ${showCollapsed ? 'px-1' : 'px-2'}`}>
+        <nav aria-label="Primary" className={`flex-1 pt-2 overflow-y-auto ${showCollapsed ? 'px-1' : 'px-2'}`}>
           <SidebarNav
             collapsed={showCollapsed}
             isDesktop={isDesktop}
@@ -530,7 +579,7 @@ export default function Sidebar() {
                     `flex w-full items-center justify-center h-8 px-2 rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden ${
                       isActive
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                        : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
+                        : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] active:bg-[var(--fill-ghost-hover)]'
                     }`
                   }
                 >
@@ -569,8 +618,12 @@ export default function Sidebar() {
           onConfirm={() => {
             deleteBoard(confirmDeleteBoardId)
             setConfirmDeleteBoardId(null)
+            // After the dialog unmounts (and #root stops being inert).
+            const target = deleteFocusRef.current
+            deleteFocusRef.current = null
+            if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
           }}
-          onCancel={() => setConfirmDeleteBoardId(null)}
+          onCancel={() => { deleteFocusRef.current = null; setConfirmDeleteBoardId(null) }}
         />
       )}
 

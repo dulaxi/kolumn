@@ -8,7 +8,8 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Tooltip from '../ui/Tooltip'
 import FieldError from '../ui/FieldError'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import Field from '../ui/Field'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
 const DEFAULT_COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
@@ -26,8 +27,8 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
   const len = Math.max((display || placeholder).length, 5)
 
   return (
-    <input
-      type="text"
+    <Input
+      variant="filled"
       value={display}
       onChange={(e) => {
         setTyping(true)
@@ -47,7 +48,6 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
       placeholder={placeholder}
       aria-label={ariaLabel}
       style={{ width: `calc(${len}ch + 1.75rem)` }}
-      className="h-9 px-3 rounded-lg border border-transparent bg-[var(--fill-field)] text-footnote text-[var(--text-primary)] placeholder:text-[var(--text-faint)] outline-none transition-colors focus:border-[var(--fill-accent)] focus:shadow-[var(--focus-halo)]"
     />
   )
 }
@@ -111,7 +111,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
         >
           {/* Header */}
           <div className="flex items-center gap-4 justify-between">
-            <h2 className="text-heading font-semibold text-[var(--text-primary)] flex w-full min-w-0 items-center leading-6 break-words">
+            <h2 className={`${DIALOG_TITLE} flex w-full min-w-0 items-center break-words`}>
               <span className="[overflow-wrap:anywhere]">Create a new board</span>
             </h2>
             <button
@@ -129,10 +129,8 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
           </p>
 
           {/* Name */}
-          <div className="flex flex-col gap-1 mt-2">
-            <label htmlFor="cb-name" className="text-body font-medium text-[var(--text-secondary)]">
-              Name
-            </label>
+          <Field label="Name" htmlFor="cb-name" className="mt-2">
+          <div>
             {/* The icon is its own button beside the field — same 40px,
                 same fill and radius as the field it sits next to. */}
             <div className="flex items-stretch gap-2">
@@ -142,7 +140,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
                   ref={iconBtnRef}
                   onClick={() => setShowIconPicker(true)}
                   aria-label="Choose icon"
-                  className="size-10 shrink-0 flex items-center justify-center rounded-field bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  className="size-10 shrink-0 flex items-center justify-center rounded-field bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   <DynamicIcon
                     name={icon || 'cards-three'}
@@ -174,12 +172,15 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
               </FieldError>
             )}
           </div>
+          </Field>
 
           {/* Columns */}
-          <div className="flex flex-col gap-1 mt-3">
-            <label className="text-body font-medium text-[var(--text-secondary)]">
+          {/* A group of fields, not one: Field's label face on a heading
+              that names the group (a <label> here would label nothing). */}
+          <div role="group" aria-labelledby="cb-columns-label" className="flex flex-col mt-3">
+            <p id="cb-columns-label" className="mb-1.5 text-footnote font-medium text-[var(--text-primary)]">
               Columns
-            </label>
+            </p>
             <div className="flex flex-wrap gap-2">
               {columns.map((col, i) => (
                 <ColumnInput

@@ -1,12 +1,16 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback, useId } from 'react'
 import { CardsThree, X } from '@phosphor-icons/react'
 import DynamicIcon from './board/DynamicIcon'
 import { useBoardStore } from '../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import Modal from './ui/Modal'
 import Kbd from './ui/Kbd'
+import ListRow from './ui/ListRow'
+import Tabs from './ui/Tabs'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { scopeStep } from '../utils/searchScope'
+import { announce } from '../utils/announce'
+import Tooltip from './ui/Tooltip'
 
 const SCOPES = [['all', 'All'], ['boards', 'Boards'], ['cards', 'Cards']]
 
@@ -17,6 +21,10 @@ export default function SearchDialog({ open, onClose }) {
   const [selectedIdx, setSelectedIdx] = useState(0)
   const inputRef = useRef(null)
   const navigate = useNavigate()
+  // Combobox wiring (audit A4): focus stays in the field, the rows are a
+  // listbox, and aria-activedescendant names the row ↑ ↓ has reached.
+  const listboxId = useId()
+  const optionId = (i) => `${listboxId}-opt-${i}`
 
   const cards = useBoardStore((s) => s.cards)
   const boards = useBoardStore((s) => s.boards)
@@ -98,6 +106,13 @@ export default function SearchDialog({ open, onClose }) {
     setSelectedIdx(0)
   }, [query, scope])
 
+  // ↑ ↓ can reach rows below the list's fold: bring the picked one into
+  // view (audit DS10). `nearest` leaves a row that's already visible alone.
+  useEffect(() => {
+    if (!open) return
+    document.getElementById(optionId(selectedIdx))?.scrollIntoView?.({ block: 'nearest' })
+  }, [open, selectedIdx]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSelect = useCallback((card) => {
     if (card.board_id) setActiveBoard(card.board_id)
     navigate('/boards')
@@ -112,6 +127,18 @@ export default function SearchDialog({ open, onClose }) {
     navigate('/boards')
     onClose()
   }, [setActiveBoard, navigate, onClose])
+
+  // The same line the empty state shows, or the result count — read out by
+  // the app's live region once typing settles (audit A4/A19).
+  const emptyMessage = query.trim().length >= 2 || scope === 'boards' ? 'No results found' : 'Type to search cards'
+  const resultMessage = results.length > 0
+    ? `${results.length} result${results.length === 1 ? '' : 's'}`
+    : emptyMessage
+  useEffect(() => {
+    if (!open) return undefined
+    const t = setTimeout(() => announce(resultMessage), 300)
+    return () => clearTimeout(t)
+  }, [open, resultMessage])
 
   const choose = (entry) => (entry.kind === 'board' ? handleSelectBoard(entry.item) : handleSelect(entry.item))
 
@@ -161,40 +188,38 @@ export default function SearchDialog({ open, onClose }) {
             onKeyDown={handleKeyDown}
             placeholder="Search"
             aria-label="Search boards and cards"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={results.length > 0}
+            aria-controls={listboxId}
+            aria-activedescendant={results[selectedIdx] ? optionId(selectedIdx) : undefined}
             className="flex-1 h-7 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-body"
           />
-          <button type="button" onClick={onClose} aria-label="Close search" className={ICON_BTN}>
-            <X />
-          </button>
+          <Tooltip content="Close" placement="bottom">
+            <button type="button" onClick={onClose} aria-label="Close search" className={ICON_BTN}>
+              <X />
+            </button>
+          </Tooltip>
         </div>
 
-        <div role="tablist" aria-label="Search scope" className="flex gap-0.5 px-6 pb-3.5 border-b border-[var(--border-default)]">
-          {SCOPES.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={scope === value}
-              onClick={() => { setScope(value); inputRef.current?.focus() }}
-              className={`h-7 px-2.5 rounded-lg text-body font-[450] cursor-pointer transition-colors ${
-                scope === value
-                  ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        {/* The Tabs primitive (claude.ai's underline tabs), over the divider. */}
+        <div className="px-6 border-b border-[var(--border-default)]">
+          <Tabs
+            ariaLabel="Search scope"
+            value={scope}
+            onValueChange={(v) => { setScope(v); inputRef.current?.focus() }}
+            items={SCOPES.map(([value, label]) => ({ value, label }))}
+          />
         </div>
 
         <div className="px-2.5 pt-1 pb-2 overflow-y-auto" style={{ maxHeight: 'min(440px, 50vh)' }}>
           {results.length > 0 ? (
-            <>
+            <div role="listbox" id={listboxId} aria-label="Search results">
               {boardResults.length > 0 && (
                 <ResultGroup label={query.trim() ? 'Boards' : 'Recent boards'}>
                   {boardResults.map((board, i) => (
-                    <ResultRow key={board.id} selected={i === selectedIdx} onClick={() => handleSelectBoard(board)}
-                      icon={<DynamicIcon name={board.icon || 'cards-three'} className="w-5 h-5" />}>
+                    <ResultRow key={board.id} id={optionId(i)} selected={i === selectedIdx} onClick={() => handleSelectBoard(board)}
+                      icon={<DynamicIcon name={board.icon || 'cards-three'} className="w-4 h-4" />}>
                       {renderHighlighted(board.name, query)}
                     </ResultRow>
                   ))}
@@ -203,17 +228,18 @@ export default function SearchDialog({ open, onClose }) {
               {cardResults.length > 0 && (
                 <ResultGroup label="Cards">
                   {cardResults.map((card, i) => (
-                    <ResultRow key={card.id} selected={boardResults.length + i === selectedIdx} onClick={() => handleSelect(card)}
-                      icon={<CardsThree size={20} />} meta={boards[card.board_id]?.name}>
+                    <ResultRow key={card.id} id={optionId(boardResults.length + i)} selected={boardResults.length + i === selectedIdx} onClick={() => handleSelect(card)}
+                      icon={<CardsThree size={16} />} meta={boards[card.board_id]?.name}>
                       {renderHighlighted(card.title, query)}
                     </ResultRow>
                   ))}
                 </ResultGroup>
               )}
-            </>
+            </div>
           ) : (
+            // A quiet grey line, not the EmptyState block (owner, 2026-12-13, audit DS11).
             <div className="text-center py-8 text-body text-[var(--text-muted)]">
-              {query.trim().length >= 2 || scope === 'boards' ? 'No results found' : 'Type to search cards'}
+              {emptyMessage}
             </div>
           )}
         </div>
@@ -236,28 +262,34 @@ function Hint({ label, children }) {
 function ResultGroup({ label, children }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="px-3.5 pt-3 pb-2 text-caption text-[var(--text-muted)]">{label}</div>
+      <div aria-hidden="true" className="px-3.5 pt-3 pb-2 text-caption text-[var(--text-muted)]">{label}</div>
       {children}
     </div>
   )
 }
 
-function ResultRow({ selected, onClick, icon, meta, children }) {
+// An option of the listbox: focus never leaves the search field (the
+// field's aria-activedescendant points here), so the row is out of the tab
+// order. Still a <button> so a click works as before.
+function ResultRow({ id, selected, onClick, icon, meta, children }) {
+  // ListRow (DESIGN.md Reference → List row): 32px, 16px icon, mauve-cream
+  // selected; the board name and, on the selected row, the ↵ chip trail it.
   return (
-    <button
-      type="button"
+    <ListRow
+      id={id}
+      role="option"
+      aria-selected={selected}
+      tabIndex={-1}
       onClick={onClick}
-      className={`w-full h-9 text-left px-3 rounded-lg flex items-center gap-3 cursor-pointer text-body ${
-        selected
-          ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
-          : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
-      }`}
-    >
-      {/* Ink at 20px like claude.ai's rows (and DESIGN.md §5: never a muted icon). */}
-      <span className="shrink-0 text-[var(--text-primary)] flex">{icon}</span>
-      <span className="truncate flex-1 min-w-0">{children}</span>
-      {meta && <span className="text-body text-[var(--text-muted)] shrink-0">{meta}</span>}
-      {selected && <Kbd>↵</Kbd>}
-    </button>
+      selected={selected}
+      icon={icon}
+      title={children}
+      trailing={(meta || selected) ? (
+        <span className="flex items-center gap-2">
+          {meta && <span className="text-body text-[var(--text-muted)]">{meta}</span>}
+          {selected && <span aria-hidden="true" className="contents"><Kbd>↵</Kbd></span>}
+        </span>
+      ) : null}
+    />
   )
 }

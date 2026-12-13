@@ -21,8 +21,8 @@ import { useBoardStore } from '../../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import FieldError from '../ui/FieldError'
-import { DIALOG_PANEL } from '../../constants/dialogStyles'
-import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
+import { ICON_BTN, ROW_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 
 export default function BoardShareModal({ board, onClose }) {
   const [email, setEmail] = useState('')
@@ -174,7 +174,7 @@ export default function BoardShareModal({ board, onClose }) {
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         {/* Header */}
         <div className="flex items-center gap-4 justify-between">
-          <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6 truncate min-w-0">
+          <h2 className={`${DIALOG_TITLE} truncate min-w-0`}>
             {isOwner ? 'Share board' : 'Board members'}
           </h2>
           <button
@@ -202,6 +202,7 @@ export default function BoardShareModal({ board, onClose }) {
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setError('') }}
                 placeholder="Invite by email..."
+                aria-label="Invite by email"
                 variant="filled"
                 leadingIcon={<Envelope className="w-4 h-4" />}
                 error={!!error}
@@ -224,9 +225,9 @@ export default function BoardShareModal({ board, onClose }) {
 
         {/* Members list */}
         <div className="mt-4 max-h-64 overflow-y-auto">
-          <label className="text-body font-medium text-[var(--text-secondary)]">
+          <p className="text-body font-medium text-[var(--text-secondary)]">
             Members{members.length ? ` (${members.length})` : ''}
-          </label>
+          </p>
           <div className="space-y-1 mt-1">
             {/* First-open skeleton — only when there's truly no cached
                 data for this board. Two ghost rows keep the panel
@@ -279,7 +280,7 @@ export default function BoardShareModal({ board, onClose }) {
                       type="button"
                       onClick={() => handleRemoveMember(m.user_id)}
                       aria-label={`Remove ${displayName}`}
-                      className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
+                      className={`${ROW_ICON_BTN} hover:text-[var(--text-danger)] ${HOVER_REVEAL}`}
                     >
                       <Trash />
                     </button>
@@ -305,9 +306,9 @@ export default function BoardShareModal({ board, onClose }) {
               shouldn't see other people's invited emails. */}
           {isOwner && invitations.length > 0 && (
             <>
-              <label className="block text-body font-medium text-[var(--text-secondary)] mt-4">
+              <p className="text-body font-medium text-[var(--text-secondary)] mt-4">
                 Pending invitations ({invitations.length})
-              </label>
+              </p>
               <div className="space-y-1 mt-1">
                 {invitations.map((inv) => (
                   <div
@@ -325,7 +326,7 @@ export default function BoardShareModal({ board, onClose }) {
                         type="button"
                         onClick={() => handleCancelInvitation(inv.id)}
                         aria-label={`Cancel invitation to ${inv.invited_email}`}
-                        className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
+                        className={`${ROW_ICON_BTN} hover:text-[var(--text-danger)] ${HOVER_REVEAL}`}
                       >
                         <X />
                       </button>

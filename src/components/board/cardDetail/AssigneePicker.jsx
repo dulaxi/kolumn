@@ -219,7 +219,7 @@ export default function AssigneePicker({
           {trigger === 'chip' && assignees.length === 0 ? (
             <><User size={16} className="text-[var(--text-secondary)]" /><span className="text-[var(--text-secondary)]">Assign</span></>
           ) : assignees.length === 0 ? (
-            <span data-icon-exempt="placeholder" className={`${sz.avatar} rounded-full flex items-center justify-center bg-[var(--surface-hover)] text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`}>
+            <span data-icon-exempt="placeholder" className={`${sz.avatar} rounded-full flex items-center justify-center bg-[var(--surface-hover)] text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors duration-[var(--dur-hover)] ease-hover`}>
               <User className={sz.glyph} />
             </span>
           ) : (

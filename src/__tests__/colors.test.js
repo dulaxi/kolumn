@@ -110,3 +110,15 @@ describe('EVENT_ACCENT', () => {
     }
   })
 })
+
+describe('resolveWorkspaceColorName', () => {
+  test('names the colour resolveWorkspaceColor shows, stored or hash-picked', () => {
+    const map = Object.fromEntries(colors.WORKSPACE_COLORS.map((c) => [c.name, c.hex]))
+    for (const ws of [{ id: 'a', icon: 'honey' }, { id: 'abc-123', icon: null }, { id: 'zz', icon: 'Briefcase' }, {}]) {
+      const name = colors.resolveWorkspaceColorName(ws)
+      expect(map[name]).toBe(colors.resolveWorkspaceColor(ws))
+    }
+    expect(colors.resolveWorkspaceColorName({ id: 'x', icon: 'honey' })).toBe('honey')
+  })
+})
+

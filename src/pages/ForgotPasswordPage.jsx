@@ -5,10 +5,12 @@ import { usePublicTheme } from '../hooks/usePublicTheme'
 import { ArrowLeft, Envelope } from '@phosphor-icons/react'
 import KolumnLockup from '../components/layout/KolumnLockup'
 import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import PixelKlay from '../components/klay/PixelKlay'
 import Input from '../components/ui/Input'
 import InlineNotice from '../components/ui/InlineNotice'
-import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
+import Field from '../components/ui/Field'
 
 export default function ForgotPasswordPage() {
   // Public auth page: pinned light, applied on mount (see usePublicTheme).
@@ -54,23 +56,24 @@ export default function ForgotPasswordPage() {
         </div>
 
         {sent ? (
-          <div className="bg-[var(--surface-card)] border border-[var(--border-default)] rounded-xl p-6 shadow-sm text-center">
-            <div className="w-12 h-12 rounded-full bg-[var(--accent-lime-wash)] flex items-center justify-center mx-auto mb-3">
-              <Envelope className="w-8 h-8 text-[var(--color-lime-dark)]" />
+          <Card variant="surface" padding="lg" className="text-center">
+            {/* Klay sends the envelope off (owner, 2026-12-12). */}
+            <div className="flex justify-center mb-3">
+              <PixelKlay animation="sent" px={2} label="Klay sending your reset link" />
             </div>
             <p className="text-body text-[var(--text-secondary)] mb-4">
               We sent a password reset link to <span className="font-medium text-[var(--text-primary)]">{email}</span>. Click the link in the email to set a new password.
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-body font-medium text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)]"
+              className="inline-flex items-center gap-1.5 text-body font-medium text-[var(--text-accent)] hover:underline underline-offset-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to sign in
             </Link>
-          </div>
+          </Card>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="bg-[var(--surface-card)] border border-[var(--border-default)] rounded-xl p-6 shadow-sm space-y-4">
+          <Card as="form" onSubmit={handleSubmit} noValidate variant="surface" padding="lg" className="space-y-4">
             {/* noValidate on the form above: type="email" + required makes
                 the browser block submit and show its native tooltip, so our
                 check never runs and FieldError never renders. */}
@@ -78,20 +81,17 @@ export default function ForgotPasswordPage() {
               <InlineNotice variant="error">{error}</InlineNotice>
             )}
 
-            <div>
-              <label className="text-caption font-medium text-[var(--text-secondary)] mb-1 block">Email</label>
+            <Field label="Email" htmlFor="forgot-email" error={emailError}>
               <Input variant="bordered"
+                id="forgot-email"
                 type="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError('') }}
                 required
                 autoFocus
-                error={!!emailError}
-                aria-invalid={!!emailError}
                 placeholder="you@example.com"
               />
-              <FieldError>{emailError}</FieldError>
-            </div>
+            </Field>
 
             <Button
               type="submit"
@@ -100,17 +100,20 @@ export default function ForgotPasswordPage() {
               loadingText="Sending"
               className="w-full"
             >
-              <Envelope className="w-4 h-4" />
+              <Envelope size={20} />
               Send reset link
             </Button>
-          </form>
+          </Card>
         )}
 
-        <p className="text-center text-body text-[var(--text-secondary)] mt-4">
-          <Link to="/" className="text-[var(--color-lime-dark)] hover:text-[var(--color-lime-dark)] font-medium">
-            Back to sign in
-          </Link>
-        </p>
+        {/* The sent card carries its own "Back to sign in"; one is enough. */}
+        {!sent && (
+          <p className="text-center text-body text-[var(--text-secondary)] mt-4">
+            <Link to="/" className="text-[var(--text-accent)] hover:underline underline-offset-2 font-medium">
+              Back to sign in
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   )

@@ -33,9 +33,15 @@ describe('addRecurrenceInterval', () => {
     expect(result.getDate()).toBe(28)
   })
 
+  test('adds weeks for the schema\'s weeks unit (audit B19)', () => {
+    const date = new Date(2026, 2, 25)
+    expect(addRecurrenceInterval(date, 1, 'weeks').getDate()).toBe(1) // Apr 1
+    expect(addRecurrenceInterval(date, 1, 'weeks').getMonth()).toBe(3)
+  })
+
   test('defaults to days for unknown unit', () => {
     const date = new Date(2026, 2, 25)
-    const result = addRecurrenceInterval(date, 1, 'weeks') // not handled → falls through to addDays
+    const result = addRecurrenceInterval(date, 1, 'fortnights') // not handled → falls through to addDays
     expect(result.getDate()).toBe(26) // adds 1 day
   })
 })
@@ -98,5 +104,16 @@ describe('dueDay', () => {
     expect(dueDay(new Date(2026, 11, 13, 15))).toBe('2026-12-13')
     expect(dueDay(null)).toBeNull()
     expect(dueDay('')).toBeNull()
+  })
+})
+
+describe('dueDateStatus (audit A6: the due state in words)', () => {
+  test('says overdue, today, or nothing', async () => {
+    const { dueDateStatus } = await import('../utils/dateUtils')
+    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d }
+    expect(dueDateStatus(day(-2))).toBe('overdue')
+    expect(dueDateStatus(day(0))).toBe('today')
+    expect(dueDateStatus(day(3))).toBeNull()
+    expect(dueDateStatus(null)).toBeNull()
   })
 })

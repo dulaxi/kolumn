@@ -26,6 +26,13 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
   const [newColumnTitle, setNewColumnTitle] = useState('')
   const [addingColumn, setAddingColumn] = useState(false)
   const inputRef = useRef(null)
+  // A half-typed section name belongs to the board it was typed on.
+  const [stateBoardId, setStateBoardId] = useState(boardId)
+  if (stateBoardId !== boardId) {
+    setStateBoardId(boardId)
+    setIsAddingColumn(false)
+    setNewColumnTitle('')
+  }
 
   const board = useBoardStore((s) => s.boards[boardId])
   // True while this board's cards are being lazy-loaded (first visit this
@@ -80,7 +87,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
     movedAt: hoverCard.last_move.moved_at || null,
   } : null
 
-  const { dndContextProps, activeCardId, activeCard, isMobile } = useBoardDnd({ boardId, boardColumns })
+  const { dndContextProps, activeCardId, activeCard, isMobile } = useBoardDnd({ boardId, sorted: !!sortBy && sortBy !== 'manual' })
   // Phones show one full-width column at a time — nothing peeks in from the
   // right, so a fade there would only dim the cards you're reading. The
   // column tabs already say there is more board.
@@ -272,14 +279,10 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
               </div>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setIsAddingColumn(true)}
-              className="flex items-center gap-2 w-full px-0.5 py-2 text-footnote leading-[inherit] text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
-            >
-              <Plus className="w-4 h-4" />
+            <Button variant="ghost" size="sm" onClick={() => setIsAddingColumn(true)}>
+              <Plus size={16} />
               Add section
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -383,7 +386,7 @@ function ColumnTabs({ columns, scrollRef }) {
           role="tab"
           aria-selected={i === active}
           onClick={() => go(i)}
-          className={`h-8 px-3 shrink-0 rounded-lg text-body font-[450] transition-colors ${
+          className={`h-8 px-3 shrink-0 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover ${
             i === active
               ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'

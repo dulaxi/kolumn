@@ -7,6 +7,7 @@ import Input from '../components/ui/Input'
 import Menu from '../components/ui/Menu'
 import Tooltip from '../components/ui/Tooltip'
 import EmptyState from '../components/ui/EmptyState'
+import Skeleton from '../components/ui/Skeleton'
 import { Stack } from '../components/ui/Stack'
 import SectionTitle from '../components/projects/SectionTitle'
 import ProjectCard from '../components/projects/ProjectCard'
@@ -27,6 +28,27 @@ const VIEWS = [
 ]
 const VIEW_LABEL = { all: 'All projects', yours: 'Yours', shared: 'Shared with you', archived: 'Archived' }
 
+// Two tiles in ProjectCard's shape (150px, 16px corners) while the projects
+// load, so the page never flashes "No projects yet" (audit DS2). Skeleton
+// waits 500ms, so a fast load shows nothing. Outside Archived the loaded page
+// opens with a SectionTitle ("Recent"), so the skeleton holds its 28px row
+// and mb-2 too: the tiles don't jump when the real ones arrive.
+function ProjectsGridSkeleton({ heading = true }) {
+  return (
+    <div data-testid="projects-skeleton" aria-busy="true">
+      {heading && (
+        <div className="mb-2 h-control flex items-center">
+          <Skeleton variant="line" width={64} />
+        </div>
+      )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--gap-sm)]">
+        <Skeleton className="h-37.5 rounded-2xl" />
+        <Skeleton className="h-37.5 rounded-2xl" />
+      </div>
+    </div>
+  )
+}
+
 const byRecent = (a, b) => (b.stats.lastEdited || '').localeCompare(a.stats.lastEdited || '')
 
 export default function ProjectsPage() {
@@ -36,6 +58,7 @@ export default function ProjectsPage() {
   const view = VIEW_LABEL[requested] ? requested : 'all'
 
   const projectsMap = useProjectsStore((s) => s.projects)
+  const loaded = useProjectsStore((s) => s.loaded)
   const archiveProject = useProjectsStore((s) => s.archiveProject)
   const unarchiveProject = useProjectsStore((s) => s.unarchiveProject)
   const deleteProject = useProjectsStore((s) => s.deleteProject)
@@ -184,7 +207,9 @@ export default function ProjectsPage() {
 
       <div className="flex flex-col lg:flex-row gap-[var(--gap-xl)]">
         <div className="flex-1 min-w-0">
-          {empty ? (
+          {!loaded ? (
+            <ProjectsGridSkeleton heading={view !== 'archived'} />
+          ) : empty ? (
             needle ? (
               <EmptyState icon={MagnifyingGlass} title="No matching projects" />
             ) : view === 'shared' ? (

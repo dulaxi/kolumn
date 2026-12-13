@@ -64,6 +64,7 @@ export const createLabelsSlice = (set, get) => ({
 
   removeLabelFromCard: async (cardId, labelId) => {
     const labelText = get().labels[labelId]?.text
+    const hadIt = !!get().cardLabels[cardId]?.has(labelId)
     set((s) => {
       const cur = s.cardLabels[cardId]
       if (!cur) return s
@@ -78,6 +79,14 @@ export const createLabelsSlice = (set, get) => ({
       .eq('label_id', labelId)
     if (error) {
       logError('Failed to remove label:', error)
+      // Still on the card in the DB: put it back on screen too.
+      if (hadIt) {
+        set((s) => {
+          const next = new Set(s.cardLabels[cardId] || [])
+          next.add(labelId)
+          return { cardLabels: { ...s.cardLabels, [cardId]: next } }
+        })
+      }
       showToast.error('Couldn\'t remove label — try again')
     } else {
       logActivity(cardId, 'label_removed', labelText || 'label')
@@ -144,7 +153,8 @@ export const createLabelsSlice = (set, get) => ({
   // every card's chips both read from this state, so a delete that silently
   // failed server-side would leave the UI claiming the label is gone.
   deleteLabel: async (labelId) => {
-    const before = { labels: get().labels, cardLabels: get().cardLabels }
+    const prevLabel = get().labels[labelId]
+    const onCards = Object.keys(get().cardLabels).filter((cardId) => get().cardLabels[cardId]?.has(labelId))
     set((s) => {
       const labels = { ...s.labels }
       delete labels[labelId]
@@ -160,7 +170,17 @@ export const createLabelsSlice = (set, get) => ({
     if (error) {
       logError('Failed to delete label:', error)
       showToast.error("Couldn't delete the label — try again")
-      set(before)
+      // Restore just this label and its attachments — a whole-state snapshot
+      // would also undo any other label change made meanwhile.
+      set((s) => {
+        const cardLabels = { ...s.cardLabels }
+        for (const cardId of onCards) {
+          const next = new Set(cardLabels[cardId] || [])
+          next.add(labelId)
+          cardLabels[cardId] = next
+        }
+        return { labels: prevLabel ? { ...s.labels, [labelId]: prevLabel } : s.labels, cardLabels }
+      })
     }
   },
 

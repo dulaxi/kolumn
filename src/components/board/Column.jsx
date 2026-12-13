@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { nanoid } from 'nanoid'
-import { DotsSixVertical, DotsThree, Gauge, Pencil, Plus, Trash } from '@phosphor-icons/react'
+import { DotsThree, Gauge, Pencil, Plus, Trash } from '@phosphor-icons/react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useBoardStore } from '../../store/boardStore'
@@ -44,7 +44,7 @@ function sortCards(cards, sortBy) {
   })
 }
 
-export default function Column({ column, boardId, onCardClick, onCreateCard, onCompleteCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy, dragHandleProps, ghosts = [], ghostInfo }) {
+export default function Column({ column, boardId, onCardClick, onCreateCard, onCompleteCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy, ghosts = [], ghostInfo }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [isRenaming, setIsRenaming] = useState(false)
@@ -167,19 +167,12 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
     // the column never changes size, padding, or position. On phones the
     // column is full width (page padding aside) — one per screen, picked
     // from the tab row in BoardView.
-    <div className="flex flex-col w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] shrink-0 snap-start">
+    // A named region per column, so a screen reader can jump column to
+    // column (audit A13).
+    <div role="region" aria-label={column.title} className="flex flex-col w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] shrink-0 snap-start">
       {/* Header */}
       <div className="flex items-center justify-between px-0.5 pb-3">
         <div className="flex items-baseline gap-2">
-          {dragHandleProps && (
-            <button
-              {...dragHandleProps}
-              className="cursor-grab active:cursor-grabbing text-[var(--text-secondary)] hover:text-[var(--text-primary)] -ml-1 touch-none"
-              aria-label="Drag to reorder column"
-            >
-              <DotsSixVertical className="w-4 h-4" />
-            </button>
-          )}
           {isRenaming ? (
             <input
               ref={renameRef}
@@ -187,12 +180,14 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={handleRenameKeyDown}
               onBlur={handleRename}
+              aria-label="Section name"
               className="flex-1 min-w-0 mr-2 text-body font-semibold px-1.5 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)]"
             />
           ) : (
-            <h3 className="text-body font-semibold text-[var(--text-primary)]">
+            // h2 under the board's h1 (audit A18); the class sets the size.
+            <h2 className="text-body font-semibold text-[var(--text-primary)]">
               {column.title}
-            </h3>
+            </h2>
           )}
           {/* Over WIP: same badge recipe as the sidebar Upgrade pill, in red */}
           <span
@@ -208,7 +203,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
         <div className="flex items-center">
           <button
             type="button"
-            onClick={handleCreateCard}
+            onClick={() => handleCreateCard()}
             disabled={creating}
             aria-label="Add task"
             className={`${ROW_ICON_BTN} disabled:opacity-40`}
@@ -351,7 +346,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + 20)}
-            className="w-full py-1.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-colors"
+            className="w-full py-1.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-colors duration-[var(--dur-hover)] ease-hover"
           >
             Show {Math.min(filteredCards.length - visibleCount, 20)} more ({filteredCards.length - visibleCount} remaining)
           </button>
@@ -391,6 +386,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
               }}
               autoFocus
               placeholder="No limit"
+              aria-label="WIP limit"
               variant="filled"
               className="mb-6"
             />

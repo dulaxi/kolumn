@@ -27,6 +27,13 @@ export default function useComposerTools({ text, entities, setBar, overlay, user
   const query = !command && overlay === null && /^\/\S*$/.test(text) ? text : null
   const items = useMemo(() => (query === null ? [] : findTools(query, userTools)), [query, userTools])
   const open = query !== null && !dismissed && items.length > 0
+  // The bar holds exactly a known command ("/week", maybe trailing spaces),
+  // typed rather than picked: a space or Enter picks it, so it becomes the
+  // command token instead of losing its blue and adding a card "/week".
+  const typed = /^(\/\S+)\s*$/.exec(text)?.[1]?.toLowerCase()
+  const exact = !command && typed && !entities.some((e) => e.kind === 'command')
+    ? findTools('', userTools).find((t) => t.cmd.toLowerCase() === typed) ?? null
+    : null
 
   // Back in the bar after leaving command mode.
   const was = useRef(false)
@@ -54,8 +61,19 @@ export default function useComposerTools({ text, entities, setBar, overlay, user
     focusBar()
   }
 
-  // Handles the bar's keys while the slash list is open; true when it did.
+  // Handles the bar's keys while the slash list is open (and a space or
+  // Enter after an exact typed command); true when it did.
   const slashKeys = (e) => {
+    const plainEnter = e.key === 'Enter' && !e.shiftKey && !e.metaKey && !e.ctrlKey
+    const atEnd = e.target?.selectionStart == null || e.target.selectionStart === text.length
+    // Enter with the list open picks its highlighted row (below), which may
+    // have been arrowed to; a space, or Enter once the list is gone, takes
+    // the exact match.
+    if (exact && atEnd && (e.key === ' ' || (plainEnter && !open))) {
+      e.preventDefault()
+      pick(exact, true)
+      return true
+    }
     if (!open) return false
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length)
@@ -72,6 +90,7 @@ export default function useComposerTools({ text, entities, setBar, overlay, user
 
   return {
     command,
+    exact,
     setValue: (key, value) => setCommand((c) => c && { ...c, values: { ...c.values, [key]: value } }),
     leave: () => setCommand(null),
     pick,

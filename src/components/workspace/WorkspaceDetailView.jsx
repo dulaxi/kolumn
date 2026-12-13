@@ -7,6 +7,8 @@ import WorkspaceMembers from './WorkspaceMembers'
 import WorkspaceInvitations from './WorkspaceInvitations'
 import WorkspaceDangerZone from './WorkspaceDangerZone'
 import NotFoundState from '../ui/NotFoundState'
+import { showToast } from '../../utils/toast'
+import { logError } from '../../utils/logger'
 
 // Stable empty-array reference — if put inline as `|| []` inside a Zustand selector,
 // useSyncExternalStore sees a new reference every render and re-renders infinitely.
@@ -84,11 +86,15 @@ export default function WorkspaceDetailView({ workspaceId }) {
       .from('workspaces')
       .update({ icon: name })
       .eq('id', workspaceId)
-    if (!error) {
-      useWorkspacesStore.setState((s) => ({
-        workspaces: { ...s.workspaces, [workspaceId]: { ...s.workspaces[workspaceId], icon: name } },
-      }))
+    if (error) {
+      // A failed colour change used to be silent (audit DS20).
+      logError('Failed to change workspace colour:', error)
+      showToast.error('Failed to change workspace colour')
+      return
     }
+    useWorkspacesStore.setState((s) => ({
+      workspaces: { ...s.workspaces, [workspaceId]: { ...s.workspaces[workspaceId], icon: name } },
+    }))
   }
 
   return (

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { CalendarDot, CheckCircle, CheckSquare, Circle, FileText } from '@phosphor-icons/react'
+import { CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, FileText, Flag } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { LABEL_OUTLINE } from '../../utils/formatting'
-import { formatDueDateLabel, dueDateOutlineClass, parseDueDate } from '../../utils/dateUtils'
+import { formatDueDateLabel, dueDateOutlineClass, dueDateStatus, parseDueDate } from '../../utils/dateUtils'
 import Avatar from '../ui/Avatar'
 import Tooltip from '../ui/Tooltip'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
@@ -30,6 +30,14 @@ const MARK_CLASSES = {
   preview: 'outline-2 outline-dashed outline-[var(--border-mark)] -outline-offset-2',
   working: 'outline-2 outline-[var(--border-mark)] -outline-offset-2 opacity-75',
   answer: 'outline-2 outline-[var(--border-mark)] -outline-offset-2',
+}
+
+// What a screen reader hears for a picked card and for each mark, which the
+// face shows only as a fill or an outline (audit A23, owner 2026-12-13).
+const MARK_SPOKEN = {
+  preview: "Kolumn's preview",
+  working: 'Kolumn is working on it',
+  answer: "in Kolumn's answer",
 }
 
 export default function CardVisual({
@@ -74,6 +82,9 @@ export default function CardVisual({
   // Styled with the no-urgency branch of dueDateOutlineClass, because
   // without a real date there is no urgency to claim.
   dueDateLabel,
+  // The board's sortable card passes dnd-kit's activator ref + attributes
+  // here: the open button is the keyboard drag handle.
+  dragHandle,
 }) {
   const { title, description, priority, due_date: dueDate, checklist, completed, icon } = card
   // Multi-assignee: prefer new `assignees` array; fall back to legacy single name
@@ -129,8 +140,9 @@ export default function CardVisual({
     >
       {interactive && (
         <button
+          {...dragHandle}
           type="button"
-          aria-label={`Task: ${title}`}
+          aria-label={[`Task: ${title}`, isSelected && 'selected', mark && MARK_SPOKEN[mark]].filter(Boolean).join(', ')}
           onClick={(e) => onClick(card.id, e)}
           data-card-open=""
           // The card draws this button's focus ring: a 2px outline inset
@@ -144,16 +156,18 @@ export default function CardVisual({
           (dashed) border in full colour. `contents` = no layout change for
           normal cards. */}
       <div
-        className={ghost ? 'flex flex-col gap-3 w-full' : 'contents'}
-        style={ghost ? { opacity: 0.5 } : undefined}
+        className={ghost ? 'flex flex-col gap-3 w-full opacity-50' : 'contents'}
       >
       {/* Top row: icon + title + check */}
       <div className="flex items-center gap-2.5">
         {/* Icon — toggleable between "boxed" (40×40 raised container) and
             "plain" (bare 20×20 icon). Click toggles iconStyle in settingsStore.
-            stopPropagation so card-open click handler doesn't fire. */}
+            stopPropagation so card-open click handler doesn't fire. A real
+            button, like the labels, so the keyboard reaches it (audit DB23). */}
         {iconStyle === 'plain' ? (
-          <div
+          <button
+            type="button"
+            aria-label="Switch card icons to boxed"
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
             className={`${ABOVE} w-5 h-5 shrink-0 flex items-center justify-center cursor-pointer`}
           >
@@ -162,9 +176,11 @@ export default function CardVisual({
             ) : (
               <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
             )}
-          </div>
+          </button>
         ) : (
-          <div
+          <button
+            type="button"
+            aria-label="Switch card icons to plain"
             onClick={(e) => { e.stopPropagation(); toggleIconStyle() }}
             // Borderless 36px tile (card-face B) — the fill alone marks it.
             className={`${ABOVE} flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)] cursor-pointer`}
@@ -176,7 +192,7 @@ export default function CardVisual({
                 <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
               )}
             </div>
-          </div>
+          </button>
         )}
 
         {/* Title + meta */}
@@ -191,10 +207,15 @@ export default function CardVisual({
                 e.stopPropagation()
                 if (onComplete) onComplete(card.id)
               }}
-              aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
+              // Priority is in the name too, not only the glyph's hue (audit A5).
+              aria-label={completed ? 'Mark as incomplete' : `Mark as complete, ${priority || 'medium'} priority`}
               className={`${ABOVE} shrink-0 cursor-pointer after:absolute after:-inset-[5px] after:content-['']`}
             >
-              <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
+              {/* Glyph hues at 3:1 or better on the card (WCAG 1.4.11, audit A5):
+                  lime and honey take their text shades, copper already passes. */}
+              {/* One neutral circle: lime means done (§1), so only a done or
+                  hovered circle is lime; priority no longer borrows a status hue. */}
+              <CheckCircle className={`w-[18px] h-[18px] transition-colors duration-[var(--dur-hover)] ease-hover ${completed ? 'text-[var(--accent-lime-text)]' : 'text-[var(--text-secondary)] hover:text-[var(--accent-lime-text)]'}`} />
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-caption text-[var(--text-secondary)] min-w-0">
@@ -203,7 +224,9 @@ export default function CardVisual({
               if (labelStyle === 'dot') {
                 return (
                   <Tooltip key={`${label.text}-${label.color}`} content={label.text}>
-                    <span
+                    <button
+                      type="button"
+                      aria-label={`Label ${label.text}, switch label style`}
                       onClick={onLabelClick}
                       className={`${ABOVE} cursor-pointer w-2.5 h-2.5 rounded-full shrink-0 ${COLOR_DOT_CLASSES[label.color] || COLOR_DOT_CLASSES.gray}`}
                     />
@@ -213,23 +236,27 @@ export default function CardVisual({
               if (labelStyle === 'alt') {
                 const colorClasses = LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray
                 return (
-                  <span
+                  <button
+                    type="button"
                     key={`${label.text}-${label.color}`}
+                    aria-label={`Label ${label.text}, switch label style`}
                     onClick={onLabelClick}
                     className={`${ABOVE} cursor-pointer text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
                   >
                     {label.text}
-                  </span>
+                  </button>
                 )
               }
               return (
-                <span
+                <button
+                  type="button"
                   key={`${label.text}-${label.color}`}
+                  aria-label={`Label ${label.text}, switch label style`}
                   onClick={onLabelClick}
                   className={`${ABOVE} cursor-pointer text-[var(--text-secondary)] lowercase`}
                 >
                   /{label.text}
-                </span>
+                </button>
               )
             })}
           </div>
@@ -244,19 +271,38 @@ export default function CardVisual({
       )}
 
       {/* Bottom metadata row */}
-      {(dueDateObj || dueDateLabel || hasChecklist || hasAssignee || watchers.length > 0) && (
+      {((priority === 'high' && !completed) || dueDateObj || dueDateLabel || hasChecklist || hasAssignee || watchers.length > 0) && (
         <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-1">
+            {/* Only high priority earns a chip; the flag carries its hue, as
+                the card dialog's priority chip does. */}
+            {priority === 'high' && !completed && (
+              <span className={CARD_CHIP}>
+                <Flag size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />
+                High
+              </span>
+            )}
             {(dueDateObj || dueDateLabel) && (
               <span className={CARD_CHIP}>
-                {/* The icon carries the overdue / today / later hue. */}
-                <CalendarDot size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
+                {/* The icon carries the overdue / today / later hue; overdue
+                    also gets its own glyph (a crossed calendar) and both
+                    states are in words for screen readers (audit A6). */}
+                {(() => {
+                  const status = dueDateStatus(dueDateObj)
+                  const Icon = status === 'overdue' ? CalendarX : CalendarDot
+                  return (
+                    <>
+                      <Icon size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
+                      {status && <span className="sr-only">{status === 'overdue' ? 'Overdue:' : 'Due today:'}</span>}
+                    </>
+                  )
+                })()}
                 {dueDateObj ? formatDueDateLabel(dueDateObj) : dueDateLabel}
               </span>
             )}
 
             {hasChecklist && (() => {
-              const iconHue = checkedCount === totalCount ? 'text-[var(--color-lime-dark)]' : ''
+              const iconHue = checkedCount === totalCount ? 'text-[var(--accent-lime-text)]' : ''
               return (
                 <button
                   type="button"
@@ -265,7 +311,7 @@ export default function CardVisual({
                     setChecklistOpen(!checklistOpen)
                   }}
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
+                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer`}
                 >
                   <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
@@ -289,7 +335,11 @@ export default function CardVisual({
             const overflow = Math.max(0, entries.length - maxVisible)
             return (
               <Tooltip content={entries.map((e) => e.name).join(', ')}>
-                <span className={`${ABOVE} flex -space-x-1.5`}>
+                <span className={`${ABOVE} flex`}>
+                  {/* The avatars only show initials; a screen reader gets the
+                      names (audit A20, owner 2026-12-13). */}
+                  <span className="sr-only">{`Assigned to ${entries.map((e) => e.name).join(', ')}`}</span>
+                  <span aria-hidden="true" className="flex -space-x-1.5">
                   {visible.map((e, i) => {
                     const isMe = isMeEntry(e)
                     return isMe && profile?.icon ? (
@@ -309,13 +359,16 @@ export default function CardVisual({
                       +{overflow}
                     </span>
                   )}
+                  </span>
                 </span>
               </Tooltip>
             )
           })()}
           {watchers.length > 0 && (
             <Tooltip content={`${watchers.map((w) => w.name).join(', ')} — here now`}>
-              <span className={`${ABOVE} flex -space-x-1.5`}>
+              <span className={`${ABOVE} flex`}>
+                <span className="sr-only">{`Here now: ${watchers.map((w) => w.name).join(', ')}`}</span>
+                <span aria-hidden="true" className="flex -space-x-1.5">
                 {watchers.slice(0, 3).map((w) => {
                   const pc = resolveProfileColor(w.color)
                   return (
@@ -328,6 +381,7 @@ export default function CardVisual({
                     </span>
                   )
                 })}
+                </span>
               </span>
             </Tooltip>
           )}
@@ -340,7 +394,7 @@ export default function CardVisual({
       {hasChecklist && checklistOpen && (
         <div className={`${ABOVE} -mx-1.5 -mb-1`}>
           {checklist.map((item, idx) => (
-            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--fill-ghost-hover)]">
+            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-lg hover:bg-[var(--fill-ghost-hover)]">
               <button
                 type="button"
                 onClick={() => toggleCheckItem(item)}
@@ -348,8 +402,8 @@ export default function CardVisual({
                 className="shrink-0 cursor-pointer"
               >
                 {item.done
-                  ? <CheckCircle size={16} weight="fill" className="text-[var(--color-lime-dark)]" />
-                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
+                  ? <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />
+                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover" />}
               </button>
               <span className={`text-footnote break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
                 {item.text}

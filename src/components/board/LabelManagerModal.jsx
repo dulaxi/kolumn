@@ -5,11 +5,13 @@ import Menu from '../ui/Menu'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
+import Field from '../ui/Field'
+import ListRow from '../ui/ListRow'
 import ConfirmModal from './ConfirmModal'
 import { useBoardStore } from '../../store/boardStore'
 import { LABEL_COLORS, LABEL_COLORS_LIGHT, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { LABEL_OUTLINE } from '../../utils/formatting'
-import { DIALOG_PANEL, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 // The board's label admin surface. Applying a label to a card is not this
@@ -162,7 +164,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             type="button"
             onClick={() => setColor(l.id, !colorOpen[l.id])}
             aria-label={`Change colour of ${l.text}`}
-            className={`block w-4 h-4 rounded-md shrink-0 transition hover:opacity-75 ${COLOR_DOT_CLASSES[l.color] || ''}`}
+            className={`block w-4 h-4 rounded-md shrink-0 transition duration-[var(--dur-hover)] ease-hover hover:opacity-75 ${COLOR_DOT_CLASSES[l.color] || ''}`}
           />
         </Menu>
 
@@ -198,12 +200,12 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           <button
             type="button"
             onClick={() => { onFilterByLabel?.(l.text); onClose() }}
-            className="shrink-0 text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline transition-colors"
+            className="shrink-0 text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline transition-colors duration-[var(--dur-hover)] ease-hover"
           >
             {count} card{count === 1 ? '' : 's'}
           </button>
         ) : (
-          <span className="shrink-0 text-caption text-[var(--text-faint)]">Unused</span>
+          <span className="shrink-0 text-caption text-[var(--text-secondary)]">Unused</span>
         )}
 
         <Menu
@@ -262,7 +264,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-md`}>
         <div className="flex items-start gap-4 justify-between">
           <div>
-            <h2 className="text-heading font-semibold text-[var(--text-primary)]">Labels</h2>
+            <h2 className={DIALOG_TITLE}>Labels</h2>
             <p className="mt-1 text-body text-[var(--text-secondary)]">
               Rename, recolour and tidy up this board&rsquo;s labels.
             </p>
@@ -279,10 +281,8 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
 
         {/* Add — a permanent field, not a disclosure. Creating a label was the
             most common thing to do here and it took two clicks to reach. */}
-        <label htmlFor="new-label" className="mt-5 block text-body font-medium text-[var(--text-secondary)]">
-          Add a label
-        </label>
-        <div className="mt-1.5 flex items-center gap-2">
+        <Field label="Add a label" htmlFor="new-label" className="mt-5">
+        <div className="flex items-center gap-2">
           <Input
             id="new-label"
             value={newText}
@@ -308,20 +308,21 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               type="button"
               onClick={() => setNewColorOpen((v) => !v)}
               aria-label="Choose a colour"
-              className={`size-7 shrink-0 rounded-lg bg-[var(--fill-secondary)] flex items-center justify-center hover:bg-[var(--fill-secondary-hover)] transition-colors`}
+              className={`size-7 shrink-0 rounded-lg bg-[var(--fill-secondary)] flex items-center justify-center hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover`}
             >
               <span className={`w-4 h-4 rounded-md ${COLOR_DOT_CLASSES[newColor] || ''}`} />
             </button>
           </Menu>
           <Button size="sm" onClick={addLabel} disabled={!newText.trim()}>Add</Button>
         </div>
+        </Field>
         <FieldError>{addError}</FieldError>
 
         <p className="mt-6 text-body font-medium text-[var(--text-secondary)]">
           On this board {active.length > 0 && `(${active.length})`}
         </p>
         {active.length === 0 ? (
-          <p className="py-4 text-caption text-[var(--text-faint)] text-center">
+          <p className="py-4 text-caption text-[var(--text-secondary)] text-center">
             No labels yet. Add one above.
           </p>
         ) : (
@@ -334,15 +335,16 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             to be a permanent checkbox for a rare case. */}
         {archived.length > 0 && (
           <div className="mt-4">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setArchivedOpen((v) => !v)}
               aria-expanded={archivedOpen}
-              className="flex items-center gap-1.5 text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="-ml-2.5"
             >
-              <CaretRight className={`w-4 h-4 transition-transform ${archivedOpen ? 'rotate-90' : ''}`} />
+              <CaretRight size={16} className={`transition-transform duration-[var(--dur-toggle)] ${archivedOpen ? 'rotate-90' : ''}`} />
               Archived ({archived.length})
-            </button>
+            </Button>
             {archivedOpen && (
               <ul className="mt-1 divide-y divide-[var(--border-subtle)]">
                 {archived.map(renderRow)}
@@ -363,32 +365,32 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           contentClassName="flex items-center justify-center"
           zIndex={60}
         >
-          <div className={`${DIALOG_PANEL} w-full max-w-xs mx-4 p-5`}>
-            <p className="text-body text-[var(--text-primary)]">
-              Merge <span className="font-medium">{mergeFrom.text}</span> into…
-            </p>
-            <p className="mt-1 mb-3 text-caption text-[var(--text-muted)]">
+          {/* Same shell as ConfirmModal: 400px, 24px padding, a real title,
+              Cancel at the right. Targets are ListRows. */}
+          <div className={`${DIALOG_PANEL} w-[400px] max-w-[calc(100vw-2rem)] p-6 max-sm:p-5`}>
+            <h2 className={`${DIALOG_TITLE} mb-2`}>Merge {mergeFrom.text} into…</h2>
+            <p className="mb-3 text-body text-[var(--text-secondary)]">
               Every card keeps the label you pick. {mergeFrom.text} is removed.
             </p>
             {mergeTargets.length === 0 ? (
-              <p className="py-3 text-caption text-[var(--text-faint)] text-center">
+              <p className="py-3 text-caption text-[var(--text-secondary)] text-center">
                 No other labels to merge into
               </p>
             ) : (
-              <ul className="divide-y divide-[var(--border-subtle)] max-h-64 overflow-auto">
+              <ul className="-mx-2 max-h-64 overflow-auto">
                 {mergeTargets.map((l) => (
                   <li key={l.id}>
-                    <button
-                      type="button"
+                    <ListRow
+                      title={<LabelPill label={l} />}
                       onClick={() => { mergeLabels(mergeFrom.id, l.id); setMergeFrom(null) }}
-                      className="w-full flex items-center gap-2 px-2 py-2 text-left hover:bg-[var(--fill-ghost-hover)] transition-colors rounded-lg"
-                    >
-                      <LabelPill label={l} />
-                    </button>
+                    />
                   </li>
                 ))}
               </ul>
             )}
+            <div className={`mt-6 ${DIALOG_ACTIONS}`}>
+              <Button size="sm" variant="secondary" onClick={() => setMergeFrom(null)}>Cancel</Button>
+            </div>
           </div>
         </Modal>
       )}

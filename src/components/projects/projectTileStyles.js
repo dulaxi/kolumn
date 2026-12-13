@@ -4,7 +4,7 @@
 // under the content, controls are `relative` to paint above it, and the
 // tile draws that button's 2px inset focus outline.
 export const PROJECT_TILE =
-  'group relative p-3.5 flex flex-col gap-3 rounded-2xl border border-[var(--color-mist)] bg-[var(--surface-page)] ' +
+  'group relative p-[var(--pad-lg)] flex flex-col gap-3 rounded-2xl border border-[var(--color-mist)] bg-[var(--surface-page)] ' +
   'hover:bg-[var(--surface-card)] hover:border-[var(--ink-soft)] cursor-pointer ' +
   'transition-[background-color,border-color,outline-color] duration-[var(--dur-hover)] ease-hover ' +
   'has-[[data-card-open]:focus-visible]:outline-2 has-[[data-card-open]:focus-visible]:-outline-offset-2 ' +

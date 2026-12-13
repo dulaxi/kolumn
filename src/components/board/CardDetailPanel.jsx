@@ -6,7 +6,7 @@ import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
 import { useMenuState } from '../../hooks/useMenuState'
 import useScrollEdges from '../../hooks/useScrollEdges'
-import { useCardEditState, cardAssigneeRefs } from '../../hooks/useCardEditState'
+import { useCardEditState, cardAssigneeRefs, cardFormValues, cardFormChanges } from '../../hooks/useCardEditState'
 import { useBoardMembers } from '../../hooks/useBoardMemberNames'
 import IconPicker from './IconPicker'
 import LabelAutocomplete from './LabelAutocomplete'
@@ -99,6 +99,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   // Single openMenu value: 'menu' | 'priority' | 'due' | 'assignee' | 'icon' | null
   const [openMenu, setOpenMenu, toggleMenu] = useMenuState()
   const titleRef = useRef(null)
+  const attachRef = useRef(null)
   const iconBtnRef = useRef(null)
   const descriptionRef = useRef(null)
   const [showLabelForm, setShowLabelForm] = useState(false)
@@ -106,14 +107,16 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   const [showActivity, setShowActivity] = useState(false)
   const [closing, setClosing] = useState(false)
   const [setBodyRef, bodyEdges] = useScrollEdges()
-  // Legacy assignee fallback preserved — formDataRef initialization below still needs this local
-  const initialAssignees = cardAssigneeRefs(card)
   const members = useBoardMembers(card)
 
   const isDirtyRef = useRef(false)
   const autoSaveTimerRef = useRef(null)
   const closeTimerRef = useRef(null)
-  const formDataRef = useRef({ title: card?.title || '', description: card?.description || '', assignees: [...initialAssignees], dueDate: card?.due_date || '', checklist: card?.checklist ? card.checklist.map((item) => ({ ...item })) : [], priority: card?.priority || 'medium' })
+  const formDataRef = useRef(cardFormValues(card))
+  // What the form last loaded from (or saved to) the card. A save sends only
+  // the fields that differ from it, so a field the user didn't touch never
+  // writes the loaded value back over a collaborator's newer one.
+  const baseRef = useRef(cardFormValues(card))
 
   useEffect(() => {
     if (card) fetchAttachments(cardId)
@@ -137,6 +140,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   useEffect(() => {
     if (!card) return
     if (isDirtyRef.current) return
+    baseRef.current = cardFormValues(card)
     setTitle(card.title || '')
     setDescription(card.description || '')
     setPriority(card.priority || 'medium')
@@ -151,24 +155,23 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card?.updated_at, card?.id])
 
+  // Writes what the form changed since baseRef, then makes the form the base.
+  const saveForm = useCallback((form) => {
+    const changes = cardFormChanges(form, baseRef.current)
+    if (Object.keys(changes).length) useBoardStore.getState().updateCard(cardId, changes)
+    baseRef.current = { ...form, title: form.title.trim() || baseRef.current.title }
+  }, [cardId])
+
   const scheduleSave = useCallback(() => {
     isDirtyRef.current = true
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
     autoSaveTimerRef.current = setTimeout(() => {
       if (cardId && formDataRef.current) {
-        const d = formDataRef.current
-        useBoardStore.getState().updateCard(cardId, {
-          title: d.title.trim() || card?.title || 'Untitled task',
-          description: d.description,
-          assigneeRefs: d.assignees,
-          due_date: d.dueDate || null,
-          checklist: d.checklist,
-          priority: d.priority,
-        })
+        saveForm(formDataRef.current)
         isDirtyRef.current = false
       }
     }, 1000)
-  }, [cardId, card?.title])
+  }, [cardId, saveForm])
 
   useEffect(() => {
     formDataRef.current = { title, description, assignees, dueDate, checklist, priority }
@@ -182,25 +185,21 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         // the optimistic spread in updateCard re-inserts a corrupt card row
         // (no id/board_id/column_id) and the user sees it "come back".
         if (!useBoardStore.getState().cards[cardId]) return
-        const d = formDataRef.current
-        useBoardStore.getState().updateCard(cardId, {
-          title: d.title.trim() || 'Untitled task',
-          description: d.description,
-          assigneeRefs: d.assignees,
-          due_date: d.dueDate || null,
-          checklist: d.checklist,
-          priority: d.priority,
-        })
+        saveForm(formDataRef.current)
       }
     }
-  }, [cardId])
+  }, [cardId, saveForm])
 
   if (!card) return null
 
   const handleSave = () => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
     isDirtyRef.current = false
-    updateCard(cardId, { title: title.trim() || card.title, description, assigneeRefs: assignees, due_date: dueDate || null, checklist, priority })
+    // Esc while typing the description: Modal blurs the field and closes in
+    // the same keystroke, before the blur's setDescription has rendered, so
+    // read the text from the field itself while it is open.
+    const liveDescription = descriptionRef.current ? descriptionRef.current.innerText.trim() : description
+    saveForm({ title, description: liveDescription, assignees, dueDate, checklist, priority })
   }
 
   const handleSaveAndClose = () => {
@@ -238,30 +237,33 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         <div className="shrink-0 flex items-center justify-between gap-3 h-7 mb-4">
           <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">
             {boardName}
-            {columnTitle && <><span className="text-[var(--text-faint)]"> / </span>{columnTitle}</>}
+            {columnTitle && <><span className="text-[var(--text-secondary)]"> / </span>{columnTitle}</>}
           </span>
           <div className="shrink-0 flex items-center gap-1">
+            {/* A real button (the + menu's pattern, PlusMenu.jsx): Tab reaches
+                it and it draws ICON_BTN's focus ring. The input stays hidden. */}
             <Tooltip content="Attach files" placement="bottom">
-              <label className={ICON_BTN} aria-label="Attach files">
+              <button type="button" className={ICON_BTN} aria-label="Attach files" onClick={() => attachRef.current?.click()}>
                 <Paperclip />
-                <input
-                  type="file"
-                  multiple
-                  className="hidden"
-                  onChange={async (e) => {
-                    const files = Array.from(e.target.files || [])
-                    for (const file of files) {
-                      try {
-                        await uploadAttachment(cardId, file, user?.id)
-                      } catch {
-                        showToast.error(`Failed to upload ${file.name}`)
-                      }
-                    }
-                    e.target.value = ''
-                  }}
-                />
-              </label>
+              </button>
             </Tooltip>
+            <input
+              ref={attachRef}
+              type="file"
+              multiple
+              hidden
+              onChange={async (e) => {
+                const files = Array.from(e.target.files || [])
+                for (const file of files) {
+                  try {
+                    await uploadAttachment(cardId, file, user?.id)
+                  } catch {
+                    showToast.error(`Failed to upload ${file.name}`)
+                  }
+                }
+                e.target.value = ''
+              }}
+            />
             <Menu
               open={openMenu === 'menu'}
               onOpenChange={(next) => setOpenMenu(next ? 'menu' : null)}
@@ -371,9 +373,21 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             ref={titleRef}
             contentEditable
             suppressContentEditableWarning
+            role="textbox"
+            aria-label="Task title"
+            aria-multiline="false"
             onInput={(e) => setTitle(e.currentTarget.textContent || '')}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
-            onBlur={() => scheduleSave()}
+            onBlur={(e) => {
+              // An emptied title isn't saved (the card keeps its title), and
+              // React won't rewrite text it thinks is unchanged — put it back.
+              if (!e.currentTarget.textContent.trim()) {
+                const kept = baseRef.current.title || 'Untitled task'
+                e.currentTarget.textContent = kept
+                setTitle(kept)
+              }
+              scheduleSave()
+            }}
             // Inline edit — no border, no focus box. Same look viewing or
             // editing; the text caret is the only affordance.
             className="font-heading font-[425] text-page-title text-[var(--text-primary)] cursor-text focus:outline-none break-words min-w-0 flex-1"
@@ -392,7 +406,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
                 type="button"
                 onClick={(e) => { e.stopPropagation(); removeLabelFromCard(cardId, l.id) }}
                 aria-label={`Remove label ${l.text}`}
-                className="-mr-1 w-0 overflow-hidden group-hover/label:w-4 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--label-red-text)] cursor-pointer"
+                className="-mr-1 w-0 overflow-hidden group-hover/label:w-4 focus-visible:w-4 [@media(pointer:coarse)]:w-4 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-danger)] cursor-pointer"
               >
                 <X size={16} className="shrink-0" />
               </button>
@@ -507,12 +521,24 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             className={`sticky top-0 z-10 h-0 -mx-2 -mb-px border-t ${bodyEdges.top ? 'border-[var(--border-default)]' : 'border-transparent'}`}
           />
           {/* Description — same DOM element across view + edit modes so the
-              box never shifts on click; all three share one footprint. */}
+              box never shifts on click; all three share one footprint.
+              It is a named textbox in every state, and the view states are
+              tab stops that switch to editing when focused, so the keyboard
+              edits it the way a click does (audit A8/A9). */}
           {editingDescription ? (
             <div
               ref={descriptionRef}
               contentEditable
               suppressContentEditableWarning
+              role="textbox"
+              aria-label="Description"
+              aria-multiline="true"
+              // Kept in state as it is typed (as the title is), so every save
+              // path sees the live text.
+              onInput={(e) => {
+                isDirtyRef.current = true
+                setDescription(e.currentTarget.innerText.trim())
+              }}
               onBlur={(e) => {
                 setDescription(e.currentTarget.innerText.trim())
                 setEditingDescription(false)
@@ -527,12 +553,29 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               className={`${DESC_TEXT} text-[var(--text-primary)] focus:outline-none`}
             />
           ) : description ? (
-            <div className={`${DESC_TEXT} text-[var(--text-primary)]`} onClick={() => setEditingDescription(true)}>
+            <div
+              role="textbox"
+              aria-label="Description"
+              aria-multiline="true"
+              tabIndex={0}
+              onFocus={() => setEditingDescription(true)}
+              className={`${DESC_TEXT} text-[var(--text-primary)]`}
+              onClick={() => setEditingDescription(true)}
+            >
               {description}
             </div>
           ) : (
-            <div className={`${DESC_TEXT} text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`} onClick={() => setEditingDescription(true)}>
-              Add a description…
+            <div
+              role="textbox"
+              aria-label="Description"
+              aria-multiline="true"
+              aria-placeholder="Add a description…"
+              tabIndex={0}
+              onFocus={() => setEditingDescription(true)}
+              className={`${DESC_TEXT} text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover`}
+              onClick={() => setEditingDescription(true)}
+            >
+              <span aria-hidden="true">Add a description…</span>
             </div>
           )}
 

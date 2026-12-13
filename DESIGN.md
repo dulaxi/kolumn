@@ -52,6 +52,7 @@ Six steps. The guards (`npm run test`) fail when one of the first five is skippe
 | An action | `Button` (primary / secondary / ghost / destructive); icon-only: `ICON_BTN` family in `buttonStyles.js` |
 | One-line text field / many lines / a choice | `Input` / `Textarea` / `Select` (inside a `Field` for label, help, error) |
 | On-off, tick | `Switch` (a setting) / `Checkbox` (a choice or an agreement) |
+| Pick a colour | `ColorSwatches` |
 | Pick one of few | `SegmentedControl`; sections of a page: `Tabs`; a dropdown trigger: `FilterPill` |
 | Floating menu, anchored panel | `Menu` (`Item`, `Divider`, `Label`, `Sub`, `description`) on `Popover` |
 | Dialog | `Modal` + `DIALOG_PANEL` / `DIALOG_TITLE` / `DIALOG_ACTIONS` (`dialogStyles.js`) |
@@ -113,6 +114,7 @@ Class carries its own line height. Faces: `--font-sans` Inter Variable,
 | `text-footnote` | 13 / 18 | dense UI, tooltips, field errors |
 | `text-body` | 14 / 20 | default UI and body text |
 | `text-prose` | 15 / 22 | chat and long reading in the app |
+| `text-composer` | 15 / 19 | the board composer's chips (`CMD_TOKEN`, the command form's blanks): with the chip's 2px bottom padding, 21px tall (claude.ai's composer line) and the text 1px high, optically centred (owner, option C, 2026-12-12) |
 | `text-reading` | 16 / 24 | large controls, marketing small copy |
 | `text-heading` | 20 / 28 | section and dialog headings, error/404 titles |
 | `text-page-title` | 24 / 32 | page titles |
@@ -142,7 +144,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings. Every marketing h1 (owner pick 2026-12-12, marketing pass: one h1 weight; FeaturePage's `font-[300]` and the `font-normal` h1s went) |
 | `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips |
 | `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
-| `font-[550]` | Settings-vocabulary section headings on full pages (Workspace, Upgrade) |
+| `font-semibold` | Settings-vocabulary section headings: the Settings panes, and full pages that use the vocabulary (Workspace, Upgrade) — 15px on a 20px line, one style (owner, 2026-12-13, audit DS12; the full pages were `font-[550]`) |
 
 ### Radius
 
@@ -189,6 +191,16 @@ are layout and stay legal. Spacing uses Tailwind's steps (integers and
 0.5 / 1.5 / 2.5 / 3.5); any other fraction (`p-1.25`) and any fractional
 `leading-*` fails the `fraction` guard.
 
+**Hangs — the one use of a negative margin.** A ghost control or a list of
+hover rows inside a padded panel may pull out by exactly its own inline
+padding, so its text lines up with the panel's text edge and only the hover
+fill reaches into the gutter: the label manager's "Archived" toggle
+(`-ml-2.5`, a `Button` sm's padding) and its merge list (`-mx-2`, `ListRow`'s
+padding), the activity rows, a dialog's × (`-mr-1`). Owner-approved in the
+audit's Group 2 sheets (2026-12-12). A button that only needs to sit closer
+to its row's edge takes less row padding instead (the checklist ×, audit
+DB35).
+
 ### Colour — surfaces, text, borders, fills
 
 Light / dark. "ink" is warm ink `27 27 24` (light) / `240 237 232` (dark).
@@ -205,7 +217,7 @@ Meanings (which hue says what): §1.
 | `--text-primary` | ink .92 | ink .93 | Body text **and icons** |
 | `--text-secondary` / `--text-muted` | ink .62 | ink .60 | One secondary grey: meta, row-trailing icons |
 | `--text-section-label` | ink .60 | ink .60 | Sidebar section headings |
-| `--text-faint` | ink .54 | ink .455 | Placeholders and hints only (held to 3:1) |
+| `--text-faint` | ink .54 | ink .455 | Placeholders and hints only (held to 3:1). Words a reader needs — a count, a done checklist item, a breadcrumb's "/", an "Add a description…" invite, a list's empty line — are `--text-secondary` (owner, 2026-12-13, audit A14 pick C: the token stays 54%, its use narrows) |
 | `--text-disabled` | ink .35 | ink .35 | Disabled only |
 | `--border-subtle` | ink .08 | ink .06 | Dividers inside a surface |
 | `--border-default`, `--color-sand` | ink .12 | ink .12 | Every 1px border |
@@ -265,7 +277,7 @@ names a `--dur-*` token (no Tailwind 150ms default).
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track; and the sidebar, workspace-dropdown, workspace-sidebar and icon-picker rows (owner pick 5, 2026-12-10: was 75ms, standard ease) |
+| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track; and the sidebar, workspace-dropdown, workspace-sidebar and icon-picker rows (owner pick 5, 2026-12-10: was 75ms, standard ease). Since audit DB3 (2026-12-13) also every hand-built app hover that had Tailwind's default 150ms: the bell, account menu, card chips and ticks, label and board dialogs, Home tiles, onboarding and upgrade choices. A `transition` with no duration in app code is a miss |
 | `--dur-toggle` | 150ms | A control's moving part: `Switch` and `SegmentedControl` thumbs, `FilterPill` caret |
 | `--dur-overlay-in` / `-out` | 150 / 120ms | Popover, menu, tooltip |
 | `--dur-modal-in` / `-out` | 200 / 150ms | Modal panel and backdrop |
@@ -476,7 +488,9 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 - **Hidden-surface fixes** (owner's picks, 2026-12-09 hunt):
   - *Notifications list:* the unread dot is copper, the same as the
     bell's dot. Every row icon (notification or invitation) is
-    text-secondary; lime and mauve are not used there.
+    text-secondary; lime and mauve are not used there. Its rows are not
+    `ListRow`: they keep the full sentence (wrapping) and a mention's
+    message preview — an approved exception (owner, 2026-12-13, audit DB21).
   - *Keyboard shortcuts:* sans 14px rows, one 22px `--fill-secondary`
     chip per key (12px sans, secondary), ⌘ on a Mac and Ctrl elsewhere,
     and the close X every dialog has. Keys are never mono or mauve.
@@ -510,8 +524,11 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     with a 20px avatar in their picked colour (hash colour otherwise).
     Never an overlapping, ringed avatar stack.
   - *A part that fails keeps the page's shape* (`InlineErrorBoundary`):
-    no coloured notice box. The default is a muted 14px line ("Header
-    didn't load.") and a secondary sm "Try again", text only. A surface
+    the default is the persistent tier, `InlineNotice variant="error"`,
+    full width: the icon and "Header didn't load." on the left, a
+    secondary sm "Try again" on the right, all vertically centred on the
+    button (`items-center`; owner, 2026-12-13, audit DS32; was a muted
+    text-only line). A surface
     can pass its own `fallback`: the sidebar guards the workspace
     switcher (steps aside) and the board lists ("Your boards didn't
     load." on the row-icon column, x16) separately, so Search, Chats and
@@ -550,7 +567,11 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     Klay, title, line and "New workspace" lead, and below them Claude's
     Projects grid — two columns of 64px cards, `--fill-secondary`, 12px
     radius, a 32px icon well holding the coloured Cube, 14px / 450 name,
-    13px board count. Claude's own header-row version was built first and
+    13px board count. The card hovers one step darker
+    (`--fill-secondary-hover`, the secondary-fill rule) and the well is
+    `--surface-raised` (owner, 2026-12-13, audit DS22; it hovered lighter).
+    "New workspace" is `Button size="sm"` with a 20px plus, built like
+    Projects' "New project" (owner, 2026-12-13, audit DS13). Claude's own header-row version was built first and
     replaced the same day.
   - *404 follows claude.ai's* (measured 2026-12-09, light only): the logo
     pinned 24px from the top, no "404" eyebrow, 20/28 (`text-heading`; 22 until the type-role picks) display-font title,
@@ -615,7 +636,9 @@ Anything else is drift.
   menus and popovers. Composers use the one `--chat-input-shadow` (soft
   4/20 at .035 — claude.ai's, pick 30, 2026-12-10, was .075 — + a 1px
   `--border-default` ring; placeholder `--text-faint`, 54% ink, pick 31) and never change on hover
-  or focus — the caret is the cue. A focus state once made the chat page,
+  or focus — the caret is the cue. The same holds for bare inline
+  editors (the card dialog's title, a checklist's "Add an item"): no focus
+  ring, the caret shows focus (owner, 2026-12-13, audit A17 / A9). A focus state once made the chat page,
   which autofocuses, look darker than the dashboard's identical box.
 - **Floating surfaces have no outline** (decided 2026-12-07): menus,
   popovers, the search dialog and the settings modal draw their edge with
@@ -629,7 +652,10 @@ Anything else is drift.
   + 12/28 −2 at 8% — and the settings sheet `--shadow-settings` — light
   1/3 + 1/2 −1 at 10% black; both equal `--shadow-raised` in dark.
 - **Modals:** 40% black backdrop, `--overlay-backdrop` (both themes; pick
-  24, 2026-12-10, was 50%), **no backdrop blur**. `Modal`, the phone
+  24, 2026-12-10, was 50%), **no backdrop blur**. In dark the dialog keeps
+  its white 5% ring and 40% dim even though it sits close to the board's
+  tone (owner, 2026-12-13, audit W4: a 12% ring + 55% dim was shown and
+  declined). `Modal`, the phone
   `Popover` sheet, `IconPicker`'s sheet and BoardsPage's loading fallback
   all use it (pick 42); no `bg-black/*` backdrop remains.
 - **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
@@ -647,8 +673,12 @@ Anything else is drift.
   place of Chrome's two-tone default. Zero specificity under every utility,
   so a component's own ring always wins; elements with `outline-none` /
   `outline-hidden` are skipped (their focus is drawn elsewhere). The board
-  card's sortable wrapper carries the card's 16px radius so the ring
-  follows the card's corners. **An own ring wins only for what it sets:**
+  card's tab stop is its open button, which is also the keyboard drag
+  handle (Space lifts, arrows move, Space / Enter drops, Escape cancels;
+  2026-12-12, audit A2/A3); the card draws its ring (below). Sidebar board
+  rows and section headings do the same: the row draws its open button's
+  1px ring + halo on its own edge (`ROW_OPEN_RING`, `data-row-open`;
+  2026-12-12, audit A1/A26). **An own ring wins only for what it sets:**
   an outline-only `focus-visible:outline-…` ring still gets the fallback's
   `--focus-halo` box-shadow under it. So a ring of your own is outline +
   shadow (`focus-visible:shadow-[var(--focus-halo)]` or `shadow-none`), or
@@ -657,6 +687,11 @@ Anything else is drift.
 - **App chrome** (decided 2026-12-07, `/sandbox/inside-match`, all B —
   claude.ai's signed-in structure, Kolumn's colours):
   - Sidebar logo row and the desktop page header are **45px** (were 64), `h-bar`.
+  - Sidebar rows (`SIDEBAR_ROW_REST`), the workspace switcher's trigger and
+    the activity list hover to the see-through `--fill-ghost-hover`, like
+    every clear row (owner, 2026-12-13, audit DB9; was opaque
+    `--surface-raised`). The workspace switcher's list is `Menu`: 28px rows,
+    the chosen workspace marked by its blue tick, arrow keys (audit DB8).
   - Sidebar rows 32px, 14px **w450**, padded 0 4 0 8 (claude.ai's; pick
     29, 2026-12-10, was 6 / 8); section headings 12px **w520 on a 20px
     line in `--text-section-label` (60% ink)** with 12px above (pick 28,
@@ -666,13 +701,25 @@ Anything else is drift.
     structure).
   - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
+  - The sidebar's **Get started** card is a flat `Card surface` (no shadow:
+    it sits in the sidebar, it doesn't float); its rows hover to
+    `--fill-ghost-hover` at 8px corners (owner, 2026-12-12, audit DB29).
+  - The **Workspaces** sub-sidebar matches the main sidebar: a 45px
+    `h-bar` header and `SIDEBAR_ROW` rows (audit DB32, 2026-12-12).
   - Menus: 14px radius, 6px padding, 28px rows at px-10 w450, hairline
     dividers inset 10px. Account menu is 272px, headed by the email alone,
     with Sign out after a divider (not red — signing out loses nothing).
   - ⌘K search: 672px, 20px radius; All/Boards/Cards scope tabs; results
     grouped (boards answer from the first keystroke and list as recents
-    when empty, cards from 2 characters); 36px rows; key-hint footer.
+    when empty, cards from 2 characters); key-hint footer. Rows are
+    `ListRow` (32px, 16px icon, the board name as trailing meta) and the
+    scope switch is `Tabs` (underline) — owner, 2026-12-13, audit DS11;
+    were 36px rows with 20px icons and pill tabs. With no match it stays a
+    quiet muted line ("No results found"), not `EmptyState` (same pick).
     Refined 2026-12-08 (round 2, below).
+    The selected result is mauve-cream; rows and scope tabs hover to
+    `--fill-ghost-hover` (owner, 2026-12-12, audit DS9; were mauve-wash /
+    `--surface-raised`).
   - **Icon picker** (`IconPicker`, claude.ai's project icon picker,
     measured 2026-12-08): a 288px popover pinned under the button that
     opened it (callers pass `anchorRef`; it slides up to stay on screen),
@@ -696,6 +743,9 @@ Anything else is drift.
     light in real Inter; were 22.5 / w550), `Input variant="filled"` (28px, `--fill-field` fill, no
     border until focus). Its shell and rows were redone 2026-12-08 (round 2,
     below) — claude.ai had changed.
+    The current nav row is mauve-cream and rows hover to
+    `--fill-ghost-hover`, like every other "you are here" row (owner,
+    2026-12-12, audit DS9; was the legacy `--surface-hover` grey).
 - **Phones and tablets** (decided 2026-12-07, `/sandbox/mobile-match`, all B
   — claude.ai measured at 375 touch, 700, 767, 768):
   - **The sidebar docks from 701px** (`DOCKED_QUERY`, `useIsDesktop`), so a
@@ -798,7 +848,10 @@ Anything else is drift.
     (`secondary`) before the action, both `Button size="sm"` (28px).
   - **Default `Input`** (parity audit 2026-12-09) is claude.ai's text
     field: 28px, 14px text, `--fill-field`, no border at rest; focus draws
-    the 1px blue border + halo. The pre-sign-in pages (landing sign-up,
+    the 1px blue border + halo. **Known exception (owner, 2026-12-13, audit
+    A16):** at rest a filled field is about 1.1:1 against its surface,
+    under WCAG 1.4.11's 3:1; the owner kept claude.ai's look over a 3:1
+    edge (ink 47% light / 39% dark). Don't raise it again. The pre-sign-in pages (landing sign-up,
     onboarding, password pages, upgrade) pass `variant="bordered"` — the old
     36px white field with a 1px `--border-default` edge.
   - Fields inside dialogs are `Input variant="filled"`. A dialog's one
@@ -807,6 +860,10 @@ Anything else is drift.
     (claude.ai's "New project", measured 2026-12-08). The board icon stays
     its own button beside it (owner's call, unlike claude.ai): a 40px
     square with the same fill and 10px radius.
+  - **Create a project** needs only a name: the goal ("What are you trying
+    to achieve?") is optional, so Create is live as soon as a name is typed
+    and a project without a goal shows no goal line (owner, 2026-12-13,
+    audit W3; the Projects spec had both required).
   - Create board's column chips are 36px and filled (`--fill-field`, no
     rest border), like the fields around them (owner's pick, 2026-12-08).
   - Menu rows highlight with the grey `--fill-ghost-hover`. claude.ai uses a
@@ -874,7 +931,10 @@ Anything else is drift.
   "New board" tile (`projectTileStyles.js`) use the kanban card's frame —
   16px, mist border, flat `--surface-page` fill, card-white fill and
   `--ink-soft` border on hover — not the 12px Home tile. "New board" is
-  that same solid tile with a centred 20px plus, never dashed.
+  that same solid tile with a centred 20px plus, never dashed. Their
+  "last edited" chip is one short word or date (`shortDayLabel`: Today,
+  Yesterday, Dec 9, Mar 2025), so it never wraps (owner, 2026-12-13; it read
+  "less than a minute ago").
 - **Board card + quick-add editor** (decided 2026-12-07, `/sandbox/card-face`,
   all B): the card dialog's vocabulary at card scale. claude.ai has no card
   to measure (Projects is a list), so the card view is the reference.
@@ -883,6 +943,11 @@ Anything else is drift.
     done) sits on the 14px icon, never the chip. No outlined round pills.
   - Icon tile 36px, raised fill, no border. Title 14px / 450, description
     13px / 18px, complete check 18px. Padding 14px. No resting shadow.
+  - The complete check is `--text-secondary` until done or hovered (then
+    lime: lime means done, §1). Priority no longer tints it; a high-priority
+    card that isn't done shows a "High" `CARD_CHIP` with a filled copper
+    flag first in its bottom row; medium and low show only in the dialog
+    (owner, 2026-12-13, audit DB22 pick C).
   - Expanded checklist: hollow circle / filled tick, 28px rows, hover fill.
   - The quick-add editor is the card frame with metrics identical to the
     card plus the themed `--shadow-raised`; its empty date reads "Deadline";
@@ -910,7 +975,8 @@ Anything else is drift.
     113 / 213 / 350). The top is fixed by the window, not the result count,
     so the box never jumps while typing. Unselected scope tabs are ink, like
     Claude's (selected stays mauve). Row icons are ink at 20px (were 16px
-    muted, against §5). `←` / `→` change the scope tab, but only when the
+    muted, against §5). *Superseded 2026-12-13 (audit DS11): `Tabs` and
+    `ListRow` with 16px ink icons, above.* `←` / `→` change the scope tab, but only when the
     caret already sits at that edge of the query, so they still move the
     caret through typed text. Not taken: Claude's light-mode panel shadow
     (25/50 at .25) is deeper than ours, but ours is the shared dialog
@@ -928,7 +994,9 @@ Anything else is drift.
   - **Settings shell:** a 44px header bar (15px / 600 "Settings" left, 16px
     in; `ICON_BTN` ✕ right) over a hairline. The 212px nav sits on
     `--surface-sidebar` with a hairline on its right; the pane is the card
-    surface, 16px in. On phones the nav loses its fill and border.
+    surface, 16px in. On phones the nav loses its fill and border and its
+    sections are 28px `h-control` pills (owner, 2026-12-13, audit DS33; were
+    32px).
   - **Settings rows:** 12px above and below, a `--border-subtle` hairline
     between rows (none above the first). Title 14px; description 14px
     muted. Sections 40px apart. Billing and session-table text is 14px too.
@@ -941,6 +1009,8 @@ Anything else is drift.
   - **Workspace page** uses the settings vocabulary: 15px / 550 section
     headings, 14px muted descriptions and emails, `--border-subtle` row
     dividers, "Owner" as 12px muted text (no capitals badge).
+    (Section headings are now Settings' own 15px semibold — owner,
+    2026-12-13, audit DS12.)
     Finished 2026-12-08: the sections *are* `SettingsSection` /
     `SettingsRow` (`as="h2"` under the page h1, optional `description`).
     No boxed lists — member and invitation rows are settings rows (12px
@@ -949,12 +1019,17 @@ Anything else is drift.
     invitations sit under a 12px muted group label. Danger zone is a
     settings row: delete is `destructive` sm, leave `secondary` sm, and
     the inline confirm is Cancel (`secondary`) + the red action, both sm.
+    Removing a member asks first in `ConfirmModal` ("Remove Sam Rivera?",
+    red Remove) — it used to happen on the click; focus moves to the next
+    member's remove after (owner, 2026-12-13, audit DS15). Delete / Leave
+    workspace keep the inline confirm (same pick).
     The header icon is a 64px raised tile without a border. The landing's
     invitation cards are 12px tiles without a shadow; their icon is the
     workspace's filled `Cube` in its colour (the old `DynamicIcon` got a
     colour name and drew nothing), decline is `ROW_ICON_BTN`. The create
-    dialog uses `DIALOG_TITLE` and filled fields (the description
-    textarea matches); colour swatches are round in both pickers.
+    dialog uses `DIALOG_TITLE` and a filled Name field; it has no
+    Description (no column saves one; owner 2026-12-12, audit DS19).
+    Both workspace colour pickers are `ColorSwatches` (§5).
   - **`EmptyState`:** title in the heading face, 20px (`text-heading`, 22 before the type-role picks) / 425, 28px line;
     body 14px muted up to 448px; the action 20px below (claude.ai's empty /
     not-found screen).
@@ -986,14 +1061,23 @@ Anything else is drift.
     shared with the landing sign-in card: 32px card, 1px border, no
     shadow, 44px fields and buttons at 0.6rem.
   - **The later steps use the app scale:** 40px `Button size="xl"`; the
-    name field is a centred 40px `Input`; the role picker is a 40px field
-    (8px, border → mist on hover, focus border); starter boards and the
-    disclaimer list are 12px tiles with a 1px border and no shadow. Every
-    step title is 32px (the plan step was 40).
+    name field is a centred 40px `Input`; the role picker is the `Select`
+    primitive (28px filled trigger, owner 2026-12-12, audit DS6; was a
+    hand-rolled 40px bordered field); starter boards and the
+    disclaimer list are 12px tiles with a 1px border and no shadow. The
+    disclaimer's three icon circles are one neutral `--surface-raised` disc
+    with an ink icon — colour is for meaning (owner, 2026-12-13, audit
+    DS28; were purple, lime and blue). Every step title is 32px (the plan
+    step was 40).
   - **The Pro upsell's accent is blue:** the tag of the card Klay is
     performing at turns `--label-blue-bg/-text` (was lime). Card borders
     and dividers are `--border-default`, no resting shadow. Klay's art and
     geometry are untouched (station positions measured identical).
+  - The details step's password errors use the field tier (owner
+    2026-12-12, audit DS3, DS4): a short password is a `FieldError` under
+    the password `Input error`, and a confirm mismatch turns the confirm
+    `Input error` beside its line. The banner (`InlineNotice`) is for the
+    sign-up call's own failures.
   - The terms checkbox is the shared `Checkbox` (2026-12-10): accent blue
     with a white tick, focus ring 1px out (§5). It was ink with a paper
     tick and a 2px outline 2px out.
@@ -1077,6 +1161,18 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     attribute: `Input` / `Textarea` / `Select`'s trigger draw the red
     border that survives focus; an unchecked `Checkbox` draws its box edge
     red; `Switch` is `aria-invalid` only (either position is an answer).
+  - `ColorSwatches` — every colour picker (Settings → General's profile
+    colour, the workspace header's colour popover, the create-workspace
+    dialog; owner 2026-12-12, audit DS18) except the label colours: the
+    label manager and the card's label menu keep their square chips with
+    the thicker ring, so a label colour reads as a label (owner,
+    2026-12-13, audit DB18). Swatches: 24px round dots, the chosen one a 1px `--ink` ring 2px out, drawn as an outline so the gap is
+    see-through on any surface. No lime ring, no hover scale (hover is
+    opacity .9 on `--dur-hover`). Each dot is a toggle button
+    (`aria-pressed`, `aria-label`, optional Tooltip) in a labelled
+    `role="group"`; Tab reaches each, Enter / Space picks. Focus: an
+    unchosen dot takes the global ring; a chosen one turns its ring blue.
+    `className` sets the layout (a 7-column grid in the workspace pickers).
 - **`Kbd`** — the one key chip (§2): 22px, `--fill-secondary`, 6px, 12px
   sans secondary. One per key.
 - **`Badge`** — 18px pill, 11px w500 sans. `neutral` (`--fill-secondary`
@@ -1084,6 +1180,23 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   upsell blue). For text rows; on an icon it is a dot (§2). At least 18px
   wide, so a one-digit count is a circle; the sidebar's and workspace
   dropdown's invitation counts use it (owner pick 7, 2026-12-10).
+  `current` (mauve-cream / secondary text) marks "you are here", the
+  current session in Settings › Account (owner, 2026-12-13, audit DS29).
+- **Kind-4 swaps** (owner "All", 2026-12-13): every form label is `Field`'s
+  13px w500 primary label, auth pages included (a swatch group's label
+  copies its style); forms are `noValidate` and show `FieldError`, never
+  the browser bubble (DS5, DS39); Home's quick-action icons are 20px
+  (DS25); project and board tiles pad `--pad-lg` 16px (DS34); every
+  dialog title is `DIALOG_TITLE` (DS37); Billing's downgrade button reads
+  "Cancel plan" and its hero spaces on `--gap-lg` (DS31). Workspace member
+  circles stay hand-built: they show the member's own colour and icon,
+  which `Avatar` can't (DS16).
+- **Kind-5 picks** (owner "Apply all three", 2026-12-13): the board
+  activity dialog fits its content up to 65vh, then scrolls, instead of a
+  fixed 65vh (DB34); a Settings search hides the sections it doesn't
+  match rather than fading them, so they leave the Tab order too (DS38);
+  the sidebar section heading's hover "Hide / Show" hint is
+  `--text-secondary` at full strength, not faint at 75% (DB25).
 - **`ListRow`** — 32px min, 8px radius, 16px ink icon, 14px title, 12px
   secondary description, secondary trailing slot. A button only with
   `onClick` (hover `--fill-ghost-hover`); `selected` = mauve-cream, kept on
@@ -1104,6 +1217,11 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     idle = secondary, primary on hover. A `count` sits after the label in
     secondary. Tablist with a roving tabindex: ← → select and wrap,
     Home / End jump. Focus = the blue flush ring.
+    **Not the board's phone column switcher** (owner, 2026-12-12, audit
+    DB10): that stays 32px mauve-cream pills, since it picks a column, not
+    a page section. The board's column header also keeps its own rename
+    field and its red mono over-limit count (`4/3`) (owner, same day, audit
+    DB11). Don't move either onto `Tabs`, `Input` or `Badge`.
   - `Progress` — claude.ai's usage meter: an 8px pill (`sm` 4px for a card
     face), 1px `--border-subtle` inset ring. Neutral: `--fill-secondary`
     track, `--ink` bar. `warning` (honey) and `danger` (red) put the bar on
@@ -1220,9 +1338,14 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
       (1px blue `--border-focus` on the edge + `--focus-halo`).
     - `ROW_ICON_BTN` — the same 28px square in secondary ink, for actions
       inside content rows (column + / ⋯, member remove, archived restore,
-      calendar month arrows, rename). 20px glyph. Destructive ones add a red
-      hover text; hover-revealed ones keep `opacity-0 group-hover:opacity-100`
-      plus `focus-visible:opacity-100`.
+      calendar month arrows, rename). 20px glyph. Destructive ones add a
+      `--text-danger` hover text (never a `--label-*` red). Hover-revealed
+      ones use `HOVER_REVEAL` (`constants/buttonStyles.js`): `opacity-0
+      group-hover:opacity-100 focus-visible:opacity-100`, and **always
+      shown on a coarse pointer** (`TOUCH_SHOW`,
+      `[@media(pointer:coarse)]:opacity-100`), since a finger can't hover
+      (owner, 2026-12-12; audit DB1/DB2/DS1). A reveal keyed to a named
+      group (`group-hover/label:`) adds `TOUCH_SHOW` itself.
     - `SIDEBAR_ICON_BTN` — 24px, 6px radius, 16px glyph: buttons inside a
       sidebar row (invite accept/decline, dismiss, board icon). claude.ai's
       sidebar row ⋯ and section + are this size.
@@ -1233,6 +1356,16 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
 - **Tooltips** replace `title=` attributes. claude.ai's style (2026-12-09):
   13px / 400, `px-2 py-[3px]`, 6px radius, `shadow-sm`, **no arrow**; an
   optional `shortcut` prop renders after the label in 12px at 57% opacity.
+  Which buttons get one (audit DS17, 2026-12-13, owner left it to Claude,
+  following claude.ai): every icon-only button that acts (×, pencil, remove,
+  a dialog's close, whose hint reads "Close" placed below), with a short
+  verb ("Remove", "Rename", "Cancel invitation") while `aria-label` keeps
+  the full name ("Remove Sam"). A ⋯ trigger that opens a menu gets none,
+  like the column and board ⋯ menus: the menu explains itself. A dialog
+  that puts focus on its × when it opens shows no hint until the next
+  focus or hover. Tooltip sits at z-90, above nested dialogs (the icon
+  picker at 60 hid it); no hand-rolled hover labels (the icon picker's
+  went, DB33).
 - **Segmented control** (2026-12-09): the inset track is claude.ai's — 28px,
   `--fill-field`, 1px inset; its white thumb has no border or drop shadow,
   only a 1px `--border-subtle` ring. The flush variant (mauve-cream thumb)
@@ -1349,10 +1482,15 @@ message line.
   and "dashed = ghost / empty slot", and §7's "Not adopted: the
   drop-target ring", still hold everywhere else. The outline is 2px, like
   the card marks (owner, 2026-12-12).
-- *Command face — decided (owner, 2026-12-11):* a command is blue mono
-  (JetBrains Mono, `--text-accent`) everywhere outside the field: the
-  `CMD_TOKEN` chip (13px) in the command form, the smart hint and the
-  working line, and the `CmdMark` on Tools / slash-panel rows.
+- *Command face — decided (owner, 2026-12-11):* a command is blue
+  (`--text-accent`) everywhere outside the field. The `CMD_TOKEN` chip in
+  the command form, the smart hint and the working line is the field's
+  own face (owner, option C, 2026-12-12; was 13px mono in a 24px box):
+  15px sans on a 19px line (`text-composer`) plus 2px bottom padding, so
+  21px tall with the text 1px high: a lowercase command with descenders
+  ("/group") sits optically centred (owner pick, 2026-12-12). 6px side
+  padding, 6px radius (`rounded-md`), `--label-blue-bg` fill. The
+  `CmdMark` on Tools / slash-panel rows stays mono.
   The `/word` typed in the bar stays in the field's sans 15px, because the
   highlight mirror must share the textarea's metrics to keep its glyphs
   under the caret.
@@ -1386,7 +1524,10 @@ message line.
   (`--surface-popover`, `shadow-[var(--overlay-ring),var(--shadow-overlay)]`,
   14px). The slash list is 380px from the bar's left edge (the Tools
   menu's width); the `@` list is 320px.
-- *Command-form blanks:* an unchosen blank rests on `--fill-secondary`,
+- *Command-form blanks* (`BLANK_TOKEN`): the command chip's face
+  (`text-composer`, 21px, text 1px high; owner, 2026-12-12 — were 24px /
+  14px), so chip and blank line up. Context chips (files, "+N") keep
+  `PLAIN_TOKEN`, the 24px row of `CARD_TOKEN`. An unchosen blank rests on `--fill-secondary`,
   hovers to `-hover` and is `-active` while its list is open (the opaque
   raised hover rule).
 - *Small dialogs:* the connector notice and Rename card are simple
@@ -1410,7 +1551,10 @@ message line.
   (`aria-haspopup`) has its popup open.
 - *Card menu placement:* opened at the pointer, the card menu stays
   on-screen: Popover's portal path flips it above the pointer near the
-  bottom, and its x is clamped 6px inside the right edge.
+  bottom, and its x is clamped 6px inside the right edge. It is 288px
+  wide, the icon picker's popover width (owner, 2026-12-12, audit W2: at
+  260px "Remove from selection" truncated beside its "⌘ click" / "Ctrl
+  click" hint; 272px fit "Ctrl click" by under 2px).
 
 ---
 
@@ -1484,6 +1628,15 @@ story, never on every list, and is never named in marketing copy.
   `px={1}`) in the board composer bar while a run works, beside the
   `LetterWave` status. An approved exception to "empty states only", for
   that bar only.
+- *Two waiting moments — decided (owner, 2026-12-12, audit DB37 / DS27):*
+  the Boards page with no board picked plays `pick` (`EmptyState`, px 3:
+  Klay faces the sidebar and hops toward it); the reset-password "link
+  sent" card plays `sent` (px 2, in place of the envelope icon: he bumps an
+  envelope off, a honey tick takes its place). `sent` is the first Klay
+  before sign-in, an approved exception like the composer's.
+- *Settings → Billing — decided (owner, 2026-12-13, audit DS36):* Klay
+  plays your plan's badge (`tier-free` / `tier-pro` / `tier-team`, once,
+  px 2) beside the plan row. An approved exception to "empty states only".
 
 ---
 
@@ -1807,8 +1960,9 @@ page types below).
     `leading-*` overrides of a role in 46 files (`leading-override`; the
     24 that only restated the role's own line height went 2026-12-10, so
     each left is a real override), the dashboard greeting's inline `gap` /
-    `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar,
-    ghost / slide / stagger timings and phone touch sizes (`css`). Each
+    `fontWeight`, and `index.css`'s selection colours, subtle-scrollbar
+    timing and radius (its thumb is on `--scrollbar-thumb` / `-hover`
+    since 2026-12-12, owner), ghost / slide / stagger timings and phone touch sizes (`css`). Each
     entry says why; clear them as their surfaces are touched.
   - **Landing motion** is settled (2026-12-12, marketing pass): its UI
     motion is on tokens, and what stays allow-listed (`LandingPage`,

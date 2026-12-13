@@ -250,7 +250,7 @@ rules they encoded live on in this file and the components themselves.)
 | `Switch` | `checked`, `onCheckedChange`, `disabled`, `label?`. 32×18, accent blue when on; `role="switch"`. |
 | `Field` | `label`, `htmlFor`, `help`, `error`, one child control. 13px w500 label, 12px help, `FieldError`; wires `aria-describedby` / `aria-invalid`. |
 | `Kbd` | One key chip: 22px `--fill-secondary`, 6px, 12px sans. |
-| `Badge` | `tone` (neutral / accent). 18px pill, 11px w500. |
+| `Badge` | `tone` (neutral / accent / current — mauve-cream, "you are here"). 18px pill, 11px w500. |
 | `ListRow` | `icon?`, `title`, `description?`, `trailing?`, `onClick?`, `selected?`. 32px row, ghost hover, mauve-cream selected. |
 | `Card` | `variant` (surface / raised / outline), `padding` (sm / md / lg = `--pad-md/lg/xl`), `as`. 12px radius. Not the kanban card. |
 | `Stack` / `Row` | `gap` (xs…xl = `--gap-*`), `as`. Column / centred row. |
@@ -258,6 +258,7 @@ rules they encoded live on in this file and the components themselves.)
 | `Progress` | `value`, `max` (100), `tone` (neutral/warning/danger), `size` (sm 4px / md 8px), `label?` (13px secondary, becomes `aria-valuetext`). `role="progressbar"`; name it with `aria-label`. |
 | `Breadcrumb` | `items` (`[{label, to?, href?, onClick?}]` — `to` is a router `Link`), `trailing?` (the ⋯ menu). `nav` + `ol`; earlier crumbs secondary, "/" secondary, last crumb primary `aria-current="page"`. |
 | `CodeBlock` | `code`, `language?`. 12px-radius card, language + ghost copy button (Copy → Check for `COPY_FEEDBACK_MS`, error toast on failure), 13px mono body. Also exports `INLINE_CODE` (class string for inline `<code>`). |
+| `ColorSwatches` | `options` (`[{value, color, label, tooltip?}]`), `value`, `onChange`, `ariaLabel`. Every colour picker: 24px dots, the chosen one a 1px `--ink` outline 2px out (blue while focused); toggle buttons (`aria-pressed`) in a labelled group. |
 | `ScrollToLatest` | `visible`, `onClick`, `label` ('Jump to latest'). 36px round floating button, fades on overlay tokens (reduced-motion aware). Presentational: the caller observes scroll and positions it. |
 
 ### Other shared helpers

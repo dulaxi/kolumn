@@ -1,8 +1,8 @@
-import { formatDistanceToNow } from 'date-fns'
 import { CheckSquare, Clock } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import { CARD_CHIP } from '../../constants/buttonStyles'
 import { PROJECT_TILE, PROJECT_TILE_OPEN } from './projectTileStyles'
+import { shortDayLabel } from '../../utils/dateUtils'
 
 // A board on the project page: 36px icon tile + name, then done/total and
 // last-edited chips. No second line. Presentational: the page passes the
@@ -28,7 +28,7 @@ export default function ProjectBoardCard({ board, done = 0, total = 0, lastEdite
         {lastEdited && (
           <span className={CARD_CHIP}>
             <Clock size={16} className="shrink-0" />
-            {formatDistanceToNow(new Date(lastEdited), { addSuffix: true })}
+            {shortDayLabel(lastEdited)}
           </span>
         )}
       </div>

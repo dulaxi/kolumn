@@ -247,6 +247,51 @@ describe('slash commands', () => {
     expect(screen.getByRole('group', { name: /Sort cards command/ })).toBeInTheDocument()
   })
 
+  // The "/week" lead (audit 2026-12-12): a typed exact command is the command.
+  it('a space after an exact typed command picks it as a token', () => {
+    const addCard = vi.fn()
+    useBoardStore.setState({ addCard })
+    render(<BoardComposer boardId="b1" />)
+    type('/week')
+    bar().setSelectionRange(5, 5)
+    key(bar(), ' ')
+    expect(bar().value).toBe('/week ')
+    expect(document.querySelector('[data-token="command"]')).toHaveTextContent('/week')
+    expect(addCard).not.toHaveBeenCalled()
+  })
+
+  it('Enter on "/week " (list already closed) picks the command, not a card', async () => {
+    const addCard = vi.fn()
+    useBoardStore.setState({ addCard })
+    render(<BoardComposer boardId="b1" />)
+    type('/week ')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    await act(async () => { key(bar(), 'Enter') })
+    expect(addCard).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-token="command"]')).toHaveTextContent('/week')
+    await act(async () => { key(bar(), 'Enter') })
+    expect(runPillLoop).toHaveBeenCalledTimes(1)
+    expect(addCard).not.toHaveBeenCalled()
+  })
+
+  it('a typed command matches your own tools too', () => {
+    useSettingsStore.setState({ userTools: [{ cmd: '/recap', label: 'Recap', hint: '', icon: 'Star', blanks: [], prompt: 'Recap' }] })
+    render(<BoardComposer boardId="b1" />)
+    type('/recap ')
+    key(bar(), 'Enter')
+    expect(document.querySelector('[data-token="command"]')).toHaveTextContent('/recap')
+  })
+
+  it('a space after a non-command slash word is just a space', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('/wee')
+    bar().setSelectionRange(4, 4)
+    key(bar(), ' ')
+    // Not picked: the list is still open on the partial word.
+    expect(screen.getByRole('listbox', { name: 'Tools' })).toBeInTheDocument()
+    expect(bar().value).toBe('/wee')
+  })
+
   it('opens only while no other overlay is', () => {
     render(<BoardComposer boardId="b1" />)
     type('/s')

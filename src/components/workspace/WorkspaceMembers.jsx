@@ -1,9 +1,13 @@
+import { useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
+import ConfirmModal from '../board/ConfirmModal'
 import DynamicIcon from '../board/DynamicIcon'
 import Skeleton from '../ui/Skeleton'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import SettingsSection from '../settings/SettingsSection'
+import { nextFocusTarget } from '../../utils/focusAfterRemove'
+import Tooltip from '../ui/Tooltip'
 
 // Settings-row vocabulary (DESIGN.md §4, round 2): no box, rows 12px above
 // and below with a --border-subtle hairline between them, 14px name over a
@@ -11,7 +15,29 @@ import SettingsSection from '../settings/SettingsSection'
 const ROW = 'flex items-center gap-3 py-3 border-t border-[var(--border-subtle)] first:border-t-0'
 
 export default function WorkspaceMembers({ members, membersLoaded, currentUserId, isOwner, onRemove }) {
+  // Removing someone's access is destructive: it asks first, like deleting a
+  // project (ConfirmModal), instead of happening on the click.
+  const [pending, setPending] = useState(null)
+  // Where focus goes after a confirmed removal (A22): picked on the click,
+  // used once the dialog has closed, as the sidebar's board delete does.
+  const focusRef = useRef(null)
   return (
+    <>
+    {pending && (
+      <ConfirmModal
+        title={`Remove ${pending.display_name}?`}
+        message="They lose access to every board in this workspace. You can invite them again."
+        confirmLabel="Remove"
+        onCancel={() => { focusRef.current = null; setPending(null) }}
+        onConfirm={() => {
+          onRemove(pending.user_id)
+          setPending(null)
+          const target = focusRef.current
+          focusRef.current = null
+          if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
+        }}
+      />
+    )}
     <SettingsSection
       as="h2"
       title="Members"
@@ -39,7 +65,7 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
               const bg = m.color || getAvatarColor(m.display_name || 'User')
               const textColor = getAvatarTextColor(bg)
               return (
-                <li key={m.user_id} className={ROW}>
+                <li key={m.user_id} data-row="" className={ROW}>
                   <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${bg} ${textColor}`}>
                     {m.icon ? (
                       <DynamicIcon name={m.icon} className="w-4 h-4" />
@@ -61,14 +87,20 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                     )}
                   </div>
                   {isOwner && m.role !== 'owner' && (
+                    <Tooltip content="Remove">
                     <button
                       type="button"
-                      onClick={() => onRemove(m.user_id)}
+                      data-row-remove=""
+                      onClick={(e) => {
+                        focusRef.current = nextFocusTarget(e.currentTarget, { fallback: () => document.getElementById('main') })
+                        setPending(m)
+                      }}
                       aria-label={`Remove ${m.display_name}`}
                       className={ROW_ICON_BTN}
                     >
                       <X />
                     </button>
+                    </Tooltip>
                   )}
                 </li>
               )
@@ -77,5 +109,6 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
         )}
       </div>
     </SettingsSection>
+    </>
   )
 }

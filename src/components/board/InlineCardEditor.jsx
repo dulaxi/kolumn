@@ -10,8 +10,9 @@ import { useCardEditState } from '../../hooks/useCardEditState'
 import { useBoardMembers } from '../../hooks/useBoardMemberNames'
 import { PRIORITY_OPTIONS } from '../../constants/colors'
 import CalendarPicker from '../ui/Calendar'
+import { focusAfterRemove } from '../../utils/focusAfterRemove'
 import { formatDueDateLabel, dueDateOutlineClass, parseDueDate } from '../../utils/dateUtils'
-import { CARD_CHIP } from '../../constants/buttonStyles'
+import { CARD_CHIP, TOUCH_SHOW, NAMED_REVEAL_MOTION } from '../../constants/buttonStyles'
 import AssigneePicker from './cardDetail/AssigneePicker'
 import LabelAutocomplete from './LabelAutocomplete'
 import PriorityMenu from './PriorityMenu'
@@ -81,6 +82,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   })
 
   const titleRef = useRef(null)
+  const descriptionRef = useRef(null)
   const rootRef = useRef(null)
 
   // Track pending labels to flush once the tempId resolves to a real card ID.
@@ -132,7 +134,6 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   if (!card) return null
 
   const priOption = PRIORITY_OPTIONS.find((p) => p.value === priority) || PRIORITY_OPTIONS[1]
-  const priColor = priority === 'high' ? 'var(--color-copper)' : priority === 'low' ? 'var(--color-lime-dark)' : 'var(--color-honey)'
 
   // Combined display: persisted labels (from store) for existing cards,
   // or pending labels for new (optimistic) cards.
@@ -145,11 +146,13 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   const isBlank = () => !title.trim() && !description.trim() && !dueDate
     && assignees.length === 0 && pendingLabels.length === 0 && checklist.length === 0
 
+  // A draft with no title but something else in it (a description, a date)
+  // is kept as an "Untitled task", as the card dialog does — dropping the
+  // rest because the title was empty lost what was typed.
   const persist = () => {
-    const trimmedTitle = title.trim()
-    if (!trimmedTitle) return
+    if (isBlank()) return
     updateCard(resolvedId, {
-      title: trimmedTitle,
+      title: title.trim() || 'Untitled task',
       assigneeRefs: assignees,
       priority,
       due_date: dueDate || null,
@@ -195,7 +198,13 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   }
 
   const handleKeyDown = (e) => {
+    // Keys bubble here from every child, portalled menus included: one a
+    // child already handled (the label search's Enter) or an IME's
+    // confirm-Enter isn't the editor's.
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === 'Enter' && !e.shiftKey) {
+      // Only the title and description send; Enter on a button presses it.
+      if (e.target !== titleRef.current && e.target !== descriptionRef.current) return
       e.preventDefault()
       handleSave()
     }
@@ -229,7 +238,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
             ref={iconBtnRef}
             onClick={() => setOpenMenu(openMenu === 'icon' ? null : 'icon')}
             aria-label="Change icon"
-            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer"
+            className="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer"
           >
             <div className="w-5 h-5 flex items-center justify-center">
               {card.icon ? (
@@ -257,6 +266,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Task name"
+              aria-label="Task name"
               className="flex-1 min-w-0 text-body font-[450] text-[var(--text-primary)] bg-transparent border-none focus:outline-none placeholder-[var(--text-faint)]"
             />
             {/* Priority check circle — cycles priority on click */}
@@ -273,7 +283,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                   onClick={() => setOpenMenu(openMenu === 'priority' ? null : 'priority')}
                   aria-label="Set priority"
                 >
-                  <CheckCircle className="w-[18px] h-[18px] transition-colors" style={{ color: priColor }} />
+                  <CheckCircle className="w-[18px] h-[18px] transition-colors duration-[var(--dur-hover)] ease-hover text-[var(--text-secondary)]" />
                 </button>
               </Tooltip>
             </PriorityMenu>
@@ -285,15 +295,20 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
           {displayedLabels.length > 0 && (
             <div className="flex items-center gap-1.5 text-caption text-[var(--text-secondary)] flex-wrap">
             {displayedLabels.map((d) => (
-              <span key={d.key} className="relative inline-flex items-center group/label">
+              <span key={d.key} data-row="" className="relative inline-flex items-center group/label">
                 <span className="text-[var(--text-secondary)] lowercase">/{d.text}</span>
                 <button
                   type="button"
-                  onClick={() => {
+                  data-row-remove=""
+                  onClick={(e) => {
+                    // Focus goes to the next label's remove, else the
+                    // Label chip, not <body> (audit A22).
+                    focusAfterRemove(e.currentTarget, { fallback: () => labelBtnRef.current })
                     if (isExistingCard) removeLabelFromCard(resolvedId, d.persistedId)
                     else setPendingLabels(pendingLabels.filter((_, i) => i !== d.pendingIdx))
                   }}
-                  className="ml-0.5 opacity-0 group-hover/label:opacity-100 text-[var(--text-secondary)] hover:text-[var(--label-red-text)] transition-opacity"
+                  aria-label={`Remove label ${d.text}`}
+                  className={`ml-0.5 opacity-0 group-hover/label:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} text-[var(--text-secondary)] hover:text-[var(--text-danger)] ${NAMED_REVEAL_MOTION}`}
                 >
                   <X data-icon-exempt="tick" className="w-2.5 h-2.5" />
                 </button>
@@ -306,11 +321,13 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
 
       {/* Description — always one line, auto-grows with content */}
       <Textarea
+        ref={descriptionRef}
         variant="bare"
         autoGrow
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Add a description…"
+        aria-label="Description"
         rows={1}
         className="text-footnote leading-[18px] text-[var(--text-secondary)] overflow-hidden"
       />
@@ -341,7 +358,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               type="button"
               onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
               aria-label={dueDateObj ? 'Change due date' : 'Set due date'}
-              className={`${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
+              className={`${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer`}
             >
               <CalendarDot size={16} className={dueDateObj ? dueDateOutlineClass(dueDateObj) : ''} />
               {dueDateObj ? formatDueDateLabel(dueDateObj) : 'Deadline'}
@@ -356,7 +373,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
               onClick={() => setOpenMenu(openMenu === 'label' ? null : 'label')}
               aria-label="Add label"
               aria-expanded={openMenu === 'label'}
-              className={`${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
+              className={`${CARD_CHIP} hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer`}
             >
               <Tag size={16} />
               Label

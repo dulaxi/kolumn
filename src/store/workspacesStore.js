@@ -303,7 +303,10 @@ export const useWorkspacesStore = create(
             workspaces: { ...s.workspaces, [workspaceId]: { ...s.workspaces[workspaceId], name: trimmed } },
           }))
         } catch (err) {
+          // A dropped connection throws instead of returning an error; say so
+          // too (audit DS20).
           logError('renameWorkspace failed:', err)
+          showToast.error('Failed to rename workspace')
         }
       },
 
@@ -322,6 +325,9 @@ export const useWorkspacesStore = create(
               activeWorkspaceId: s.activeWorkspaceId === workspaceId ? null : s.activeWorkspaceId,
             }
           })
+          // Its boards went with it (boards.workspace_id cascades); reload
+          // the board list so they don't linger, invisible, in boardStore.
+          emitStoreEvent('boards:refetch')
         } catch (err) {
           logError('deleteWorkspace failed:', err)
         }

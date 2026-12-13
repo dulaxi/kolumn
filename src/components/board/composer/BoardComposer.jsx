@@ -229,6 +229,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     if (command) return runCommand()
     const value = text.trim()
     if (!value || running || attached.uploading) return
+    // A typed "/week" (not yet a token) is the command, not a card title.
+    if (tools.exact) return tools.pick(tools.exact, true)
     const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
     if (tool) return ask(buildPrompt({ tool, values: {}, text, entities, ...context }), { ...askEntry(text, entities), tool: tool.cmd, values: {} }, workingLabel(tool), tool.cmd)
     const chosen = flipped ? flip(intent) : intent

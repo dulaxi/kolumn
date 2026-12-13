@@ -103,9 +103,67 @@ describe('OnboardingPage — details step', () => {
     await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'abc')
     screen.getByRole('button', { name: /create account/i }).click()
 
-    await waitFor(() => {
-      expect(screen.getByText('Password must be at least 6 characters')).toBeInTheDocument()
-    })
+    // The message sits under the password field, which turns red (audit
+    // DS3) — not in the form's InlineNotice banner.
+    const line = await screen.findByText('Use at least 6 characters.')
+    const field = screen.getByPlaceholderText('At least 6 characters')
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field.className).toContain('border-[var(--text-danger)]')
+    expect(field).toHaveAttribute('aria-describedby', line.id)
+    expect(line.className).toContain('text-[var(--text-danger)]')
+    expect(screen.queryByText('Password must be at least 6 characters')).not.toBeInTheDocument()
+    expect(mockSignUp).not.toHaveBeenCalled()
+
+    // Typing again clears it.
+    await userEvent.type(field, 'd')
+    expect(screen.queryByText('Use at least 6 characters.')).not.toBeInTheDocument()
+    expect(field).not.toHaveAttribute('aria-invalid', 'true') // Field drops it once the line goes
+  })
+
+  test('a confirm mismatch turns the confirm field red with its line (audit DS4)', async () => {
+    render(<OnboardingPage />)
+    await passTermsStep()
+    await userEvent.type(screen.getByPlaceholderText('At least 6 characters'), 'password123')
+    const confirm = screen.getByPlaceholderText('Type your password again')
+    await userEvent.type(confirm, 'password1')
+    expect(confirm).toHaveAttribute('aria-invalid', 'true')
+    expect(confirm.className).toContain('border-[var(--text-danger)]')
+    expect(screen.getByText(/match yet/)).toBeInTheDocument()
+    await userEvent.type(confirm, '23')
+    expect(confirm).not.toHaveAttribute('aria-invalid', 'true')
+    expect(confirm.className).not.toContain('border-[var(--text-danger)]')
+  })
+
+  test('an empty email gets our field line, not the browser bubble', async () => {
+    render(<OnboardingPage />)
+    await passTermsStep()
+    const email = screen.getByPlaceholderText('you@example.com')
+    expect(email.closest('form')).toHaveAttribute('novalidate')
+    await userEvent.type(screen.getByPlaceholderText('At least 6 characters'), 'password123')
+    await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'password123')
+    screen.getByRole('button', { name: /create account/i }).click()
+
+    const line = await screen.findByText('Enter your email.')
+    expect(email).toHaveAttribute('aria-invalid', 'true')
+    expect(email.className).toContain('border-[var(--text-danger)]')
+    expect(email).toHaveAttribute('aria-describedby', line.id)
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(mockSignUp).not.toHaveBeenCalled()
+
+    // Typing clears it.
+    await userEvent.type(email, 'a')
+    expect(screen.queryByText('Enter your email.')).not.toBeInTheDocument()
+    expect(email).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
+  test('a malformed email gets its field line and never reaches sign-up', async () => {
+    render(<OnboardingPage />)
+    await passTermsStep()
+    await userEvent.type(screen.getByPlaceholderText('you@example.com'), 'name@')
+    await userEvent.type(screen.getByPlaceholderText('At least 6 characters'), 'password123')
+    await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'password123')
+    screen.getByRole('button', { name: /create account/i }).click()
+    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
     expect(mockSignUp).not.toHaveBeenCalled()
   })
 
@@ -118,9 +176,12 @@ describe('OnboardingPage — details step', () => {
     await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'password124')
     screen.getByRole('button', { name: /create account/i }).click()
 
+    // One error, under the confirm field — no banner repeating it.
     await waitFor(() => {
-      expect(screen.getByText('Passwords do not match')).toBeInTheDocument()
+      expect(screen.getByText(/Passwords don.t match yet/)).toBeInTheDocument()
     })
+    expect(screen.queryByText('Passwords do not match')).toBeNull()
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
     expect(mockSignUp).not.toHaveBeenCalled()
   })
 
@@ -302,18 +363,28 @@ describe('OnboardingPage — role step', () => {
     })
   })
 
+  test('the role picker is the Select primitive: a 28px combobox (audit DS6)', async () => {
+    await reachRoleStep()
+    const trigger = screen.getByTestId('role-selector-dropdown')
+    expect(trigger).toHaveAttribute('role', 'combobox')
+    expect(trigger).toHaveAttribute('aria-label', 'Your role')
+    expect(trigger.className).toContain('h-control')
+    expect(trigger.className).toContain('bg-[var(--fill-field)]')
+    expect(trigger).toHaveTextContent('Select your role')
+  })
+
   test('Opening the role dropdown reveals selectable options', async () => {
     await reachRoleStep()
-    expect(screen.queryByRole('menuitemradio', { name: /^Engineering$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /^Engineering$/i })).not.toBeInTheDocument()
     screen.getByTestId('role-selector-dropdown').click()
-    expect(await screen.findByRole('menuitemradio', { name: /^Engineering$/i })).toBeInTheDocument()
-    expect(screen.getByRole('menuitemradio', { name: /^Design$/i })).toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: /^Engineering$/i })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /^Design$/i })).toBeInTheDocument()
   })
 
   test('Selecting a role reveals tailored starter prompts without navigating, and persists the role', async () => {
     await reachRoleStep()
     screen.getByTestId('role-selector-dropdown').click()
-    const sales = await screen.findByRole('menuitemradio', { name: /^Sales$/i })
+    const sales = await screen.findByRole('option', { name: /^Sales$/i })
     sales.click()
 
     // The 3 Sales starter prompts now appear.
@@ -333,7 +404,7 @@ describe('OnboardingPage — role step', () => {
     setMockUser({ id: 'u1' })
 
     screen.getByTestId('role-selector-dropdown').click()
-    const eng = await screen.findByRole('menuitemradio', { name: /^Engineering$/i })
+    const eng = await screen.findByRole('option', { name: /^Engineering$/i })
     eng.click()
 
     const sprint = await screen.findByRole('button', { name: /Plan a sprint board/i })
@@ -356,7 +427,7 @@ describe('OnboardingPage — role step', () => {
     // mockUser stays null here — handlePickStarter should fall into the
     // handleSkipRole() branch rather than throw.
     screen.getByTestId('role-selector-dropdown').click()
-    const eng = await screen.findByRole('menuitemradio', { name: /^Engineering$/i })
+    const eng = await screen.findByRole('option', { name: /^Engineering$/i })
     eng.click()
 
     const sprint = await screen.findByRole('button', { name: /Plan a sprint board/i })
