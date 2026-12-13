@@ -6,6 +6,7 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
 import Field from '../ui/Field'
+import ListRow from '../ui/ListRow'
 import ConfirmModal from './ConfirmModal'
 import { useBoardStore } from '../../store/boardStore'
 import { LABEL_COLORS, LABEL_COLORS_LIGHT, COLOR_DOT_CLASSES } from '../../constants/colors'
@@ -364,11 +365,11 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           contentClassName="flex items-center justify-center"
           zIndex={60}
         >
-          <div className={`${DIALOG_PANEL} w-full max-w-xs mx-4 p-5`}>
-            <p className="text-body text-[var(--text-primary)]">
-              Merge <span className="font-medium">{mergeFrom.text}</span> into…
-            </p>
-            <p className="mt-1 mb-3 text-caption text-[var(--text-muted)]">
+          {/* Same shell as ConfirmModal: 400px, 24px padding, a real title,
+              Cancel at the right. Targets are ListRows. */}
+          <div className={`${DIALOG_PANEL} w-[400px] max-w-[calc(100vw-2rem)] p-6 max-sm:p-5`}>
+            <h2 className={`${DIALOG_TITLE} mb-2`}>Merge {mergeFrom.text} into…</h2>
+            <p className="mb-3 text-body text-[var(--text-secondary)]">
               Every card keeps the label you pick. {mergeFrom.text} is removed.
             </p>
             {mergeTargets.length === 0 ? (
@@ -376,20 +377,20 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
                 No other labels to merge into
               </p>
             ) : (
-              <ul className="divide-y divide-[var(--border-subtle)] max-h-64 overflow-auto">
+              <ul className="-mx-2 max-h-64 overflow-auto">
                 {mergeTargets.map((l) => (
                   <li key={l.id}>
-                    <button
-                      type="button"
+                    <ListRow
+                      title={<LabelPill label={l} />}
                       onClick={() => { mergeLabels(mergeFrom.id, l.id); setMergeFrom(null) }}
-                      className="w-full flex items-center gap-2 px-2 py-2 text-left hover:bg-[var(--fill-ghost-hover)] transition-colors rounded-lg"
-                    >
-                      <LabelPill label={l} />
-                    </button>
+                    />
                   </li>
                 ))}
               </ul>
             )}
+            <div className={`mt-6 ${DIALOG_ACTIONS}`}>
+              <Button size="sm" variant="secondary" onClick={() => setMergeFrom(null)}>Cancel</Button>
+            </div>
           </div>
         </Modal>
       )}

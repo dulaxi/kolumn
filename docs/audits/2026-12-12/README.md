@@ -57,9 +57,10 @@ the composer's ask path, and the chat UI.
 - **Rest of Group 2, shown 2026-12-12 — approved and applied:** DB12, DB14,
   DB16, DB28, DB29, DB30, DB32, DB36, DB38, DS7, DS8, DS9, DS21, A2 (Move
   to), A5, A6 (card face only), A15.
-- **Rest of Group 2 — waiting on a new Klay animation:** DB37 (no board
-  picked) and the "27" the owner named (DB27 merge dialog or DS27 reset
-  link sent, to confirm).
+- **Also approved and applied:** DB27 (the merge-label dialog gets the
+  confirm-dialog shell).
+- **Rest of Group 2 — waiting on a new Klay animation (owner, 2026-12-12):**
+  DB37 (no board picked) and DS27 (reset password, link sent).
 - **Not pictured:** A16 needs a field-border token (owner call); A20 and
   A23 are screen-reader only (not done yet); A24 was already fixed.
 
