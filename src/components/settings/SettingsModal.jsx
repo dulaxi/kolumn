@@ -130,7 +130,8 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
                 {SECTIONS.map((section) => {
                   const ActiveIcon = section.icon
                   const active = section.id === activeId
-                  const dimmed = !sectionMatches(section, query)
+                  // A search hides the sections it doesn't match (audit DS38).
+                  if (!sectionMatches(section, query)) return null
                   return (
                     <li key={section.id} className="max-sm:shrink-0">
                       <button
@@ -141,7 +142,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
                           active
                             ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                             : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
-                        } ${dimmed ? 'opacity-40' : ''}`}
+                        }`}
                       >
                         <ActiveIcon weight={active ? 'fill' : 'regular'} className="shrink-0 max-sm:hidden" />
                         <span className="min-w-0 flex-1 truncate">{section.label}</span>

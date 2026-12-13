@@ -1181,6 +1181,12 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   "Cancel plan" and its hero spaces on `--gap-lg` (DS31). Workspace member
   circles stay hand-built: they show the member's own colour and icon,
   which `Avatar` can't (DS16).
+- **Kind-5 picks** (owner "Apply all three", 2026-12-13): the board
+  activity dialog fits its content up to 65vh, then scrolls, instead of a
+  fixed 65vh (DB34); a Settings search hides the sections it doesn't
+  match rather than fading them, so they leave the Tab order too (DS38);
+  the sidebar section heading's hover "Hide / Show" hint is
+  `--text-secondary` at full strength, not faint at 75% (DB25).
 - **`ListRow`** — 32px min, 8px radius, 16px ink icon, 14px title, 12px
   secondary description, secondary trailing slot. A button only with
   `onClick` (hover `--fill-ghost-hover`); `selected` = mauve-cream, kept on

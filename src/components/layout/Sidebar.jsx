@@ -69,7 +69,7 @@ function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, men
         {label}
       </button>
       <span className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <span aria-hidden="true" className="text-caption text-[var(--text-faint)] opacity-0 group-hover/sec:opacity-75 group-has-[[data-row-open]:focus-visible]/sec:opacity-75 transition-opacity">
+        <span aria-hidden="true" className="text-caption text-[var(--text-secondary)] opacity-0 group-hover/sec:opacity-100 group-has-[[data-row-open]:focus-visible]/sec:opacity-100 transition-opacity">
           {collapsed ? 'Show' : 'Hide'}
         </span>
 

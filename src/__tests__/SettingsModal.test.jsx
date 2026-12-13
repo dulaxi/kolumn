@@ -58,12 +58,12 @@ describe('SettingsModal', () => {
     expect(screen.queryByRole('button', { name: 'General' })).toBeNull()
   })
 
-  test('search auto-selects the first matching section and dims the rest', async () => {
+  test('search auto-selects the first matching section and hides the rest (audit DS38)', async () => {
     renderModal()
     await userEvent.type(screen.getByLabelText('Search settings'), 'export')
     expect(screen.getByRole('heading', { name: 'Privacy' })).toBeTruthy()
-    const general = screen.getByRole('button', { name: 'General' })
-    expect(general.className).toContain('opacity-40')
+    expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'General' })).toBeNull()
   })
 
   test('close button calls onClose', async () => {

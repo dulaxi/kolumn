@@ -166,7 +166,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
           ))}
         </div>
 
-        <div className="h-[65vh] overflow-y-auto subtle-scrollbar overflow-x-hidden -mx-2 px-2">
+        <div className="max-h-[65vh] overflow-y-auto subtle-scrollbar overflow-x-hidden -mx-2 px-2">
           {groups.length === 0 && (
             <p className="py-10 text-center text-body text-[var(--text-muted)]">
               {rows.length === 0

@@ -163,4 +163,8 @@ shown to the owner.
   visible choice. Code tidy-up left as is.
 - **Kind 4 (owner "All"):** DS5, DS25, DS29, DS31, DS34, DS37, DS39 applied
   as shown; DS16 kept (member colour and icon).
+- **Kind 5 (owner "Apply all three"):** DB34 (activity dialog fits its
+  content up to 65vh), DS38 (Settings search hides non-matching
+  sections), DB25 (section hint in secondary text at full strength).
+  All 19 small visible items are now settled.
 
