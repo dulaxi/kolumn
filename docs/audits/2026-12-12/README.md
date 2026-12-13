@@ -74,11 +74,13 @@ toggle).
 17 findings. Fixed: the 4 code-only ones (cd88719) and the 8 slips in this
 branch's own changes (abbd919, owner's go-ahead). Still open:
 
-- **Need a before/after sheet:** a failed projects load says "No projects
-  yet" (should be an error notice with Retry); an empty sign-up email gets the
-  browser's bubble, not a field error; create-workspace "Color" label gap 8px
-  vs Name's 4px (fold into DB14); the project tile's "less than a minute ago"
-  chip wraps.
-- **Owner call:** the command form's blank (`PLAIN_TOKEN`, 24px / 14px)
-  beside the option-C command chip (21px / 15px).
+- **Sheet shown (owner, 2026-12-12), fixed:** an empty sign-up email gets
+  our field error (red field + "Enter your email."), the form is
+  `noValidate`, and a malformed email gets "Enter a valid email address.";
+  the create-workspace "Color" label sits 4px above the dots, like Name's.
+- **Sheet shown, kept as it is (owner, 2026-12-12):** a failed projects load
+  still shows "No projects yet"; the project tile's "less than a minute ago"
+  chip may wrap.
+- **Owner call, decided (option C, 2026-12-12):** the command form's blank
+  (`BLANK_TOKEN`) shares the command chip's 21px face, text 1px high.
 

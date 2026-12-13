@@ -134,6 +134,39 @@ describe('OnboardingPage — details step', () => {
     expect(confirm.className).not.toContain('border-[var(--text-danger)]')
   })
 
+  test('an empty email gets our field line, not the browser bubble', async () => {
+    render(<OnboardingPage />)
+    await passTermsStep()
+    const email = screen.getByPlaceholderText('you@example.com')
+    expect(email.closest('form')).toHaveAttribute('novalidate')
+    await userEvent.type(screen.getByPlaceholderText('At least 6 characters'), 'password123')
+    await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'password123')
+    screen.getByRole('button', { name: /create account/i }).click()
+
+    const line = await screen.findByText('Enter your email.')
+    expect(email).toHaveAttribute('aria-invalid', 'true')
+    expect(email.className).toContain('border-[var(--text-danger)]')
+    expect(email).toHaveAttribute('aria-describedby', line.id)
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(mockSignUp).not.toHaveBeenCalled()
+
+    // Typing clears it.
+    await userEvent.type(email, 'a')
+    expect(screen.queryByText('Enter your email.')).not.toBeInTheDocument()
+    expect(email).toHaveAttribute('aria-invalid', 'false')
+  })
+
+  test('a malformed email gets its field line and never reaches sign-up', async () => {
+    render(<OnboardingPage />)
+    await passTermsStep()
+    await userEvent.type(screen.getByPlaceholderText('you@example.com'), 'name@')
+    await userEvent.type(screen.getByPlaceholderText('At least 6 characters'), 'password123')
+    await userEvent.type(screen.getByPlaceholderText('Type your password again'), 'password123')
+    screen.getByRole('button', { name: /create account/i }).click()
+    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(mockSignUp).not.toHaveBeenCalled()
+  })
+
   test('blocks submit when passwords do not match', async () => {
     render(<OnboardingPage />)
     await passTermsStep()

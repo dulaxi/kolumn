@@ -117,7 +117,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
             field that saves nothing misleads (audit DS19, owner 2026-12-12). */}
 
         {/* Colour — the shared swatch look (audit DS18). */}
-        <div className="flex flex-col gap-2 mt-4">
+        <div className="flex flex-col gap-1 mt-4">
           <span className="text-body font-medium text-[var(--text-secondary)]">Color</span>
           <ColorSwatches
             ariaLabel="Workspace color"

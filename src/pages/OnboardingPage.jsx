@@ -92,6 +92,7 @@ export default function OnboardingPage() {
   // One field's validation sits under that field (FieldError + Input error,
   // DESIGN.md §6 Field tier; audit DS3), not in the form's banner.
   const [passwordError, setPasswordError] = useState('')
+  const [emailError, setEmailError] = useState('')
   const [error, setError] = useState('')
   const [errorCode, setErrorCode] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -131,7 +132,10 @@ export default function OnboardingPage() {
     e.preventDefault()
     setError('')
     setErrorCode(null)
-    if (!email) { setError('Enter your email to continue'); return }
+    // The form is noValidate, so our field line replaces the browser's
+    // bubble for both checks the browser used to do.
+    if (!email.trim()) { setEmailError('Enter your email.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setEmailError('Enter a valid email address.'); return }
     setPasswordError('')
     if (password.length < PASSWORD_MIN_LENGTH) { setPasswordError(PASSWORD_TOO_SHORT_MESSAGE); return }
     // The confirm field already shows its own error line (audit DS4); the
@@ -284,7 +288,8 @@ export default function OnboardingPage() {
       {step === 'details' && (
         <DetailsStep
           email={email}
-          setEmail={setEmail}
+          setEmail={(v) => { setEmail(v); setEmailError('') }}
+          emailError={emailError}
           initialEmail={initialEmail}
           password={password}
           setPassword={(v) => { setPassword(v); setPasswordError('') }}
@@ -481,7 +486,7 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
 }
 
 function DetailsStep({
-  email, setEmail, initialEmail,
+  email, setEmail, initialEmail, emailError,
   password, setPassword, passwordError,
   confirmPassword, setConfirmPassword,
   error, errorCode, loading, slow,
@@ -499,7 +504,7 @@ function DetailsStep({
             <p className="text-body text-[var(--text-secondary)]">Just a few details to get started</p>
           </header>
 
-          <form onSubmit={onSubmit} className="mx-auto w-full">
+          <form onSubmit={onSubmit} noValidate className="mx-auto w-full">
             <div className="mx-auto grid gap-3">
               {error && (
                 <InlineNotice variant={errorCode === 'confirm_email' ? 'info' : 'error'}>{error}</InlineNotice>
@@ -515,8 +520,12 @@ function DetailsStep({
                     placeholder="you@example.com"
                     required
                     autoFocus={!initialEmail}
+                    error={!!emailError}
+                    aria-invalid={!!emailError}
+                    aria-describedby={emailError ? 'onboarding-email-error' : undefined}
                     className={AUTH_FIELD}
                   />
+                  <FieldError id="onboarding-email-error">{emailError}</FieldError>
                 </div>
 
                 <div>
