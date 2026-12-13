@@ -158,4 +158,9 @@ shown to the owner.
 - **DB33 (decided by Claude):** the icon picker's home-made hover label is
   the shared Tooltip; the shared Tooltip moves above nested dialogs (z-90),
   which it needed to show inside the picker at all.
+- **Focus rings (DB4, DB5, DS23, DS30, DS35):** checked in the app, every
+  one already draws the standard ring through index.css's fallback; no
+  visible choice. Code tidy-up left as is.
+- **Kind 4 (owner "All"):** DS5, DS25, DS29, DS31, DS34, DS37, DS39 applied
+  as shown; DS16 kept (member colour and icon).
 

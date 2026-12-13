@@ -13,6 +13,7 @@ import InlineNotice from '../components/ui/InlineNotice'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { PRICING } from '../content/pricing'
 import { useAppTheme } from '../hooks/useAppTheme'
+import Field from '../components/ui/Field'
 
 const { proMonthlyUsd, proYearlyUsd, trialDays } = PRICING.limits
 const PRICES = {
@@ -121,10 +122,9 @@ export default function UpgradeProPage() {
             {/* ── Billing information ── */}
             <section>
               <h2 className="text-prose leading-5 font-semibold text-[var(--text-primary)] mb-3">Billing information</h2>
-              <label htmlFor="invoice-name" className="block text-body text-[var(--text-secondary)] mb-2">
-                Use a different name on invoices (optional)
-              </label>
-              <Input variant="bordered" id="invoice-name" name="invoice-name" maxLength={255} autoComplete="off" />
+              <Field label="Use a different name on invoices (optional)" htmlFor="invoice-name">
+                <Input variant="bordered" id="invoice-name" name="invoice-name" maxLength={255} autoComplete="off" />
+              </Field>
             </section>
 
             {/* ── Payment method (Stripe Elements goes here later) ── */}

@@ -335,7 +335,7 @@ describe('B · claude.ai parity rows', () => {
     expect(light('--shadow-dialog')).toBe('0 4px 8px rgba(27, 27, 24, 0.08), 0 12px 28px -2px rgba(27, 27, 24, 0.08)')
     expect(dark('--shadow-dialog')).toBe('0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24)')
     expect(DIALOG_TITLE).toContain('font-semibold')
-    expect(src('components/ShortcutsSheet.jsx')).toContain('text-heading font-semibold')
+    expect(src('components/ShortcutsSheet.jsx')).toContain('className={DIALOG_TITLE}') // audit DS37
     // The board dialogs wear DIALOG_TITLE itself, on the heading role's own
     // 28px line — no leading-6 (audit DB13, owner 2026-12-12).
     for (const f of ['ArchivedCardsPanel', 'BoardActivityModal', 'BoardDetailsModal', 'BoardShareModal', 'CreateBoardModal', 'LabelManagerModal']) {

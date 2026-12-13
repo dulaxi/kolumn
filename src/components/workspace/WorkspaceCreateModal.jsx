@@ -6,11 +6,11 @@ import { WORKSPACE_COLORS, WORKSPACE_COLOR_OPTIONS } from '../../constants/color
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
-import FieldError from '../ui/FieldError'
 import ColorSwatches from '../ui/ColorSwatches'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 import Tooltip from '../ui/Tooltip'
+import Field from '../ui/Field'
 
 /**
  * WorkspaceCreateModal — name + color picker.
@@ -98,10 +98,7 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
         </p>
 
         {/* Name */}
-        <div className="flex flex-col gap-1 mt-2">
-          <label htmlFor="ws-name" className="text-body font-medium text-[var(--text-secondary)]">
-            Name
-          </label>
+        <Field label="Name" htmlFor="ws-name" error={nameError} className="mt-2">
           <Input
             id="ws-name"
             variant="filled"
@@ -110,18 +107,16 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
             onChange={(e) => { setName(e.target.value); if (nameError) setNameError('') }}
             placeholder="Enter a name for your workspace"
             maxLength={64}
-            error={!!nameError}
-            aria-invalid={!!nameError}
           />
-          <FieldError>{nameError}</FieldError>
-        </div>
+        </Field>
 
         {/* No Description field: workspaces have no column for one, and a
             field that saves nothing misleads (audit DS19, owner 2026-12-12). */}
 
         {/* Colour — the shared swatch look (audit DS18). */}
-        <div className="flex flex-col gap-1 mt-4">
-          <span className="text-body font-medium text-[var(--text-secondary)]">Color</span>
+        {/* A group label in Field's label style (it names swatches, not one input). */}
+        <div className="flex flex-col mt-4">
+          <span className="mb-1.5 text-footnote font-medium text-[var(--text-primary)]">Color</span>
           <ColorSwatches
             ariaLabel="Workspace color"
             options={WORKSPACE_COLOR_OPTIONS}

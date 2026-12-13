@@ -1170,6 +1170,17 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   upsell blue). For text rows; on an icon it is a dot (§2). At least 18px
   wide, so a one-digit count is a circle; the sidebar's and workspace
   dropdown's invitation counts use it (owner pick 7, 2026-12-10).
+  `current` (mauve-cream / secondary text) marks "you are here", the
+  current session in Settings › Account (owner, 2026-12-13, audit DS29).
+- **Kind-4 swaps** (owner "All", 2026-12-13): every form label is `Field`'s
+  13px w500 primary label, auth pages included (a swatch group's label
+  copies its style); forms are `noValidate` and show `FieldError`, never
+  the browser bubble (DS5, DS39); Home's quick-action icons are 20px
+  (DS25); project and board tiles pad `--pad-lg` 16px (DS34); every
+  dialog title is `DIALOG_TITLE` (DS37); Billing's downgrade button reads
+  "Cancel plan" and its hero spaces on `--gap-lg` (DS31). Workspace member
+  circles stay hand-built: they show the member's own colour and icon,
+  which `Avatar` can't (DS16).
 - **`ListRow`** — 32px min, 8px radius, 16px ink icon, 14px title, 12px
   secondary description, secondary trailing slot. A button only with
   `onClick` (hover `--fill-ghost-hover`); `selected` = mauve-cream, kept on

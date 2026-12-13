@@ -172,7 +172,6 @@ export const ALLOW_LIST = [
 
   // ---- leading-override --------------------------------------------
   { file: 'components/PlanCard.jsx', rule: 'leading-override', value: 'leading-12', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/ShortcutsSheet.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/UpsellStep.jsx', rule: 'leading-override', value: 'leading-normal', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/board/BoardActivityModal.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/changelog/ChangelogEntryRow.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },

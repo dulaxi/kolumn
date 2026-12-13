@@ -47,10 +47,11 @@ describe('BillingSection', () => {
     render(<MemoryRouter><BillingSection onClose={() => {}} /></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Pro plan' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Adjust plan' })).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel plan' }))
     // confirm dialog gates the stub downgrade
     expect(useAuthStore.getState().setTier).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel plan' }))
+    // The confirm dialog's button shares the row button's name; it renders last.
+    await userEvent.click(screen.getAllByRole('button', { name: 'Cancel plan' }).at(-1))
     expect(useAuthStore.getState().setTier).toHaveBeenCalledWith('free')
   })
 })

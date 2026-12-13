@@ -9,8 +9,8 @@ import Card from '../components/ui/Card'
 import { showToast } from '../utils/toast'
 import Input from '../components/ui/Input'
 import InlineNotice from '../components/ui/InlineNotice'
-import FieldError from '../components/ui/FieldError'
 import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE, PASSWORD_MISMATCH_MESSAGE } from '../utils/validation'
+import Field from '../components/ui/Field'
 
 export default function UpdatePasswordPage() {
   // Public auth page: pinned light, applied on mount (see usePublicTheme).
@@ -66,39 +66,33 @@ export default function UpdatePasswordPage() {
           <p className="text-body text-[var(--text-secondary)] mt-1">Enter your new password below</p>
         </div>
 
-        <Card as="form" onSubmit={handleSubmit} variant="surface" padding="lg" className="space-y-4">
+        <Card as="form" onSubmit={handleSubmit} noValidate variant="surface" padding="lg" className="space-y-4">
           {error && (
             <InlineNotice variant="error">{error}</InlineNotice>
           )}
 
-          <div>
-            <label className="text-caption font-medium text-[var(--text-secondary)] mb-1 block">New password</label>
+          <Field label="New password" htmlFor="new-password" error={passwordError}>
             <Input variant="bordered"
+              id="new-password"
               type="password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError('') }}
               required
               autoFocus
-              error={!!passwordError}
-              aria-invalid={!!passwordError}
               placeholder={`At least ${PASSWORD_MIN_LENGTH} characters`}
             />
-            <FieldError>{passwordError}</FieldError>
-          </div>
+          </Field>
 
-          <div>
-            <label className="text-caption font-medium text-[var(--text-secondary)] mb-1 block">Confirm password</label>
+          <Field label="Confirm password" htmlFor="confirm-password" error={confirmError}>
             <Input variant="bordered"
+              id="confirm-password"
               type="password"
               value={confirm}
               onChange={(e) => { setConfirm(e.target.value); if (confirmError) setConfirmError('') }}
               required
-              error={!!confirmError}
-              aria-invalid={!!confirmError}
               placeholder="Repeat your password"
             />
-            <FieldError>{confirmError}</FieldError>
-          </div>
+          </Field>
 
           <Button
             type="submit"

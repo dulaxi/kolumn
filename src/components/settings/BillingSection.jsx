@@ -46,7 +46,7 @@ export default function BillingSection({ onClose }) {
   return (
     <>
       {/* Plan hero — logo + plan identity, no section heading */}
-      <div className="mb-8 flex items-center justify-between gap-8 border-b border-[var(--border-subtle)] pb-6">
+      <div className="mb-[var(--gap-lg)] flex items-center justify-between gap-[var(--gap-lg)] border-b border-[var(--border-subtle)] pb-6">
         <div className="flex min-w-0 items-center gap-4">
           <PixelKlay
             animation={`tier-${tier}`}
@@ -97,7 +97,7 @@ export default function BillingSection({ onClose }) {
               loading={busy}
               onClick={() => setConfirmingCancel(true)}
             >
-              Cancel
+              Cancel plan
             </Button>
           </SettingsRow>
         </SettingsSection>

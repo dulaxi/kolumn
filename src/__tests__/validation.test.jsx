@@ -117,7 +117,7 @@ describe('OnboardingPage — details step', () => {
     // Typing again clears it.
     await userEvent.type(field, 'd')
     expect(screen.queryByText('Use at least 6 characters.')).not.toBeInTheDocument()
-    expect(field).toHaveAttribute('aria-invalid', 'false')
+    expect(field).not.toHaveAttribute('aria-invalid', 'true') // Field drops it once the line goes
   })
 
   test('a confirm mismatch turns the confirm field red with its line (audit DS4)', async () => {
@@ -130,7 +130,7 @@ describe('OnboardingPage — details step', () => {
     expect(confirm.className).toContain('border-[var(--text-danger)]')
     expect(screen.getByText(/match yet/)).toBeInTheDocument()
     await userEvent.type(confirm, '23')
-    expect(confirm).toHaveAttribute('aria-invalid', 'false')
+    expect(confirm).not.toHaveAttribute('aria-invalid', 'true')
     expect(confirm.className).not.toContain('border-[var(--text-danger)]')
   })
 
@@ -153,7 +153,7 @@ describe('OnboardingPage — details step', () => {
     // Typing clears it.
     await userEvent.type(email, 'a')
     expect(screen.queryByText('Enter your email.')).not.toBeInTheDocument()
-    expect(email).toHaveAttribute('aria-invalid', 'false')
+    expect(email).not.toHaveAttribute('aria-invalid', 'true')
   })
 
   test('a malformed email gets its field line and never reaches sign-up', async () => {

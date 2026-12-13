@@ -9,8 +9,8 @@ import Card from '../components/ui/Card'
 import PixelKlay from '../components/klay/PixelKlay'
 import Input from '../components/ui/Input'
 import InlineNotice from '../components/ui/InlineNotice'
-import FieldError from '../components/ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../utils/validation'
+import Field from '../components/ui/Field'
 
 export default function ForgotPasswordPage() {
   // Public auth page: pinned light, applied on mount (see usePublicTheme).
@@ -81,20 +81,17 @@ export default function ForgotPasswordPage() {
               <InlineNotice variant="error">{error}</InlineNotice>
             )}
 
-            <div>
-              <label className="text-caption font-medium text-[var(--text-secondary)] mb-1 block">Email</label>
+            <Field label="Email" htmlFor="forgot-email" error={emailError}>
               <Input variant="bordered"
+                id="forgot-email"
                 type="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError('') }}
                 required
                 autoFocus
-                error={!!emailError}
-                aria-invalid={!!emailError}
                 placeholder="you@example.com"
               />
-              <FieldError>{emailError}</FieldError>
-            </div>
+            </Field>
 
             <Button
               type="submit"

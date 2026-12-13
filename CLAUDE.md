@@ -250,7 +250,7 @@ rules they encoded live on in this file and the components themselves.)
 | `Switch` | `checked`, `onCheckedChange`, `disabled`, `label?`. 32×18, accent blue when on; `role="switch"`. |
 | `Field` | `label`, `htmlFor`, `help`, `error`, one child control. 13px w500 label, 12px help, `FieldError`; wires `aria-describedby` / `aria-invalid`. |
 | `Kbd` | One key chip: 22px `--fill-secondary`, 6px, 12px sans. |
-| `Badge` | `tone` (neutral / accent). 18px pill, 11px w500. |
+| `Badge` | `tone` (neutral / accent / current — mauve-cream, "you are here"). 18px pill, 11px w500. |
 | `ListRow` | `icon?`, `title`, `description?`, `trailing?`, `onClick?`, `selected?`. 32px row, ghost hover, mauve-cream selected. |
 | `Card` | `variant` (surface / raised / outline), `padding` (sm / md / lg = `--pad-md/lg/xl`), `as`. 12px radius. Not the kanban card. |
 | `Stack` / `Row` | `gap` (xs…xl = `--gap-*`), `as`. Column / centred row. |

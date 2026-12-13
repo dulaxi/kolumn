@@ -149,7 +149,7 @@ export default function DashboardPage() {
                   onClick={() => handleSubmit(prompt)}
                   className="!bg-[var(--surface-page)]"
                 >
-                  <Icon className="w-4 h-4 text-[var(--text-secondary)] -ml-0.5" />
+                  <Icon className="w-5 h-5 text-[var(--text-secondary)] -ml-0.5" />
                   <span className="whitespace-nowrap">{label}</span>
                 </Button>
               </li>

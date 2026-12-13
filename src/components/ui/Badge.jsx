@@ -7,6 +7,8 @@ const TONES = {
   neutral: 'bg-[var(--fill-secondary)] text-[var(--text-secondary)]',
   // The blue upsell accent (DESIGN.md §1: blue = links and upsell).
   accent: 'bg-[var(--label-blue-bg)] text-[var(--text-accent)]',
+  // "You are here" (the current session): mauve-cream, the selected/current colour.
+  current: 'bg-[var(--color-mauve-cream)] text-[var(--text-secondary)]',
 }
 
 export default function Badge({ tone = 'neutral', className = '', children, ...rest }) {

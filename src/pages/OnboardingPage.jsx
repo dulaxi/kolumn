@@ -6,7 +6,6 @@ import { resolveStepRedirect, isPreAccountStep, STEPS } from '../lib/onboardingS
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import InlineNotice from '../components/ui/InlineNotice'
-import FieldError from '../components/ui/FieldError'
 import Checkbox from '../components/ui/Checkbox'
 import PlanPicker from '../components/PlanPicker'
 import KolumnLockup from '../components/layout/KolumnLockup'
@@ -27,6 +26,7 @@ import { useBoardStore } from '../store/boardStore'
 import { showToast } from '../utils/toast'
 import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE } from '../utils/validation'
 import { useAppTheme } from '../hooks/useAppTheme'
+import Field from '../components/ui/Field'
 
 // The account-creation steps (terms, details) are the auth card — DESIGN.md
 // §3's named exception, shared with the landing sign-in card: a 32px card,
@@ -465,58 +465,44 @@ function DetailsStep({
               )}
 
               <div className={AUTH_CARD}>
-                <div>
-                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Email</label>
+                <Field label="Email" htmlFor="onboarding-email" error={emailError}>
                   <Input variant="bordered"
+                    id="onboarding-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
                     required
                     autoFocus={!initialEmail}
-                    error={!!emailError}
-                    aria-invalid={!!emailError}
-                    aria-describedby={emailError ? 'onboarding-email-error' : undefined}
                     className={AUTH_FIELD}
                   />
-                  <FieldError id="onboarding-email-error">{emailError}</FieldError>
-                </div>
+                </Field>
 
-                <div>
-                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Password</label>
+                <Field label="Password" htmlFor="onboarding-password" error={passwordError}>
                   <Input variant="bordered"
+                    id="onboarding-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={`At least ${PASSWORD_MIN_LENGTH} characters`}
                     required
                     autoFocus={!!initialEmail}
-                    error={!!passwordError}
-                    aria-invalid={!!passwordError}
-                    aria-describedby={passwordError ? 'onboarding-password-error' : undefined}
                     className={AUTH_FIELD}
                   />
-                  <FieldError id="onboarding-password-error">{passwordError}</FieldError>
-                </div>
+                </Field>
 
-                <div>
-                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Confirm password</label>
+                <Field label="Confirm password" htmlFor="onboarding-confirm" error={mismatch ? 'Passwords don’t match yet.' : ''}>
                   <Input variant="bordered"
+                    id="onboarding-confirm"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Type your password again"
                     required
-                    // The field turns red with its line (audit DS4).
-                    error={mismatch}
-                    aria-invalid={mismatch}
-                    aria-describedby={mismatch ? 'onboarding-confirm-error' : undefined}
+                    // Field turns the input red with its line (audit DS4).
                     className={AUTH_FIELD}
                   />
-                  {mismatch && (
-                    <FieldError id="onboarding-confirm-error">Passwords don&rsquo;t match yet.</FieldError>
-                  )}
-                </div>
+                </Field>
 
                 <Button
                   type="submit"
