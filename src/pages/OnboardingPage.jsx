@@ -754,7 +754,7 @@ function DisclaimerStep({ onContinue }) {
           <li className="flex gap-4 items-start">
             <div
               aria-hidden="true"
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--label-purple-bg)] text-[var(--label-purple-text)]"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-raised)] text-[var(--text-primary)]"
             >
               <EyeSlash />
             </div>
@@ -769,7 +769,7 @@ function DisclaimerStep({ onContinue }) {
           <li className="flex gap-4 items-start">
             <div
               aria-hidden="true"
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--accent-lime-wash)] text-[var(--accent-lime-text)]"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-raised)] text-[var(--text-primary)]"
             >
               <ArrowCounterClockwise />
             </div>
@@ -785,7 +785,7 @@ function DisclaimerStep({ onContinue }) {
           <li className="flex gap-4 items-start">
             <div
               aria-hidden="true"
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--label-blue-bg)] text-[var(--text-accent)]"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-raised)] text-[var(--text-primary)]"
             >
               <GraduationCap />
             </div>

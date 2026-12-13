@@ -92,4 +92,4 @@ export const SIDEBAR_ROW =
   'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
 export const SIDEBAR_ROW_ACTIVE = 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
 export const SIDEBAR_ROW_REST =
-  'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
+  'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] active:bg-[var(--fill-ghost-hover)]'

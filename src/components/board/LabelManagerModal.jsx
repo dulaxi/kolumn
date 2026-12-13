@@ -205,7 +205,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             {count} card{count === 1 ? '' : 's'}
           </button>
         ) : (
-          <span className="shrink-0 text-caption text-[var(--text-faint)]">Unused</span>
+          <span className="shrink-0 text-caption text-[var(--text-secondary)]">Unused</span>
         )}
 
         <Menu
@@ -322,7 +322,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           On this board {active.length > 0 && `(${active.length})`}
         </p>
         {active.length === 0 ? (
-          <p className="py-4 text-caption text-[var(--text-faint)] text-center">
+          <p className="py-4 text-caption text-[var(--text-secondary)] text-center">
             No labels yet. Add one above.
           </p>
         ) : (
@@ -373,7 +373,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               Every card keeps the label you pick. {mergeFrom.text} is removed.
             </p>
             {mergeTargets.length === 0 ? (
-              <p className="py-3 text-caption text-[var(--text-faint)] text-center">
+              <p className="py-3 text-caption text-[var(--text-secondary)] text-center">
                 No other labels to merge into
               </p>
             ) : (

@@ -80,8 +80,9 @@ Sandbox: `/sandbox/projects?v=list&lv=k&rail=q1&new=1b&plus=2` (`&open=files|con
 - Same shell as `CreateBoardModal`: `DIALOG_PANEL`, title "Create a project",
   sub "Boards, chats and the context they share.", × close,
   Cancel / **Create project** (`DIALOG_ACTIONS`). Width `max-w-lg`.
-- Required: **What are you working on?** (Input large) and **What are you
-  trying to achieve?** (Textarea filled).
+- Required: **What are you working on?** (Input large). **What are you
+  trying to achieve?** (Textarea filled) is optional since 2026-12-13
+  (owner, audit W3; it was required too).
 - **Optional**: three hairline rows: Instructions, Files, Connectors. Each
   shows icon, label, a grey hint and a ghost **Add** button (+2). Add opens
   the section in place and the button becomes **Done**. Several can be open at once.

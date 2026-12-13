@@ -26,7 +26,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
   }, [editing]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const textClasses = `text-body cursor-text focus:outline-none break-words min-w-0 flex-1 ${
-    item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'
+    item.done ? 'line-through text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
   }`
 
   return (
@@ -114,7 +114,7 @@ export default function CardChecklist({ checklist, setChecklist, scheduleSave })
       <div className="flex items-center justify-between h-7 mb-1">
         <span className="text-body text-[var(--text-secondary)]">Checklist</span>
         {checklist.length > 0 && (
-          <span className="text-body text-[var(--text-faint)] tabular-nums">
+          <span className="text-body text-[var(--text-secondary)] tabular-nums">
             {checklist.filter((c) => c.done).length}/{checklist.length}
           </span>
         )}

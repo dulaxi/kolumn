@@ -60,7 +60,8 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
     setInstrOpen(false); setFilesOpen(false); setDragging(false)
   }, [open])
 
-  const ready = name.trim() !== '' && goal.trim() !== ''
+  // The goal is optional: a name is enough to create (it can be added later).
+  const ready = name.trim() !== ''
 
   const hold = (picked) => {
     const accepted = []

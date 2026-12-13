@@ -176,7 +176,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
           )}
           {groups.map((g) => (
             <div key={g.key}>
-              <div className="pt-3 pb-1 font-mono text-micro uppercase tracking-wide text-[var(--text-faint)]">
+              <div className="pt-3 pb-1 font-mono text-micro uppercase tracking-wide text-[var(--text-secondary)]">
                 {g.label}
               </div>
               {g.rows.map((row) => {
@@ -186,7 +186,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                 const cardIcon = row.meta?.card_icon || liveCard?.icon || null
                 const [ActionIcon] = ACTION_VISUALS[row.action] || [PencilSimple]
                 return (
-                  <div key={row.id} className="flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-[var(--surface-raised)]/50 transition-colors">
+                  <div key={row.id} className="flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover">
                     {/* Type icon: secondary, like the verb beside it (owner's pick, 2026-12-09). */}
                     <span className="shrink-0 w-7 flex items-center justify-center text-[var(--text-secondary)]">
                       <ActionIcon size={16} />
@@ -220,7 +220,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
                         <span className="text-[var(--text-muted)]"> {row.detail}</span>
                       )}
                     </div>
-                    <span className="shrink-0 font-mono text-micro text-[var(--text-faint)]">
+                    <span className="shrink-0 font-mono text-micro text-[var(--text-secondary)]">
                       {format(parseISO(row.created_at), 'HH:mm')}
                     </span>
                   </div>
@@ -233,7 +233,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
               type="button"
               onClick={loadMore}
               disabled={loadingMore}
-              className="w-full py-2 my-2 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-raised)]/50 rounded-lg transition-colors"
+              className="w-full py-2 my-2 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] rounded-lg transition-colors duration-[var(--dur-hover)] ease-hover"
             >
               {loadingMore ? 'Loading…' : 'Show more'}
             </button>

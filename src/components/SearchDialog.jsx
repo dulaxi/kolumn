@@ -5,6 +5,8 @@ import { useBoardStore } from '../store/boardStore'
 import { useNavigate } from 'react-router-dom'
 import Modal from './ui/Modal'
 import Kbd from './ui/Kbd'
+import ListRow from './ui/ListRow'
+import Tabs from './ui/Tabs'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { scopeStep } from '../utils/searchScope'
 import { announce } from '../utils/announce'
@@ -190,23 +192,14 @@ export default function SearchDialog({ open, onClose }) {
           </button>
         </div>
 
-        <div role="tablist" aria-label="Search scope" className="flex gap-0.5 px-6 pb-3.5 border-b border-[var(--border-default)]">
-          {SCOPES.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={scope === value}
-              onClick={() => { setScope(value); inputRef.current?.focus() }}
-              className={`h-7 px-2.5 rounded-lg text-body font-[450] cursor-pointer transition-colors ${
-                scope === value
-                  ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        {/* The Tabs primitive (claude.ai's underline tabs), over the divider. */}
+        <div className="px-6 border-b border-[var(--border-default)]">
+          <Tabs
+            ariaLabel="Search scope"
+            value={scope}
+            onValueChange={(v) => { setScope(v); inputRef.current?.focus() }}
+            items={SCOPES.map(([value, label]) => ({ value, label }))}
+          />
         </div>
 
         <div className="px-2.5 pt-1 pb-2 overflow-y-auto" style={{ maxHeight: 'min(440px, 50vh)' }}>
@@ -216,7 +209,7 @@ export default function SearchDialog({ open, onClose }) {
                 <ResultGroup label={query.trim() ? 'Boards' : 'Recent boards'}>
                   {boardResults.map((board, i) => (
                     <ResultRow key={board.id} id={optionId(i)} selected={i === selectedIdx} onClick={() => handleSelectBoard(board)}
-                      icon={<DynamicIcon name={board.icon || 'cards-three'} className="w-5 h-5" />}>
+                      icon={<DynamicIcon name={board.icon || 'cards-three'} className="w-4 h-4" />}>
                       {renderHighlighted(board.name, query)}
                     </ResultRow>
                   ))}
@@ -226,7 +219,7 @@ export default function SearchDialog({ open, onClose }) {
                 <ResultGroup label="Cards">
                   {cardResults.map((card, i) => (
                     <ResultRow key={card.id} id={optionId(boardResults.length + i)} selected={boardResults.length + i === selectedIdx} onClick={() => handleSelect(card)}
-                      icon={<CardsThree size={20} />} meta={boards[card.board_id]?.name}>
+                      icon={<CardsThree size={16} />} meta={boards[card.board_id]?.name}>
                       {renderHighlighted(card.title, query)}
                     </ResultRow>
                   ))}
@@ -234,6 +227,7 @@ export default function SearchDialog({ open, onClose }) {
               )}
             </div>
           ) : (
+            // A quiet grey line, not the EmptyState block (owner, 2026-12-13, audit DS11).
             <div className="text-center py-8 text-body text-[var(--text-muted)]">
               {emptyMessage}
             </div>
@@ -268,25 +262,24 @@ function ResultGroup({ label, children }) {
 // field's aria-activedescendant points here), so the row is out of the tab
 // order. Still a <button> so a click works as before.
 function ResultRow({ id, selected, onClick, icon, meta, children }) {
+  // ListRow (DESIGN.md Reference → List row): 32px, 16px icon, mauve-cream
+  // selected; the board name and, on the selected row, the ↵ chip trail it.
   return (
-    <button
-      type="button"
+    <ListRow
       id={id}
       role="option"
       aria-selected={selected}
       tabIndex={-1}
       onClick={onClick}
-      className={`w-full h-9 text-left px-3 rounded-lg flex items-center gap-3 cursor-pointer text-body ${
-        selected
-          ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-          : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
-      }`}
-    >
-      {/* Ink at 20px like claude.ai's rows (and DESIGN.md §5: never a muted icon). */}
-      <span className="shrink-0 text-[var(--text-primary)] flex">{icon}</span>
-      <span className="truncate flex-1 min-w-0">{children}</span>
-      {meta && <span className="text-body text-[var(--text-muted)] shrink-0">{meta}</span>}
-      {selected && <span aria-hidden="true" className="contents"><Kbd>↵</Kbd></span>}
-    </button>
+      selected={selected}
+      icon={icon}
+      title={children}
+      trailing={(meta || selected) ? (
+        <span className="flex items-center gap-2">
+          {meta && <span className="text-body text-[var(--text-muted)]">{meta}</span>}
+          {selected && <span aria-hidden="true" className="contents"><Kbd>↵</Kbd></span>}
+        </span>
+      ) : null}
+    />
   )
 }

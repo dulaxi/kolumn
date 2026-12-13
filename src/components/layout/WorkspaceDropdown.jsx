@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { CaretDown, Check, Cube, CubeFocus, MagnifyingGlass, Plus, UsersThree } from '@phosphor-icons/react'
+import { useMemo, useRef, useState } from 'react'
+import { CaretDown, Cube, CubeFocus, MagnifyingGlass, Plus, UsersThree } from '@phosphor-icons/react'
 import Tooltip from '../ui/Tooltip'
 import Badge from '../ui/Badge'
+import Menu from '../ui/Menu'
 
 import { useWorkspacesStore } from '../../store/workspacesStore'
 import { resolveWorkspaceColor } from '../../constants/colors'
-import { OVERLAY_EXIT_MS } from '../../constants/motion'
 import WorkspaceCreateModal from '../workspace/WorkspaceCreateModal'
 
 const ROW_BASE = 'flex items-center h-8 rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
@@ -44,73 +43,14 @@ export default function WorkspaceDropdown({
   invitationCount = 0,
 }) {
   const [open, setOpen] = useState(false)
-  const [rendered, setRendered] = useState(false)
-  const [exiting, setExiting] = useState(false)
-  const [position, setPosition] = useState({ top: 0, left: 0 })
   const [search, setSearch] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
   const inputRef = useRef(null)
   const triggerRef = useRef(null)
-  const panelRef = useRef(null)
 
   const workspaces = useWorkspacesStore((s) => s.workspaces)
   const activeWorkspaceId = useWorkspacesStore((s) => s.activeWorkspaceId)
   const setActiveWorkspace = useWorkspacesStore((s) => s.setActiveWorkspace)
-
-  // ── Position panel relative to trigger (fixed-positioned, portaled) ──
-  useEffect(() => {
-    if (!open) return
-    const compute = () => {
-      const rect = triggerRef.current?.getBoundingClientRect()
-      if (!rect) return
-      // bottom-start placement: panel sits below trigger, left-aligned with it
-      setPosition({ top: rect.bottom + 4, left: rect.left })
-    }
-    compute()
-    // capture=true so nested scroll containers (e.g. the sidebar nav) bubble
-    window.addEventListener('scroll', compute, true)
-    window.addEventListener('resize', compute)
-    return () => {
-      window.removeEventListener('scroll', compute, true)
-      window.removeEventListener('resize', compute)
-    }
-  }, [open])
-
-  // ── Mount/unmount with exit animation ──
-  useEffect(() => {
-    if (open) { setRendered(true); setExiting(false); return }
-    if (!rendered) return
-    setExiting(true)
-    const t = setTimeout(() => { setRendered(false); setExiting(false) }, OVERLAY_EXIT_MS)
-    return () => clearTimeout(t)
-  }, [open, rendered])
-
-  // ── Outside-click (both trigger and portaled panel count as "inside") ──
-  useEffect(() => {
-    if (!open) return
-    const onMouseDown = (e) => {
-      const t = e.target
-      if (triggerRef.current?.contains(t)) return
-      if (panelRef.current?.contains(t)) return
-      setOpen(false)
-    }
-    document.addEventListener('mousedown', onMouseDown)
-    return () => document.removeEventListener('mousedown', onMouseDown)
-  }, [open])
-
-  // ── Escape closes ──
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-        setOpen(false)
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open])
 
   const workspaceList = useMemo(() => Object.values(workspaces), [workspaces])
   // activeWorkspaceId encoding: null = All workspaces (aggregate, default),
@@ -136,8 +76,6 @@ export default function WorkspaceDropdown({
     setOpen(next)
     if (next) {
       setSearch('')
-      // Focus the search input on open. Run on next tick so the input is mounted.
-      setTimeout(() => inputRef.current?.focus(), 0)
     }
   }
 
@@ -154,151 +92,71 @@ export default function WorkspaceDropdown({
         ? <WorkspaceGlyph workspace={activeWorkspace} />
         : <CubeFocus className="w-5 h-5" />
 
-  // ── Panel content ──────────────────────────────────────────────
+  // ── Panel: Menu rows (DESIGN.md §4 menus: 28px rows at px-10, ghost
+  // hover, accent tick on the chosen one) under the bare search row every
+  // menu-with-search uses (labels, assignees). ↓ from the search box steps
+  // into the rows (ui/menuKeys.js).
   const panel = (
-    <div className="flex flex-col max-h-[24rem]">
-      {/* Search */}
-      {/* Bare search row + hairline, the menu-with-search pattern the label
-          and assignee menus use (DESIGN.md). Was a filled grey box. */}
-      <div className="shrink-0 border-b border-[var(--border-subtle)]">
-        <div className="flex items-center gap-2 h-9 px-3">
-          <MagnifyingGlass className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
-          <input
-            ref={inputRef}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search workspaces"
-            aria-label="Search workspaces"
-            className="flex-1 text-body bg-transparent border-none focus:outline-none placeholder-[var(--text-muted)] text-[var(--text-primary)]"
-          />
-        </div>
+    <>
+      <div className="relative -mx-1.5 px-1.5 pb-1.5 mb-1 border-b border-[var(--border-subtle)]">
+        <MagnifyingGlass size={16} data-icon-exempt="picker-muted" aria-hidden className="absolute left-4 top-1.5 text-[var(--text-muted)] pointer-events-none" />
+        <input
+          ref={inputRef}
+          autoFocus
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search workspaces"
+          aria-label="Search workspaces"
+          className="w-full h-7 pl-8 pr-2.5 text-body bg-transparent border-0 focus:outline-none placeholder:text-[var(--text-muted)] text-[var(--text-primary)]"
+        />
       </div>
-
-      {/* List — scrollable when long */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-1.5 pt-0">
-        {/* "All workspaces" — aggregate view, default. Only shown when not searching
-            (it isn't a workspace and shouldn't compete in name search). */}
+      <div className="max-h-[18rem] overflow-y-auto subtle-scrollbar">
         {!q && (
-          <button
-            type="button"
-            onClick={() => handlePick(null)}
-            className={`${ROW_BASE} w-full px-2 gap-2 text-left ${
-              isAll
-                ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
-            }`}
-          >
-            <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-              <CubeFocus className="w-5 h-5" />
-            </span>
-            <span className="truncate flex-1">All workspaces</span>
-            {isAll && (
-              <Check className="w-4 h-4 text-[var(--fill-accent)] shrink-0" />
-            )}
-          </button>
+          <Menu.Item icon={<CubeFocus />} selected={isAll} onSelect={() => handlePick(null)}>All workspaces</Menu.Item>
         )}
-
-        {/* "Personal" — virtual workspace, leads the workspace list. */}
         {personalMatchesSearch && (
-          <button
-            type="button"
-            onClick={() => handlePick('personal')}
-            className={`${ROW_BASE} w-full px-2 gap-2 text-left ${
-              isPersonal
-                ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
-            }`}
-          >
-            <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-              <Cube className="w-5 h-5" />
-            </span>
-            <span className="truncate flex-1">Personal</span>
-            {isPersonal && (
-              <Check className="w-4 h-4 text-[var(--fill-accent)] shrink-0" />
-            )}
-          </button>
+          <Menu.Item icon={<Cube />} selected={isPersonal} onSelect={() => handlePick('personal')}>Personal</Menu.Item>
         )}
-
-        {/* Real workspaces */}
         {filtered.length === 0 && !personalMatchesSearch ? (
-          <div className="px-2 py-2 text-caption text-[var(--text-faint)] select-none">
-            {workspaceList.length === 0 ? 'No workspaces yet.' : 'No matches.'}
-          </div>
-        ) : filtered.length === 0 ? null : (
-          filtered.map((ws) => {
-            const selected = ws.id === activeWorkspaceId
-            return (
-              <button
-                key={ws.id}
-                type="button"
-                onClick={() => handlePick(ws.id)}
-                className={`${ROW_BASE} w-full px-2 gap-2 text-left ${
-                  selected
-                    ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
-                }`}
-              >
-                <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-                  <WorkspaceGlyph workspace={ws} />
-                </span>
-                <span className="truncate flex-1">{ws.name}</span>
-                {selected && (
-                  <Check className="w-4 h-4 text-[var(--fill-accent)] shrink-0" />
-                )}
-              </button>
-            )
-          })
-        )}
+          <Menu.Item disabled>{workspaceList.length === 0 ? 'No workspaces yet' : 'No matches'}</Menu.Item>
+        ) : filtered.map((ws) => (
+          <Menu.Item key={ws.id} icon={<WorkspaceGlyph workspace={ws} />} selected={ws.id === activeWorkspaceId} onSelect={() => handlePick(ws.id)}>
+            {ws.name}
+          </Menu.Item>
+        ))}
       </div>
-
-      {/* Bottom actions — Manage opens the sub-sidebar, Create opens the modal */}
-      <div className="shrink-0 border-t border-[var(--border-subtle)] p-1">
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false)
-            onManageClick?.()
-          }}
-          className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-primary)] hover:bg-[var(--surface-raised)]`}
-        >
-          <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-            <UsersThree className="w-5 h-5 text-[var(--text-secondary)]" />
-          </span>
-          <span className="truncate flex-1">Manage workspaces</span>
-          {invitationCount > 0 && (
-            <Badge className="shrink-0">{invitationCount}</Badge>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false)
-            setCreateOpen(true)
-          }}
-          className={`${ROW_BASE} w-full px-2 gap-2 text-left text-[var(--text-primary)] hover:bg-[var(--surface-raised)]`}
-        >
-          <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-            <Plus className="w-5 h-5 text-[var(--text-secondary)]" />
-          </span>
-          <span className="truncate flex-1">Create workspace</span>
-        </button>
-      </div>
-    </div>
+      <Menu.Divider />
+      <Menu.Item icon={<UsersThree className="text-[var(--text-secondary)]" />} onSelect={() => { setOpen(false); onManageClick?.() }}>
+        <span className="flex items-center gap-2">Manage workspaces{invitationCount > 0 && <Badge className="shrink-0">{invitationCount}</Badge>}</span>
+      </Menu.Item>
+      <Menu.Item icon={<Plus className="text-[var(--text-secondary)]" />} onSelect={() => { setOpen(false); setCreateOpen(true) }}>
+        Create workspace
+      </Menu.Item>
+    </>
   )
 
-  // ── Trigger + portaled panel ──────────────────────────────────
+  // ── Trigger + Menu (portalled, so the sidebar's scroll can't clip it) ──
   return (
     <>
+      <Menu
+        open={open}
+        onOpenChange={handleOpenChange}
+        placement="bottom-start"
+        portal
+        panelClassName="w-[18rem]"
+        panel={panel}
+        className="w-full"
+      >
       <Tooltip content={collapsed ? triggerLabel : undefined} placement="right">
         <button
           ref={triggerRef}
           type="button"
           onClick={() => handleOpenChange(!open)}
-          aria-haspopup="listbox"
+          aria-haspopup="menu"
           aria-expanded={open}
           className={`${ROW_BASE} w-full ${
             collapsed ? 'justify-center px-2' : 'gap-2 py-1.5 px-2'
-          } text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]`}
+          } text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] active:bg-[var(--fill-ghost-hover)]`}
         >
           <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20 }}>
             {triggerGlyph}
@@ -314,24 +172,7 @@ export default function WorkspaceDropdown({
           )}
         </button>
       </Tooltip>
-
-      {/* Portaled panel: escapes the sidebar's overflow:auto clipping so the
-          dropdown can overlay the main content area. position:fixed +
-          triggerRect-anchored. */}
-      {rendered && createPortal(
-        <div
-          ref={panelRef}
-          role="dialog"
-          aria-label="Select workspace"
-          style={{ position: 'fixed', top: position.top, left: position.left }}
-          className={`z-50 w-[18rem] bg-[var(--surface-popover)] rounded-menu shadow-[var(--overlay-ring),var(--shadow-overlay)] ${
-            exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown'
-          } origin-top-left`}
-        >
-          {panel}
-        </div>,
-        document.body,
-      )}
+      </Menu>
 
       <WorkspaceCreateModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </>

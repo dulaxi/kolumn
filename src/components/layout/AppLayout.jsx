@@ -18,19 +18,11 @@ import { mountAnnouncer } from '../../utils/announce'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
 import { useAppData } from '../../hooks/useAppData'
-import { useBoardStore } from '../../store/boardStore'
 import { resumeStep } from '../../lib/onboardingSteps'
 import OfflineBanner from './OfflineBanner'
 import SkipLink from '../marketing/SkipLink'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarShellError } from './SidebarFallback'
-
-const pageTitles = {
-  '/dashboard': 'Home',
-  '/boards': 'Boards',
-  '/build': 'Builder',
-  '/workspace': 'Workspace',
-}
 
 export default function AppLayout() {
   const profile = useAuthStore((s) => s.profile)
@@ -143,16 +135,11 @@ export default function AppLayout() {
   ], [toggleSidebar, aDialogIsOpen, onBoardsPage])
   useKeyboardShortcuts(shortcuts)
 
-  // Match the base path for title — on /boards, show the active board name
   const basePath = '/' + (location.pathname.split('/')[1] || '')
   // /chat/:id uses the wide project-page layout (conversation + card rail);
   // the /chat list keeps the narrow reading column. Filter(Boolean) so a
   // trailing slash on the bare list route (/chat/) doesn't misclassify as detail.
   const isChatDetail = basePath === '/chat' && location.pathname.split('/').filter(Boolean).length > 1
-  const activeBoardName = useBoardStore((s) => s.boards[s.activeBoardId]?.name)
-  const title = basePath === '/boards' && activeBoardName
-    ? activeBoardName
-    : pageTitles[basePath] || 'Kolumn'
 
   // Un-onboarded profiles (new OAuth signups, abandoned flows) finish
   // onboarding before seeing the shell. Existing users are backfilled.
@@ -201,18 +188,6 @@ export default function AppLayout() {
         <InlineErrorBoundary name="header">
           <Header />
         </InlineErrorBoundary>
-        {/* Page heading — OUTSIDE the scroll container so it stays pinned.
-            /boards owns its own heading row (inline with Share/Sort/Filter). */}
-        {/* Shown on phones too — the 48px phone bar carries no title. */}
-        {!['/dashboard', '/workspace', '/boards', '/build', '/chat', '/projects'].includes(basePath) && (
-          <div className="shrink-0 px-4 sm:px-8 w-full max-w-5xl mx-auto">
-            <header className="flex items-end h-9 shrink-0 mb-6">
-              <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
-                <span className="truncate">{title}</span>
-              </h1>
-            </header>
-          </div>
-        )}
         {/* Dashboard on phones: no bottom padding, or its sticky composer
             dock would stop 48px short of the screen edge (padding insets
             the sticky area). */}

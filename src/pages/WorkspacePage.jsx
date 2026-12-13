@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Cube, X } from '@phosphor-icons/react'
+import { Check, Cube, Plus, X } from '@phosphor-icons/react'
 import { useWorkspacesStore } from '../store/workspacesStore'
 import { useBoardStore } from '../store/boardStore'
 import WorkspaceCreateModal from '../components/workspace/WorkspaceCreateModal'
@@ -7,7 +7,7 @@ import WorkspaceDetailView from '../components/workspace/WorkspaceDetailView'
 import Button from '../components/ui/Button'
 import Tooltip from '../components/ui/Tooltip'
 import EmptyState from '../components/ui/EmptyState'
-import { TOOLBAR_BTN, TOOLBAR_BTN_FILL_PRIMARY, ROW_ICON_BTN } from '../constants/buttonStyles'
+import { ROW_ICON_BTN } from '../constants/buttonStyles'
 import { resolveWorkspaceColor } from '../constants/colors'
 
 /**
@@ -36,7 +36,7 @@ export default function WorkspacePage() {
   // Invitations show on both layouts.
   const invitationList = invitations.length > 0 && (
     <div className="flex w-full flex-col gap-2">
-      <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)]">Pending invitations</h2>
+      <h2 className="text-prose leading-5 font-semibold text-[var(--text-primary)]">Pending invitations</h2>
       {invitations.map((inv) => {
         const ws = inv.workspaces
         const inviter = inv.inviter
@@ -82,14 +82,12 @@ export default function WorkspacePage() {
     </div>
   )
 
+  // The Button primitive with a 20px plus, as Projects' "New project".
   const newButton = (
-    <button
-      type="button"
-      onClick={() => setCreateOpen(true)}
-      className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL_PRIMARY}`}
-    >
+    <Button size="sm" onClick={() => setCreateOpen(true)}>
+      <Plus size={20} />
       New workspace
-    </button>
+    </Button>
   )
 
   // Owner's pick "M2" (2026-12-09), between ours and claude.ai's Projects:
@@ -128,9 +126,9 @@ export default function WorkspacePage() {
                     <button
                       type="button"
                       onClick={() => setActiveWorkspace(ws.id)}
-                      className="flex w-full items-center gap-3 h-16 px-4 rounded-xl bg-[var(--fill-secondary)] text-left hover:bg-[var(--fill-ghost-hover)] transition-colors"
+                      className="flex w-full items-center gap-3 h-16 px-4 rounded-xl bg-[var(--fill-secondary)] text-left hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover"
                     >
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-secondary)]">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-raised)]">
                         <Cube weight="fill" style={{ color: resolveWorkspaceColor(ws) }} />
                       </span>
                       <span className="flex min-w-0 flex-col">

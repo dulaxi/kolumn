@@ -74,10 +74,22 @@ focus ring on bare inline editors would also show on a mouse click, and
 DESIGN.md says the caret is the cue); W3; S4 (Auth dashboard
 toggle).
 
+**Picked one by one and applied (owner, 2026-12-13), all recorded in
+DESIGN.md:** DB8 B (switcher is `Menu`), DB9 B (`--fill-ghost-hover`), DB18
+A (label squares kept), DB21 A (notification rows kept), DB22 C (grey check
++ "High" chip), DS11 B rows / A empty line, DS12 B (Settings' semibold
+heading), DS13 B (New workspace with +), DS15 B (remove member asks
+first), DS22 B (tile hovers darker), DS28 B (neutral discs), DS32 B with
+contents centred (`InlineNotice align="center"`), DS33 B (28px pills),
+DS36 A (Klay stays on Billing), A14 C (real words to `--text-secondary`),
+A17 / A9 A (no ring; caret), W3 B (goal optional). DB40: the dead
+AppLayout title row is deleted (no route showed it). The Attach button
+(below) is applied. S4 is still the owner's dashboard toggle.
+
 ## Found while fixing (not in the audit)
 
 - The card dialog's "Attach files" is a `<label>` around a hidden input, so
-  the keyboard can't reach it.
+  the keyboard can't reach it. *Fixed 2026-12-13: a real button (owner pick B).*
 
 ## Design review of the branch (2026-12-12)
 

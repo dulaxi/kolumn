@@ -76,7 +76,8 @@ export default function ProjectCard({
             </Menu>
           </div>
         </div>
-        <p className="line-clamp-2 text-footnote text-[var(--text-secondary)]">{project.goal}</p>
+        {/* The goal is optional (audit W3), so a project without one shows no empty line. */}
+        {project.goal && <p className="line-clamp-2 text-footnote text-[var(--text-secondary)]">{project.goal}</p>}
         <div className="mt-auto flex items-center justify-between">
           <div className="flex items-center gap-1">
             <span className={`${CARD_CHIP} tabular-nums`}><CheckSquare size={16} className="shrink-0" />{stats.done}/{stats.total}</span>

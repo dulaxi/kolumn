@@ -40,15 +40,14 @@ describe('CreateProjectModal', () => {
     expect(screen.getByLabelText('What are you working on?').maxLength).toBe(120)
   })
 
-  it('Create is disabled until both fields are non-blank', () => {
+  // Audit W3 (owner pick B, 2026-12-13): the goal is optional.
+  it('Create is disabled until the name is non-blank; the goal is optional', () => {
     setup()
     const btn = screen.getByRole('button', { name: 'Create project' })
     expect(btn.disabled).toBe(true)
+    fireEvent.change(screen.getByLabelText('What are you working on?'), { target: { value: '   ' } })
+    expect(btn.disabled).toBe(true)
     fireEvent.change(screen.getByLabelText('What are you working on?'), { target: { value: 'Q4' } })
-    expect(btn.disabled).toBe(true)
-    fireEvent.change(screen.getByLabelText('What are you trying to achieve?'), { target: { value: '   ' } })
-    expect(btn.disabled).toBe(true)
-    fireEvent.change(screen.getByLabelText('What are you trying to achieve?'), { target: { value: 'Ship' } })
     expect(btn.disabled).toBe(false)
   })
 

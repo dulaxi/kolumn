@@ -120,7 +120,7 @@ export default function UpgradeProPage() {
 
             {/* ── Billing information ── */}
             <section>
-              <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)] mb-3">Billing information</h2>
+              <h2 className="text-prose leading-5 font-semibold text-[var(--text-primary)] mb-3">Billing information</h2>
               <label htmlFor="invoice-name" className="block text-body text-[var(--text-secondary)] mb-2">
                 Use a different name on invoices (optional)
               </label>
@@ -129,7 +129,7 @@ export default function UpgradeProPage() {
 
             {/* ── Payment method (Stripe Elements goes here later) ── */}
             <section>
-              <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
+              <h2 className="text-prose leading-5 font-semibold text-[var(--text-primary)] mb-3">Payment method</h2>
               {/* The persistent tier (DESIGN.md §6): InlineNotice, not a
                   hand-rolled raised box. */}
               <InlineNotice variant="info" icon={<CreditCard size={16} />}>

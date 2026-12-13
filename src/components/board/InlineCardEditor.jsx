@@ -134,7 +134,6 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   if (!card) return null
 
   const priOption = PRIORITY_OPTIONS.find((p) => p.value === priority) || PRIORITY_OPTIONS[1]
-  const priColor = priority === 'high' ? 'var(--color-copper)' : priority === 'low' ? 'var(--color-lime-dark)' : 'var(--color-honey)'
 
   // Combined display: persisted labels (from store) for existing cards,
   // or pending labels for new (optimistic) cards.
@@ -284,7 +283,7 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
                   onClick={() => setOpenMenu(openMenu === 'priority' ? null : 'priority')}
                   aria-label="Set priority"
                 >
-                  <CheckCircle className="w-[18px] h-[18px] transition-colors" style={{ color: priColor }} />
+                  <CheckCircle className="w-[18px] h-[18px] transition-colors text-[var(--text-secondary)]" />
                 </button>
               </Tooltip>
             </PriorityMenu>

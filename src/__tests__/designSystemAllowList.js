@@ -184,6 +184,10 @@ export const ALLOW_LIST = [
   { file: 'components/settings/BillingSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/settings/SettingsModal.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/settings/SettingsSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
+  // Settings' own section heading, copied onto the full pages that use its
+  // vocabulary (owner, 2026-12-13, audit DS12).
+  { file: 'pages/UpgradeProPage.jsx', rule: 'leading-override', value: 'leading-5', count: 2, reason: LEADING_OVERRIDE },
+  { file: 'pages/WorkspacePage.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/templates/TemplateTile.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/ui/CodeBlock.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'constants/chatStyles.js', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },

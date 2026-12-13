@@ -56,17 +56,19 @@ describe('SearchDialog', () => {
     expect(selected()).toBe('Boards')
   })
 
-  it('shows the Change type hint, ink tabs and ink 20px row icons', () => {
+  // Audit DS11 (owner pick B, 2026-12-13): the scope switch is the Tabs
+  // primitive and results are ListRows (32px, 16px ink icon well).
+  it('shows the Change type hint, Tabs scope switch and ListRow results', () => {
     open()
     expect(screen.getByText('Change type')).toBeTruthy()
-    for (const t of screen.getAllByRole('tab')) {
-      expect(t.className).toContain('text-[var(--text-primary)]')
-      expect(t.className).not.toContain('text-[var(--text-secondary)]')
-    }
-    const row = screen.getByText('Launch plan').closest('button')
-    const icon = row.querySelector('span')
-    expect(icon.className).toContain('text-[var(--text-primary)]')
-    expect(icon.className).not.toContain('text-muted')
+    const tabs = screen.getAllByRole('tab')
+    expect(tabs.map((t) => t.textContent)).toEqual(['All', 'Boards', 'Cards'])
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+    const row = screen.getByText('Launch plan').closest('[role=option]')
+    expect(row.className).toContain('min-h-8')
+    const well = row.querySelector('span')
+    expect(well.className).toContain('w-4 h-4')
+    expect(well.className).toContain('text-[var(--text-primary)]')
   })
 })
 

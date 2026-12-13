@@ -1,10 +1,12 @@
+import { useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
+import ConfirmModal from '../board/ConfirmModal'
 import DynamicIcon from '../board/DynamicIcon'
 import Skeleton from '../ui/Skeleton'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import SettingsSection from '../settings/SettingsSection'
-import { focusAfterRemove } from '../../utils/focusAfterRemove'
+import { nextFocusTarget } from '../../utils/focusAfterRemove'
 
 // Settings-row vocabulary (DESIGN.md §4, round 2): no box, rows 12px above
 // and below with a --border-subtle hairline between them, 14px name over a
@@ -12,7 +14,29 @@ import { focusAfterRemove } from '../../utils/focusAfterRemove'
 const ROW = 'flex items-center gap-3 py-3 border-t border-[var(--border-subtle)] first:border-t-0'
 
 export default function WorkspaceMembers({ members, membersLoaded, currentUserId, isOwner, onRemove }) {
+  // Removing someone's access is destructive: it asks first, like deleting a
+  // project (ConfirmModal), instead of happening on the click.
+  const [pending, setPending] = useState(null)
+  // Where focus goes after a confirmed removal (A22): picked on the click,
+  // used once the dialog has closed, as the sidebar's board delete does.
+  const focusRef = useRef(null)
   return (
+    <>
+    {pending && (
+      <ConfirmModal
+        title={`Remove ${pending.display_name}?`}
+        message="They lose access to every board in this workspace. You can invite them again."
+        confirmLabel="Remove"
+        onCancel={() => { focusRef.current = null; setPending(null) }}
+        onConfirm={() => {
+          onRemove(pending.user_id)
+          setPending(null)
+          const target = focusRef.current
+          focusRef.current = null
+          if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
+        }}
+      />
+    )}
     <SettingsSection
       as="h2"
       title="Members"
@@ -66,9 +90,8 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                       type="button"
                       data-row-remove=""
                       onClick={(e) => {
-                        // Focus goes to the next member's remove, not <body> (A22).
-                        focusAfterRemove(e.currentTarget, { fallback: () => document.getElementById('main') })
-                        onRemove(m.user_id)
+                        focusRef.current = nextFocusTarget(e.currentTarget, { fallback: () => document.getElementById('main') })
+                        setPending(m)
                       }}
                       aria-label={`Remove ${m.display_name}`}
                       className={ROW_ICON_BTN}
@@ -83,5 +106,6 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
         )}
       </div>
     </SettingsSection>
+    </>
   )
 }

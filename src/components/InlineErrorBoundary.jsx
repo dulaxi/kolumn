@@ -2,6 +2,7 @@ import { Component } from 'react'
 import { logError } from '../utils/logger'
 import { captureException } from '../lib/observability'
 import Button from './ui/Button'
+import InlineNotice from './ui/InlineNotice'
 
 /**
  * Error boundary for a part of the page (sidebar lists, header, columns).
@@ -39,13 +40,18 @@ export default class InlineErrorBoundary extends Component {
     if (this.props.fallback) return this.props.fallback(this.handleRetry)
 
     const name = this.props.name || 'This part'
+    // The persistent feedback tier (DESIGN.md §6): InlineNotice, error
+    // variant, with Retry as its action. No fill, so it keeps the surface quiet.
+    // Full width, with icon, message and Retry centred inside it (owner,
+    // 2026-12-13, audit DS32).
     return (
-      <div role="alert" className="flex items-center gap-3 px-4 py-2 text-body text-[var(--text-muted)]">
-        <span>{name.charAt(0).toUpperCase() + name.slice(1)} didn&apos;t load.</span>
-        <Button variant="secondary" size="sm" onClick={this.handleRetry}>
-          Try again
-        </Button>
-      </div>
+      <InlineNotice
+        variant="error"
+        align="center"
+        action={<Button variant="secondary" size="sm" onClick={this.handleRetry}>Try again</Button>}
+      >
+        {name.charAt(0).toUpperCase() + name.slice(1)} didn&apos;t load.
+      </InlineNotice>
     )
   }
 }

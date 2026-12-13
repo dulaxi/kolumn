@@ -82,4 +82,19 @@ describe('InlineNotice grammar upgrade', () => {
     render(<InlineNotice variant="error" action={<button>Retry</button>}>Nope</InlineNotice>)
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
+
+  it('align="center" groups icon, message and action in the middle of a full-width box', () => {
+    render(<InlineNotice variant="error" align="center" action={<button>Retry</button>}>Nope</InlineNotice>)
+    const box = screen.getByRole('alert')
+    expect(box).toHaveClass('justify-center', 'items-center')
+    expect(box).not.toHaveClass('w-fit')
+    // The message no longer stretches, so the group can centre.
+    expect(screen.getByText('Nope')).not.toHaveClass('flex-1')
+  })
+
+  it('defaults to start alignment with a stretching message', () => {
+    render(<InlineNotice variant="error">Nope</InlineNotice>)
+    expect(screen.getByRole('alert')).not.toHaveClass('justify-center')
+    expect(screen.getByText('Nope')).toHaveClass('flex-1')
+  })
 })

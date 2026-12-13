@@ -99,6 +99,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   // Single openMenu value: 'menu' | 'priority' | 'due' | 'assignee' | 'icon' | null
   const [openMenu, setOpenMenu, toggleMenu] = useMenuState()
   const titleRef = useRef(null)
+  const attachRef = useRef(null)
   const iconBtnRef = useRef(null)
   const descriptionRef = useRef(null)
   const [showLabelForm, setShowLabelForm] = useState(false)
@@ -236,30 +237,33 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         <div className="shrink-0 flex items-center justify-between gap-3 h-7 mb-4">
           <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">
             {boardName}
-            {columnTitle && <><span className="text-[var(--text-faint)]"> / </span>{columnTitle}</>}
+            {columnTitle && <><span className="text-[var(--text-secondary)]"> / </span>{columnTitle}</>}
           </span>
           <div className="shrink-0 flex items-center gap-1">
+            {/* A real button (the + menu's pattern, PlusMenu.jsx): Tab reaches
+                it and it draws ICON_BTN's focus ring. The input stays hidden. */}
             <Tooltip content="Attach files" placement="bottom">
-              <label className={ICON_BTN} aria-label="Attach files">
+              <button type="button" className={ICON_BTN} aria-label="Attach files" onClick={() => attachRef.current?.click()}>
                 <Paperclip />
-                <input
-                  type="file"
-                  multiple
-                  className="hidden"
-                  onChange={async (e) => {
-                    const files = Array.from(e.target.files || [])
-                    for (const file of files) {
-                      try {
-                        await uploadAttachment(cardId, file, user?.id)
-                      } catch {
-                        showToast.error(`Failed to upload ${file.name}`)
-                      }
-                    }
-                    e.target.value = ''
-                  }}
-                />
-              </label>
+              </button>
             </Tooltip>
+            <input
+              ref={attachRef}
+              type="file"
+              multiple
+              hidden
+              onChange={async (e) => {
+                const files = Array.from(e.target.files || [])
+                for (const file of files) {
+                  try {
+                    await uploadAttachment(cardId, file, user?.id)
+                  } catch {
+                    showToast.error(`Failed to upload ${file.name}`)
+                  }
+                }
+                e.target.value = ''
+              }}
+            />
             <Menu
               open={openMenu === 'menu'}
               onOpenChange={(next) => setOpenMenu(next ? 'menu' : null)}
@@ -568,7 +572,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               aria-placeholder="Add a description…"
               tabIndex={0}
               onFocus={() => setEditingDescription(true)}
-              className={`${DESC_TEXT} text-[var(--text-faint)] hover:text-[var(--text-muted)] transition-colors`}
+              className={`${DESC_TEXT} text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover`}
               onClick={() => setEditingDescription(true)}
             >
               <span aria-hidden="true">Add a description…</span>

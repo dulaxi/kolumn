@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, FileText } from '@phosphor-icons/react'
+import { CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, FileText, Flag } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { LABEL_OUTLINE } from '../../utils/formatting'
 import { formatDueDateLabel, dueDateOutlineClass, dueDateStatus, parseDueDate } from '../../utils/dateUtils'
@@ -201,7 +201,9 @@ export default function CardVisual({
             >
               {/* Glyph hues at 3:1 or better on the card (WCAG 1.4.11, audit A5):
                   lime and honey take their text shades, copper already passes. */}
-              <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--accent-lime-text)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--accent-lime-text)]' : priority === 'low' ? 'text-[var(--accent-lime-text)] hover:text-[var(--color-logo)]' : 'text-[var(--text-warning)] hover:text-[var(--accent-lime-text)]'}`} />
+              {/* One neutral circle: lime means done (§1), so only a done or
+                  hovered circle is lime; priority no longer borrows a status hue. */}
+              <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--accent-lime-text)]' : 'text-[var(--text-secondary)] hover:text-[var(--accent-lime-text)]'}`} />
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-caption text-[var(--text-secondary)] min-w-0">
@@ -251,9 +253,17 @@ export default function CardVisual({
       )}
 
       {/* Bottom metadata row */}
-      {(dueDateObj || dueDateLabel || hasChecklist || hasAssignee || watchers.length > 0) && (
+      {((priority === 'high' && !completed) || dueDateObj || dueDateLabel || hasChecklist || hasAssignee || watchers.length > 0) && (
         <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-1">
+            {/* Only high priority earns a chip; the flag carries its hue, as
+                the card dialog's priority chip does. */}
+            {priority === 'high' && !completed && (
+              <span className={CARD_CHIP}>
+                <Flag size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />
+                High
+              </span>
+            )}
             {(dueDateObj || dueDateLabel) && (
               <span className={CARD_CHIP}>
                 {/* The icon carries the overdue / today / later hue; overdue
