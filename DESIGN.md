@@ -267,7 +267,7 @@ names a `--dur-*` token (no Tailwind 150ms default).
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track; and the sidebar, workspace-dropdown, workspace-sidebar and icon-picker rows (owner pick 5, 2026-12-10: was 75ms, standard ease) |
+| `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track; and the sidebar, workspace-dropdown, workspace-sidebar and icon-picker rows (owner pick 5, 2026-12-10: was 75ms, standard ease). Since audit DB3 (2026-12-13) also every hand-built app hover that had Tailwind's default 150ms: the bell, account menu, card chips and ticks, label and board dialogs, Home tiles, onboarding and upgrade choices. A `transition` with no duration in app code is a miss |
 | `--dur-toggle` | 150ms | A control's moving part: `Switch` and `SegmentedControl` thumbs, `FilterPill` caret |
 | `--dur-overlay-in` / `-out` | 150 / 120ms | Popover, menu, tooltip |
 | `--dur-modal-in` / `-out` | 200 / 150ms | Modal panel and backdrop |
@@ -1329,6 +1329,16 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
 - **Tooltips** replace `title=` attributes. claude.ai's style (2026-12-09):
   13px / 400, `px-2 py-[3px]`, 6px radius, `shadow-sm`, **no arrow**; an
   optional `shortcut` prop renders after the label in 12px at 57% opacity.
+  Which buttons get one (audit DS17, 2026-12-13, owner left it to Claude,
+  following claude.ai): every icon-only button that acts (×, pencil, remove,
+  a dialog's close, whose hint reads "Close" placed below), with a short
+  verb ("Remove", "Rename", "Cancel invitation") while `aria-label` keeps
+  the full name ("Remove Sam"). A ⋯ trigger that opens a menu gets none,
+  like the column and board ⋯ menus: the menu explains itself. A dialog
+  that puts focus on its × when it opens shows no hint until the next
+  focus or hover. Tooltip sits at z-90, above nested dialogs (the icon
+  picker at 60 hid it); no hand-rolled hover labels (the icon picker's
+  went, DB33).
 - **Segmented control** (2026-12-09): the inset track is claude.ai's — 28px,
   `--fill-field`, 1px inset; its white thumb has no border or drop shadow,
   only a 1px `--border-subtle` ring. The flush variant (mauve-cream thumb)

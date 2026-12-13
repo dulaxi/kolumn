@@ -15,6 +15,7 @@ import ProfileSection from './ProfileSection'
 import AccountSection from './AccountSection'
 import PrivacySection from './PrivacySection'
 import BillingSection from './BillingSection'
+import Tooltip from '../ui/Tooltip'
 
 // Nav registry. `keywords` powers the v1 search: substring match dims
 // non-matching nav items and auto-selects the first match.
@@ -96,9 +97,11 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
       <div className="relative flex flex-col h-[calc(100dvh-2rem)] max-h-[800px] w-[calc(100vw-2rem)] max-w-[1024px] overflow-hidden rounded-2xl bg-[var(--surface-card)] shadow-[var(--overlay-ring),var(--shadow-settings)]">
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-[var(--border-default)] pl-4 pr-2">
           <h2 className="text-prose leading-5 font-semibold text-[var(--text-primary)]">Settings</h2>
-          <button type="button" onClick={handleClose} aria-label="Close settings" className={ICON_BTN}>
-            <X />
-          </button>
+          <Tooltip content="Close" placement="bottom">
+            <button type="button" onClick={handleClose} aria-label="Close settings" className={ICON_BTN}>
+              <X />
+            </button>
+          </Tooltip>
         </div>
 
         <div className="flex min-h-0 flex-1 max-sm:flex-col">
@@ -134,7 +137,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
                         type="button"
                         onClick={() => setActiveId(section.id)}
                         aria-current={active ? 'page' : undefined}
-                        className={`flex w-full cursor-pointer items-center gap-3 rounded-lg py-1 pl-2 pr-1.5 max-sm:h-control max-sm:py-0 max-sm:w-auto max-sm:px-3 text-left text-body font-[450] transition-colors ${
+                        className={`flex w-full cursor-pointer items-center gap-3 rounded-lg py-1 pl-2 pr-1.5 max-sm:h-control max-sm:py-0 max-sm:w-auto max-sm:px-3 text-left text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover ${
                           active
                             ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                             : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'

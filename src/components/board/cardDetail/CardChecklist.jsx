@@ -35,7 +35,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
       <button type="button" onClick={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'} className="relative shrink-0 cursor-pointer after:absolute after:-inset-1 after:content-['']">
         {item.done
           ? <CheckCircle weight="fill" className="text-[var(--accent-lime-text)]" />
-          : <Circle className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
+          : <Circle className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover" />}
       </button>
       {editing ? (
         <span

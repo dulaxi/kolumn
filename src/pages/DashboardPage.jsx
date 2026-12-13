@@ -214,7 +214,7 @@ function TemplateCard({ title, meta, metaLabel, preview, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={metaLabel ? `${title}, ${metaLabel}` : title}
-      className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left cursor-pointer transition-colors hover:border-[var(--color-mist)]"
+      className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left cursor-pointer transition-colors duration-[var(--dur-hover)] ease-hover hover:border-[var(--color-mist)]"
     >
       <div className="h-[88px] bg-[var(--surface-raised)] px-3 pt-3">{preview}</div>
       <div className="flex h-10 items-center justify-between gap-2 px-3">

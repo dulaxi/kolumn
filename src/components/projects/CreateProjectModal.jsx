@@ -11,6 +11,7 @@ import { ICON_BTN, SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 import { useProjectsStore, PROJECT_NAME_MAX } from '../../store/projectsStore'
 import { uploadContextFile, validateContextFile } from '../../lib/contextFiles'
 import { showToast } from '../../utils/toast'
+import Tooltip from '../ui/Tooltip'
 import {
   CONTEXT_ROW, CONTEXT_ROW_HEAD, FILE_ROW, FILE_REMOVE_REVEAL, MAX_INSTRUCTIONS, CONTEXT_FILE_ACCEPT, fileIcon,
 } from './contextStyles'
@@ -122,9 +123,11 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
       >
         <div className="flex items-center gap-4 justify-between">
           <h2 className={DIALOG_TITLE}>Create a project</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
-            <X />
-          </button>
+          <Tooltip content="Close" placement="bottom">
+            <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
+              <X />
+            </button>
+          </Tooltip>
         </div>
         <p className="text-body text-[var(--text-secondary)] mt-1 mb-3">Boards, chats and the context they share.</p>
 
@@ -188,14 +191,16 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
                       <Icon size={16} className="shrink-0 text-[var(--text-primary)]" />
                       <span className="flex-1 min-w-0 truncate text-body text-[var(--text-primary)]">{file.name}</span>
                       <span className="text-caption text-[var(--text-secondary)]">{formatSize(file.size)}</span>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${file.name}`}
-                        className={`${SIDEBAR_ICON_BTN} ${FILE_REMOVE_REVEAL}`}
-                        onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
-                      >
-                        <X size={16} />
-                      </button>
+                      <Tooltip content="Remove">
+                        <button
+                          type="button"
+                          aria-label={`Remove ${file.name}`}
+                          className={`${SIDEBAR_ICON_BTN} ${FILE_REMOVE_REVEAL}`}
+                          onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
+                        >
+                          <X size={16} />
+                        </button>
+                      </Tooltip>
                     </div>
                   )
                 })}

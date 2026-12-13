@@ -27,7 +27,7 @@ export default function FreePlanPill() {
         <span aria-hidden="true" className="w-[3px] h-[3px] rounded-full bg-[var(--ink-soft)] opacity-40 mt-0.5" />
         <Link
           to="/plans"
-          className="underline underline-offset-[3px] decoration-[var(--text-faint)] hover:decoration-current hover:text-[var(--text-primary)] transition-colors"
+          className="underline underline-offset-[3px] decoration-[var(--text-faint)] hover:decoration-current hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover"
         >
           Upgrade
         </Link>

@@ -4,6 +4,7 @@ import Kbd from './ui/Kbd'
 import { DIALOG_PANEL } from '../constants/dialogStyles'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { isMacPlatform } from '../hooks/useKeyboardShortcuts'
+import Tooltip from './ui/Tooltip'
 
 // `mod` is ⌘ on a Mac and Ctrl elsewhere, the same rule useKeyboardShortcuts
 // applies when it matches the key press.
@@ -27,9 +28,11 @@ export default function ShortcutsSheet({ open, onClose }) {
       <div className={`${DIALOG_PANEL} w-full max-w-md mx-4 p-6`}>
         <div className="flex items-start justify-between mb-3">
           <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6">Keyboard shortcuts</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
-            <X />
-          </button>
+          <Tooltip content="Close" placement="bottom">
+            <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
+              <X />
+            </button>
+          </Tooltip>
         </div>
 
         <ul className="divide-y divide-[var(--border-subtle)]">

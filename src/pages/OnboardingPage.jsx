@@ -602,7 +602,7 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
                     type="button"
                     onClick={() => onPickStarter(id)}
                     disabled={!!seedingStarter}
-                    className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left text-reading font-normal text-[var(--text-primary)] hover:border-[var(--color-mist)] hover:bg-[var(--surface-page)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] transition-colors disabled:opacity-60 disabled:cursor-wait"
+                    className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left text-reading font-normal text-[var(--text-primary)] hover:border-[var(--color-mist)] hover:bg-[var(--surface-page)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] transition-colors duration-[var(--dur-hover)] ease-hover disabled:opacity-60 disabled:cursor-wait"
                   >
                     <span
                       aria-hidden="true"

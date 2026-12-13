@@ -386,7 +386,7 @@ function ColumnTabs({ columns, scrollRef }) {
           role="tab"
           aria-selected={i === active}
           onClick={() => go(i)}
-          className={`h-8 px-3 shrink-0 rounded-lg text-body font-[450] transition-colors ${
+          className={`h-8 px-3 shrink-0 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover ${
             i === active
               ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'

@@ -47,7 +47,7 @@ export default function CardFiles({ cardId, attachmentItems, getAttachmentUrl, d
               <button
                 type="button"
                 onClick={() => openFile(file.storage_path)}
-                className="w-full rounded-lg text-left block cursor-pointer transition-colors flex flex-col justify-between gap-2.5 overflow-hidden px-2.5 py-2 bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] shadow-[var(--overlay-ring)]"
+                className="w-full rounded-lg text-left block cursor-pointer transition-colors duration-[var(--dur-hover)] ease-hover flex flex-col justify-between gap-2.5 overflow-hidden px-2.5 py-2 bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)] shadow-[var(--overlay-ring)]"
                 style={{ height: 120, minWidth: '100%' }}
                 aria-label={`${file.file_name}, ${ext}`}
               >

@@ -20,7 +20,7 @@ const FOCUSABLE_SELECTOR = [
 //          in-flow board composer 2026-12-11)
 //   z-40   Modal (this component's default `zIndex` prop below).
 //   z-50   Overlays that must always beat a modal: Popover, Menu,
-//          Tooltip, and other in-place dropdowns. These are almost
+//          and other in-place dropdowns. These are almost
 //          always rendered *inside* a Modal's own DOM subtree, so their
 //          z-50 only has to out-rank siblings within that local
 //          stacking context — it doesn't need to (and shouldn't) be
@@ -28,6 +28,9 @@ const FOCUSABLE_SELECTOR = [
 //   z-60+  Deliberately-nested modals stacked on top of another modal
 //          (e.g. LabelManagerModal's merge-picker) — pass an explicit
 //          `zIndex` prop higher than the parent's.
+//   z-90   Tooltip. It portals to <body>, so it isn't inside any modal's
+//          stacking context and must out-rank the highest nested modal
+//          (the icon picker at 60 hid it, audit DB33).
 //   z-100  Toaster (App.jsx) — always on top, see note there.
 // -----------------------------------------------------------------------
 let openModalCount = 0

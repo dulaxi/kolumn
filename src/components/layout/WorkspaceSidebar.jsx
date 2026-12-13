@@ -143,7 +143,7 @@ export default function WorkspaceSidebar() {
                 return (
                   <Tooltip key={`inv-${inv.id}`} content={`Invitation to "${boardName}"`}>
                     <div
-                      className="flex items-center justify-between w-full h-8 py-1.5 px-4 rounded-lg text-body text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors group"
+                      className="flex items-center justify-between w-full h-8 py-1.5 px-4 rounded-lg text-body text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover group"
                     >
                       <span className="flex items-center gap-3 min-w-0 flex-1">
                         <span className="flex items-center justify-center shrink-0 size-4">

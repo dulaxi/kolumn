@@ -229,7 +229,7 @@ function PeriodCard({ value, label, amount, sub, badge, selected, onSelect }) {
       className={[
         // A 16px tile. Selected = mauve-cream ("you are here") with the
         // ink edge; focus is Button's real outline.
-        'relative flex flex-col gap-1 rounded-2xl px-5 py-4 items-start text-left transition-colors cursor-pointer',
+        'relative flex flex-col gap-1 rounded-2xl px-5 py-4 items-start text-left transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer',
         'border focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]',
         selected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
@@ -241,7 +241,7 @@ function PeriodCard({ value, label, amount, sub, badge, selected, onSelect }) {
         <span
           aria-hidden="true"
           className={[
-            'w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-colors',
+            'w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-colors duration-[var(--dur-hover)] ease-hover',
             selected ? 'border-[var(--ink)]' : 'border-[var(--border-default)]',
           ].join(' ')}
         >

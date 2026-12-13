@@ -36,7 +36,7 @@ export const TOOLBAR_ICON_BTN_GHOST =
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
 // the New chat / New build CTAs so they share the toolbar button behaviour.
 export const TOOLBAR_BTN_FILL_PRIMARY =
-  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-[color,background-color,box-shadow]'
+  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-[color,background-color,box-shadow] duration-[var(--dur-hover)] ease-hover'
 
 // Card-scale chip (decided 2026-12-07, /sandbox/card-face): the card
 // dialog's 28px property chip shrunk to sit on a board card — 20px tall,

@@ -7,6 +7,7 @@ import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/for
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import SettingsSection from '../settings/SettingsSection'
 import { nextFocusTarget } from '../../utils/focusAfterRemove'
+import Tooltip from '../ui/Tooltip'
 
 // Settings-row vocabulary (DESIGN.md §4, round 2): no box, rows 12px above
 // and below with a --border-subtle hairline between them, 14px name over a
@@ -86,6 +87,7 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                     )}
                   </div>
                   {isOwner && m.role !== 'owner' && (
+                    <Tooltip content="Remove">
                     <button
                       type="button"
                       data-row-remove=""
@@ -98,6 +100,7 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
                     >
                       <X />
                     </button>
+                    </Tooltip>
                   )}
                 </li>
               )

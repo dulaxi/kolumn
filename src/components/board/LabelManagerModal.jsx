@@ -164,7 +164,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             type="button"
             onClick={() => setColor(l.id, !colorOpen[l.id])}
             aria-label={`Change colour of ${l.text}`}
-            className={`block w-4 h-4 rounded-md shrink-0 transition hover:opacity-75 ${COLOR_DOT_CLASSES[l.color] || ''}`}
+            className={`block w-4 h-4 rounded-md shrink-0 transition duration-[var(--dur-hover)] ease-hover hover:opacity-75 ${COLOR_DOT_CLASSES[l.color] || ''}`}
           />
         </Menu>
 
@@ -200,7 +200,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           <button
             type="button"
             onClick={() => { onFilterByLabel?.(l.text); onClose() }}
-            className="shrink-0 text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline transition-colors"
+            className="shrink-0 text-caption text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline transition-colors duration-[var(--dur-hover)] ease-hover"
           >
             {count} card{count === 1 ? '' : 's'}
           </button>
@@ -308,7 +308,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
               type="button"
               onClick={() => setNewColorOpen((v) => !v)}
               aria-label="Choose a colour"
-              className={`size-7 shrink-0 rounded-lg bg-[var(--fill-secondary)] flex items-center justify-center hover:bg-[var(--fill-secondary-hover)] transition-colors`}
+              className={`size-7 shrink-0 rounded-lg bg-[var(--fill-secondary)] flex items-center justify-center hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover`}
             >
               <span className={`w-4 h-4 rounded-md ${COLOR_DOT_CLASSES[newColor] || ''}`} />
             </button>

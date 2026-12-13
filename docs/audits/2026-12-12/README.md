@@ -143,3 +143,19 @@ open), workspace and Home pages:
 Still to show the owner one by one (small visible changes): DB3, DB4,
 DB5, DB25, DB33, DB34, DS5, DS16, DS17, DS23, DS25, DS29, DS30, DS31, DS34,
 DS35, DS37, DS38, DS39.
+
+Owner (2026-12-13): "for speed, just go what's best"; hover hints, "choose
+what you think is the best, implementing from what Claude would do".
+Focus rings, the shared-piece swaps and the three noticeable ones are
+shown to the owner.
+
+- **DB3 (decided by Claude):** 33 hand-built hovers move from the default
+  150ms to the app's 60ms hover speed (claude.ai's). Marketing pages keep
+  their own slower card hover (`--dur-hover-long`).
+- **DS17 (decided by Claude):** hover hints on the row ×s, the workspace
+  rename pencil, a new project's file ×, and "Close" on five dialogs.
+  ⋯ menu buttons stay without one, like the board's own.
+- **DB33 (decided by Claude):** the icon picker's home-made hover label is
+  the shared Tooltip; the shared Tooltip moves above nested dialogs (z-90),
+  which it needed to show inside the picker at all.
+

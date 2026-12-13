@@ -6,6 +6,7 @@ import FieldError from '../ui/FieldError'
 import { isValidEmail, EMAIL_INVALID_MESSAGE } from '../../utils/validation'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import SettingsSection from '../settings/SettingsSection'
+import Tooltip from '../ui/Tooltip'
 
 const ROW = 'flex items-center gap-3 py-3 border-t border-[var(--border-subtle)] first:border-t-0'
 
@@ -88,14 +89,16 @@ export default function WorkspaceInvitations({ sentInvitations, onInvite, onCanc
                   <div className="text-body text-[var(--text-primary)] truncate">{inv.invited_email}</div>
                   <div className="text-body text-[var(--text-muted)]">Pending</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onCancelInvitation(inv.id)}
-                  aria-label="Cancel invitation"
-                  className={ROW_ICON_BTN}
-                >
-                  <X />
-                </button>
+                <Tooltip content="Cancel invitation">
+                  <button
+                    type="button"
+                    onClick={() => onCancelInvitation(inv.id)}
+                    aria-label="Cancel invitation"
+                    className={ROW_ICON_BTN}
+                  >
+                    <X />
+                  </button>
+                </Tooltip>
               </li>
             ))}
           </ul>

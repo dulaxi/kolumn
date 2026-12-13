@@ -183,7 +183,7 @@ export default function BoardsPage() {
           ) : (
             <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
               {isRealBoard && activeProject && (
-                <Link to={`/projects/${activeProject.id}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                <Link to={`/projects/${activeProject.id}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover">
                   {activeProject.name}
                   {' / '}
                 </Link>

@@ -140,7 +140,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
                   ref={iconBtnRef}
                   onClick={() => setShowIconPicker(true)}
                   aria-label="Choose icon"
-                  className="size-10 shrink-0 flex items-center justify-center rounded-field bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  className="size-10 shrink-0 flex items-center justify-center rounded-field bg-[var(--fill-field)] hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   <DynamicIcon
                     name={icon || 'cards-three'}

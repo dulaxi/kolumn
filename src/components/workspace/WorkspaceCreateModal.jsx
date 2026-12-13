@@ -10,6 +10,7 @@ import FieldError from '../ui/FieldError'
 import ColorSwatches from '../ui/ColorSwatches'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
+import Tooltip from '../ui/Tooltip'
 
 /**
  * WorkspaceCreateModal — name + color picker.
@@ -80,14 +81,16 @@ export default function WorkspaceCreateModal({ open, onClose, onCreated }) {
           <h2 className={`${DIALOG_TITLE} flex w-full min-w-0 items-center break-words`}>
             <span className="[overflow-wrap:anywhere]">Create workspace</span>
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className={`${ICON_BTN} -mr-1`}
-          >
-            <X />
-          </button>
+          <Tooltip content="Close" placement="bottom">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className={`${ICON_BTN} -mr-1`}
+            >
+              <X />
+            </button>
+          </Tooltip>
         </div>
 
         <p className="text-body text-[var(--text-secondary)] mt-1 mb-3">

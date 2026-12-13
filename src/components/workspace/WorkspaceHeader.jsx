@@ -4,6 +4,7 @@ import Popover from '../ui/Popover'
 import WorkspaceColorPicker from './WorkspaceColorPicker'
 import { resolveWorkspaceColor, resolveWorkspaceColorName } from '../../constants/colors'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
+import Tooltip from '../ui/Tooltip'
 
 export default function WorkspaceHeader({
   workspace,
@@ -58,7 +59,7 @@ export default function WorkspaceHeader({
           disabled={!isOwner}
           // Icon tile: raised fill, no border (the card face's tile, at page
           // scale); the owner's hover deepens the fill.
-          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[var(--focus-halo)] focus-visible:outline-[var(--border-focus)] ${
+          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[var(--focus-halo)] focus-visible:outline-[var(--border-focus)] ${
             isOwner ? 'hover:bg-[var(--fill-ghost-hover)] cursor-pointer' : ''
           }`}
           aria-label={isOwner ? 'Change workspace color' : 'Workspace color'}
@@ -89,14 +90,16 @@ export default function WorkspaceHeader({
             <>
               <h1 className="font-heading font-[425] text-page-title text-[var(--text-primary)] truncate">{workspace.name}</h1>
               {isOwner && (
-                <button
-                  type="button"
-                  onClick={startRename}
-                  aria-label="Rename workspace"
-                  className={ROW_ICON_BTN}
-                >
-                  <Pencil />
-                </button>
+                <Tooltip content="Rename">
+                  <button
+                    type="button"
+                    onClick={startRename}
+                    aria-label="Rename workspace"
+                    className={ROW_ICON_BTN}
+                  >
+                    <Pencil />
+                  </button>
+                </Tooltip>
               )}
             </>
           )}

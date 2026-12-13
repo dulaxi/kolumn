@@ -10,6 +10,7 @@ import Tabs from './ui/Tabs'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { scopeStep } from '../utils/searchScope'
 import { announce } from '../utils/announce'
+import Tooltip from './ui/Tooltip'
 
 const SCOPES = [['all', 'All'], ['boards', 'Boards'], ['cards', 'Cards']]
 
@@ -194,9 +195,11 @@ export default function SearchDialog({ open, onClose }) {
             aria-activedescendant={results[selectedIdx] ? optionId(selectedIdx) : undefined}
             className="flex-1 h-7 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none ring-0 shadow-none text-body"
           />
-          <button type="button" onClick={onClose} aria-label="Close search" className={ICON_BTN}>
-            <X />
-          </button>
+          <Tooltip content="Close" placement="bottom">
+            <button type="button" onClick={onClose} aria-label="Close search" className={ICON_BTN}>
+              <X />
+            </button>
+          </Tooltip>
         </div>
 
         {/* The Tabs primitive (claude.ai's underline tabs), over the divider. */}

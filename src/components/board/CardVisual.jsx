@@ -215,7 +215,7 @@ export default function CardVisual({
                   lime and honey take their text shades, copper already passes. */}
               {/* One neutral circle: lime means done (§1), so only a done or
                   hovered circle is lime; priority no longer borrows a status hue. */}
-              <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--accent-lime-text)]' : 'text-[var(--text-secondary)] hover:text-[var(--accent-lime-text)]'}`} />
+              <CheckCircle className={`w-[18px] h-[18px] transition-colors duration-[var(--dur-hover)] ease-hover ${completed ? 'text-[var(--accent-lime-text)]' : 'text-[var(--text-secondary)] hover:text-[var(--accent-lime-text)]'}`} />
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-caption text-[var(--text-secondary)] min-w-0">
@@ -311,7 +311,7 @@ export default function CardVisual({
                     setChecklistOpen(!checklistOpen)
                   }}
                   aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors cursor-pointer`}
+                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer`}
                 >
                   <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
                   {checkedCount}/{totalCount}
@@ -403,7 +403,7 @@ export default function CardVisual({
               >
                 {item.done
                   ? <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />
-                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
+                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover" />}
               </button>
               <span className={`text-footnote break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
                 {item.text}
