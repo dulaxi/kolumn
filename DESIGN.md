@@ -191,6 +191,16 @@ are layout and stay legal. Spacing uses Tailwind's steps (integers and
 0.5 / 1.5 / 2.5 / 3.5); any other fraction (`p-1.25`) and any fractional
 `leading-*` fails the `fraction` guard.
 
+**Hangs — the one use of a negative margin.** A ghost control or a list of
+hover rows inside a padded panel may pull out by exactly its own inline
+padding, so its text lines up with the panel's text edge and only the hover
+fill reaches into the gutter: the label manager's "Archived" toggle
+(`-ml-2.5`, a `Button` sm's padding) and its merge list (`-mx-2`, `ListRow`'s
+padding), the activity rows, a dialog's × (`-mr-1`). Owner-approved in the
+audit's Group 2 sheets (2026-12-12). A button that only needs to sit closer
+to its row's edge takes less row padding instead (the checklist ×, audit
+DB35).
+
 ### Colour — surfaces, text, borders, fills
 
 Light / dark. "ink" is warm ink `27 27 24` (light) / `240 237 232` (dark).
