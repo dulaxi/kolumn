@@ -167,4 +167,7 @@ shown to the owner.
   content up to 65vh), DS38 (Settings search hides non-matching
   sections), DB25 (section hint in secondary text at full strength).
   All 19 small visible items are now settled.
+- **DB35 checklist margin:** the remove × no longer uses negative margins;
+  the row pads 4px on the right instead. Checked pixel for pixel against
+  the old version in both themes: identical, so no owner pick needed.
 

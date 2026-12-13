@@ -30,8 +30,10 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
   }`
 
   return (
-    // 32px list row with a hover fill, like claude.ai's lists.
-    <div data-row="" className="flex items-center gap-2 min-h-8 py-1 px-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] group/check">
+    // 32px list row with a hover fill, like claude.ai's lists. The right
+    // padding is 4px so the 24px remove button sits 4px in, with no negative
+    // margin (audit DB35).
+    <div data-row="" className="flex items-center gap-2 min-h-8 py-1 pl-2 pr-1 rounded-lg hover:bg-[var(--fill-ghost-hover)] group/check">
       <button type="button" onClick={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'} className="relative shrink-0 cursor-pointer after:absolute after:-inset-1 after:content-['']">
         {item.done
           ? <CheckCircle weight="fill" className="text-[var(--accent-lime-text)]" />
@@ -84,7 +86,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
         }}
         aria-label="Remove item"
         // claude.ai's row button: a 24px box with a grey hover, not a bare glyph.
-        className={`${SIDEBAR_ICON_BTN} -my-1 -mr-1 opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} hover:!text-[var(--text-danger)] transition-[color,background-color,opacity] duration-[var(--dur-hover)] ease-hover`}
+        className={`${SIDEBAR_ICON_BTN} opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} hover:!text-[var(--text-danger)] transition-[color,background-color,opacity] duration-[var(--dur-hover)] ease-hover`}
       >
         <X size={16} />
       </button>
