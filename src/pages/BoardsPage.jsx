@@ -244,9 +244,14 @@ export default function BoardsPage() {
             }
           />
         ) : (
-          <div className="flex items-center justify-center h-full text-[var(--text-muted)]">
-            Select a board to get started
-          </div>
+          // Klay faces the sidebar and hops toward it (owner, 2026-12-12).
+          <EmptyState
+            className="h-full"
+            klay="pick"
+            klayLabel="Klay looking toward your boards"
+            title="Select a board"
+            body="Pick one from the sidebar to see its tasks."
+          />
         )}
       </div>
 

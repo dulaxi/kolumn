@@ -5,6 +5,8 @@ import { usePublicTheme } from '../hooks/usePublicTheme'
 import { Lock } from '@phosphor-icons/react'
 import KolumnLockup from '../components/layout/KolumnLockup'
 import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import { showToast } from '../utils/toast'
 import Input from '../components/ui/Input'
 import InlineNotice from '../components/ui/InlineNotice'
 import FieldError from '../components/ui/FieldError'
@@ -46,6 +48,7 @@ export default function UpdatePasswordPage() {
     setLoading(true)
     try {
       await updatePassword(password)
+      showToast.success('Password updated')
       navigate('/dashboard')
     } catch (err) {
       setError(err.message)
@@ -63,7 +66,7 @@ export default function UpdatePasswordPage() {
           <p className="text-body text-[var(--text-secondary)] mt-1">Enter your new password below</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-[var(--surface-card)] border border-[var(--border-default)] rounded-xl p-6 shadow-sm space-y-4">
+        <Card as="form" onSubmit={handleSubmit} variant="surface" padding="lg" className="space-y-4">
           {error && (
             <InlineNotice variant="error">{error}</InlineNotice>
           )}
@@ -104,10 +107,10 @@ export default function UpdatePasswordPage() {
             loadingText="Updating"
             className="w-full"
           >
-            <Lock className="w-4 h-4" />
+            <Lock size={20} />
             Update password
           </Button>
-        </form>
+        </Card>
       </div>
     </div>
   )

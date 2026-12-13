@@ -1539,6 +1539,12 @@ story, never on every list, and is never named in marketing copy.
   `px={1}`) in the board composer bar while a run works, beside the
   `LetterWave` status. An approved exception to "empty states only", for
   that bar only.
+- *Two waiting moments — decided (owner, 2026-12-12, audit DB37 / DS27):*
+  the Boards page with no board picked plays `pick` (`EmptyState`, px 3:
+  Klay faces the sidebar and hops toward it); the reset-password "link
+  sent" card plays `sent` (px 2, in place of the envelope icon: he bumps an
+  envelope off, a honey tick takes its place). `sent` is the first Klay
+  before sign-in, an approved exception like the composer's.
 
 ---
 
