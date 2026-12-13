@@ -915,7 +915,10 @@ Anything else is drift.
   "New board" tile (`projectTileStyles.js`) use the kanban card's frame —
   16px, mist border, flat `--surface-page` fill, card-white fill and
   `--ink-soft` border on hover — not the 12px Home tile. "New board" is
-  that same solid tile with a centred 20px plus, never dashed.
+  that same solid tile with a centred 20px plus, never dashed. Their
+  "last edited" chip is one short word or date (`shortDayLabel`: Today,
+  Yesterday, Dec 9, Mar 2025), so it never wraps (owner, 2026-12-13; it read
+  "less than a minute ago").
 - **Board card + quick-add editor** (decided 2026-12-07, `/sandbox/card-face`,
   all B): the card dialog's vocabulary at card scale. claude.ai has no card
   to measure (Projects is a list), so the card view is the reference.

@@ -1,4 +1,4 @@
-import { addDays, addMonths, addWeeks, format, isPast, isToday, isTomorrow, isYesterday, parseISO } from 'date-fns'
+import { addDays, addMonths, addWeeks, format, isPast, isSameDay, isSameYear, isToday, isTomorrow, isYesterday, parseISO, subDays } from 'date-fns'
 
 // Parse a due_date value into a Date in the user's LOCAL timezone.
 //
@@ -70,6 +70,20 @@ export function formatDueDateLabel(date, { long = false } = {}) {
   if (isYesterday(d)) return 'Yesterday'
   if (isTomorrow(d)) return 'Tomorrow'
   return format(d, long ? 'MMM d, yyyy' : 'MMM d')
+}
+
+// A timestamp as one short word or date: "Today", "Yesterday", "Dec 9", or
+// "Mar 2025" for an earlier year. For chips that must not wrap, like a
+// project or board tile's "last edited" (owner, 2026-12-13; it read "less
+// than a minute ago"). Unlike due dates, this is a real moment, so the
+// string is parsed as-is, not cut to its calendar date.
+export function shortDayLabel(value, now = new Date()) {
+  if (!value) return ''
+  const d = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  if (isSameDay(d, now)) return 'Today'
+  if (isSameDay(d, subDays(now, 1))) return 'Yesterday'
+  return format(d, isSameYear(d, now) ? 'MMM d' : 'MMM yyyy')
 }
 
 export function dueDateColorClass(date) {

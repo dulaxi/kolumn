@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { formatDistanceToNow } from 'date-fns'
 import { FolderSimple, PushPin, CheckSquare, Clock, Kanban, DotsThree, Archive, ArrowUUpLeft, Trash } from '@phosphor-icons/react'
 import Menu from '../ui/Menu'
 import ConfirmModal from '../board/ConfirmModal'
 import MemberAvatars from './MemberAvatars'
 import { CARD_CHIP, ROW_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 import { PROJECT_TILE, PROJECT_TILE_OPEN } from './projectTileStyles'
+import { shortDayLabel } from '../../utils/dateUtils'
 
 // A project on the Projects list. Presentational: the page passes stats and
 // callbacks. Only the owner (`canEdit`) can archive or delete.
@@ -83,7 +83,7 @@ export default function ProjectCard({
             <span className={`${CARD_CHIP} tabular-nums`}><CheckSquare size={16} className="shrink-0" />{stats.done}/{stats.total}</span>
             <span className={CARD_CHIP}>
               <Clock size={16} className="shrink-0" />
-              {formatDistanceToNow(new Date(stats.lastEdited), { addSuffix: true })}
+              {shortDayLabel(stats.lastEdited)}
             </span>
             <span className={CARD_CHIP}><Kanban size={16} className="shrink-0" />{stats.boards.length}</span>
           </div>
