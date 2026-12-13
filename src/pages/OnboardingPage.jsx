@@ -5,7 +5,6 @@ import { trySeedOnboardingBoard } from '../lib/seedOnboardingBoard'
 import { resolveStepRedirect, isPreAccountStep, STEPS } from '../lib/onboardingSteps'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
-import Tooltip from '../components/ui/Tooltip'
 import InlineNotice from '../components/ui/InlineNotice'
 import FieldError from '../components/ui/FieldError'
 import Checkbox from '../components/ui/Checkbox'
@@ -45,7 +44,8 @@ export default function OnboardingPage() {
   const user = useAuthStore((s) => s.user)
   const profile = useAuthStore((s) => s.profile)
 
-  // ?step=X lets you jump straight to a step (handy for design review).
+  // ?step=X lets you jump straight to a step (handy for design review; the
+  // dev-only step bar was removed 2026-12-13, audit W1).
   // Anything outside the known set falls back to the start of the flow.
   const stepFromUrl = searchParams.get('step')
   const initialStep = STEPS.includes(stepFromUrl) ? stepFromUrl : 'terms'
@@ -341,52 +341,6 @@ export default function OnboardingPage() {
         />
       )}
 
-      {import.meta.env.DEV && <DevStepPicker step={step} setStep={setStep} />}
-    </div>
-  )
-}
-
-function DevStepPicker({ step, setStep }) {
-  const [collapsed, setCollapsed] = useState(false)
-  if (collapsed) {
-    return (
-      <Tooltip content="Show onboarding step picker">
-        <button
-          type="button"
-          onClick={() => setCollapsed(false)}
-          className="fixed bottom-3 right-3 z-50 text-micro font-mono text-[var(--text-muted)] bg-[var(--surface-popover)] rounded-md px-2 py-1 shadow-[var(--overlay-ring),var(--shadow-overlay)] hover:text-[var(--text-secondary)]"
-        >
-          dev · {step}
-        </button>
-      </Tooltip>
-    )
-  }
-  return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-popover)] rounded-xl shadow-[var(--overlay-ring),var(--shadow-overlay)]">
-      <span className="text-micro font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
-      {STEPS.map((s) => (
-        <button
-          key={s}
-          type="button"
-          onClick={() => setStep(s)}
-          className={`text-caption font-[450] px-2 py-1 rounded-md transition-colors ${
-            s === step
-              ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-              : 'text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)]'
-          }`}
-        >
-          {s}
-        </button>
-      ))}
-      <Tooltip content="Hide">
-        <button
-          type="button"
-          onClick={() => setCollapsed(true)}
-          className="ml-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] px-1.5 py-0.5 rounded-md text-caption"
-        >
-          ×
-        </button>
-      </Tooltip>
     </div>
   )
 }

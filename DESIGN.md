@@ -642,7 +642,10 @@ Anything else is drift.
   + 12/28 −2 at 8% — and the settings sheet `--shadow-settings` — light
   1/3 + 1/2 −1 at 10% black; both equal `--shadow-raised` in dark.
 - **Modals:** 40% black backdrop, `--overlay-backdrop` (both themes; pick
-  24, 2026-12-10, was 50%), **no backdrop blur**. `Modal`, the phone
+  24, 2026-12-10, was 50%), **no backdrop blur**. In dark the dialog keeps
+  its white 5% ring and 40% dim even though it sits close to the board's
+  tone (owner, 2026-12-13, audit W4: a 12% ring + 55% dim was shown and
+  declined). `Modal`, the phone
   `Popover` sheet, `IconPicker`'s sheet and BoardsPage's loading fallback
   all use it (pick 42); no `bg-black/*` backdrop remains.
 - **Focus ring:** claude.ai's flush ring — a 1px `--fill-accent` outline on
@@ -835,7 +838,10 @@ Anything else is drift.
     (`secondary`) before the action, both `Button size="sm"` (28px).
   - **Default `Input`** (parity audit 2026-12-09) is claude.ai's text
     field: 28px, 14px text, `--fill-field`, no border at rest; focus draws
-    the 1px blue border + halo. The pre-sign-in pages (landing sign-up,
+    the 1px blue border + halo. **Known exception (owner, 2026-12-13, audit
+    A16):** at rest a filled field is about 1.1:1 against its surface,
+    under WCAG 1.4.11's 3:1; the owner kept claude.ai's look over a 3:1
+    edge (ink 47% light / 39% dark). Don't raise it again. The pre-sign-in pages (landing sign-up,
     onboarding, password pages, upgrade) pass `variant="bordered"` — the old
     36px white field with a 1px `--border-default` edge.
   - Fields inside dialogs are `Input variant="filled"`. A dialog's one

@@ -106,3 +106,14 @@ branch's own changes (abbd919, owner's go-ahead). Still open:
 - **Owner call, decided (option C, 2026-12-12):** the command form's blank
   (`BLANK_TOKEN`) shares the command chip's 21px face, text 1px high.
 
+## Still open after Group 3, shown one by one (owner, 2026-12-13)
+
+- **A16 kept:** filled fields stay edge-less at rest (recorded in DESIGN.md
+  as a known exception).
+- **W4 kept:** the dark card dialog keeps its 5% ring and 40% dim.
+- **W1 removed:** the dev-only onboarding step bar is gone; `?step=` still
+  jumps to a step.
+- **A20 + A23 fixed:** a card speaks "Assigned to …" and "Here now: …"
+  instead of initials, and a picked or marked card says "selected" /
+  the mark. The unread dot was already read by Chrome (the span's label
+  is part of the button's name), so it was left as it is.

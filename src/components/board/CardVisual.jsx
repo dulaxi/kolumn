@@ -32,6 +32,14 @@ const MARK_CLASSES = {
   answer: 'outline-2 outline-[var(--border-mark)] -outline-offset-2',
 }
 
+// What a screen reader hears for a picked card and for each mark, which the
+// face shows only as a fill or an outline (audit A23, owner 2026-12-13).
+const MARK_SPOKEN = {
+  preview: "Kolumn's preview",
+  working: 'Kolumn is working on it',
+  answer: "in Kolumn's answer",
+}
+
 export default function CardVisual({
   card,
   onClick,
@@ -134,7 +142,7 @@ export default function CardVisual({
         <button
           {...dragHandle}
           type="button"
-          aria-label={`Task: ${title}`}
+          aria-label={[`Task: ${title}`, isSelected && 'selected', mark && MARK_SPOKEN[mark]].filter(Boolean).join(', ')}
           onClick={(e) => onClick(card.id, e)}
           data-card-open=""
           // The card draws this button's focus ring: a 2px outline inset
@@ -317,7 +325,11 @@ export default function CardVisual({
             const overflow = Math.max(0, entries.length - maxVisible)
             return (
               <Tooltip content={entries.map((e) => e.name).join(', ')}>
-                <span className={`${ABOVE} flex -space-x-1.5`}>
+                <span className={`${ABOVE} flex`}>
+                  {/* The avatars only show initials; a screen reader gets the
+                      names (audit A20, owner 2026-12-13). */}
+                  <span className="sr-only">{`Assigned to ${entries.map((e) => e.name).join(', ')}`}</span>
+                  <span aria-hidden="true" className="flex -space-x-1.5">
                   {visible.map((e, i) => {
                     const isMe = isMeEntry(e)
                     return isMe && profile?.icon ? (
@@ -337,13 +349,16 @@ export default function CardVisual({
                       +{overflow}
                     </span>
                   )}
+                  </span>
                 </span>
               </Tooltip>
             )
           })()}
           {watchers.length > 0 && (
             <Tooltip content={`${watchers.map((w) => w.name).join(', ')} — here now`}>
-              <span className={`${ABOVE} flex -space-x-1.5`}>
+              <span className={`${ABOVE} flex`}>
+                <span className="sr-only">{`Here now: ${watchers.map((w) => w.name).join(', ')}`}</span>
+                <span aria-hidden="true" className="flex -space-x-1.5">
                 {watchers.slice(0, 3).map((w) => {
                   const pc = resolveProfileColor(w.color)
                   return (
@@ -356,6 +371,7 @@ export default function CardVisual({
                     </span>
                   )
                 })}
+                </span>
               </span>
             </Tooltip>
           )}
