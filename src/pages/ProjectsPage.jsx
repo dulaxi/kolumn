@@ -170,7 +170,7 @@ export default function ProjectsPage() {
               </>
             }
           >
-            <button type="button" onClick={() => setMenuOpen((o) => !o)} className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`}>
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL} whitespace-nowrap`}>
               {VIEW_LABEL[view]}
               <CaretDown size={16} className={`opacity-60 transition-transform duration-[var(--dur-toggle)] ${menuOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -187,7 +187,13 @@ export default function ProjectsPage() {
               <MagnifyingGlass size={20} />
             </Button>
           </Tooltip>
-          <Button size="sm" className="ml-2" onClick={openCreate}><Plus size={20} />New project</Button>
+          {/* Phones: the row is one line (owner pick A, 2026-12-13). "New
+              project" would wrap inside its button below 640px, so there it
+              is the + alone, a 28px square, named for screen readers. */}
+          <Button size="sm" className="ml-2 max-sm:aspect-square max-sm:px-0" aria-label="New project" onClick={openCreate}>
+            <Plus size={20} />
+            <span className="max-sm:hidden">New project</span>
+          </Button>
         </div>
       </PageHeader>
 

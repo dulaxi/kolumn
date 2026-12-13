@@ -800,6 +800,12 @@ Anything else is drift.
     scrolls. Phones turn off text selection and the iOS callout on cards.
   - **Toasts sit at the bottom on phones** (`bottom-center`); desktop and
     tablet keep top-center.
+- **Page headers on phones stay one row** (owner, 2026-12-13, pick A over
+  claude.ai's two rows): below 640px a header's labelled primary button
+  drops its text and becomes a 28px square holding only its 20px icon,
+  still named by `aria-label` (Projects' "New project" → +). Dropdown pills
+  keep their label on one line (`whitespace-nowrap`). A button never wraps
+  its text onto two lines.
 - **Logo and icon sizes** (decided 2026-12-07, `/sandbox/logo-match`, all B
   — claude.ai measured at 1440 and 375):
   - **One lockup size in the product: `KolumnLockup text={20}`** (mark 16) —
