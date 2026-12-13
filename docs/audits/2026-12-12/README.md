@@ -54,7 +54,14 @@ the composer's ask path, and the chat UI.
   raise these again.
 - **On hold:** W4 (the dark card dialog's stronger edge and backdrop): the
   proposed values aren't tokens yet.
-- **Not yet shown:** the rest of Group 2.
+- **Rest of Group 2, shown 2026-12-12 — approved and applied:** DB12, DB14,
+  DB16, DB28, DB29, DB30, DB32, DB36, DB38, DS7, DS8, DS9, DS21, A2 (Move
+  to), A5, A6 (card face only), A15.
+- **Rest of Group 2 — waiting on a new Klay animation:** DB37 (no board
+  picked) and the "27" the owner named (DB27 merge dialog or DS27 reset
+  link sent, to confirm).
+- **Not pictured:** A16 needs a field-border token (owner call); A20 and
+  A23 are screen-reader only (not done yet); A24 was already fixed.
 
 ## Group 3 — owner calls (DESIGN.md has no rule yet)
 

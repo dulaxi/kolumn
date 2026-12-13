@@ -4,6 +4,7 @@ import { CheckCircle, X } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import { ONBOARDING_STEPS, shouldShowChecklist } from '../../constants/onboarding'
 import { triggerCreateBoard } from '../../utils/createBoardEvent'
+import Card from '../ui/Card'
 import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 // New-user "Get started" card (claude.ai-style): three core-loop steps with
@@ -29,7 +30,7 @@ export default function SidebarChecklist() {
 
   return (
     <div className="px-2 pb-2">
-      <div className="group relative rounded-xl border border-[var(--color-sand)] bg-[var(--surface-card)] shadow-[var(--shadow-raised)] p-3 select-none">
+      <Card variant="surface" padding="sm" className="group relative select-none">
         <button
           type="button"
           onClick={() => markOnboardingStep('dismissed')}
@@ -63,8 +64,8 @@ export default function SidebarChecklist() {
                   type="button"
                   onClick={() => !done && go(step.key)}
                   disabled={done}
-                  className={`flex w-full items-start gap-2 rounded-md px-1.5 py-1.5 text-left transition-colors ${
-                    done ? 'cursor-default' : 'hover:bg-[var(--surface-raised)]/50 cursor-pointer'
+                  className={`flex w-full items-start gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors duration-[var(--dur-hover)] ease-hover ${
+                    done ? 'cursor-default' : 'hover:bg-[var(--fill-ghost-hover)] cursor-pointer'
                   }`}
                 >
                   {done ? (
@@ -86,7 +87,7 @@ export default function SidebarChecklist() {
             )
           })}
         </ul>
-      </div>
+      </Card>
     </div>
   )
 }

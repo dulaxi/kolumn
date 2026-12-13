@@ -12,7 +12,7 @@ import ConfirmModal from '../board/ConfirmModal'
 import SidebarBoardItem from './SidebarBoardItem'
 import DynamicIcon from '../board/DynamicIcon'
 import Tooltip from '../ui/Tooltip'
-import { ROW_ICON_BTN, SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
+import { ROW_ICON_BTN, SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST } from '../../constants/buttonStyles'
 
 /**
  * WorkspaceSidebar — Claude skills/connectors style list of workspaces.
@@ -66,9 +66,10 @@ export default function WorkspaceSidebar() {
 
   return (
     <>
-    <aside className="fixed top-0 left-12 h-screen w-[280px] bg-[var(--surface-sidebar)] border-r border-0.5 border-[var(--border-default)] flex flex-col z-30 animate-slide-in-right">
+    <aside className="fixed top-0 left-12 h-screen w-[280px] bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] flex flex-col z-30 animate-slide-in-right">
       {/* Header */}
-      <div className="flex items-center gap-2 py-3 px-4">
+      {/* The sidebar's 45px bar, like the main sidebar's logo row. */}
+      <div className="flex items-center gap-2 h-bar shrink-0 px-3">
         <button
           type="button"
           onClick={() => { close(); navigate('/dashboard') }}
@@ -101,11 +102,8 @@ export default function WorkspaceSidebar() {
                 setActiveWorkspace(ws.id)
                 if (location.pathname !== '/workspace') navigate('/workspace')
               }}
-              className={`flex items-center rounded-lg text-body transition-colors duration-[var(--dur-hover)] ease-hover gap-3 px-4 py-1.5 ${
-                isActive
-                  ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
-              }`}
+              // The main sidebar's row: 32px, 8 / 4 padding, 8px gap.
+              className={`${SIDEBAR_ROW} gap-2 pl-2 pr-1 ${isActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_REST}`}
             >
               <span className="flex size-5 items-center justify-center">
                 <Cube weight="fill" className="w-4 h-4" style={{ color: resolveWorkspaceColor(ws) }} />
@@ -118,8 +116,8 @@ export default function WorkspaceSidebar() {
         {/* Empty state hint for first-time users (when no workspaces yet) */}
         {workspaceList.length === 0 && (
           <div className="px-4 py-4 text-center">
-            <p className="text-caption text-[var(--text-faint)]">No workspaces yet.</p>
-            <p className="text-caption text-[var(--text-faint)] mt-1">Create one from the header.</p>
+            <p className="text-caption text-[var(--text-secondary)]">No workspaces yet.</p>
+            <p className="text-caption text-[var(--text-secondary)] mt-1">Create one from the header.</p>
           </div>
         )}
 
@@ -130,8 +128,10 @@ export default function WorkspaceSidebar() {
             italic name + tick/cross actions on the right. */}
         {hasShared && (
           <div className="pt-4">
-            <div className="flex items-center justify-between gap-2 px-4 mb-px">
-              <span className="text-caption text-[var(--text-muted)] truncate">Shared with me</span>
+            {/* The main sidebar's section heading: 28px, 10px indent,
+                12px w520 in the section-label grey. */}
+            <div className="flex h-7 items-center justify-between gap-2 pl-2.5 pr-1 mb-px">
+              <span className="text-caption font-[520] text-[var(--text-section-label)] truncate">Shared with me</span>
             </div>
             <div className="flex flex-col gap-px">
               {/* Pending invitations — same row chrome as SidebarBoardItem

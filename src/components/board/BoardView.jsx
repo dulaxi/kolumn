@@ -279,14 +279,10 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
               </div>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setIsAddingColumn(true)}
-              className="flex items-center gap-2 w-full px-0.5 py-2 text-footnote leading-[inherit] text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
-            >
-              <Plus className="w-4 h-4" />
+            <Button variant="ghost" size="sm" onClick={() => setIsAddingColumn(true)}>
+              <Plus size={16} />
               Add section
-            </button>
+            </Button>
           )}
         </div>
       </div>

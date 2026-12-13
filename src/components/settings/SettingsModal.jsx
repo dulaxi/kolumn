@@ -136,7 +136,7 @@ export default function SettingsModal({ open, onClose, initialSection = 'general
                         aria-current={active ? 'page' : undefined}
                         className={`flex w-full cursor-pointer items-center gap-3 rounded-lg py-1 pl-2 pr-1.5 max-sm:h-8 max-sm:py-0 max-sm:w-auto max-sm:px-3 text-left text-body font-[450] transition-colors ${
                           active
-                            ? 'bg-[var(--surface-hover)] text-[var(--text-primary)]'
+                            ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                             : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
                         } ${dimmed ? 'opacity-40' : ''}`}
                       >

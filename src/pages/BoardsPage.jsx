@@ -204,7 +204,7 @@ export default function BoardsPage() {
                 onClick={() => setPanelOpen(!panelOpen)}
                 className={panelOpen ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
               >
-                <SidebarSimple size={20} className="-scale-x-100" />
+                <SidebarSimple size={20} weight={panelOpen ? 'fill' : 'regular'} className="-scale-x-100" />
               </Button>
             </Tooltip>
           )}

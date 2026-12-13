@@ -34,7 +34,7 @@ function ChecklistItem({ item, onToggle, onEdit, onDelete }) {
     <div data-row="" className="flex items-center gap-2 min-h-8 py-1 px-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] group/check">
       <button type="button" onClick={onToggle} aria-label={item.done ? 'Mark not done' : 'Mark done'} className="relative shrink-0 cursor-pointer after:absolute after:-inset-1 after:content-['']">
         {item.done
-          ? <CheckCircle weight="fill" className="text-[var(--color-lime-dark)]" />
+          ? <CheckCircle weight="fill" className="text-[var(--accent-lime-text)]" />
           : <Circle className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
       </button>
       {editing ? (

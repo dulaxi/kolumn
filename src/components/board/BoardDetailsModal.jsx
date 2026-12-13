@@ -5,6 +5,7 @@ import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
+import Field from '../ui/Field'
 import DynamicIcon from './DynamicIcon'
 import IconPicker from './IconPicker'
 import { useBoardStore } from '../../store/boardStore'
@@ -80,11 +81,9 @@ export default function BoardDetailsModal({ board, onClose }) {
           </button>
         </div>
 
-        <label htmlFor="board-name" className="mt-5 block text-body font-medium text-[var(--text-secondary)]">
-          Name
-        </label>
         {/* Same row as Create board: icon button beside the field. */}
-        <div className="mt-1.5 flex items-stretch gap-2">
+        <Field label="Name" htmlFor="board-name" className="mt-5">
+        <div className="flex items-stretch gap-2">
           <button
             type="button"
             ref={iconBtnRef}
@@ -108,6 +107,7 @@ export default function BoardDetailsModal({ board, onClose }) {
             className="flex-1"
           />
         </div>
+        </Field>
         <FieldError>{error}</FieldError>
 
         <div className={`mt-6 ${DIALOG_ACTIONS}`}>

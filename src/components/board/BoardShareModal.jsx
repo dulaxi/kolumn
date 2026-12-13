@@ -225,9 +225,9 @@ export default function BoardShareModal({ board, onClose }) {
 
         {/* Members list */}
         <div className="mt-4 max-h-64 overflow-y-auto">
-          <label className="text-body font-medium text-[var(--text-secondary)]">
+          <p className="text-body font-medium text-[var(--text-secondary)]">
             Members{members.length ? ` (${members.length})` : ''}
-          </label>
+          </p>
           <div className="space-y-1 mt-1">
             {/* First-open skeleton — only when there's truly no cached
                 data for this board. Two ghost rows keep the panel
@@ -306,9 +306,9 @@ export default function BoardShareModal({ board, onClose }) {
               shouldn't see other people's invited emails. */}
           {isOwner && invitations.length > 0 && (
             <>
-              <label className="block text-body font-medium text-[var(--text-secondary)] mt-4">
+              <p className="text-body font-medium text-[var(--text-secondary)] mt-4">
                 Pending invitations ({invitations.length})
-              </label>
+              </p>
               <div className="space-y-1 mt-1">
                 {invitations.map((inv) => (
                   <div

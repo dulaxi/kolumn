@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { CalendarDot, CheckCircle, CheckSquare, Circle, FileText } from '@phosphor-icons/react'
+import { CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, FileText } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { LABEL_OUTLINE } from '../../utils/formatting'
-import { formatDueDateLabel, dueDateOutlineClass, parseDueDate } from '../../utils/dateUtils'
+import { formatDueDateLabel, dueDateOutlineClass, dueDateStatus, parseDueDate } from '../../utils/dateUtils'
 import Avatar from '../ui/Avatar'
 import Tooltip from '../ui/Tooltip'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
@@ -195,10 +195,13 @@ export default function CardVisual({
                 e.stopPropagation()
                 if (onComplete) onComplete(card.id)
               }}
-              aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
+              // Priority is in the name too, not only the glyph's hue (audit A5).
+              aria-label={completed ? 'Mark as incomplete' : `Mark as complete, ${priority || 'medium'} priority`}
               className={`${ABOVE} shrink-0 cursor-pointer after:absolute after:-inset-[5px] after:content-['']`}
             >
-              <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--color-lime-dark)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--color-lime-dark)]' : priority === 'low' ? 'text-[var(--color-lime-dark)] hover:text-[var(--color-logo)]' : 'text-[var(--color-honey)] hover:text-[var(--color-lime-dark)]'}`} />
+              {/* Glyph hues at 3:1 or better on the card (WCAG 1.4.11, audit A5):
+                  lime and honey take their text shades, copper already passes. */}
+              <CheckCircle className={`w-[18px] h-[18px] transition-colors ${completed ? 'text-[var(--accent-lime-text)]' : priority === 'high' ? 'text-[var(--color-copper)] hover:text-[var(--accent-lime-text)]' : priority === 'low' ? 'text-[var(--accent-lime-text)] hover:text-[var(--color-logo)]' : 'text-[var(--text-warning)] hover:text-[var(--accent-lime-text)]'}`} />
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-caption text-[var(--text-secondary)] min-w-0">
@@ -253,14 +256,25 @@ export default function CardVisual({
           <div className="flex items-center gap-1">
             {(dueDateObj || dueDateLabel) && (
               <span className={CARD_CHIP}>
-                {/* The icon carries the overdue / today / later hue. */}
-                <CalendarDot size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
+                {/* The icon carries the overdue / today / later hue; overdue
+                    also gets its own glyph (a crossed calendar) and both
+                    states are in words for screen readers (audit A6). */}
+                {(() => {
+                  const status = dueDateStatus(dueDateObj)
+                  const Icon = status === 'overdue' ? CalendarX : CalendarDot
+                  return (
+                    <>
+                      <Icon size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
+                      {status && <span className="sr-only">{status === 'overdue' ? 'Overdue:' : 'Due today:'}</span>}
+                    </>
+                  )
+                })()}
                 {dueDateObj ? formatDueDateLabel(dueDateObj) : dueDateLabel}
               </span>
             )}
 
             {hasChecklist && (() => {
-              const iconHue = checkedCount === totalCount ? 'text-[var(--color-lime-dark)]' : ''
+              const iconHue = checkedCount === totalCount ? 'text-[var(--accent-lime-text)]' : ''
               return (
                 <button
                   type="button"
@@ -344,7 +358,7 @@ export default function CardVisual({
       {hasChecklist && checklistOpen && (
         <div className={`${ABOVE} -mx-1.5 -mb-1`}>
           {checklist.map((item, idx) => (
-            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-md hover:bg-[var(--fill-ghost-hover)]">
+            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-lg hover:bg-[var(--fill-ghost-hover)]">
               <button
                 type="button"
                 onClick={() => toggleCheckItem(item)}
@@ -352,7 +366,7 @@ export default function CardVisual({
                 className="shrink-0 cursor-pointer"
               >
                 {item.done
-                  ? <CheckCircle size={16} weight="fill" className="text-[var(--color-lime-dark)]" />
+                  ? <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />
                   : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors" />}
               </button>
               <span className={`text-footnote break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>

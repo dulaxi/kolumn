@@ -8,6 +8,7 @@ import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Tooltip from '../ui/Tooltip'
 import FieldError from '../ui/FieldError'
+import Field from '../ui/Field'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
@@ -128,10 +129,8 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
           </p>
 
           {/* Name */}
-          <div className="flex flex-col gap-1 mt-2">
-            <label htmlFor="cb-name" className="text-body font-medium text-[var(--text-secondary)]">
-              Name
-            </label>
+          <Field label="Name" htmlFor="cb-name" className="mt-2">
+          <div>
             {/* The icon is its own button beside the field — same 40px,
                 same fill and radius as the field it sits next to. */}
             <div className="flex items-stretch gap-2">
@@ -173,12 +172,15 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
               </FieldError>
             )}
           </div>
+          </Field>
 
           {/* Columns */}
-          <div className="flex flex-col gap-1 mt-3">
-            <label className="text-body font-medium text-[var(--text-secondary)]">
+          {/* A group of fields, not one: Field's label face on a heading
+              that names the group (a <label> here would label nothing). */}
+          <div role="group" aria-labelledby="cb-columns-label" className="flex flex-col mt-3">
+            <p id="cb-columns-label" className="mb-1.5 text-footnote font-medium text-[var(--text-primary)]">
               Columns
-            </label>
+            </p>
             <div className="flex flex-wrap gap-2">
               {columns.map((col, i) => (
                 <ColumnInput

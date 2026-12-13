@@ -5,6 +5,7 @@ import Menu from '../ui/Menu'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import FieldError from '../ui/FieldError'
+import Field from '../ui/Field'
 import ConfirmModal from './ConfirmModal'
 import { useBoardStore } from '../../store/boardStore'
 import { LABEL_COLORS, LABEL_COLORS_LIGHT, COLOR_DOT_CLASSES } from '../../constants/colors'
@@ -279,10 +280,8 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
 
         {/* Add — a permanent field, not a disclosure. Creating a label was the
             most common thing to do here and it took two clicks to reach. */}
-        <label htmlFor="new-label" className="mt-5 block text-body font-medium text-[var(--text-secondary)]">
-          Add a label
-        </label>
-        <div className="mt-1.5 flex items-center gap-2">
+        <Field label="Add a label" htmlFor="new-label" className="mt-5">
+        <div className="flex items-center gap-2">
           <Input
             id="new-label"
             value={newText}
@@ -315,6 +314,7 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
           </Menu>
           <Button size="sm" onClick={addLabel} disabled={!newText.trim()}>Add</Button>
         </div>
+        </Field>
         <FieldError>{addError}</FieldError>
 
         <p className="mt-6 text-body font-medium text-[var(--text-secondary)]">
@@ -334,15 +334,16 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
             to be a permanent checkbox for a rare case. */}
         {archived.length > 0 && (
           <div className="mt-4">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setArchivedOpen((v) => !v)}
               aria-expanded={archivedOpen}
-              className="flex items-center gap-1.5 text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="-ml-2.5"
             >
-              <CaretRight className={`w-4 h-4 transition-transform ${archivedOpen ? 'rotate-90' : ''}`} />
+              <CaretRight size={16} className={`transition-transform duration-[var(--dur-toggle)] ${archivedOpen ? 'rotate-90' : ''}`} />
               Archived ({archived.length})
-            </button>
+            </Button>
             {archivedOpen && (
               <ul className="mt-1 divide-y divide-[var(--border-subtle)]">
                 {archived.map(renderRow)}

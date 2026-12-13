@@ -11,13 +11,14 @@ import SortFilter from './filters/SortFilter'
 import ArchivedCardsPanel from './ArchivedCardsPanel'
 import BoardActivityModal from './BoardActivityModal'
 import Tooltip from '../ui/Tooltip'
+import Button from '../ui/Button'
 import Menu from '../ui/Menu'
 import SegmentedControl from '../ui/SegmentedControl'
 import ConfirmModal from './ConfirmModal'
 import { boardMenuRows } from './boardMenuRows'
 import { useSettingsStore } from '../../store/settingsStore'
 import { pinnedBoardIds } from '../../store/pins'
-import { TOOLBAR_BTN, TOOLBAR_ICON_BTN, TOOLBAR_ICON_BTN_GHOST, TOOLBAR_BTN_FILL, TOOLBAR_ICON_FILL, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { TOOLBAR_ICON_BTN_GHOST, ROW_ICON_BTN } from '../../constants/buttonStyles'
 
 const BoardShareModal = lazy(() => import('./BoardShareModal'))
 const BoardDetailsModal = lazy(() => import('./BoardDetailsModal'))
@@ -215,14 +216,18 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
 
           {isRealBoard && (
             <Tooltip content="Filter">
-              <button
-                type="button"
+              {/* The same toggle as Board details beside it: a ghost icon
+                  Button, mauve-cream and a filled glyph while on. */}
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label={activeFilterCount > 0 ? `Filter (${activeFilterCount} active)` : 'Filter'}
+                aria-pressed={showFilters}
                 onClick={() => setShowFilters(!showFilters)}
-                className={`${TOOLBAR_ICON_BTN} ${
+                className={`relative ${
                   showFilters || activeFilterCount > 0
-                    ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                    : TOOLBAR_ICON_FILL
+                    ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]'
+                    : ''
                 }`}
               >
                 <Funnel className="w-5 h-5" weight={showFilters || activeFilterCount > 0 ? 'fill' : 'regular'} />
@@ -230,7 +235,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
                   // Dot (pick B): the active-filter chips beside it say which.
                   <span aria-hidden="true" className="absolute -top-px -right-px size-2 rounded-full bg-[var(--btn-primary-bg)] shadow-[0_0_0_2px_var(--surface-page)]" />
                 )}
-              </button>
+              </Button>
             </Tooltip>
           )}
 
@@ -394,13 +399,14 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
               read-only Members modal. Same modal; isOwner drives the
               difference. */}
           {isRealBoard && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => setShowShareModal(true)}
-              className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL} ml-2 max-sm:ml-1 max-sm:bg-transparent max-sm:border max-sm:border-[var(--border-default)]`}
+              className="ml-2 max-sm:ml-1 max-sm:bg-transparent max-sm:border max-sm:border-[var(--border-default)]"
             >
               {isOwner ? 'Share' : 'Members'}
-            </button>
+            </Button>
           )}
 
 

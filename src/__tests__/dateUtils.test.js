@@ -106,3 +106,14 @@ describe('dueDay', () => {
     expect(dueDay('')).toBeNull()
   })
 })
+
+describe('dueDateStatus (audit A6: the due state in words)', () => {
+  test('says overdue, today, or nothing', async () => {
+    const { dueDateStatus } = await import('../utils/dateUtils')
+    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d }
+    expect(dueDateStatus(day(-2))).toBe('overdue')
+    expect(dueDateStatus(day(0))).toBe('today')
+    expect(dueDateStatus(day(3))).toBeNull()
+    expect(dueDateStatus(null)).toBeNull()
+  })
+})

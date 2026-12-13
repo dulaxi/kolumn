@@ -672,6 +672,11 @@ Anything else is drift.
     structure).
   - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
+  - The sidebar's **Get started** card is a flat `Card surface` (no shadow:
+    it sits in the sidebar, it doesn't float); its rows hover to
+    `--fill-ghost-hover` at 8px corners (owner, 2026-12-12, audit DB29).
+  - The **Workspaces** sub-sidebar matches the main sidebar: a 45px
+    `h-bar` header and `SIDEBAR_ROW` rows (audit DB32, 2026-12-12).
   - Menus: 14px radius, 6px padding, 28px rows at px-10 w450, hairline
     dividers inset 10px. Account menu is 272px, headed by the email alone,
     with Sign out after a divider (not red — signing out loses nothing).
@@ -679,6 +684,9 @@ Anything else is drift.
     grouped (boards answer from the first keystroke and list as recents
     when empty, cards from 2 characters); 36px rows; key-hint footer.
     Refined 2026-12-08 (round 2, below).
+    The selected result is mauve-cream; rows and scope tabs hover to
+    `--fill-ghost-hover` (owner, 2026-12-12, audit DS9; were mauve-wash /
+    `--surface-raised`).
   - **Icon picker** (`IconPicker`, claude.ai's project icon picker,
     measured 2026-12-08): a 288px popover pinned under the button that
     opened it (callers pass `anchorRef`; it slides up to stay on screen),
@@ -702,6 +710,9 @@ Anything else is drift.
     light in real Inter; were 22.5 / w550), `Input variant="filled"` (28px, `--fill-field` fill, no
     border until focus). Its shell and rows were redone 2026-12-08 (round 2,
     below) — claude.ai had changed.
+    The current nav row is mauve-cream and rows hover to
+    `--fill-ghost-hover`, like every other "you are here" row (owner,
+    2026-12-12, audit DS9; was the legacy `--surface-hover` grey).
 - **Phones and tablets** (decided 2026-12-07, `/sandbox/mobile-match`, all B
   — claude.ai measured at 375 touch, 700, 767, 768):
   - **The sidebar docks from 701px** (`DOCKED_QUERY`, `useIsDesktop`), so a

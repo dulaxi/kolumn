@@ -206,7 +206,7 @@ export default function AppLayout() {
         {/* Shown on phones too — the 48px phone bar carries no title. */}
         {!['/dashboard', '/workspace', '/boards', '/build', '/chat', '/projects'].includes(basePath) && (
           <div className="shrink-0 px-4 sm:px-8 w-full max-w-5xl mx-auto">
-            <header className="flex items-end h-9 md:h-9 shrink-0 mb-6">
+            <header className="flex items-end h-9 shrink-0 mb-6">
               <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
                 <span className="truncate">{title}</span>
               </h1>

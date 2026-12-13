@@ -201,7 +201,7 @@ export default function SearchDialog({ open, onClose }) {
               className={`h-7 px-2.5 rounded-lg text-body font-[450] cursor-pointer transition-colors ${
                 scope === value
                   ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+                  : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
               }`}
             >
               {label}
@@ -278,8 +278,8 @@ function ResultRow({ id, selected, onClick, icon, meta, children }) {
       onClick={onClick}
       className={`w-full h-9 text-left px-3 rounded-lg flex items-center gap-3 cursor-pointer text-body ${
         selected
-          ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
-          : 'text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+          ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
+          : 'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
       }`}
     >
       {/* Ink at 20px like claude.ai's rows (and DESIGN.md §5: never a muted icon). */}

@@ -88,6 +88,18 @@ export function dueDateOutlineClass(date) {
   if (!date) return 'text-[var(--text-muted)] border-[var(--ink-soft)]/20'
   const d = typeof date === 'string' ? parseDueDate(date) : date
   if (isYesterday(d) || (isPast(d) && !isToday(d))) return 'text-[var(--color-copper)] border-[var(--color-copper)]/30'
-  if (isToday(d)) return 'text-[var(--color-honey)] border-[var(--color-honey)]/30'
-  return 'text-[var(--color-lime-dark)] border-[var(--color-lime-dark)]/30'
+  // Today and later take honey's and lime's text shades: the base hues are
+  // ~2.2:1 on white, under the 3:1 an icon needs (audit A15).
+  if (isToday(d)) return 'text-[var(--text-warning)] border-[var(--text-warning)]/30'
+  return 'text-[var(--accent-lime-text)] border-[var(--accent-lime-text)]/30'
+}
+
+// The due state in words, for what the icon's hue says (audit A6, WCAG
+// 1.4.1): 'overdue', 'today' or null. Same days as dueDateOutlineClass.
+export function dueDateStatus(date) {
+  if (!date) return null
+  const d = typeof date === 'string' ? parseDueDate(date) : date
+  if (isYesterday(d) || (isPast(d) && !isToday(d))) return 'overdue'
+  if (isToday(d)) return 'today'
+  return null
 }

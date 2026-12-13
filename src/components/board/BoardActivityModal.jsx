@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { format, isToday, isYesterday, parseISO } from 'date-fns'
 import { Archive, ArrowCounterClockwise, ArrowsLeftRight, CalendarDot, CheckCircle, CheckSquare, Copy, FileText, Flag, ListChecks, Paperclip, PencilSimple, Plus, Tag, Trash, User, X } from '@phosphor-icons/react'
 import Modal from '../ui/Modal'
+import Button from '../ui/Button'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE } from '../../constants/activity'
@@ -150,19 +151,18 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
             A2, 2026-12-09). */}
         <div className="flex items-center gap-1 flex-wrap mt-3 mb-2">
           {ACTIVITY_GROUPS.map((g) => (
-            <button
+            <Button
               key={g.key}
-              type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => toggleGroup(g.key)}
               aria-pressed={activeGroups.has(g.key)}
-              className={`h-7 px-2.5 rounded-lg text-body font-[450] text-[var(--text-primary)] transition-colors cursor-pointer ${
-                activeGroups.has(g.key)
-                  ? 'bg-[var(--color-mauve-cream)]'
-                  : 'bg-[var(--fill-secondary)] hover:bg-[var(--fill-secondary-hover)]'
-              }`}
+              className={activeGroups.has(g.key)
+                ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)] active:bg-[var(--color-mauve-cream)]'
+                : undefined}
             >
               {g.label}
-            </button>
+            </Button>
           ))}
         </div>
 

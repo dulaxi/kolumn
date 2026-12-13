@@ -21,8 +21,8 @@ export default function FreePlanPill() {
   if (tier !== 'free' || !isDesktop || !slot?.node || dismissed) return null
 
   return createPortal(
-    <div className="absolute inset-x-0 top-0 h-12 flex items-center justify-center pointer-events-none">
-      <div className="pointer-events-auto inline-flex items-center gap-1.5 h-8 pl-2 pr-1.5 rounded-lg bg-[var(--surface-raised)] font-mono text-caption text-[var(--text-secondary)] select-none">
+    <div className="absolute inset-x-0 top-0 h-bar flex items-center justify-center pointer-events-none">
+      <div className="pointer-events-auto inline-flex items-center gap-1.5 h-control pl-2 pr-1.5 rounded-lg bg-[var(--surface-raised)] font-mono text-caption text-[var(--text-secondary)] select-none">
         Free plan
         <span aria-hidden="true" className="w-[3px] h-[3px] rounded-full bg-[var(--ink-soft)] opacity-40 mt-0.5" />
         <Link
