@@ -514,10 +514,11 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     with a 20px avatar in their picked colour (hash colour otherwise).
     Never an overlapping, ringed avatar stack.
   - *A part that fails keeps the page's shape* (`InlineErrorBoundary`):
-    the default is the persistent tier, `InlineNotice variant="error"
-    align="center"` — full width, the icon, "Header didn't load." and a
-    secondary sm "Try again" centred together inside it (owner,
-    2026-12-13, audit DS32; was a muted text-only line). A surface
+    the default is the persistent tier, `InlineNotice variant="error"`,
+    full width: the icon and "Header didn't load." on the left, a
+    secondary sm "Try again" on the right, all vertically centred on the
+    button (`items-center`; owner, 2026-12-13, audit DS32; was a muted
+    text-only line). A surface
     can pass its own `fallback`: the sidebar guards the workspace
     switcher (steps aside) and the board lists ("Your boards didn't
     load." on the row-icon column, x16) separately, so Search, Chats and
@@ -1375,7 +1376,7 @@ and destructive receipts, `--text-warning` for warnings and time, plain
 | Tier | Component | Look |
 |---|---|---|
 | Transient | `showToast.*` (`src/utils/toast.js`) | `--surface-popover` card, 1px `--border-default`, `--shadow-overlay`, 12px radius, 14px sans, 420px, top-centre. Pick the most specific intent (`delete` not `error`) — it picks the icon and its hue. Never roll your own. |
-| Persistent | `InlineNotice` | No fill: 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. `align="center"` keeps it full width with icon, message and action centred together (a part that failed to load, audit DS32). |
+| Persistent | `InlineNotice` | No fill: 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. |
 | Field | `FieldError` + `Input error` | The input's border turns `--text-danger` and **stays red while focused**, with the red `--focus-halo-danger` (no blue focus border on an invalid field). Under it, a 13px sans line in `--text-danger`, no icon. claude.ai shows the ring only; we keep the line so the reason is readable. When an `Input` turns invalid, and on every submit of its form that leaves it invalid, it shakes ±4px once (`.animate-shake`, `--dur-shake` 300ms; pick 12). |
 
 **Retired 2026-12-09:** the saturated toast fills (lime / copper / red /

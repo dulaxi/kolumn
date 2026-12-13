@@ -29,9 +29,6 @@ const DEFAULT_ICONS = {
  * <InlineNotice variant="error" onDismiss={() => setError(null)}>
  *   Something went wrong.
  * </InlineNotice>
- *
- * align="center" keeps the box full width but groups icon, message and
- * action in its middle (a part of the page that failed to load, audit DS32).
  */
 export default function InlineNotice({
   variant = 'info',
@@ -39,10 +36,8 @@ export default function InlineNotice({
   action,
   onDismiss,
   children,
-  align = 'start',
   className = '',
 }) {
-  const centred = align === 'center'
   const DefaultIcon = DEFAULT_ICONS[variant] || Info
   const iconNode = icon === false ? null : icon ?? <DefaultIcon size={16} />
   const isAlert = variant === 'error' || variant === 'danger'
@@ -53,7 +48,6 @@ export default function InlineNotice({
       data-variant={variant}
       className={cn(
         'rounded-xl border border-[var(--border-default)] px-3 py-2.5 text-body text-[var(--text-secondary)] flex items-start gap-2.5',
-        centred && 'justify-center items-center',
         className,
       )}
     >
@@ -63,7 +57,7 @@ export default function InlineNotice({
           {iconNode}
         </span>
       )}
-      <span className={cn('whitespace-pre-wrap break-words', centred ? 'min-w-0' : 'flex-1')}>{children}</span>
+      <span className="flex-1 whitespace-pre-wrap break-words">{children}</span>
       {action}
       {onDismiss && (
         <button

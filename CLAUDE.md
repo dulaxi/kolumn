@@ -242,7 +242,7 @@ rules they encoded live on in this file and the components themselves.)
 | `Skeleton` | `variant` (block/line/circle/pill), `tone` (default/ai), `width`, `height`. |
 | `SegmentedControl` | `options` (`[{value, label?, icon?, ariaLabel?}]`), `value`, `onChange`, `ariaLabel`. Radiogroup semantics, sliding thumb. |
 | `EmptyState` / `NotFoundState` / `Calendar` / `FilterPill` / `Spinner` | Empty and not-found screens, month picker, dropdown trigger, route loading. |
-| `InlineNotice` | The persistent tier of the feedback grammar (claude.ai's banner): no fill, 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. `variant` (info/error/warn/danger/success), `icon` (node or `false`), `action` (node, e.g. Retry), `onDismiss`, `align` (start / center — full width, contents centred). Errors/danger get `role="alert"`. |
+| `InlineNotice` | The persistent tier of the feedback grammar (claude.ai's banner): no fill, 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. `variant` (info/error/warn/danger/success), `icon` (node or `false`), `action` (node, e.g. Retry), `onDismiss`. Errors/danger get `role="alert"`. |
 | `FieldError`   | Field tier: one input's validation line, 13px sans in `--text-danger`, no icon; pairs with `Input error` (whose red border survives focus). Self-guards on falsy children. |
 | `Textarea` | `variant` (default / filled — Input's 14px `--fill-field` field / bare — inline editors), `error`, `autoGrow`. forwardRef. |
 | `Select` | `value`, `onValueChange`, `options` (`[{value,label}]`), `placeholder`, `disabled`. Filled-Input trigger + `Menu` list; select-only combobox keyboard (Enter/Space/arrows/Home/End, Escape closes the list only). |

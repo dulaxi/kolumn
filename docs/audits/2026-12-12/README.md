@@ -80,7 +80,7 @@ A (label squares kept), DB21 A (notification rows kept), DB22 C (grey check
 + "High" chip), DS11 B rows / A empty line, DS12 B (Settings' semibold
 heading), DS13 B (New workspace with +), DS15 B (remove member asks
 first), DS22 B (tile hovers darker), DS28 B (neutral discs), DS32 B with
-contents centred (`InlineNotice align="center"`), DS33 B (28px pills),
+its contents vertically centred, DS33 B (28px pills),
 DS36 A (Klay stays on Billing), A14 C (real words to `--text-secondary`),
 A17 / A9 A (no ring; caret), W3 B (goal optional). DB40: the dead
 AppLayout title row is deleted (no route showed it). The Attach button

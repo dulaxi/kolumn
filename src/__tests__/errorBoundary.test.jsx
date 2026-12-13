@@ -71,7 +71,9 @@ describe('InlineErrorBoundary', () => {
     expect(screen.getByText('Recovered')).toBeInTheDocument()
   })
 
-  test('default fallback is a quiet line, not a coloured notice', () => {
+  // Audit DS32 (owner, 2026-12-13): the outlined InlineNotice, full width,
+  // its message vertically centred on the Retry button.
+  test('default fallback is a full-width notice, vertically centred, not a coloured one', () => {
     const Boom = () => { throw new Error('boom') }
     render(
       <InlineErrorBoundary name="comments">
@@ -80,6 +82,8 @@ describe('InlineErrorBoundary', () => {
     )
     const alert = screen.getByRole('alert')
     expect(alert.className).not.toMatch(/copper|wash/)
+    expect(alert).toHaveClass('items-center')
+    expect(alert).not.toHaveClass('justify-center')
     expect(alert).toHaveTextContent("Comments didn't load.")
     expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
   })
