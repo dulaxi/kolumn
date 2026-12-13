@@ -5,12 +5,13 @@ import { showToast } from '../../../utils/toast'
 import { supabase } from '../../../lib/supabase'
 import { useAuthStore } from '../../authStore'
 import { useNotificationStore } from '../../notificationStore'
-import { addRecurrenceInterval } from '../../../utils/dateUtils'
+import { addRecurrenceInterval, localToday, parseDueDate } from '../../../utils/dateUtils'
 import { createRateLimiter, sanitizeTitle, sanitizeDescription } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { cardInsertSchema } from '../../../utils/schemas'
-import { _inFlightCards, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
+import { _inFlightCards, _dragEchoes, _pendingDeletes, nextPosition, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
 import { buildLastMove } from '../../../lib/moveGhosts'
+import { waitForRealCardId } from '../waitForRealCardId'
 
 const cardCreateLimiter = createRateLimiter(10, 10000)   // 10 cards per 10s
 
@@ -20,6 +21,27 @@ const cardCreateLimiter = createRateLimiter(10, 10000)   // 10 cards per 10s
 function bumpArchivedCount(counts, boardId, delta) {
   if (!counts || !(boardId in counts)) return counts
   return { ...counts, [boardId]: Math.max(0, (counts[boardId] || 0) + delta) }
+}
+
+const sameValue = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
+
+// Fields a user can change on a temp card before its insert returns (an edit,
+// an icon, a drag). updateCard skips the DB for temp ids, so the swap carries
+// these onto the real card and writes them.
+const LATE_EDIT_KEYS = [
+  'title', 'description', 'assignee_name', 'assignees', 'assignee_refs', 'priority', 'due_date',
+  'checklist', 'icon', 'completed', 'column_id', 'position',
+  'recurrence_interval', 'recurrence_unit', 'recurrence_next_due',
+]
+
+// Those edits as an updateCard payload (assignees go by refs when there are
+// any, else by name).
+function lateEditUpdates(late) {
+  const { assignee_name: _name, assignees, assignee_refs: refs, ...rest } = late
+  const out = { ...rest }
+  if (refs?.length) out.assigneeRefs = refs
+  else if (assignees !== undefined || refs !== undefined) out.assignees = assignees ?? []
+  return out
 }
 
 export const createCardsSlice = (set, get) => ({
@@ -43,7 +65,7 @@ export const createCardsSlice = (set, get) => ({
     // Calculate positions
     const columnCards = Object.values(state.cards)
       .filter((c) => c.column_id === columnId)
-    const position = columnCards.length
+    const position = nextPosition(columnCards)
 
     // Optimistic local task numbers (best-guess, server reconciles)
     const localGlobalNumber = Object.values(state.cards).reduce((max, c) => Math.max(max, c.global_task_number || 0), 0) + 1
@@ -146,20 +168,20 @@ export const createCardsSlice = (set, get) => ({
         const realCard = cardRes.data
         capture('card_created', { board_id: boardId })
 
-        // Swap temp card with real card; also apply any edits user made to the temp card
+        // Swap temp card with real card; also apply any edits user made to the
+        // temp card while the insert was in flight (collected in `late`, and
+        // written below — updateCard never sent them for the temp id).
+        const late = {}
         set((s) => {
           const tempCurrent = s.cards[tempId]
           const merged = { ...realCard }
-          // Preserve user edits made while insert was in flight
-          if (tempCurrent && tempCurrent.updated_at !== optimisticCard.updated_at) {
-            if (tempCurrent.title !== optimisticCard.title) merged.title = tempCurrent.title
-            if (tempCurrent.description !== optimisticCard.description) merged.description = tempCurrent.description
-            if (tempCurrent.assignee_name !== optimisticCard.assignee_name) merged.assignee_name = tempCurrent.assignee_name
-            if (JSON.stringify(tempCurrent.assignees) !== JSON.stringify(optimisticCard.assignees)) merged.assignees = tempCurrent.assignees
-            if (JSON.stringify(tempCurrent.assignee_refs || []) !== JSON.stringify(optimisticCard.assignee_refs || [])) merged.assignee_refs = tempCurrent.assignee_refs
-            if (tempCurrent.priority !== optimisticCard.priority) merged.priority = tempCurrent.priority
-            if (tempCurrent.due_date !== optimisticCard.due_date) merged.due_date = tempCurrent.due_date
-            if (JSON.stringify(tempCurrent.checklist) !== JSON.stringify(optimisticCard.checklist)) merged.checklist = tempCurrent.checklist
+          if (tempCurrent) {
+            for (const key of LATE_EDIT_KEYS) {
+              if (!sameValue(tempCurrent[key], optimisticCard[key])) {
+                merged[key] = tempCurrent[key]
+                late[key] = tempCurrent[key]
+              }
+            }
           }
           const { [tempId]: _, ...restCards } = s.cards
           // Move optimistic labels from the temp key to the real id
@@ -171,6 +193,8 @@ export const createCardsSlice = (set, get) => ({
             ...(tempLabels ? { cardLabels: { ...restCardLabels, [realCard.id]: tempLabels } } : null),
           }
         })
+
+        if (Object.keys(late).length) get().updateCard(realCard.id, lateEditUpdates(late))
 
         // Persist the label attachments now that the real id exists.
         if (labelIds.length) {
@@ -271,12 +295,18 @@ export const createCardsSlice = (set, get) => ({
     if ('recurrence_unit' in updates) dbUpdates.recurrence_unit = updates.recurrence_unit
     if ('recurrence_next_due' in updates) dbUpdates.recurrence_next_due = updates.recurrence_next_due
 
-    // Optimistic update
+    // A card that's gone (a realtime DELETE landed before a pending autosave,
+    // inline persist or checklist toggle) stays gone: spreading the update
+    // into nothing would render a ghost card with no id, board or column.
     const prevCard = get().cards[cardId]
+    if (!prevCard) return
+    const stamp = new Date().toISOString()
+
+    // Optimistic update
     set((state) => ({
       cards: {
         ...state.cards,
-        [cardId]: { ...state.cards[cardId], ...dbUpdates, updated_at: new Date().toISOString() },
+        [cardId]: { ...state.cards[cardId], ...dbUpdates, updated_at: stamp },
       },
     }))
 
@@ -289,12 +319,23 @@ export const createCardsSlice = (set, get) => ({
     _inFlightCards.delete(cardId)
     if (error) {
       logError('Failed to update card:', error)
-      // Rollback optimistic update
-      if (prevCard) {
-        set((state) => ({
-          cards: { ...state.cards, [cardId]: prevCard },
-        }))
-      }
+      // Roll back only the fields this call wrote, and only where they still
+      // hold its value: a later edit to another field (or the same one) that
+      // succeeded must not be undone with them.
+      set((state) => {
+        const current = state.cards[cardId]
+        if (!current) return {}
+        const restored = { ...current }
+        let changed = false
+        for (const key in dbUpdates) {
+          if (sameValue(current[key], dbUpdates[key])) {
+            restored[key] = prevCard[key]
+            changed = true
+          }
+        }
+        if (current.updated_at === stamp) restored.updated_at = prevCard.updated_at
+        return changed ? { cards: { ...state.cards, [cardId]: restored } } : {}
+      })
       showToast.error('Failed to save changes')
     } else if (prevCard) {
       // Log meaningful field changes (skip position-only updates)
@@ -391,9 +432,10 @@ export const createCardsSlice = (set, get) => ({
       const { error } = await supabase.from('cards').update({ completed: newCompleted }).eq('id', cardId)
       if (error) {
         logError('Failed to toggle card completion:', error)
-        set((state) => ({
-          cards: { ...state.cards, [cardId]: card },
-        }))
+        // Undo just the toggle, leaving any other edit made meanwhile.
+        set((state) => (state.cards[cardId]?.completed === newCompleted
+          ? { cards: { ...state.cards, [cardId]: { ...state.cards[cardId], completed: card.completed } } }
+          : {}))
         showToast.error('Failed to update task')
         return
       }
@@ -410,46 +452,73 @@ export const createCardsSlice = (set, get) => ({
   // `silent`: drop an untouched new-task draft — no undo toast, no
   // "deleted" activity entry, since nothing the user made is lost.
   deleteCard: async (cardId, { silent = false } = {}) => {
+    // addCard hands out a temp id (quick-add's Undo, the inline editor's
+    // Discard keep it). Once the insert lands the card lives under its real
+    // id; while it is still in flight, hide the draft now and delete the real
+    // row when the swap maps it. A temp id never reaches the DB.
+    if (typeof cardId === 'string' && cardId.startsWith('temp-')) {
+      const mapped = get()._tempIdMap?.[cardId]
+      if (mapped) {
+        cardId = mapped
+      } else {
+        if (!get().cards[cardId]) return
+        set((state) => {
+          const { [cardId]: _, ...restCards } = state.cards
+          return { cards: restCards }
+        })
+        const realId = await waitForRealCardId(cardId, { untilMapped: true })
+        if (!realId) return
+        cardId = realId
+      }
+    }
+
     const prevCard = get().cards[cardId]
     if (!prevCard) return
 
-    // Optimistic remove from UI
-    set((state) => {
-      const { [cardId]: _, ...restCards } = state.cards
-      return { cards: restCards }
-    })
+    // Until the delete settles (undo window, DB delete), realtime echoes for
+    // this card are ignored so one can't bring it back.
+    _pendingDeletes.add(cardId)
+    try {
+      // Optimistic remove from UI
+      set((state) => {
+        const { [cardId]: _, ...restCards } = state.cards
+        return { cards: restCards }
+      })
 
-    const shouldDelete = silent ? true : await undoableDelete('Task deleted — undo?')
+      const shouldDelete = silent ? true : await undoableDelete('Task deleted — undo?')
 
-    if (shouldDelete) {
-      // Clean up storage files BEFORE cascade deletes card_attachments rows
-      const { data: attachments } = await supabase
-        .from('card_attachments')
-        .select('storage_path')
-        .eq('card_id', cardId)
-      if (attachments?.length) {
-        const paths = attachments.map((a) => a.storage_path)
-        supabase.storage.from('attachments').remove(paths).catch(() => {})
-      }
+      if (shouldDelete) {
+        // Clean up storage files BEFORE cascade deletes card_attachments rows
+        const { data: attachments } = await supabase
+          .from('card_attachments')
+          .select('storage_path')
+          .eq('card_id', cardId)
+        if (attachments?.length) {
+          const paths = attachments.map((a) => a.storage_path)
+          supabase.storage.from('attachments').remove(paths).catch(() => {})
+        }
 
-      const { error } = await supabase.from('cards').delete().eq('id', cardId)
-      if (error) {
-        set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
-        showToast.error('Failed to delete task')
-      } else if (!silent) {
-        logActivity(null, 'deleted', null,
-          { card_title: prevCard.title, card_icon: prevCard.icon || null },
-          prevCard.board_id)
-      }
-    } else {
-      // Verify card still exists in DB before restoring (prevents ghost cards after concurrent remote delete)
-      const { data: exists } = await supabase.from('cards').select('id').eq('id', cardId).maybeSingle()
-      if (exists) {
-        set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
-        showToast.restore('Task restored')
+        const { error } = await supabase.from('cards').delete().eq('id', cardId)
+        if (error) {
+          set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
+          showToast.error('Failed to delete task')
+        } else if (!silent) {
+          logActivity(null, 'deleted', null,
+            { card_title: prevCard.title, card_icon: prevCard.icon || null },
+            prevCard.board_id)
+        }
       } else {
-        showToast.warn('Task was already deleted')
+        // Verify card still exists in DB before restoring (prevents ghost cards after concurrent remote delete)
+        const { data: exists } = await supabase.from('cards').select('id').eq('id', cardId).maybeSingle()
+        if (exists) {
+          set((state) => ({ cards: { ...state.cards, [cardId]: prevCard } }))
+          showToast.restore('Task restored')
+        } else {
+          showToast.warn('Task was already deleted')
+        }
       }
+    } finally {
+      _pendingDeletes.delete(cardId)
     }
   },
 
@@ -505,11 +574,13 @@ export const createCardsSlice = (set, get) => ({
   // ============================================================
   setDragging: (isDragging) => set({ _isDragging: isDragging }),
 
+  // Indices are into a column's ACTIVE cards (what useBoardDnd sees):
+  // archived cards loaded for the Archived view stay out of both lists.
   moveCardLocal: (boardId, fromColumnId, toColumnId, fromIndex, toIndex) => {
     const state = get()
 
     const fromCards = Object.values(state.cards)
-      .filter((c) => c.column_id === fromColumnId)
+      .filter((c) => c.column_id === fromColumnId && !c.archived)
       .sort((a, b) => a.position - b.position)
 
     const movedCard = fromCards[fromIndex]
@@ -530,7 +601,7 @@ export const createCardsSlice = (set, get) => ({
       }
     } else {
       const toCards = Object.values(state.cards)
-        .filter((c) => c.column_id === toColumnId)
+        .filter((c) => c.column_id === toColumnId && !c.archived)
         .sort((a, b) => a.position - b.position)
 
       const newFromCards = fromCards.filter((c) => c.id !== movedCard.id)
@@ -551,15 +622,40 @@ export const createCardsSlice = (set, get) => ({
     }
   },
 
-  // Persist the current card positions to Supabase after drag ends
-  persistCardPositions: async (cardIds, { movedCrossColumn = false } = {}) => {
+  // Put cards back where a snapshot ({ [id]: { column_id, position,
+  // completed } }) had them — a drag cancelled with Esc after drag-over had
+  // already moved them locally. Nothing was persisted, so nothing is written.
+  restoreCardPlacements: (snapshot) => {
+    set((s) => {
+      const cards = { ...s.cards }
+      let changed = false
+      for (const id in snapshot) {
+        const card = cards[id]
+        const was = snapshot[id]
+        if (!card) continue
+        if (card.column_id !== was.column_id || card.position !== was.position || card.completed !== was.completed) {
+          cards[id] = { ...card, ...was }
+          changed = true
+        }
+      }
+      return changed ? { cards } : {}
+    })
+  },
+
+  // Persist the current card positions to Supabase after drag ends.
+  // Only placement is written for the cards a drag shifted; `completed` only
+  // for the dragged card itself (a cross-column move reopens it). Writing
+  // every card's local `completed` would undo a collaborator's change whose
+  // echo was dropped mid-drag.
+  persistCardPositions: async (cardIds, { movedCrossColumn = false, movedCardId = null } = {}) => {
     // Capture all positions upfront from a single state snapshot
     const state = get()
     const writes = cardIds
       .map((cardId) => {
         const card = state.cards[cardId]
         if (!card) return null
-        const w = { id: cardId, column_id: card.column_id, position: card.position, completed: card.completed }
+        const w = { id: cardId, column_id: card.column_id, position: card.position }
+        if (cardId === movedCardId) w.completed = card.completed
         // Persist last_move in the SAME write as the position, so cross-column
         // moves don't fire a second, position-less last_move write whose realtime
         // echo carries the pre-move (stale) position — the "cards jump/shift
@@ -588,10 +684,12 @@ export const createCardsSlice = (set, get) => ({
       const anyFailed = results.some((ok) => !ok)
       if (anyFailed) showToast.error('Some card moves failed to save — resyncing')
 
-      // Refetch cards after cross-column moves to recover any realtime updates
-      // that were silently dropped while _isDragging was true
+      // Refetch cards after cross-column moves, or any drag that dropped a
+      // realtime echo while _isDragging was true, to recover those updates.
+      const droppedEchoes = _dragEchoes.dropped
+      _dragEchoes.dropped = false
       const boardId = state.activeBoardId
-      if ((movedCrossColumn || anyFailed) && boardId && boardId !== '__all__') {
+      if ((movedCrossColumn || anyFailed || droppedEchoes) && boardId && boardId !== '__all__') {
         // Active cards only — archived cards for this board load on demand and
         // must NOT be pruned by this reconciliation (they're absent from `data`).
         const { data } = await supabase.from('cards').select('*').eq('board_id', boardId).eq('archived', false)
@@ -669,7 +767,7 @@ export const createCardsSlice = (set, get) => ({
   // RECURRING TASKS
   // ============================================================
   spawnRecurringTasks: async () => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = localToday()
 
     const { data: dueTasks, error } = await supabase
       .from('cards')
@@ -680,13 +778,35 @@ export const createCardsSlice = (set, get) => ({
 
     if (error || !dueTasks?.length) return
 
+    const clearRecurrence = { recurrence_interval: null, recurrence_unit: null, recurrence_next_due: null }
     for (const task of dueTasks) {
+      // Claim the original first: clear its recurrence only while it is still
+      // set. Another tab running this at the same moment finds it cleared and
+      // spawns nothing, so one recurrence makes one card.
+      const { data: claimed, error: claimError } = await supabase.from('cards')
+        .update(clearRecurrence)
+        .eq('id', task.id)
+        .not('recurrence_next_due', 'is', null)
+        .select('id')
+      if (claimError || !claimed?.length) continue
+
       const newDueDate = task.recurrence_next_due + 'T23:59:59'
+      // parseDueDate reads the date-only string as a LOCAL day; new Date()
+      // read it as UTC midnight, so west of UTC each cycle drifted a day early.
       const nextDue = addRecurrenceInterval(
-        new Date(task.recurrence_next_due),
+        parseDueDate(task.recurrence_next_due),
         task.recurrence_interval,
         task.recurrence_unit
       )
+
+      // The end of the column, not the original's own position.
+      const { data: lastRow } = await supabase.from('cards')
+        .select('position')
+        .eq('column_id', task.column_id)
+        .order('position', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      const position = (Number.isFinite(lastRow?.position) ? lastRow.position : -1) + 1
 
       // Derive proper task numbers (same as addCard)
       const state = get()
@@ -707,7 +827,7 @@ export const createCardsSlice = (set, get) => ({
       const newCard = {
         board_id: task.board_id,
         column_id: task.column_id,
-        position: task.position,
+        position,
         task_number: taskNumber,
         global_task_number: globalNumber,
         title: task.title,
@@ -726,6 +846,12 @@ export const createCardsSlice = (set, get) => ({
       const { data: created, error: insertError } = await supabase.from('cards').insert(newCard).select().single()
       if (insertError) {
         logError('Failed to spawn recurring task:', insertError)
+        // Give the original its recurrence back so a later run tries again.
+        await supabase.from('cards').update({
+          recurrence_interval: task.recurrence_interval,
+          recurrence_unit: task.recurrence_unit,
+          recurrence_next_due: task.recurrence_next_due,
+        }).eq('id', task.id)
         continue
       }
 
@@ -740,14 +866,8 @@ export const createCardsSlice = (set, get) => ({
         }))
       }
 
-      // Clear recurrence on the completed original
-      await supabase.from('cards').update({
-        recurrence_interval: null,
-        recurrence_unit: null,
-        recurrence_next_due: null,
-      }).eq('id', task.id)
-
-      set((state) => ({
+      // The original's recurrence was cleared by the claim above.
+      set((state) => (!state.cards[task.id] ? {} : {
         cards: {
           ...state.cards,
           [task.id]: {

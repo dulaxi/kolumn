@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase'
 import { hasLocalData, migrateLocalData } from '../lib/migrateLocalData'
 import { trySeedOnboardingBoard } from '../lib/seedOnboardingBoard'
 import { showToast } from '../utils/toast'
+import { dueDay, localToday } from '../utils/dateUtils'
 
 /**
  * Wires up everything that depends on the signed-in user:
@@ -84,7 +85,7 @@ export function useAppData() {
 
       const profile = useAuthStore.getState().profile
       const displayName = profile?.display_name || ''
-      const todayStr = new Date().toISOString().split('T')[0]
+      const todayStr = localToday()
 
       // Targeted query instead of scanning every card — the scoped boot only
       // loads the active board, so ask the DB directly for incomplete cards
@@ -107,7 +108,7 @@ export function useAppData() {
             : (card.assignee_name ? [card.assignee_name] : [])
           if (!names.includes(displayName)) return
         }
-        const dueDateStr = card.due_date.split('T')[0]
+        const dueDateStr = dueDay(card.due_date)
         if (dueDateStr < todayStr) overdue++
         else if (dueDateStr === todayStr) dueToday++
       })

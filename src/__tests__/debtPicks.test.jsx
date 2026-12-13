@@ -42,14 +42,13 @@ describe('design-debt owner picks', () => {
       // SIDEBAR_ROW: SidebarNav, SidebarBoardItem and SidebarProjectItem's row.
       'constants/buttonStyles.js',
       'components/layout/WorkspaceDropdown.jsx',
-      'components/layout/WorkspaceSidebar.jsx',
       'components/board/IconPicker.jsx',
     ]) {
       const s = src(f)
       expect(s, f).toContain('transition-colors duration-[var(--dur-hover)] ease-hover')
       expect(s, f).not.toContain('--dur-hover-mid')
     }
-    for (const f of ['components/layout/SidebarBoardItem.jsx', 'components/layout/SidebarNav.jsx', 'components/layout/SidebarProjectItem.jsx']) {
+    for (const f of ['components/layout/SidebarBoardItem.jsx', 'components/layout/SidebarNav.jsx', 'components/layout/SidebarProjectItem.jsx', 'components/layout/WorkspaceSidebar.jsx']) {
       expect(src(f), f).toContain('SIDEBAR_ROW')
     }
     expect(css).not.toContain('--dur-hover-mid')

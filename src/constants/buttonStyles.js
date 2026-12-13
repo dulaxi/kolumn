@@ -36,7 +36,7 @@ export const TOOLBAR_ICON_BTN_GHOST =
 // Primary (ink/black) fill — same shape as TOOLBAR_BTN, inverted colours. For
 // the New chat / New build CTAs so they share the toolbar button behaviour.
 export const TOOLBAR_BTN_FILL_PRIMARY =
-  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-[color,background-color,box-shadow]'
+  'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] transition-[color,background-color,box-shadow] duration-[var(--dur-hover)] ease-hover'
 
 // Card-scale chip (decided 2026-12-07, /sandbox/card-face): the card
 // dialog's 28px property chip shrunk to sit on a board card — 20px tall,
@@ -61,6 +61,22 @@ export const CARD_CHIP =
 // forced-colors mode.
 const FOCUS_OUTLINE =
   'focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-[var(--border-focus)] focus-visible:shadow-[var(--focus-halo)]'
+// The same ring, drawn by a row on its own edge while its open button
+// (marked `data-row-open`, and `outline-none` itself) has keyboard focus.
+// For rows that hold other buttons and so can't be one button themselves
+// (a sidebar board row, a sidebar section heading).
+export const ROW_OPEN_RING =
+  'has-[[data-row-open]:focus-visible]:outline-1 has-[[data-row-open]:focus-visible]:outline-offset-0 ' +
+  'has-[[data-row-open]:focus-visible]:outline-[var(--border-focus)] has-[[data-row-open]:focus-visible]:shadow-[var(--focus-halo)]'
+// Hover-revealed controls (a row's delete, a chip's remove): hidden until the
+// row is hovered or the control has keyboard focus — and always shown where
+// the pointer is a finger, which can't hover (owner, 2026-12-12; audit
+// DB1/DB2/DS1). TOUCH_SHOW alone is for reveals keyed to a named group.
+// Both carry the hover timing (--dur-hover), so callers add no transition.
+export const TOUCH_SHOW = '[@media(pointer:coarse)]:opacity-100'
+const REVEAL_MOTION = 'transition-opacity duration-[var(--dur-hover)] ease-hover'
+export const HOVER_REVEAL = `opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ${TOUCH_SHOW} ${REVEAL_MOTION}`
+export const NAMED_REVEAL_MOTION = REVEAL_MOTION
 export const ICON_BTN = `${TOOLBAR_ICON_BTN} ${TOOLBAR_ICON_FILL} ${FOCUS_OUTLINE}`
 export const ROW_ICON_BTN =
   `${TOOLBAR_ICON_BTN} bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] ${FOCUS_OUTLINE}`
@@ -76,4 +92,4 @@ export const SIDEBAR_ROW =
   'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
 export const SIDEBAR_ROW_ACTIVE = 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
 export const SIDEBAR_ROW_REST =
-  'text-[var(--text-primary)] hover:bg-[var(--surface-raised)] active:bg-[var(--surface-raised)]'
+  'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] active:bg-[var(--fill-ghost-hover)]'

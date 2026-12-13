@@ -6,6 +6,7 @@ import InlineNotice from '../ui/InlineNotice'
 import { useAuthStore } from '../../store/authStore'
 import { deleteAccount } from '../../lib/accountClient'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
+import Field from '../ui/Field'
 
 export default function DeleteAccountModal({ open, onClose, onDeleted }) {
   const profile = useAuthStore((s) => s.profile)
@@ -74,16 +75,15 @@ export default function DeleteAccountModal({ open, onClose, onDeleted }) {
         )}
         {error && <InlineNotice variant="error">{error}</InlineNotice>}
 
-        <label htmlFor="delete-confirm-email" className="mb-1 mt-3 block text-caption text-[var(--text-secondary)]">
-          Type your email to confirm
-        </label>
-        <Input
-          id="delete-confirm-email"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder={email}
-          variant="filled"
-        />
+        <Field label="Type your email to confirm" htmlFor="delete-confirm-email" className="mt-3">
+          <Input
+            id="delete-confirm-email"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={email}
+            variant="filled"
+          />
+        </Field>
         <div className={`mt-6 ${DIALOG_ACTIONS}`}>
           <Button size="sm" variant="secondary" disabled={busy} onClick={handleClose}>Cancel</Button>
           <Button

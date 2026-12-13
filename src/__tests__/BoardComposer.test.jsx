@@ -275,3 +275,23 @@ describe('BoardComposer chrome', () => {
     expect(screen.getByText('2 cards')).toBeInTheDocument()
   })
 })
+
+// Audit B16: @ People needs the board's members, which only the Share
+// dialog used to load.
+describe('mention members', () => {
+  it('loads the board members on mount when none are cached', async () => {
+    const { useBoardSharingStore } = await import('../store/boardSharingStore')
+    const fetchBoardMembers = vi.fn()
+    useBoardSharingStore.setState({ boardMembers: {}, fetchBoardMembers })
+    render(<BoardComposer boardId="b1" />)
+    expect(fetchBoardMembers).toHaveBeenCalledWith('b1')
+  })
+
+  it('uses a cached member list as is', async () => {
+    const { useBoardSharingStore } = await import('../store/boardSharingStore')
+    const fetchBoardMembers = vi.fn()
+    useBoardSharingStore.setState({ boardMembers: { b1: [] }, fetchBoardMembers })
+    render(<BoardComposer boardId="b1" />)
+    expect(fetchBoardMembers).not.toHaveBeenCalled()
+  })
+})

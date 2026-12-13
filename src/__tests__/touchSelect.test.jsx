@@ -5,7 +5,8 @@ import Card from '../components/board/Card'
 import CardContextMenu from '../components/board/composer/CardContextMenu'
 import ToolsMenu from '../components/board/composer/ToolsMenu'
 import ScopeModePickers from '../components/board/composer/ScopeModePickers'
-import { TouchSensor, MouseSensor } from '@dnd-kit/core'
+import { TouchSensor, MouseSensor, KeyboardSensor } from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useBoardDnd } from '../hooks/useBoardDnd'
 import { useBoardStore } from '../store/boardStore'
 import { useCardSelection, useCardContextMenu } from '../store/cardSelection'
@@ -184,11 +185,47 @@ describe('drag sensors', () => {
     ['a phone', { coarse: true, wide: false }],
     ['a desktop', { coarse: false, wide: true }],
     ['a narrow desktop window', { coarse: false, wide: false }],
-  ])('%s gets both the mouse sensor (5px) and the touch sensor (200ms hold)', (_, media) => {
+  ])('%s gets the mouse sensor (5px), the touch sensor (200ms hold) and the keyboard sensor', (_, media) => {
     const sensors = sensorsFor(media)
-    expect(sensors.map((s) => s.sensor)).toEqual([MouseSensor, TouchSensor])
+    expect(sensors.map((s) => s.sensor)).toEqual([MouseSensor, TouchSensor, KeyboardSensor])
     expect(sensors[0].options.activationConstraint).toEqual({ distance: 5 })
     expect(sensors[1].options.activationConstraint).toEqual({ delay: 200, tolerance: 8 })
+  })
+
+  // Audit A2: cards move from the keyboard. Space picks up (Enter is left
+  // to open the card), arrows move between cards and columns.
+  it('the keyboard sensor steps cards with sortable coordinates, columns with ← →, and leaves Enter to open the card', () => {
+    const keyboard = sensorsFor({ coarse: false, wide: true })[2]
+    expect(typeof keyboard.options.coordinateGetter).toBe('function')
+    // ← / → jump to the neighbouring column's droppable.
+    useBoardStore.setState({
+      cards: { c1: { id: 'c1', title: 'A', column_id: 'todo', board_id: 'b1' } },
+      columns: {
+        todo: { id: 'todo', title: 'To do', board_id: 'b1', position: 0 },
+        doing: { id: 'doing', title: 'Doing', board_id: 'b1', position: 1 },
+      },
+    })
+    const droppableRects = new Map([['todo', { left: 0, top: 10 }], ['doing', { left: 300, top: 10 }]])
+    const event = { code: 'ArrowRight', preventDefault: vi.fn() }
+    const args = { context: { active: { id: 'c1' }, droppableRects } }
+    expect(keyboard.options.coordinateGetter(event, args)).toEqual({ x: 300, y: 10 })
+    expect(keyboard.options.coordinateGetter({ ...event, code: 'ArrowLeft' }, args)).toBeUndefined()
+    // ↑ / ↓ are dnd-kit's sortable getter.
+    expect(sortableKeyboardCoordinates).toBeTypeOf('function')
+    expect(keyboard.options.keyboardCodes.start).toEqual(['Space'])
+    expect(keyboard.options.keyboardCodes.cancel).toEqual(['Escape'])
+  })
+
+  it('announces drags by card and column title, not id', () => {
+    useBoardStore.setState({
+      cards: { c1: { id: 'c1', title: 'Write brief', column_id: 'todo', board_id: 'b1' } },
+      columns: { todo: { id: 'todo', title: 'To do', board_id: 'b1' } },
+    })
+    const { result } = renderHook(() => useBoardDnd({ boardId: 'b1' }))
+    const { announcements } = result.current.dndContextProps.accessibility
+    expect(announcements.onDragStart({ active: { id: 'c1' } })).toBe('Picked up Write brief.')
+    expect(announcements.onDragOver({ active: { id: 'c1' }, over: { id: 'todo' } })).toBe('Write brief is over To do.')
+    expect(announcements.onDragEnd({ active: { id: 'c1' }, over: { id: 'c1' } })).toBe('Dropped Write brief in To do.')
   })
 })
 

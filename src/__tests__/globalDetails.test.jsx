@@ -160,8 +160,9 @@ describe('A · global details', () => {
       <button id="open"></button><a id="link" href="#x"></a>
       <input id="in"><textarea id="ta"></textarea><div id="ce" contenteditable="true"></div>`
     const el = (id) => document.getElementById(id)
-    // The dnd-kit sortable wrapper (SortableCard: div role=button tabIndex=0) is covered.
-    expect(src('components/board/SortableCard.jsx')).toMatch(/<div ref=\{setNodeRef\} style=\{style\} \{\.\.\.attributes\}/)
+    // The card's keyboard tab stop is its open button (the dnd-kit drag
+    // activator since audit A2/A3); a role=button wrapper would be covered too.
+    expect(src('components/board/SortableCard.jsx')).toMatch(/ref: setActivatorNodeRef/)
     for (const id of ['wrapper', 'open', 'link']) expect(el(id).matches(lifts)).toBe(true)
     for (const id of ['in', 'ta', 'ce']) expect(el(id).matches(lifts)).toBe(false)
     document.body.innerHTML = ''
@@ -334,11 +335,27 @@ describe('B · claude.ai parity rows', () => {
     expect(light('--shadow-dialog')).toBe('0 4px 8px rgba(27, 27, 24, 0.08), 0 12px 28px -2px rgba(27, 27, 24, 0.08)')
     expect(dark('--shadow-dialog')).toBe('0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.24)')
     expect(DIALOG_TITLE).toContain('font-semibold')
-    for (const f of ['board/ArchivedCardsPanel', 'board/BoardActivityModal', 'board/BoardDetailsModal', 'board/BoardShareModal', 'board/CreateBoardModal', 'board/LabelManagerModal', 'ShortcutsSheet']) {
-      const s = src(`components/${f}.jsx`)
-      expect(s, f).toContain('text-heading font-semibold')
-      expect(s, f).not.toMatch(/text-heading font-\[(520|550)\]/)
+    expect(src('components/ShortcutsSheet.jsx')).toContain('className={DIALOG_TITLE}') // audit DS37
+    // The board dialogs wear DIALOG_TITLE itself, on the heading role's own
+    // 28px line — no leading-6 (audit DB13, owner 2026-12-12).
+    for (const f of ['ArchivedCardsPanel', 'BoardActivityModal', 'BoardDetailsModal', 'BoardShareModal', 'CreateBoardModal', 'LabelManagerModal']) {
+      const s = src(`components/board/${f}.jsx`)
+      expect(s, f).toMatch(/<h2 className=\{`?\$?\{?DIALOG_TITLE/)
+      expect(s, f).not.toMatch(/text-heading font-semibold[^"]*leading-6/)
     }
+  })
+
+  test('DB15 · Create board column names are filled Inputs (28px, 14px), not a 36px raw input', () => {
+    const s = src('components/board/CreateBoardModal.jsx')
+    expect(s).not.toMatch(/<input\b/)
+    expect(s).toMatch(/<Input\s+variant="filled"/)
+    expect(s).not.toContain('h-9')
+  })
+
+  test('DB20 · the archived panel permanent-delete trash is 20px, a button icon', () => {
+    const s = src('components/board/ArchivedCardsPanel.jsx')
+    expect(s).toContain('<Trash />')
+    expect(s).not.toContain('<Trash className="size-4" />')
   })
 
   test('24 · the modal backdrop is --overlay-backdrop, 40% black', () => {

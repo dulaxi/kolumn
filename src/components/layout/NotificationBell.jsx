@@ -16,7 +16,7 @@ import Tooltip from '../ui/Tooltip'
 // with a hover fill, no dividers, 14px text, 16px icons, 12px meta.
 const ROW_BASE =
   'flex items-start gap-3 w-full px-2.5 py-2 rounded-lg text-left ' +
-  'transition-colors'
+  'transition-colors duration-[var(--dur-hover)] ease-hover'
 
 const ICON_BASE = 'mt-0.5 shrink-0'
 const ICON_SIZE = 'w-4 h-4'
@@ -238,7 +238,7 @@ export default function NotificationBell({ placement = 'top', tooltipPlacement }
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label={`Notifications${badgeCount > 0 ? ` (${badgeCount} pending)` : ''}`}
-          className="relative size-7 rounded-lg text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors shrink-0 inline-flex items-center justify-center"
+          className="relative size-7 rounded-lg text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover shrink-0 inline-flex items-center justify-center"
         >
           <Bell weight={open ? 'fill' : 'regular'} />
           {badgeCount > 0 && (

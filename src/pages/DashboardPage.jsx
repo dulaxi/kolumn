@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bug, Calendar, ClipboardText, Columns, Lightning, MagnifyingGlass, Plus, Sparkle } from '@phosphor-icons/react'
 
@@ -69,11 +69,21 @@ export default function DashboardPage() {
 
   const handleNewBoard = () => triggerCreateBoard()
 
+  // One board per click: a second click while the first is still creating
+  // is ignored, so a double click doesn't make two boards (audit DS24).
+  // addBoard shows its own error toast when it fails.
+  const creatingRef = useRef(false)
   const handleCreateFromTemplate = async (template) => {
-    const newBoardId = await addBoard(template.name, null, template.columns)
-    if (newBoardId) {
-      setActiveBoard(newBoardId)
-      navigate('/boards')
+    if (creatingRef.current) return
+    creatingRef.current = true
+    try {
+      const newBoardId = await addBoard(template.name, null, template.columns)
+      if (newBoardId) {
+        setActiveBoard(newBoardId)
+        navigate('/boards')
+      }
+    } finally {
+      creatingRef.current = false
     }
   }
 
@@ -96,11 +106,13 @@ export default function DashboardPage() {
               min-w-0), and a name too long for its own line truncates
               (inline-block truncate), so nothing runs off a phone (final
               review). Desktop renders exactly as the one-line version. */}
-          <div className="flex items-center max-w-full min-w-0 text-hero text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400 }}>
+          {/* The page's h1 (audit A18): Home has no title row, so the
+              greeting is its heading. Same classes, so the same look. */}
+          <h1 className="flex items-center max-w-full min-w-0 text-hero text-[var(--text-primary)]" style={{ gap: '0.3em', fontFamily: 'var(--font-logo)', fontWeight: 400 }}>
             {/* 1em: the mark is the greeting's own size at every width (claude.ai). */}
-            <Sparkle size="1em" weight="fill" className="shrink-0 text-[var(--accent-sparkle)]" />
+            <Sparkle size="1em" weight="fill" aria-hidden="true" className="shrink-0 text-[var(--accent-sparkle)]" />
             <span className="min-w-0 select-none">{pickGreeting(slot)}, <span className="inline-block max-w-full truncate align-top text-[var(--color-logo)]">{firstName}</span></span>
-          </div>
+          </h1>
         </div>
 
         {/* Chat input — Klay perches on its shoulder, reading the same
@@ -137,7 +149,7 @@ export default function DashboardPage() {
                   onClick={() => handleSubmit(prompt)}
                   className="!bg-[var(--surface-page)]"
                 >
-                  <Icon className="w-4 h-4 text-[var(--text-secondary)] -ml-0.5" />
+                  <Icon className="w-5 h-5 text-[var(--text-secondary)] -ml-0.5" />
                   <span className="whitespace-nowrap">{label}</span>
                 </Button>
               </li>
@@ -202,7 +214,7 @@ function TemplateCard({ title, meta, metaLabel, preview, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={metaLabel ? `${title}, ${metaLabel}` : title}
-      className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left cursor-pointer transition-colors hover:border-[var(--color-mist)]"
+      className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left cursor-pointer transition-colors duration-[var(--dur-hover)] ease-hover hover:border-[var(--color-mist)]"
     >
       <div className="h-[88px] bg-[var(--surface-raised)] px-3 pt-3">{preview}</div>
       <div className="flex h-10 items-center justify-between gap-2 px-3">

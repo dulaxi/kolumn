@@ -124,7 +124,7 @@ describe('Card', () => {
     const onClick = vi.fn()
     const onComplete = vi.fn()
     render(<Card card={baseCard} onClick={onClick} onComplete={onComplete} />)
-    screen.getByRole('button', { name: 'Mark as complete' }).click()
+    screen.getByRole('button', { name: /^Mark as complete/ }).click()
     expect(onComplete).toHaveBeenCalledWith('c1')
     expect(onClick).not.toHaveBeenCalled()
   })

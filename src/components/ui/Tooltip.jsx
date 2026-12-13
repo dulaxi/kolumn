@@ -133,7 +133,7 @@ export default function Tooltip({
         // plays animate-dropdown. Keeping them separate stops the keyframe's
         // transform from overriding the positioning transform mid-animation.
         <span
-          style={{ position: 'fixed', left: pos.left, top: pos.top, transform: pos.transform, zIndex: 50 }}
+          style={{ position: 'fixed', left: pos.left, top: pos.top, transform: pos.transform, zIndex: 90 }} // above nested modals; see Modal.jsx's z ladder
           className="pointer-events-none"
         >
           <span

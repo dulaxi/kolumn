@@ -78,7 +78,7 @@ const LEADING_OVERRIDE = 'role line-height overridden — review when surface is
 const GREETING_STYLE = 'dashboard greeting: em gap tracks the mark at every width, Clash weight beside its font family; to classes when the greeting is next touched'
 const LANDING_TYPE = 'landing mock display type: Clash / Sentient weight set beside an inline family; marketing pass'
 const SELECTION = '::selection colours (light ink on lime wash, dark lime 30%); no --selection-* token yet'
-const SUBTLE_SCROLLBAR = '.subtle-scrollbar: hover-only thin thumb (10px track, 0.2s fade, warm grey); predates the --scrollbar-* tokens'
+const SUBTLE_SCROLLBAR = '.subtle-scrollbar: hover-only thin thumb (10px track, 0.2s fade); thumb colour moved onto --scrollbar-thumb / -hover 2026-12-12 (owner), timing and radius predate the tokens'
 const SCROLLBAR_THUMB = 'global scrollbar thumb: fully round (owner pick 18) and its 0.2s colour fade; no token yet'
 const GHOST_SETTLE = 'ghost-card settle and slot growth, 0.26s (ghost-anim picker); no --dur-* token yet'
 const NAV_STAGGER = 'marketing phone-menu row stagger (30ms step + 60ms offset); marketing pass'
@@ -172,12 +172,8 @@ export const ALLOW_LIST = [
 
   // ---- leading-override --------------------------------------------
   { file: 'components/PlanCard.jsx', rule: 'leading-override', value: 'leading-12', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/ShortcutsSheet.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/UpsellStep.jsx', rule: 'leading-override', value: 'leading-normal', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/board/ArchivedCardsPanel.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
-  ...many('components/board/BoardActivityModal.jsx', 'leading-override', { 'leading-6': 1, 'leading-relaxed': 1 }, LEADING_OVERRIDE),
-  { file: 'components/board/BoardShareModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
-  { file: 'components/board/CreateBoardModal.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
+  { file: 'components/board/BoardActivityModal.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/changelog/ChangelogEntryRow.jsx', rule: 'leading-override', value: 'leading-6', count: 1, reason: LEADING_OVERRIDE },
   ...many('components/landing/HeroAnimation.jsx', 'leading-override', { 'leading-relaxed': 1, 'leading-snug': 1 }, LEADING_OVERRIDE),
   { file: 'components/layout/Sidebar.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
@@ -187,19 +183,22 @@ export const ALLOW_LIST = [
   { file: 'components/settings/BillingSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/settings/SettingsModal.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/settings/SettingsSection.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
+  // Settings' own section heading, copied onto the full pages that use its
+  // vocabulary (owner, 2026-12-13, audit DS12).
+  { file: 'pages/UpgradeProPage.jsx', rule: 'leading-override', value: 'leading-5', count: 2, reason: LEADING_OVERRIDE },
+  { file: 'pages/WorkspacePage.jsx', rule: 'leading-override', value: 'leading-5', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/templates/TemplateTile.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'components/ui/CodeBlock.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'constants/chatStyles.js', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'pages/AssetPreviewSandbox.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   ...many('pages/LandingPage.jsx', 'leading-override', { 'leading-relaxed': 5, 'leading-tight': 3 }, LEADING_OVERRIDE),
   { file: 'pages/OnboardingPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 3, reason: LEADING_OVERRIDE },
-  { file: 'pages/UpgradeProPage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
   { file: 'pages/marketing/FeaturePage.jsx', rule: 'leading-override', value: 'leading-relaxed', count: 1, reason: LEADING_OVERRIDE },
 
   // ---- css (src/**/*.css outside the token blocks) -----------------
   ...many('index.css', 'css', { 'rgba(194, 214, 74, 0.3)': 1, '#E8E5E0': 1, '#EEF2D6': 1, '#1B1B18': 1 }, SELECTION),
   ...many('index.css', 'css', {
-    'transition: 0.2s': 2, 'rgba(140, 140, 130, 0.25)': 2, 'rgba(140, 140, 130, 0.4)': 1, 'border-radius: 10px': 1,
+    'transition: 0.2s': 2, 'border-radius: 10px': 1,
   }, SUBTLE_SCROLLBAR),
   ...many('index.css', 'css', { 'border-radius: 9999px': 1, 'transition: 0.2s': 1 }, SCROLLBAR_THUMB),
   { file: 'index.css', rule: 'css', value: 'animation: 0.26s', count: 2, reason: GHOST_SETTLE },

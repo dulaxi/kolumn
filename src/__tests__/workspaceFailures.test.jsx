@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 // Both of these surfaces used to `await` with nothing around it. A rejection
@@ -31,6 +31,20 @@ describe('WorkspaceCreateModal — recovery from a failed create', () => {
     render(<WorkspaceCreateModal open onClose={onClose} onCreated={onCreated} />)
     return { onClose, onCreated }
   }
+
+  test('has no Description field (nothing saved it, audit DS19) and the shared swatches (DS18)', () => {
+    open()
+    expect(screen.queryByText(/description/i)).toBeNull()
+    expect(screen.queryByRole('textbox', { name: /description/i })).toBeNull()
+    expect(document.querySelector('textarea')).toBeNull()
+    const group = screen.getByRole('group', { name: 'Workspace color' })
+    const swatches = within(group).getAllByRole('button')
+    expect(swatches.length).toBeGreaterThan(1)
+    expect(swatches[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(swatches[0].className).toContain('size-6')
+    expect(swatches[0].className).toContain('outline-[var(--ink)]')
+    expect(swatches[0].className).not.toMatch(/w-8|ring-2/)
+  })
 
   test('a thrown error gives the button back instead of spinning forever', async () => {
     const user = userEvent.setup()

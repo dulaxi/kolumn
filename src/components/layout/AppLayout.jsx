@@ -14,21 +14,15 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { useAuthStore } from '../../store/authStore'
 import { useAppTheme } from '../../hooks/useAppTheme'
 import { applyMotion } from '../../utils/motion'
+import { mountAnnouncer } from '../../utils/announce'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
 import { useAppData } from '../../hooks/useAppData'
-import { useBoardStore } from '../../store/boardStore'
 import { resumeStep } from '../../lib/onboardingSteps'
 import OfflineBanner from './OfflineBanner'
+import SkipLink from '../marketing/SkipLink'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarShellError } from './SidebarFallback'
-
-const pageTitles = {
-  '/dashboard': 'Home',
-  '/boards': 'Boards',
-  '/build': 'Builder',
-  '/workspace': 'Workspace',
-}
 
 export default function AppLayout() {
   const profile = useAuthStore((s) => s.profile)
@@ -40,6 +34,10 @@ export default function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const toggleSidebar = useSettingsStore((s) => s.toggleSidebar)
+  // While the phone drawer is open the page behind it is inert: Tab stays
+  // in the drawer and screen readers don't wander behind it (audit A12).
+  const mobileMenuOpen = useSettingsStore((s) => s.mobileMenuOpen)
+  const drawerOpen = !isDesktop && mobileMenuOpen
 
   const [searchOpen, setSearchOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -58,6 +56,9 @@ export default function AppLayout() {
   useEffect(() => {
     applyMotion(motion)
   }, [motion])
+
+  // The app's polite live region, in place before its first message.
+  useEffect(() => { mountAnnouncer() }, [])
 
   useEffect(() => {
     document.documentElement.style.removeProperty('font-family')
@@ -128,20 +129,17 @@ export default function AppLayout() {
         if (active?.tagName === 'INPUT' || active?.tagName === 'TEXTAREA') active.blur()
       },
     },
-    { key: 'n', when: () => onBoardsPage, handler: () => window.dispatchEvent(new CustomEvent('kolumn:new-card')) },
+    // Not under an open dialog (a card, the label manager, a confirm): the
+    // new task would open behind it.
+    { key: 'n', when: () => onBoardsPage && !aDialogIsOpen && !document.querySelector('[aria-modal="true"]'), handler: () => window.dispatchEvent(new CustomEvent('kolumn:new-card')) },
   ], [toggleSidebar, aDialogIsOpen, onBoardsPage])
   useKeyboardShortcuts(shortcuts)
 
-  // Match the base path for title — on /boards, show the active board name
   const basePath = '/' + (location.pathname.split('/')[1] || '')
   // /chat/:id uses the wide project-page layout (conversation + card rail);
   // the /chat list keeps the narrow reading column. Filter(Boolean) so a
   // trailing slash on the bare list route (/chat/) doesn't misclassify as detail.
   const isChatDetail = basePath === '/chat' && location.pathname.split('/').filter(Boolean).length > 1
-  const activeBoardName = useBoardStore((s) => s.boards[s.activeBoardId]?.name)
-  const title = basePath === '/boards' && activeBoardName
-    ? activeBoardName
-    : pageTitles[basePath] || 'Kolumn'
 
   // Un-onboarded profiles (new OAuth signups, abandoned flows) finish
   // onboarding before seeing the shell. Existing users are backfilled.
@@ -151,7 +149,13 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-[var(--surface-board)] overflow-hidden">
+    // h-dvh, not h-screen: on iPhone 100vh includes the strip behind Safari's
+    // bar, so the page grew taller than the screen and scrolled, and the
+    // composer's controls sat under the bar. The visible height fits.
+    <div className="h-dvh flex flex-col bg-[var(--surface-board)] overflow-hidden">
+      {/* First tab stop on every page: past the sidebar to <main> (audit
+          A13). Visually hidden until it takes keyboard focus. */}
+      <SkipLink />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} initialSection={settingsSection} />
@@ -172,7 +176,8 @@ export default function AppLayout() {
       </InlineErrorBoundary>
       <WorkspaceSidebar />
       <div
-        className={`flex-1 min-h-0 flex flex-col transition-[margin] duration-(--dur-layout) ${
+        inert={drawerOpen || undefined}
+        className={`flex-1 min-h-0 flex flex-col slide-motion transition-[margin] duration-(--dur-layout) ${
           isDesktop
             ? workspaceSidebarOpen
               ? 'ml-[calc(3rem+280px)]'
@@ -186,22 +191,13 @@ export default function AppLayout() {
         <InlineErrorBoundary name="header">
           <Header />
         </InlineErrorBoundary>
-        {/* Page heading — OUTSIDE the scroll container so it stays pinned.
-            /boards owns its own heading row (inline with Share/Sort/Filter). */}
-        {/* Shown on phones too — the 48px phone bar carries no title. */}
-        {!['/dashboard', '/workspace', '/boards', '/build', '/chat', '/projects'].includes(basePath) && (
-          <div className="shrink-0 px-4 sm:px-8 w-full max-w-5xl mx-auto">
-            <header className="flex items-end h-9 md:h-9 shrink-0 mb-6">
-              <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] flex items-center gap-2 min-w-0">
-                <span className="truncate">{title}</span>
-              </h1>
-            </header>
-          </div>
-        )}
         {/* Dashboard on phones: no bottom padding, or its sticky composer
             dock would stop 48px short of the screen edge (padding insets
             the sticky area). */}
-        <main className={`flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${basePath === '/dashboard' ? 'max-sm:pb-0' : ''} ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
+        {/* id + tabIndex -1: the skip link's target, and where focus goes
+            when a control on the page disappears with nothing to replace
+            it (FreePlanPill). outline-none: a whole page needs no ring. */}
+        <main id="main" tabIndex={-1} className={`outline-none flex-1 min-h-0 flex flex-col ${basePath === '/boards' ? 'px-4 sm:px-8' : `px-4 sm:px-8 pb-12 ${basePath === '/dashboard' ? 'max-sm:pb-0' : ''} ${isChatDetail ? 'max-w-7xl' : 'max-w-5xl'} mx-auto overflow-y-auto w-full subtle-scrollbar`} ${isDesktop && basePath === '/boards' ? 'pt-4' : ''}`}>
           {/* Migration banner */}
           {showMigration && (
             <InlineNotice variant="success" className="mb-4 justify-between">

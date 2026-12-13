@@ -101,12 +101,14 @@ describe('ProjectPage', () => {
     expect(screen.getByTestId('where').textContent).toBe('/chat/c-new')
   })
 
-  it('as a non-owner: no New board, no edit controls, no menu, but the chat box', () => {
+  it('as a non-owner: no New board, no edit controls, a menu with Pin only, and the chat box (audit DS21)', () => {
     useProjectsStore.setState({ projects: { p1: project({ ownerId: 'sam' }) } })
     renderAt('/projects/p1')
     expect(screen.queryByText('New board')).toBeNull()
     expect(screen.queryByRole('button', { name: /^(edit|add)/i })).toBeNull()
-    expect(screen.queryByRole('button', { name: /project actions/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /project actions/i }))
+    expect(screen.getByRole('menuitem', { name: /pin/i })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: /rename|archive|delete/i })).toBeNull()
     expect(screen.getByPlaceholderText('New chat in Q3 Launch')).toBeTruthy()
   })
 

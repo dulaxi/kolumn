@@ -63,6 +63,13 @@ export const WORKSPACE_COLORS = [
   { name: 'bark-dark-wash', hex: '#CEBDAD' },
 ]
 
+// The workspace pickers' swatch options ("mauve-wash" → "Mauve wash"), shared
+// so the header popover and the create dialog name a colour the same way.
+const workspaceColorLabel = (name) => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' ')
+export const WORKSPACE_COLOR_OPTIONS = WORKSPACE_COLORS.map((c) => ({
+  value: c.name, color: c.hex, label: workspaceColorLabel(c.name), tooltip: workspaceColorLabel(c.name),
+}))
+
 const WORKSPACE_COLOR_MAP = Object.fromEntries(
   WORKSPACE_COLORS.map((c) => [c.name, c.hex])
 )
@@ -72,13 +79,19 @@ const WORKSPACE_COLOR_MAP = Object.fromEntries(
 // back to a deterministic hash of the workspace id (so legacy workspaces
 // with Phosphor icon names still get a stable, identifying color).
 export function resolveWorkspaceColor(workspace) {
+  return WORKSPACE_COLOR_MAP[resolveWorkspaceColorName(workspace)]
+}
+
+// The palette name behind resolveWorkspaceColor — what a colour picker should
+// show as chosen, including for a workspace with no stored colour.
+export function resolveWorkspaceColorName(workspace) {
   const stored = workspace?.icon
-  if (stored && WORKSPACE_COLOR_MAP[stored]) return WORKSPACE_COLOR_MAP[stored]
+  if (stored && WORKSPACE_COLOR_MAP[stored]) return stored
   const id = workspace?.id || ''
-  if (!id) return WORKSPACE_COLORS[0].hex
+  if (!id) return WORKSPACE_COLORS[0].name
   let h = 0
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
-  return WORKSPACE_COLORS[h % WORKSPACE_COLORS.length].hex
+  return WORKSPACE_COLORS[h % WORKSPACE_COLORS.length].name
 }
 
 // Priority options for card detail fields and inline editor
@@ -94,18 +107,18 @@ export const PRIORITY_OPTIONS = [
 // `token` references the theme-aware CSS variable (`--profile-N`); use
 // resolveProfileColor() below to map any stored value to a {bgClass, fgClass}.
 export const PROFILE_COLORS = [
-  { value: 'bg-[#C2D64A]', hex: '#C2D64A', token: '--profile-1' },
-  { value: 'bg-[#A8BA32]', hex: '#A8BA32', token: '--profile-2' },
-  { value: 'bg-[#D4A843]', hex: '#D4A843', token: '--profile-3' },
-  { value: 'bg-[#C27A4A]', hex: '#C27A4A', token: '--profile-4' },
-  { value: 'bg-[#A8969E]', hex: '#A8969E', token: '--profile-5' },
-  { value: 'bg-[#8B7355]', hex: '#8B7355', token: '--profile-6' },
-  { value: 'bg-[#7A5C44]', hex: '#7A5C44', token: '--profile-7' },
-  { value: 'bg-[#E0DBD5]', hex: '#E0DBD5', token: '--profile-8' },
-  { value: 'bg-[#E8E2DB]', hex: '#E8E2DB', token: '--profile-9' },
-  { value: 'bg-[#8E8E89]', hex: '#8E8E89', token: '--profile-10' },
-  { value: 'bg-[#5C5C57]', hex: '#5C5C57', token: '--profile-11' },
-  { value: 'bg-[#1B1B18]', hex: '#1B1B18', token: '--profile-12' },
+  { value: 'bg-[#C2D64A]', hex: '#C2D64A', token: '--profile-1', name: 'Lime' },
+  { value: 'bg-[#A8BA32]', hex: '#A8BA32', token: '--profile-2', name: 'Olive' },
+  { value: 'bg-[#D4A843]', hex: '#D4A843', token: '--profile-3', name: 'Honey' },
+  { value: 'bg-[#C27A4A]', hex: '#C27A4A', token: '--profile-4', name: 'Copper' },
+  { value: 'bg-[#A8969E]', hex: '#A8969E', token: '--profile-5', name: 'Mauve' },
+  { value: 'bg-[#8B7355]', hex: '#8B7355', token: '--profile-6', name: 'Walnut' },
+  { value: 'bg-[#7A5C44]', hex: '#7A5C44', token: '--profile-7', name: 'Bark' },
+  { value: 'bg-[#E0DBD5]', hex: '#E0DBD5', token: '--profile-8', name: 'Sand' },
+  { value: 'bg-[#E8E2DB]', hex: '#E8E2DB', token: '--profile-9', name: 'Cream' },
+  { value: 'bg-[#8E8E89]', hex: '#8E8E89', token: '--profile-10', name: 'Stone' },
+  { value: 'bg-[#5C5C57]', hex: '#5C5C57', token: '--profile-11', name: 'Charcoal' },
+  { value: 'bg-[#1B1B18]', hex: '#1B1B18', token: '--profile-12', name: 'Ink' },
 ]
 
 const PROFILE_VALUE_TO_TOKEN = new Map(PROFILE_COLORS.map((p) => [p.value, p.token]))

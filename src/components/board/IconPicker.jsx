@@ -99,23 +99,20 @@ function useAnchoredPosition(anchorRef, panelRef, enabled) {
   return pos
 }
 
-function IconGrid({ icons: iconList, value, onPick, onHover }) {
+function IconGrid({ icons: iconList, value, onPick }) {
   return (
     <div className="grid grid-cols-8 gap-1">
       {iconList.map((name) => {
         const selected = value === name
         return (
+          // The shared Tooltip, like the category tabs above (audit DB33).
+          <Tooltip key={name} content={iconLabel(name)}>
           <button data-icon-exempt="picker-muted"
-            key={name}
             type="button"
             onClick={() => onPick(name)}
             aria-label={iconLabel(name)}
             aria-pressed={selected}
-            onMouseEnter={(e) => onHover(name, e.currentTarget)}
-            onMouseLeave={() => onHover(null)}
-            onFocus={(e) => onHover(name, e.currentTarget)}
-            onBlur={() => onHover(null)}
-            className={`aspect-square flex items-center justify-center rounded-lg cursor-pointer outline-none transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:shadow-[var(--focus-halo)] ${
+            className={`w-full aspect-square flex items-center justify-center rounded-lg cursor-pointer outline-none transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:shadow-[var(--focus-halo)] ${
               selected
                 ? 'bg-[var(--color-mauve-wash)] text-[var(--text-primary)]'
                 : 'text-[var(--text-muted)] hover:bg-[var(--fill-secondary)] hover:text-[var(--text-primary)] active:bg-[var(--fill-secondary-hover)]'
@@ -123,6 +120,7 @@ function IconGrid({ icons: iconList, value, onPick, onHover }) {
           >
             <DynamicIcon name={name} className="w-4 h-4" />
           </button>
+          </Tooltip>
         )
       })}
     </div>
@@ -134,12 +132,10 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('popular')
   const [recents, setRecents] = useState(() => loadRecents())
-  const [hover, setHover] = useState(null)
   const inputRef = useRef(null)
   const panelRef = useRef(null)
   const gridScrollRef = useRef(null)
   const tabsRef = useRef(null)
-  const hoverTimer = useRef(null)
 
   const anchored = !sheet && !!anchorRef?.current
   const pos = useAnchoredPosition(anchorRef, panelRef, anchored)
@@ -147,20 +143,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
   // Start every new list at the top.
   useEffect(() => {
     if (gridScrollRef.current) gridScrollRef.current.scrollTop = 0
-    setHover(null)
   }, [activeCategory, search])
-
-  useEffect(() => () => clearTimeout(hoverTimer.current), [])
-
-  // Hover label after the Tooltip delay; one shared label, not one per cell.
-  const handleHover = (name, el) => {
-    clearTimeout(hoverTimer.current)
-    if (!name) { setHover(null); return }
-    hoverTimer.current = setTimeout(() => {
-      const r = el.getBoundingClientRect()
-      setHover({ name, x: r.left + r.width / 2, y: r.top })
-    }, 300)
-  }
 
   const handlePick = (name) => {
     pushRecent(name)
@@ -268,7 +251,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
               No icons match &ldquo;{search}&rdquo;
             </p>
           ) : (
-            <IconGrid icons={searchResults || displayIcons} value={value} onPick={handlePick} onHover={handleHover} />
+            <IconGrid icons={searchResults || displayIcons} value={value} onPick={handlePick} />
           )}
         </div>
 
@@ -285,7 +268,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
                     aria-selected={active}
                     aria-label={tab.label}
                     onClick={() => pickTab(tab.key)}
-                    className={`shrink-0 size-7 inline-flex items-center justify-center rounded-lg cursor-pointer transition-colors ${
+                    className={`shrink-0 size-7 inline-flex items-center justify-center rounded-lg cursor-pointer transition-colors duration-[var(--dur-hover)] ease-hover ${
                       active
                         ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
                         : 'text-[var(--text-muted)] hover:bg-[var(--fill-ghost-hover)] hover:text-[var(--text-primary)]'
@@ -305,7 +288,7 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
             <button
               type="button"
               onClick={() => { onChange(null); onClose() }}
-              className="w-full h-7 px-2 rounded-lg inline-flex items-center justify-center gap-2 text-body font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors cursor-pointer"
+              className="w-full h-7 px-2 rounded-lg inline-flex items-center justify-center gap-2 text-body font-[450] text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer"
             >
               <Prohibit size={16} />
               Remove icon
@@ -314,15 +297,6 @@ export default function IconPicker({ value, onChange, onClose, anchorRef }) {
         )}
       </div>
 
-      {hover && (
-        <span
-          role="tooltip"
-          className="fixed z-[70] pointer-events-none -translate-x-1/2 -translate-y-full px-2 py-1 text-micro font-medium text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md whitespace-nowrap animate-dropdown"
-          style={{ left: hover.x, top: hover.y - 6 }}
-        >
-          {iconLabel(hover.name)}
-        </span>
-      )}
     </Modal>
   )
 }

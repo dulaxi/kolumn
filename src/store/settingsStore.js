@@ -51,6 +51,15 @@ export function migrateSettingsState(persistedState, version) {
   return state
 }
 
+// What survives a reload. The mobile menu and the workspace sidebar are
+// moments, not preferences: they start closed. The workspace sidebar
+// collapses the main one while open, so save the collapse state it will
+// restore, not its own.
+export function persistedSettings(state) {
+  const { mobileMenuOpen: _menu, workspaceSidebarOpen, _sidebarBeforeWorkspace, ...rest } = state
+  return workspaceSidebarOpen ? { ...rest, sidebarCollapsed: _sidebarBeforeWorkspace } : rest
+}
+
 export const useSettingsStore = create(
   persist(
     (set, get) => ({
@@ -158,6 +167,7 @@ export const useSettingsStore = create(
       name: 'kolumn-settings',
       version: 5,
       migrate: migrateSettingsState,
+      partialize: persistedSettings,
     }
   )
 )

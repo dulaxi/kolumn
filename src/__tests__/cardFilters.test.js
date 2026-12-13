@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import { filterCards } from '../utils/cardFilters'
+import { filterCards, countFilteredCards } from '../utils/cardFilters'
 
 const today = '2026-03-25'
 const yesterday = '2026-03-24'
@@ -167,5 +167,26 @@ describe('filterCards', () => {
     ]
     const result = filterCards(cards, { priority: ['high'], assignee: 'Alice' })
     expect(result.map((c) => c.id)).toEqual(['1'])
+  })
+})
+
+// Audit A19: the filter change announcement counts the whole board.
+describe('countFilteredCards', () => {
+  const state = {
+    columns: { a: { id: 'a', board_id: 'b1' }, b: { id: 'b', board_id: 'b1' }, x: { id: 'x', board_id: 'b2' } },
+    cards: {
+      c1: { id: 'c1', column_id: 'a', priority: 'high' },
+      c2: { id: 'c2', column_id: 'b', priority: 'high' },
+      c3: { id: 'c3', column_id: 'b', priority: 'low' },
+      c4: { id: 'c4', column_id: 'b', priority: 'high', archived: true },
+      c5: { id: 'c5', column_id: 'x', priority: 'high' },
+    },
+    cardLabels: { c3: new Set(['l1']) },
+    labels: { l1: { id: 'l1', text: 'bug' } },
+  }
+  test('counts matching, unarchived cards on that board only', () => {
+    expect(countFilteredCards(state, 'b1', { priority: ['high'] })).toBe(2)
+    expect(countFilteredCards(state, 'b1', { label: ['bug'] })).toBe(1)
+    expect(countFilteredCards(state, 'b1', {})).toBe(3)
   })
 })

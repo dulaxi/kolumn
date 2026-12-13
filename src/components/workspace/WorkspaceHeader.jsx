@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Cube, Pencil } from '@phosphor-icons/react'
 import Popover from '../ui/Popover'
 import WorkspaceColorPicker from './WorkspaceColorPicker'
-import { resolveWorkspaceColor } from '../../constants/colors'
+import { resolveWorkspaceColor, resolveWorkspaceColorName } from '../../constants/colors'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
+import Tooltip from '../ui/Tooltip'
 
 export default function WorkspaceHeader({
   workspace,
@@ -19,11 +20,6 @@ export default function WorkspaceHeader({
   const [pickerOpen, setPickerOpen] = useState(false)
   const [editingName, setEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
-  const inputRef = useRef(null)
-
-  useEffect(() => {
-    if (editingName) setTimeout(() => inputRef.current?.focus(), 50)
-  }, [editingName])
 
   const startRename = () => {
     setNameDraft(workspace.name)
@@ -52,7 +48,7 @@ export default function WorkspaceHeader({
         className="shrink-0"
         panel={
           <WorkspaceColorPicker
-            value={workspace.icon}
+            value={resolveWorkspaceColorName(workspace)}
             onChange={handleColor}
           />
         }
@@ -63,7 +59,7 @@ export default function WorkspaceHeader({
           disabled={!isOwner}
           // Icon tile: raised fill, no border (the card face's tile, at page
           // scale); the owner's hover deepens the fill.
-          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[var(--focus-halo)] focus-visible:outline-[var(--border-focus)] ${
+          className={`h-16 w-16 rounded-xl bg-[var(--surface-raised)] flex items-center justify-center transition-colors duration-[var(--dur-hover)] ease-hover focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:shadow-[var(--focus-halo)] focus-visible:outline-[var(--border-focus)] ${
             isOwner ? 'hover:bg-[var(--fill-ghost-hover)] cursor-pointer' : ''
           }`}
           aria-label={isOwner ? 'Change workspace color' : 'Workspace color'}
@@ -76,7 +72,9 @@ export default function WorkspaceHeader({
         <div className="flex items-center gap-2">
           {editingName ? (
             <input
-              ref={inputRef}
+              // Mounts on Rename; the Rename button unmounts with it, so
+              // nothing takes focus back (was a 50ms focus timer, audit DS20).
+              autoFocus
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
               onBlur={saveRename}
@@ -85,20 +83,23 @@ export default function WorkspaceHeader({
                 if (e.key === 'Escape') setEditingName(false)
               }}
               maxLength={64}
+              aria-label="Workspace name"
               className="font-heading font-[425] text-page-title text-[var(--text-primary)] bg-transparent border-b border-[var(--border-default)] focus:outline-none focus:border-[var(--border-focus)] min-w-0 flex-1"
             />
           ) : (
             <>
               <h1 className="font-heading font-[425] text-page-title text-[var(--text-primary)] truncate">{workspace.name}</h1>
               {isOwner && (
-                <button
-                  type="button"
-                  onClick={startRename}
-                  aria-label="Rename workspace"
-                  className={ROW_ICON_BTN}
-                >
-                  <Pencil />
-                </button>
+                <Tooltip content="Rename">
+                  <button
+                    type="button"
+                    onClick={startRename}
+                    aria-label="Rename workspace"
+                    className={ROW_ICON_BTN}
+                  >
+                    <Pencil />
+                  </button>
+                </Tooltip>
               )}
             </>
           )}

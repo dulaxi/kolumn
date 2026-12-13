@@ -79,7 +79,7 @@ export default function SegmentedControl({
       {thumb && (
         <span
           aria-hidden="true"
-          className={`absolute transition-[left,width] duration-[var(--dur-toggle)] motion-reduce:transition-none ${
+          className={`absolute slide-motion transition-[left,width] duration-[var(--dur-toggle)] motion-reduce:transition-none ${
             // Flush, the thumb IS the track's full height, so it inherits the
             // track's radius; inset, it sits inside and takes the smaller one.
             //

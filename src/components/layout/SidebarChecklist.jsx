@@ -4,6 +4,7 @@ import { CheckCircle, X } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import { ONBOARDING_STEPS, shouldShowChecklist } from '../../constants/onboarding'
 import { triggerCreateBoard } from '../../utils/createBoardEvent'
+import Card from '../ui/Card'
 import { SIDEBAR_ICON_BTN } from '../../constants/buttonStyles'
 
 // New-user "Get started" card (claude.ai-style): three core-loop steps with
@@ -29,12 +30,12 @@ export default function SidebarChecklist() {
 
   return (
     <div className="px-2 pb-2">
-      <div className="group relative rounded-xl border border-[var(--color-sand)] bg-[var(--surface-card)] shadow-[var(--shadow-raised)] p-3 select-none">
+      <Card variant="surface" padding="sm" className="group relative select-none">
         <button
           type="button"
           onClick={() => markOnboardingStep('dismissed')}
           aria-label="Dismiss checklist"
-          className={`${SIDEBAR_ICON_BTN} absolute! top-2 right-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto`}
+          className={`${SIDEBAR_ICON_BTN} absolute! top-2 right-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:pointer-events-auto`}
         >
           <X size={16} />
         </button>
@@ -49,7 +50,7 @@ export default function SidebarChecklist() {
 
         <div aria-hidden="true" className="mt-2 mb-1 p-0.5 rounded-full bg-[var(--surface-raised)] w-full">
           <div
-            className="h-1 min-w-1 rounded-full bg-[var(--fill-accent)] transition-[width] duration-(--dur-expand) ease-decelerate"
+            className="h-1 min-w-1 rounded-full bg-[var(--fill-accent)] slide-motion transition-[width] duration-(--dur-expand) ease-decelerate"
             style={{ width: `${(doneCount / ONBOARDING_STEPS.length) * 100}%` }}
           />
         </div>
@@ -63,8 +64,8 @@ export default function SidebarChecklist() {
                   type="button"
                   onClick={() => !done && go(step.key)}
                   disabled={done}
-                  className={`flex w-full items-start gap-2 rounded-md px-1.5 py-1.5 text-left transition-colors ${
-                    done ? 'cursor-default' : 'hover:bg-[var(--surface-raised)]/50 cursor-pointer'
+                  className={`flex w-full items-start gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors duration-[var(--dur-hover)] ease-hover ${
+                    done ? 'cursor-default' : 'hover:bg-[var(--fill-ghost-hover)] cursor-pointer'
                   }`}
                 >
                   {done ? (
@@ -86,7 +87,7 @@ export default function SidebarChecklist() {
             )
           })}
         </ul>
-      </div>
+      </Card>
     </div>
   )
 }

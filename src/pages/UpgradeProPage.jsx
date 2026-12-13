@@ -4,13 +4,16 @@ import { addDays, addMonths, addYears, format } from 'date-fns'
 
 import { useAuthStore } from '../store/authStore'
 import { showToast } from '../utils/toast'
-import { ArrowLeft, CreditCard, Info } from '@phosphor-icons/react'
+import { ArrowLeft, CreditCard } from '@phosphor-icons/react'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Checkbox from '../components/ui/Checkbox'
+import Badge from '../components/ui/Badge'
+import InlineNotice from '../components/ui/InlineNotice'
 import { ICON_BTN } from '../constants/buttonStyles'
 import { PRICING } from '../content/pricing'
 import { useAppTheme } from '../hooks/useAppTheme'
+import Field from '../components/ui/Field'
 
 const { proMonthlyUsd, proYearlyUsd, trialDays } = PRICING.limits
 const PRICES = {
@@ -84,8 +87,21 @@ export default function UpgradeProPage() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
           {/* ── Left column: plan picker + billing + payment ── */}
           <div className="min-w-0 flex flex-col gap-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* A pick-one-of-two: a radiogroup, ← → / ↑ ↓ switch (audit DS7). */}
+            <div
+              role="radiogroup"
+              aria-label="Billing period"
+              onKeyDown={(e) => {
+                if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+                e.preventDefault()
+                const next = period === 'monthly' ? 'yearly' : 'monthly'
+                setPeriod(next)
+                e.currentTarget.querySelector(`[data-period="${next}"]`)?.focus()
+              }}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            >
               <PeriodCard
+                value="monthly"
                 label="Pro monthly"
                 amount={`$${proMonthlyUsd}.00`}
                 sub="Billed monthly"
@@ -93,6 +109,7 @@ export default function UpgradeProPage() {
                 onSelect={() => setPeriod('monthly')}
               />
               <PeriodCard
+                value="yearly"
                 label="Pro yearly"
                 amount={`$${proYearlyUsd}.00`}
                 sub="Billed yearly"
@@ -104,23 +121,21 @@ export default function UpgradeProPage() {
 
             {/* ── Billing information ── */}
             <section>
-              <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)] mb-3">Billing information</h2>
-              <label htmlFor="invoice-name" className="block text-body text-[var(--text-secondary)] mb-2">
-                Use a different name on invoices (optional)
-              </label>
-              <Input variant="bordered" id="invoice-name" name="invoice-name" maxLength={255} autoComplete="off" />
+              <h2 className="text-prose leading-5 font-semibold text-[var(--text-primary)] mb-3">Billing information</h2>
+              <Field label="Use a different name on invoices (optional)" htmlFor="invoice-name">
+                <Input variant="bordered" id="invoice-name" name="invoice-name" maxLength={255} autoComplete="off" />
+              </Field>
             </section>
 
             {/* ── Payment method (Stripe Elements goes here later) ── */}
             <section>
-              <h2 className="text-prose leading-[inherit] font-[550] text-[var(--text-primary)] mb-3">Payment method</h2>
-              <div className="flex items-start gap-3 p-4 bg-[var(--surface-raised)] rounded-xl border border-[var(--border-default)]">
-                <CreditCard className="text-[var(--text-secondary)] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="flex-1 text-body text-[var(--text-secondary)] leading-relaxed">
-                  <span className="font-medium text-[var(--text-primary)]">Early access — no card required yet.</span>{' '}
-                  Activate Pro now and we'll email you before any charge when billing launches. You can keep all features in the meantime.
-                </div>
-              </div>
+              <h2 className="text-prose leading-5 font-semibold text-[var(--text-primary)] mb-3">Payment method</h2>
+              {/* The persistent tier (DESIGN.md §6): InlineNotice, not a
+                  hand-rolled raised box. */}
+              <InlineNotice variant="info" icon={<CreditCard size={16} />}>
+                <span className="font-medium text-[var(--text-primary)]">Early access — no card required yet.</span>{' '}
+                Activate Pro now and we'll email you before any charge when billing launches. You can keep all features in the meantime.
+              </InlineNotice>
             </section>
           </div>
 
@@ -160,14 +175,11 @@ export default function UpgradeProPage() {
               </div>
 
               {/* ── Renewal info ── */}
-              <div className="flex items-start gap-3 p-4 my-5 border border-[var(--border-default)] bg-[var(--surface-raised)] rounded-xl text-body text-[var(--text-secondary)]">
-                <Info className="text-[var(--text-secondary)] shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="leading-relaxed">
-                  {trial
-                    ? `Pro is free until ${trialEnd}. After that your subscription renews at ${price.label} unless you cancel — anytime, in settings.`
-                    : `Your subscription will auto renew on ${renewalDate}. You will be charged ${price.label}. You can cancel anytime in your account settings.`}
-                </p>
-              </div>
+              <InlineNotice variant="info" className="my-5">
+                {trial
+                  ? `Pro is free until ${trialEnd}. After that your subscription renews at ${price.label} unless you cancel — anytime, in settings.`
+                  : `Your subscription will auto renew on ${renewalDate}. You will be charged ${price.label}. You can cancel anytime in your account settings.`}
+              </InlineNotice>
 
               {/* ── Terms agreement ── */}
               <Checkbox
@@ -204,17 +216,20 @@ export default function UpgradeProPage() {
 }
 
 // Internal: one period option in the Monthly/Yearly picker.
-function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
+function PeriodCard({ value, label, amount, sub, badge, selected, onSelect }) {
   return (
     <button
       type="button"
+      role="radio"
+      data-period={value}
       onClick={onSelect}
-      aria-pressed={selected}
-      aria-label={`Select ${label} billing`}
+      aria-checked={selected}
+      tabIndex={selected ? 0 : -1}
+      aria-label={`${label} billing`}
       className={[
         // A 16px tile. Selected = mauve-cream ("you are here") with the
         // ink edge; focus is Button's real outline.
-        'relative flex flex-col gap-1 rounded-2xl px-5 py-4 items-start text-left transition-colors cursor-pointer',
+        'relative flex flex-col gap-1 rounded-2xl px-5 py-4 items-start text-left transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer',
         'border focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--border-focus)]',
         selected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
@@ -226,19 +241,15 @@ function PeriodCard({ label, amount, sub, badge, selected, onSelect }) {
         <span
           aria-hidden="true"
           className={[
-            'w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-colors',
+            'w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-colors duration-[var(--dur-hover)] ease-hover',
             selected ? 'border-[var(--ink)]' : 'border-[var(--border-default)]',
           ].join(' ')}
         >
           {selected && <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink)]" />}
         </span>
 
-        {badge && (
-          // Upsell accent: blue, mono badge chrome (DESIGN.md §1–2).
-          <span className="px-1.5 py-0.5 font-mono text-caption rounded-md bg-[var(--label-blue-bg)] text-[var(--text-accent)]">
-            {badge}
-          </span>
-        )}
+        {/* Upsell accent: the Badge primitive's blue tone (DESIGN.md §1, §5). */}
+        {badge && <Badge tone="accent">{badge}</Badge>}
       </div>
       <span className="text-[var(--text-primary)] font-medium text-reading">{label}</span>
       <span className="text-[var(--text-primary)] tabular-nums mt-2">{amount}</span>

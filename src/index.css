@@ -33,6 +33,8 @@
   --text-body--line-height: calc(20 / 14);
   --text-prose: 15px;       /* chat and long-form reading in the app */
   --text-prose--line-height: calc(22 / 15);
+  --text-composer: 15px;    /* the board composer's chips: 15px on a 19px line; the chip's 2px bottom padding makes 21px and lifts the text 1px (owner, option C) */
+  --text-composer--line-height: calc(19 / 15);
   --text-reading: 16px;     /* large controls, marketing small copy */
   --text-reading--line-height: calc(24 / 16);
   --text-heading: 20px;     /* section and dialog headings */
@@ -153,7 +155,8 @@
      says nothing about whether that state is a default or a change from
      one, so a control at rest is washed just as an engaged one is.
      --accent-lime-soft was the counterpart for "I just toggled this on"
-     and has one caller left (the profile-colour ring). The examples once
+     and has no caller left (the profile-colour ring moved to the shared
+     ink swatch ring, ColorSwatches, 2026-12-12). The examples once
      listed here — filter pills, search keyboard, template pick, mention
      pick, calendar day — all moved to mauve-cream; the list said
      otherwise for a while and a control was built on the wrong reading
@@ -625,7 +628,7 @@ html, body {
   transition: scrollbar-color 0.2s ease;
 }
 .subtle-scrollbar:hover {
-  scrollbar-color: rgba(140, 140, 130, 0.25) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 .subtle-scrollbar::-webkit-scrollbar {
   width: 10px;
@@ -642,11 +645,11 @@ html, body {
   transition: background-color 0.2s ease;
 }
 .subtle-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(140, 140, 130, 0.25);
+  background-color: var(--scrollbar-thumb);
   background-clip: padding-box;
 }
 .subtle-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(140, 140, 130, 0.4) !important;
+  background-color: var(--scrollbar-thumb-hover) !important;
   background-clip: padding-box;
 }
 
@@ -1027,8 +1030,12 @@ html, body {
       of OS. applyMotion() in src/utils/motion.js stamps the attribute;
       'system' means no attribute, so the media query live-follows the OS.
    Hover transition-colors is exempt (not motion in the vestibular
-   sense). Transitions that move something (the drawer, the Switch
-   thumb) are in the transition: none rule above each list. Deferred-unmount timers still run — with animation:none the
+   sense). Transitions that move or resize something (the drawer, the
+   Switch thumb, the sidebar's width and the page margin that follows it,
+   the segmented thumb) carry `.slide-motion` (or `.drawer-motion`) and are
+   in the transition: none rule above each list; reducedMotionGuard.test.js
+   fails on one that doesn't. A spinner stops spinning (`.animate-spin`):
+   its notch still reads as loading. Deferred-unmount timers still run — with animation:none the
    closing surface stays visible but inert for ≤150ms, then unmounts. */
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) :is(.drawer-motion, .switch-thumb, .slide-motion) { transition: none !important; }
@@ -1041,7 +1048,7 @@ html, body {
     .animate-nav-sheet, .animate-nav-row,
     .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
     .ai-skeleton-block,
-    .animate-skeleton, .animate-greeting-in, .animate-shake,
+    .animate-skeleton, .animate-greeting-in, .animate-shake, .animate-spin,
     [data-modal-backdrop][data-animated],
     [data-modal-backdrop][data-animated] > [role] > *
   ) {
@@ -1058,7 +1065,7 @@ html, body {
   .animate-nav-sheet, .animate-nav-row,
   .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
   .ai-skeleton-block,
-  .animate-skeleton, .animate-greeting-in, .animate-shake,
+  .animate-skeleton, .animate-greeting-in, .animate-shake, .animate-spin,
   [data-modal-backdrop][data-animated],
   [data-modal-backdrop][data-animated] > [role] > *
 ) {

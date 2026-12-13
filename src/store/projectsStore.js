@@ -27,7 +27,15 @@ export const useProjectsStore = create((set, get) => {
     set((s) => ({ projects: { ...s.projects, [id]: { ...prev, ...patch } } }))
     const res = await projectSync.updateProject(id, dbPatch)
     if (res.ok) return true
-    set((s) => (s.projects[id] ? { projects: { ...s.projects, [id]: prev } } : s))
+    // Undo only this call's fields, where they still hold its value — a
+    // later change that succeeded stays.
+    set((s) => {
+      const cur = s.projects[id]
+      if (!cur) return s
+      const restored = { ...cur }
+      for (const key in patch) if (cur[key] === patch[key]) restored[key] = prev[key]
+      return { projects: { ...s.projects, [id]: restored } }
+    })
     showToast.error(failMessage)
     return false
   }

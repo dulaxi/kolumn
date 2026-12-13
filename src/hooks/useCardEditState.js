@@ -11,6 +11,36 @@ export function cardAssigneeRefs(card) {
   return card?.assignee_name ? [{ name: card.assignee_name, id: null }] : []
 }
 
+// A card as the detail form holds it — the base a save diffs against.
+export function cardFormValues(card) {
+  return {
+    title: card?.title || '',
+    description: card?.description || '',
+    assignees: cardAssigneeRefs(card),
+    dueDate: card?.due_date || '',
+    checklist: card?.checklist ? card.checklist.map((item) => ({ ...item })) : [],
+    priority: card?.priority || 'medium',
+  }
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+// The updateCard payload for what the form changed since `base`, and nothing
+// else: a field the user never touched must not write back the value the
+// form loaded, over a newer one from someone else. An emptied title is no
+// change (the card keeps its title).
+export function cardFormChanges(form, base) {
+  const out = {}
+  const title = (form.title || '').trim()
+  if (title && title !== base.title) out.title = title
+  if ((form.description || '') !== (base.description || '')) out.description = form.description
+  if (!same(form.assignees, base.assignees)) out.assigneeRefs = form.assignees
+  if ((form.dueDate || '') !== (base.dueDate || '')) out.due_date = form.dueDate || null
+  if (!same(form.checklist, base.checklist)) out.checklist = form.checklist
+  if (form.priority !== base.priority) out.priority = form.priority
+  return out
+}
+
 export function useCardEditState(card, { treatUntitledAsEmpty = false } = {}) {
   const [title, setTitle] = useState(() => {
     const t = card?.title || ''

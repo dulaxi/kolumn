@@ -1,11 +1,14 @@
-import { useState } from 'react'
-import { SelectionPlus, ArrowSquareOut, PencilSimple } from '@phosphor-icons/react'
+import { useMemo, useState } from 'react'
+import { SelectionPlus, ArrowSquareOut, PencilSimple, ArrowsLeftRight } from '@phosphor-icons/react'
 import Menu from '../../ui/Menu'
 import { isMacPlatform } from '../../../hooks/useKeyboardShortcuts'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import RenameCardDialog from './RenameCardDialog'
 import { clampMenuX } from './cardMenuPlacement'
 import { useCardSelection, useCardContextMenu } from '../../../store/cardSelection'
+import { useBoardStore } from '../../../store/boardStore'
+import { selectBoardColumns } from '../../../store/selectors'
+import { moveCardToColumn } from './moveCardToColumn'
 
 // One right-click menu for the whole board (on touch: a long press, opened by
 // useBoardDnd), anchored at the pointer: a fixed 1px element at the click
@@ -20,6 +23,15 @@ export default function CardContextMenu({ boardId, onOpenCard }) {
   const touch = useMediaQuery('(pointer: coarse)')
 
   const cardId = menu?.cardId
+  // "Move to" — the non-drag way to change a card's column (audit A2,
+  // WCAG 2.5.7). The card's own column is the ticked row.
+  const columnsSelector = useMemo(() => selectBoardColumns(boardId), [boardId])
+  const columns = useBoardStore(columnsSelector)
+  const cardColumnId = useBoardStore((s) => (cardId ? s.cards[cardId]?.column_id : null))
+  const moveTo = (columnId) => {
+    close()
+    if (cardId) moveCardToColumn(boardId, cardId, columnId)
+  }
   return (
     <>
       {menu && (
@@ -29,7 +41,7 @@ export default function CardContextMenu({ boardId, onOpenCard }) {
             portal
             onOpenChange={(o) => { if (!o) close() }}
             placement="bottom-start"
-            panelClassName="w-[260px]"
+            panelClassName="w-[288px]"
             panel={
               <>
                 <Menu.Item
@@ -46,6 +58,13 @@ export default function CardContextMenu({ boardId, onOpenCard }) {
                 <Menu.Item icon={<PencilSimple />} onSelect={() => { close(); setRenameId(cardId) }}>
                   Rename
                 </Menu.Item>
+                <Menu.Sub icon={<ArrowsLeftRight />} label="Move to" disabled={columns.length < 2}>
+                  {columns.map((col) => (
+                    <Menu.Item key={col.id} selected={col.id === cardColumnId} onSelect={() => moveTo(col.id)}>
+                      {col.title}
+                    </Menu.Item>
+                  ))}
+                </Menu.Sub>
               </>
             }
           >

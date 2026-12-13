@@ -18,6 +18,8 @@ import Spinner from '../components/ui/Spinner'
 import Tooltip from '../components/ui/Tooltip'
 import { PageHeader } from '../components/layout/headerSlot'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
+import { countFilteredCards } from '../utils/cardFilters'
+import { announce } from '../utils/announce'
 
 const CardDetailPanel = lazy(() => import('../components/board/CardDetailPanel'))
 
@@ -35,6 +37,33 @@ export default function BoardsPage() {
   const activeProject = useProjectsStore((s) => (activeProjectId ? s.projects[activeProjectId] : null))
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
   const isRealBoard = !!activeBoardId && activeBoardId !== '__all__'
+
+  // Filters, sort and open cards belong to one board: switching boards
+  // starts clean, instead of filtering the next board by a label it doesn't
+  // have or leaving the last board's card open over it. Reset during render
+  // (not in an effect), so an open-card event for the new board that lands
+  // right after the switch isn't cleared.
+  const [stateBoardId, setStateBoardId] = useState(activeBoardId)
+  if (stateBoardId !== activeBoardId) {
+    setStateBoardId(activeBoardId)
+    setFilters({ priority: [], assignee: null, label: [], due: null })
+    setSortBy('manual')
+    setEditingCardId(null)
+    setInlineCardId(null)
+  }
+
+  // A filter change is read out with how many cards it leaves (audit A19):
+  // the board re-renders silently otherwise. Not on a board switch, whose
+  // reset above also changes the filters.
+  const filtersKey = JSON.stringify(filters)
+  const announcedFilters = useRef({ board: activeBoardId, key: filtersKey })
+  useEffect(() => {
+    const prev = announcedFilters.current
+    announcedFilters.current = { board: activeBoardId, key: filtersKey }
+    if (prev.board !== activeBoardId || prev.key === filtersKey || !isRealBoard) return
+    const n = countFilteredCards(useBoardStore.getState(), activeBoardId, JSON.parse(filtersKey))
+    announce(n === 1 ? '1 card shown' : `${n} cards shown`)
+  }, [filtersKey, activeBoardId, isRealBoard])
 
   // URL state: ?board=<id> picks the board, ?panel=1 opens the board panel,
   // ?chat=<id> (owned by BoardPanel) peeks at one of its chats.
@@ -154,7 +183,7 @@ export default function BoardsPage() {
           ) : (
             <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
               {isRealBoard && activeProject && (
-                <Link to={`/projects/${activeProject.id}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                <Link to={`/projects/${activeProject.id}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover">
                   {activeProject.name}
                   {' / '}
                 </Link>
@@ -175,7 +204,7 @@ export default function BoardsPage() {
                 onClick={() => setPanelOpen(!panelOpen)}
                 className={panelOpen ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
               >
-                <SidebarSimple size={20} className="-scale-x-100" />
+                <SidebarSimple size={20} weight={panelOpen ? 'fill' : 'regular'} className="-scale-x-100" />
               </Button>
             </Tooltip>
           )}
@@ -215,9 +244,14 @@ export default function BoardsPage() {
             }
           />
         ) : (
-          <div className="flex items-center justify-center h-full text-[var(--text-muted)]">
-            Select a board to get started
-          </div>
+          // Klay faces the sidebar and hops toward it (owner, 2026-12-12).
+          <EmptyState
+            className="h-full"
+            klay="pick"
+            klayLabel="Klay looking toward your boards"
+            title="Select a board"
+            body="Pick one from the sidebar to see its tasks."
+          />
         )}
       </div>
 

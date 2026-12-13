@@ -2,8 +2,8 @@ import { ArrowCounterClockwise, Trash, X } from '@phosphor-icons/react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
-import { DIALOG_PANEL } from '../../constants/dialogStyles'
-import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
+import { ICON_BTN, ROW_ICON_BTN, TOUCH_SHOW, NAMED_REVEAL_MOTION } from '../../constants/buttonStyles'
 
 // Archived tasks — a dialog built like Activity (owner's pick, 2026-12-09).
 // Was an inline honey box; honey means "warning", and the box sat loose in
@@ -17,7 +17,7 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
     >
       <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-full max-w-lg`}>
         <div className="flex items-start justify-between">
-          <h2 className="text-heading font-semibold text-[var(--text-primary)] leading-6">Archived tasks</h2>
+          <h2 className={DIALOG_TITLE}>Archived tasks</h2>
           <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BTN} -mr-1`}>
             <X />
           </button>
@@ -41,9 +41,9 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                     {columns[card.column_id]?.title || 'Unknown section'}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:opacity-100 transition-opacity">
+                <div className={`flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 ${TOUCH_SHOW} ${NAMED_REVEAL_MOTION}`}>
                   <Button variant="secondary" size="sm" onClick={() => onRestore(card.id)}>
-                    <ArrowCounterClockwise className="size-4" />
+                    <ArrowCounterClockwise />
                     Restore
                   </Button>
                   <Tooltip content="Delete permanently" placement="top">
@@ -51,9 +51,10 @@ export default function ArchivedCardsPanel({ archivedCards, columns, onClose, on
                       type="button"
                       onClick={() => onDelete(card.id)}
                       aria-label={`Delete ${card.title} permanently`}
-                      className={`${ROW_ICON_BTN} hover:text-[var(--label-red-text)]`}
+                      className={`${ROW_ICON_BTN} hover:text-[var(--text-danger)]`}
                     >
-                      <Trash className="size-4" />
+                      {/* 20px, a button's icon size, like the 28px Restore beside it (audit DB20). */}
+                      <Trash />
                     </button>
                   </Tooltip>
                 </div>

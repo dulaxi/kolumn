@@ -65,13 +65,13 @@ src/components/klay/
 ├── poses.js         the bible poses, verbatim: BASE SINK SWAY WALK_L/R
 │                    LOOK_L/R SLEEP_* ALERT_* CHEER_* JUMP_* SPROUT_* BLOOM_*
 ├── scenes/
-│   ├── index.js     LIVE_ANIMATIONS (the 23 names) + ANIMATIONS registry
+│   ├── index.js     LIVE_ANIMATIONS (the 26 names) + ANIMATIONS registry
 │   ├── idle.js      the fallback for unknown names
 │   ├── helpers.js   dip, insetEyes, LOOK_R_IN, cols/leftCols/rightCols
 │   ├── mushroom.js  dbl, mushroom(cap, stem)
 │   ├── loader.js    tap
 │   ├── lost.js      look
-│   ├── empty.js     converse, blueprint, duo
+│   ├── empty.js     converse, blueprint, duo, folder, pick, sent
 │   ├── dashMorning.js / dashAfternoon.js / dashEvening.js / dashNight.js
 │   │                the dashboard slots (shared 56×28 canvas, grid/line/F)
 │   ├── billing.js   tier-free, tier-pro, tier-team
@@ -129,7 +129,9 @@ chars. Scenes share small builders: `F(pose, ms, beat, layers)` per file,
 | BoardView (cards loading) | `tap` | 2 |
 | RouteLoadingShell (slow route) | `tap` | 3 |
 | NotFoundState inline / `/404` page | `look` | 2 / 3 |
-| ChatListPage / BuilderPage / WorkspacePage empty states | `converse` / `blueprint` / `duo` | 3 |
+| ChatListPage / BuilderPage / WorkspacePage / ProjectsPage empty states | `converse` / `blueprint` / `duo` / `folder` | 3 |
+| BoardsPage, no board picked | `pick` (faces left, toward the sidebar) | 3 |
+| ForgotPasswordPage, link sent (pre-sign-in, always light) | `sent` | 2 |
 | Dashboard greeting (one per slot per day, `utils/greeting.js`) | the 12 `dash*` scenes | 2 (≤ 56 px tall) |
 | Settings › Billing badge | `tier-free/pro/team`, `playOnce` | 2 |
 | Onboarding upsell tour | `converse`, `tick-sweep`, `handshake`, `scurry` | 2 |

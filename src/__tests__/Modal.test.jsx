@@ -282,3 +282,29 @@ describe('Modal primitive', () => {
     }
   })
 })
+
+// A display:none control can't take focus. As the dialog's "first" stop it
+// left focus on <body> and Tab did nothing (the card dialog's hidden file
+// input). Unrendered controls are skipped (checkVisibility; jsdom lacks it,
+// so the test supplies one).
+describe('Modal skips unrendered controls', () => {
+  test('initial focus and the Tab trap pass over a display:none input', async () => {
+    const proto = HTMLElement.prototype
+    proto.checkVisibility = function checkVisibility() { return this.getAttribute('data-shown') !== 'no' }
+    try {
+      render(
+        <Modal open onClose={vi.fn()}>
+          <div>
+            <input type="file" data-shown="no" aria-label="files" />
+            <button>Only</button>
+          </div>
+        </Modal>,
+      )
+      expect(screen.getByRole('button', { name: 'Only' })).toHaveFocus()
+      await userEvent.tab()
+      expect(screen.getByRole('button', { name: 'Only' })).toHaveFocus()
+    } finally {
+      delete proto.checkVisibility
+    }
+  })
+})

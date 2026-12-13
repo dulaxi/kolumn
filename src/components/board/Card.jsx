@@ -17,7 +17,7 @@ import CardVisual from './CardVisual'
 // that way: anything that needs a store, Supabase, or the browser belongs
 // here, not in CardVisual, which marketing pages also render at prerender
 // time in Node.
-export default memo(function Card({ card, onClick, onComplete, isSelected, iconOverride, ghost, selectable = false }) {
+export default memo(function Card({ card, onClick, onComplete, isSelected, iconOverride, ghost, selectable = false, dragHandle }) {
   const labels = useBoardStore(selectCardLabels(card.id))
   const updateCard = useBoardStore((s) => s.updateCard)
   const profile = useAuthStore((s) => s.profile)
@@ -90,6 +90,7 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
       toggleIconStyle={toggleIconStyle}
       onToggleChecklistItem={handleToggleChecklistItem}
       ghostArmed={ghostArmed}
+      dragHandle={dragHandle}
     />
   )
 })

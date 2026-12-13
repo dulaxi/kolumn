@@ -60,3 +60,26 @@ describe('Card a11y', () => {
     expect(container.firstChild.className).toMatch(/has-\[\[data-card-open\]:focus-visible\]:outline-2/)
   })
 })
+
+// Audit A2/A3: on the board the card's open button is the keyboard drag
+// handle (one tab stop per card); the sortable wrapper is not focusable.
+describe('SortableCard keyboard handle', () => {
+  test('the wrapper is not a tab stop and the open button carries the drag instructions', async () => {
+    const { DndContext } = await import('@dnd-kit/core')
+    const { SortableContext } = await import('@dnd-kit/sortable')
+    const { default: SortableCard } = await import('../components/board/SortableCard')
+    const { container } = render(
+      <DndContext>
+        <SortableContext items={['card-1']}>
+          <SortableCard card={MOCK_CARD} onClick={vi.fn()} onComplete={vi.fn()} isSelected={false} />
+        </SortableContext>
+      </DndContext>,
+    )
+    const open = screen.getByRole('button', { name: /task: test task/i })
+    expect(open).toHaveAttribute('aria-describedby')
+    expect(open).not.toHaveAttribute('aria-roledescription')
+    const wrapper = container.querySelector('.rounded-2xl')
+    expect(wrapper).not.toHaveAttribute('tabindex')
+    expect(wrapper).not.toHaveAttribute('role')
+  })
+})

@@ -5,9 +5,7 @@ import { trySeedOnboardingBoard } from '../lib/seedOnboardingBoard'
 import { resolveStepRedirect, isPreAccountStep, STEPS } from '../lib/onboardingSteps'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
-import Tooltip from '../components/ui/Tooltip'
 import InlineNotice from '../components/ui/InlineNotice'
-import FieldError from '../components/ui/FieldError'
 import Checkbox from '../components/ui/Checkbox'
 import PlanPicker from '../components/PlanPicker'
 import KolumnLockup from '../components/layout/KolumnLockup'
@@ -17,17 +15,18 @@ import { PLANS } from '../data/plans'
 import {
   EyeSlash,
   ArrowCounterClockwise,
-  CaretDown,
   GraduationCap,
 } from '@phosphor-icons/react'
-import Menu from '../components/ui/Menu'
+import Select from '../components/ui/Select'
 import LetterWave from '../components/ui/LetterWave'
 import { ROLES, STARTER_PROMPTS } from '../data/starterPrompts'
 import { getStarterBoard } from '../data/starterBoards'
 import { seedStarterBoard } from '../lib/seedStarterBoard'
 import { useBoardStore } from '../store/boardStore'
 import { showToast } from '../utils/toast'
+import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE } from '../utils/validation'
 import { useAppTheme } from '../hooks/useAppTheme'
+import Field from '../components/ui/Field'
 
 // The account-creation steps (terms, details) are the auth card — DESIGN.md
 // §3's named exception, shared with the landing sign-in card: a 32px card,
@@ -45,7 +44,8 @@ export default function OnboardingPage() {
   const user = useAuthStore((s) => s.user)
   const profile = useAuthStore((s) => s.profile)
 
-  // ?step=X lets you jump straight to a step (handy for design review).
+  // ?step=X lets you jump straight to a step (handy for design review; the
+  // dev-only step bar was removed 2026-12-13, audit W1).
   // Anything outside the known set falls back to the start of the flow.
   const stepFromUrl = searchParams.get('step')
   const initialStep = STEPS.includes(stepFromUrl) ? stepFromUrl : 'terms'
@@ -89,6 +89,10 @@ export default function OnboardingPage() {
   const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  // One field's validation sits under that field (FieldError + Input error,
+  // DESIGN.md §6 Field tier; audit DS3), not in the form's banner.
+  const [passwordError, setPasswordError] = useState('')
+  const [emailError, setEmailError] = useState('')
   const [error, setError] = useState('')
   const [errorCode, setErrorCode] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -128,9 +132,15 @@ export default function OnboardingPage() {
     e.preventDefault()
     setError('')
     setErrorCode(null)
-    if (!email) { setError('Enter your email to continue'); return }
-    if (password.length < 6) { setError('Password must be at least 6 characters'); return }
-    if (password !== confirmPassword) { setError('Passwords do not match'); return }
+    // The form is noValidate, so our field line replaces the browser's
+    // bubble for both checks the browser used to do.
+    if (!email.trim()) { setEmailError('Enter your email.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setEmailError('Enter a valid email address.'); return }
+    setPasswordError('')
+    if (password.length < PASSWORD_MIN_LENGTH) { setPasswordError(PASSWORD_TOO_SHORT_MESSAGE); return }
+    // The confirm field already shows its own error line (audit DS4); the
+    // banner is for the sign-up call's failures only.
+    if (password !== confirmPassword) return
     setLoading(true)
     setSlow(false)
     slowTimer.current = setTimeout(() => setSlow(true), 3000)
@@ -278,10 +288,12 @@ export default function OnboardingPage() {
       {step === 'details' && (
         <DetailsStep
           email={email}
-          setEmail={setEmail}
+          setEmail={(v) => { setEmail(v); setEmailError('') }}
+          emailError={emailError}
           initialEmail={initialEmail}
           password={password}
-          setPassword={setPassword}
+          setPassword={(v) => { setPassword(v); setPasswordError('') }}
+          passwordError={passwordError}
           confirmPassword={confirmPassword}
           setConfirmPassword={setConfirmPassword}
           error={error}
@@ -329,52 +341,6 @@ export default function OnboardingPage() {
         />
       )}
 
-      {import.meta.env.DEV && <DevStepPicker step={step} setStep={setStep} />}
-    </div>
-  )
-}
-
-function DevStepPicker({ step, setStep }) {
-  const [collapsed, setCollapsed] = useState(false)
-  if (collapsed) {
-    return (
-      <Tooltip content="Show onboarding step picker">
-        <button
-          type="button"
-          onClick={() => setCollapsed(false)}
-          className="fixed bottom-3 right-3 z-50 text-micro font-mono text-[var(--text-muted)] bg-[var(--surface-popover)] rounded-md px-2 py-1 shadow-[var(--overlay-ring),var(--shadow-overlay)] hover:text-[var(--text-secondary)]"
-        >
-          dev · {step}
-        </button>
-      </Tooltip>
-    )
-  }
-  return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-1.5 bg-[var(--surface-popover)] rounded-xl shadow-[var(--overlay-ring),var(--shadow-overlay)]">
-      <span className="text-micro font-mono uppercase tracking-wider text-[var(--text-muted)] px-2">dev</span>
-      {STEPS.map((s) => (
-        <button
-          key={s}
-          type="button"
-          onClick={() => setStep(s)}
-          className={`text-caption font-[450] px-2 py-1 rounded-md transition-colors ${
-            s === step
-              ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-              : 'text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)]'
-          }`}
-        >
-          {s}
-        </button>
-      ))}
-      <Tooltip content="Hide">
-        <button
-          type="button"
-          onClick={() => setCollapsed(true)}
-          className="ml-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] px-1.5 py-0.5 rounded-md text-caption"
-        >
-          ×
-        </button>
-      </Tooltip>
     </div>
   )
 }
@@ -474,12 +440,13 @@ function TermsStep({ email, agreed, setAgreed, error, onSubmit }) {
 }
 
 function DetailsStep({
-  email, setEmail, initialEmail,
-  password, setPassword,
+  email, setEmail, initialEmail, emailError,
+  password, setPassword, passwordError,
   confirmPassword, setConfirmPassword,
   error, errorCode, loading, slow,
   onSubmit,
 }) {
+  const mismatch = confirmPassword.length > 0 && confirmPassword !== password
   return (
     <>
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
@@ -491,16 +458,16 @@ function DetailsStep({
             <p className="text-body text-[var(--text-secondary)]">Just a few details to get started</p>
           </header>
 
-          <form onSubmit={onSubmit} className="mx-auto w-full">
+          <form onSubmit={onSubmit} noValidate className="mx-auto w-full">
             <div className="mx-auto grid gap-3">
               {error && (
                 <InlineNotice variant={errorCode === 'confirm_email' ? 'info' : 'error'}>{error}</InlineNotice>
               )}
 
               <div className={AUTH_CARD}>
-                <div>
-                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Email</label>
+                <Field label="Email" htmlFor="onboarding-email" error={emailError}>
                   <Input variant="bordered"
+                    id="onboarding-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -509,36 +476,33 @@ function DetailsStep({
                     autoFocus={!initialEmail}
                     className={AUTH_FIELD}
                   />
-                </div>
+                </Field>
 
-                <div>
-                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Password</label>
+                <Field label="Password" htmlFor="onboarding-password" error={passwordError}>
                   <Input variant="bordered"
+                    id="onboarding-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder={`At least ${PASSWORD_MIN_LENGTH} characters`}
                     required
                     autoFocus={!!initialEmail}
                     className={AUTH_FIELD}
                   />
-                </div>
+                </Field>
 
-                <div>
-                  <label className="text-caption font-medium text-[var(--text-secondary)] mb-1.5 block">Confirm password</label>
+                <Field label="Confirm password" htmlFor="onboarding-confirm" error={mismatch ? 'Passwords don’t match yet.' : ''}>
                   <Input variant="bordered"
+                    id="onboarding-confirm"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Type your password again"
                     required
-                    aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
+                    // Field turns the input red with its line (audit DS4).
                     className={AUTH_FIELD}
                   />
-                  {confirmPassword.length > 0 && confirmPassword !== password && (
-                    <FieldError>Passwords don&rsquo;t match yet.</FieldError>
-                  )}
-                </div>
+                </Field>
 
                 <Button
                   type="submit"
@@ -580,8 +544,9 @@ function DetailsStep({
   )
 }
 
+const ROLE_OPTIONS = ROLES.map((r) => ({ value: r.id, label: r.label }))
+
 function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
-  const [open, setOpen] = useState(false)
   const selected = ROLES.find((r) => r.id === role)
   const starters = role ? STARTER_PROMPTS[role] : null
 
@@ -598,46 +563,18 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
 
       <div className="flex w-full max-w-[450px] flex-col items-center gap-5">
         <fieldset className="flex w-full flex-col gap-3 border-0 p-0 m-0">
-          <Menu
-            open={open}
-            onOpenChange={setOpen}
-            placement="bottom-start"
-            panelClassName="!w-full"
+          {/* The Select primitive: a 28px filled trigger + a Menu list with
+              select-only combobox keys (audit DS6, owner 2026-12-12). */}
+          <Select
+            data-testid="role-selector-dropdown"
+            aria-label="Your role"
+            value={role}
+            onValueChange={onPick}
+            options={ROLE_OPTIONS}
+            placeholder="Select your role"
             className="w-full"
-            panel={
-              <div className="flex flex-col gap-0.5 max-h-[min(60vh,280px)] overflow-y-auto">
-                {ROLES.map((r) => (
-                  <Menu.Item
-                    key={r.id}
-                    selected={r.id === role}
-                    onSelect={() => {
-                      setOpen(false)
-                      onPick(r.id)
-                    }}
-                  >
-                    {r.label}
-                  </Menu.Item>
-                ))}
-              </div>
-            }
-          >
-            <button
-              type="button"
-              data-testid="role-selector-dropdown"
-              aria-haspopup="menu"
-              aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
-              className="h-10 w-full flex items-center justify-between px-3 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg text-reading font-normal hover:border-[var(--color-mist)] focus:outline-none focus:border-[var(--border-focus)] transition-colors"
-            >
-              <span className={selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}>
-                {selected ? selected.label : 'Select your role'}
-              </span>
-              <CaretDown
-                size={16}
-                className={`text-[var(--text-secondary)] transition-transform ${open ? 'rotate-180' : ''}`}
-              />
-            </button>
-          </Menu>
+            panelClassName="!w-full"
+          />
 
           {starters && (
             <ul
@@ -651,7 +588,7 @@ function RoleStep({ role, onPick, onPickStarter, onSkip, seedingStarter }) {
                     type="button"
                     onClick={() => onPickStarter(id)}
                     disabled={!!seedingStarter}
-                    className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left text-reading font-normal text-[var(--text-primary)] hover:border-[var(--color-mist)] hover:bg-[var(--surface-page)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] transition-colors disabled:opacity-60 disabled:cursor-wait"
+                    className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-left text-reading font-normal text-[var(--text-primary)] hover:border-[var(--color-mist)] hover:bg-[var(--surface-page)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] transition-colors duration-[var(--dur-hover)] ease-hover disabled:opacity-60 disabled:cursor-wait"
                   >
                     <span
                       aria-hidden="true"
@@ -757,7 +694,7 @@ function DisclaimerStep({ onContinue }) {
           <li className="flex gap-4 items-start">
             <div
               aria-hidden="true"
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--label-purple-bg)] text-[var(--label-purple-text)]"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-raised)] text-[var(--text-primary)]"
             >
               <EyeSlash />
             </div>
@@ -772,7 +709,7 @@ function DisclaimerStep({ onContinue }) {
           <li className="flex gap-4 items-start">
             <div
               aria-hidden="true"
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--accent-lime-wash)] text-[var(--accent-lime-text)]"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-raised)] text-[var(--text-primary)]"
             >
               <ArrowCounterClockwise />
             </div>
@@ -788,7 +725,7 @@ function DisclaimerStep({ onContinue }) {
           <li className="flex gap-4 items-start">
             <div
               aria-hidden="true"
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--label-blue-bg)] text-[var(--text-accent)]"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-raised)] text-[var(--text-primary)]"
             >
               <GraduationCap />
             </div>

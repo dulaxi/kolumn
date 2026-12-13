@@ -3,7 +3,7 @@ import { supabase } from '../../../lib/supabase'
 import { createRateLimiter, sanitizeTitle } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { columnInsertSchema } from '../../../utils/schemas'
-import { undoableDelete } from '../helpers'
+import { nextPosition, undoableDelete } from '../helpers'
 
 const columnCreateLimiter = createRateLimiter(10, 10000) // 10 columns per 10s
 
@@ -18,7 +18,7 @@ export const createColumnsSlice = (set, get) => ({
     const sanitizedCol = sanitizeTitle(title) || 'Untitled'
     const boardColumns = Object.values(get().columns)
       .filter((c) => c.board_id === boardId)
-    const position = boardColumns.length
+    const position = nextPosition(boardColumns)
 
     const validated = columnInsertSchema.safeParse({ board_id: boardId, title: sanitizedCol, position })
     if (!validated.success) {
@@ -79,30 +79,6 @@ export const createColumnsSlice = (set, get) => ({
       logError('Failed to update WIP limit:', error)
       if (prevColumn) set((state) => ({ columns: { ...state.columns, [columnId]: prevColumn } }))
       showToast.error('Failed to update WIP limit')
-    }
-  },
-
-  reorderColumns: async (boardId, orderedIds) => {
-    // Optimistic: update positions locally
-    const prevColumns = { ...get().columns }
-    set((s) => {
-      const columns = { ...s.columns }
-      orderedIds.forEach((id, idx) => {
-        if (columns[id]) columns[id] = { ...columns[id], position: idx }
-      })
-      return { columns }
-    })
-
-    // Persist each column's new position
-    const updates = orderedIds.map((id, idx) =>
-      supabase.from('columns').update({ position: idx }).eq('id', id)
-    )
-    const results = await Promise.all(updates)
-    const failed = results.some((r) => r.error)
-    if (failed) {
-      logError('Failed to reorder columns')
-      set({ columns: prevColumns })
-      showToast.error('Failed to reorder sections')
     }
   },
 

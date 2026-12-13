@@ -24,6 +24,8 @@ import { projectStats } from '../lib/projectStats'
 import { chatsForProject } from '../store/chatPlace'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
 import { ROW_ICON_BTN } from '../constants/buttonStyles'
+import { PROJECT_TILE } from '../components/projects/projectTileStyles'
+import { cn } from '../utils/cn'
 
 // Main column + rail, shared by the page and its loading skeleton.
 const COLUMNS = 'flex flex-col lg:flex-row gap-[var(--gap-xl)]'
@@ -158,7 +160,9 @@ export default function ProjectPage() {
     navigate(`/boards?board=${boardId}`)
   }
 
-  const actions = isOwner && (
+  // Any viewer can pin (as on ProjectCard); rename, archive and delete stay
+  // owner-only (audit DS21).
+  const actions = (
     <Menu
       open={menuOpen}
       onOpenChange={setMenuOpen}
@@ -167,23 +171,27 @@ export default function ProjectPage() {
       panelClassName="w-44"
       panel={
         <>
-          <Menu.Item icon={<PencilSimple size={20} />} onSelect={startRename}>Rename</Menu.Item>
+          {isOwner && <Menu.Item icon={<PencilSimple size={20} />} onSelect={startRename}>Rename</Menu.Item>}
           <Menu.Item
             icon={<PushPin size={20} weight={pinned ? 'fill' : 'regular'} />}
             onSelect={() => { setMenuOpen(false); togglePin('project', project.id) }}
           >
             {pinned ? 'Unpin' : 'Pin'}
           </Menu.Item>
-          <Menu.Item
-            icon={<Archive size={20} />}
-            onSelect={() => { setMenuOpen(false); archiveProject(project.id); navigate('/projects') }}
-          >
-            Archive
-          </Menu.Item>
-          <Menu.Divider />
-          <Menu.Item destructive icon={<Trash size={20} />} onSelect={() => { setMenuOpen(false); setConfirmDelete(true) }}>
-            Delete
-          </Menu.Item>
+          {isOwner && (
+            <>
+              <Menu.Item
+                icon={<Archive size={20} />}
+                onSelect={() => { setMenuOpen(false); archiveProject(project.id); navigate('/projects') }}
+              >
+                Archive
+              </Menu.Item>
+              <Menu.Divider />
+              <Menu.Item destructive icon={<Trash size={20} />} onSelect={() => { setMenuOpen(false); setConfirmDelete(true) }}>
+                Delete
+              </Menu.Item>
+            </>
+          )}
         </>
       }
     >
@@ -256,10 +264,12 @@ export default function ProjectPage() {
                 />
               ))}
               {isOwner && (
+                // The board card's tile (PROJECT_TILE), centred. One action,
+                // so the button is the tile and draws its own inset ring.
                 <button
                   type="button"
                   onClick={() => triggerCreateBoard({ projectId: project.id })}
-                  className="min-h-25 rounded-2xl border border-[var(--color-mist)] bg-[var(--surface-page)] hover:bg-[var(--surface-card)] hover:border-[var(--ink-soft)] flex items-center justify-center gap-2 text-body text-[var(--text-primary)] cursor-pointer transition-[background-color,border-color] duration-[var(--dur-hover)] ease-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-focus)]"
+                  className={cn(PROJECT_TILE, 'min-h-25 flex-row items-center justify-center gap-2 text-body text-[var(--text-primary)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-focus)]')}
                 >
                   <Plus size={20} />New board
                 </button>

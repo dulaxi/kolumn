@@ -21,12 +21,12 @@ const renderItem = (props) =>
 describe('pinned boards in the sidebar', () => {
   test('a pinned board is marked', () => {
     renderItem({ pinned: true })
-    expect(screen.getByLabelText('Pinned')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pinned to the top' })).toBeInTheDocument()
   })
 
   test('an unpinned board is not', () => {
     renderItem({ pinned: false })
-    expect(screen.queryByLabelText('Pinned')).toBeNull()
+    expect(screen.queryByRole('img', { name: 'Pinned to the top' })).toBeNull()
   })
 
   // getAttribute('class'), not .className: on an SVG element className is an
@@ -39,14 +39,14 @@ describe('pinned boards in the sidebar', () => {
 
   test('a pinned board shows its pin and no delete control', () => {
     renderItem({ pinned: true, deletable: true })
-    expect(screen.getByLabelText('Pinned')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Pinned to the top' })).toBeInTheDocument()
     // Pin wins outright — deleting a pinned board means unpinning it first.
     expect(screen.queryByLabelText('Delete board Launch plan')).toBeNull()
   })
 
   test('the pin is visible at rest, never hover-gated', () => {
     renderItem({ pinned: true, deletable: true })
-    const pin = screen.getByLabelText('Pinned')
+    const pin = screen.getByRole('img', { name: 'Pinned to the top' })
     expect(hiddenAtRest(pin)).toBe(false)
     expect(classOf(pin)).not.toContain('group-hover:opacity-0')
   })
@@ -60,11 +60,11 @@ describe('pinned boards in the sidebar', () => {
 
   test('the icon is centred by the slot, not positioned against a wrapper', () => {
     renderItem({ pinned: true, deletable: true })
-    const slot = screen.getByLabelText('Pinned').closest('[data-row-actions]')
+    const slot = screen.getByRole('img', { name: 'Pinned to the top' }).closest('[data-row-actions]')
     expect(slot).not.toBeNull()
     // Absolute positioning here lands against Tooltip's own relative wrapper
     // rather than this slot, which is what put the pin off-centre.
-    expect(classOf(screen.getByLabelText('Pinned'))).not.toContain('absolute')
+    expect(classOf(screen.getByRole('img', { name: 'Pinned to the top' }))).not.toContain('absolute')
     expect(slot.className).toContain('items-center')
     expect(slot.className).toContain('justify-center')
   })

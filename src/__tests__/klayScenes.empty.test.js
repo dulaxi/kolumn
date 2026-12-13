@@ -4,7 +4,7 @@ import { UPSELL_CANVAS } from '../components/klay/scenes/upsell'
 
 // Task 6 — empty group: `converse` (chat list, + upsell stop 1), `blueprint`
 // (Builder), `duo` (Workspace).
-const NAMES = ['converse', 'blueprint', 'duo', 'folder']
+const NAMES = ['converse', 'blueprint', 'duo', 'folder', 'pick', 'sent']
 const only = (rows, chars) => rows.every((r) => [...r].every((c) => c === '.' || chars.includes(c)))
 
 describe('klay empty scenes', () => {
@@ -59,5 +59,28 @@ describe('klay empty scenes', () => {
     expect(eyes.reduce((a, b) => a + b, 0) / eyes.length).toBeLessThan(mid)
     // and Klay is on its left
     for (const { l, i } of mush) expect(frames[i].klay.x + 24).toBeLessThanOrEqual(l.x)
+  })
+
+  it('pick faces the sidebar (left) all through, hops toward it, and ends where it began', () => {
+    const { frames } = ANIMATIONS.pick
+    expect(frames.every((f) => f.klay.facing === 'left')).toBe(true)
+    const xs = frames.map((f) => f.klay.x)
+    expect(Math.min(...xs)).toBeLessThan(xs[0]) // a step toward the sidebar
+    expect(xs.at(-1)).toBe(xs[0]) // no jump at the loop seam
+    expect(frames.some((f) => (f.layers ?? []).length)).toBe(false) // no props
+  })
+
+  it('sent: the envelope leaves, a honey tick takes its place, and a fresh one returns for the seam', async () => {
+    const { ENVELOPE, SENT_TICK } = await import('../components/klay/scenes/empty')
+    const { frames } = ANIMATIONS.sent
+    const hasEnv = (f) => (f.layers ?? []).some((l) => l.art.length === ENVELOPE.length && ENVELOPE[0].startsWith(l.art[0]))
+    const hasTick = (f) => (f.layers ?? []).some((l) => l.art === SENT_TICK)
+    expect(hasEnv(frames[0])).toBe(true)
+    expect(hasEnv(frames.at(-1))).toBe(true)
+    const firstTick = frames.findIndex(hasTick)
+    expect(firstTick).toBeGreaterThan(0)
+    expect(hasEnv(frames[firstTick])).toBe(false) // gone before the tick shows
+    expect(only(SENT_TICK, 'hc')).toBe(true) // honey mark, copper underside
+    expect(only(ENVELOPE, 'SCKh')).toBe(true) // cream edged in mist, no mauve
   })
 })

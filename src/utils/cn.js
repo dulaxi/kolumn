@@ -22,7 +22,7 @@ import { extendTailwindMerge, validators } from 'tailwind-merge'
 //     and Kolumn uses that on purpose (the allow-listed leading overrides).
 
 export const TEXT_ROLES = [
-  'micro', 'caption', 'footnote', 'body', 'prose', 'reading', 'heading',
+  'micro', 'caption', 'footnote', 'body', 'prose', 'composer', 'reading', 'heading',
   'page-title', 'hero',
   'mk-display', 'mk-title', 'mk-article', 'mk-section', 'mk-lead', 'mk-copy',
 ]

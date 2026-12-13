@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { insertEntity } from '../../../lib/composerEntities'
 import { useBoardStore } from '../../../store/boardStore'
@@ -28,6 +28,13 @@ export default function useMentions({ boardId, text, entities, caret, overlay, s
   const cards = useBoardStore((s) => s.cards)
   const columns = useBoardStore((s) => s.columns)
   const members = useBoardSharingStore((s) => s.boardMembers[boardId]) || EMPTY
+  // The member list is otherwise only fetched by the Share dialog; without
+  // this, People stayed empty on a board whose Share dialog wasn't opened.
+  // (Realtime keeps a loaded list current, so a cached one is used as is.)
+  useEffect(() => {
+    const sharing = useBoardSharingStore.getState()
+    if (boardId && !sharing.boardMembers[boardId]) sharing.fetchBoardMembers(boardId)
+  }, [boardId])
   const [active, setActive] = useState(0)
   const [dismissedAt, setDismissedAt] = useState(null)
 

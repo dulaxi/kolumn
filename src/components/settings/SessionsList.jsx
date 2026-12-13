@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { format } from 'date-fns'
-import { DotsThreeVertical } from '@phosphor-icons/react'
+import { DotsThree } from '@phosphor-icons/react'
 import { listSessions, revokeSession } from '../../lib/accountClient'
 import { showToast } from '../../utils/toast'
 import Button from '../ui/Button'
@@ -8,6 +8,8 @@ import Menu from '../ui/Menu'
 import Skeleton from '../ui/Skeleton'
 import InlineNotice from '../ui/InlineNotice'
 import Tooltip from '../ui/Tooltip'
+import { HOVER_REVEAL } from '../../constants/buttonStyles'
+import Badge from '../ui/Badge'
 
 // "Chrome · Windows" (API shape) → "Chrome (Windows)" (table display)
 function displayDevice(device) {
@@ -92,10 +94,7 @@ export default function SessionsList() {
                     <span className="min-w-0 truncate text-[var(--text-primary)]">{displayDevice(s.device)}</span>
                   </Tooltip>
                   {s.current && (
-                    // Current state = mauve-cream ("you are here"), 6px chip radius.
-                    <span className="shrink-0 rounded-md bg-[var(--color-mauve-cream)] px-1.5 py-0.5 text-caption text-[var(--text-secondary)]">
-                      Current
-                    </span>
+                    <Badge tone="current" className="shrink-0">Current</Badge>
                   )}
                 </div>
               </td>
@@ -130,10 +129,10 @@ export default function SessionsList() {
                       className={
                         openMenuId === s.id || revoking === s.id
                           ? ''
-                          : 'opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100'
+                          : HOVER_REVEAL
                       }
                     >
-                      <DotsThreeVertical size={16} />
+                      <DotsThree size={20} />
                     </Button>
                   </Menu>
                 )}
