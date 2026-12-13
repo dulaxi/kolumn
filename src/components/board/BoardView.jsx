@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useMemo, useContext } from 'react'
 import { selectBoardColumns } from '../../store/selectors'
 import { boardScrollEdges, edgeMask } from './boardEdgeMask'
-import { Plus } from '@phosphor-icons/react'
+import { CaretDown, Plus } from '@phosphor-icons/react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useBoardStore } from '../../store/boardStore'
 import { useBoardDnd } from '../../hooks/useBoardDnd'
@@ -20,6 +20,9 @@ import PixelKlay from '../klay/PixelKlay'
 import ThinkingWave from '../ui/ThinkingWave'
 import useReducedMotion from '../../hooks/useReducedMotion'
 import Button from '../ui/Button'
+import Menu from '../ui/Menu'
+import { ColumnActions, useColumnActionsRegistry } from './columnActions'
+import ColumnMenuItems from './ColumnMenuItems'
 
 export default function BoardView({ boardId, onOpenInstructions, onCardClick, onCreateCard, inlineCardId, onInlineDone, selectedCardId, filters, sortBy }) {
   const [isAddingColumn, setIsAddingColumn] = useState(false)
@@ -87,6 +90,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
     movedAt: hoverCard.last_move.moved_at || null,
   } : null
 
+  const columnActions = useColumnActionsRegistry()
   const { dndContextProps, activeCardId, activeCard, isMobile } = useBoardDnd({ boardId, sorted: !!sortBy && sortBy !== 'manual' })
   // Phones show one full-width column at a time — nothing peeks in from the
   // right, so a fade there would only dim the cards you're reading. The
@@ -172,6 +176,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
   }
 
   return (
+    <ColumnActions.Provider value={columnActions}>
     <DndContext {...dndContextProps}>
       <CardContextMenu boardId={boardId} onOpenCard={onCardClick} />
       {/* Cards lazy-loading (first visit to this board this session): columns
@@ -314,16 +319,30 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
         ) : null}
       </DragOverlay>
     </DndContext>
+    </ColumnActions.Provider>
   )
 }
 
 // Phone-only tab row: one pill per column with its card count. Tapping a tab
 // scrolls the strip to that column; swiping the strip moves the highlight
 // (and keeps the highlighted tab in view when the row overflows).
+//
+// The column has no heading on a phone, so the selected tab carries a caret
+// and tapping it again opens the column menu: Add task, Rename, WIP limit,
+// Delete (owner pick B, 2026-12-13). The actions run in Column, which
+// registers them through columnActions.js.
 function ColumnTabs({ columns, scrollRef }) {
   const cards = useBoardStore((s) => s.cards)
   const reduced = useReducedMotion()
+  const registry = useContext(ColumnActions)
   const [active, setActive] = useState(0)
+  // The column whose menu is open. Swiping to another column closes it,
+  // because the menu only opens on the selected tab.
+  const [menuFor, setMenuFor] = useState(null)
+  const run = (id, name) => {
+    setMenuFor(null)
+    registry?.get(id)?.call(name)
+  }
   const tabsRef = useRef(null)
 
   const counts = useMemo(() => {
@@ -379,22 +398,58 @@ function ColumnTabs({ columns, scrollRef }) {
       aria-label="Columns"
       className="relative shrink-0 flex gap-1 overflow-x-auto -mx-4 px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      {columns.map((col, i) => (
-        <button
-          key={col.id}
-          type="button"
-          role="tab"
-          aria-selected={i === active}
-          onClick={() => go(i)}
-          className={`h-8 px-3 shrink-0 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover ${
-            i === active
-              ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
-              : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
-          }`}
-        >
-          {col.title} <span className="text-[var(--text-muted)]">{counts[col.id] || 0}</span>
-        </button>
-      ))}
+      {columns.map((col, i) => {
+        const selected = i === active
+        const count = counts[col.id] || 0
+        const over = col.wip_limit && count > col.wip_limit
+        const open = selected && menuFor === col.id
+        return (
+          // Every tab sits in a Menu, so the selected one keeps the same
+          // button (and its focus) when the highlight moves. `portal` lets
+          // the panel escape the row's sideways scroll; on a touch phone
+          // the Menu is a bottom sheet anyway.
+          <Menu
+            key={col.id}
+            className="shrink-0"
+            open={open}
+            onOpenChange={(o) => setMenuFor(o ? col.id : null)}
+            placement="bottom-start"
+            portal
+            panelClassName="w-44"
+            panel={
+              <ColumnMenuItems
+                wipLimit={col.wip_limit}
+                onAdd={() => run(col.id, 'add')}
+                onRename={() => run(col.id, 'rename')}
+                onWip={() => run(col.id, 'wip')}
+                onRemove={() => run(col.id, 'remove')}
+              />
+            }
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-haspopup={selected ? 'menu' : undefined}
+              aria-expanded={selected ? open : undefined}
+              onClick={() => (selected ? setMenuFor(open ? null : col.id) : go(i))}
+              className={`h-8 px-3 flex items-center gap-1 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover ${
+                selected
+                  ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
+              }`}
+            >
+              {col.title}{' '}
+              <span className={over ? 'text-[var(--label-red-text)]' : 'text-[var(--text-muted)]'}>
+                {count}{col.wip_limit ? `/${col.wip_limit}` : ''}
+              </span>
+              {selected && (
+                <CaretDown size={16} className={`opacity-60 transition-transform duration-[var(--dur-toggle)] ${open ? 'rotate-180' : ''}`} />
+              )}
+            </button>
+          </Menu>
+        )
+      })}
     </div>
   )
 }

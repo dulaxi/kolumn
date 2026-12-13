@@ -785,6 +785,13 @@ Anything else is drift.
     per column with its card count (the selected one filled
     mauve-cream, like claude.ai's phone settings pills). Tapping one scrolls
     to that column; swiping the board moves the selection.
+  - **No column heading on phones** (owner, 2026-12-13, pick B over keeping
+    just the + and ⋯): the tab already names the column and its count
+    (`n/limit` with a WIP limit, red when over), so the heading row is
+    hidden below 640px. The selected tab carries FilterPill's caret (16px,
+    60%) and tapping it again opens the column menu — Add task, Rename,
+    WIP limit, Delete — as a bottom sheet on touch. Rename brings the
+    heading row back with only the name field until it is saved.
   - **Columns are full width** (`calc(100vw - 2rem)`), one per screen, with
     a 32px gap so the next one doesn't peek. The right-edge fade is off
     on phones: nothing is previewed there, so it would only dim the cards.

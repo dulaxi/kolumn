@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { nanoid } from 'nanoid'
-import { DotsThree, Gauge, Pencil, Plus, Trash } from '@phosphor-icons/react'
+import { DotsThree, Plus } from '@phosphor-icons/react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useBoardStore } from '../../store/boardStore'
@@ -19,6 +19,8 @@ import Menu from '../ui/Menu'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import useScrollEdges from '../../hooks/useScrollEdges'
+import { useRegisterColumnActions } from './columnActions'
+import ColumnMenuItems from './ColumnMenuItems'
 
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
 
@@ -145,6 +147,32 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
     }
   }
 
+  const startRename = () => {
+    setMenuOpen(false)
+    setIsRenaming(true)
+    setRenameValue(column.title)
+  }
+  const startWip = () => {
+    setMenuOpen(false)
+    setEditingWip(true)
+    setWipValue(column.wip_limit || '')
+  }
+  const startDelete = () => {
+    setMenuOpen(false)
+    if (columnCards.length > 0) {
+      setConfirmDelete(true)
+    } else {
+      deleteColumn(boardId, column.id)
+    }
+  }
+  // The phone tab row opens this column's menu (columnActions.js).
+  useRegisterColumnActions(column.id, {
+    add: () => handleCreateCard(),
+    rename: startRename,
+    wip: startWip,
+    remove: startDelete,
+  })
+
   const handleRename = () => {
     const trimmed = renameValue.trim()
     if (trimmed && trimmed !== column.title) {
@@ -170,8 +198,11 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
     // A named region per column, so a screen reader can jump column to
     // column (audit A13).
     <div role="region" aria-label={column.title} className="flex flex-col w-[calc(100vw-2rem)] sm:w-[260px] lg:w-[290px] shrink-0 snap-start">
-      {/* Header */}
-      <div className="flex items-center justify-between px-0.5 pb-3">
+      {/* Header. Hidden on phones (< 640px, the same line as BoardView's
+          isMobile): the tab row above already names the column and its count,
+          and the selected tab opens this menu (owner pick B, 2026-12-13). It
+          comes back while renaming, to hold the name field. */}
+      <div className={`${isRenaming ? 'flex' : 'hidden sm:flex'} items-center justify-between px-0.5 pb-3`}>
         <div className="flex items-baseline gap-2">
           {isRenaming ? (
             <input
@@ -200,7 +231,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             {columnCards.length}{wipLimit ? `/${wipLimit}` : ''}
           </span>
         </div>
-        <div className="flex items-center">
+        <div className={`${isRenaming ? 'hidden sm:flex' : 'flex'} items-center`}>
           <button
             type="button"
             onClick={() => handleCreateCard()}
@@ -216,43 +247,12 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
             placement="bottom-end"
             panelClassName="w-44"
             panel={
-              <>
-                <Menu.Item
-                  icon={<Pencil />}
-                  onSelect={() => {
-                    setMenuOpen(false)
-                    setIsRenaming(true)
-                    setRenameValue(column.title)
-                  }}
-                >
-                  Rename
-                </Menu.Item>
-                <Menu.Item
-                  icon={<Gauge />}
-                  onSelect={() => {
-                    setMenuOpen(false)
-                    setEditingWip(true)
-                    setWipValue(column.wip_limit || '')
-                  }}
-                >
-                  WIP limit{wipLimit ? ` (${wipLimit})` : ''}
-                </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  icon={<Trash />}
-                  destructive
-                  onSelect={() => {
-                    setMenuOpen(false)
-                    if (columnCards.length > 0) {
-                      setConfirmDelete(true)
-                    } else {
-                      deleteColumn(boardId, column.id)
-                    }
-                  }}
-                >
-                  Delete
-                </Menu.Item>
-              </>
+              <ColumnMenuItems
+                wipLimit={wipLimit}
+                onRename={startRename}
+                onWip={startWip}
+                onRemove={startDelete}
+              />
             }
           >
             <button
