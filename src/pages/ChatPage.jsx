@@ -20,6 +20,7 @@ import Button from '../components/ui/Button'
 import Breadcrumb from '../components/ui/Breadcrumb'
 import Kbd from '../components/ui/Kbd'
 import { PageHeader } from '../components/layout/headerSlot'
+import Presence from '../components/ui/presence'
 
 // The chat composer with nothing in it (whitespace counts as nothing). It
 // autofocuses on arrival, so it must not swallow the way back.
@@ -355,17 +356,20 @@ export default function ChatPage() {
           />
         </div>
 
-        {confirmDelete && (
-          <ConfirmModal
-            title="Delete thread?"
-            message="This permanently removes the thread and its messages."
-            onConfirm={() => {
-              deleteConversation(id)
-              navigate('/threads')
-            }}
-            onCancel={() => setConfirmDelete(false)}
-          />
-        )}
+        <Presence value={confirmDelete}>
+          {(_, shown) => (
+            <ConfirmModal
+              open={shown}
+              title="Delete thread?"
+              message="This permanently removes the thread and its messages."
+              onConfirm={() => {
+                deleteConversation(id)
+                navigate('/threads')
+              }}
+              onCancel={() => setConfirmDelete(false)}
+            />
+          )}
+        </Presence>
       </div>
     </motion.div>
   )

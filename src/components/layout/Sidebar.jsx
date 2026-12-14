@@ -35,6 +35,7 @@ import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
 import { nextFocusTarget } from '../../utils/focusAfterRemove'
 import { ICON_BTN, SIDEBAR_ICON_BTN, ROW_OPEN_RING } from '../../constants/buttonStyles'
+import Presence from '../ui/presence'
 
 function SectionHeader({ label, collapsed, onToggle, onPlusClick, plusTitle, menu }) {
   // No Tooltip on the row itself: the hover-revealed "Show/Hide" text IS the
@@ -611,40 +612,46 @@ export default function Sidebar() {
         )}
       </aside>
 
-      {confirmDeleteBoardId && (
-        <ConfirmModal
-          title="Delete board"
-          message="This will permanently delete the board and all its tasks."
-          onConfirm={() => {
-            deleteBoard(confirmDeleteBoardId)
-            setConfirmDeleteBoardId(null)
-            // After the dialog unmounts (and #root stops being inert).
-            const target = deleteFocusRef.current
-            deleteFocusRef.current = null
-            if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
-          }}
-          onCancel={() => { deleteFocusRef.current = null; setConfirmDeleteBoardId(null) }}
-        />
-      )}
+      <Presence value={confirmDeleteBoardId}>
+        {(targetId, shown) => (
+          <ConfirmModal
+            open={shown}
+            title="Delete board"
+            message="This will permanently delete the board and all its tasks."
+            onConfirm={() => {
+              deleteBoard(targetId)
+              setConfirmDeleteBoardId(null)
+              // After the dialog unmounts (and #root stops being inert).
+              const target = deleteFocusRef.current
+              deleteFocusRef.current = null
+              if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
+            }}
+            onCancel={() => { deleteFocusRef.current = null; setConfirmDeleteBoardId(null) }}
+          />
+        )}
+      </Presence>
 
-      {confirmLeaveBoardId && (
-        <ConfirmModal
-          title="Leave board"
-          message="You'll lose access to this board. The owner can re-invite you later."
-          confirmLabel="Leave"
-          onConfirm={() => {
-            leaveBoard(confirmLeaveBoardId)
-            setConfirmLeaveBoardId(null)
-            // If the user leaves the board they're currently viewing,
-            // bounce them off it so they don't see a "no access" flash.
-            if (activeBoardId === confirmLeaveBoardId) {
-              setActiveBoard(null)
-              navigate('/dashboard')
-            }
-          }}
-          onCancel={() => setConfirmLeaveBoardId(null)}
-        />
-      )}
+      <Presence value={confirmLeaveBoardId}>
+        {(targetId, shown) => (
+          <ConfirmModal
+            open={shown}
+            title="Leave board"
+            message="You'll lose access to this board. The owner can re-invite you later."
+            confirmLabel="Leave"
+            onConfirm={() => {
+              leaveBoard(targetId)
+              setConfirmLeaveBoardId(null)
+              // If the user leaves the board they're currently viewing,
+              // bounce them off it so they don't see a "no access" flash.
+              if (activeBoardId === targetId) {
+                setActiveBoard(null)
+                navigate('/dashboard')
+              }
+            }}
+            onCancel={() => setConfirmLeaveBoardId(null)}
+          />
+        )}
+      </Presence>
     </>
   )
 }

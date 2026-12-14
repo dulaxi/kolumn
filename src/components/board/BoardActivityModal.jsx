@@ -50,7 +50,7 @@ function dayLabel(iso) {
 // verbs ("changed icon of" → "changed icon"). Anatomy matches
 // WorkspaceCreateModal (header + X, panel styling on an inner wrapper);
 // rows are grouped by day; chips multi-select filter by action group.
-export default function BoardActivityModal({ boardId, cardId = null, onClose }) {
+export default function BoardActivityModal({ open = true, boardId, cardId = null, onClose }) {
   const cardScope = !!cardId
   const rowsForBoard = useBoardStore((s) => (cardScope ? s.cardActivityFeed[cardId] : s.boardActivity[boardId]))
   const rows = useMemo(() => rowsForBoard || [], [rowsForBoard])
@@ -127,7 +127,7 @@ export default function BoardActivityModal({ boardId, cardId = null, onClose }) 
 
   return (
     <Modal
-      open
+      open={open}
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto subtle-scrollbar md:p-10 p-4"
     >

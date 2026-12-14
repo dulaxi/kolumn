@@ -3,12 +3,12 @@ import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 
-export default function ConfirmModal({ title, message, confirmLabel = 'Delete', onConfirm, onCancel }) {
+export default function ConfirmModal({ open = true, title, message, confirmLabel = 'Delete', onConfirm, onCancel }) {
   const confirmRef = useRef(null)
 
   return (
     <Modal
-      open
+      open={open}
       onClose={onCancel}
       role="alertdialog"
       ariaLabelledBy="confirm-title"

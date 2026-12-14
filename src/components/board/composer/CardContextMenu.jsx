@@ -9,6 +9,7 @@ import { useCardSelection, useCardContextMenu } from '../../../store/cardSelecti
 import { useBoardStore } from '../../../store/boardStore'
 import { selectBoardColumns } from '../../../store/selectors'
 import { moveCardToColumn } from './moveCardToColumn'
+import Presence from '../../ui/presence'
 
 // One right-click menu for the whole board (on touch: a long press, opened by
 // useBoardDnd), anchored at the pointer: a fixed 1px element at the click
@@ -72,7 +73,9 @@ export default function CardContextMenu({ boardId, onOpenCard }) {
           </Menu>
         </div>
       )}
-      {renameId && <RenameCardDialog cardId={renameId} open onClose={() => setRenameId(null)} />}
+      <Presence value={renameId}>
+        {(cardId, shown) => <RenameCardDialog cardId={cardId} open={shown} onClose={() => setRenameId(null)} />}
+      </Presence>
     </>
   )
 }

@@ -8,10 +8,10 @@ import { ICON_BTN, ROW_ICON_BTN, TOUCH_SHOW, NAMED_REVEAL_MOTION } from '../../c
 // Archived tasks — a dialog built like Activity (owner's pick, 2026-12-09).
 // Was an inline honey box; honey means "warning", and the box sat loose in
 // the board header where the columns painted over it.
-export default function ArchivedCardsPanel({ archivedCards, columns, onClose, onRestore, onDelete }) {
+export default function ArchivedCardsPanel({ open = true, archivedCards, columns, onClose, onRestore, onDelete }) {
   return (
     <Modal
-      open
+      open={open}
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto subtle-scrollbar md:p-10 p-4"
     >

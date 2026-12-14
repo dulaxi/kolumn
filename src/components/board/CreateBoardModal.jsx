@@ -52,7 +52,7 @@ function ColumnInput({ value, onChange, fallback, ariaLabel }) {
   )
 }
 
-export default function CreateBoardModal({ onClose, onCreated, workspaceId = null, projectId = null }) {
+export default function CreateBoardModal({ open = true, onClose, onCreated, workspaceId = null, projectId = null }) {
   const addBoard = useBoardStore((s) => s.addBoard)
 
   const [name, setName] = useState('')
@@ -100,7 +100,7 @@ export default function CreateBoardModal({ onClose, onCreated, workspaceId = nul
   return (
     <>
       <Modal
-        open
+        open={open}
         onClose={onClose}
         contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
         initialFocusRef={nameRef}

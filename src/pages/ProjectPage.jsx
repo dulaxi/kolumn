@@ -27,6 +27,7 @@ import { triggerCreateBoard } from '../utils/createBoardEvent'
 import { ROW_ICON_BTN } from '../constants/buttonStyles'
 import { PROJECT_TILE } from '../components/projects/projectTileStyles'
 import { cn } from '../utils/cn'
+import Presence from '../components/ui/presence'
 
 // Main column + rail, shared by the page and its loading skeleton.
 const COLUMNS = 'flex flex-col lg:flex-row gap-[var(--gap-xl)]'
@@ -312,14 +313,17 @@ export default function ProjectPage() {
         </Stack>
       </div>
 
-      {confirmDelete && (
-        <ConfirmModal
-          title={`Delete ${project.name}?`}
-          message="Its boards and threads stay; they just leave the project."
-          onCancel={() => setConfirmDelete(false)}
-          onConfirm={() => { setConfirmDelete(false); deleteProject(project.id); navigate('/projects') }}
-        />
-      )}
+      <Presence value={confirmDelete}>
+        {(_, shown) => (
+          <ConfirmModal
+            open={shown}
+            title={`Delete ${project.name}?`}
+            message="Its boards and threads stay; they just leave the project."
+            onCancel={() => setConfirmDelete(false)}
+            onConfirm={() => { setConfirmDelete(false); deleteProject(project.id); navigate('/projects') }}
+          />
+        )}
+      </Presence>
     </div>
   )
 }

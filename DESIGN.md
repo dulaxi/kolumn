@@ -1630,6 +1630,13 @@ message line.
   - **Dialog (`Modal`):** 200ms both ways. The panel fades on
     `--ease-opacity` and grows 98% → 100% on `--ease-out-quart`, no slide;
     the backdrop fades on `--ease-out-quart`. Closing mirrors it.
+    A dialog a parent mounts only while something is set
+    (`{confirmId && <ConfirmModal …/>}`) would vanish before its close
+    plays, so every such dialog goes through `ui/presence.js`:
+    `<Presence value={confirmId}>{(id, shown) => <ConfirmModal open={shown} …/>}</Presence>`.
+    It keeps the dialog, with the last value, for `MODAL_EXIT_MS`; build
+    the dialog's text from the callback's value, not from cleared state
+    (owner: "Yes, fix them here", 2026-12-14).
   - **Desktop sidebar collapse / expand: no animation** (the width and the
     page margin change on the frame; `--dur-layout` is gone).
   - **A side panel** (the workspace sidebar) slides in from 24px,

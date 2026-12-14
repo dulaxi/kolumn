@@ -13,6 +13,7 @@ import { LABEL_COLORS, LABEL_COLORS_LIGHT, COLOR_DOT_CLASSES } from '../../const
 import { LABEL_OUTLINE } from '../../utils/formatting'
 import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dialogStyles'
 import { ICON_BTN, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import Presence from '../ui/presence'
 
 // The board's label admin surface. Applying a label to a card is not this
 // component's job — LabelAutocomplete does that from the card, and links here
@@ -358,55 +359,60 @@ export default function LabelManagerModal({ open, onClose, boardId, onFilterByLa
         </div>
       </div>
 
-      {mergeFrom && (
-        <Modal
-          open
-          onClose={() => setMergeFrom(null)}
-          contentClassName="flex items-center justify-center"
-          zIndex={60}
-        >
-          {/* Same shell as ConfirmModal: 400px, 24px padding, a real title,
-              Cancel at the right. Targets are ListRows. */}
-          <div className={`${DIALOG_PANEL} w-[400px] max-w-[calc(100vw-2rem)] p-6 max-sm:p-5`}>
-            <h2 className={`${DIALOG_TITLE} mb-2`}>Merge {mergeFrom.text} into…</h2>
-            <p className="mb-3 text-body text-[var(--text-secondary)]">
-              Every card keeps the label you pick. {mergeFrom.text} is removed.
-            </p>
-            {mergeTargets.length === 0 ? (
-              <p className="py-3 text-caption text-[var(--text-secondary)] text-center">
-                No other labels to merge into
+      <Presence value={mergeFrom}>
+        {(from, shown) => (
+          <Modal
+            open={shown}
+            onClose={() => setMergeFrom(null)}
+            contentClassName="flex items-center justify-center"
+            zIndex={60}
+          >
+            {/* Same shell as ConfirmModal: 400px, 24px padding, a real title,
+                Cancel at the right. Targets are ListRows. */}
+            <div className={`${DIALOG_PANEL} w-[400px] max-w-[calc(100vw-2rem)] p-6 max-sm:p-5`}>
+              <h2 className={`${DIALOG_TITLE} mb-2`}>Merge {from.text} into…</h2>
+              <p className="mb-3 text-body text-[var(--text-secondary)]">
+                Every card keeps the label you pick. {from.text} is removed.
               </p>
-            ) : (
-              <ul className="-mx-2 max-h-64 overflow-auto">
-                {mergeTargets.map((l) => (
-                  <li key={l.id}>
-                    <ListRow
-                      title={<LabelPill label={l} />}
-                      onClick={() => { mergeLabels(mergeFrom.id, l.id); setMergeFrom(null) }}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className={`mt-6 ${DIALOG_ACTIONS}`}>
-              <Button size="sm" variant="secondary" onClick={() => setMergeFrom(null)}>Cancel</Button>
+              {mergeTargets.length === 0 ? (
+                <p className="py-3 text-caption text-[var(--text-secondary)] text-center">
+                  No other labels to merge into
+                </p>
+              ) : (
+                <ul className="-mx-2 max-h-64 overflow-auto">
+                  {mergeTargets.map((l) => (
+                    <li key={l.id}>
+                      <ListRow
+                        title={<LabelPill label={l} />}
+                        onClick={() => { mergeLabels(from.id, l.id); setMergeFrom(null) }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className={`mt-6 ${DIALOG_ACTIONS}`}>
+                <Button size="sm" variant="secondary" onClick={() => setMergeFrom(null)}>Cancel</Button>
+              </div>
             </div>
-          </div>
-        </Modal>
-      )}
+          </Modal>
+        )}
+      </Presence>
 
-      {confirmDelete && (
-        <ConfirmModal
-          title={`Delete "${confirmDelete.text}"`}
-          message={
-            (usageById[confirmDelete.id] || 0) > 0
-              ? `This removes the label from ${usageById[confirmDelete.id]} card${usageById[confirmDelete.id] === 1 ? '' : 's'}. The cards themselves are not deleted.`
-              : 'This label is not on any card. Deleting it cannot be undone.'
-          }
-          onConfirm={() => { deleteLabel(confirmDelete.id); setConfirmDelete(null) }}
-          onCancel={() => setConfirmDelete(null)}
-        />
-      )}
+      <Presence value={confirmDelete}>
+        {(label, shown) => (
+          <ConfirmModal
+            open={shown}
+            title={`Delete "${label.text}"`}
+            message={
+              (usageById[label.id] || 0) > 0
+                ? `This removes the label from ${usageById[label.id]} card${usageById[label.id] === 1 ? '' : 's'}. The cards themselves are not deleted.`
+                : 'This label is not on any card. Deleting it cannot be undone.'
+            }
+            onConfirm={() => { deleteLabel(label.id); setConfirmDelete(null) }}
+            onCancel={() => setConfirmDelete(null)}
+          />
+        )}
+      </Presence>
     </Modal>
   )
 }

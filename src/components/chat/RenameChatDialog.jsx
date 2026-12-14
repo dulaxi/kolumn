@@ -6,7 +6,7 @@ import { DIALOG_PANEL, DIALOG_TITLE, DIALOG_ACTIONS } from '../../constants/dial
 
 // Rename a chat from a list's ⋯ menu. Built like RenameCardDialog; mounted
 // fresh for each rename, so the field starts from the current title.
-export default function RenameChatDialog({ title: current, onSave, onClose }) {
+export default function RenameChatDialog({ open = true, title: current, onSave, onClose }) {
   const [title, setTitle] = useState(current)
   const inputRef = useRef(null)
   const trimmed = title.trim()
@@ -20,7 +20,7 @@ export default function RenameChatDialog({ title: current, onSave, onClose }) {
 
   return (
     <Modal
-      open
+      open={open}
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
       initialFocusRef={inputRef}
