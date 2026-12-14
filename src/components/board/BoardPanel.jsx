@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
-import { format } from 'date-fns'
 import { motion } from 'motion/react'
 import { ArrowSquareOut, FolderSimple, Plus, X } from '@phosphor-icons/react'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
-import ListRow from '../ui/ListRow'
+import ChatListItem from '../chat/ChatListItem'
 import { Stack } from '../ui/Stack'
 import ContextRows from '../projects/ContextRows'
 import SectionTitle from '../projects/SectionTitle'
@@ -17,6 +16,7 @@ import { useProjectsStore } from '../../store/projectsStore'
 import { useChatStore } from '../../store/chatStore'
 import { useAuthStore } from '../../store/authStore'
 import { chatsForBoard } from '../../store/chatPlace'
+import { chatWhen } from '../../lib/chatTime'
 import { fetchContextFiles, subscribeContextFiles, contextFilesVersion } from '../../lib/contextFiles'
 import useReducedMotion from '../../hooks/useReducedMotion'
 import { readReturningFromChat, clearReturningFromChat } from '../../lib/chatPlaceCrumbs'
@@ -191,18 +191,16 @@ export default function BoardPanel({ boardId, onClose }) {
           >
             Chats
           </SectionTitle>
-          {chats.length > 0 && (
-            <ul className="-mx-2 flex flex-col gap-px">
+          {chats.length > 0 ? (
+            <ul className="-mx-3">
               {chats.map((c) => (
                 <li key={c.id}>
-                  <ListRow
-                    title={c.title}
-                    trailing={c.updated_at ? format(new Date(c.updated_at), 'MMM d') : null}
-                    onClick={() => openPeek(c.id)}
-                  />
+                  <ChatListItem chat={c} detail={chatWhen(c.updated_at)} onOpen={() => openPeek(c.id)} />
                 </li>
               ))}
             </ul>
+          ) : (
+            <p className="text-footnote text-[var(--text-secondary)]">No chats on this board yet.</p>
           )}
         </section>
       </Stack>

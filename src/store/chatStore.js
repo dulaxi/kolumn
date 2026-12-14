@@ -157,6 +157,9 @@ export const useChatStore = create(persist((set, get) => ({
   activeConversationId: null,
   streaming: {},
   tierInfo: null,
+  // The server's thread list has been asked for this session (answered or
+  // failed): lists show a skeleton, not the empty state, until then.
+  threadsLoaded: false,
 
   // A chat has at most one place: a board or a project (the DB enforces it).
   createConversation: (title = 'New chat', { boardId, projectId } = {}) => {
@@ -378,7 +381,7 @@ export const useChatStore = create(persist((set, get) => ({
     const userId = useAuthStore.getState().user?.id
     if (!userId) return
     const res = await chatSync.fetchThreads()
-    if (!res.ok) return
+    if (!res.ok) { set({ threadsLoaded: true }); return }
     for (const t of res.data) _syncedIds.add(t.id)
     set((s) => {
       const merged = {}
@@ -390,7 +393,7 @@ export const useChatStore = create(persist((set, get) => ({
       for (const t of res.data) {
         merged[t.id] = t
       }
-      return { conversations: merged }
+      return { conversations: merged, threadsLoaded: true }
     })
   },
 
@@ -570,6 +573,7 @@ export function _resetChatState() {
     activeConversationId: null,
     streaming: {},
     tierInfo: null,
+    threadsLoaded: false,
   })
   // 5. The persisted cache — otherwise a reload before the next user sends
   // a message would rehydrate this user's threads from localStorage.

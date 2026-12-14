@@ -13,7 +13,6 @@ const SRC = resolve(__dirname, '..')
 const SKIP = [
   /^components\/chat\//,
   /^pages\/ChatPage\.jsx$/,
-  /^pages\/ChatListPage\.jsx$/,
   /^components\/marketing\//,
   /^pages\/marketing\//,
   /^pages\/LandingPage\.jsx$/,

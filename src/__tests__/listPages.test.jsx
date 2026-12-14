@@ -16,26 +16,26 @@ import { useBoardStore } from '../store/boardStore'
 
 const inRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
-// claude.ai's Recents and Projects pages (measured 2026-12-09).
+// claude.ai's Library (measured 2026-12-13).
 describe('Chats list rows', () => {
   beforeEach(() => {
     const at = new Date(Date.now() - 2 * 3600e3).toISOString()
+    useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'Welcome' } } })
     useChatStore.setState({
-      conversations: { c1: { id: 'c1', title: 'Plan the launch week', created_at: at, updated_at: at } },
+      conversations: { c1: { id: 'c1', title: 'Plan the launch week', boardId: 'b1', created_at: at, updated_at: at } },
       messages: { c1: [] },
     })
   })
 
-  test('are one hairlined line: title, then the date, no icon', () => {
+  test('are two lines under a day heading: the title, then where and when; no rule, no icon', () => {
     inRouter(<ChatListPage />)
-    const title = screen.getByText('Plan the launch week')
-    const row = title.parentElement
-    expect(row.className).toContain('h-[53px]')
-    expect(row.className).toContain('shadow-[inset_0_-1px_0_var(--border-default)]')
+    expect(screen.getByRole('heading', { level: 2, name: 'Today' })).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'Plan the launch week' })
+    const row = link.parentElement.parentElement
+    expect(row.className).toContain('h-16')
+    expect(row.className).not.toContain('shadow-[inset')
+    expect(screen.getByText('Welcome board · 2h ago').className).toContain('text-[var(--text-secondary)]')
     expect(row.querySelector('svg:not(button svg)')).toBeNull()
-    const date = screen.getByText(/hours ago/)
-    expect(date.parentElement).toBe(row)
-    expect(date.className).toContain('text-[var(--text-secondary)]')
   })
 })
 

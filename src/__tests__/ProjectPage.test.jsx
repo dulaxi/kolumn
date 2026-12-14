@@ -59,6 +59,7 @@ describe('ProjectPage', () => {
       conversations: {
         c1: { id: 'c1', title: 'Plan the launch', projectId: 'p1', updated_at: '2026-01-05T00:00:00Z' },
         c2: { id: 'c2', title: 'Unrelated chat', projectId: 'p2', updated_at: '2026-01-06T00:00:00Z' },
+        c3: { id: 'c3', title: 'Roadmap chat', boardId: 'b1', updated_at: '2026-01-04T00:00:00Z' },
       },
       messages: {},
       createConversation,
@@ -188,11 +189,15 @@ describe('ProjectPage', () => {
     expect(renameProject).toHaveBeenCalledWith('p1', 'Q4 Launch')
   })
 
-  it('a chat row is the shared ChatRow: a 53px button that opens the chat', () => {
+  it('a chat row is the shared ChatRow: a link to the chat, its board chats named', () => {
     renderAt('/projects/p1')
-    const row = screen.getByText('Plan the launch').closest('button')
-    expect(row.className).toContain('h-[53px]')
-    fireEvent.click(row)
+    const link = screen.getByRole('link', { name: 'Plan the launch' })
+    expect(link.getAttribute('href')).toBe('/chat/c1')
+    // The project's boards' chats are listed too, the board named (owner, 2026-12-13).
+    expect(screen.getByRole('link', { name: 'Roadmap chat' })).toBeTruthy()
+    expect(screen.getByText(/^Roadmap board · /)).toBeTruthy()
+    expect(screen.queryByText('Unrelated chat')).toBeNull()
+    fireEvent.click(link)
     expect(screen.getByTestId('where').textContent).toBe('/chat/c1')
   })
 

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { chatsForBoard, chatsForProject, messageCount } from '../store/chatPlace'
+import { chatsForBoard, chatsForProject, chatsInProject, messageCount } from '../store/chatPlace'
 
 const conversations = {
   a: { id: 'a', boardId: 'b1', updated_at: '2026-12-01T10:00:00Z' },
@@ -21,6 +21,11 @@ describe('chatPlace', () => {
     expect(chatsForBoard(Object.values(conversations), 'b2').map((c) => c.id)).toEqual(['c'])
     expect(chatsForBoard(conversations, null)).toEqual([])
     expect(chatsForProject(undefined, 'p1')).toEqual([])
+  })
+  test('chatsInProject adds the chats on its boards, newest first', () => {
+    expect(chatsInProject(conversations, 'p1', ['b1']).map((c) => c.id)).toEqual(['e', 'b', 'd', 'a'])
+    expect(chatsInProject(conversations, 'p1').map((c) => c.id)).toEqual(['e', 'd'])
+    expect(chatsInProject(conversations, null, ['b1'])).toEqual([])
   })
   test('messageCount', () => {
     expect(messageCount({ t: [1, 2, 3] }, 't')).toBe(3)

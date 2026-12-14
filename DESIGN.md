@@ -142,7 +142,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | Class | Use |
 |---|---|
 | `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings. Every marketing h1 (owner pick 2026-12-12, marketing pass: one h1 weight; FeaturePage's `font-[300]` and the `font-normal` h1s went) |
-| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips |
+| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips; the Chats page's day headings (claude.ai's 435, 2026-12-13) |
 | `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
 | `font-semibold` | Settings-vocabulary section headings: the Settings panes, and full pages that use the vocabulary (Workspace, Upgrade) — 15px on a 20px line, one style (owner, 2026-12-13, audit DS12; the full pages were `font-[550]`) |
 
@@ -155,7 +155,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
 | **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers (`Popover`/`Menu`, workspace dropdown, label autocomplete) — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
-| **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone |
+| **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone; the chat row's hover fill (`ChatRow`, claude.ai's Library, owner 2026-12-13) |
 | **18** | `rounded-bubble` | *Kept step (owner, 2026-12-09).* The chat user bubble (`USER_BUBBLE`, with a `rounded-br-md` tail) and the loading skeleton that stands in for it. Nowhere else |
 | **20** | `rounded-sheet` | ⌘K search dialog; the landing hero's mock composer |
 | **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card |
@@ -564,12 +564,26 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     640–767px: `10vh + 28px`. Under 640px: same greeting, and the composer
     docks to the bottom edge (sticky, page fill behind it) with the board
     tiles above and the quick-action pills hidden.
-  - *List pages follow claude.ai's Recents and Projects* (measured
-    2026-12-09). Chats list: one 14px line per chat, date right-aligned in
-    `--text-secondary`, a hairline under each row (inset shadow, 53px
-    pitch), no icon; rows bleed `-mx-3` so the text sits on the title's
-    edge; the delete button takes the date's place on hover or keyboard
-    focus. Workspaces meet Claude halfway (owner's pick "M2"): our centred
+  - *List pages follow claude.ai's Library and Projects.* **Chat lists**
+    (owner, 2026-12-13, replacing the 2026-12-09 one-line rows after the
+    chat-lists audit, `docs/audits/2026-12-13-chat-lists.md`): one row,
+    `ChatRow` / `ChatListItem` (`components/chat/`), on the Chats page, a
+    project page and the board panel alike — claude.ai's Library as
+    measured 2026-12-13. 64px, two lines: the title (14px primary), then a
+    detail line (13px `--text-secondary`: where the chat lives · when — "Welcome
+    board · 3h ago"; leave out what the list already says). No rule between
+    rows; hover `--fill-ghost-hover` on a 16px radius; rows bleed `-mx-3`.
+    The title is the row's one link (its `::after` covers the row), so Tab,
+    Enter and ⌘-click work. A ⋯ menu (Star, Rename, Delete — delete asks
+    first) sits right after the title: on hover, focus or while open, and
+    always on touch screens. Times come from `lib/chatTime.js`: "2m ago" /
+    "3h ago" today, "Yesterday", then "Dec 4". The Chats page groups by
+    day under 13px / 450 secondary headings (Today, Yesterday, "Friday
+    Dec 11" this week, then "December 4"), rows under a past day giving
+    the clock time; starred chats sit first under "Starred"; skeleton
+    rows until the threads load. A project page lists its own chats and
+    its boards' chats (the board named). An empty board panel says "No
+    chats on this board yet." Workspaces meet Claude halfway (owner's pick "M2"): our centred
     Klay, title, line and "New workspace" lead, and below them Claude's
     Projects grid — two columns of 64px cards, `--fill-secondary`, 12px
     radius, a 32px icon well holding the coloured Cube, 14px / 450 name,
