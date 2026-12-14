@@ -13,7 +13,7 @@ import { chatWhen } from '../../lib/chatTime'
 const EMPTY = []
 
 // The board panel's read-only look at one chat: the whole conversation,
-// oldest first, with no reply box. "Open chat" is the way to talk. Rendered
+// oldest first, with no reply box. "Open thread" is the way to talk. Rendered
 // inside BoardPanel's shell; `onOpen` gets that shell's rect so the chat page
 // can grow out of it.
 export default function BoardChatPeek({ threadId, onBack, onOpen, onClose }) {
@@ -43,19 +43,19 @@ export default function BoardChatPeek({ threadId, onBack, onOpen, onClose }) {
   }
 
   const day = chatWhen(conversation?.updated_at)
-  const title = conversation?.title || 'New chat'
+  const title = conversation?.title || 'New thread'
 
   return (
     <div ref={rootRef} className="flex flex-col h-full min-h-0">
       <div className={PANEL_HEADER}>
-        <Tooltip content="Back to chats">
-          <Button variant="ghost" size="icon-sm" aria-label="Back to chats" onClick={onBack}>
+        <Tooltip content="Back to threads">
+          <Button variant="ghost" size="icon-sm" aria-label="Back to threads" onClick={onBack}>
             <ArrowLeft size={20} />
           </Button>
         </Tooltip>
         <span className={PANEL_TITLE}>{title}</span>
-        <Tooltip content="Open chat">
-          <Button variant="ghost" size="icon-sm" aria-label="Open chat" onClick={open}>
+        <Tooltip content="Open thread">
+          <Button variant="ghost" size="icon-sm" aria-label="Open thread" onClick={open}>
             <ArrowsOutSimple size={20} />
           </Button>
         </Tooltip>

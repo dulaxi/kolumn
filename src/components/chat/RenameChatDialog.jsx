@@ -26,11 +26,11 @@ export default function RenameChatDialog({ title: current, onSave, onClose }) {
       initialFocusRef={inputRef}
     >
       <form onSubmit={submit} className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-[400px] max-w-[calc(100vw-2rem)]`}>
-        <h2 className={`${DIALOG_TITLE} mb-4`}>Rename chat</h2>
+        <h2 className={`${DIALOG_TITLE} mb-4`}>Rename thread</h2>
         <Input
           ref={inputRef}
           variant="large"
-          aria-label="Chat title"
+          aria-label="Thread title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />

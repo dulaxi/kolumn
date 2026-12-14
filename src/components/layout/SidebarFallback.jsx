@@ -20,7 +20,7 @@ function Message({ text, onRetry }) {
   )
 }
 
-// Inside the sidebar, in place of the board lists: logo, Search, Chats,
+// Inside the sidebar, in place of the board lists: logo, Search, Threads,
 // Builder and the workspace switcher above it are untouched.
 export function SidebarListError({ onRetry }) {
   return (

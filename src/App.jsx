@@ -6,6 +6,7 @@ import { IconContext } from '@phosphor-icons/react'
 import { ICON_DEFAULTS, MARKETING_ICON_DEFAULTS } from './constants/icons'
 import AppLayout from './components/layout/AppLayout'
 import ProtectedRoute from './components/auth/ProtectedRoute'
+import ChatToThreads from './components/layout/ChatToThreads'
 import ErrorBoundary from './components/ErrorBoundary'
 import Spinner from './components/ui/Spinner'
 import MarketingLayout from './components/marketing/MarketingLayout'
@@ -123,8 +124,10 @@ export default function App() {
             }
           >
             <Route path="dashboard" element={<ErrorBoundary><DashboardPage /></ErrorBoundary>} />
-            <Route path="chat" element={<ErrorBoundary><ChatListPage /></ErrorBoundary>} />
-            <Route path="chat/:id" element={<ErrorBoundary><ChatPage /></ErrorBoundary>} />
+            <Route path="threads" element={<ErrorBoundary><ChatListPage /></ErrorBoundary>} />
+            <Route path="threads/:id" element={<ErrorBoundary><ChatPage /></ErrorBoundary>} />
+            <Route path="chat" element={<ChatToThreads />} />
+            <Route path="chat/:id" element={<ChatToThreads />} />
             <Route path="projects" element={<ErrorBoundary><ProjectsPage /></ErrorBoundary>} />
             <Route path="projects/:id" element={<ErrorBoundary><ProjectPage /></ErrorBoundary>} />
             <Route path="boards/*" element={<ErrorBoundary><BoardsPage /></ErrorBoundary>} />

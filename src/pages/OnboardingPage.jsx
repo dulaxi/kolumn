@@ -732,7 +732,7 @@ function DisclaimerStep({ onContinue }) {
             <p className="text-[var(--text-primary)] text-body leading-relaxed">
               <span className="font-semibold">Not training data.</span>{' '}
               <span className="text-[var(--text-secondary)]">
-                We never use your boards, cards, or chats to train AI models. Full details in our{' '}
+                We never use your boards, cards, or threads to train AI models. Full details in our{' '}
                 <Link to="/privacy" className="underline underline-offset-[3px] decoration-[var(--color-sand)] hover:decoration-[var(--text-secondary)] text-[var(--text-secondary)]">
                   Privacy Policy
                 </Link>.

@@ -19,7 +19,7 @@ describe('ChatListPage delete', () => {
     fireEvent.click(screen.getByRole('button', { name: 'More options for Doomed chat' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }))
     expect(useChatStore.getState().conversations.c1).toBeDefined()
-    expect(screen.getByText('Delete conversation?')).toBeInTheDocument()
+    expect(screen.getByText('Delete thread?')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^Delete$/ }))
     expect(useChatStore.getState().conversations.c1).toBeUndefined()
   })

@@ -91,7 +91,7 @@ export const ONBOARDING_BOARD = {
           description:
             'Two ways to work with the AI: type into the pill at the bottom of ' +
             'any board ("add a card for tomorrow’s standup") and it happens, or ' +
-            'open Chat from the sidebar to ask questions about your boards.',
+            'open Threads from the sidebar to ask questions about your boards.',
         },
       ],
     },

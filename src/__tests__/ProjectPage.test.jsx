@@ -96,10 +96,10 @@ describe('ProjectPage', () => {
 
   it('submitting the chat box creates a chat in the project', () => {
     renderAt('/projects/p1')
-    fireEvent.change(screen.getByPlaceholderText('New chat in Q3 Launch'), { target: { value: 'hello' } })
+    fireEvent.change(screen.getByPlaceholderText('New thread in Q3 Launch'), { target: { value: 'hello' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
-    expect(createConversation).toHaveBeenCalledWith('New chat', { projectId: 'p1' })
-    expect(screen.getByTestId('where').textContent).toBe('/chat/c-new')
+    expect(createConversation).toHaveBeenCalledWith('New thread', { projectId: 'p1' })
+    expect(screen.getByTestId('where').textContent).toBe('/threads/c-new')
   })
 
   it('as a non-owner: no New board, no edit controls, a menu with Pin only, and the chat box (audit DS21)', () => {
@@ -110,7 +110,7 @@ describe('ProjectPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /project actions/i }))
     expect(screen.getByRole('menuitem', { name: /pin/i })).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: /rename|archive|delete/i })).toBeNull()
-    expect(screen.getByPlaceholderText('New chat in Q3 Launch')).toBeTruthy()
+    expect(screen.getByPlaceholderText('New thread in Q3 Launch')).toBeTruthy()
   })
 
   it('as the owner: New board card and the actions menu are there', () => {
@@ -192,13 +192,13 @@ describe('ProjectPage', () => {
   it('a chat row is the shared ChatRow: a link to the chat, its board chats named', () => {
     renderAt('/projects/p1')
     const link = screen.getByRole('link', { name: 'Plan the launch' })
-    expect(link.getAttribute('href')).toBe('/chat/c1')
+    expect(link.getAttribute('href')).toBe('/threads/c1')
     // The project's boards' chats are listed too, the board named (owner, 2026-12-13).
     expect(screen.getByRole('link', { name: 'Roadmap chat' })).toBeTruthy()
     expect(screen.getByText(/^Roadmap board · /)).toBeTruthy()
     expect(screen.queryByText('Unrelated chat')).toBeNull()
     fireEvent.click(link)
-    expect(screen.getByTestId('where').textContent).toBe('/chat/c1')
+    expect(screen.getByTestId('where').textContent).toBe('/threads/c1')
   })
 
   it('an unknown id renders the not-found state', () => {

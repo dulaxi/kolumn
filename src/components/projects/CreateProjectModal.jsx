@@ -129,7 +129,7 @@ export default function CreateProjectModal({ open, onClose, onCreated }) {
             </button>
           </Tooltip>
         </div>
-        <p className="text-body text-[var(--text-secondary)] mt-1 mb-3">Boards, chats and the context they share.</p>
+        <p className="text-body text-[var(--text-secondary)] mt-1 mb-3">Boards, threads and the context they share.</p>
 
         <div className="flex flex-col gap-4 mt-2">
           <Field label="What are you working on?" htmlFor="cp-name">

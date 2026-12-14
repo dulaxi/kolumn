@@ -95,7 +95,7 @@ export default function ProjectCard({
       {confirmDelete && (
         <ConfirmModal
           title={`Delete ${project.name}?`}
-          message="Its boards and chats stay; they just leave the project."
+          message="Its boards and threads stay; they just leave the project."
           onCancel={() => setConfirmDelete(false)}
           onConfirm={() => { setConfirmDelete(false); onDelete?.() }}
         />

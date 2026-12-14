@@ -142,9 +142,9 @@ export default function ProjectPage() {
 
   const handleSubmit = (text) => {
     if (!text) return
-    const convId = createConversation('New chat', { projectId: project.id })
+    const convId = createConversation('New thread', { projectId: project.id })
     addMessage(convId, { role: 'user', text })
-    navigate(`/chat/${convId}`)
+    navigate(`/threads/${convId}`)
     sendMessage(convId, text)
   }
 
@@ -254,7 +254,7 @@ export default function ProjectPage() {
             {project.goal && <p className="text-body text-[var(--text-secondary)]">{project.goal}</p>}
           </Stack>
 
-          <ChatInput onSend={handleSubmit} docked={false} placeholder={`New chat in ${project.name}`} />
+          <ChatInput onSend={handleSubmit} docked={false} placeholder={`New thread in ${project.name}`} />
 
           <section aria-label="Boards">
             <SectionTitle>Boards</SectionTitle>
@@ -282,15 +282,15 @@ export default function ProjectPage() {
           </section>
 
           {chats.length > 0 && (
-            <section aria-label="Chats">
-              <SectionTitle>Chats</SectionTitle>
+            <section aria-label="Threads">
+              <SectionTitle>Threads</SectionTitle>
               <ul className="-mx-3">
                 {chats.map((c) => (
                   <li key={c.id}>
                     <ChatListItem
                       chat={c}
                       detail={[c.boardId && boards[c.boardId] ? `${boards[c.boardId].name} board` : null, chatWhen(c.updated_at)].filter(Boolean).join(' · ')}
-                      to={`/chat/${c.id}`}
+                      to={`/threads/${c.id}`}
                     />
                   </li>
                 ))}
@@ -315,7 +315,7 @@ export default function ProjectPage() {
       {confirmDelete && (
         <ConfirmModal
           title={`Delete ${project.name}?`}
-          message="Its boards and chats stay; they just leave the project."
+          message="Its boards and threads stay; they just leave the project."
           onCancel={() => setConfirmDelete(false)}
           onConfirm={() => { setConfirmDelete(false); deleteProject(project.id); navigate('/projects') }}
         />

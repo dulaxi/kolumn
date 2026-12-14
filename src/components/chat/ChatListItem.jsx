@@ -59,8 +59,8 @@ export default function ChatListItem({ chat, detail, to, onOpen }) {
       )}
       {confirmDelete && (
         <ConfirmModal
-          title="Delete conversation?"
-          message="This permanently removes the conversation and its messages."
+          title="Delete thread?"
+          message="This permanently removes the thread and its messages."
           onConfirm={() => {
             useChatStore.getState().deleteConversation(chat.id)
             setConfirmDelete(false)
