@@ -25,7 +25,7 @@ export default function Tooltip({
   content,
   shortcut,
   placement = 'top',
-  delay = 300,
+  delay = 400,
   disabled = false,
   children,
 }) {
@@ -130,7 +130,7 @@ export default function Tooltip({
       {trigger}
       {open && pos && !expanded && createPortal(
         // Outer span owns the fixed positioning transform; the inner span
-        // plays animate-dropdown. Keeping them separate stops the keyframe's
+        // plays animate-tooltip-in. Keeping them separate stops the keyframe's
         // transform from overriding the positioning transform mid-animation.
         <span
           style={{ position: 'fixed', left: pos.left, top: pos.top, transform: pos.transform, zIndex: 90 }} // above nested modals; see Modal.jsx's z ladder
@@ -138,7 +138,7 @@ export default function Tooltip({
         >
           <span
             role="tooltip"
-            className={`relative flex items-center gap-2 px-2 py-[3px] text-footnote font-normal text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md shadow-sm whitespace-nowrap ${exiting ? 'animate-dropdown-out' : 'animate-dropdown'}`}
+            className={`relative flex items-center gap-2 px-2 py-[3px] text-footnote font-normal text-[var(--tooltip-fg)] bg-[var(--tooltip-bg)] rounded-md shadow-sm whitespace-nowrap ${exiting ? 'animate-tooltip-out' : 'animate-tooltip-in'}`}
           >
             {content}
             {shortcut && <span className="text-caption opacity-[0.57]">{shortcut}</span>}

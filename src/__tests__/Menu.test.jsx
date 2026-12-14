@@ -246,7 +246,7 @@ describe('Menu.Sub', () => {
     expect(document.activeElement).toBe(subTrigger())
     fireEvent.keyDown(document.activeElement, { key: 'Escape' })
     // Popover's deferred unmount: the panel is on its way out.
-    expect(screen.getByText('Rename').closest('[role="menu"]').className).toMatch(/animate-dropdown-out/)
+    expect(screen.queryByText('Rename')).toBeNull() // menus close instantly (claude.ai, 2026-12-14)
   })
 
   test('an item in the submenu fires its onSelect', async () => {
@@ -476,12 +476,12 @@ describe('Menu.Sub — portalled panel', () => {
     render(<SubHarness onPick={onPick} />)
     await userEvent.click(row())
     fireEvent.mouseDown(subPanel())
-    expect(screen.getByText('Rename').closest('[role="menu"]').className).not.toMatch(/animate-dropdown-out/)
+    expect(screen.getByText('Rename')).toBeInTheDocument()
     await userEvent.click(screen.getByText('Done'))
     expect(onPick).toHaveBeenCalledWith('done')
-    expect(screen.getByText('Rename').closest('[role="menu"]').className).not.toMatch(/animate-dropdown-out/)
+    expect(screen.getByText('Rename')).toBeInTheDocument()
     fireEvent.mouseDown(document.body)
-    expect(screen.getByText('Rename').closest('[role="menu"]').className).toMatch(/animate-dropdown-out/)
+    expect(screen.queryByText('Rename')).toBeNull() // menus close instantly (claude.ai, 2026-12-14)
   })
 
   test('a nested submenu is portalled too and still counts as inside', () => {
@@ -506,7 +506,7 @@ describe('Menu.Sub — portalled panel', () => {
     expect(inner.parentElement).toBe(document.body)
     expect(document.activeElement).toBe(screen.getByText('Backlog').closest('button'))
     fireEvent.mouseDown(inner)
-    expect(screen.getByRole('menuitem', { name: /Move to/ }).closest('[role="menu"]').className).not.toMatch(/animate-dropdown-out/)
+    expect(screen.getByRole('menuitem', { name: /Move to/ })).toBeInTheDocument()
     // Escape closes the innermost only and returns focus to its row.
     fireEvent.keyDown(document.activeElement, { key: 'Escape' })
     expect(screen.queryByText('Backlog')).toBeNull()
@@ -623,7 +623,7 @@ describe('Menu keyboard', () => {
     await userEvent.keyboard('{Enter}')
     fireEvent.keyDown(document.activeElement, { key: 'Escape' })
     expect(document.activeElement).toBe(trigger())
-    expect(row('Rename').closest('[role="menu"]').className).toMatch(/animate-dropdown-out/)
+    expect(screen.queryByText('Rename')).toBeNull() // menus close instantly (claude.ai, 2026-12-14)
   })
 
   test('Tab from a row closes the menu and continues from the trigger', async () => {
@@ -632,7 +632,7 @@ describe('Menu keyboard', () => {
     await userEvent.keyboard('{Enter}')
     fireEvent.keyDown(document.activeElement, { key: 'Tab' })
     expect(document.activeElement).toBe(trigger())
-    expect(row('Rename').closest('[role="menu"]').className).toMatch(/animate-dropdown-out/)
+    expect(screen.queryByText('Rename')).toBeNull() // menus close instantly (claude.ai, 2026-12-14)
   })
 
   // jsdom has no default Tab action, so this pins the contract the browser
@@ -649,7 +649,7 @@ describe('Menu keyboard', () => {
     const tab = fireEvent.keyDown(document.activeElement, { key: 'Tab' })
     expect(tab).toBe(true) // not preventDefault-ed: the browser's Tab still runs
     expect(panel.hasAttribute('inert')).toBe(true)
-    expect(panel.className).toMatch(/animate-dropdown-out/)
+    expect(panel.isConnected).toBe(false) // and, with no exit animation, it is gone
     expect(document.activeElement).toBe(trigger())
   })
 
@@ -825,7 +825,7 @@ describe('Menu.Sub — inside a phone bottom sheet', () => {
     expect(visible(row)).toBe(true)
     row.focus()
     fireEvent.keyDown(row, { key: 'Escape' })
-    expect(screen.getByRole('menu')).toHaveAttribute('inert')
+    expect(screen.queryByRole('menu')).toBeNull() // closed, instantly (no exit animation off a phone)
   })
 
   test('picking a drilled item runs it', () => {

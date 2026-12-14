@@ -82,7 +82,6 @@ const SUBTLE_SCROLLBAR = '.subtle-scrollbar: hover-only thin thumb (10px track, 
 const SCROLLBAR_THUMB = 'global scrollbar thumb: fully round (owner pick 18) and its 0.2s colour fade; no token yet'
 const GHOST_SETTLE = 'ghost-card settle and slot growth, 0.26s (ghost-anim picker); no --dur-* token yet'
 const NAV_STAGGER = 'marketing phone-menu row stagger (30ms step + 60ms offset); marketing pass'
-const SLIDE_IN = '.animate-slide-in-right, 0.2s; no --dur-* token yet'
 const LETTER_WAVE = 'LetterWave: --wave-dur fallback and the 90ms per-letter step (<LetterWave> sets --wave-dur per label)'
 const TOAST_PULSE = 'offline-toast pulse dot: a 6px circle breathing over 1.6s'
 const AI_CSS = 'AI surface styling in index.css (shimmer band, typing wave, AI card skeleton); parked with the AI rework'
@@ -202,7 +201,6 @@ export const ALLOW_LIST = [
   ...many('index.css', 'css', { 'border-radius: 9999px': 1, 'transition: 0.2s': 1 }, SCROLLBAR_THUMB),
   { file: 'index.css', rule: 'css', value: 'animation: 0.26s', count: 2, reason: GHOST_SETTLE },
   ...many('index.css', 'css', { 'animation-delay: 30ms': 1, 'animation-delay: 60ms': 1 }, NAV_STAGGER),
-  { file: 'index.css', rule: 'css', value: 'animation: 0.2s', count: 1, reason: SLIDE_IN },
   { file: 'index.css', rule: 'css', value: 'animation: 1s', count: 1, reason: LANDING_MOTION },
   ...many('index.css', 'css', { '#C2D64A': 1, '#D4A843': 1, '#C27A4A': 1, '#A8969E': 1 }, AI_CSS),
   ...many('index.css', 'css', { 'animation: 1.6s': 1, 'animation-delay: 90ms': 1 }, LETTER_WAVE),

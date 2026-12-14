@@ -137,9 +137,9 @@ describe('A · global details', () => {
     expect(css).toMatch(/\.animate-skeleton \{\s*animation:\s*skeletonWait var\(--skeleton-wait, var\(--dur-skeleton-wait\)\) linear,\s*skeletonBreathe var\(--dur-skeleton-breathe\) ease-in-out var\(--skeleton-wait, var\(--dur-skeleton-wait\)\) infinite;/)
   })
 
-  test('10 · the dashboard greeting fades in over 300ms', () => {
-    expect(theme('--dur-greeting-in')).toBe('300ms')
-    expect(css).toMatch(/\.animate-greeting-in \{\s*animation: fadeIn var\(--dur-greeting-in\) ease-out both;/)
+  test('10 · the dashboard greeting fades in over 350ms, ease-in-out (claude.ai, 2026-12-14)', () => {
+    expect(theme('--dur-greeting-in')).toBe('350ms')
+    expect(css).toMatch(/\.animate-greeting-in \{\s*animation: fadeIn var\(--dur-greeting-in\) ease-in-out both;/)
     expect(src('pages/DashboardPage.jsx')).toContain('className="animate-greeting-in w-full flex justify-center"')
   })
 
@@ -168,9 +168,9 @@ describe('A · global details', () => {
     document.body.innerHTML = ''
   })
 
-  test('12 · an invalid field shakes ±4px when it turns invalid and on each invalid submit', async () => {
-    expect(theme('--dur-shake')).toBe('300ms')
-    expect(css).toMatch(/@keyframes shake \{[^@]*translateX\(-4px\)[^@]*translateX\(4px\)/)
+  test('12 · an invalid field wobbles (claude.ai\'s shake) when it turns invalid and on each invalid submit', async () => {
+    expect(theme('--dur-shake')).toBe('400ms')
+    expect(css).toMatch(/@keyframes shake \{[^@]*translateX\(-3px\) scale\(1\.02\) rotate\(-1deg\)[^@]*translateX\(2px\) scale\(1\.02\) rotate\(0\.5deg\)/)
     function Form() {
       const [error, setError] = useState(false)
       return (
@@ -226,7 +226,6 @@ describe('A · global details', () => {
 
   test('motion outside ui/ runs on kind-named tokens at today’s values', () => {
     expect(theme('--dur-hover-long')).toBe('150ms')
-    expect(theme('--dur-layout')).toBe('200ms')
     expect(theme('--dur-expand')).toBe('300ms')
     expect(theme('--dur-reveal')).toBe('320ms')
     expect(theme('--dur-reveal-fade')).toBe('180ms')
@@ -243,7 +242,7 @@ describe('A · global details', () => {
     // Inside the outside-ui/ block no two durations repeat a value (a repeat is a merge).
     const block = css.slice(css.indexOf('/* Motion outside ui/'), css.indexOf('}', css.indexOf('/* Motion outside ui/')))
     const vals = [...block.matchAll(/--dur-[\w-]+: ([^;]+);/g)].map((m) => m[1])
-    expect(vals.length).toBe(7) // --dur-hover-mid folded into --dur-hover (owner pick 5)
+    expect(vals.length).toBe(6) // --dur-hover-mid folded into --dur-hover (owner pick 5); --dur-layout gone (sidebar is instant, 2026-12-14)
     expect(new Set(vals).size).toBe(vals.length)
     // The surface-named tokens are gone.
     expect(css).not.toMatch(/--dur-(row|sidebar|filter-[\w-]+|progress|upsell-fade|card-hover|disclosure):/)

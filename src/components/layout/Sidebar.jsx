@@ -402,7 +402,7 @@ export default function Sidebar() {
         aria-label="Sidebar"
         className={`fixed top-0 left-0 h-dvh bg-[var(--surface-sidebar)] flex flex-col z-40 ${
           isDesktop
-            ? `border-r border-[var(--border-default)] slide-motion transition-[width] duration-(--dur-layout) ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
+            ? `border-r border-[var(--border-default)] ${collapsed ? 'w-12' : 'w-(--sidebar-w)'}`
             // Slides on `translate` only, 300ms easeOutQuart — claude.ai's
             // drawer motion. `invisible` when shut keeps it out of the tab order.
             : `drawer-motion w-full sm:w-[288px] sm:shadow-[var(--overlay-ring),var(--shadow-overlay)] transition-[translate,visibility] duration-(--dur-drawer) ease-(--ease-drawer) ${

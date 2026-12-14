@@ -177,7 +177,7 @@ export default function AppLayout() {
       <WorkspaceSidebar />
       <div
         inert={drawerOpen || undefined}
-        className={`flex-1 min-h-0 flex flex-col slide-motion transition-[margin] duration-(--dur-layout) ${
+        className={`flex-1 min-h-0 flex flex-col ${
           isDesktop
             ? workspaceSidebarOpen
               ? 'ml-[calc(3rem+280px)]'

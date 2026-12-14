@@ -31,7 +31,7 @@ export const RADII = [
 ]
 export const SPACING = ['control-xs', 'control', 'control-lg', 'bar']
 export const SHADOWS = ['raised'] // the only --shadow-* in @theme; the rest are var() values
-export const EASES = ['enter', 'exit', 'drawer', 'hover', 'standard', 'fade', 'decelerate']
+export const EASES = ['enter', 'exit', 'drawer', 'hover', 'standard', 'fade', 'decelerate', 'out-quart', 'snap', 'opacity']
 export const BREAKPOINTS = ['nav-tablet', 'nav-desktop']
 export const TRACKING = ['eyebrow'] // --tracking-eyebrow, the marketing eyebrow
 
