@@ -159,6 +159,12 @@ describe('the board panel', () => {
     expect(screen.queryByText('Project chat')).toBeNull()
   })
 
+  it('a board with no chats says so under the heading', () => {
+    useChatStore.setState({ conversations: {} })
+    renderAt('/boards?board=b1&panel=1')
+    expect(screen.getByText('No chats on this board yet.')).toBeTruthy()
+  })
+
   it('clicking a chat shows the read-only peek', () => {
     renderAt('/boards?board=b1&panel=1')
     fireEvent.click(screen.getByText('Sort To do by due date'))

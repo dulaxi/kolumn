@@ -148,7 +148,6 @@ export const ALLOW_LIST = [
   { file: 'components/board/IconPicker.jsx', rule: 'height', value: 'h-[288px]', count: 1, reason: ICON_GRID },
   { file: 'components/board/InlineCardEditor.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: ICON_BOX },
   { file: 'components/board/cardDetail/CardFiles.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: FILE_TAG },
-  { file: 'components/chat/ChatRow.jsx', rule: 'height', value: 'h-[53px]', count: 1, reason: AI },
   ...many('components/landing/HeroAnimation.jsx', 'height', { 'h-[1.05em]': 1, 'min-h-[1.5rem]': 1 }, LANDING_MOCK),
   { file: 'components/layout/FreePlanPill.jsx', rule: 'height', value: 'h-[3px]', count: 1, reason: ICON_BOX },
   { file: 'components/ui/Badge.jsx', rule: 'height', value: 'h-[18px]', count: 1, reason: PRIMITIVE_18 },

@@ -14,9 +14,10 @@ describe('ChatListPage delete', () => {
     })
   })
 
-  test('delete asks for confirmation and only deletes on confirm', () => {
+  test('delete is in the ⋯ menu, asks for confirmation and only deletes on confirm', () => {
     render(<MemoryRouter><ChatListPage /></MemoryRouter>)
-    fireEvent.click(screen.getByLabelText('Delete conversation'))
+    fireEvent.click(screen.getByRole('button', { name: 'More options for Doomed chat' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }))
     expect(useChatStore.getState().conversations.c1).toBeDefined()
     expect(screen.getByText('Delete conversation?')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^Delete$/ }))

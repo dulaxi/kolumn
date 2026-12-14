@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { format, isToday, isYesterday } from 'date-fns'
 import { ArrowLeft, ArrowRight, ArrowsOutSimple, X } from '@phosphor-icons/react'
 import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
@@ -9,17 +8,9 @@ import { useChatStore } from '../../store/chatStore'
 import { messageCount } from '../../store/chatPlace'
 import { groupExchanges } from '../../lib/chatExchanges'
 import { PANEL_HEADER, PANEL_TITLE } from './boardPanelStyles'
+import { chatWhen } from '../../lib/chatTime'
 
 const EMPTY = []
-
-function relativeDay(iso) {
-  if (!iso) return ''
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  if (isToday(d)) return 'Today'
-  if (isYesterday(d)) return 'Yesterday'
-  return format(d, 'MMM d')
-}
 
 // The board panel's read-only look at one chat: the whole conversation,
 // oldest first, with no reply box. "Open chat" is the way to talk. Rendered
@@ -51,7 +42,7 @@ export default function BoardChatPeek({ threadId, onBack, onOpen, onClose }) {
     onOpen?.(shell ? shell.getBoundingClientRect() : null)
   }
 
-  const day = relativeDay(conversation?.updated_at)
+  const day = chatWhen(conversation?.updated_at)
   const title = conversation?.title || 'New chat'
 
   return (

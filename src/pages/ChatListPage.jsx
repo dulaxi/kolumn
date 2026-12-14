@@ -1,138 +1,139 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { Fragment, useState, useMemo, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { MagnifyingGlass, X } from '@phosphor-icons/react'
+import { MagnifyingGlass, Plus } from '@phosphor-icons/react'
 import { useChatStore } from '../store/chatStore'
+import { useBoardStore } from '../store/boardStore'
+import { useProjectsStore } from '../store/projectsStore'
 import EmptyState from '../components/ui/EmptyState'
-import ChatRow from '../components/chat/ChatRow'
+import ChatListItem from '../components/chat/ChatListItem'
 import Button from '../components/ui/Button'
-import ConfirmModal from '../components/board/ConfirmModal'
+import Input from '../components/ui/Input'
+import Skeleton from '../components/ui/Skeleton'
 import { PageHeader } from '../components/layout/headerSlot'
-import { TOOLBAR_BTN, TOOLBAR_BTN_FILL_PRIMARY, TOOLBAR_ICON_BTN, TOOLBAR_ICON_FILL } from '../constants/buttonStyles'
 import Tooltip from '../components/ui/Tooltip'
+import { chatTimeUnderDay, chatWhen, groupChatsByDay } from '../lib/chatTime'
+
+// The heading over a group of rows: claude.ai's Library day label, 13px /
+// 450 secondary (measured 2026-12-13).
+const GROUP_LABEL = 'px-3 pb-1 text-footnote font-[450] text-[var(--text-secondary)]'
+
+// Where a chat lives, for its detail line: "Welcome board" or the project.
+function usePlaceName() {
+  const boards = useBoardStore((s) => s.boards)
+  const projects = useProjectsStore((s) => s.projects)
+  return (c) => {
+    if (c.boardId && boards[c.boardId]) return `${boards[c.boardId].name} board`
+    if (c.projectId && projects[c.projectId]) return projects[c.projectId].name
+    return null
+  }
+}
 
 export default function ChatListPage() {
   const navigate = useNavigate()
   const conversations = useChatStore((s) => s.conversations)
-  const deleteConversation = useChatStore((s) => s.deleteConversation)
+  const threadsLoaded = useChatStore((s) => s.threadsLoaded)
+  const placeName = usePlaceName()
   const [search, setSearch] = useState('')
-  const [confirmDelete, setConfirmDelete] = useState(null)
-  // Search is a 28px icon in the header (claude.ai's Projects/Recents); the
-  // field opens under it on demand and stays while it holds a query.
+  // Search is an icon in the header (Projects' pattern); the field opens
+  // under it on demand and stays while it holds a query.
   const [searchOpen, setSearchOpen] = useState(false)
   const searchRef = useRef(null)
   const showSearch = searchOpen || search.trim() !== ''
   useEffect(() => { if (searchOpen) searchRef.current?.focus() }, [searchOpen])
+  const closeSearch = () => { setSearch(''); setSearchOpen(false) }
 
-  const sorted = useMemo(() => {
-    const all = Object.values(conversations).sort(
-      (a, b) => (b.starred === true) - (a.starred === true) || b.updated_at.localeCompare(a.updated_at)
-    )
-    if (!search.trim()) return all
+  // Starred chats first under their own heading, then the rest by day.
+  const { starred, days, total } = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return all.filter((c) => c.title.toLowerCase().includes(q))
+    const all = Object.values(conversations)
+      .filter((c) => !q || c.title.toLowerCase().includes(q))
+      .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')))
+    return {
+      starred: all.filter((c) => c.starred),
+      days: groupChatsByDay(all.filter((c) => !c.starred)),
+      total: all.length,
+    }
   }, [conversations, search])
+  const loading = !threadsLoaded && Object.keys(conversations).length === 0
+
+  const detail = (c, underDay) => [placeName(c), underDay ? chatTimeUnderDay(c.updated_at) : chatWhen(c.updated_at)].filter(Boolean).join(' · ')
+  const groups = [
+    ...(starred.length ? [{ key: 'starred', label: 'Starred', items: starred, underDay: false }] : []),
+    ...days.map((g) => ({ ...g, underDay: true })),
+  ]
 
   return (
     <div className="w-full py-6">
       {/* Header — desktop: portaled into the 45px bar; mobile: inline here */}
       <PageHeader align="narrow">
-        <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Chat</h1>
+        <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Chats</h1>
         <div className="flex items-center gap-1 shrink-0">
           <Tooltip content="Search">
-            <button
-              type="button"
-              aria-label="Search conversations"
-              aria-expanded={showSearch}
-              onClick={() => (showSearch ? (setSearch(''), setSearchOpen(false)) : setSearchOpen(true))}
-              className={`${TOOLBAR_ICON_BTN} ${showSearch ? 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]' : TOOLBAR_ICON_FILL}`}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Search chats"
+              aria-pressed={showSearch}
+              onClick={() => (showSearch ? closeSearch() : setSearchOpen(true))}
+              className={showSearch ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
             >
-              <MagnifyingGlass className="w-5 h-5" />
-            </button>
+              <MagnifyingGlass size={20} />
+            </Button>
           </Tooltip>
-          <button
-            type="button"
-            onClick={() => navigate('/dashboard')}
-            className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL_PRIMARY} ml-2`}
-          >
-            New chat
-          </button>
+          {/* Phones: the + alone, a 28px square (Projects' rule, 2026-12-13). */}
+          <Button size="sm" className="ml-2 max-sm:aspect-square max-sm:px-0" aria-label="New chat" onClick={() => navigate('/dashboard')}>
+            <Plus size={20} />
+            <span className="max-sm:hidden">New chat</span>
+          </Button>
         </div>
       </PageHeader>
 
-      {/* Search — opened from the header icon */}
       {showSearch && (
-      <div className="relative mb-4">
-        <MagnifyingGlass size={16} weight="regular" className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-        <input
-          type="text"
-          value={search}
-          ref={searchRef}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Escape') { setSearch(''); setSearchOpen(false) } }}
-          placeholder="Search conversations..."
-          aria-label="Search conversations"
-          className="w-full h-9 pl-9 pr-3 text-body rounded-lg border-[0.5px] border-[var(--border-default)] bg-[var(--surface-page)] focus:outline-none focus:border-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors"
-        />
-      </div>
+        <div className="mb-4 max-w-sm">
+          <Input
+            ref={searchRef}
+            leadingIcon={<MagnifyingGlass size={16} />}
+            placeholder="Search chats"
+            aria-label="Search chats field"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') closeSearch() }}
+          />
+        </div>
       )}
 
-      {/* Conversation list */}
-      {sorted.length > 0 ? (
-        // claude.ai's Recents: see ChatRow. Delete takes the date's place on
-        // hover or keyboard focus.
+      {loading ? (
+        <div data-testid="chat-list-skeleton" className="flex flex-col">
+          <Skeleton variant="line" className="w-16 mt-2 mb-3" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-16 flex flex-col justify-center gap-[var(--gap-xs)]">
+              <Skeleton variant="line" className={i % 2 ? 'w-2/5' : 'w-3/5'} />
+              <Skeleton variant="line" className="w-24" />
+            </div>
+          ))}
+        </div>
+      ) : total > 0 ? (
+        // claude.ai's Library: see ChatRow.
         <div className="flex flex-col -mx-3">
-          {sorted.map((conv) => (
-            <ChatRow
-              key={conv.id}
-              title={conv.title}
-              updatedAt={conv.updated_at}
-              onOpen={() => navigate(`/chat/${conv.id}`)}
-              actions={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={(e) => { e.stopPropagation(); setConfirmDelete(conv) }}
-                  className="absolute right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--label-red-text)] hover:bg-[var(--surface-raised)]"
-                  aria-label="Delete conversation"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </Button>
-              }
-            />
+          {groups.map((g, i) => (
+            <Fragment key={g.key}>
+              <h2 className={`${GROUP_LABEL} ${i === 0 ? 'pt-2' : 'pt-6'}`}>{g.label}</h2>
+              {g.items.map((c) => (
+                <ChatListItem key={c.id} chat={c} detail={detail(c, g.underDay)} to={`/chat/${c.id}`} />
+              ))}
+            </Fragment>
           ))}
         </div>
       ) : search.trim() ? (
-        <div className="text-center py-12 text-body text-[var(--text-muted)]">
-          No conversations matching "{search}"
-        </div>
+        <EmptyState icon={MagnifyingGlass} title="No matching chats" />
       ) : (
         <EmptyState
           klay="converse"
           klayLabel="Klay having a conversation"
           title="Looking to start a chat?"
           body="Ask questions about your boards, get summaries, or work through your project with Claude."
-          action={
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard')}
-              className={`${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL_PRIMARY}`}
-            >
-              New chat
-            </button>
-          }
-        />
-      )}
-
-      {confirmDelete && (
-        <ConfirmModal
-          title="Delete conversation?"
-          message="This permanently removes the conversation and its messages."
-          onConfirm={() => {
-            deleteConversation(confirmDelete.id)
-            setConfirmDelete(null)
-          }}
-          onCancel={() => setConfirmDelete(null)}
+          action={<Button onClick={() => navigate('/dashboard')}><Plus size={20} />New chat</Button>}
         />
       )}
     </div>

@@ -8,7 +8,6 @@ const SRC = resolve(__dirname, '..')
 const PARKED = [
   /^components\/chat\//,
   /^pages\/ChatPage\.jsx$/,
-  /^pages\/ChatListPage\.jsx$/,
   /^lib\/(aiClient|pillAgentLoop|toolExecutor)\.js$/,
 ]
 

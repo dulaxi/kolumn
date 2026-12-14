@@ -8,7 +8,7 @@ import Skeleton from '../components/ui/Skeleton'
 import { Stack } from '../components/ui/Stack'
 import NotFoundState from '../components/ui/NotFoundState'
 import ChatInput from '../components/chat/ChatInput'
-import ChatRow from '../components/chat/ChatRow'
+import ChatListItem from '../components/chat/ChatListItem'
 import ConfirmModal from '../components/board/ConfirmModal'
 import ContextRows from '../components/projects/ContextRows'
 import MemberAvatars from '../components/projects/MemberAvatars'
@@ -21,7 +21,8 @@ import { useChatStore } from '../store/chatStore'
 import { useAuthStore } from '../store/authStore'
 import { useSettingsStore } from '../store/settingsStore'
 import { projectStats } from '../lib/projectStats'
-import { chatsForProject } from '../store/chatPlace'
+import { chatsInProject } from '../store/chatPlace'
+import { chatWhen } from '../lib/chatTime'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
 import { ROW_ICON_BTN } from '../constants/buttonStyles'
 import { PROJECT_TILE } from '../components/projects/projectTileStyles'
@@ -111,7 +112,10 @@ export default function ProjectPage() {
     }
     return out
   }, [stats, cards])
-  const chats = useMemo(() => chatsForProject(conversations, id), [conversations, id])
+  const chats = useMemo(
+    () => chatsInProject(conversations, id, (stats?.boards || []).map((b) => b.id)),
+    [conversations, id, stats],
+  )
 
   if (!loaded) return <ProjectPageSkeleton />
   if (!project && loadError) {
@@ -283,7 +287,11 @@ export default function ProjectPage() {
               <ul className="-mx-3">
                 {chats.map((c) => (
                   <li key={c.id}>
-                    <ChatRow title={c.title} updatedAt={c.updated_at} onOpen={() => navigate(`/chat/${c.id}`)} />
+                    <ChatListItem
+                      chat={c}
+                      detail={[c.boardId && boards[c.boardId] ? `${boards[c.boardId].name} board` : null, chatWhen(c.updated_at)].filter(Boolean).join(' · ')}
+                      to={`/chat/${c.id}`}
+                    />
                   </li>
                 ))}
               </ul>
