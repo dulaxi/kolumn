@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Blueprint, ChatsCircle, FolderSimple, MagnifyingGlass, UsersThree } from '@phosphor-icons/react'
+import { Blueprint, FolderSimple, MagnifyingGlass, Scroll, UsersThree } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import WorkspaceDropdown from './WorkspaceDropdown'
 import InlineErrorBoundary from '../InlineErrorBoundary'
@@ -108,7 +108,7 @@ export default function SidebarNav({
         </button>
       </Tooltip>
 
-      <NavLinkRow to="/threads" end icon={ChatsCircle} label="Threads" collapsed={collapsed} onNavigate={closeMobileMenu} />
+      <NavLinkRow to="/threads" end icon={Scroll} label="Threads" collapsed={collapsed} onNavigate={closeMobileMenu} />
       <NavLinkRow to="/projects" icon={FolderSimple} label="Projects" collapsed={collapsed} onNavigate={closeMobileMenu} active={projectsActive} />
       <NavLinkRow
         to={builderLocked ? '/plans' : '/build'}

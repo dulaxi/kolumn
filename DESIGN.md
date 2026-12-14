@@ -568,8 +568,10 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     reads says *thread*: the sidebar row and page (`/threads`, old `/chat`
     links redirect), "New thread", "Search threads", "Rename thread",
     "Delete thread?", the board panel's and project page's "Threads"
-    section, `?thread=` for the panel peek. *Chat* stays a verb ("Chat
-    with your boards"). Code names (`chatStore`, `ChatPage`,
+    section, `?thread=` for the panel peek. The sidebar row's icon is
+    Phosphor `Scroll` (owner, 2026-12-14, picked from 16 in the real
+    sidebar: a thread is a saved record you come back to, not a live
+    chat). *Chat* stays a verb ("Chat with your boards"). Code names (`chatStore`, `ChatPage`,
     `components/chat/`) and the marketing copy's "Chat" feature name are
     unchanged.
   - *List pages follow claude.ai's Library and Projects.* **Thread lists**
