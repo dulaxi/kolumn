@@ -22,13 +22,13 @@ describe('placeCrumbs', () => {
     expect(isValidElement(items[1].label)).toBe(true)
     expect(items[1].onClick).toBe(onBack)
     expect(items[2]).toEqual({ label: 'Plan the week' })
-    expect(backTo).toBe('/boards?board=b1&panel=1&chat=t1')
+    expect(backTo).toBe('/boards?board=b1&panel=1&thread=t1')
   })
 
   test('a board chat outside a project skips the project crumb', () => {
     const { items, backTo } = placeCrumbs({ id: 't2', title: 'x', boardId: 'b2' }, { boards, projects })
     expect(items).toHaveLength(2)
-    expect(backTo).toBe('/boards?board=b2&panel=1&chat=t2')
+    expect(backTo).toBe('/boards?board=b2&panel=1&thread=t2')
   })
 
   test("a board chat whose project isn't in the store skips the project crumb", () => {

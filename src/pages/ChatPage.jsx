@@ -198,9 +198,9 @@ export default function ChatPage() {
     return (
       <div className="flex h-full items-center justify-center">
         <NotFoundState
-          title="This conversation is gone"
+          title="This thread is gone"
           body="It may have been deleted on another device."
-          actions={[{ label: 'Back to chats', to: '/chat' }]}
+          actions={[{ label: 'Back to threads', to: '/threads' }]}
         />
       </div>
     )
@@ -246,7 +246,7 @@ export default function ChatPage() {
                     if (e.key === 'Escape') setRenaming(false)
                   }}
                   onBlur={commitRename}
-                  aria-label="Rename conversation"
+                  aria-label="Rename thread"
                   className="mt-0.5 min-w-0 flex-1 border-b border-[var(--border-focus)] bg-transparent font-heading font-[425] text-hero tracking-tight text-[var(--text-primary)] focus:outline-none"
                 />
               ) : (
@@ -289,7 +289,7 @@ export default function ChatPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Conversation options"
+                    aria-label="Thread options"
                     onClick={() => setMenuOpen((o) => !o)}
                   >
                     <DotsThree size={20} weight="bold" />
@@ -298,7 +298,7 @@ export default function ChatPage() {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={conversation.starred ? 'Unstar conversation' : 'Star conversation'}
+                  aria-label={conversation.starred ? 'Unstar thread' : 'Star thread'}
                   aria-pressed={!!conversation.starred}
                   onClick={() => toggleStarred(id)}
                 >
@@ -357,11 +357,11 @@ export default function ChatPage() {
 
         {confirmDelete && (
           <ConfirmModal
-            title="Delete conversation?"
-            message="This permanently removes the conversation and its messages."
+            title="Delete thread?"
+            message="This permanently removes the thread and its messages."
             onConfirm={() => {
               deleteConversation(id)
-              navigate('/chat')
+              navigate('/threads')
             }}
             onCancel={() => setConfirmDelete(false)}
           />

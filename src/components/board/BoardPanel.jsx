@@ -51,13 +51,13 @@ function projectUsesLine(project, fileCount) {
 }
 
 // The board's own details: what it uses (instructions, files, its project)
-// and the chats that live on it. `?chat=<id>` swaps the list for a read-only
+// and the threads that live on it. `?thread=<id>` swaps the list for a read-only
 // peek of that chat; opening a peek is a history push so Back closes it.
 export default function BoardPanel({ boardId, onClose }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
-  const peekId = searchParams.get('chat')
+  const peekId = searchParams.get('thread')
 
   const board = useBoardStore((s) => s.boards[boardId])
   const setBoardInstructions = useBoardStore((s) => s.setBoardInstructions)
@@ -106,29 +106,29 @@ export default function BoardPanel({ boardId, onClose }) {
 
   const openPeek = (id) => {
     const next = new URLSearchParams(searchParams)
-    next.set('chat', id)
+    next.set('thread', id)
     setSearchParams(next, { state: { peek: true } })
   }
   const closePeek = () => {
     // Came here by the push above: step back so history stays clean.
     if (location.state?.peek) { navigate(-1); return }
     const next = new URLSearchParams(searchParams)
-    next.delete('chat')
+    next.delete('thread')
     setSearchParams(next, { replace: true })
   }
   const openChat = (id, rect) => {
-    navigate(`/chat/${id}`, {
+    navigate(`/threads/${id}`, {
       state: rect ? { fromRect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height } } : undefined,
     })
   }
   const newChat = () => {
-    const id = createConversation('New chat', { boardId })
-    navigate(`/chat/${id}`)
+    const id = createConversation('New thread', { boardId })
+    navigate(`/threads/${id}`)
   }
 
   // Boards UPDATE is owner-only in RLS, so only the owner edits its context.
   const canEdit = !!userId && board.owner_id === userId
-  // A ?chat= that isn't one of this board's chats is ignored: show the list.
+  // A ?thread= that isn't one of this board's threads is ignored: show the list.
   const peekable = !!peekId && conversations[peekId]?.boardId === boardId
 
   if (peekable) {
@@ -180,16 +180,16 @@ export default function BoardPanel({ boardId, onClose }) {
           />
         </section>
 
-        <section aria-label="Chats">
+        <section aria-label="Threads">
           <SectionTitle
             action={
               <Button variant="ghost" size="sm" onClick={newChat}>
                 <Plus size={20} />
-                New chat
+                New thread
               </Button>
             }
           >
-            Chats
+            Threads
           </SectionTitle>
           {chats.length > 0 ? (
             <ul className="-mx-3">
@@ -200,7 +200,7 @@ export default function BoardPanel({ boardId, onClose }) {
               ))}
             </ul>
           ) : (
-            <p className="text-footnote text-[var(--text-secondary)]">No chats on this board yet.</p>
+            <p className="text-footnote text-[var(--text-secondary)]">No threads on this board yet.</p>
           )}
         </section>
       </Stack>

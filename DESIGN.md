@@ -142,7 +142,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | Class | Use |
 |---|---|
 | `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings. Every marketing h1 (owner pick 2026-12-12, marketing pass: one h1 weight; FeaturePage's `font-[300]` and the `font-normal` h1s went) |
-| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips; the Chats page's day headings (claude.ai's 435, 2026-12-13) |
+| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips; the Threads page's day headings (claude.ai's 435, 2026-12-13) |
 | `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
 | `font-semibold` | Settings-vocabulary section headings: the Settings panes, and full pages that use the vocabulary (Workspace, Upgrade) — 15px on a 20px line, one style (owner, 2026-12-13, audit DS12; the full pages were `font-[550]`) |
 
@@ -537,7 +537,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     text-only line). A surface
     can pass its own `fallback`: the sidebar guards the workspace
     switcher (steps aside) and the board lists ("Your boards didn't
-    load." on the row-icon column, x16) separately, so Search, Chats and
+    load." on the row-icon column, x16) separately, so Search, Threads and
     Builder keep working; the whole-sidebar fallback is an empty sidebar
     of the right width with the logo and the same message.
   - *`Button` sizes own their font weight.* `sm` is 450, the others 500;
@@ -548,7 +548,7 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     dialog; labels already chosen show under the title as on the card
     face. Never a bare + on its own line.
   - *Sidebar board icons are ink on every row* (owner's call 2026-12-09),
-    like Search/Chats. They had inherited `--text-secondary` from the
+    like Search/Threads. They had inherited `--text-secondary` from the
     Change-icon button and went dark only when it was hovered, so every
     board but the open one read as disabled. The open board is marked by
     its mauve fill and filled glyph. Note `DynamicIcon` reads `className`
@@ -564,10 +564,18 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     640–767px: `10vh + 28px`. Under 640px: same greeting, and the composer
     docks to the bottom edge (sticky, page fill behind it) with the board
     tiles above and the quick-action pills hidden.
-  - *List pages follow claude.ai's Library and Projects.* **Chat lists**
+  - **Chats are called Threads** (owner, 2026-12-13). Every word a user
+    reads says *thread*: the sidebar row and page (`/threads`, old `/chat`
+    links redirect), "New thread", "Search threads", "Rename thread",
+    "Delete thread?", the board panel's and project page's "Threads"
+    section, `?thread=` for the panel peek. *Chat* stays a verb ("Chat
+    with your boards"). Code names (`chatStore`, `ChatPage`,
+    `components/chat/`) and the marketing copy's "Chat" feature name are
+    unchanged.
+  - *List pages follow claude.ai's Library and Projects.* **Thread lists**
     (owner, 2026-12-13, replacing the 2026-12-09 one-line rows after the
     chat-lists audit, `docs/audits/2026-12-13-chat-lists.md`): one row,
-    `ChatRow` / `ChatListItem` (`components/chat/`), on the Chats page, a
+    `ChatRow` / `ChatListItem` (`components/chat/`), on the Threads page, a
     project page and the board panel alike — claude.ai's Library as
     measured 2026-12-13. 64px, two lines: the title (14px primary), then a
     detail line (13px `--text-secondary`: where the chat lives · when — "Welcome
@@ -577,13 +585,13 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     Enter and ⌘-click work. A ⋯ menu (Star, Rename, Delete — delete asks
     first) sits right after the title: on hover, focus or while open, and
     always on touch screens. Times come from `lib/chatTime.js`: "2m ago" /
-    "3h ago" today, "Yesterday", then "Dec 4". The Chats page groups by
+    "3h ago" today, "Yesterday", then "Dec 4". The Threads page groups by
     day under 13px / 450 secondary headings (Today, Yesterday, "Friday
     Dec 11" this week, then "December 4"), rows under a past day giving
-    the clock time; starred chats sit first under "Starred"; skeleton
-    rows until the threads load. A project page lists its own chats and
-    its boards' chats (the board named). An empty board panel says "No
-    chats on this board yet." Workspaces meet Claude halfway (owner's pick "M2"): our centred
+    the clock time; starred threads sit first under "Starred"; skeleton
+    rows until the threads load. A project page lists its own threads and
+    its boards' threads (the board named). An empty board panel says "No
+    threads on this board yet." Workspaces meet Claude halfway (owner's pick "M2"): our centred
     Klay, title, line and "New workspace" lead, and below them Claude's
     Projects grid — two columns of 64px cards, `--fill-secondary`, 12px
     radius, a 32px icon well holding the coloured Cube, 14px / 450 name,

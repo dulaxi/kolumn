@@ -46,7 +46,7 @@ const renderAt = (entry, before = []) =>
   render(
     <MemoryRouter initialEntries={[...before, entry]} initialIndex={before.length}>
       <Routes>
-        <Route path="/chat/:id" element={<ChatPage />} />
+        <Route path="/threads/:id" element={<ChatPage />} />
         <Route path="/boards" element={<BoardProbe />} />
         <Route path="*" element={null} />
       </Routes>
@@ -58,10 +58,10 @@ const where = () => screen.getByTestId('where').textContent
 const state = () => JSON.parse(screen.getByTestId('state').textContent)
 const esc = () => fireEvent.keyDown(window, { key: 'Escape' })
 const navType = () => screen.getByTestId('nav-type').textContent
-const BACK_TO = '/boards?board=b1&panel=1&chat=t1'
+const BACK_TO = '/boards?board=b1&panel=1&thread=t1'
 const RECT = { x: 900, y: 80, width: 340, height: 600 }
 // Opened from the board panel's peek: the board + peek entry sits behind it.
-const fromPeek = () => renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } }, [BACK_TO])
+const fromPeek = () => renderAt({ pathname: '/threads/t1', state: { fromRect: RECT } }, [BACK_TO])
 
 function thread(extra = {}) {
   return { id: 't1', title: 'Plan the week', starred: false, updated_at: '2026-12-01T00:00:00Z', ...extra }
@@ -87,7 +87,7 @@ describe('the chat page way back', () => {
   })
 
   it('shows project / board / title and the Esc hint for a board chat', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     const nav = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(nav).toHaveTextContent('Q3 Launch')
     expect(nav).toHaveTextContent('Launch board')
@@ -97,7 +97,7 @@ describe('the chat page way back', () => {
   })
 
   it('a deep link: Esc pushes the board panel, peeking this chat, and marks the return', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     esc()
     expect(where()).toBe(BACK_TO)
     expect(navType()).toBe('PUSH')
@@ -105,7 +105,7 @@ describe('the chat page way back', () => {
   })
 
   it('a deep link: the board crumb pushes the same way', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     fireEvent.click(screen.getByRole('button', { name: /Launch board/ }))
     expect(where()).toBe(BACK_TO)
     expect(navType()).toBe('PUSH')
@@ -126,18 +126,18 @@ describe('the chat page way back', () => {
   })
 
   it('a deep link marks nothing on mount', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     expect(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY)).toBeNull()
   })
 
   it('a placeless chat never marks a return, even opened with a rect', () => {
     useChatStore.setState({ conversations: { t1: thread() } })
-    renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+    renderAt({ pathname: '/threads/t1', state: { fromRect: RECT } })
     expect(sessionStorage.getItem(RETURNING_FROM_CHAT_KEY)).toBeNull()
   })
 
   it('Esc in the empty composer (whitespace counts) goes back', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     const composer = screen.getByRole('textbox', { name: 'Message' })
     composer.focus()
     fireEvent.change(composer, { target: { value: '  \n ' } })
@@ -146,80 +146,80 @@ describe('the chat page way back', () => {
   })
 
   it('Esc in a composer with text stays', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     const composer = screen.getByRole('textbox', { name: 'Message' })
     composer.focus()
     fireEvent.change(composer, { target: { value: 'half a thought' } })
     fireEvent.keyDown(composer, { key: 'Escape' })
-    expect(where()).toBe('/chat/t1')
+    expect(where()).toBe('/threads/t1')
   })
 
   it('the project crumb opens the project in-app', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     fireEvent.click(screen.getByRole('link', { name: 'Q3 Launch' }))
     expect(where()).toBe('/projects/p1')
   })
 
   it("a board chat whose board isn't in the store: no crumbs, no hint, Esc stays", () => {
     useBoardStore.setState({ boards: {} })
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull()
     expect(screen.queryByText('Back to board')).toBeNull()
     esc()
-    expect(where()).toBe('/chat/t1')
+    expect(where()).toBe('/threads/t1')
   })
 
   it('a project chat: project / title, no hint, Esc stays', () => {
     useChatStore.setState({ conversations: { t1: thread({ projectId: 'p1' }) } })
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Q3 Launch')
     expect(screen.queryByText('Back to board')).toBeNull()
     esc()
-    expect(where()).toBe('/chat/t1')
+    expect(where()).toBe('/threads/t1')
   })
 
   it('with the ⋯ menu open, Esc closes the menu and the route stays', async () => {
-    renderAt('/chat/t1')
-    fireEvent.click(screen.getByRole('button', { name: 'Conversation options' }))
+    renderAt('/threads/t1')
+    fireEvent.click(screen.getByRole('button', { name: 'Thread options' }))
     const menu = screen.getByRole('menu')
     fireEvent.keyDown(menu, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
-    expect(where()).toBe('/chat/t1')
+    expect(where()).toBe('/threads/t1')
   })
 
   it('while renaming, Esc cancels the rename and the route stays', () => {
-    renderAt('/chat/t1')
-    fireEvent.click(screen.getByRole('button', { name: 'Conversation options' }))
+    renderAt('/threads/t1')
+    fireEvent.click(screen.getByRole('button', { name: 'Thread options' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }))
-    const input = screen.getByRole('textbox', { name: 'Rename conversation' })
+    const input = screen.getByRole('textbox', { name: 'Rename thread' })
     fireEvent.keyDown(input, { key: 'Escape' })
-    expect(screen.queryByRole('textbox', { name: 'Rename conversation' })).toBeNull()
-    expect(where()).toBe('/chat/t1')
+    expect(screen.queryByRole('textbox', { name: 'Rename thread' })).toBeNull()
+    expect(where()).toBe('/threads/t1')
   })
 
   it('an Esc another handler already claimed does nothing', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
     e.preventDefault()
     window.dispatchEvent(e)
-    expect(where()).toBe('/chat/t1')
+    expect(where()).toBe('/threads/t1')
   })
 
   it('an open modal keeps Esc', () => {
-    renderAt('/chat/t1')
+    renderAt('/threads/t1')
     const modal = document.createElement('div')
     modal.setAttribute('aria-modal', 'true')
     document.body.appendChild(modal)
     esc()
-    expect(where()).toBe('/chat/t1')
+    expect(where()).toBe('/threads/t1')
     modal.remove()
   })
 
   it.each(['reduced', 'full'])('swaps the grow rect for fromBoard after mount (motion %s), so a refresh does not replay it', async (motion) => {
     useSettingsStore.setState({ motion })
-    renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+    renderAt({ pathname: '/threads/t1', state: { fromRect: RECT } })
     await waitFor(() => expect(state()).toEqual({ fromBoard: true }))
-    expect(where()).toBe('/chat/t1')
+    expect(where()).toBe('/threads/t1')
     expect(screen.getByRole('heading', { name: 'Plan the week' })).toBeInTheDocument()
   })
 
@@ -234,7 +234,7 @@ describe('the chat page way back', () => {
 
     it('scales uniformly (panel width / page width) from the panel\'s top-left, opacity 0.6 → 1, on --dur-expand', () => {
       useSettingsStore.setState({ motion: 'full' })
-      renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+      renderAt({ pathname: '/threads/t1', state: { fromRect: RECT } })
       expect(animateSpy).toHaveBeenCalledTimes(1)
       const [, keyframes, options] = animateSpy.mock.calls[0]
       expect(keyframes).toEqual({
@@ -249,7 +249,7 @@ describe('the chat page way back', () => {
     })
 
     it('does not play under reduced motion', () => {
-      renderAt({ pathname: '/chat/t1', state: { fromRect: RECT } })
+      renderAt({ pathname: '/threads/t1', state: { fromRect: RECT } })
       expect(animateSpy).not.toHaveBeenCalled()
     })
   })

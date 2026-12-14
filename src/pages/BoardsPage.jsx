@@ -66,7 +66,7 @@ export default function BoardsPage() {
   }, [filtersKey, activeBoardId, isRealBoard])
 
   // URL state: ?board=<id> picks the board, ?panel=1 opens the board panel,
-  // ?chat=<id> (owned by BoardPanel) peeks at one of its chats.
+  // ?thread=<id> (owned by BoardPanel) peeks at one of its threads.
   const [searchParams, setSearchParams] = useSearchParams()
   const boardParam = searchParams.get('board')
   const panelOpen = isRealBoard && searchParams.get('panel') === '1'
@@ -77,7 +77,7 @@ export default function BoardsPage() {
   //   localStorage-restored activeBoardId and loading:false in one set(), and
   //   a valid ?board= must win over that restored board.
   // - store → URL otherwise (a sidebar click), or when ?board= is missing or
-  //   names a board you can't see. Switching boards drops ?chat=.
+  //   names a board you can't see. Switching boards drops ?thread=.
   const paramValid = boardParam === '__all__' || !!(boardParam && boards[boardParam])
   const lastSync = useRef({ param: undefined, valid: false })
   useEffect(() => {
@@ -97,7 +97,7 @@ export default function BoardsPage() {
     setSearchParams((p) => {
       const next = new URLSearchParams(p)
       next.set('board', live)
-      next.delete('chat')
+      next.delete('thread')
       return next
     }, { replace: true })
   }, [boardParam, paramValid, activeBoardId, boardsLoading, setActiveBoard, setSearchParams])
@@ -106,7 +106,7 @@ export default function BoardsPage() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
       if (open) next.set('panel', '1')
-      else { next.delete('panel'); next.delete('chat') }
+      else { next.delete('panel'); next.delete('thread') }
       return next
     }, { replace: true })
   }, [setSearchParams])

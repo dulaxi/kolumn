@@ -48,9 +48,9 @@ describe('RouteLoadingShell (staged, destination-aware reload fallback)', () => 
   test.each([
     ['/boards', 'skeleton-boards'],
     ['/boards/abc', 'skeleton-boards'],
-    ['/chat/123', 'skeleton-chat'],
+    ['/threads/123', 'skeleton-chat'],
     ['/dashboard', 'skeleton-dashboard'],
-    ['/chat', 'skeleton-page'],
+    ['/threads', 'skeleton-page'],
     ['/settings', 'skeleton-page'],
     ['/workspace', 'skeleton-page'],
     ['/build', 'skeleton-page'],

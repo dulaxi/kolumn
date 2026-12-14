@@ -13,7 +13,7 @@ import ThinkingWave from '../ui/ThinkingWave'
  * (the shell must match where the reload is actually landing).
  *
  * Stage 1, instantly: static app chrome + a content skeleton shaped like
- * the DESTINATION route (board columns for /boards, a thread for /chat/:id,
+ * the DESTINATION route (board columns for /boards, a thread for /threads/:id,
  * the dashboard stack for /dashboard, generic rows elsewhere), with the
  * sidebar honoring the locally-persisted collapsed state. None of it
  * depends on remote data, so a fast reload reads as "already there".
@@ -114,9 +114,9 @@ function ContentSkeleton({ pathname }) {
       </div>
     )
   }
-  if (/^\/chat\/./.test(pathname)) return <ChatThreadSkeleton />
+  if (/^\/threads\/./.test(pathname)) return <ChatThreadSkeleton />
   if (pathname.startsWith('/dashboard')) return <DashboardSkeleton />
-  // /chat (list), /settings, /workspace, /build, anything else:
+  // /threads (list), /settings, /workspace, /build, anything else:
   // an honest title-plus-rows page shape.
   return <PageSkeleton />
 }

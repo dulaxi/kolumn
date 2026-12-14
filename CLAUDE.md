@@ -157,7 +157,7 @@ src/
 │   ├── BoardsPage.jsx              # Primary kanban view
 │   ├── ProjectsPage.jsx            # /projects — list, view menu (All/Yours/Shared/Archived)
 │   ├── ProjectPage.jsx             # /projects/:id — boards, chats, context
-│   ├── ChatPage.jsx + ChatListPage.jsx
+│   ├── ChatPage.jsx + ChatListPage.jsx         # /threads + /threads/:id — the UI says "Threads"; old /chat links redirect (ChatToThreads)
 │   ├── WorkspacePage.jsx
 │   ├── NotFoundPage.jsx
 ├── utils/

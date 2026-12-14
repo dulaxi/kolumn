@@ -67,13 +67,13 @@ export default function ChatListPage() {
     <div className="w-full py-6">
       {/* Header — desktop: portaled into the 45px bar; mobile: inline here */}
       <PageHeader align="narrow">
-        <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Chats</h1>
+        <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Threads</h1>
         <div className="flex items-center gap-1 shrink-0">
           <Tooltip content="Search">
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Search chats"
+              aria-label="Search threads"
               aria-pressed={showSearch}
               onClick={() => (showSearch ? closeSearch() : setSearchOpen(true))}
               className={showSearch ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
@@ -82,9 +82,9 @@ export default function ChatListPage() {
             </Button>
           </Tooltip>
           {/* Phones: the + alone, a 28px square (Projects' rule, 2026-12-13). */}
-          <Button size="sm" className="ml-2 max-sm:aspect-square max-sm:px-0" aria-label="New chat" onClick={() => navigate('/dashboard')}>
+          <Button size="sm" className="ml-2 max-sm:aspect-square max-sm:px-0" aria-label="New thread" onClick={() => navigate('/dashboard')}>
             <Plus size={20} />
-            <span className="max-sm:hidden">New chat</span>
+            <span className="max-sm:hidden">New thread</span>
           </Button>
         </div>
       </PageHeader>
@@ -94,8 +94,8 @@ export default function ChatListPage() {
           <Input
             ref={searchRef}
             leadingIcon={<MagnifyingGlass size={16} />}
-            placeholder="Search chats"
-            aria-label="Search chats field"
+            placeholder="Search threads"
+            aria-label="Search threads field"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') closeSearch() }}
@@ -120,20 +120,20 @@ export default function ChatListPage() {
             <Fragment key={g.key}>
               <h2 className={`${GROUP_LABEL} ${i === 0 ? 'pt-2' : 'pt-6'}`}>{g.label}</h2>
               {g.items.map((c) => (
-                <ChatListItem key={c.id} chat={c} detail={detail(c, g.underDay)} to={`/chat/${c.id}`} />
+                <ChatListItem key={c.id} chat={c} detail={detail(c, g.underDay)} to={`/threads/${c.id}`} />
               ))}
             </Fragment>
           ))}
         </div>
       ) : search.trim() ? (
-        <EmptyState icon={MagnifyingGlass} title="No matching chats" />
+        <EmptyState icon={MagnifyingGlass} title="No matching threads" />
       ) : (
         <EmptyState
           klay="converse"
           klayLabel="Klay having a conversation"
-          title="Looking to start a chat?"
+          title="Looking to start a thread?"
           body="Ask questions about your boards, get summaries, or work through your project with Claude."
-          action={<Button onClick={() => navigate('/dashboard')}><Plus size={20} />New chat</Button>}
+          action={<Button onClick={() => navigate('/dashboard')}><Plus size={20} />New thread</Button>}
         />
       )}
     </div>

@@ -108,7 +108,7 @@ export default function SidebarNav({
         </button>
       </Tooltip>
 
-      <NavLinkRow to="/chat" end icon={ChatsCircle} label="Chats" collapsed={collapsed} onNavigate={closeMobileMenu} />
+      <NavLinkRow to="/threads" end icon={ChatsCircle} label="Threads" collapsed={collapsed} onNavigate={closeMobileMenu} />
       <NavLinkRow to="/projects" icon={FolderSimple} label="Projects" collapsed={collapsed} onNavigate={closeMobileMenu} active={projectsActive} />
       <NavLinkRow
         to={builderLocked ? '/plans' : '/build'}
@@ -125,7 +125,7 @@ export default function SidebarNav({
       {/* Workspace — desktop becomes a dropdown filter; mobile keeps a plain NavLink */}
       {isDesktop ? (
         // Its own boundary: if the switcher fails it steps aside quietly and
-        // Search / Chats / Builder above keep working (B2, 2026-12-09).
+        // Search / Threads / Builder above keep working (B2, 2026-12-09).
         <InlineErrorBoundary name="workspace switcher" fallback={() => null}>
           <WorkspaceDropdown
             collapsed={collapsed}

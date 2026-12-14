@@ -61,9 +61,9 @@ export default function DashboardPage() {
 
   const handleSubmit = (text) => {
     if (!text) return
-    const convId = createConversation('New chat')
+    const convId = createConversation('New thread')
     addMessage(convId, { role: 'user', text })
-    navigate(`/chat/${convId}`)
+    navigate(`/threads/${convId}`)
     sendMessage(convId, text)
   }
 

@@ -162,15 +162,15 @@ describe('the board panel', () => {
   it('a board with no chats says so under the heading', () => {
     useChatStore.setState({ conversations: {} })
     renderAt('/boards?board=b1&panel=1')
-    expect(screen.getByText('No chats on this board yet.')).toBeTruthy()
+    expect(screen.getByText('No threads on this board yet.')).toBeTruthy()
   })
 
   it('clicking a chat shows the read-only peek', () => {
     renderAt('/boards?board=b1&panel=1')
     fireEvent.click(screen.getByText('Sort To do by due date'))
-    expect(where()).toContain('chat=c1')
+    expect(where()).toContain('thread=c1')
     expect(ensureMessagesLoaded).toHaveBeenCalledWith('c1')
-    expect(screen.getAllByRole('button', { name: /Open chat/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /Open thread/ }).length).toBeGreaterThan(0)
     expect(screen.getByText('Done. To do is now in date order.')).toBeTruthy()
     expect(screen.getByText(/· 2 messages/)).toBeTruthy()
     expect(screen.queryByRole('textbox')).toBeNull()
@@ -180,7 +180,7 @@ describe('the board panel', () => {
     let finish
     ensureMessagesLoaded.mockImplementation(() => new Promise((r) => { finish = r }))
     useChatStore.setState((st) => ({ messages: { ...st.messages, c1: [] } }))
-    renderAt('/boards?board=b1&panel=1&chat=c1')
+    renderAt('/boards?board=b1&panel=1&thread=c1')
     expect(screen.getByTestId('peek-skeleton')).toBeTruthy()
     await act(async () => {
       useChatStore.setState((st) => ({ messages: { ...st.messages, c1: [{ id: 'm9', role: 'user', text: 'Loaded now' }] } }))
@@ -203,22 +203,22 @@ describe('the board panel', () => {
   it('← returns to the list', () => {
     renderAt('/boards?board=b1&panel=1')
     fireEvent.click(screen.getByText('Sort To do by due date'))
-    fireEvent.click(screen.getByRole('button', { name: 'Back to chats' }))
-    expect(where()).not.toContain('chat=')
+    fireEvent.click(screen.getByRole('button', { name: 'Back to threads' }))
+    expect(where()).not.toContain('thread=')
     expect(where()).toContain('panel=1')
-    expect(screen.getByText('Chats')).toBeTruthy()
+    expect(screen.getByText('Threads')).toBeTruthy()
   })
 
-  it('Open chat goes to the chat page', () => {
-    renderAt('/boards?board=b1&panel=1&chat=c1')
-    const footer = screen.getAllByRole('button', { name: /Open chat/ }).at(-1)
+  it('Open thread goes to the chat page', () => {
+    renderAt('/boards?board=b1&panel=1&thread=c1')
+    const footer = screen.getAllByRole('button', { name: /Open thread/ }).at(-1)
     fireEvent.click(footer)
-    expect(where()).toBe('/chat/c1')
+    expect(where()).toBe('/threads/c1')
   })
 
   describe('back from the chat page', () => {
     const KEY = 'kolumn:returning-from-chat'
-    const PEEK = '/boards?board=b1&panel=1&chat=c1'
+    const PEEK = '/boards?board=b1&panel=1&thread=c1'
     const RECT = { x: 900, y: 80, width: 340, height: 600 }
     const aside = () => screen.getByRole('complementary', { name: 'Board details' })
     const marker = () => JSON.parse(sessionStorage.getItem(KEY))
@@ -229,7 +229,7 @@ describe('the board panel', () => {
       const router = createMemoryRouter(
         [
           { path: '/boards', element: <BoardsPage /> },
-          { path: '/chat/:id', element: <ChatPage /> },
+          { path: '/threads/:id', element: <ChatPage /> },
           { path: '*', element: null },
         ],
         { initialEntries, initialIndex },
@@ -245,7 +245,7 @@ describe('the board panel', () => {
     })
 
     it("the browser's Back (a POP) from a chat opened on the peek plays the shrink, and clears the marker", async () => {
-      const router = renderRouter([PEEK, { pathname: '/chat/c1', state: { fromRect: RECT } }])
+      const router = renderRouter([PEEK, { pathname: '/threads/c1', state: { fromRect: RECT } }])
       // Mounting the chat page, opened from the peek, set the marker.
       await waitFor(() => expect(marker()).toEqual({ threadId: 'c1' }))
       await act(() => router.navigate(-1))
@@ -256,7 +256,7 @@ describe('the board panel', () => {
     })
 
     it('Esc on a deep-linked chat (a PUSH, explicit marker) plays the shrink', async () => {
-      renderRouter(['/chat/c1'])
+      renderRouter(['/threads/c1'])
       await screen.findByRole('heading', { name: 'Sort To do by due date' })
       expect(sessionStorage.getItem(KEY)).toBeNull()
       fireEvent.keyDown(window, { key: 'Escape' })
@@ -275,7 +275,7 @@ describe('the board panel', () => {
 
     it('never under reduced motion (the marker is still cleared)', async () => {
       useSettingsStore.setState({ motion: 'reduced' })
-      const router = renderRouter([PEEK, { pathname: '/chat/c1', state: { fromRect: RECT } }])
+      const router = renderRouter([PEEK, { pathname: '/threads/c1', state: { fromRect: RECT } }])
       await waitFor(() => expect(marker()).toEqual({ threadId: 'c1' }))
       await act(() => router.navigate(-1))
       expect(aside().style.opacity).toBe('')
@@ -290,11 +290,11 @@ describe('the board panel', () => {
     })
   })
 
-  it('"New chat" creates a board chat and opens it', () => {
+  it('"New thread" creates a board thread and opens it', () => {
     renderAt('/boards?board=b1&panel=1')
-    fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
-    expect(createConversation).toHaveBeenCalledWith('New chat', { boardId: 'b1' })
-    expect(where()).toBe('/chat/c-new')
+    fireEvent.click(screen.getByRole('button', { name: 'New thread' }))
+    expect(createConversation).toHaveBeenCalledWith('New thread', { boardId: 'b1' })
+    expect(where()).toBe('/threads/c-new')
   })
 
   it('× closes the panel', () => {
@@ -330,7 +330,7 @@ describe('the board panel', () => {
     const all = useBoardStore.getState().boards
     // Empty store, still loading: what a new tab sees before fetchBoards lands.
     useBoardStore.setState({ boards: {}, activeBoardId: null, loading: true })
-    renderAt('/boards?board=b2&panel=1&chat=t1')
+    renderAt('/boards?board=b2&panel=1&thread=t1')
     // fetchBoards: boards, the localStorage-restored active board and
     // loading:false arrive in one set().
     act(() => { useBoardStore.setState({ boards: all, activeBoardId: 'b1', loading: false }) })
@@ -338,7 +338,7 @@ describe('the board panel', () => {
     expect(setActiveBoard.mock.calls.map((c) => c[0])).toEqual(['b2'])
     expect(where()).toContain('board=b2')
     expect(where()).toContain('panel=1')
-    expect(where()).toContain('chat=t1')
+    expect(where()).toContain('thread=t1')
     expect(screen.getByText('Thread on b2')).toBeTruthy()
   })
 
@@ -372,10 +372,10 @@ describe('the board panel', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
   })
 
-  it('ignores ?chat= for a chat on another board', () => {
-    renderAt('/boards?board=b1&panel=1&chat=c2')
-    expect(screen.queryByRole('button', { name: 'Back to chats' })).toBeNull()
-    expect(screen.getByText('Chats')).toBeTruthy()
+  it('ignores ?thread= for a chat on another board', () => {
+    renderAt('/boards?board=b1&panel=1&thread=c2')
+    expect(screen.queryByRole('button', { name: 'Back to threads' })).toBeNull()
+    expect(screen.getByText('Threads')).toBeTruthy()
     expect(screen.queryByText('Another board chat')).toBeNull()
   })
 
@@ -384,11 +384,11 @@ describe('the board panel', () => {
     useChatStore.setState((s) => ({
       conversations: { ...s.conversations, t1: { id: 't1', title: 'Thread on b2', boardId: 'b2', updated_at: '2026-01-05T00:00:00Z' } },
     }))
-    renderAt('/boards?board=b2&panel=1&chat=t1')
+    renderAt('/boards?board=b2&panel=1&thread=t1')
     await waitFor(() => expect(useBoardStore.getState().activeBoardId).toBe('b2'))
     expect(setActiveBoard.mock.calls.every((c) => c[0] === 'b2')).toBe(true)
     expect(where()).toContain('board=b2')
-    expect(where()).toContain('chat=t1')
+    expect(where()).toContain('thread=t1')
     expect(screen.getByText('Thread on b2')).toBeTruthy()
   })
 

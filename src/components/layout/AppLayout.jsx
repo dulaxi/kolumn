@@ -136,10 +136,10 @@ export default function AppLayout() {
   useKeyboardShortcuts(shortcuts)
 
   const basePath = '/' + (location.pathname.split('/')[1] || '')
-  // /chat/:id uses the wide project-page layout (conversation + card rail);
-  // the /chat list keeps the narrow reading column. Filter(Boolean) so a
-  // trailing slash on the bare list route (/chat/) doesn't misclassify as detail.
-  const isChatDetail = basePath === '/chat' && location.pathname.split('/').filter(Boolean).length > 1
+  // /threads/:id uses the wide project-page layout (conversation + card rail);
+  // the /threads list keeps the narrow reading column. Filter(Boolean) so a
+  // trailing slash on the bare list route (/threads/) doesn't misclassify as detail.
+  const isChatDetail = basePath === '/threads' && location.pathname.split('/').filter(Boolean).length > 1
 
   // Un-onboarded profiles (new OAuth signups, abandoned flows) finish
   // onboarding before seeing the shell. Existing users are backfilled.

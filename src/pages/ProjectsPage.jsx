@@ -227,7 +227,7 @@ export default function ProjectsPage() {
                 klay="folder"
                 klayLabel="Klay filling a project folder"
                 title="No projects yet"
-                body="Boards, chats and the context they share."
+                body="Boards, threads and the context they share."
                 action={<Button onClick={openCreate}><Plus size={20} />New project</Button>}
               />
             )

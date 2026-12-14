@@ -36,7 +36,7 @@ export default function SidebarBoardItem({
   const pickerAnchorRef = useRef(null)
   const iconWeight = active ? 'fill' : 'regular'
 
-  // Ink on every row, like Search/Chats (owner's call 2026-12-09): the glyph
+  // Ink on every row, like Search/Threads (owner's call 2026-12-09): the glyph
   // used to inherit --text-secondary from the Change-icon button around it and
   // only went dark when that button was hovered, so every board but the open
   // one read as disabled. The open board is marked by its mauve fill and the

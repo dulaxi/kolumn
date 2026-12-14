@@ -39,7 +39,7 @@ export function placeCrumbs(thread, { boards = {}, projects = {} } = {}, { onBac
     )
     return {
       items: [...(project ? [projectCrumb(project)] : []), { label: boardLabel, onClick: onBack }, title],
-      backTo: `/boards?board=${thread.boardId}&panel=1&chat=${thread.id}`,
+      backTo: `/boards?board=${thread.boardId}&panel=1&thread=${thread.id}`,
     }
   }
 
