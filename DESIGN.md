@@ -571,7 +571,9 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     section, `?thread=` for the panel peek. The sidebar row's icon is
     Phosphor `Scroll` (owner, 2026-12-14, picked from 16 in the real
     sidebar: a thread is a saved record you come back to, not a live
-    chat). *Chat* stays a verb ("Chat with your boards"). Code names (`chatStore`, `ChatPage`,
+    chat). Projects keep `FolderSimple` everywhere (owner, 2026-12-14,
+    after seeing ten alternatives beside Scroll). *Chat* stays a verb
+    ("Chat with your boards"). Code names (`chatStore`, `ChatPage`,
     `components/chat/`) and the marketing copy's "Chat" feature name are
     unchanged.
   - *List pages follow claude.ai's Library and Projects.* **Thread lists**
