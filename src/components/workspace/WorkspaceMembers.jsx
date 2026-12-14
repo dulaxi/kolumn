@@ -8,6 +8,7 @@ import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import SettingsSection from '../settings/SettingsSection'
 import { nextFocusTarget } from '../../utils/focusAfterRemove'
 import Tooltip from '../ui/Tooltip'
+import Presence from '../ui/presence'
 
 // Settings-row vocabulary (DESIGN.md §4, round 2): no box, rows 12px above
 // and below with a --border-subtle hairline between them, 14px name over a
@@ -23,21 +24,24 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
   const focusRef = useRef(null)
   return (
     <>
-    {pending && (
-      <ConfirmModal
-        title={`Remove ${pending.display_name}?`}
-        message="They lose access to every board in this workspace. You can invite them again."
-        confirmLabel="Remove"
-        onCancel={() => { focusRef.current = null; setPending(null) }}
-        onConfirm={() => {
-          onRemove(pending.user_id)
-          setPending(null)
-          const target = focusRef.current
-          focusRef.current = null
-          if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
-        }}
-      />
-    )}
+    <Presence value={pending}>
+      {(member, shown) => (
+        <ConfirmModal
+          open={shown}
+          title={`Remove ${member.display_name}?`}
+          message="They lose access to every board in this workspace. You can invite them again."
+          confirmLabel="Remove"
+          onCancel={() => { focusRef.current = null; setPending(null) }}
+          onConfirm={() => {
+            onRemove(member.user_id)
+            setPending(null)
+            const target = focusRef.current
+            focusRef.current = null
+            if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
+          }}
+        />
+      )}
+    </Presence>
     <SettingsSection
       as="h2"
       title="Members"

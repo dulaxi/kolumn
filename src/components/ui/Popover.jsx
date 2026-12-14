@@ -45,6 +45,12 @@ export default function Popover({
   // from the anchor's rect. Use inside a clipping/scrolling container (e.g. a
   // scrollable modal list) where an `absolute` panel would be cut off.
   portal = false,
+  // 'instant' (default): the desktop panel appears and disappears with no
+  // animation, as claude.ai's click-opened menus (animation audit,
+  // 2026-12-14). 'dropdown': grows in and fades out on the overlay
+  // durations — only the marketing nav's hover menu (claude.com's slide).
+  // The phone bottom sheet keeps its slide either way.
+  motion = 'instant',
   children,
 }) {
   const [rendered, setRendered] = useState(open)
@@ -95,13 +101,17 @@ export default function Popover({
       return
     }
     if (!rendered) return
+    if (!sheet && motion === 'instant') {
+      setRendered(false)
+      return
+    }
     setExiting(true)
     const t = setTimeout(() => {
       setRendered(false)
       setExiting(false)
     }, sheet ? SHEET_EXIT_MS : OVERLAY_EXIT_MS)
     return () => clearTimeout(t)
-  }, [open, rendered, sheet])
+  }, [open, rendered, sheet, motion])
 
   // Outside-click close. A click counts as "inside" if it lands on the anchor
   // OR the panel — the panel may live in a body-level portal, so a single
@@ -250,7 +260,7 @@ export default function Popover({
     }
   }, [open, portal, rendered, updatePosition])
 
-  const animClass = exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown'
+  const animClass = motion === 'dropdown' ? (exiting ? 'animate-dropdown-out pointer-events-none' : 'animate-dropdown') : ''
   // A closing panel is inert: keyed off `open` (not `exiting`) so it is set
   // in the same render the closing keydown triggers, before the browser runs
   // Tab's default action.

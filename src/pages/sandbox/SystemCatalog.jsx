@@ -120,16 +120,16 @@ const DURATIONS = [
   '--dur-shake',
   '--dur-skeleton-wait',
   '--dur-skeleton-breathe',
+  '--dur-slide-in',
   // Outside ui/ (design debt, 2026-12-10; one per kind + value + easing)
   '--dur-hover-long',
-  '--dur-layout',
   '--dur-expand',
   '--dur-reveal',
   '--dur-reveal-fade',
   '--dur-reveal-fade-delay',
   '--dur-crossfade',
 ]
-const EASES = ['--ease-enter', '--ease-exit', '--ease-drawer', '--ease-hover', '--ease-standard', '--ease-fade', '--ease-decelerate']
+const EASES = ['--ease-enter', '--ease-exit', '--ease-drawer', '--ease-hover', '--ease-standard', '--ease-fade', '--ease-decelerate', '--ease-out-quart', '--ease-snap', '--ease-opacity']
 
 const val = (name) => TOKENS.get(name) ?? ''
 

@@ -9,6 +9,12 @@ const entry = await import('../dist-ssr/prerender-entry.js')
 const { MARKETING_ROUTES, SITE_URL, renderRoute, routeMeta, buildHeadTags, headTagsToHtml, injectIntoTemplate, buildSitemap, buildRobots } = entry
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf8')
+// Keep the untouched, empty template as the shell for app routes
+// (/boards, /threads/:id …). The loop below overwrites dist/index.html with
+// the prerendered landing page, so a server falling back to /index.html
+// would paint the landing page until the app boots (owner saw it on every
+// refresh, 2026-12-14). scripts/serve-prod.mjs falls back to this file.
+writeFileSync(join(DIST, 'app-shell.html'), template)
 const lastmod = new Date().toISOString().slice(0, 10)
 
 for (const route of MARKETING_ROUTES) {

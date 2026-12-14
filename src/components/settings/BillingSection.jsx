@@ -8,6 +8,7 @@ import PixelKlay from '../klay/PixelKlay'
 import ConfirmModal from '../board/ConfirmModal'
 import SettingsSection from './SettingsSection'
 import SettingsRow from './SettingsRow'
+import Presence from '../ui/presence'
 
 // Billing pane: plan hero + Payment/Invoices (honest empty states until
 // Stripe lands) + Cancellation for paid tiers. Mirrors the claude.ai
@@ -102,15 +103,18 @@ export default function BillingSection({ onClose }) {
           </SettingsRow>
         </SettingsSection>
       )}
-      {confirmingCancel && (
-        <ConfirmModal
-          title="Cancel your plan?"
-          message="You'll move to the Free plan immediately. Your boards and data stay untouched."
-          confirmLabel="Cancel plan"
-          onConfirm={handleCancel}
-          onCancel={() => setConfirmingCancel(false)}
-        />
-      )}
+      <Presence value={confirmingCancel}>
+        {(_, shown) => (
+          <ConfirmModal
+            open={shown}
+            title="Cancel your plan?"
+            message="You'll move to the Free plan immediately. Your boards and data stay untouched."
+            confirmLabel="Cancel plan"
+            onConfirm={handleCancel}
+            onCancel={() => setConfirmingCancel(false)}
+          />
+        )}
+      </Presence>
     </>
   )
 }

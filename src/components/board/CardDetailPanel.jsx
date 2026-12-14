@@ -31,6 +31,7 @@ import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { MODAL_EXIT_MS } from '../../constants/motion'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
 import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
+import Presence from '../ui/presence'
 
 // The card dialog's controls borrow the page-header vocabulary: bare 28px
 // icon buttons (ICON_BTN, 20px glyphs) and 28px soft-fill property chips.
@@ -596,13 +597,16 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
 
       {/* Per-card activity feed — stacks above this modal (Modal primitive
           is stacked-aware; only the topmost responds to Escape). */}
-      {showActivity && (
-        <BoardActivityModal
-          boardId={card.board_id}
-          cardId={cardId}
-          onClose={() => setShowActivity(false)}
-        />
-      )}
+      <Presence value={showActivity}>
+        {(_, shown) => (
+          <BoardActivityModal
+            open={shown}
+            boardId={card.board_id}
+            cardId={cardId}
+            onClose={() => setShowActivity(false)}
+          />
+        )}
+      </Presence>
     </Modal>
   )
 })

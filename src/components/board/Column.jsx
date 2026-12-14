@@ -21,6 +21,7 @@ import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import useScrollEdges from '../../hooks/useScrollEdges'
 import { useRegisterColumnActions } from './columnActions'
 import ColumnMenuItems from './ColumnMenuItems'
+import Presence from '../ui/presence'
 
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
 
@@ -353,17 +354,20 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
         )}
       </div>
 
-      {confirmDelete && (
-        <ConfirmModal
-          title={`Delete "${column.title}"`}
-          message={`This section has ${columnCards.length} task(s) that will be permanently deleted.`}
-          onConfirm={() => {
-            setConfirmDelete(false)
-            deleteColumn(boardId, column.id)
-          }}
-          onCancel={() => setConfirmDelete(false)}
-        />
-      )}
+      <Presence value={confirmDelete}>
+        {(_, shown) => (
+          <ConfirmModal
+            open={shown}
+            title={`Delete "${column.title}"`}
+            message={`This section has ${columnCards.length} task(s) that will be permanently deleted.`}
+            onConfirm={() => {
+              setConfirmDelete(false)
+              deleteColumn(boardId, column.id)
+            }}
+            onCancel={() => setConfirmDelete(false)}
+          />
+        )}
+      </Presence>
 
       <Modal
         open={editingWip}

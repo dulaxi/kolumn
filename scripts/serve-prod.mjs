@@ -22,8 +22,11 @@
 // to apply the SPA fallback rewrite ourselves, per request: if a real file
 // already resolves the path (including cleanUrls' own `<path>.html` /
 // `<path>/index.html` guesses — exactly how prerendered marketing pages are
-// found), serve it as-is; only fall back to `/index.html` for genuinely
-// unmatched paths (client-only routes like `/boards/:id`, `/chat/:id`).
+// found), serve it as-is; only fall back to the empty app shell
+// (`/app-shell.html`, written by scripts/prerender.mjs) for genuinely
+// unmatched paths (client-only routes like `/boards/:id`, `/threads/:id`).
+// Not `/index.html`: that is the prerendered landing page, and serving it
+// for app routes painted the landing page on every refresh (2026-12-14).
 //
 // Hardening (fix round 1, post-review): this is now the production entry
 // point for the whole site, so a bug here takes down every route, not just
@@ -184,7 +187,9 @@ const server = createServer((req, res) => {
     // (including inside `compress` itself) is caught below, not left to
     // escape and crash the process.
     compress(req, res, () => {
-      const spaFallback = resolvesToRealFile(pathname) ? [] : [{ source: '**', destination: '/index.html' }]
+      // App routes fall back to the empty shell, never /index.html: that
+      // file is the prerendered landing page (scripts/prerender.mjs).
+      const spaFallback = resolvesToRealFile(pathname) ? [] : [{ source: '**', destination: '/app-shell.html' }]
 
       handler(req, res, {
         public: DIST,

@@ -356,7 +356,7 @@ function MenuSub({ label, icon, disabled = false, className = '', children }) {
           // Hidden for the one layout pass before the row is measured.
           style={{ position: 'fixed', top: pos?.top, left: pos?.left, right: pos?.right, visibility: pos ? undefined : 'hidden', maxHeight: `calc(100vh - ${SUB_GAP * 2}px)`, overflowY: 'auto' }}
           className={cn(
-            'z-50 min-w-[200px] animate-dropdown',
+            'z-50 min-w-[200px]',
             PANEL_SURFACE,
             pos?.flip ? 'origin-top-right' : 'origin-top-left',
           )}

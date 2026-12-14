@@ -22,7 +22,7 @@ import { ICON_BTN } from '../../constants/buttonStyles'
 // Shaped after CreateBoardModal deliberately: same header, same icon-button
 // beside the name field, same footer. Editing a board should look like the
 // dialog that made it.
-export default function BoardDetailsModal({ board, onClose }) {
+export default function BoardDetailsModal({ open = true, board, onClose }) {
   const renameBoard = useBoardStore((s) => s.renameBoard)
   const updateBoardIcon = useBoardStore((s) => s.updateBoardIcon)
 
@@ -56,7 +56,7 @@ export default function BoardDetailsModal({ board, onClose }) {
 
   return (
     <Modal
-      open
+      open={open}
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
     >

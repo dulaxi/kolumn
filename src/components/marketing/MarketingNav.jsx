@@ -57,6 +57,7 @@ function NavMenu({ menu }) {
         open={open}
         onOpenChange={setOpen}
         placement="bottom-start"
+        motion="dropdown"
         /* Popover's own surface: --overlay-ring + --shadow-overlay, no
            outline (DESIGN.md §4); 12px corners and 8px padding here. */
         panelClassName={`nav-menu-panel nav-menu-dim ${width} p-2 rounded-xl`}

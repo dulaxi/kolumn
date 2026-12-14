@@ -20,6 +20,7 @@ import { PageHeader } from '../components/layout/headerSlot'
 import { triggerCreateBoard } from '../utils/createBoardEvent'
 import { countFilteredCards } from '../utils/cardFilters'
 import { announce } from '../utils/announce'
+import Presence from '../components/ui/presence'
 
 const CardDetailPanel = lazy(() => import('../components/board/CardDetailPanel'))
 
@@ -265,16 +266,18 @@ export default function BoardsPage() {
         </Suspense>
       )}
 
-      {labelManagerOpen && activeBoardId && activeBoardId !== '__all__' && (
-        <LabelManagerModal
-          // Clicking "3 cards" in the manager filters the board to that label
-          // and closes — the count used to be a dead end.
-          onFilterByLabel={(text) => setFilters((f) => ({ ...f, label: [text] }))}
-          open={labelManagerOpen}
-          onClose={() => setLabelManagerOpen(false)}
-          boardId={activeBoardId}
-        />
-      )}
+      <Presence value={labelManagerOpen && activeBoardId !== '__all__' && activeBoardId}>
+        {(boardId, shown) => (
+          <LabelManagerModal
+            // Clicking "3 cards" in the manager filters the board to that label
+            // and closes — the count used to be a dead end.
+            onFilterByLabel={(text) => setFilters((f) => ({ ...f, label: [text] }))}
+            open={shown}
+            onClose={() => setLabelManagerOpen(false)}
+            boardId={boardId}
+          />
+        )}
+      </Presence>
     </div>
   )
 }

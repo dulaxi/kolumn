@@ -6,6 +6,7 @@ import Menu from '../ui/Menu'
 import Button from '../ui/Button'
 import ConfirmModal from '../board/ConfirmModal'
 import { useChatStore } from '../../store/chatStore'
+import Presence from '../ui/presence'
 
 // A ChatRow wired to the chat store: its ⋯ menu stars, renames and deletes
 // (delete asks first). The same row on the Chats page, a project page and
@@ -50,24 +51,30 @@ export default function ChatListItem({ chat, detail, to, onOpen }) {
   return (
     <>
       <ChatRow title={chat.title} detail={detail} to={to} onOpen={onOpen} menu={menu} menuOpen={menuOpen} />
-      {renaming && (
-        <RenameChatDialog
-          title={chat.title}
-          onSave={(t) => useChatStore.getState().renameConversation(chat.id, t)}
-          onClose={() => setRenaming(false)}
-        />
-      )}
-      {confirmDelete && (
-        <ConfirmModal
-          title="Delete thread?"
-          message="This permanently removes the thread and its messages."
-          onConfirm={() => {
-            useChatStore.getState().deleteConversation(chat.id)
-            setConfirmDelete(false)
-          }}
-          onCancel={() => setConfirmDelete(false)}
-        />
-      )}
+      <Presence value={renaming}>
+        {(_, shown) => (
+          <RenameChatDialog
+            open={shown}
+            title={chat.title}
+            onSave={(t) => useChatStore.getState().renameConversation(chat.id, t)}
+            onClose={() => setRenaming(false)}
+          />
+        )}
+      </Presence>
+      <Presence value={confirmDelete}>
+        {(_, shown) => (
+          <ConfirmModal
+            open={shown}
+            title="Delete thread?"
+            message="This permanently removes the thread and its messages."
+            onConfirm={() => {
+              useChatStore.getState().deleteConversation(chat.id)
+              setConfirmDelete(false)
+            }}
+            onCancel={() => setConfirmDelete(false)}
+          />
+        )}
+      </Presence>
     </>
   )
 }

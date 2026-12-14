@@ -23,8 +23,9 @@ import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/for
 import FieldError from '../ui/FieldError'
 import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
 import { ICON_BTN, ROW_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
+import Presence from '../ui/presence'
 
-export default function BoardShareModal({ board, onClose }) {
+export default function BoardShareModal({ open = true, board, onClose }) {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -167,7 +168,7 @@ export default function BoardShareModal({ board, onClose }) {
 
   return (
     <Modal
-      open
+      open={open}
       onClose={onClose}
       contentClassName="grid items-center justify-items-center overflow-y-auto md:p-10 p-4"
     >
@@ -339,23 +340,26 @@ export default function BoardShareModal({ board, onClose }) {
         </div>
       </div>
 
-      {confirmLeaveOpen && (
-        <ConfirmModal
-          title="Leave board"
-          message="You'll lose access to this board. The owner can re-invite you later."
-          confirmLabel="Leave"
-          onConfirm={() => {
-            leaveBoard(board.id)
-            setConfirmLeaveOpen(false)
-            if (activeBoardId === board.id) {
-              setActiveBoard(null)
-              navigate('/dashboard')
-            }
-            onClose()
-          }}
-          onCancel={() => setConfirmLeaveOpen(false)}
-        />
-      )}
+      <Presence value={confirmLeaveOpen}>
+        {(_, shown) => (
+          <ConfirmModal
+            open={shown}
+            title="Leave board"
+            message="You'll lose access to this board. The owner can re-invite you later."
+            confirmLabel="Leave"
+            onConfirm={() => {
+              leaveBoard(board.id)
+              setConfirmLeaveOpen(false)
+              if (activeBoardId === board.id) {
+                setActiveBoard(null)
+                navigate('/dashboard')
+              }
+              onClose()
+            }}
+            onCancel={() => setConfirmLeaveOpen(false)}
+          />
+        )}
+      </Presence>
     </Modal>
   )
 }

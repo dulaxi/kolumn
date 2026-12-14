@@ -23,6 +23,7 @@ import OfflineBanner from './OfflineBanner'
 import SkipLink from '../marketing/SkipLink'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarShellError } from './SidebarFallback'
+import Presence from '../ui/presence'
 
 export default function AppLayout() {
   const profile = useAuthStore((s) => s.profile)
@@ -159,14 +160,17 @@ export default function AppLayout() {
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} initialSection={settingsSection} />
-      {createBoard && (
-        <CreateBoardModal
-          workspaceId={createBoard.workspaceId}
-          projectId={createBoard.projectId}
-          onClose={() => setCreateBoard(null)}
-          onCreated={() => navigate('/boards')}
-        />
-      )}
+      <Presence value={createBoard}>
+        {(target, shown) => (
+          <CreateBoardModal
+            open={shown}
+            workspaceId={target.workspaceId}
+            projectId={target.projectId}
+            onClose={() => setCreateBoard(null)}
+            onCreated={() => navigate('/boards')}
+          />
+        )}
+      </Presence>
       <OfflineBanner />
       <InlineErrorBoundary
         name="sidebar"
@@ -177,7 +181,7 @@ export default function AppLayout() {
       <WorkspaceSidebar />
       <div
         inert={drawerOpen || undefined}
-        className={`flex-1 min-h-0 flex flex-col slide-motion transition-[margin] duration-(--dur-layout) ${
+        className={`flex-1 min-h-0 flex flex-col ${
           isDesktop
             ? workspaceSidebarOpen
               ? 'ml-[calc(3rem+280px)]'

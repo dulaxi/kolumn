@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WorkspaceMembers from '../components/workspace/WorkspaceMembers'
 
@@ -31,6 +31,7 @@ describe('WorkspaceMembers remove', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove Sam Rivera' }))
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(onRemove).not.toHaveBeenCalled()
-    expect(screen.queryByRole('alertdialog')).toBeNull()
+    // The dialog plays its 200ms close, then leaves.
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
   })
 })

@@ -13,6 +13,7 @@ import SidebarBoardItem from './SidebarBoardItem'
 import DynamicIcon from '../board/DynamicIcon'
 import Tooltip from '../ui/Tooltip'
 import { ROW_ICON_BTN, SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST } from '../../constants/buttonStyles'
+import Presence from '../ui/presence'
 
 /**
  * WorkspaceSidebar — Claude skills/connectors style list of workspaces.
@@ -202,22 +203,25 @@ export default function WorkspaceSidebar() {
 
     <WorkspaceCreateModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
 
-    {confirmLeaveId && (
-      <ConfirmModal
-        title="Leave board"
-        message="You'll lose access to this board. The owner can re-invite you later."
-        confirmLabel="Leave"
-        onConfirm={() => {
-          leaveBoard(confirmLeaveId)
-          if (activeBoardId === confirmLeaveId) {
-            setActiveBoard(null)
-            navigate('/dashboard')
-          }
-          setConfirmLeaveId(null)
-        }}
-        onCancel={() => setConfirmLeaveId(null)}
-      />
-    )}
+    <Presence value={confirmLeaveId}>
+      {(boardId, shown) => (
+        <ConfirmModal
+          open={shown}
+          title="Leave board"
+          message="You'll lose access to this board. The owner can re-invite you later."
+          confirmLabel="Leave"
+          onConfirm={() => {
+            leaveBoard(boardId)
+            if (activeBoardId === boardId) {
+              setActiveBoard(null)
+              navigate('/dashboard')
+            }
+            setConfirmLeaveId(null)
+          }}
+          onCancel={() => setConfirmLeaveId(null)}
+        />
+      )}
+    </Presence>
     </>
   )
 }

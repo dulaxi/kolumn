@@ -96,6 +96,24 @@ describe.runIf(built)('serve-prod hardening', () => {
     expect(body).toContain('<title>Pricing — Kolumn</title>')
     expect(body).toMatch(/<main[^>]*>[\s\S]*<h1/)
   }, 15000)
+
+  // The prerender writes the landing page over dist/index.html, so an
+  // app route that fell back to /index.html painted the landing page
+  // until the app booted (owner saw it on every refresh, 2026-12-14).
+  // App routes get the untouched, empty shell instead.
+  test.each(['/boards', '/threads/abc', '/dashboard'])('%s gets the empty app shell, not the landing page', async (path) => {
+    const res = await fetch(`${BASE_URL}${path}`)
+    expect(res.status).toBe(200)
+    const body = await res.text()
+    expect(body).toContain('<div id="root"></div>')
+    expect(body).not.toContain('data-prerendered')
+  }, 15000)
+
+  test('/ is still the prerendered landing page', async () => {
+    const body = await (await fetch(`${BASE_URL}/`)).text()
+    expect(body).toContain('data-prerendered')
+    expect(body).not.toContain('<div id="root"></div>')
+  }, 15000)
 })
 
 describe.skipIf(built)('serve-prod hardening (skipped)', () => {

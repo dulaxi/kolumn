@@ -285,15 +285,17 @@ names a `--dur-*` token (no Tailwind 150ms default).
 |---|---|---|
 | `--dur-hover` / `--ease-hover` | 60ms / easeOutQuart | Every hover / colour transition in `ui/` and `buttonStyles.js`: `Button`, icon buttons, fields, `Checkbox`, `Select`, rows, tabs, menu items, breadcrumb, calendar days, the `Switch` track; and the sidebar, workspace-dropdown, workspace-sidebar and icon-picker rows (owner pick 5, 2026-12-10: was 75ms, standard ease). Since audit DB3 (2026-12-13) also every hand-built app hover that had Tailwind's default 150ms: the bell, account menu, card chips and ticks, label and board dialogs, Home tiles, onboarding and upgrade choices. A `transition` with no duration in app code is a miss |
 | `--dur-toggle` | 150ms | A control's moving part: `Switch` and `SegmentedControl` thumbs, `FilterPill` caret |
-| `--dur-overlay-in` / `-out` | 150 / 120ms | Popover, menu, tooltip |
-| `--dur-modal-in` / `-out` | 200 / 150ms | Modal panel and backdrop |
-| `--dur-editor-in` | 120ms | Inline card editor |
+| `--dur-overlay-in` / `-out` | 120 / 120ms | Tooltip (with `--ease-opacity` + `--ease-snap`); the `ScrollToLatest` fade; the marketing nav dropdown's exit. Menus and popovers don't animate (§7) |
+| `--dur-modal-in` / `-out` | 200 / 200ms | Modal panel and backdrop (claude.ai's dialog: the same both ways) |
+| `--dur-slide-in` | 200ms (`--ease-out-quart`) | A side panel slides in 24px: the workspace sidebar (claude.ai `side-panel-in`) |
+| `--dur-editor-in` | 120ms (`--ease-out-quart`) | Inline card editor (claude.ai `cds-reveal-in`) |
 | `--dur-fade-through-out` / `-in` | 90 / 210ms | Fade-through panels |
 | `--dur-drawer` / `--dur-sheet-out` / `--ease-drawer` | 300 / 200ms / easeOutQuart | Phone drawer and bottom sheet |
-| `--dur-greeting-in` | 300ms | Dashboard greeting |
-| `--dur-shake` | 300ms | Invalid field shake |
+| `--dur-greeting-in` | 350ms (ease-in-out) | Dashboard greeting (claude.ai `greeting-fade-in`) |
+| `--dur-shake` | 400ms | Invalid field wobble (claude.ai's `shake`) |
 | `--dur-skeleton-wait` / `-breathe` | 500ms / 2s | Skeleton invisible wait, then breathe |
-| `--ease-enter` / `--ease-exit` | `cubic-bezier(0.16, 1, 0.3, 1)` / `(0.4, 0, 1, 1)` | Decelerate in, accelerate out |
+| `--ease-enter` / `--ease-exit` | `cubic-bezier(0.16, 1, 0.3, 1)` / `(0.4, 0, 1, 1)` | Decelerate in, accelerate out: the marketing nav and the landing's fade-through (dialogs left them 2026-12-14) |
+| `--ease-out-quart` / `--ease-snap` / `--ease-opacity` | `(0.165, 0.84, 0.44, 1)` / `(0.32, 0.72, 0, 1)` / `(0.1, 1.18, 0, 1)` | claude.ai's `--cds-ease-out` / `-snap` / `-fade`: dialog scale and backdrop, side panel, inline reveal / the tooltip's grow / tooltip and dialog opacity |
 
 **Naming rule (2026-12-10).** A motion token is named for the *kind* of
 motion — hover, toggle, overlay, drawer, layout, expand, reveal, crossfade,
@@ -311,7 +313,6 @@ cleanup (the 75ms sidebar rows were folded into `--dur-hover` that way, pick 5).
 | Token | Value | Kind · use |
 |---|---|---|
 | `--dur-hover-long` | 150ms (standard ease) | Hover · marketing cards (blog, customers, tutorials) |
-| `--dur-layout` | 200ms (standard ease) | Layout · the shell resizes: desktop sidebar width + main column margin |
 | `--dur-expand` / `--ease-decelerate` | 300ms / `cubic-bezier(0, 0, 0.2, 1)` | Expand · a box grows to its new extent: Get-started progress fill, marketing FAQ answer; the chat page growing out of the board panel's peek (motion JS: one uniform scale, panel width / page width, from the panel's top-left, opacity 0.6 → 1; never separate scaleX/scaleY, which stretches text) and the panel settling back in from scale 1.04 on the way back (Esc, the crumb, or the browser's Back from a chat opened on the peek). JS mirror: `EXPAND_MS` / `EASE_DECELERATE` |
 | `--dur-reveal` / `--ease-standard` | 320ms / `cubic-bezier(0.4, 0, 0.2, 1)` | Reveal · a hidden strip slides open: `BoardSelector`'s filter drawer (max-width); the landing demo slider's track (owner pick 2026-12-12, marketing pass; was a raw 500ms — a slide brings a hidden panel in, the same kind) |
 | `--dur-reveal-fade` / `-fade-delay` / `--ease-fade` | 180ms / 80ms / `ease-out` | Reveal · …its contents fade in |
@@ -1283,7 +1284,7 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
   - `Menu.Sub` — a row with a trailing caret that opens a nested panel
     (the menu surface: `--surface-popover`, 14px, ring + overlay shadow) to
     its right, flipping left at the viewport edge. Hover opens / leaving
-    closes after `SUBMENU_HOVER_MS` (150, = `--dur-overlay-in`); click
+    closes after `SUBMENU_HOVER_MS` (150ms hover intent); click
     opens (never toggles shut under the pointer); → opens and focuses its first row, ↑ ↓ move, ← or Escape
     close only the submenu and return focus to its row (Popover steps
     aside while a submenu is open). The panel is `role="menu"` with
@@ -1468,7 +1469,7 @@ and destructive receipts, `--text-warning` for warnings and time, plain
 |---|---|---|
 | Transient | `showToast.*` (`src/utils/toast.js`) | `--surface-popover` card, 1px `--border-default`, `--shadow-overlay`, 12px radius, 14px sans, 420px, top-centre. Pick the most specific intent (`delete` not `error`) — it picks the icon and its hue. Never roll your own. |
 | Persistent | `InlineNotice` | No fill: 1px `--border-default`, 12px radius, 14px sans in `--text-secondary`, 16px icon tinted by variant. |
-| Field | `FieldError` + `Input error` | The input's border turns `--text-danger` and **stays red while focused**, with the red `--focus-halo-danger` (no blue focus border on an invalid field). Under it, a 13px sans line in `--text-danger`, no icon. claude.ai shows the ring only; we keep the line so the reason is readable. When an `Input` turns invalid, and on every submit of its form that leaves it invalid, it shakes ±4px once (`.animate-shake`, `--dur-shake` 300ms; pick 12). |
+| Field | `FieldError` + `Input error` | The input's border turns `--text-danger` and **stays red while focused**, with the red `--focus-halo-danger` (no blue focus border on an invalid field). Under it, a 13px sans line in `--text-danger`, no icon. claude.ai shows the ring only; we keep the line so the reason is readable. When an `Input` turns invalid, and on every submit of its form that leaves it invalid, it wobbles once (`.animate-shake`, `--dur-shake` 400ms; pick 12): claude.ai's shake since 2026-12-14, ±3px then ±2px, tilting ±1° then ±0.5°, held at 102%. |
 
 **Retired 2026-12-09:** the saturated toast fills (lime / copper / red /
 amber with an ink border), the mono 12px / 11px feedback type and the
@@ -1614,6 +1615,38 @@ message line.
   caret) run `--dur-toggle` (150ms, unchanged). Before 2026-12-10 the
   primitives ran 75 (icon buttons), 100 (fields, rows, tabs), 150 (Switch,
   menu items, calendar days) and 60 (`Button`).
+- **claude.ai's motion (animation audit, owner "Match all 8", 2026-12-14).**
+  Measured live on claude.ai with `document.getAnimations()`. Its scale is
+  60 / 120 / 200 / 300 / 450ms with easeOutQuart, snap, an opacity curve
+  and an overshoot.
+  - **Menus, dropdowns, `Select`, submenus, the label and icon pickers:
+    no animation.** They appear and disappear on the frame (claude.ai marks
+    click-opened menus `data-instant`). `Popover`'s `motion` defaults to
+    `'instant'`; only the marketing nav's hover menu passes `'dropdown'`
+    (claude.com's slide). The phone bottom sheet keeps its slide.
+  - **Tooltip:** waits 400ms, then 120ms: opacity on `--ease-opacity`
+    while it grows 98% → 100% on `--ease-snap`; it leaves the same way
+    (`.animate-tooltip-in` / `-out`).
+  - **Dialog (`Modal`):** 200ms both ways. The panel fades on
+    `--ease-opacity` and grows 98% → 100% on `--ease-out-quart`, no slide;
+    the backdrop fades on `--ease-out-quart`. Closing mirrors it.
+    A dialog a parent mounts only while something is set
+    (`{confirmId && <ConfirmModal …/>}`) would vanish before its close
+    plays, so every such dialog goes through `ui/presence.js`:
+    `<Presence value={confirmId}>{(id, shown) => <ConfirmModal open={shown} …/>}</Presence>`.
+    It keeps the dialog, with the last value, for `MODAL_EXIT_MS`; build
+    the dialog's text from the callback's value, not from cleared state
+    (owner: "Yes, fix them here", 2026-12-14).
+  - **Desktop sidebar collapse / expand: no animation** (the width and the
+    page margin change on the frame; `--dur-layout` is gone).
+  - **A side panel** (the workspace sidebar) slides in from 24px,
+    `--dur-slide-in` 200ms `--ease-out-quart`.
+  - **Inline reveal** (the card editor): 4px rise, 120ms `--ease-out-quart`.
+  - Greeting and invalid-field wobble: see below and §6.
+  - Already equal before the audit: the 60ms hover and focus ring, tabs and
+    page changes (instant), skeletons, the spinner, the phone drawer.
+  - Not measured yet: toasts, the `Switch` / `SegmentedControl` thumbs,
+    hover-revealed row actions.
 - Animate only `transform` and `opacity`. (`Button`'s old `box-shadow`
   exception is gone: since 2026-12-10 it transitions colour only, 60ms.)
 - Reduced motion has two triggers (OS setting + Settings → Accessibility).
@@ -1631,8 +1664,8 @@ message line.
     the start survives a stage handoff for `OVERLAY_EXIT_MS`, so a cold
     board load (auth shell → page shell → board) shows its skeleton 500ms
     after the first stage, not never.
-  - The dashboard greeting fades in over `--dur-greeting-in` (300ms,
-    `.animate-greeting-in`). Too wide for the screen, it wraps before
+  - The dashboard greeting fades in over `--dur-greeting-in` (350ms
+    ease-in-out, claude.ai's since 2026-12-14; `.animate-greeting-in`). Too wide for the screen, it wraps before
     the name, and a name too long for its own line truncates, so nothing
     runs off a phone. The chat-message arrival waits for the AI rework.
   - An invalid `Input` shakes (§6).

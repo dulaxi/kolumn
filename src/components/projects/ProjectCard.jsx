@@ -6,6 +6,7 @@ import MemberAvatars from './MemberAvatars'
 import { CARD_CHIP, ROW_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 import { PROJECT_TILE, PROJECT_TILE_OPEN } from './projectTileStyles'
 import { shortDayLabel } from '../../utils/dateUtils'
+import Presence from '../ui/presence'
 
 // A project on the Projects list. Presentational: the page passes stats and
 // callbacks. Only the owner (`canEdit`) can archive or delete.
@@ -92,14 +93,17 @@ export default function ProjectCard({
           </span>
         </div>
       </div>
-      {confirmDelete && (
-        <ConfirmModal
-          title={`Delete ${project.name}?`}
-          message="Its boards and threads stay; they just leave the project."
-          onCancel={() => setConfirmDelete(false)}
-          onConfirm={() => { setConfirmDelete(false); onDelete?.() }}
-        />
-      )}
+      <Presence value={confirmDelete}>
+        {(_, shown) => (
+          <ConfirmModal
+            open={shown}
+            title={`Delete ${project.name}?`}
+            message="Its boards and threads stay; they just leave the project."
+            onCancel={() => setConfirmDelete(false)}
+            onConfirm={() => { setConfirmDelete(false); onDelete?.() }}
+          />
+        )}
+      </Presence>
     </>
   )
 }

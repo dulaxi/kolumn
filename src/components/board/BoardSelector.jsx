@@ -19,6 +19,7 @@ import { boardMenuRows } from './boardMenuRows'
 import { useSettingsStore } from '../../store/settingsStore'
 import { pinnedBoardIds } from '../../store/pins'
 import { TOOLBAR_ICON_BTN_GHOST, ROW_ICON_BTN } from '../../constants/buttonStyles'
+import Presence from '../ui/presence'
 
 const BoardShareModal = lazy(() => import('./BoardShareModal'))
 const BoardDetailsModal = lazy(() => import('./BoardDetailsModal'))
@@ -410,44 +411,57 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
 
         </div>
 
-        {showArchived && (
-          <ArchivedCardsPanel
-            archivedCards={archivedCards}
-            columns={columns}
-            onClose={() => setShowArchived(false)}
-            onRestore={unarchiveCard}
-            onDelete={deleteCard}
-          />
-        )}
+        <Presence value={showArchived}>
+          {(_, shown) => (
+            <ArchivedCardsPanel
+              open={shown}
+              archivedCards={archivedCards}
+              columns={columns}
+              onClose={() => setShowArchived(false)}
+              onRestore={unarchiveCard}
+              onDelete={deleteCard}
+            />
+          )}
+        </Presence>
       </div>
 
-      {showShareModal && activeBoard && (
-        <Suspense fallback={null}>
-          <BoardShareModal
-            board={activeBoard}
-            onClose={() => setShowShareModal(false)}
+      <Presence value={showShareModal && activeBoard}>
+        {(board, shown) => (
+          <Suspense fallback={null}>
+            <BoardShareModal
+              open={shown}
+              board={board}
+              onClose={() => setShowShareModal(false)}
+            />
+          </Suspense>
+        )}
+      </Presence>
+
+      <Presence value={showDetails && activeBoard}>
+        {(board, shown) => (
+          <Suspense fallback={null}>
+            <BoardDetailsModal open={shown} board={board} onClose={() => setShowDetails(false)} />
+          </Suspense>
+        )}
+      </Presence>
+
+      <Presence value={confirmDeleteBoard && activeBoard}>
+        {(_, shown) => (
+          <ConfirmModal
+            open={shown}
+            title="Delete board"
+            message="This will permanently delete the board and all its tasks."
+            onConfirm={() => { deleteBoard(activeBoardId); setConfirmDeleteBoard(false) }}
+            onCancel={() => setConfirmDeleteBoard(false)}
           />
-        </Suspense>
-      )}
+        )}
+      </Presence>
 
-      {showDetails && activeBoard && (
-        <Suspense fallback={null}>
-          <BoardDetailsModal board={activeBoard} onClose={() => setShowDetails(false)} />
-        </Suspense>
-      )}
-
-      {confirmDeleteBoard && activeBoard && (
-        <ConfirmModal
-          title="Delete board"
-          message="This will permanently delete the board and all its tasks."
-          onConfirm={() => { deleteBoard(activeBoardId); setConfirmDeleteBoard(false) }}
-          onCancel={() => setConfirmDeleteBoard(false)}
-        />
-      )}
-
-      {showActivity && isRealBoard && (
-        <BoardActivityModal boardId={activeBoardId} onClose={() => setShowActivity(false)} />
-      )}
+      <Presence value={showActivity && isRealBoard}>
+        {(_, shown) => (
+          <BoardActivityModal open={shown} boardId={activeBoardId} onClose={() => setShowActivity(false)} />
+        )}
+      </Presence>
     </>
   )
 }
