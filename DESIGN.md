@@ -742,6 +742,13 @@ Anything else is drift.
     no hover fill — the owner's call, unlike claude.ai); their + and sort buttons and the row trash are
     `SIDEBAR_ICON_BTN` (24px). Selected stays `--color-mauve-cream` (identity, not
     structure).
+  - **An empty sidebar section says so** (owner, 2026-12-14; claude.ai's
+    empty section, measured): "Nothing here yet" (`SidebarEmptyLine`) under
+    the Boards or a workspace heading, 12px (`text-caption`) w450 in
+    `--text-secondary` (the heading's grey), on a 32px row at the heading's
+    10px indent, 4px lower than a list row (claude.ai's taller heading).
+    Under the "Pinned only" filter it reads "No pinned boards". Not a
+    button: the heading's + already makes a board.
   - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
   - The sidebar's **Get started** card is a flat `Card surface` (no shadow:

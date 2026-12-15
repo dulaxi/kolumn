@@ -33,6 +33,7 @@ const SECTION_ICON_BTN = SIDEBAR_ICON_BTN
 import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
+import SidebarEmptyLine from './SidebarEmptyLine'
 import { nextFocusTarget } from '../../utils/focusAfterRemove'
 import { ICON_BTN, SIDEBAR_ICON_BTN, ROW_OPEN_RING } from '../../constants/buttonStyles'
 import Presence from '../ui/presence'
@@ -194,6 +195,8 @@ export default function Sidebar() {
 
   const user = useAuthStore((s) => s.user)
   const allBoards = useBoardStore((s) => s.boards)
+  // Until boards arrive every section is empty; don't call it "Nothing here yet".
+  const boardsLoading = useBoardStore((s) => s.loading)
   const activeBoardId = useBoardStore((s) => s.activeBoardId)
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
   const deleteBoard = useBoardStore((s) => s.deleteBoard)
@@ -505,6 +508,7 @@ export default function Sidebar() {
                 {personalBoards.map((board) => (
                   <SidebarBoardItem key={board.id} {...itemPropsFor(board, { editable: true, deletable: true })} />
                 ))}
+                {!boardsLoading && personalBoards.length === 0 && <SidebarEmptyLine show={boardShow} />}
               </div>
             </div>
           )}
@@ -538,6 +542,7 @@ export default function Sidebar() {
                       />
                     )
                   })}
+                  {!boardsLoading && wsBoards.length === 0 && <SidebarEmptyLine show={boardShow} />}
                 </div>
               </div>
             )
