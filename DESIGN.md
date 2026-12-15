@@ -600,7 +600,9 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     Klay, title, line and "New workspace" lead, and below them Claude's
     Projects grid — two columns of 64px cards, `--fill-secondary`, 12px
     radius, a 32px icon well holding the coloured Cube, 14px / 450 name,
-    13px board count. The card hovers one step darker
+    13px board count. **One workspace is one card**, a grid column wide
+    and centred under the hero; two or more fill the two columns (owner,
+    2026-12-14). The card hovers one step darker
     (`--fill-secondary-hover`, the secondary-fill rule) and the well is
     `--surface-raised` (owner, 2026-12-13, audit DS22; it hovered lighter).
     "New workspace" is `Button size="sm"` with a 20px plus, built like
@@ -844,6 +846,10 @@ Anything else is drift.
   - **A mark beside text is that text's size.** The Home greeting's sparkle
     is `1em` with a `0.3em` gap; the chat typing mark is 14 beside 14px text.
   - **Sidebar rows: 20px icon, 8px gap, label** (claude.ai's x16 / x44).
+  - **Every collapsed-rail row is the same box:** full rail width, 32px,
+    its 20px icon on one column. The workspace switcher's `Menu` is a
+    `flex-col` so its Tooltip anchor stretches like the nav rows' (it
+    shrank to 36px, icon 1.5px off; owner, 2026-12-14).
   - **Chrome icons come in two sizes, one weight (regular):** 20 in buttons
     (sidebar toggle, bell, header actions), 16 for small in-row affordances
     (section +, chevrons, pin, trash, leave); menu items and the settings
