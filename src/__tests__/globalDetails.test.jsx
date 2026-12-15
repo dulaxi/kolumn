@@ -401,7 +401,7 @@ describe('B · claude.ai parity rows', () => {
     // pinned-project rows add the 8 / 4 padding to it.
     expect(src('constants/buttonStyles.js')).toContain("'touch-row flex w-full items-center h-8 rounded-lg")
     for (const f of ['components/layout/SidebarBoardItem.jsx', 'components/layout/SidebarProjectItem.jsx']) {
-      expect(src(f), f).toContain('${SIDEBAR_ROW} justify-between pl-2 pr-1')
+      expect(src(f), f).toContain('${SIDEBAR_LIST_ROW} justify-between pl-2 pr-1')
     }
   })
 

@@ -93,7 +93,7 @@ export default function SidebarNav({
   )
 
   return (
-    <div className="flex flex-col gap-px">
+    <div className="flex flex-col gap-0.5">
       {/* Search — fires global event, no route */}
       <Tooltip content={collapsed ? 'Search' : undefined} placement="right">
         <button

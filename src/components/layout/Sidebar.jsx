@@ -457,7 +457,7 @@ export default function Sidebar() {
           {/* ── Pinned section ── projects and boards in pin order; no plus or
               menu, and gone with the sidebar's other lists when collapsed. */}
           {!showCollapsed && shownPins.length > 0 && (
-            <div className="flex flex-col pt-4">
+            <div className="flex flex-col pt-2">
               <SectionHeader label="Pinned" collapsed={pinnedCollapsed} onToggle={() => setPinnedCollapsed((c) => !c)} />
               <div className={`flex flex-col gap-px ${pinnedCollapsed ? 'hidden' : ''}`}>
                 {shownPins.map((pin) => {
@@ -492,7 +492,7 @@ export default function Sidebar() {
 
           {/* ── Boards section ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showPersonalBoards && (
-            <div className="flex flex-col pt-4">
+            <div className="flex flex-col pt-2">
               <SectionHeader
                 label="Boards"
                 menu={boardListMenu()}
@@ -518,7 +518,7 @@ export default function Sidebar() {
             const isCollapsed = !!collapsedSpaces[ws.id]
             return (
               <div key={ws.id}>
-                <div className="flex flex-col pt-4">
+                <div className="flex flex-col pt-2">
                   <SectionHeader
                     label={ws.name}
                     collapsed={isCollapsed}
@@ -545,7 +545,7 @@ export default function Sidebar() {
 
           {/* ── Shared with me ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showSharedBoards && sharedBoards.length > 0 && (
-            <div className="flex flex-col pt-4">
+            <div className="flex flex-col pt-2">
               <SectionHeader
                 label="Shared with me"
                 collapsed={sharedBoardsCollapsed}

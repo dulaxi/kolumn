@@ -142,7 +142,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | Class | Use |
 |---|---|
 | `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings. Every marketing h1 (owner pick 2026-12-12, marketing pass: one h1 weight; FeaturePage's `font-[300]` and the `font-normal` h1s went) |
-| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips; the Threads page's day headings (claude.ai's 435, 2026-12-13) |
+| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar page rows (the lists under section headings are `font-normal`, 2026-12-14), chips; the Threads page's day headings (claude.ai's 435, 2026-12-13) |
 | `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
 | `font-semibold` | Settings-vocabulary section headings: the Settings panes, and full pages that use the vocabulary (Workspace, Upgrade) — 15px on a 20px line, one style (owner, 2026-12-13, audit DS12; the full pages were `font-[550]`) |
 
@@ -728,7 +728,15 @@ Anything else is drift.
     `--surface-raised`). The workspace switcher's list is `Menu`: 28px rows,
     the chosen workspace marked by its blue tick, arrow keys (audit DB8).
   - Sidebar rows 32px, 14px **w450**, padded 0 4 0 8 (claude.ai's; pick
-    29, 2026-12-10, was 6 / 8); section headings 12px **w520 on a 20px
+    29, 2026-12-10, was 6 / 8). **Hierarchy (owner, 2026-12-14, claude.ai
+    measured):** the page rows (Search … Builder) keep w450 and sit **2px
+    apart** (`gap-0.5`, was 1px); the list rows
+    under the section headings — pinned projects and boards — are **w400**
+    (`SIDEBAR_LIST_ROW`, claude.ai's lists), so pages read first; the lists
+    keep 1px gaps and their icons (2026-12-09 rule). Each section starts
+    **20px** below what is above it (8px padding + the heading's 12px; was
+    28px). The workspace switcher stays as it is, the last row of the page
+    block (owner: "never a problem"); its trigger has always drawn at w400. Section headings 12px **w520 on a 20px
     line in `--text-section-label` (60% ink)** with 12px above (pick 28,
     2026-12-10; were w550 muted on 16px), indented 10px, **28px tall** (claude.ai, measured 2026-12-08;
     no hover fill — the owner's call, unlike claude.ai); their + and sort buttons and the row trash are

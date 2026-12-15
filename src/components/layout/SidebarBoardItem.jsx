@@ -3,7 +3,7 @@ import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
-import { SIDEBAR_ICON_BTN, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST, HOVER_REVEAL, ROW_OPEN_RING } from '../../constants/buttonStyles'
+import { SIDEBAR_ICON_BTN, SIDEBAR_LIST_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST, HOVER_REVEAL, ROW_OPEN_RING } from '../../constants/buttonStyles'
 
 /**
  * Single board row used inside the sidebar lists.
@@ -62,7 +62,7 @@ export default function SidebarBoardItem({
     <div
       data-row=""
       onClick={() => onSelect?.(board.id)}
-      className={`${SIDEBAR_ROW} justify-between pl-2 pr-1 group cursor-pointer relative ${ROW_OPEN_RING} ${
+      className={`${SIDEBAR_LIST_ROW} justify-between pl-2 pr-1 group cursor-pointer relative ${ROW_OPEN_RING} ${
         active ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_REST
       }`}
     >
