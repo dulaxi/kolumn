@@ -499,8 +499,8 @@ function B2Card({ card, role, idea, polish, noMark, sign }) {
 
 // The owner's pick (idea 2): agent cards carry no assignee, so no circle.
 // P1 and P2 picked; the blue working mark dropped (owner, after P3).
-// Working now (owner pick): the ink thinking wave + the live clock.
-function CardB2(props) { return <B2Card {...props} idea="hidden" polish="p1 p2" noMark sign="pick" /> }
+// Working now (owner pick): the ink thinking wave resting at 75% + the live clock.
+function CardB2(props) { return <B2Card {...props} idea="hidden" polish="p1 p2" noMark sign="pick-dark" /> }
 
 // ── Round 3: five ideas for the assignee slot ───────────────────────────
 
@@ -686,7 +686,7 @@ const ROUND3 = [
   {
     id: 'b2',
     title: 'B2',
-    caption: 'Picked: outline labels (paths keep their case) · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · darker Done outcome · no assignee circle · no blue working border · working now: ink thinking wave + live clock.',
+    caption: 'Picked: outline labels (paths keep their case) · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · darker Done outcome · no assignee circle · no blue working border · working now: ink thinking wave resting at 75% + live mm:ss clock.',
     Card: CardB2,
   },
   {
