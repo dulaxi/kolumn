@@ -37,7 +37,8 @@ real time.
   copy one command / config block, done.
 - An agent can start a session, lay out its plan as cards (on one board,
   or as a project with several boards), move cards across To do / In
-  progress / Done, tick checklist items, set a "now doing" line per card,
+  progress / Needs you / Done, tick checklist items, set a "now doing"
+  line per card,
   and set its own status (working / waiting for you / done).
 - The Agents page shows every session live, "waiting for you" most
   prominent; a session opens its board.
@@ -115,12 +116,13 @@ real time.
   call), started_at, updated_at, ended_at`. RLS: owner only. Realtime on.
 - `boards.agent_session_id` (nullable) — marks a board as created by a
   session; this is what the ownership rule above checks.
-- `columns.agent_role` (nullable: 'todo' | 'doing' | 'done') — set on a
-  session board's three columns; renames and reorders keep it. If you
+- `columns.agent_role` (nullable: 'todo' | 'doing' | 'needs_you' |
+  'done') — set on a session board's four columns; renames and reorders keep it. If you
   delete one, `update_card` to that role answers with an error the agent
   can read ("the Done column was removed"). *(My call.)*
-- `cards.agent_note` (nullable text) — the card's live "now doing" line.
-  Cleared when the card leaves In progress. (Two-way later can add fields
+- `cards.agent_note` (nullable text) — the card's live line: "now doing"
+  in In progress, "what it needs from you" in Needs you. Cleared when the
+  card moves to To do or Done. (Two-way later can add fields
   beside it without changing these.)
 - Progress per card uses the existing `checklist`. Sub-agents show as the
   card's assignee (free-text name, e.g. "Codex · agent 2") through
@@ -136,12 +138,18 @@ to use correctly:
 - `start_session({ title, tool?, project?: { name } | { id }, boards: [{ name }] })`
   → session id, board ids. One board for small work; a project with
   several boards for big work — the agent decides from its instructions.
-  Every session board gets exactly three columns, To do / In progress /
-  Done, each stamped with a role (see Data). *(My call: fixed columns, so
-  `update_card`'s todo/doing/done always resolves, even after you rename
-  or reorder them.)*
+  Every session board gets exactly four columns, To do / In progress /
+  Needs you / Done, each stamped with a role (see Data). *(Fixed columns
+  are my call, so `update_card`'s column always resolves, even after you
+  rename or reorder them; the fourth, "Needs you", is the owner's pick,
+  2026-12-15.)*
 - `plan_cards({ session_id, board_id, cards: [{ title, description?, checklist?, assignee? }] })`
-- `update_card({ card_id, column?: 'todo' | 'doing' | 'done', note?, checklist?, add_checklist?, title?, description? })`
+- `update_card({ card_id, column?: 'todo' | 'doing' | 'needs_you' | 'done', note?, checklist?, add_checklist?, title?, description? })`
+  — "Needs you" is for anything stuck on you: a question the agent asked,
+  or a finished piece it wants you to check. Moving a card there needs a
+  `note` saying what it needs, and sets the session to `waiting` with that
+  note as `waiting_for`; when no card is left in Needs you and the agent
+  keeps going, the session goes back to `working`.
 - `set_status({ session_id, status, now_doing?, question? })`
 - `get_session({ session_id })` — the agent re-reads its own board (e.g.
   after a context reset). Read-only; it does not make edits instructions.
@@ -177,7 +185,8 @@ Waiting for you
   `stopped` on its own (checked when the page loads; no background job).
   Archiving or deleting a session's only board hides the session too.
 - **Noticing "waiting for you"** *(my call)*: a count badge on the Agents
-  row in the sidebar, live. No notifications or emails in this version.
+  row in the sidebar, live — the number of cards in Needs you across
+  your sessions, so the badge points at exactly what's waiting. No notifications or emails in this version.
 - Empty state: what this is, plus "Connect an agent".
 
 ### Connect an agent
