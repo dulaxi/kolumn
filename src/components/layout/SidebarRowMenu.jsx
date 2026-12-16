@@ -4,8 +4,10 @@ import Menu from '../ui/Menu'
 import { SIDEBAR_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 
 // The ⋯ at the end of a sidebar row (owner, 2026-12-15; claude.ai's sidebar
-// row: a 24px button 4px in from the row's edge, hidden until the row is
-// hovered, kept while its menu is open). One trailing control per row, in
+// row: a 24px button, hidden until the row is hovered, kept while its menu
+// is open). Its box sits 6px in from the row's right edge (the row's 4px
+// padding + mr-0.5), mirroring the board icon's 6px on the left (owner,
+// 2026-12-16); the bottom-end menu lines up with it. One trailing control per row, in
 // place of the old bare pin / trash / leave icons.
 //
 // Rows show only what the row can do: pass a handler to offer its item.
@@ -31,7 +33,7 @@ export default function SidebarRowMenu({
   return (
     // The panel is portalled, but React still bubbles its clicks through
     // here to the row, which would open the board / follow the project link.
-    <span data-row-actions className="flex items-center justify-center size-6 -mr-1 shrink-0" onClick={(e) => { e.preventDefault(); e.stopPropagation() }}>
+    <span data-row-actions className="flex items-center justify-center size-6 mr-0.5 shrink-0" onClick={(e) => { e.preventDefault(); e.stopPropagation() }}>
     <Menu
       open={open}
       onOpenChange={setOpen}

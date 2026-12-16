@@ -752,9 +752,11 @@ Anything else is drift.
     pinned" (the same for Shared with me). Not a button: the heading's +
     already makes a board.
   - **Every sidebar row has one trailing control, a ⋯ menu** (owner,
-    2026-12-15; claude.ai's sidebar row, measured: 24px button 4px in from
-    the row edge, hidden until the row is hovered, kept while open; menu
-    bottom-end, 28px rows). `SidebarRowMenu`: `SIDEBAR_ICON_BTN` +
+    2026-12-15; claude.ai's sidebar row: a 24px button, hidden until the
+    row is hovered, kept while open; menu bottom-end, 28px rows). Its hover
+    box sits 6px in from the row's right edge, mirroring the board icon's
+    6px on the left (owner, 2026-12-16; claude.ai uses 4px), and the menu's
+    right edge lines up with it. `SidebarRowMenu`: `SIDEBAR_ICON_BTN` +
     `HOVER_REVEAL` (always shown on touch), `DotsThree` 20. Rows, by what
     the row can do, in the owner's order: Move to project › (owner),
     Pin/Unpin, Rename, Delete (owner) or Leave board (shared), divider,
