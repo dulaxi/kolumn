@@ -112,6 +112,7 @@ export default function SidebarNav({
         collapsed={collapsed}
         onNavigate={closeMobileMenu}
         badge={needsYou > 0 ? <Badge>{needsYou}</Badge> : null}
+        badgeCollapsed={needsYou > 0 ? <Badge className="absolute -top-1.5 -right-2">{needsYou}</Badge> : null}
       />
       {/* Calendar + Notes removed — see App.jsx note. */}
 

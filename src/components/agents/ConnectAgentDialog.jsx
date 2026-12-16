@@ -29,18 +29,20 @@ export default function ConnectAgentDialog({ open = true, onClose }) {
     setBusy(false)
   }, [open])
 
-  const close = () => {
-    setKey(null)
-    onClose()
-  }
+  // The key is cleared by the effect above once the dialog has closed, so
+  // the panel doesn't swap to the name form mid exit-animation.
+  const close = () => onClose()
 
   const create = async (e) => {
     e.preventDefault()
     if (!trimmed || busy) return
     setBusy(true)
-    const made = await useAgentStore.getState().createKey(trimmed)
-    setBusy(false)
-    if (made) setKey(made)
+    try {
+      const made = await useAgentStore.getState().createKey(trimmed)
+      if (made) setKey(made)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const snippets = key ? setupSnippets(mcpUrl(env.supabaseUrl), key) : null

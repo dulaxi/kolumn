@@ -135,3 +135,16 @@ describe('migrateSettingsState', () => {
     expect(stored).toEqual({ theme: 'default', font: 'sf-mono' })
   })
 })
+
+describe('boot theme covers every app-shell route', () => {
+  test('themes each route App.jsx mounts inside AppLayout', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync('src/App.jsx', 'utf8')
+    const block = src.slice(src.indexOf('<AppLayout />'), src.indexOf('<Route path="*"'))
+    const paths = [...block.matchAll(/<Route path="([a-z]+)/g)].map((m) => m[1])
+    expect(paths.length).toBeGreaterThan(5)
+    for (const p of new Set(paths)) {
+      expect(pickBootTheme(`/${p}`, 'dark'), `/${p}`).toBe('dark')
+    }
+  })
+})
