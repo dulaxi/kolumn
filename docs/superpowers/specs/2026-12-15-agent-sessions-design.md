@@ -37,9 +37,9 @@ real time.
   copy one command / config block, done.
 - An agent can start a session, lay out its plan as cards (on one board,
   or as a project with several boards), move cards across To do / In
-  progress / Needs you / Done, tick checklist items, set a "now doing"
-  line per card,
-  and set its own status (working / waiting for you / done).
+  progress / Done, tick checklist items, set a "now doing" line per card,
+  flag any card as needing you (in whatever column it sits), and set its
+  own status (working / waiting for you / done).
 - The Agents page shows every session live, "waiting for you" most
   prominent; a session opens its board.
 - Session boards are ordinary Kolumn boards: everything you can do with a
@@ -116,14 +116,18 @@ real time.
   call), started_at, updated_at, ended_at`. RLS: owner only. Realtime on.
 - `boards.agent_session_id` (nullable) — marks a board as created by a
   session; this is what the ownership rule above checks.
-- `columns.agent_role` (nullable: 'todo' | 'doing' | 'needs_you' |
-  'done') — set on a session board's four columns; renames and reorders keep it. If you
+- `columns.agent_role` (nullable: 'todo' | 'doing' | 'done') — set on a
+  session board's three columns; renames and reorders keep it. If you
   delete one, `update_card` to that role answers with an error the agent
   can read ("the Done column was removed"). *(My call.)*
-- `cards.agent_note` (nullable text) — the card's live line: "now doing"
-  in In progress, "what it needs from you" in Needs you. Cleared when the
-  card moves to To do or Done. (Two-way later can add fields
-  beside it without changing these.)
+- `cards.agent_note` (nullable text) — the card's live "now doing" line.
+  Cleared when the card leaves In progress.
+- `cards.agent_needs_you` (nullable text) — what the agent needs from you
+  on this card: a question, or "check this". Set = the card is
+  highlighted, in whatever column it sits (a To do card blocked on a
+  decision, an In progress card mid-question, a Done card waiting for your
+  check). Moving the card does not clear it. (Two-way later can add
+  fields beside these without changing them.)
 - Progress per card uses the existing `checklist`. Sub-agents show as the
   card's assignee (free-text name, e.g. "Codex · agent 2") through
   `assignee_refs` as today.
@@ -138,18 +142,20 @@ to use correctly:
 - `start_session({ title, tool?, project?: { name } | { id }, boards: [{ name }] })`
   → session id, board ids. One board for small work; a project with
   several boards for big work — the agent decides from its instructions.
-  Every session board gets exactly four columns, To do / In progress /
-  Needs you / Done, each stamped with a role (see Data). *(Fixed columns
-  are my call, so `update_card`'s column always resolves, even after you
-  rename or reorder them; the fourth, "Needs you", is the owner's pick,
-  2026-12-15.)*
+  Every session board gets exactly three columns, To do / In progress /
+  Done, each stamped with a role (see Data). *(Fixed columns are my call,
+  so `update_card`'s column always resolves, even after you rename or
+  reorder them.)*
 - `plan_cards({ session_id, board_id, cards: [{ title, description?, checklist?, assignee? }] })`
-- `update_card({ card_id, column?: 'todo' | 'doing' | 'needs_you' | 'done', note?, checklist?, add_checklist?, title?, description? })`
-  — "Needs you" is for anything stuck on you: a question the agent asked,
-  or a finished piece it wants you to check. Moving a card there needs a
-  `note` saying what it needs, and sets the session to `waiting` with that
-  note as `waiting_for`; when no card is left in Needs you and the agent
-  keeps going, the session goes back to `working`.
+- `update_card({ card_id, column?: 'todo' | 'doing' | 'done', note?, needs_you?: string | null, checklist?, add_checklist?, title?, description? })`
+  — `needs_you` flags the card with what the agent needs (the owner's
+  pick, 2026-12-15: a highlight on the card, not a column, because a card
+  in any column can need you). `null` clears it, once you've answered in
+  the agent.
+- **Waiting is derived:** a session is `waiting` while any of its cards is
+  flagged, or while it has a session-level question (`set_status('waiting',
+  question)`, for a question that belongs to no card). Otherwise it is
+  whatever the agent last set.
 - `set_status({ session_id, status, now_doing?, question? })`
 - `get_session({ session_id })` — the agent re-reads its own board (e.g.
   after a context reset). Read-only; it does not make edits instructions.
@@ -185,8 +191,9 @@ Waiting for you
   `stopped` on its own (checked when the page loads; no background job).
   Archiving or deleting a session's only board hides the session too.
 - **Noticing "waiting for you"** *(my call)*: a count badge on the Agents
-  row in the sidebar, live — the number of cards in Needs you across
-  your sessions, so the badge points at exactly what's waiting. No notifications or emails in this version.
+  row in the sidebar, live — the number of flagged cards (plus
+  session-level questions) across your sessions, so the badge points at
+  exactly what's waiting. No notifications or emails in this version.
 - Empty state: what this is, plus "Connect an agent".
 
 ### Connect an agent
@@ -205,9 +212,18 @@ or a Settings pane (builder's call; Settings has a sibling sessions list).
 ### On the board
 
 A session board looks like any board, plus: a small agent badge in its
-header (tool + status), cards in progress show their `agent_note` as a
-muted line, and the board marks the in-progress card the way the composer's
-"working" mark does today. Realtime already carries card changes.
+header (tool + status, and "2 need you" when cards are flagged), cards in
+progress show their `agent_note` as a muted line, and the board marks the
+in-progress card the way the composer's "working" mark does today.
+Realtime already carries card changes.
+
+**The "needs you" highlight.** A flagged card shows the agent's question
+on the card itself and a highlight that stands out in any column. My
+proposal: honey, DESIGN.md's warning colour (it already means "look at
+this": overdue, offline). The exact look is shown as a light/dark image
+for the owner's pick before it's built, and recorded in DESIGN.md. You can
+dismiss a highlight from the card (⋯ → "Dismiss"): it clears the flag in
+Kolumn only and never reaches the agent, so watch-only holds.
 
 ### Step 2 — ChatGPT
 
