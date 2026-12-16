@@ -24,12 +24,13 @@ export function visibleSessions(sessions, boards) {
 }
 
 // 'waiting' | 'working' | 'quiet' | 'done' | 'stopped'. Waiting (the agent
-// asked for you, or cards need you) wins over working and quiet; an ended
-// session is just done or stopped.
+// asked for you, or cards need you) wins over everything but stopped: a
+// finished agent can still flag a card "check this". A session you stopped no
+// longer calls you.
 export function sessionState(session, now = Date.now()) {
-  if (session.status === 'done') return 'done'
   if (session.status === 'stopped') return 'stopped'
   if (session.waiting_for || session.needs_you_count > 0) return 'waiting'
+  if (session.status === 'done') return 'done'
   return now - Date.parse(session.updated_at) >= QUIET_MS ? 'quiet' : 'working'
 }
 
@@ -48,9 +49,10 @@ export function groupSessions(list, now = Date.now()) {
 }
 
 // Everything asking for the person: cards marked needs-you, plus one per
-// session that is waiting on an answer.
+// session that is waiting on an answer. Stopped sessions don't count, matching
+// the "Needs you" group.
 export function needsYouTotal(list) {
-  return values(list).reduce((n, s) => n + (s.needs_you_count || 0) + (s.waiting_for ? 1 : 0), 0)
+  return values(list).filter((s) => s.status !== 'stopped').reduce((n, s) => n + (s.needs_you_count || 0) + (s.waiting_for ? 1 : 0), 0)
 }
 
 // Where a session opens: its project when it spread over several boards,

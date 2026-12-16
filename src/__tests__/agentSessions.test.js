@@ -40,6 +40,11 @@ describe('sessionState', () => {
     expect(sessionState(s('a', { status: 'done' }), NOW)).toBe('done')
     expect(sessionState(s('a', { status: 'stopped', needs_you_count: 3 }), NOW)).toBe('stopped')
   })
+  test('needs-you wins over done', () => {
+    expect(sessionState(s('a', { status: 'done', needs_you_count: 1 }), NOW)).toBe('waiting')
+    expect(sessionState(s('a', { status: 'done', waiting_for: 'x' }), NOW)).toBe('waiting')
+    expect(groupSessions([s('a', { status: 'done', needs_you_count: 1 })], NOW)[0].key).toBe('waiting')
+  })
 })
 
 describe('groupSessions', () => {
@@ -63,6 +68,9 @@ describe('groupSessions', () => {
 describe('needsYouTotal', () => {
   test('sums counts and the waiting_for lines', () => {
     expect(needsYouTotal([s('a', { needs_you_count: 2, waiting_for: 'x' }), s('b', { needs_you_count: 1 }), s('c')])).toBe(4)
+  })
+  test('skips stopped sessions', () => {
+    expect(needsYouTotal([s('a', { status: 'stopped', needs_you_count: 2, waiting_for: 'x' }), s('b', { status: 'done', needs_you_count: 1 })])).toBe(1)
   })
 })
 
