@@ -9,8 +9,9 @@ import { SIDEBAR_ICON_BTN, HOVER_REVEAL } from '../../constants/buttonStyles'
 // place of the old bare pin / trash / leave icons.
 //
 // Rows show only what the row can do: pass a handler to offer its item.
-// Order is the app's menu rule (boardMenuRows.js, ProjectCard): what the row
-// is first, then Archive, a divider, and the destructive row last.
+// Order is the owner's (2026-12-15): Move to project, Pin, Rename, Delete or
+// Leave, then a divider and Archive last. This menu alone departs from the
+// app's "destructive last" rule (boardMenuRows.js, ProjectCard).
 export default function SidebarRowMenu({
   name,
   pinned = false,
@@ -26,7 +27,6 @@ export default function SidebarRowMenu({
   const [open, setOpen] = useState(false)
   const triggerRef = useRef(null)
   const pick = (fn) => () => { setOpen(false); fn() }
-  const destructive = onDelete || onLeave
 
   return (
     // The panel is portalled, but React still bubbles its clicks through
@@ -41,12 +41,6 @@ export default function SidebarRowMenu({
       panelClassName="w-52"
       panel={
         <>
-          {onTogglePin && (
-            <Menu.Item icon={<PushPin weight={pinned ? 'fill' : 'regular'} />} onSelect={pick(onTogglePin)}>
-              {pinned ? 'Unpin' : 'Pin'}
-            </Menu.Item>
-          )}
-          {onRename && <Menu.Item icon={<PencilSimple />} onSelect={pick(onRename)}>Rename</Menu.Item>}
           {onMoveToProject && projects && (
             <Menu.Sub label="Move to project" icon={<FolderSimple />}>
               <Menu.Item selected={!projectId} onSelect={pick(() => projectId && onMoveToProject(null))}>
@@ -59,14 +53,20 @@ export default function SidebarRowMenu({
               ))}
             </Menu.Sub>
           )}
-          {onArchive && <Menu.Item icon={<Archive />} onSelect={pick(onArchive)}>Archive</Menu.Item>}
-          {destructive && (onTogglePin || onRename || onMoveToProject || onArchive) && <Menu.Divider />}
+          {onTogglePin && (
+            <Menu.Item icon={<PushPin weight={pinned ? 'fill' : 'regular'} />} onSelect={pick(onTogglePin)}>
+              {pinned ? 'Unpin' : 'Pin'}
+            </Menu.Item>
+          )}
+          {onRename && <Menu.Item icon={<PencilSimple />} onSelect={pick(onRename)}>Rename</Menu.Item>}
           {onDelete && (
             // Focus back on the ⋯ first (where a closing menu puts it anyway):
             // the delete picks the next row to focus from the one holding focus.
             <Menu.Item icon={<Trash />} destructive onSelect={pick(() => { triggerRef.current?.focus(); onDelete(triggerRef.current) })}>Delete</Menu.Item>
           )}
           {onLeave && <Menu.Item icon={<SignOut />} destructive onSelect={pick(onLeave)}>Leave board</Menu.Item>}
+          {onArchive && (onMoveToProject || onTogglePin || onRename || onDelete || onLeave) && <Menu.Divider />}
+          {onArchive && <Menu.Item icon={<Archive />} onSelect={pick(onArchive)}>Archive</Menu.Item>}
         </>
       }
     >

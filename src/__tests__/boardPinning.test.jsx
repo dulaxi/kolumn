@@ -43,14 +43,12 @@ describe('the sidebar row menu', () => {
     expect(screen.queryByLabelText('Delete board Launch plan')).toBeNull()
   })
 
-  test("an owner's board offers Pin, Rename, Move to project, Archive, then Delete", async () => {
+  test("an owner's board offers Move to project, Pin, Rename, Delete, then Archive", async () => {
     await openMenu({ editable: true, deletable: true, onTogglePin: vi.fn(), onStartRename: vi.fn(), projects: [], onMoveToProject: vi.fn(), onArchive: vi.fn(), onDelete: vi.fn() })
-    expect(items()).toEqual(['Pin', 'Rename', 'Move to project', 'Archive', 'Delete'])
-    // The divider sits right before the destructive row.
-    const menu = screen.getByRole('menu')
-    const delRow = screen.getByRole('menuitem', { name: /Delete/ })
-    expect(delRow.previousElementSibling?.getAttribute('role')).toBe('separator')
-    expect(menu).toBeTruthy()
+    // Owner's order (2026-12-15): Archive last, under the divider.
+    expect(items()).toEqual(['Move to project', 'Pin', 'Rename', 'Delete', 'Archive'])
+    const archiveRow = screen.getByRole('menuitem', { name: /Archive/ })
+    expect(archiveRow.previousElementSibling?.getAttribute('role')).toBe('separator')
   })
 
   test('a pinned board reads Unpin', async () => {

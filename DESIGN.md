@@ -756,12 +756,14 @@ Anything else is drift.
     the row edge, hidden until the row is hovered, kept while open; menu
     bottom-end, 28px rows). `SidebarRowMenu`: `SIDEBAR_ICON_BTN` +
     `HOVER_REVEAL` (always shown on touch), `DotsThree` 20. Rows, by what
-    the row can do: Pin/Unpin, Rename, Move to project › (owner), Archive
-    (owner), divider, Delete (owner) or Leave board (shared). Pinned
-    projects: Unpin, Archive, divider, Delete. It replaced the bare pin,
+    the row can do, in the owner's order: Move to project › (owner),
+    Pin/Unpin, Rename, Delete (owner) or Leave board (shared), divider,
+    Archive (owner) last. Pinned projects: Unpin, Delete, divider, Archive. It replaced the bare pin,
     trash and leave icons; a pinned row no longer shows a pin at rest.
     Icons on the rows (Kolumn's menus have them; claude.ai's sidebar menu
-    doesn't); Archive sits above the divider because it is reversible.
+    doesn't). Archive at the bottom is the owner's call (2026-12-15) and
+    the one exception to "destructive last"; the board's own ⋮ menu keeps
+    the app order.
   - **Archived boards** (owner, 2026-12-15): `boards.archived_at`. An
     archived board leaves every list, search and Pinned, and comes back
     from "Archived boards" (count) under a board section's menu, a dialog
