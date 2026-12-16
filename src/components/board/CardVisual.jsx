@@ -448,7 +448,8 @@ export default function CardVisual({
             <Hand size={16} className="mt-px shrink-0" aria-hidden="true" />
             <span className="min-w-0">{needsYou}</span>
           </p>
-          <span className={`${ABOVE} absolute right-2 top-2 flex`}>
+          {/* Not `ABOVE`: its `relative` would out-rank `absolute` and put this in the flow. */}
+          <span className="absolute right-2 top-2 z-10 flex">
             <Tooltip content="Dismiss">
               <button
                 type="button"

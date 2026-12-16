@@ -55,7 +55,7 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
 
   // An agent session's board: is this card in its `doing` column (the agent is
   // on it)? A boolean, so only a change in that fact re-renders the card.
-  const agentDoing = useBoardStore((s) => !!s.boards?.[card.board_id]?.agent_session_id && s.columns?.[card.column_id].agent_role === 'doing')
+  const agentDoing = useBoardStore((s) => !!s.boards?.[card.board_id]?.agent_session_id && s.columns?.[card.column_id]?.agent_role === 'doing')
   const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
 
   // A modifier-click picks the card instead of opening it. A finger has no

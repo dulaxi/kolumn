@@ -60,6 +60,21 @@ describe('agent card', () => {
     expect(dismiss).toHaveBeenCalledWith('c1')
   })
 
+  test('the dismiss wrapper is out of flow, top-right (not `relative`, which would beat `absolute`)', () => {
+    render(<Card card={{ ...base, agent_needs_you: 'Which API?' }} onClick={vi.fn()} />)
+    const wrap = screen.getByRole('button', { name: 'Dismiss' }).closest('.absolute')
+    expect(wrap).not.toBeNull()
+    const cls = wrap.className.split(/\s+/)
+    expect(cls).toContain('top-2')
+    expect(cls).toContain('right-2')
+    expect(cls).not.toContain('relative')
+  })
+
+  test('a doing card whose column is missing from the store does not throw', () => {
+    useBoardStore.setState({ columns: {} })
+    expect(() => render(<Card card={base} onClick={vi.fn()} />)).not.toThrow()
+  })
+
   test('the ring and the footnote live on the same element: the whole card', () => {
     const { container } = render(<Card card={{ ...base, agent_needs_you: 'Which API?' }} onClick={vi.fn()} />)
     expect(root(container).contains(screen.getByText('Which API?'))).toBe(true)
