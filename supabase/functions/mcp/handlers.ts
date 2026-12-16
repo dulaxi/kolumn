@@ -233,7 +233,6 @@ async function planCards(admin: Admin, ctx: Ctx, args: unknown) {
   const board = await loadBoard(admin, ctx, v.board_id)
   // The board must be this session's own.
   check(canWriteBoard(board, [session!]))
-  await touch(admin, ctx, session!)
 
   const todo = roleColumn(await loadColumns(admin, board!.id), "todo")
   if (!todo) throw new ToolError(removedColumn("todo"))
@@ -256,6 +255,8 @@ async function planCards(admin: Admin, ctx: Ctx, args: unknown) {
     completed: false,
   }))
   await db(admin.from("cards").insert(rows), "create cards")
+  // Touched only once the write landed: a failed call leaves the session as it was.
+  await touch(admin, ctx, session!)
   await bestEffort(
     admin.from("card_activity").insert(
       rows.flatMap((r) => activityRows(ctx, session!, r, [{ action: "created", detail: null }])),
@@ -277,7 +278,6 @@ async function updateCard(admin: Admin, ctx: Ctx, args: unknown) {
   const board = card ? await loadBoard(admin, ctx, card.board_id) : null
   const session = board ? await loadSession(admin, ctx, board.agent_session_id) : null
   check(canWriteCard(card, board, session ? [session] : []))
-  await touch(admin, ctx, session!)
 
   const columns = await loadColumns(admin, board!.id)
   const plan = planCardUpdate(card!, columns, changes)
@@ -298,6 +298,8 @@ async function updateCard(admin: Admin, ctx: Ctx, args: unknown) {
       await bestEffort(admin.from("card_activity").insert(activityRows(ctx, session!, updated, plan.activity)), "log activity")
     }
   }
+  // Touched only once the write landed (or an empty patch passed its checks).
+  await touch(admin, ctx, session!)
 
   const { title: _title, ...view } = cardView(updated, columns)
   return view
