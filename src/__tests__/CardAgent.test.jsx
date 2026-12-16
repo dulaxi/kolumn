@@ -24,7 +24,8 @@ const base = {
 }
 const root = (container) => container.firstChild
 
-function seed({ role = 'todo', session = true } = {}) {
+function seed({ role = 'todo', session = true, status = 'working' } = {}) {
+  useAgentStore.setState({ sessions: session ? { s1: { id: 's1', status } } : {} })
   useBoardStore.setState({
     cards: {}, labels: {}, cardLabels: {}, _tempIdMap: {},
     boards: { b1: { id: 'b1', agent_session_id: session ? 's1' : null } },
@@ -37,9 +38,36 @@ afterEach(() => cleanup())
 describe('agent card', () => {
   beforeEach(() => seed())
 
-  test('agent_note shows as the now-doing line', () => {
+  test('agent_note shows as the now-doing line on a doing card of a working session', () => {
+    seed({ role: 'doing' })
     render(<Card card={{ ...base, agent_note: 'Editing Hero.jsx' }} onClick={vi.fn()} />)
     expect(screen.getByText('Editing Hero.jsx')).toBeInTheDocument()
+  })
+
+  test('a card the person dragged out of doing no longer shows the note', () => {
+    seed({ role: 'todo' })
+    render(<Card card={{ ...base, agent_note: 'Editing Hero.jsx' }} onClick={vi.fn()} />)
+    expect(screen.queryByText('Editing Hero.jsx')).toBeNull()
+  })
+
+  test('a doing card of a done or stopped session wears no working mark and hides the note', () => {
+    for (const status of ['done', 'stopped']) {
+      seed({ role: 'doing', status })
+      const { container, unmount } = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
+      const cls = root(container).className
+      expect(cls).not.toContain('outline-[var(--border-mark)]')
+      expect(cls).not.toContain('opacity-75')
+      expect(screen.queryByText('Editing')).toBeNull()
+      expect(screen.queryByRole('button', { name: /agent is working on it/ })).toBeNull()
+      unmount()
+    }
+  })
+
+  test('a done session still calls you: the flagged card keeps its ring and question', () => {
+    seed({ role: 'doing', status: 'done' })
+    const { container } = render(<Card card={{ ...base, agent_needs_you: 'Which API?' }} onClick={vi.fn()} />)
+    expect(root(container).className).toContain('outline-[var(--text-warning)]')
+    expect(screen.getByText('Which API?')).toBeInTheDocument()
   })
 
   test('a plain card shows no agent line and no dismiss', () => {

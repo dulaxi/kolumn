@@ -53,9 +53,14 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   // The composer's preview / working / answer ring for this card.
   const mark = useCardMark(card.id)
 
-  // An agent session's board: is this card in its `doing` column (the agent is
-  // on it)? A boolean, so only a change in that fact re-renders the card.
-  const agentDoing = useBoardStore((s) => !!s.boards?.[card.board_id]?.agent_session_id && s.columns?.[card.column_id]?.agent_role === 'doing')
+  // An agent session's board: is this card in its `doing` column while the
+  // session is still working (the agent is on it)? A done or stopped session's
+  // cards stop looking worked on. Booleans, so only a change in those facts
+  // re-renders the card.
+  const agentSessionId = useBoardStore((s) => s.boards?.[card.board_id]?.agent_session_id ?? null)
+  const inDoing = useBoardStore((s) => !!agentSessionId && s.columns?.[card.column_id]?.agent_role === 'doing')
+  const sessionWorking = useAgentStore((s) => !!agentSessionId && s.sessions?.[agentSessionId]?.status === 'working')
+  const agentDoing = inDoing && sessionWorking
   const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
 
   // A modifier-click picks the card instead of opening it. A finger has no

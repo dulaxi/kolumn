@@ -56,8 +56,10 @@ export default function CardVisual({
   ghost,
   mark,
   // Agent sessions. `agentDoing`: the card sits in a session board's `doing`
-  // column (wears the `working` mark). `onDismissNeedsYou(cardId)` clears the
-  // flag. Both arrive as props because this file must stay store-free.
+  // column and the session is still working — it wears the `working` mark and
+  // shows the agent's now-doing note (`agent_note`), which otherwise stays
+  // hidden. `onDismissNeedsYou(cardId)` clears the flag. Both arrive as props
+  // because this file must stay store-free.
   agentDoing = false,
   onDismissNeedsYou,
   labels,
@@ -103,7 +105,7 @@ export default function CardVisual({
     ? card.assignees
     : (card.assignee_name ? [card.assignee_name] : [])
   const displayIcon = iconOverride || icon
-  const agentNote = card.agent_note || null
+  const agentNote = (agentDoing && card.agent_note) || null
   const needsYou = card.agent_needs_you || null
   // One ring at a time: the flag, else the composer's own mark, else the
   // agent working mark. It sits on the root, so it wraps the footnotes too.
