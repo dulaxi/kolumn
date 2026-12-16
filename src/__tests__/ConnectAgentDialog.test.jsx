@@ -31,6 +31,18 @@ describe('ConnectAgentDialog', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
+  it('keeps every place the key appears out of analytics and replays', async () => {
+    render(<ConnectAgentDialog open onClose={() => {}} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Create key' }))
+    await screen.findByText("Copy this key now. You won't see it again.")
+    const holders = [...document.body.querySelectorAll('*')].filter((el) => el.children.length === 0 && el.textContent.includes(KEY))
+    expect(holders.length).toBeGreaterThan(0)
+    for (const el of holders) {
+      expect(el.closest('.ph-no-capture')).not.toBeNull()
+      expect(el.closest('.sentry-mask')).not.toBeNull()
+    }
+  })
+
   it('never shows the key again after closing and reopening', async () => {
     const { rerender } = render(<ConnectAgentDialog open onClose={() => {}} />)
     await userEvent.click(screen.getByRole('button', { name: 'Create key' }))

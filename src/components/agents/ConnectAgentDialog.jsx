@@ -58,7 +58,10 @@ export default function ConnectAgentDialog({ open = true, onClose }) {
         <div className={`${DIALOG_PANEL} flex flex-col text-left p-6 max-sm:p-5 w-[560px] max-w-[calc(100vw-2rem)]`}>
           <h2 className={`${DIALOG_TITLE} mb-4`}>Connect your agent</h2>
           <InlineNotice variant="warn">Copy this key now. You won&apos;t see it again.</InlineNotice>
-          <div className="mt-4 flex flex-col gap-4">
+          {/* The full key is in these snippets: keep it out of PostHog
+              autocapture and any session replay (ph-no-capture), and masked
+              if Sentry replay is ever switched on (sentry-mask). */}
+          <div className="ph-no-capture sentry-mask mt-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <span className={SECTION_LABEL}>Claude Code</span>
               <CodeBlock language="shell" code={snippets.claudeCode} />
