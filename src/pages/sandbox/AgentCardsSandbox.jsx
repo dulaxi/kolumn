@@ -2,11 +2,15 @@ import {
   Bug, CheckCircle, CheckSquare, Clock, Code, FileText, Files, GitCommit, GitPullRequest,
   Hand, MagnifyingGlass, PaintBrush, Prohibit, RocketLaunch, TestTube, Timer, Wrench, X, XCircle,
 } from '@phosphor-icons/react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import CardVisual from '../../components/board/CardVisual'
 import DynamicIcon from '../../components/board/DynamicIcon'
 import Tooltip from '../../components/ui/Tooltip'
+import LetterWave from '../../components/ui/LetterWave'
+import Skeleton from '../../components/ui/Skeleton'
+import PixelKlay from '../../components/klay/PixelKlay'
+import useReducedMotion from '../../hooks/useReducedMotion'
 import { PROFILE_COLORS } from '../../constants/colors'
 import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
@@ -288,7 +292,23 @@ function CardB({ card, role }) {
 // group (CARD_CHIP, 16px icon, as its date and flag chips), the receipt at
 // the foot of its root (so the ring and the mark wrap it too).
 
-function B2Chips({ card, role }) {
+// W4: mm:ss counting up from the card's start, once a second. Reduced
+// motion keeps the static "12 min".
+function LiveClock({ from, still }) {
+  const reduced = useReducedMotion()
+  const [secs, setSecs] = useState(from)
+  useEffect(() => {
+    if (reduced) return undefined
+    const t = setInterval(() => setSecs((n) => n + 1), 1000)
+    return () => clearInterval(t)
+  }, [reduced])
+  if (reduced) return still
+  const mm = String(Math.floor(secs / 60)).padStart(2, '0')
+  const ss = String(secs % 60).padStart(2, '0')
+  return <span className="font-mono tabular-nums">{mm}:{ss}</span>
+}
+
+function B2Chips({ card, role, live }) {
   return (
     <>
       {card.failing && (
@@ -313,15 +333,39 @@ function B2Chips({ card, role }) {
         {role === 'todo'
           ? <Clock size={16} weight="regular" className="shrink-0" />
           : <Timer size={16} weight="regular" className="shrink-0" />}
-        {role === 'todo' ? card.est : role === 'done' ? card.took : card.elapsed}
+        {role === 'todo' ? card.est : role === 'done' ? card.took
+          : live ? <LiveClock from={12 * 60 + 4} still={card.elapsed} /> : card.elapsed}
       </span>
     </>
   )
 }
 
+// The now-doing line, drawn by the sandbox once the card's working mark is
+// gone (agentDoing off). Same markup as CardVisual's note. W1 runs it as the
+// board loader's letter wave; W4 ends it with the typing caret.
+function NowLine({ text, sign }) {
+  const P = '-mt-1 text-footnote text-[var(--text-secondary)] break-words'
+  if (sign === 'wave') {
+    return (
+      <p className={P}>
+        <span className="sr-only">{text}</span>
+        <LetterWave text={text} tone="typing" />
+      </p>
+    )
+  }
+  return (
+    <p className={P}>
+      {text}
+      {sign === 'clock' && (
+        <span aria-hidden="true" className="caret-blink ml-px inline-block h-[1em] w-px bg-current align-[-2px]" />
+      )}
+    </p>
+  )
+}
+
 // One B2 card. `idea` swaps what sits in the assignee slot (round 3); with
 // no idea it is "B2 · now": the real assignee avatar.
-function B2Card({ card, role, idea, polish }) {
+function B2Card({ card, role, idea, polish, noMark, sign }) {
   const host = useRef(null)
   const [slots, setSlots] = useState(null)
   useLayoutEffect(() => {
@@ -331,13 +375,13 @@ function B2Card({ card, role, idea, polish }) {
     // (the card's footer has no gap or shrink rule of its own for this).
     // Polish P1 (sandbox-only override of the label's `capitalize`): a path
     // label keeps its own case.
-    if (polish === 'p1') {
+    if (polish?.includes('p1')) {
       root.querySelectorAll('button[aria-label^="Label "]').forEach((b) => {
         if (b.textContent.includes('/')) b.style.textTransform = 'none'
       })
     }
     // Polish P2: the outcome on a Done card reads in primary text.
-    if (polish === 'p2' && role === 'done') {
+    if (polish?.includes('p2') && role === 'done') {
       const desc = root.querySelector('p.line-clamp-2')
       if (desc) desc.style.color = 'var(--text-primary)'
     }
@@ -358,13 +402,26 @@ function B2Card({ card, role, idea, polish }) {
     const side = make(footer?.lastElementChild)
     // The avatar's own positioned wrapper (CardVisual's `relative flex` span).
     const badge = make(footer?.lastElementChild?.querySelector('span.relative'))
+    // Working now: the sign sits on the card the agent is on right now.
+    const live = sign && role === 'doing' && card.current_focus
+    const iconBox = root.querySelector('button[aria-label^="Switch card icons"]')
+    const iconWrap = iconBox?.firstElementChild
+    const undo = []
+    // W2: the AI shimmer behind the icon; the icon is lifted above it.
+    const shimmer = live && sign === 'shimmer' ? make(iconBox, 'prepend') : null
+    if (shimmer && iconWrap) { iconWrap.style.position = 'relative'; undo.push(() => { iconWrap.style.position = '' }) }
+    // W3: the icon breathes (Tailwind's pulse, in the reduced-motion guard).
+    if (live && sign === 'breathe' && iconWrap) { iconWrap.classList.add('animate-pulse'); undo.push(() => iconWrap.classList.remove('animate-pulse')) }
+    const note = noMark ? make(root) : null
+    const top = live && sign === 'klay' ? make(root) : null
     const receipt = document.createElement('div')
     receipt.style.display = 'contents'
     root.append(receipt)
     made.push(receipt)
-    setSlots({ chips, side, badge, receipt })
-    return () => made.forEach((el) => el.remove())
-  }, [idea, polish, role])
+    setSlots({ chips, side, badge, receipt, note, shimmer, top })
+    return () => { made.forEach((el) => el.remove()); undo.forEach((f) => f()) }
+  }, [idea, polish, role, noMark, sign, card.current_focus])
+  const live = sign && role === 'doing' && card.current_focus
 
   const who = idea ? helperName(card.agent) : card.agent
   const waitingOnYou = idea === 'whose-move' && card.needs
@@ -395,9 +452,17 @@ function B2Card({ card, role, idea, polish }) {
         onClick={noop}
         // Polish P3: only the card the agent touched last wears the working
         // mark and note; the rest of In progress is a plain card.
-        agentDoing={role === 'doing' && !(polish === 'p3' && !card.current_focus)}
+        agentDoing={!noMark && role === 'doing' && !(polish === 'p3' && !card.current_focus)}
       />
-      {slots && createPortal(<B2Chips card={card} role={role} />, slots.chips)}
+      {slots && createPortal(<B2Chips card={card} role={role} live={live && sign === 'clock'} />, slots.chips)}
+      {slots?.note && role === 'doing' && card.note && !card.needs && createPortal(
+        <NowLine text={card.note} sign={live ? sign : null} />, slots.note)}
+      {slots?.shimmer && createPortal(
+        <Skeleton tone="ai" className="absolute inset-0" style={{ borderRadius: 'var(--radius-lg)' }} />, slots.shimmer)}
+      {slots?.top && createPortal(
+        <span className="pointer-events-none absolute -top-7 right-4">
+          <PixelKlay animation="tap" px={1} label="Klay: the agent is on this card" />
+        </span>, slots.top)}
       {slots && createPortal(<Receipt card={card} />, slots.receipt)}
       {slots && idea === 'symbols' && createPortal(<HelperSymbol name={who} />, slots.side)}
       {slots && idea === 'name' && createPortal(
@@ -408,7 +473,8 @@ function B2Card({ card, role, idea, polish }) {
 }
 
 // The owner's pick (idea 2): agent cards carry no assignee, so no circle.
-function CardB2(props) { return <B2Card {...props} idea="hidden" /> }
+// P1 and P2 picked; the blue working mark dropped (owner, after P3).
+function CardB2(props) { return <B2Card {...props} idea="hidden" polish="p1 p2" noMark /> }
 
 // ── Round 3: five ideas for the assignee slot ───────────────────────────
 
@@ -522,6 +588,32 @@ const SECTIONS = [
   },
 ]
 
+// Working now: five signs for "the agent is on this card right now", on the
+// In progress column of B2 (no working mark). Sketch the new hero is the
+// card in hand; Build the pricing table is plain; Fix checkout bug needs you.
+const WORKING_SIGNS = [
+  { id: 'w1', sign: 'wave', title: 'W1 · Thinking wave', caption: 'The now-doing line runs the board loader’s letter wave (LetterWave, typing tone).' },
+  { id: 'w2', sign: 'shimmer', title: 'W2 · AI shimmer', caption: 'The AI skeleton shimmer (Skeleton tone="ai") sweeps the kind-of-work icon box; the icon stays on top.' },
+  { id: 'w3', sign: 'breathe', title: 'W3 · Live icon', caption: 'The kind-of-work icon gently breathes (opacity pulse); it stays recognisable.' },
+  { id: 'w4', sign: 'clock', title: 'W4 · Live clock + caret', caption: 'The time chip ticks in mm:ss (JetBrains Mono) and the now-doing line ends in a blinking caret.' },
+  { id: 'w5', sign: 'klay', title: 'W5 · Klay on the card', caption: 'Klay sits on the card’s top edge tapping his foot (the board loader’s tap, px 1).' },
+]
+
+function WorkingColumn({ sign }) {
+  const col = COLUMNS.find((c) => c.role === 'doing')
+  return (
+    <div className="flex w-[280px] shrink-0 flex-col">
+      <div className="flex items-baseline gap-2 px-0.5 pb-3">
+        <h3 className="text-body font-semibold text-[var(--text-primary)]">{col.title}</h3>
+        <span className="text-caption tabular-nums text-[var(--text-muted)]">{col.cards.length}</span>
+      </div>
+      <div className="flex flex-col gap-2">
+        {col.cards.map((c) => <B2Card key={c.id} card={c} role="doing" idea="hidden" polish="p1 p2" noMark sign={sign} />)}
+      </div>
+    </div>
+  )
+}
+
 // Polish: before | after pairs on B2, each showing only the cards it changes.
 const cardsById = Object.fromEntries(COLUMNS.flatMap((col) => col.cards.map((c) => [c.id, { card: c, role: col.role }])))
 const POLISH = [
@@ -568,7 +660,7 @@ const ROUND3 = [
   {
     id: 'b2',
     title: 'B2',
-    caption: 'Picked: outline labels · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · no assignee circle.',
+    caption: 'Picked: outline labels (paths keep their case) · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · darker Done outcome · no assignee circle · no blue working border.',
     Card: CardB2,
   },
   {
@@ -613,6 +705,14 @@ export default function AgentCardsSandbox() {
             <h2 className="text-body font-medium">{title}</h2>
             <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
             <MiniBoard Card={Card} />
+          </section>
+        ))}
+        <h2 className="mt-8 text-heading">Working now</h2>
+        {WORKING_SIGNS.map(({ id, sign, title, caption }) => (
+          <section key={id} id={`working-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <WorkingColumn sign={sign} />
           </section>
         ))}
         <h2 className="mt-8 text-heading">Polish</h2>
