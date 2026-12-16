@@ -1,6 +1,7 @@
 import {
   Bug, CheckCircle, CheckSquare, Clock, Code, FileText, Files, GitCommit, GitPullRequest,
-  Hand, MagnifyingGlass, PaintBrush, Prohibit, RocketLaunch, TestTube, Timer, Wrench, X, XCircle,
+  Eye, Hand, MagnifyingGlass, MinusCircle, PaintBrush, PauseCircle, Prohibit, Robot, RocketLaunch,
+  ShieldCheck, TestTube, Timer, WarningCircle, Wrench, X, XCircle,
 } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -16,6 +17,11 @@ import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import { CARD_CHIP } from '../../constants/buttonStyles'
 import { LABEL_BG } from '../../utils/formatting'
+import AgentBoardBadge from '../../components/board/AgentBoardBadge'
+import Badge from '../../components/ui/Badge'
+import { INLINE_CODE } from '../../components/ui/CodeBlock'
+import { useBoardStore } from '../../store/boardStore'
+import { useAgentStore } from '../../store/agentStore'
 
 // Throwaway comparison page: how an agent card could fill the kanban card's
 // empty slots. Round 2: Now | B (work receipt) | B2 (B on the board's own
@@ -323,6 +329,12 @@ function B2Chips({ card, role, live }) {
           {card.passing[0]}/{card.passing[1]}
         </span>
       )}
+      {card.noTests && (
+        <span className={CARD_CHIP}>
+          <MinusCircle size={16} weight="regular" className="shrink-0" />
+          No tests
+        </span>
+      )}
       {card.blocked && (
         <span className={CARD_CHIP}>
           <Prohibit size={16} weight="regular" className="shrink-0" />
@@ -402,7 +414,7 @@ function NowLine({ text, sign }) {
 
 // One B2 card. `idea` swaps what sits in the assignee slot (round 3); with
 // no idea it is "B2 · now": the real assignee avatar.
-function B2Card({ card, role, idea, polish, noMark, sign, dot }) {
+function B2Card({ card, role, idea, polish, noMark, sign, dot, ask }) {
   const host = useRef(null)
   const [slots, setSlots] = useState(null)
   useLayoutEffect(() => {
@@ -451,13 +463,27 @@ function B2Card({ card, role, idea, polish, noMark, sign, dot }) {
     if (live && sign === 'breathe' && iconWrap) { iconWrap.classList.add('animate-pulse'); undo.push(() => iconWrap.classList.remove('animate-pulse')) }
     const note = noMark ? make(root) : null
     const top = live && sign === 'klay' ? make(root) : null
+    // States S1/S2: CardVisual's needs-you line (Hand) is hidden and the
+    // sandbox's own line, same markup, takes its place.
+    let askHost = null
+    if (ask) {
+      const handLine = [...root.querySelectorAll('p')].find((el) => el.className.includes('text-[var(--text-warning)]'))
+      if (handLine) {
+        handLine.style.display = 'none'
+        undo.push(() => { handLine.style.display = '' })
+        askHost = document.createElement('span')
+        askHost.style.display = 'contents'
+        handLine.after(askHost)
+        made.push(askHost)
+      }
+    }
     const receipt = document.createElement('div')
     receipt.style.display = 'contents'
     root.append(receipt)
     made.push(receipt)
-    setSlots({ chips, side, badge, receipt, note, shimmer, top })
+    setSlots({ chips, side, badge, receipt, note, shimmer, top, ask: askHost })
     return () => { made.forEach((el) => el.remove()); undo.forEach((f) => f()) }
-  }, [idea, polish, role, noMark, sign, card.current_focus])
+  }, [idea, polish, role, noMark, sign, card.current_focus, ask])
   const live = sign && role === 'doing' && card.current_focus
 
   const who = idea ? helperName(card.agent) : card.agent
@@ -493,7 +519,11 @@ function B2Card({ card, role, idea, polish, noMark, sign, dot }) {
       />
       {slots && createPortal(<B2Chips card={card} role={role} live={live && (sign === 'clock' || sign === 'pick' || sign === 'pick-dark')} />, slots.chips)}
       {slots?.note && role === 'doing' && card.note && !card.needs && createPortal(
-        <NowLine text={card.note} sign={live ? sign : null} />, slots.note)}
+        <>
+          <NowLine text={card.note} sign={live ? sign : null} />
+          {card.stopLine && <AgentLine {...card.stopLine} />}
+        </>, slots.note)}
+      {slots?.ask && ask && createPortal(<AgentLine tone="text-[var(--text-warning)]" {...ask} />, slots.ask)}
       {slots?.shimmer && createPortal(
         <Skeleton tone="ai" className="absolute inset-0" style={{ borderRadius: 'var(--radius-lg)' }} />, slots.shimmer)}
       {slots?.top && createPortal(
@@ -805,18 +835,128 @@ const ROUND3 = [
   },
 ]
 
+// ── States: five more agent states on the final B2 card ────────────────
+// One agent line, the same markup as CardVisual's needs-you line: 16px icon,
+// footnote text in the state's colour.
+function AgentLine({ icon: Icon, tone, children }) {
+  return (
+    <p className={`-mt-1 flex items-start gap-1.5 text-footnote break-words ${tone}`}>
+      <Icon size={16} className="mt-px shrink-0" aria-hidden="true" />
+      <span className="min-w-0">{children}</span>
+    </p>
+  )
+}
+const cmd = (text) => <code className={INLINE_CODE}>{text}</code>
+
+// The real header badge reads a board's session from the stores, so the
+// sandbox seeds one board + one working session (dev-only page).
+const BADGE_BOARD = 'sandbox-agent-board'
+useBoardStore.setState((st) => ({ boards: { ...st.boards, [BADGE_BOARD]: { id: BADGE_BOARD, name: 'Sandbox', agent_session_id: 'sandbox-agent-session' } } }))
+useAgentStore.setState((st) => ({
+  sessions: {
+    ...st.sessions,
+    'sandbox-agent-session': { id: 'sandbox-agent-session', tool: 'claude-code', status: 'active', updated_at: new Date().toISOString(), needs_you_count: 0 },
+  },
+}))
+// AgentBoardBadge has no word for Paused / Error: its markup, copied.
+function BadgeCopy({ children }) {
+  return (
+    <Badge tone="neutral" className="gap-1 shrink-0">
+      <Robot size={16} aria-hidden="true" />
+      {children}
+    </Badge>
+  )
+}
+
+const by = (id) => cardsById[id].card
+const STATES = [
+  {
+    id: 's1',
+    title: 'S1 · Needs your permission',
+    caption: 'The agent wants to run something: the needs-you ring and honey line, with ShieldCheck and the command in mono. Watch-only, so no Allow button.',
+    before: [{ card: by('d3'), role: 'doing' }],
+    after: [{
+      card: { ...by('d3'), needs: 'Allow npm install stripe?' },
+      role: 'doing',
+      ask: { icon: ShieldCheck, children: <>Allow {cmd('npm install stripe')}?</> },
+    }],
+  },
+  {
+    id: 's2',
+    title: 'S2 · Needs review',
+    caption: 'Finished, wants you to check: Write the copy in Done with the honey ring and an Eye line. The card keeps its Done look (title struck through and muted, lime check).',
+    before: [{ card: by('t1'), role: 'todo' }],
+    after: [{
+      card: { ...by('t1'), outcome: 'Headline, benefits and FAQ drafted.', took: '9 min', steps: by('t1').steps.map((x) => ({ ...x, done: true })), needs: 'Check the tone before I ship it?' },
+      role: 'done',
+      ask: { icon: Eye, children: 'Check the tone before I ship it?' },
+    }],
+  },
+  {
+    id: 's3',
+    title: 'S3 · Paused by a limit',
+    caption: 'Session-wide: the badge says Paused and until when. The working card stops: no wave, the clock holds at 12 min, and a secondary PauseCircle line says why.',
+    beforeBadge: <AgentBoardBadge boardId={BADGE_BOARD} />,
+    afterBadge: <BadgeCopy>Claude Code · Paused · until 3:40 pm</BadgeCopy>,
+    before: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }],
+    after: [{
+      card: { ...by('d1'), stopLine: { icon: PauseCircle, tone: 'text-[var(--text-secondary)]', children: 'Paused by a usage limit · resumes 3:40 pm' } },
+      role: 'doing',
+      sign: null,
+    }],
+  },
+  {
+    id: 's4',
+    title: 'S4 · Error',
+    caption: 'Session-wide: the badge says Error. On the card it was on, a copper WarningCircle line; no wave, the clock holds. No copper ring: the line alone carries it.',
+    beforeBadge: <AgentBoardBadge boardId={BADGE_BOARD} />,
+    afterBadge: <BadgeCopy>Claude Code · Error</BadgeCopy>,
+    before: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }],
+    after: [{
+      card: { ...by('d1'), stopLine: { icon: WarningCircle, tone: 'text-[var(--notice-error-text)]', children: <>Stopped: build failed <span className="whitespace-nowrap">({cmd('vite')} exited 1)</span></> } },
+      role: 'doing',
+      sign: null,
+    }],
+  },
+  {
+    id: 's5',
+    title: 'S5 · Done, not checked',
+    caption: 'A Done card where no tests ran gets a neutral No tests chip (MinusCircle, the tests chip’s markup) instead of nothing; the checked card beside it keeps its lime 12/12.',
+    before: [{ card: by('x2'), role: 'done' }, { card: by('x3'), role: 'done' }],
+    after: [{ card: by('x2'), role: 'done' }, { card: { ...by('x3'), noTests: true }, role: 'done' }],
+  },
+]
+
+function StatePair({ state }) {
+  return (
+    <div className="flex items-start gap-4">
+      {[['Before', state.before, state.beforeBadge], ['After', state.after, state.afterBadge]].map(([label, cards, badge]) => (
+        <div key={label} className="flex w-[280px] shrink-0 flex-col">
+          <h3 className="px-0.5 pb-3 text-body font-semibold text-[var(--text-primary)]">{label}</h3>
+          {badge && <div className="flex px-0.5 pb-3">{badge}</div>}
+          <div className="flex flex-col gap-2">
+            {cards.map(({ card, role, sign = 'pick-dark', ask }) => (
+              <B2Card key={card.id} card={card} role={role} idea="hidden" polish="p1 p2" noMark sign={sign} ask={ask} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function AgentCardsSandbox() {
   return (
     <div className="min-h-screen bg-[var(--surface-page)] p-8 text-[var(--text-primary)]">
       <style>{AGENT_WAVE_CSS}</style>
       <h1 className="mb-8 text-heading">Agent cards</h1>
       <div className="flex flex-col gap-12">
-        <h2 className="text-heading">Status dot</h2>
-        {DOT_IDEAS.map(({ id, title, caption }) => (
-          <section key={id} id={`dot-${id}`} className="w-fit p-4 -m-4">
-            <h2 className="text-body font-medium">{title}</h2>
-            <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
-            <MiniBoard Card={DOT_CARDS[id]} />
+        <h2 className="text-heading">States</h2>
+        {STATES.map((st) => (
+          <section key={st.id} id={`state-${st.id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{st.title}</h2>
+            <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">{st.caption}</p>
+            <StatePair state={st} />
           </section>
         ))}
         {ROUND3.slice(0, 1).map(({ id, title, caption, Card }) => (
@@ -855,6 +995,14 @@ export default function AgentCardsSandbox() {
           </section>
         ))}
         <h2 className="mt-8 text-heading">Earlier rounds</h2>
+        <h2 className="text-body font-medium text-[var(--text-secondary)]">Status dot (not picked)</h2>
+                {DOT_IDEAS.map(({ id, title, caption }) => (
+          <section key={id} id={`dot-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <MiniBoard Card={DOT_CARDS[id]} />
+          </section>
+        ))}
         {[...SECTIONS, ...ROUND3.slice(1)].map(({ id, title, caption, Card }) => (
           <section key={id} id={`proposal-${id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{title}</h2>
