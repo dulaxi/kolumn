@@ -22,7 +22,7 @@ export default function AgentBoardBadge({ boardId }) {
   const activity = sessionState({ ...session, waiting_for: null, needs_you_count: 0 })
   const word = n > 0 || activity === 'done' || activity === 'stopped' || !session.waiting_for ? STATE_WORD[activity] : 'Needs you'
   const parts = [TOOL_LABEL[session.tool] || TOOL_LABEL.other, word]
-  if (n > 0) parts.push(n === 1 ? '1 needs you' : `${n} need you`)
+  if (n > 0 && activity !== 'stopped') parts.push(n === 1 ? '1 needs you' : `${n} need you`)
 
   return (
     <Badge tone="neutral" className="gap-1 shrink-0">

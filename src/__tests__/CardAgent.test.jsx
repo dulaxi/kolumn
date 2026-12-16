@@ -134,10 +134,16 @@ describe('board header badge', () => {
     expect(screen.getByText('Claude Code · Needs you')).toBeInTheDocument()
   })
 
-  test('a stopped session keeps its own state word', () => {
+  test('a stopped session drops the count', () => {
     useAgentStore.setState({ sessions: { s1: session({ status: 'stopped', needs_you_count: 2 }) } })
     render(<AgentBoardBadge boardId="b1" />)
-    expect(screen.getByText('Claude Code · Stopped · 2 need you')).toBeInTheDocument()
+    expect(screen.getByText('Claude Code · Stopped')).toBeInTheDocument()
+  })
+
+  test('a done session keeps its count', () => {
+    useAgentStore.setState({ sessions: { s1: session({ status: 'done', needs_you_count: 1 }) } })
+    render(<AgentBoardBadge boardId="b1" />)
+    expect(screen.getByText('Claude Code · Done · 1 needs you')).toBeInTheDocument()
   })
 
   test('working with nothing flagged has no count', () => {
