@@ -1,6 +1,6 @@
 // Agent sessions on the real kanban card and the board header (Task 8).
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import { useBoardStore } from '../store/boardStore'
 import { useAgentStore } from '../store/agentStore'
 
@@ -172,6 +172,21 @@ describe('board header badge', () => {
     useAgentStore.setState({ sessions: { s1: session({ status: 'done', needs_you_count: 1 }) } })
     render(<AgentBoardBadge boardId="b1" />)
     expect(screen.getByText('Claude Code · Done · 1 needs you')).toBeInTheDocument()
+  })
+
+  test('turns Quiet while you watch, with no other render', () => {
+    vi.useFakeTimers()
+    try {
+      const t0 = Date.parse('2026-12-15T12:00:00Z')
+      vi.setSystemTime(t0)
+      useAgentStore.setState({ sessions: { s1: session({ updated_at: new Date(t0 - 9 * 60000).toISOString() }) } })
+      render(<AgentBoardBadge boardId="b1" />)
+      expect(screen.getByText('Claude Code · Working')).toBeInTheDocument()
+      act(() => { vi.advanceTimersByTime(120000) })
+      expect(screen.getByText('Claude Code · Quiet')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test('working with nothing flagged has no count', () => {
