@@ -3,6 +3,7 @@ import { DotsThree, Plus, Stop } from '@phosphor-icons/react'
 import { useAgentStore } from '../store/agentStore'
 import { useBoardStore } from '../store/boardStore'
 import { useProjectsStore } from '../store/projectsStore'
+import { useNow } from '../hooks/useNow'
 import { TOOL_LABEL, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
 import ChatRow from '../components/chat/ChatRow'
 import ConnectAgentDialog from '../components/agents/ConnectAgentDialog'
@@ -40,8 +41,9 @@ function statusLine(session, state, now) {
 
 function SessionRow({ session, detail, to }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const state = sessionState(session)
-  const canStop = state !== 'done' && state !== 'stopped'
+  // By the stored status: a done session with flagged cards reads as waiting,
+  // but it has already ended.
+  const canStop = session.status !== 'done' && session.status !== 'stopped'
   const menu = canStop ? (
     <Menu
       open={menuOpen}
@@ -77,16 +79,22 @@ export default function AgentsPage() {
   const sessions = useAgentStore((s) => s.sessions)
   const loaded = useAgentStore((s) => s.loaded)
   const boards = useBoardStore((s) => s.boards)
+  const boardsLoading = useBoardStore((s) => s.loading)
   const projects = useProjectsStore((s) => s.projects)
   const [connectOpen, setConnectOpen] = useState(false)
+  // Ticks so "Working" turns "Quiet for 11 min" while the page is open.
+  const now = useNow(30000)
 
-  // An agent that died without saying so is stopped once it has been silent a day.
-  useEffect(() => { useAgentStore.getState().stopStale(Date.now()) }, [])
+  // An agent that died without saying so is stopped once it has been silent a
+  // day: checked when the sessions have loaded (on a hard load of /agents they
+  // land after the first render).
+  useEffect(() => { if (loaded) useAgentStore.getState().stopStale(Date.now()) }, [loaded])
 
-  const groups = useMemo(() => groupSessions(visibleSessions(sessions, boards)), [sessions, boards])
-  const loading = !loaded && Object.keys(sessions).length === 0
+  const groups = useMemo(() => groupSessions(visibleSessions(sessions, boards), now), [sessions, boards, now])
+  // Sessions show only with their boards, so boards still loading is loading
+  // too (else the empty state flashes for someone who has sessions).
+  const loading = (!loaded && Object.keys(sessions).length === 0) || boardsLoading
 
-  const now = Date.now()
   const detail = (s) => {
     const place = (s.project_id && projects[s.project_id]?.name) || sessionBoards(s, boards)[0]?.name
     return [TOOL_LABEL[s.tool] || TOOL_LABEL.other, statusLine(s, sessionState(s, now), now), place].filter(Boolean).join(' · ')

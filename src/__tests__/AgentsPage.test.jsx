@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import AgentsPage from '../pages/AgentsPage'
@@ -33,7 +33,7 @@ beforeEach(() => {
   vi.setSystemTime(NOW)
   stopStale = vi.fn()
   markStopped = vi.fn()
-  useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'Launch board', agent_session_id: 's1', created_at: ago(500) } } })
+  useBoardStore.setState({ loading: false, boards: { b1: { id: 'b1', name: 'Launch board', agent_session_id: 's1', created_at: ago(500) } } })
   useProjectsStore.setState({ projects: {} })
   useAgentStore.setState({ sessions: {}, loaded: true, stopStale, markStopped })
 })
@@ -43,6 +43,40 @@ describe('AgentsPage', () => {
   it('stops stale sessions on mount', () => {
     renderPage()
     expect(stopStale).toHaveBeenCalledWith(NOW)
+  })
+
+  it('stops stale sessions once they have loaded (a hard load lands here first)', () => {
+    useAgentStore.setState({ loaded: false })
+    renderPage()
+    expect(stopStale).not.toHaveBeenCalled()
+    act(() => { useAgentStore.setState({ loaded: true }) })
+    expect(stopStale).toHaveBeenCalledTimes(1)
+    expect(stopStale).toHaveBeenCalledWith(NOW)
+  })
+
+  it('shows the skeleton, not the empty state, while boards are still loading', () => {
+    useBoardStore.setState({ loading: true, boards: {} })
+    useAgentStore.setState({ sessions: { s1: session({ id: 's1' }) } })
+    renderPage()
+    expect(screen.getByTestId('agents-skeleton')).toBeTruthy()
+    expect(screen.queryByText('Watch your agents work')).toBeNull()
+  })
+
+  it('a working row turns quiet while you watch', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(NOW)
+    useAgentStore.setState({ sessions: { s1: session({ id: 's1', updated_at: ago(9) }) } })
+    renderPage()
+    expect(screen.getByText('Claude Code · Working · Launch board')).toBeTruthy()
+    act(() => { vi.advanceTimersByTime(120000) })
+    expect(screen.getByText('Claude Code · Quiet for 11 min · Launch board')).toBeTruthy()
+  })
+
+  it('a done session with flagged cards offers no Mark as stopped', () => {
+    useAgentStore.setState({ sessions: { s1: session({ id: 's1', title: 'Ended', status: 'done', needs_you_count: 1 }) } })
+    renderPage()
+    expect(screen.getByText('Claude Code · 1 card needs you · Launch board')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'More options for Ended' })).toBeNull()
   })
 
   it('shows the empty state with a Connect an agent action', () => {
