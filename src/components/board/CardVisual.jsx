@@ -5,6 +5,7 @@ import DynamicIcon from './DynamicIcon'
 import { LABEL_OUTLINE } from '../../utils/formatting'
 import { formatDueDateLabel, dueDateOutlineClass, dueDateStatus, parseDueDate } from '../../utils/dateUtils'
 import Avatar from '../ui/Avatar'
+import Button from '../ui/Button'
 import Tooltip from '../ui/Tooltip'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { CARD_CHIP } from '../../constants/buttonStyles'
@@ -451,14 +452,15 @@ export default function CardVisual({
           {/* Not `ABOVE`: its `relative` would out-rank `absolute` and put this in the flow. */}
           <span className="absolute right-2 top-2 z-10 flex">
             <Tooltip content="Dismiss">
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 aria-label="Dismiss"
                 onClick={(e) => { e.stopPropagation(); onDismissNeedsYou?.(card.id) }}
-                className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer"
+                className="text-[var(--text-secondary)]"
               >
                 <X size={16} />
-              </button>
+              </Button>
             </Tooltip>
           </span>
         </>
