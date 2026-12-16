@@ -1792,6 +1792,17 @@ begin
     return null;
   end if;
 
+  -- Lock the session rows first, in id order (a board moving between two
+  -- sessions can't deadlock). The count below is a separate statement, so
+  -- under READ COMMITTED it takes a fresh snapshot after the lock is granted
+  -- and sees cards committed by whoever held it. Counting inside the locking
+  -- UPDATE would reuse its pre-lock snapshot and lose concurrent flags.
+  perform 1
+     from public.agent_sessions
+    where id = any (v_sessions)
+    order by id
+      for update;
+
   update public.agent_sessions s
      set needs_you_count = n.cnt
     from (
