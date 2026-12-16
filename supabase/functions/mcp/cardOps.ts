@@ -39,7 +39,14 @@ function roleOf(columns: ColumnRow[], columnId: string): Role | null {
 
 // A replacement checklist keeps each item's id from the stored item with the
 // same text (first unused match), so the app's checklist keeps its rows.
-function mergeChecklist(prev: StoredItem[], next: ChecklistItem[]): { items: StoredItem[]; activity: Activity[] } {
+// A new item gets a fresh id, as the app's items carry one (stable React keys).
+export const newItemId = () => crypto.randomUUID()
+
+function mergeChecklist(
+  prev: StoredItem[],
+  next: ChecklistItem[],
+  makeId: () => string,
+): { items: StoredItem[]; activity: Activity[] } {
   const unused = [...prev]
   const activity: Activity[] = []
   const items = next.map((n) => {
@@ -48,7 +55,7 @@ function mergeChecklist(prev: StoredItem[], next: ChecklistItem[]): { items: Sto
     if (!old) {
       activity.push({ action: "checklist_added", detail: n.text })
       if (n.done) activity.push({ action: "checklist_completed", detail: n.text })
-      return { text: n.text, done: n.done }
+      return { id: makeId(), text: n.text, done: n.done }
     }
     if (n.done && !old.done) activity.push({ action: "checklist_completed", detail: n.text })
     return { ...old, text: n.text, done: n.done }
@@ -56,7 +63,12 @@ function mergeChecklist(prev: StoredItem[], next: ChecklistItem[]): { items: Sto
   return { items, activity }
 }
 
-export function planCardUpdate(card: CardRow, columns: ColumnRow[], args: Omit<UpdateCardArgs, "card_id">): CardUpdate {
+export function planCardUpdate(
+  card: CardRow,
+  columns: ColumnRow[],
+  args: Omit<UpdateCardArgs, "card_id">,
+  makeId: () => string = newItemId,
+): CardUpdate {
   const patch: Record<string, unknown> = {}
   const activity: Activity[] = []
 
@@ -94,12 +106,12 @@ export function planCardUpdate(card: CardRow, columns: ColumnRow[], args: Omit<U
     const prev = card.checklist ?? []
     let items: StoredItem[] = prev
     if (args.checklist !== undefined) {
-      const merged = mergeChecklist(prev, args.checklist)
+      const merged = mergeChecklist(prev, args.checklist, makeId)
       items = merged.items
       activity.push(...merged.activity)
     }
     for (const t of args.add_checklist ?? []) {
-      items = [...items, { text: t, done: false }]
+      items = [...items, { id: makeId(), text: t, done: false }]
       activity.push({ action: "checklist_added", detail: t })
     }
     if (items.length > LIMITS.checklistItems) return { error: `checklist: at most ${LIMITS.checklistItems} items` }

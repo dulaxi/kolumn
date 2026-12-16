@@ -106,9 +106,11 @@ Deno.test("a move never touches needs_you", () => {
 
 // ---------------------------------------------------------------- checklist
 
-Deno.test("add_checklist appends open items, one checklist_added each", () => {
-  assertEquals(planCardUpdate(card(), COLUMNS, { add_checklist: ["b"] }), {
-    patch: { checklist: [{ id: "k1", text: "a", done: false }, { text: "b", done: false }] },
+const newId = () => "new-1"
+
+Deno.test("add_checklist appends open items with fresh ids, one checklist_added each", () => {
+  assertEquals(planCardUpdate(card(), COLUMNS, { add_checklist: ["b"] }, newId), {
+    patch: { checklist: [{ id: "k1", text: "a", done: false }, { id: "new-1", text: "b", done: false }] },
     activity: [{ action: "checklist_added", detail: "b" }],
   })
 })
@@ -121,14 +123,20 @@ Deno.test("checklist with an item newly done logs checklist_completed and keeps 
 })
 
 Deno.test("checklist with a new done item logs added then completed", () => {
-  const r = planCardUpdate(card(), COLUMNS, { checklist: [{ text: "a", done: false }, { text: "z", done: true }] })
+  const r = planCardUpdate(card(), COLUMNS, { checklist: [{ text: "a", done: false }, { text: "z", done: true }] }, newId)
   assertEquals(r, {
-    patch: { checklist: [{ id: "k1", text: "a", done: false }, { text: "z", done: true }] },
+    patch: { checklist: [{ id: "k1", text: "a", done: false }, { id: "new-1", text: "z", done: true }] },
     activity: [
       { action: "checklist_added", detail: "z" },
       { action: "checklist_completed", detail: "z" },
     ],
   })
+})
+
+Deno.test("a new checklist item gets a uuid by default", () => {
+  const r = planCardUpdate(card(), COLUMNS, { add_checklist: ["b"] })
+  const id = "error" in r ? null : (r.patch.checklist as { id?: string }[])[1].id
+  assertEquals(typeof id === "string" && /^[0-9a-f-]{36}$/.test(id), true)
 })
 
 Deno.test("a checklist may not grow past 50 items", () => {

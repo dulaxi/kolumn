@@ -14,6 +14,7 @@ import {
   cardView,
   type ColumnRow,
   isWaiting,
+  newItemId,
   planCardUpdate,
   removedColumn,
   ROLE_COLUMNS,
@@ -250,7 +251,7 @@ async function planCards(admin: Admin, ctx: Ctx, args: unknown) {
     task_number: first + i,
     title: c.title,
     description: c.description,
-    checklist: c.checklist.map((text) => ({ text, done: false })),
+    checklist: c.checklist.map((text) => ({ id: newItemId(), text, done: false })),
     assignees: c.assignee ? [c.assignee] : [],
     completed: false,
   }))

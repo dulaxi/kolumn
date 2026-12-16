@@ -217,3 +217,12 @@ Deno.test("a successful plan_cards touches the session", async () => {
   assertNotEquals(t.agent_sessions[0].updated_at, OLD)
   assertEquals(t.agent_sessions[0].status, "working")
 })
+
+Deno.test("plan_cards gives each checklist item an id", async () => {
+  const t = world()
+  await call(t)("plan_cards", { session_id: SESSION, board_id: BOARD, cards: [{ title: "A", checklist: ["x", "y"] }] })
+  const items = t.cards[1].checklist as { id?: string }[]
+  assertEquals(items.length, 2)
+  assert(items.every((i) => typeof i.id === "string" && i.id.length === 36))
+  assertNotEquals(items[0].id, items[1].id)
+})
