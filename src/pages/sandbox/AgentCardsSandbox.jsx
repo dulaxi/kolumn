@@ -393,7 +393,8 @@ function B2Card({ card, role, idea }) {
   )
 }
 
-function CardB2(props) { return <B2Card {...props} /> }
+// The owner's pick (idea 2): agent cards carry no assignee, so no circle.
+function CardB2(props) { return <B2Card {...props} idea="hidden" /> }
 
 // ── Round 3: five ideas for the assignee slot ───────────────────────────
 
@@ -511,8 +512,8 @@ const SECTIONS = [
 const ROUND3 = [
   {
     id: 'b2',
-    title: 'B2 · now',
-    caption: 'The approved base: the real card with outline labels, kind icon, tests / time chips and the mono receipt. The assignee circle shows initials (cc, a2, c).',
+    title: 'B2',
+    caption: 'Picked: outline labels · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · no assignee circle.',
     Card: CardB2,
   },
   {
@@ -550,9 +551,9 @@ const ROUND3 = [
 export default function AgentCardsSandbox() {
   return (
     <div className="min-h-screen bg-[var(--surface-page)] p-8 text-[var(--text-primary)]">
-      <h1 className="mb-8 text-heading">Agent cards: round 3 · the assignee slot</h1>
+      <h1 className="mb-8 text-heading">Agent cards</h1>
       <div className="flex flex-col gap-12">
-        {ROUND3.map(({ id, title, caption, Card }) => (
+        {ROUND3.slice(0, 1).map(({ id, title, caption, Card }) => (
           <section key={id} id={`proposal-${id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{title}</h2>
             <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
@@ -560,7 +561,7 @@ export default function AgentCardsSandbox() {
           </section>
         ))}
         <h2 className="mt-8 text-heading">Earlier rounds</h2>
-        {SECTIONS.map(({ id, title, caption, Card }) => (
+        {[...SECTIONS, ...ROUND3.slice(1)].map(({ id, title, caption, Card }) => (
           <section key={id} id={`proposal-${id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{title}</h2>
             <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
