@@ -15,16 +15,18 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('ConnectAgentDialog', () => {
-  it('names the key, shows it once with three snippets and a warning, then Done', async () => {
+  it('names the key, shows it once with four snippets and a warning, then Done', async () => {
     const onClose = vi.fn()
     render(<ConnectAgentDialog open onClose={onClose} />)
     expect(screen.getByLabelText('Key name')).toHaveValue('My agent')
     await userEvent.click(screen.getByRole('button', { name: 'Create key' }))
     expect(createKey).toHaveBeenCalledWith('My agent')
     expect(await screen.findByText("Copy this key now. You won't see it again.")).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: /copy/i }).length).toBe(3)
+    expect(screen.getAllByRole('button', { name: /copy/i }).length).toBe(4)
     expect(document.body.textContent).toContain('https://x.supabase.co/functions/v1/mcp')
     expect(document.body.textContent).toContain(KEY)
+    expect(screen.getByText('Codex shell profile')).toBeTruthy()
+    expect(document.body.textContent).toContain(`export KOLUMN_KEY=${KEY}`)
     await userEvent.click(screen.getByRole('button', { name: 'Done' }))
     expect(onClose).toHaveBeenCalled()
   })

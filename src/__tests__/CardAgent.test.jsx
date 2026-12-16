@@ -119,7 +119,25 @@ describe('board header badge', () => {
   test('shows tool, state and N need you', () => {
     useAgentStore.setState({ sessions: { s1: session({ needs_you_count: 2 }) } })
     render(<AgentBoardBadge boardId="b1" />)
-    expect(screen.getByText('Claude Code · Needs you · 2 need you')).toBeInTheDocument()
+    expect(screen.getByText('Claude Code · Working · 2 need you')).toBeInTheDocument()
+  })
+
+  test('one flagged card reads "1 needs you"', () => {
+    useAgentStore.setState({ sessions: { s1: session({ needs_you_count: 1 }) } })
+    render(<AgentBoardBadge boardId="b1" />)
+    expect(screen.getByText('Claude Code · Working · 1 needs you')).toBeInTheDocument()
+  })
+
+  test('only waiting_for set on a live session says Needs you, no count', () => {
+    useAgentStore.setState({ sessions: { s1: session({ waiting_for: 'Which DB?' }) } })
+    render(<AgentBoardBadge boardId="b1" />)
+    expect(screen.getByText('Claude Code · Needs you')).toBeInTheDocument()
+  })
+
+  test('a stopped session keeps its own state word', () => {
+    useAgentStore.setState({ sessions: { s1: session({ status: 'stopped', needs_you_count: 2 }) } })
+    render(<AgentBoardBadge boardId="b1" />)
+    expect(screen.getByText('Claude Code · Stopped · 2 need you')).toBeInTheDocument()
   })
 
   test('working with nothing flagged has no count', () => {

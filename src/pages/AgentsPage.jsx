@@ -25,14 +25,17 @@ function span(ms) {
 }
 
 function statusLine(session, state, now) {
-  if (session.waiting_for) return session.waiting_for
-  if (session.now_doing) return session.now_doing
-  if (state === 'quiet') return `Quiet for ${span(now - Date.parse(session.updated_at))}`
-  if (state === 'done' || state === 'stopped') {
+  if (state === 'stopped' || state === 'done') {
     const at = Date.parse(session.ended_at || session.updated_at)
     return `${state === 'done' ? 'Done' : 'Stopped'} ${span(now - at)} ago`
   }
-  return null
+  if (state === 'waiting') {
+    if (session.waiting_for) return session.waiting_for
+    const n = session.needs_you_count
+    return n === 1 ? '1 card needs you' : `${n} cards need you`
+  }
+  if (state === 'quiet') return `Quiet for ${span(now - Date.parse(session.updated_at))}`
+  return session.now_doing || 'Working'
 }
 
 function SessionRow({ session, detail, to }) {

@@ -77,6 +77,25 @@ describe('AgentsPage', () => {
     expect(screen.getByText('Claude Code · Quiet for 14 min · Quiet board')).toBeTruthy()
   })
 
+  it('status line follows the state, not now_doing', () => {
+    useBoardStore.setState({
+      boards: Object.fromEntries(['a', 'b', 'c', 'd'].map((k) => [k, { id: k, name: k, agent_session_id: k, created_at: ago(500) }])),
+    })
+    useAgentStore.setState({
+      sessions: {
+        a: session({ id: 'a', title: 'A', status: 'stopped', now_doing: 'Reading the brief', ended_at: ago(30), updated_at: ago(30) }),
+        b: session({ id: 'b', title: 'B', needs_you_count: 1, now_doing: 'Reading the brief' }),
+        c: session({ id: 'c', title: 'C', needs_you_count: 3, now_doing: 'x' }),
+        d: session({ id: 'd', title: 'D' }),
+      },
+    })
+    renderPage()
+    expect(screen.getByText('Claude Code · Stopped 30 min ago · a')).toBeTruthy()
+    expect(screen.getByText('Claude Code · 1 card needs you · b')).toBeTruthy()
+    expect(screen.getByText('Claude Code · 3 cards need you · c')).toBeTruthy()
+    expect(screen.getByText('Claude Code · Working · d')).toBeTruthy()
+  })
+
   it('a row links to the session board', async () => {
     useAgentStore.setState({ sessions: { s1: session({ id: 's1', title: 'Ship it' }) } })
     renderPage()

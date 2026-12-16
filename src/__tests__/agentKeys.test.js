@@ -23,7 +23,8 @@ describe('agentKeys', () => {
     const url = 'https://x.supabase.co/functions/v1/mcp'
     const s = setupSnippets(url, 'kol_K')
     expect(s.claudeCode).toBe(`claude mcp add --transport http kolumn ${url} --header "Authorization: Bearer kol_K"`)
-    expect(s.codex).toBe(`[mcp_servers.kolumn]\nurl = "${url}"\nbearer_token_env_var = "KOLUMN_KEY"\n\nexport KOLUMN_KEY=kol_K`)
+    expect(s.codex).toBe(`[mcp_servers.kolumn]\nurl = "${url}"\nbearer_token_env_var = "KOLUMN_KEY"`)
+    expect(s.codexEnv).toBe('export KOLUMN_KEY=kol_K')
     expect(s.instruction).toBe('Track this work in Kolumn: start a session, plan cards, keep them updated, and flag any card that needs me.')
   })
 })

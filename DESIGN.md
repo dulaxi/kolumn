@@ -1668,7 +1668,8 @@ message line.
 - *Agents rows — decided (owner, 2026-12-15):* `ChatRow`; title = the
   session's title, detail = `tool · status line · place`.
 - *Board header badge — decided (owner, 2026-12-15):* `Badge`, text
-  `Tool · State · N need you`.
+  `Tool · State · N need you` (`1 needs you` for one; the State word is the
+  session's activity, so "Claude Code · Working · 2 need you").
 
 ---
 

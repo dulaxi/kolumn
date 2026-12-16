@@ -64,8 +64,12 @@ export default function ConnectAgentDialog({ open = true, onClose }) {
               <CodeBlock language="shell" code={snippets.claudeCode} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className={SECTION_LABEL}>Codex</span>
+              <span className={SECTION_LABEL}>Codex config (~/.codex/config.toml)</span>
               <CodeBlock language="toml" code={snippets.codex} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className={SECTION_LABEL}>Codex shell profile</span>
+              <CodeBlock language="shell" code={snippets.codexEnv} />
             </div>
             <div className="flex flex-col gap-1.5">
               <span className={SECTION_LABEL}>Then tell your agent</span>

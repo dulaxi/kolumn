@@ -24,7 +24,8 @@ export function mcpUrl(supabaseUrl) {
 export function setupSnippets(url, key) {
   return {
     claudeCode: `claude mcp add --transport http kolumn ${url} --header "Authorization: Bearer ${key}"`,
-    codex: `[mcp_servers.kolumn]\nurl = "${url}"\nbearer_token_env_var = "KOLUMN_KEY"\n\nexport KOLUMN_KEY=${key}`,
+    codex: `[mcp_servers.kolumn]\nurl = "${url}"\nbearer_token_env_var = "KOLUMN_KEY"`,
+    codexEnv: `export KOLUMN_KEY=${key}`,
     instruction: 'Track this work in Kolumn: start a session, plan cards, keep them updated, and flag any card that needs me.',
   }
 }
