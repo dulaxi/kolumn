@@ -5,6 +5,9 @@ import {
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import CardVisual from '../../components/board/CardVisual'
+import DynamicIcon from '../../components/board/DynamicIcon'
+import Tooltip from '../../components/ui/Tooltip'
+import { PROFILE_COLORS } from '../../constants/colors'
 import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import { CARD_CHIP } from '../../constants/buttonStyles'
@@ -316,21 +319,46 @@ function B2Chips({ card, role }) {
   )
 }
 
-function CardB2({ card, role }) {
+// One B2 card. `idea` swaps what sits in the assignee slot (round 3); with
+// no idea it is "B2 · now": the real assignee avatar.
+function B2Card({ card, role, idea }) {
   const host = useRef(null)
   const [slots, setSlots] = useState(null)
   useLayoutEffect(() => {
     const root = host.current.firstElementChild
-    const group = root.querySelector('.justify-between.text-caption')?.firstElementChild
-    const chips = document.createElement('span')
-    chips.style.display = 'contents'
-    group?.prepend(chips)
+    const footer = root.querySelector('.justify-between.text-caption')
+    // Idea 4 only: the name, not the chips, gives way when the row is tight
+    // (the card's footer has no gap or shrink rule of its own for this).
+    if (idea === 'name' && footer) {
+      footer.style.columnGap = '8px'
+      footer.firstElementChild.style.flexShrink = '0'
+      footer.lastElementChild.style.minWidth = '0'
+    }
+    const made = []
+    const make = (parent, where = 'append') => {
+      const el = document.createElement('span')
+      el.style.display = 'contents'
+      parent?.[where](el)
+      made.push(el)
+      return el
+    }
+    const chips = make(footer?.firstElementChild, 'prepend')
+    const side = make(footer?.lastElementChild)
+    // The avatar's own positioned wrapper (CardVisual's `relative flex` span).
+    const badge = make(footer?.lastElementChild?.querySelector('span.relative'))
     const receipt = document.createElement('div')
     receipt.style.display = 'contents'
     root.append(receipt)
-    setSlots({ chips, receipt })
-    return () => { chips.remove(); receipt.remove() }
-  }, [])
+    made.push(receipt)
+    setSlots({ chips, side, badge, receipt })
+    return () => made.forEach((el) => el.remove())
+  }, [idea])
+
+  const who = idea ? helperName(card.agent) : card.agent
+  const waitingOnYou = idea === 'whose-move' && card.needs
+  // Ideas that draw their own mark (or none) leave the card's assignee empty.
+  const ownSlot = idea === 'hidden' || idea === 'symbols' || idea === 'name'
+  const assignees = ownSlot ? [] : [waitingOnYou ? ME.display_name : who]
   return (
     <div ref={host}>
       <CardVisual
@@ -342,7 +370,7 @@ function CardB2({ card, role }) {
           priority: 'medium',
           completed: role === 'done',
           checklist: card.steps.map((s, i) => ({ id: `${card.id}-${i}`, text: s.text, done: !!s.done })),
-          assignees: [card.agent],
+          assignees,
           agent_note: card.note || null,
           agent_needs_you: card.needs || null,
         }}
@@ -350,15 +378,70 @@ function CardB2({ card, role }) {
         labels={card.labels}
         labelStyle="alt"
         toggleLabelStyle={noop}
+        profile={idea === 'whose-move' ? ME : undefined}
         watchers={[]}
         onClick={noop}
         agentDoing={role === 'doing'}
       />
       {slots && createPortal(<B2Chips card={card} role={role} />, slots.chips)}
       {slots && createPortal(<Receipt card={card} />, slots.receipt)}
+      {slots && idea === 'symbols' && createPortal(<HelperSymbol name={who} />, slots.side)}
+      {slots && idea === 'name' && createPortal(
+        <span className="truncate text-caption text-[var(--text-secondary)]">{who}</span>, slots.side)}
+      {slots && idea === 'life' && role === 'doing' && !card.needs && createPortal(<LifeDot />, slots.badge)}
     </div>
   )
 }
+
+function CardB2(props) { return <B2Card {...props} /> }
+
+// ── Round 3: five ideas for the assignee slot ───────────────────────────
+
+// A session is one tool with helpers: the lead and two helpers.
+const HELPERS = { 'Claude Code': 'Claude Code', 'agent 2': 'Helper 2', 'agent 3': 'Helper 3', Codex: 'Helper 3' }
+const helperName = (agent) => HELPERS[agent] || agent
+
+// The viewer, drawn by the card's own "me" path (profile icon on the
+// profile colour).
+const ME = { id: 'me', display_name: 'You', icon: 'Smiley', color: PROFILE_COLORS[4].value }
+
+// Idea 3: a stable glyph + soft wash per helper, in the "me" avatar's markup.
+// The washes are AVATAR_COLORS entries.
+const SYMBOLS = {
+  'Claude Code': { glyph: 'Circle', bg: 'bg-[var(--color-mauve-wash)]' },
+  'Helper 2': { glyph: 'Triangle', bg: 'bg-[var(--label-blue-bg)]' },
+  'Helper 3': { glyph: 'Square', bg: 'bg-[var(--color-mint-wash)]' },
+}
+
+function HelperSymbol({ name }) {
+  const s = SYMBOLS[name] || SYMBOLS['Claude Code']
+  return (
+    <Tooltip content={name}>
+      <span className="relative flex">
+        <span className="sr-only">{`Assigned to ${name}`}</span>
+        <span
+          aria-hidden="true"
+          className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] text-[var(--text-secondary)] ${s.bg}`}
+        >
+          <DynamicIcon name={s.glyph} weight="fill" className="w-3 h-3" />
+        </span>
+      </span>
+    </Tooltip>
+  )
+}
+
+// Idea 5: the toast's pulse dot (toast-pulse-dot: 6px, opacity pulse, already
+// in the reduced-motion guard) in the working mark's colour, ringed off the
+// avatar by the card surface.
+function LifeDot() {
+  return (
+    <span className="absolute -right-0.5 -top-0.5 flex rounded-full ring-2 ring-[var(--surface-card)]" aria-hidden="true">
+      <span className="toast-pulse-dot text-[var(--border-mark)]" />
+    </span>
+  )
+}
+
+const ideaCard = (idea) => function IdeaCard(props) { return <B2Card {...props} idea={idea} /> }
 
 // ── Now: today's real card, fed what an agent writes today ──────────────
 
@@ -422,19 +505,61 @@ const SECTIONS = [
     caption: 'A, plus a mono receipt at the foot: files touched, +added −removed, PR or commit. Done cards lead with the outcome in primary text.',
     Card: CardB,
   },
+]
+
+// Round 3: B2 (owner's base) and five ideas for its assignee slot.
+const ROUND3 = [
   {
     id: 'b2',
-    title: 'B2 · B on the board’s own card',
-    caption: 'The real card face: outline labels (the board’s third label style), kind icon, outcome as description, checklist and assignee as today. Added in its footer: tests (12/12 or 2 failing), blocked, time (clock ~10 min estimate; timer running or took). B’s mono receipt at the foot.',
+    title: 'B2 · now',
+    caption: 'The approved base: the real card with outline labels, kind icon, tests / time chips and the mono receipt. The assignee circle shows initials (cc, a2, c).',
     Card: CardB2,
+  },
+  {
+    id: '1-whose-move',
+    title: '1 · Whose move',
+    caption: 'The circle shows who the card waits on: the agent, or you (your own avatar, as the card draws "me") on the needs-you card.',
+    Card: ideaCard('whose-move'),
+  },
+  {
+    id: '2-hidden',
+    title: '2 · Hidden on a one-agent board',
+    caption: 'Every card is Claude Code’s, so no circle at all; the chip row gets the room.',
+    Card: ideaCard('hidden'),
+  },
+  {
+    id: '3-symbols',
+    title: '3 · Helper symbols',
+    caption: 'Claude Code (lead) ● · Helper 2 ▲ · Helper 3 ■: a stable glyph on a soft avatar wash, in place of initials.',
+    Card: ideaCard('symbols'),
+  },
+  {
+    id: '4-name',
+    title: '4 · Small name',
+    caption: 'The helper’s name in plain caption text at the end of the chip row, in place of the circle.',
+    Card: ideaCard('name'),
+  },
+  {
+    id: '5-sign-of-life',
+    title: '5 · Sign of life',
+    caption: 'The agent circle gets a small pulsing dot in the working-mark blue when touched in the last minute (the working cards); none otherwise. Static under reduced motion.',
+    Card: ideaCard('life'),
   },
 ]
 
 export default function AgentCardsSandbox() {
   return (
     <div className="min-h-screen bg-[var(--surface-page)] p-8 text-[var(--text-primary)]">
-      <h1 className="mb-8 text-heading">Agent cards: round 2</h1>
+      <h1 className="mb-8 text-heading">Agent cards: round 3 · the assignee slot</h1>
       <div className="flex flex-col gap-12">
+        {ROUND3.map(({ id, title, caption, Card }) => (
+          <section key={id} id={`proposal-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <MiniBoard Card={Card} />
+          </section>
+        ))}
+        <h2 className="mt-8 text-heading">Earlier rounds</h2>
         {SECTIONS.map(({ id, title, caption, Card }) => (
           <section key={id} id={`proposal-${id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{title}</h2>
