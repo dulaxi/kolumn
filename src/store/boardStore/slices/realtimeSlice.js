@@ -1,7 +1,7 @@
 import { supabase } from '../../../lib/supabase'
 import { logError } from '../../../utils/logger'
 import { guardRealtimeSetup } from '../../../lib/realtimeGuard'
-import { mergeCardEcho, _dragEchoes, _pendingDeletes } from '../helpers'
+import { mergeCardEcho, mergeBoardChange, _dragEchoes, _pendingDeletes } from '../helpers'
 import { emitStoreEvent } from '../../storeEvents'
 
 // Debounce guard for realtime reconnect — prevents concurrent reconnect races.
@@ -44,16 +44,28 @@ export const createRealtimeSlice = (set, get) => {
           if (payload.eventType === 'DELETE' && payload.old?.id) {
             emitStoreEvent('board:deleted', { boardId: payload.old.id })
           }
+          let restored = false
           set((state) => {
             if (payload.eventType === 'DELETE') {
               const { [payload.old.id]: _, ...rest } = state.boards
-              return { boards: rest }
+              const { [payload.old.id]: _a, ...archivedRest } = state.archivedBoards || {}
+              return { boards: rest, archivedBoards: archivedRest }
             }
             const board = payload.new
             // Deleted here, undo window still open: don't bring it back.
             if (_pendingDeletes.has(board.id)) return {}
-            return { boards: { ...state.boards, [board.id]: board } }
+            // Archived or restored elsewhere moves it between the two maps.
+            const { restored: back, ...next } = mergeBoardChange(state, board)
+            restored = back
+            return next
           })
+          // A board restored elsewhere needs its columns; one archived
+          // elsewhere while open hands over to another board.
+          if (restored) get().fetchBoards()
+          const active = get().activeBoardId
+          if (active && active !== '__all__' && !get().boards[active]) {
+            get().setActiveBoard(Object.keys(get().boards)[0] || null)
+          }
         })
         .subscribe((status, err) => {
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {

@@ -1,16 +1,19 @@
 import { useRef } from 'react'
-import { SignOut, Trash, PushPin } from '@phosphor-icons/react'
 import DynamicIcon from '../board/DynamicIcon'
 import IconPicker from '../board/IconPicker'
 import Tooltip from '../ui/Tooltip'
-import { SIDEBAR_ICON_BTN, SIDEBAR_LIST_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST, HOVER_REVEAL, ROW_OPEN_RING } from '../../constants/buttonStyles'
+import SidebarRowMenu from './SidebarRowMenu'
+import { SIDEBAR_ICON_BTN, SIDEBAR_LIST_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_REST, ROW_OPEN_RING } from '../../constants/buttonStyles'
 
 /**
  * Single board row used inside the sidebar lists.
  *
  * - Personal boards & workspace boards (owned): editable=true, deletable=true
  * - Workspace boards (non-owner): editable=false (static icon glyph)
- * - Shared boards: editable=false, deletable=false
+ * - Shared boards: editable=false, deletable=false, leavable=true
+ *
+ * Its one trailing control is the ⋯ menu (SidebarRowMenu): Pin, and for the
+ * owner Rename, Move to project, Archive and Delete; Leave for a shared board.
  */
 export default function SidebarBoardItem({
   board,
@@ -20,10 +23,13 @@ export default function SidebarBoardItem({
   deletable = false,
   leavable = false,
   onSelect,
-  onUnpin,
+  onTogglePin,
   onUpdateIcon,
   onDelete,
   onLeave,
+  onArchive,
+  projects,
+  onMoveToProject,
   iconPickerOpen,
   onToggleIconPicker,
   renaming,
@@ -143,70 +149,20 @@ export default function SidebarBoardItem({
         )}
       </span>
 
-      {/* One trailing slot, one icon. A pinned board shows its pin and nothing
-          else — deleting it means unpinning first, which is a reasonable
-          speed bump on a board you deliberately marked as important.
-
-          Centred by flex rather than absolute positioning: Tooltip wraps its
-          child in a span of its own, so `absolute inset-0` on the icon
-          positions against THAT wrapper rather than this slot, and the pin
-          lands off-centre. */}
-      {(pinned || deletable) && (
-        <span data-row-actions className="flex items-center justify-center size-6 -mr-1 shrink-0">
-          {pinned ? (
-            <Tooltip content={onUnpin ? 'Unpin' : 'Pinned to the top'}>
-              {onUnpin ? (
-                // In the Pinned section the pin is also the way out: click to unpin.
-                <button
-                  type="button"
-                  aria-label={`Unpin ${board.name}`}
-                  className={SIDEBAR_ICON_BTN}
-                  onClick={(e) => { e.stopPropagation(); onUnpin(board.id) }}
-                >
-                  <PushPin weight="fill" className="w-4 h-4 text-[var(--text-primary)]" />
-                </button>
-              ) : (
-                // A sign, not a control: no Tab stop, but a screen reader
-                // reads the tooltip's words from it (audit DB35).
-                <PushPin
-                  weight="fill"
-                  role="img"
-                  aria-label="Pinned to the top"
-                  // Ink, not muted. The pin is a state the board is in, and a
-                  // greyed state marker reads as disabled — the muted grey on this row
-                  // is for the hover-revealed actions beside it (trash, leave),
-                  // which are quiet until you reach for them.
-                  className="w-4 h-4 text-[var(--text-primary)]"
-                />
-              )}
-            </Tooltip>
-          ) : deletable ? (
-            // claude.ai's sidebar row button: a 24px box, not a bare glyph.
-            <button
-              type="button"
-              aria-label={`Delete board ${board.name}`}
-              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL}`}
-              onClick={(e) => { e.stopPropagation(); onDelete?.(board.id, e.currentTarget) }}
-            >
-              <Trash size={16} />
-            </button>
-          ) : null}
-        </span>
-      )}
-
-      {leavable && (
-        <span className="flex items-center gap-0.5 shrink-0">
-          <Tooltip content="Leave board">
-            <button
-              type="button"
-              aria-label={`Leave board ${board.name}`}
-              className={`${SIDEBAR_ICON_BTN} hover:!text-[var(--text-danger)] ${HOVER_REVEAL}`}
-              onClick={(e) => { e.stopPropagation(); onLeave?.(board.id) }}
-            >
-              <SignOut size={16} />
-            </button>
-          </Tooltip>
-        </span>
+      {!renaming && (
+        <SidebarRowMenu
+          name={board.name}
+          pinned={pinned}
+          onTogglePin={onTogglePin ? () => onTogglePin(board.id) : undefined}
+          onRename={editable && onStartRename ? () => onStartRename(board) : undefined}
+          // Owner-only in the DB, like every board update (deletable = owner).
+          projects={deletable ? projects : undefined}
+          projectId={board.project_id || null}
+          onMoveToProject={deletable && onMoveToProject ? (id) => onMoveToProject(board.id, id) : undefined}
+          onArchive={deletable && onArchive ? () => onArchive(board.id) : undefined}
+          onDelete={deletable && onDelete ? (control) => onDelete(board.id, control) : undefined}
+          onLeave={leavable && onLeave ? () => onLeave(board.id) : undefined}
+        />
       )}
 
       {/* The picker pins itself under this zero-height marker at the row's

@@ -751,10 +751,28 @@ Anything else is drift.
     When the section has boards but every one is pinned it reads "All
     pinned" (the same for Shared with me). Not a button: the heading's +
     already makes a board.
+  - **Every sidebar row has one trailing control, a ⋯ menu** (owner,
+    2026-12-15; claude.ai's sidebar row, measured: 24px button 4px in from
+    the row edge, hidden until the row is hovered, kept while open; menu
+    bottom-end, 28px rows). `SidebarRowMenu`: `SIDEBAR_ICON_BTN` +
+    `HOVER_REVEAL` (always shown on touch), `DotsThree` 20. Rows, by what
+    the row can do: Pin/Unpin, Rename, Move to project › (owner), Archive
+    (owner), divider, Delete (owner) or Leave board (shared). Pinned
+    projects: Unpin, Archive, divider, Delete. It replaced the bare pin,
+    trash and leave icons; a pinned row no longer shows a pin at rest.
+    Icons on the rows (Kolumn's menus have them; claude.ai's sidebar menu
+    doesn't); Archive sits above the divider because it is reversible.
+  - **Archived boards** (owner, 2026-12-15): `boards.archived_at`. An
+    archived board leaves every list, search and Pinned, and comes back
+    from "Archived boards" (count) under a board section's menu, a dialog
+    built like Archived tasks (`ArchivedBoardsDialog`: Restore + delete
+    permanently on hover). Archiving says "Board archived" with Undo. The
+    board's own ⋮ menu has "Archive board" too.
   - **A pinned board shows only under Pinned** (owner, 2026-12-15;
     claude.ai: a starred chat leaves Recents). It leaves Boards, its
     workspace and Shared with me (`arrangeBoards` drops it); unpinning puts
     it back in its section's sort order.
+    (Its menu is the one it has in its own section.)
   - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
   - The sidebar's **Get started** card is a flat `Card surface` (no shadow:

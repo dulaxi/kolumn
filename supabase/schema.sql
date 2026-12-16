@@ -263,6 +263,8 @@ create table public.boards (
   project_id uuid references public.projects(id) on delete set null,
   -- "This board uses"
   instructions text not null default '' check (char_length(instructions) <= 20000),
+  -- Null = active; set = archived, hidden from every list (2026-12-15).
+  archived_at timestamptz,
   created_at timestamptz default now()
 );
 

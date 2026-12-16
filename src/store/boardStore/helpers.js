@@ -156,3 +156,21 @@ export async function logActivity(cardId, action, detail, meta = null, boardIdOv
     logError('logActivity failed:', err)
   }
 }
+
+// A realtime board row merged into the store (2026-12-15). An archived board
+// leaves `boards` (with its columns and cards, so no list or cross-board view
+// still shows it) for `archivedBoards`; a restored one comes back.
+// `restored` tells the caller to load the returning board's columns.
+export function mergeBoardChange(state, board) {
+  if (board.archived_at) {
+    const { [board.id]: _gone, ...boards } = state.boards
+    const columns = {}
+    const cards = {}
+    Object.values(state.columns).forEach((c) => { if (c.board_id !== board.id) columns[c.id] = c })
+    Object.values(state.cards).forEach((c) => { if (c.board_id !== board.id) cards[c.id] = c })
+    return { boards, archivedBoards: { ...state.archivedBoards, [board.id]: board }, columns, cards, restored: false }
+  }
+  const restored = !!state.archivedBoards?.[board.id]
+  const { [board.id]: _back, ...archivedBoards } = state.archivedBoards || {}
+  return { boards: { ...state.boards, [board.id]: board }, archivedBoards, columns: state.columns, cards: state.cards, restored }
+}

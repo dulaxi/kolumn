@@ -35,6 +35,7 @@ const BOARD_MENU_ACTIONS = {
   ghost: { icon: (row) => <Ghost weight={row.armed ? 'fill' : 'regular'} />, run: (h) => h.toggleGhost() },
   details: { icon: () => <PencilSimple />, run: (h) => h.editDetails() },
   pin: { icon: (row) => <PushPin weight={row.label.startsWith('Unpin') ? 'fill' : 'regular'} />, run: (h) => h.togglePin() },
+  archive: { icon: () => <Archive />, run: (h) => h.archiveBoard() },
   delete: { icon: () => <Trash />, run: (h) => h.deleteBoard() },
 }
 
@@ -93,6 +94,7 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
   const user = useAuthStore((s) => s.user)
   const projects = useProjectsStore((s) => s.projects)
   const setBoardProject = useBoardStore((s) => s.setBoardProject)
+  const archiveBoardStore = useBoardStore((s) => s.archiveBoard)
 
   const activeBoard = boards[activeBoardId]
   const isOwner = activeBoard && user && activeBoard.owner_id === user.id
@@ -189,9 +191,10 @@ export default function BoardSelector({ filters, setFilters, sortBy, setSortBy, 
       toggleGhost: () => toggleGhostMode(activeBoardId),
       editDetails: close(() => setShowDetails(true)),
       togglePin: close(() => togglePinStore('board', activeBoardId)),
+      archiveBoard: close(() => archiveBoardStore(activeBoardId)),
       deleteBoard: close(() => setConfirmDeleteBoard(true)),
     }
-  }, [onManageLabels, toggleGhostMode, togglePinStore, activeBoardId])
+  }, [onManageLabels, toggleGhostMode, togglePinStore, archiveBoardStore, activeBoardId])
 
   return (
     <>

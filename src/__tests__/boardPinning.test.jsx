@@ -1,13 +1,13 @@
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import SidebarBoardItem from '../components/layout/SidebarBoardItem'
 import { useSettingsStore } from '../store/settingsStore'
 
-// Pinning reads the ordered `pins` list in settingsStore. These pin the two halves
-// that make it mean something: the sidebar marks a pinned board, and the
-// ordering puts pinned boards first.
+// Pinning reads the ordered `pins` list in settingsStore; a pinned board
+// shows only under Pinned (sidebarBoardList.test.js), and every row pins and
+// unpins from its ⋯ menu.
 
 const board = (id, name) => ({ id, name, icon: 'kanban', owner_id: 'u1', workspace_id: null })
 
@@ -18,80 +18,67 @@ const renderItem = (props) =>
     </MemoryRouter>,
   )
 
-describe('pinned boards in the sidebar', () => {
-  test('a pinned board is marked', () => {
-    renderItem({ pinned: true })
-    expect(screen.getByRole('img', { name: 'Pinned to the top' })).toBeInTheDocument()
-  })
+// A sidebar row's one trailing control is its ⋯ menu (owner, 2026-12-15):
+// hidden until the row is hovered, like claude.ai's sidebar rows.
+const classOf = (el) => el.getAttribute('class') || ''
+// A bare opacity-0 hides it at rest; group-hover:opacity-0 merely contains
+// the substring, so tell them apart by word boundary.
+const hiddenAtRest = (el) => /(^|\s)opacity-0(\s|$)/.test(classOf(el))
 
-  test('an unpinned board is not', () => {
-    renderItem({ pinned: false })
-    expect(screen.queryByRole('img', { name: 'Pinned to the top' })).toBeNull()
-  })
+const openMenu = async (props) => {
+  const { default: userEvent } = await import('@testing-library/user-event')
+  renderItem(props)
+  await userEvent.click(screen.getByRole('button', { name: 'More options for Launch plan' }))
+  return userEvent
+}
+const items = () => screen.getAllByRole('menuitem').map((i) => i.textContent.trim())
 
-  // getAttribute('class'), not .className: on an SVG element className is an
-  // SVGAnimatedString object, so toContain() against it passes vacuously.
-  const classOf = (el) => el.getAttribute('class') || ''
-  // A bare opacity-0 hides the element at rest. group-hover:opacity-0 hides it
-  // only while hovered, and merely CONTAINS the same substring — so these have
-  // to be told apart by word boundary, not by toContain.
-  const hiddenAtRest = (el) => /(^|\s)opacity-0(\s|$)/.test(classOf(el))
-
-  test('a pinned board shows its pin and no delete control', () => {
+describe('the sidebar row menu', () => {
+  test('the ⋯ is the only trailing control, and hidden at rest', () => {
     renderItem({ pinned: true, deletable: true })
-    expect(screen.getByRole('img', { name: 'Pinned to the top' })).toBeInTheDocument()
-    // Pin wins outright — deleting a pinned board means unpinning it first.
+    const more = screen.getByRole('button', { name: 'More options for Launch plan' })
+    expect(hiddenAtRest(more)).toBe(true)
+    expect(classOf(more)).toContain('group-hover:opacity-100')
+    expect(screen.queryByRole('img', { name: 'Pinned to the top' })).toBeNull()
     expect(screen.queryByLabelText('Delete board Launch plan')).toBeNull()
   })
 
-  test('the pin is visible at rest, never hover-gated', () => {
-    renderItem({ pinned: true, deletable: true })
-    const pin = screen.getByRole('img', { name: 'Pinned to the top' })
-    expect(hiddenAtRest(pin)).toBe(false)
-    expect(classOf(pin)).not.toContain('group-hover:opacity-0')
+  test("an owner's board offers Pin, Rename, Move to project, Archive, then Delete", async () => {
+    await openMenu({ editable: true, deletable: true, onTogglePin: vi.fn(), onStartRename: vi.fn(), projects: [], onMoveToProject: vi.fn(), onArchive: vi.fn(), onDelete: vi.fn() })
+    expect(items()).toEqual(['Pin', 'Rename', 'Move to project', 'Archive', 'Delete'])
+    // The divider sits right before the destructive row.
+    const menu = screen.getByRole('menu')
+    const delRow = screen.getByRole('menuitem', { name: /Delete/ })
+    expect(delRow.previousElementSibling?.getAttribute('role')).toBe('separator')
+    expect(menu).toBeTruthy()
   })
 
-  test('an unpinned board keeps its hover delete', () => {
-    renderItem({ pinned: false, deletable: true })
-    const trash = screen.getByLabelText('Delete board Launch plan')
-    expect(hiddenAtRest(trash)).toBe(true)
-    expect(classOf(trash)).toContain('group-hover:opacity-100')
+  test('a pinned board reads Unpin', async () => {
+    await openMenu({ pinned: true, onTogglePin: vi.fn() })
+    expect(items()).toEqual(['Unpin'])
   })
 
-  test('the icon is centred by the slot, not positioned against a wrapper', () => {
-    renderItem({ pinned: true, deletable: true })
-    const slot = screen.getByRole('img', { name: 'Pinned to the top' }).closest('[data-row-actions]')
-    expect(slot).not.toBeNull()
-    // Absolute positioning here lands against Tooltip's own relative wrapper
-    // rather than this slot, which is what put the pin off-centre.
-    expect(classOf(screen.getByRole('img', { name: 'Pinned to the top' }))).not.toContain('absolute')
-    expect(slot.className).toContain('items-center')
-    expect(slot.className).toContain('justify-center')
+  test("someone else's workspace board offers only Pin", async () => {
+    await openMenu({ onTogglePin: vi.fn(), onStartRename: vi.fn(), onArchive: vi.fn(), onDelete: vi.fn(), projects: [], onMoveToProject: vi.fn() })
+    expect(items()).toEqual(['Pin'])
+  })
+
+  test('a shared board offers Pin, then Leave board', async () => {
+    await openMenu({ leavable: true, onTogglePin: vi.fn(), onLeave: vi.fn() })
+    expect(items()).toEqual(['Pin', 'Leave board'])
+  })
+
+  test('Archive archives this board and does not open it', async () => {
+    const onArchive = vi.fn()
+    const onSelect = vi.fn()
+    const user = await openMenu({ deletable: true, onArchive, onSelect, onTogglePin: vi.fn() })
+    await user.click(screen.getByRole('menuitem', { name: /Archive/ }))
+    expect(onArchive).toHaveBeenCalledWith('b1')
+    expect(onSelect).not.toHaveBeenCalled()
   })
 })
 
-describe('pins ordering', () => {
-  // The comparator the sidebar uses, asserted directly: pinned first, then
-  // alphabetical within each group.
-  const sortLike = (boards, favorites) =>
-    [...boards].sort((a, b) => {
-      const pa = favorites.includes(a.id)
-      const pb = favorites.includes(b.id)
-      if (pa !== pb) return pa ? -1 : 1
-      return a.name.localeCompare(b.name)
-    })
-
-  test('pinned boards come first, alphabetical within each group', () => {
-    const boards = [board('b1', 'Alpha'), board('b2', 'Beta'), board('b3', 'Gamma')]
-    const sorted = sortLike(boards, ['b3'])
-    expect(sorted.map((b) => b.name)).toEqual(['Gamma', 'Alpha', 'Beta'])
-  })
-
-  test('with nothing pinned it is plain alphabetical', () => {
-    const boards = [board('b2', 'Beta'), board('b1', 'Alpha')]
-    expect(sortLike(boards, []).map((b) => b.name)).toEqual(['Alpha', 'Beta'])
-  })
-
+describe('pins', () => {
   test('togglePin adds and removes, and persists in settings', () => {
     useSettingsStore.setState({ pins: [] })
     useSettingsStore.getState().togglePin('board', 'b1')

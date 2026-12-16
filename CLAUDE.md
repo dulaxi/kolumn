@@ -369,6 +369,11 @@ edit), `context_files` (one scope: project or board, ≤ 30 MB) and the private
 `context-files` storage bucket. New columns: `boards.project_id`,
 `boards.instructions`, `profiles.project_instructions` ("Every project uses"),
 `chat_threads.board_id` / `project_id` (both `on delete set null`).
+**Board archive** (`2026-12-15-board-archive.sql`): `boards.archived_at`.
+`boardStore` keeps archived boards in `archivedBoards`, apart from `boards`
+(with no columns or cards loaded), so every list leaves them out without a
+filter; `archiveBoard` / `restoreBoard` / `deleteArchivedBoard` move them.
+The chat edge function's context still includes archived boards (AI parked).
 `can_see_project(p)` and `get_my_visible_board_ids()` are `security definer` helpers
 the RLS policies use. Stored instructions/files are not sent to Claude yet.
 

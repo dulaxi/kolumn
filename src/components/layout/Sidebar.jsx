@@ -8,7 +8,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useBoardSharingStore } from '../../store/boardSharingStore'
 import { useWorkspacesStore } from '../../store/workspacesStore'
-import { Plus, SlidersHorizontal, CaretLeft, X } from '@phosphor-icons/react'
+import { Plus, SlidersHorizontal, CaretLeft, X, Archive } from '@phosphor-icons/react'
 import ConfirmModal from '../board/ConfirmModal'
 import SidebarNav from './SidebarNav'
 import InlineErrorBoundary from '../InlineErrorBoundary'
@@ -34,6 +34,7 @@ import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
 import SidebarEmptyLine from './SidebarEmptyLine'
+import ArchivedBoardsDialog from './ArchivedBoardsDialog'
 import { nextFocusTarget } from '../../utils/focusAfterRemove'
 import { ICON_BTN, SIDEBAR_ICON_BTN, ROW_OPEN_RING } from '../../constants/buttonStyles'
 import Presence from '../ui/presence'
@@ -202,6 +203,12 @@ export default function Sidebar() {
   const deleteBoard = useBoardStore((s) => s.deleteBoard)
   const renameBoard = useBoardStore((s) => s.renameBoard)
   const updateBoardIcon = useBoardStore((s) => s.updateBoardIcon)
+  const archiveBoard = useBoardStore((s) => s.archiveBoard)
+  const restoreBoard = useBoardStore((s) => s.restoreBoard)
+  const deleteArchivedBoard = useBoardStore((s) => s.deleteArchivedBoard)
+  const setBoardProject = useBoardStore((s) => s.setBoardProject)
+  const archivedBoardMap = useBoardStore((s) => s.archivedBoards)
+  const [archivedOpen, setArchivedOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -216,6 +223,7 @@ export default function Sidebar() {
   // the delete click, used on confirm.
   const deleteFocusRef = useRef(null)
   const [confirmLeaveBoardId, setConfirmLeaveBoardId] = useState(null)
+  const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState(null)
 
   // "Boards" section = personal boards only (owned by me, not tied to a workspace).
   // Workspace boards live under the Spaces section below.
@@ -240,6 +248,24 @@ export default function Sidebar() {
 
   const togglePin = useSettingsStore((s) => s.togglePin)
   const projects = useProjectsStore((s) => s.projects)
+  const archiveProject = useProjectsStore((s) => s.archiveProject)
+  const deleteProject = useProjectsStore((s) => s.deleteProject)
+  // "Move to project" offers the projects you own and haven't archived, as
+  // the board's own ⋮ menu does (BoardSelector).
+  const movableProjects = useMemo(
+    () => Object.values(projects)
+      .filter((p) => user && p.ownerId === user.id && !p.archivedAt)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [projects, user],
+  )
+  // The Archived boards dialog lists only boards you own: only the owner can
+  // restore or delete one.
+  const archivedBoards = useMemo(
+    () => Object.values(archivedBoardMap || {})
+      .filter((b) => b.owner_id === user?.id)
+      .sort((a, b) => (b.archived_at || '').localeCompare(a.archived_at || '')),
+    [archivedBoardMap, user?.id],
+  )
   const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
   const shownPins = useMemo(() => visiblePins(pins, { projects, boards: allBoards }), [pins, projects, allBoards])
   const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins: shownPins })
@@ -257,9 +283,10 @@ export default function Sidebar() {
     () => arrangeBoards(personalAll, { sort: boardSort, pinned: pinnedIds }),
     [personalAll, boardSort, pinnedIds],
   )
+  // The sharing store fetches its own copy, so leave out archived ones here.
   const sharedUnpinned = useMemo(
-    () => sharedBoards.filter((b) => !pinnedIds.includes(b.id)),
-    [sharedBoards, pinnedIds],
+    () => sharedBoards.filter((b) => !pinnedIds.includes(b.id) && !b.archived_at && !archivedBoardMap?.[b.id]),
+    [sharedBoards, pinnedIds, archivedBoardMap],
   )
 
   // Two levels, like the reference: the top panel is a list of settings
@@ -287,9 +314,20 @@ export default function Sidebar() {
       onOpenChange={(open) => { if (!open) setMenuPane(null) }}
     >
       {menuPane === null && (
-        <Menu.Item value={SORT_LABELS[boardSort]} chevron onSelect={() => setMenuPane('sort')}>
-          Sort by
-        </Menu.Item>
+        <>
+          <Menu.Item value={SORT_LABELS[boardSort]} chevron onSelect={() => setMenuPane('sort')}>
+            Sort by
+          </Menu.Item>
+          {/* Where archived boards come back from; only once there are some. */}
+          {archivedBoards.length > 0 && (
+            <>
+              <Menu.Divider />
+              <Menu.Item icon={<Archive />} value={String(archivedBoards.length)} onSelect={() => setArchivedOpen(true)}>
+                Archived boards
+              </Menu.Item>
+            </>
+          )}
+        </>
       )}
 
       {menuPane === 'sort' && (
@@ -352,6 +390,10 @@ export default function Sidebar() {
     deletable,
     leavable,
     onSelect: handleSelectBoard,
+    onTogglePin: (id) => togglePin('board', id),
+    onArchive: archiveBoard,
+    projects: movableProjects,
+    onMoveToProject: setBoardProject,
     onUpdateIcon: updateBoardIcon,
     onDelete: (id, control) => {
       deleteFocusRef.current = nextFocusTarget(control, {
@@ -454,18 +496,18 @@ export default function Sidebar() {
                         active={selection?.kind === 'pin' && selection.id === pin.id}
                         onNavigate={closeMobileMenu}
                         onUnpin={(id) => togglePin('project', id)}
+                        onArchive={project.ownerId === user?.id ? archiveProject : undefined}
+                        onDelete={project.ownerId === user?.id ? setConfirmDeleteProjectId : undefined}
                       />
                     )
                   }
                   const board = allBoards[pin.id]
+                  // The same row and menu it has in its own section.
+                  const own = board.owner_id === user?.id
                   return (
                     <div key={`board:${pin.id}`} data-testid="pinned-row">
                       <SidebarBoardItem
-                        board={board}
-                        active={selection?.kind === 'board' && selection.id === board.id}
-                        pinned
-                        onSelect={handleSelectBoard}
-                        onUnpin={(id) => togglePin('board', id)}
+                        {...itemPropsFor(board, { editable: own, deletable: own, leavable: !own && !board.workspace_id })}
                       />
                     </div>
                   )
@@ -612,6 +654,31 @@ export default function Sidebar() {
               if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
             }}
             onCancel={() => { deleteFocusRef.current = null; setConfirmDeleteBoardId(null) }}
+          />
+        )}
+      </Presence>
+
+      <Presence value={confirmDeleteProjectId}>
+        {(targetId, shown) => (
+          <ConfirmModal
+            open={shown}
+            title={`Delete ${projects[targetId]?.name ?? 'project'}?`}
+            message="Its boards and threads stay; they just leave the project."
+            onConfirm={() => { deleteProject(targetId); setConfirmDeleteProjectId(null) }}
+            onCancel={() => setConfirmDeleteProjectId(null)}
+          />
+        )}
+      </Presence>
+
+      <Presence value={archivedOpen}>
+        {(_, shown) => (
+          <ArchivedBoardsDialog
+            open={shown}
+            boards={archivedBoards}
+            placeOf={(b) => (b.workspace_id ? workspaces[b.workspace_id]?.name || 'Workspace' : 'Boards')}
+            onClose={() => setArchivedOpen(false)}
+            onRestore={restoreBoard}
+            onDelete={deleteArchivedBoard}
           />
         )}
       </Presence>

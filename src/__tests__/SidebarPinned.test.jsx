@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import { useSettingsStore } from '../store/settingsStore'
@@ -81,11 +81,11 @@ describe('Sidebar Pinned section', () => {
     expect(document.activeElement).toBe(row)
   })
 
-  it('the unpin button inside the link does not navigate', () => {
+  it('the ⋯ inside the project link does not navigate', () => {
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')
     const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    screen.getByLabelText('Unpin Launch').dispatchEvent(click)
+    screen.getByRole('button', { name: 'More options for Launch' }).dispatchEvent(click)
     expect(click.defaultPrevented).toBe(true)
   })
 
@@ -119,10 +119,12 @@ describe('Sidebar Pinned section', () => {
     expect(screen.queryByRole('menuitem', { name: /Show/ })).toBeNull()
   })
 
-  it('unpinning a project row removes it', () => {
+  it('unpinning a project row from its menu removes it', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')
-    fireEvent.click(screen.getByLabelText('Unpin Launch'))
+    await userEvent.click(screen.getByRole('button', { name: 'More options for Launch' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Unpin/ }))
     expect(useSettingsStore.getState().pins).toEqual([])
   })
 })
@@ -170,8 +172,8 @@ describe('Sidebar board delete focus', () => {
     })
     useSettingsStore.setState({ boardSort: 'name' })
     renderAt('/chat')
-    screen.getByRole('button', { name: 'Delete board Alpha' }).focus()
-    await userEvent.keyboard('{Enter}')
+    await userEvent.click(screen.getByRole('button', { name: 'More options for Alpha' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Delete/ }))
     await userEvent.keyboard('{Enter}') // the dialog's Delete has focus
     await act(() => new Promise((r) => requestAnimationFrame(r)))
     expect(screen.queryByRole('button', { name: 'Alpha' })).toBeNull()
