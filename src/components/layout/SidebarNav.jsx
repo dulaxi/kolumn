@@ -1,7 +1,8 @@
 import { Link, NavLink } from 'react-router-dom'
 import { FolderSimple, MagnifyingGlass, Robot, Scroll, UsersThree } from '@phosphor-icons/react'
 import { useAgentStore } from '../../store/agentStore'
-import { needsYouTotal } from '../../store/agentSessions'
+import { useBoardStore } from '../../store/boardStore'
+import { needsYouTotal, visibleSessions } from '../../store/agentSessions'
 import WorkspaceDropdown from './WorkspaceDropdown'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
@@ -84,8 +85,11 @@ export default function SidebarNav({
   ) : null
 
   // Agents shows how many things are asking for you: cards flagged
-  // needs-you plus sessions waiting on an answer.
-  const needsYou = useAgentStore((s) => needsYouTotal(s.sessions))
+  // needs-you plus sessions waiting on an answer — over the sessions the
+  // Agents page shows, so every count has a row there to clear it.
+  const sessions = useAgentStore((s) => s.sessions)
+  const boards = useBoardStore((s) => s.boards)
+  const needsYou = needsYouTotal(visibleSessions(sessions, boards))
 
   return (
     <div className="flex flex-col gap-0.5">

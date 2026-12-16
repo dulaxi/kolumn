@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import SidebarNav from '../components/layout/SidebarNav'
 import { useAuthStore } from '../store/authStore'
 import { useAgentStore } from '../store/agentStore'
+import { useBoardStore } from '../store/boardStore'
 
 const renderNav = () =>
   render(
@@ -15,6 +16,12 @@ const renderNav = () =>
 beforeEach(() => {
   useAuthStore.setState({ user: { id: 'u1' }, profile: { tier: 'free' } })
   useAgentStore.setState({ sessions: {} })
+  useBoardStore.setState({
+    boards: {
+      ba: { id: 'ba', agent_session_id: 'a', archived_at: null },
+      bb: { id: 'bb', agent_session_id: 'b', archived_at: null },
+    },
+  })
 })
 
 describe('SidebarNav Agents row', () => {
@@ -36,5 +43,16 @@ describe('SidebarNav Agents row', () => {
     })
     renderNav()
     expect(screen.getByRole('link', { name: /^Agents\s*3$/ })).toBeTruthy()
+  })
+
+  it('counts only sessions the Agents page shows (one with no active board is left out)', () => {
+    useAgentStore.setState({
+      sessions: {
+        a: { id: 'a', status: 'working', needs_you_count: 2, waiting_for: null },
+        gone: { id: 'gone', status: 'working', needs_you_count: 0, waiting_for: 'Still there?' },
+      },
+    })
+    renderNav()
+    expect(screen.getByRole('link', { name: /^Agents\s*2$/ })).toBeTruthy()
   })
 })
