@@ -6,6 +6,7 @@ import { logError } from '../utils/logger'
 import { showToast } from '../utils/toast'
 import { useAuthStore } from './authStore'
 import { useBoardStore } from './boardStore'
+import { sessionState } from './agentSessions'
 import { onStoreEvent } from './storeEvents'
 
 // Agent sessions (written by the mcp edge function, read here) and the
@@ -18,6 +19,14 @@ const STALE_MS = 24 * 60 * 60 * 1000
 const KEY_COLUMNS = 'id, name, prefix, created_at, last_used_at, revoked_at'
 
 const byId = (rows) => Object.fromEntries((rows || []).map((r) => [r.id, r]))
+
+// Realtime bookkeeping for the one live sessions channel (wired once in
+// useAppData), as notificationStore's: a dropped channel re-subscribes after a
+// pause and refetches what it missed; teardown cancels a pending reconnect.
+const RECONNECT_MS = 3000
+let reconnectTimer = null
+let liveUserId = null
+let activeChannel = null
 
 export const useAgentStore = create((set, get) => {
   // Patch one session optimistically, write through, restore on failure.
@@ -37,6 +46,43 @@ export const useAgentStore = create((set, get) => {
     })
     showToast.error(failMessage)
     return false
+  }
+
+  function scheduleReconnect() {
+    if (reconnectTimer) return
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null
+      if (!liveUserId) return
+      openChannel(liveUserId)
+      get().fetchSessions()
+    }, RECONNECT_MS)
+  }
+
+  function openChannel(userId) {
+    if (activeChannel) supabase.removeChannel(activeChannel)
+    activeChannel = guardRealtimeSetup('agent sessions', () => supabase
+      .channel(`agent-sessions:${userId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'agent_sessions', filter: `user_id=eq.${userId}` },
+        (payload) => {
+          if (payload.eventType === 'DELETE') {
+            set((s) => {
+              const { [payload.old.id]: _gone, ...rest } = s.sessions
+              return { sessions: rest }
+            })
+            return
+          }
+          const row = payload.new
+          set((s) => ({ sessions: { ...s.sessions, [row.id]: row } }))
+        },
+      )
+      .subscribe((status, err) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          logError('Realtime agent sessions subscription error:', err)
+          scheduleReconnect()
+        }
+      }), null)
   }
 
   return {
@@ -73,29 +119,13 @@ export const useAgentStore = create((set, get) => {
     subscribe: () => {
       const userId = useAuthStore.getState().user?.id
       if (!userId) return () => {}
-      const channel = guardRealtimeSetup('agent sessions', () => supabase
-        .channel(`agent-sessions:${userId}`)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'agent_sessions', filter: `user_id=eq.${userId}` },
-          (payload) => {
-            if (payload.eventType === 'DELETE') {
-              set((s) => {
-                const { [payload.old.id]: _gone, ...rest } = s.sessions
-                return { sessions: rest }
-              })
-              return
-            }
-            const row = payload.new
-            set((s) => ({ sessions: { ...s.sessions, [row.id]: row } }))
-          },
-        )
-        .subscribe((status, err) => {
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            logError('Realtime agent sessions subscription error:', err)
-          }
-        }), null)
-      return () => { if (channel) supabase.removeChannel(channel) }
+      liveUserId = userId
+      openChannel(userId)
+      return () => {
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null }
+        liveUserId = null
+        if (activeChannel) { supabase.removeChannel(activeChannel); activeChannel = null }
+      }
     },
 
     // Resolves to the full key — shown once, never stored — or null.
@@ -136,11 +166,13 @@ export const useAgentStore = create((set, get) => {
       'Could not stop the session',
     ),
 
-    // An agent that died without saying so: a session still "working" with no
-    // write for 24 hours is stopped.
+    // An agent that died without saying so: a session that has read as quiet
+    // (working, nothing asked of the person) with no write for 24 hours is
+    // stopped. One waiting on the person keeps calling them. The write is
+    // fenced so an agent call or a question since the snapshot wins.
     stopStale: async (now = Date.now()) => {
       const ids = Object.values(get().sessions)
-        .filter((s) => s.status === 'working' && now - Date.parse(s.updated_at) > STALE_MS)
+        .filter((s) => sessionState(s, now) === 'quiet' && now - Date.parse(s.updated_at) > STALE_MS)
         .map((s) => s.id)
       if (!ids.length) return
       const prev = Object.fromEntries(ids.map((id) => [id, get().sessions[id]]))
@@ -155,6 +187,9 @@ export const useAgentStore = create((set, get) => {
         .update({ status: 'stopped', ended_at })
         .in('id', ids)
         .eq('status', 'working')
+        .lt('updated_at', new Date(now - STALE_MS).toISOString())
+        .is('waiting_for', null)
+        .eq('needs_you_count', 0)
       if (!error) return
       logError('Failed to stop stale agent sessions:', error)
       set((s) => {

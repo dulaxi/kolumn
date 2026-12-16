@@ -105,6 +105,33 @@ describe('stopStale', () => {
     expect(sessions.doneOld.status).toBe('done')
     expect(qb.in).toHaveBeenCalledWith('id', ['old'])
   })
+  test('never stops a session that is waiting on the person', async () => {
+    useAgentStore.setState({
+      sessions: {
+        asked: { id: 'asked', status: 'working', updated_at: ago(30), waiting_for: 'Which colour?', needs_you_count: 0 },
+        flagged: { id: 'flagged', status: 'working', updated_at: ago(30), waiting_for: null, needs_you_count: 2 },
+        quiet: { id: 'quiet', status: 'working', updated_at: ago(30), waiting_for: null, needs_you_count: 0 },
+      },
+    })
+    const qb = supabase._createQueryBuilder({ data: null, error: null })
+    supabase.from.mockReturnValue(qb)
+    await useAgentStore.getState().stopStale(NOW)
+    const { sessions } = useAgentStore.getState()
+    expect(sessions.asked.status).toBe('working')
+    expect(sessions.flagged.status).toBe('working')
+    expect(sessions.quiet.status).toBe('stopped')
+    expect(qb.in).toHaveBeenCalledWith('id', ['quiet'])
+  })
+  test('the server write is fenced: still working, still stale, not waiting', async () => {
+    useAgentStore.setState({ sessions: { old: { id: 'old', status: 'working', updated_at: ago(25) } } })
+    const qb = supabase._createQueryBuilder({ data: null, error: null })
+    supabase.from.mockReturnValue(qb)
+    await useAgentStore.getState().stopStale(NOW)
+    expect(qb.eq).toHaveBeenCalledWith('status', 'working')
+    expect(qb.lt).toHaveBeenCalledWith('updated_at', ago(24))
+    expect(qb.is).toHaveBeenCalledWith('waiting_for', null)
+    expect(qb.eq).toHaveBeenCalledWith('needs_you_count', 0)
+  })
   test('does not touch the DB when nothing is stale', async () => {
     useAgentStore.setState({ sessions: { a: { id: 'a', status: 'working', updated_at: ago(1) } } })
     await useAgentStore.getState().stopStale(NOW)
@@ -136,6 +163,51 @@ describe('subscribe', () => {
     expect(useAgentStore.getState().sessions.s1).toBeUndefined()
     off()
     expect(supabase.removeChannel).toHaveBeenCalledWith(channel)
+  })
+})
+
+describe('subscribe reconnect', () => {
+  test('a dropped channel re-subscribes after a pause and refetches sessions', async () => {
+    vi.useFakeTimers()
+    try {
+      const make = () => {
+        const ch = { on: vi.fn(() => ch), subscribe: vi.fn(() => ch) }
+        return ch
+      }
+      const first = make()
+      const second = make()
+      supabase.channel.mockReturnValueOnce(first).mockReturnValueOnce(second)
+      const qb = supabase._createQueryBuilder({ data: [{ id: 's9', status: 'done', updated_at: ago(1) }], error: null })
+      supabase.from.mockReturnValue(qb)
+      const off = useAgentStore.getState().subscribe()
+      const onStatus = first.subscribe.mock.calls[0][0]
+      onStatus('CHANNEL_ERROR', new Error('drop'))
+      onStatus('TIMED_OUT') // a second report in the pause doesn't double up
+      expect(supabase.channel).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(supabase.removeChannel).toHaveBeenCalledWith(first)
+      expect(supabase.channel).toHaveBeenCalledTimes(2)
+      expect(supabase.from).toHaveBeenCalledWith('agent_sessions')
+      expect(useAgentStore.getState().sessions.s9.status).toBe('done')
+      off()
+      expect(supabase.removeChannel).toHaveBeenCalledWith(second)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  test('no reconnect after teardown', async () => {
+    vi.useFakeTimers()
+    try {
+      const ch = { on: vi.fn(() => ch), subscribe: vi.fn(() => ch) }
+      supabase.channel.mockReturnValue(ch)
+      const off = useAgentStore.getState().subscribe()
+      ch.subscribe.mock.calls[0][0]('CHANNEL_ERROR')
+      off()
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(supabase.channel).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
