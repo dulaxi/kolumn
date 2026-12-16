@@ -142,7 +142,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | Class | Use |
 |---|---|
 | `font-[425]` | The heading face's weight: `font-heading` / `font-logo` titles, the hero and page-title roles, empty-state and marketing headings. Every marketing h1 (owner pick 2026-12-12, marketing pass: one h1 weight; FeaturePage's `font-[300]` and the `font-normal` h1s went) |
-| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar rows, chips; the Threads page's day headings (claude.ai's 435, 2026-12-13) |
+| `font-[450]` | Inter's UI weight: `Button` sm / md, header controls, menu items, sidebar page rows (the lists under section headings are `font-normal`, 2026-12-14), chips; the Threads page's day headings (claude.ai's 435, 2026-12-13) |
 | `font-[520]` | Section labels: sidebar section headings, `Menu.Label`. Also Projects section headings (Projects spec 2026-12-11): `SectionTitle` (`src/components/projects/SectionTitle.jsx`, 14px primary) on the Projects list, the project page and the board panel: a 28px `h-control` row, an optional control at the right, an optional 12px secondary note under it |
 | `font-semibold` | Settings-vocabulary section headings: the Settings panes, and full pages that use the vocabulary (Workspace, Upgrade) — 15px on a 20px line, one style (owner, 2026-12-13, audit DS12; the full pages were `font-[550]`) |
 
@@ -554,9 +554,10 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     board but the open one read as disabled. The open board is marked by
     its mauve fill and filled glyph. Note `DynamicIcon` reads `className`
     for size only — colour it from a wrapper.
-  - *Every workspace section has the Boards section's Sort and filter
-    menu* in its reserved slot; it is one shared setting (`boardSort` /
-    `boardShow`), so changing it in any heading reorders every section.
+  - *Every workspace section has the Boards section's Sort menu* in its
+    reserved slot; it is one shared setting (`boardSort`), so changing it
+    in any heading reorders every section. (Its "Show: Pinned only" filter
+    went 2026-12-15 with pinned boards leaving their sections.)
   - *Home placement is claude.ai's, not centred* (measured 2026-12-09 at
     14 window sizes; greeting lands on Claude's pixel at all of them).
     ≥768px wide: greeting top = `max(28vh + 9px, min(192px, 100vh − 272px))
@@ -600,7 +601,9 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     Klay, title, line and "New workspace" lead, and below them Claude's
     Projects grid — two columns of 64px cards, `--fill-secondary`, 12px
     radius, a 32px icon well holding the coloured Cube, 14px / 450 name,
-    13px board count. The card hovers one step darker
+    13px board count. **One workspace is one card**, a grid column wide
+    and centred under the hero; two or more fill the two columns (owner,
+    2026-12-14). The card hovers one step darker
     (`--fill-secondary-hover`, the secondary-fill rule) and the well is
     `--surface-raised` (owner, 2026-12-13, audit DS22; it hovered lighter).
     "New workspace" is `Button size="sm"` with a 20px plus, built like
@@ -726,12 +729,52 @@ Anything else is drift.
     `--surface-raised`). The workspace switcher's list is `Menu`: 28px rows,
     the chosen workspace marked by its blue tick, arrow keys (audit DB8).
   - Sidebar rows 32px, 14px **w450**, padded 0 4 0 8 (claude.ai's; pick
-    29, 2026-12-10, was 6 / 8); section headings 12px **w520 on a 20px
+    29, 2026-12-10, was 6 / 8). **Hierarchy (owner, 2026-12-14, claude.ai
+    measured):** the page rows (Search … Builder) keep w450 and sit **2px
+    apart** (`gap-0.5`, was 1px); the list rows
+    under the section headings — pinned projects and boards — are **w400**
+    (`SIDEBAR_LIST_ROW`, claude.ai's lists), so pages read first; the lists
+    keep 1px gaps and their icons (2026-12-09 rule). Each section starts
+    **20px** below what is above it (8px padding + the heading's 12px; was
+    28px). The workspace switcher stays as it is, the last row of the page
+    block (owner: "never a problem"); its trigger has always drawn at w400. Section headings 12px **w520 on a 20px
     line in `--text-section-label` (60% ink)** with 12px above (pick 28,
     2026-12-10; were w550 muted on 16px), indented 10px, **28px tall** (claude.ai, measured 2026-12-08;
     no hover fill — the owner's call, unlike claude.ai); their + and sort buttons and the row trash are
     `SIDEBAR_ICON_BTN` (24px). Selected stays `--color-mauve-cream` (identity, not
     structure).
+  - **An empty sidebar section says so** (owner, 2026-12-14; claude.ai's
+    empty section, measured): "Nothing here yet" (`SidebarEmptyLine`) under
+    the Boards or a workspace heading, 12px (`text-caption`) w450 in
+    `--text-secondary` (the heading's grey), on a 32px row at the heading's
+    10px indent, 4px lower than a list row (claude.ai's taller heading).
+    When the section has boards but every one is pinned it reads "All
+    pinned" (the same for Shared with me). Not a button: the heading's +
+    already makes a board.
+  - **Every sidebar row has one trailing control, a ⋯ menu** (owner,
+    2026-12-15; claude.ai's sidebar row, measured: 24px button 4px in from
+    the row edge, hidden until the row is hovered, kept while open; menu
+    bottom-end, 28px rows). `SidebarRowMenu`: `SIDEBAR_ICON_BTN` +
+    `HOVER_REVEAL` (always shown on touch), `DotsThree` 20. Rows, by what
+    the row can do, in the owner's order: Move to project › (owner),
+    Pin/Unpin, Rename, Delete (owner) or Leave board (shared), divider,
+    Archive (owner) last. Pinned projects: Unpin, Delete, divider, Archive. It replaced the bare pin,
+    trash and leave icons; a pinned row no longer shows a pin at rest.
+    Icons on the rows (Kolumn's menus have them; claude.ai's sidebar menu
+    doesn't). Archive at the bottom is the owner's call (2026-12-15) and
+    the one exception to "destructive last"; the board's own ⋮ menu keeps
+    the app order.
+  - **Archived boards** (owner, 2026-12-15): `boards.archived_at`. An
+    archived board leaves every list, search and Pinned, and comes back
+    from "Archived boards" (count) under a board section's menu, a dialog
+    built like Archived tasks (`ArchivedBoardsDialog`: Restore + delete
+    permanently on hover). Archiving says "Board archived" with Undo. The
+    board's own ⋮ menu has "Archive board" too.
+  - **A pinned board shows only under Pinned** (owner, 2026-12-15;
+    claude.ai: a starred chat leaves Recents). It leaves Boards, its
+    workspace and Shared with me (`arrangeBoards` drops it); unpinning puts
+    it back in its section's sort order.
+    (Its menu is the one it has in its own section.)
   - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
   - The sidebar's **Get started** card is a flat `Card surface` (no shadow:
@@ -844,6 +887,10 @@ Anything else is drift.
   - **A mark beside text is that text's size.** The Home greeting's sparkle
     is `1em` with a `0.3em` gap; the chat typing mark is 14 beside 14px text.
   - **Sidebar rows: 20px icon, 8px gap, label** (claude.ai's x16 / x44).
+  - **Every collapsed-rail row is the same box:** full rail width, 32px,
+    its 20px icon on one column. The workspace switcher's `Menu` is a
+    `flex-col` so its Tooltip anchor stretches like the nav rows' (it
+    shrank to 36px, icon 1.5px off; owner, 2026-12-14).
   - **Chrome icons come in two sizes, one weight (regular):** 20 in buttons
     (sidebar toggle, bell, header actions), 16 for small in-row affordances
     (section +, chevrons, pin, trash, leave); menu items and the settings

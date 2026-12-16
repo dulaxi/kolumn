@@ -8,7 +8,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useIsDesktop, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useBoardSharingStore } from '../../store/boardSharingStore'
 import { useWorkspacesStore } from '../../store/workspacesStore'
-import { Plus, SlidersHorizontal, CaretLeft, X } from '@phosphor-icons/react'
+import { Plus, SlidersHorizontal, CaretLeft, X, Archive } from '@phosphor-icons/react'
 import ConfirmModal from '../board/ConfirmModal'
 import SidebarNav from './SidebarNav'
 import InlineErrorBoundary from '../InlineErrorBoundary'
@@ -33,6 +33,8 @@ const SECTION_ICON_BTN = SIDEBAR_ICON_BTN
 import Menu from '../ui/Menu'
 import FilterPill from '../ui/FilterPill'
 import { arrangeBoards } from './boardListOrder'
+import SidebarEmptyLine from './SidebarEmptyLine'
+import ArchivedBoardsDialog from './ArchivedBoardsDialog'
 import { nextFocusTarget } from '../../utils/focusAfterRemove'
 import { ICON_BTN, SIDEBAR_ICON_BTN, ROW_OPEN_RING } from '../../constants/buttonStyles'
 import Presence from '../ui/presence'
@@ -194,11 +196,19 @@ export default function Sidebar() {
 
   const user = useAuthStore((s) => s.user)
   const allBoards = useBoardStore((s) => s.boards)
+  // Until boards arrive every section is empty; don't call it "Nothing here yet".
+  const boardsLoading = useBoardStore((s) => s.loading)
   const activeBoardId = useBoardStore((s) => s.activeBoardId)
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
   const deleteBoard = useBoardStore((s) => s.deleteBoard)
   const renameBoard = useBoardStore((s) => s.renameBoard)
   const updateBoardIcon = useBoardStore((s) => s.updateBoardIcon)
+  const archiveBoard = useBoardStore((s) => s.archiveBoard)
+  const restoreBoard = useBoardStore((s) => s.restoreBoard)
+  const deleteArchivedBoard = useBoardStore((s) => s.deleteArchivedBoard)
+  const setBoardProject = useBoardStore((s) => s.setBoardProject)
+  const archivedBoardMap = useBoardStore((s) => s.archivedBoards)
+  const [archivedOpen, setArchivedOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -213,6 +223,7 @@ export default function Sidebar() {
   // the delete click, used on confirm.
   const deleteFocusRef = useRef(null)
   const [confirmLeaveBoardId, setConfirmLeaveBoardId] = useState(null)
+  const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState(null)
 
   // "Boards" section = personal boards only (owned by me, not tied to a workspace).
   // Workspace boards live under the Spaces section below.
@@ -228,7 +239,7 @@ export default function Sidebar() {
   const toggleBoardsCollapsed = useSettingsStore((s) => s.toggleBoardsCollapsed)
   const sharedBoardsCollapsed = useSettingsStore((s) => s.sharedBoardsCollapsed)
   const toggleSharedBoardsCollapsed = useSettingsStore((s) => s.toggleSharedBoardsCollapsed)
-  // Pinned boards sort to the top of their own section — see boardListOrder.js
+  // A pinned board shows only in the Pinned section — see boardListOrder.js
   // for the rules. Pins live in settingsStore and are local: a pin is
   // per-device and does not follow you to another browser. That is the trade
   // for needing no schema change. Select the stable array, derive ids below.
@@ -237,21 +248,45 @@ export default function Sidebar() {
 
   const togglePin = useSettingsStore((s) => s.togglePin)
   const projects = useProjectsStore((s) => s.projects)
+  const archiveProject = useProjectsStore((s) => s.archiveProject)
+  const deleteProject = useProjectsStore((s) => s.deleteProject)
+  // "Move to project" offers the projects you own and haven't archived, as
+  // the board's own ⋮ menu does (BoardSelector).
+  const movableProjects = useMemo(
+    () => Object.values(projects)
+      .filter((p) => user && p.ownerId === user.id && !p.archivedAt)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [projects, user],
+  )
+  // The Archived boards dialog lists only boards you own: only the owner can
+  // restore or delete one.
+  const archivedBoards = useMemo(
+    () => Object.values(archivedBoardMap || {})
+      .filter((b) => b.owner_id === user?.id)
+      .sort((a, b) => (b.archived_at || '').localeCompare(a.archived_at || '')),
+    [archivedBoardMap, user?.id],
+  )
   const [pinnedCollapsed, setPinnedCollapsed] = useState(false)
   const shownPins = useMemo(() => visiblePins(pins, { projects, boards: allBoards }), [pins, projects, allBoards])
   const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins: shownPins })
 
   const boardSort = useSettingsStore((s) => s.boardSort)
-  const boardShow = useSettingsStore((s) => s.boardShow)
   const setBoardSort = useSettingsStore((s) => s.setBoardSort)
-  const setBoardShow = useSettingsStore((s) => s.setBoardShow)
 
+  // Before pinned boards leave it: an empty list with boards here means
+  // they are all pinned, not that the section has none.
+  const personalAll = useMemo(
+    () => Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
+    [allBoards, user?.id],
+  )
   const personalBoards = useMemo(
-    () => arrangeBoards(
-      Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
-      { sort: boardSort, show: boardShow, pinned: pinnedIds },
-    ),
-    [allBoards, user?.id, boardSort, boardShow, pinnedIds],
+    () => arrangeBoards(personalAll, { sort: boardSort, pinned: pinnedIds }),
+    [personalAll, boardSort, pinnedIds],
+  )
+  // The sharing store fetches its own copy, so leave out archived ones here.
+  const sharedUnpinned = useMemo(
+    () => sharedBoards.filter((b) => !pinnedIds.includes(b.id) && !b.archived_at && !archivedBoardMap?.[b.id]),
+    [sharedBoards, pinnedIds, archivedBoardMap],
   )
 
   // Two levels, like the reference: the top panel is a list of settings
@@ -262,20 +297,19 @@ export default function Sidebar() {
   const [menuPane, setMenuPane] = useState(null)
 
   const SORT_LABELS = { name: 'Name', created: 'Recently created' }
-  const SHOW_LABELS = { all: 'All boards', pinned: 'Pinned only' }
 
-  // One sort/show setting for every section (owner's call 2026-12-09): each
+  // One sort setting for every section (owner's call 2026-12-09): each
   // workspace heading gets the same menu as Boards, and changing it in any
   // heading reorders them all. Only the tooltip names the section.
   const boardListMenu = (sectionName = 'boards') => (
     <FilterPill
-      triggerClassName={`${SECTION_ICON_BTN}${boardSort !== 'name' || boardShow !== 'all' ? ' text-[var(--text-primary)]' : ''}`}
+      triggerClassName={`${SECTION_ICON_BTN}${boardSort !== 'name' ? ' text-[var(--text-primary)]' : ''}`}
       // portal, like the board's ⋮: the sidebar nav is overflow-y-auto and
       // would otherwise clip this panel at its right edge.
       portal
       icon={<SlidersHorizontal size={16} />}
-      tooltip={`Sort and filter ${sectionName}`}
-      active={boardSort !== 'name' || boardShow !== 'all'}
+      tooltip={`Sort ${sectionName}`}
+      active={boardSort !== 'name'}
       // Reset to the top level on close, or reopening lands mid-drill.
       onOpenChange={(open) => { if (!open) setMenuPane(null) }}
     >
@@ -284,9 +318,15 @@ export default function Sidebar() {
           <Menu.Item value={SORT_LABELS[boardSort]} chevron onSelect={() => setMenuPane('sort')}>
             Sort by
           </Menu.Item>
-          <Menu.Item value={SHOW_LABELS[boardShow]} chevron onSelect={() => setMenuPane('show')}>
-            Show
-          </Menu.Item>
+          {/* Where archived boards come back from; only once there are some. */}
+          {archivedBoards.length > 0 && (
+            <>
+              <Menu.Divider />
+              <Menu.Item icon={<Archive />} value={String(archivedBoards.length)} onSelect={() => setArchivedOpen(true)}>
+                Archived boards
+              </Menu.Item>
+            </>
+          )}
         </>
       )}
 
@@ -301,24 +341,6 @@ export default function Sidebar() {
               key={value}
               selected={boardSort === value}
               onSelect={() => { setBoardSort(value); setMenuPane(null) }}
-            >
-              {label}
-            </Menu.Item>
-          ))}
-        </>
-      )}
-
-      {menuPane === 'show' && (
-        <>
-          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
-            Show
-          </Menu.Item>
-          <Menu.Divider />
-          {Object.entries(SHOW_LABELS).map(([value, label]) => (
-            <Menu.Item
-              key={value}
-              selected={boardShow === value}
-              onSelect={() => { setBoardShow(value); setMenuPane(null) }}
             >
               {label}
             </Menu.Item>
@@ -368,6 +390,10 @@ export default function Sidebar() {
     deletable,
     leavable,
     onSelect: handleSelectBoard,
+    onTogglePin: (id) => togglePin('board', id),
+    onArchive: archiveBoard,
+    projects: movableProjects,
+    onMoveToProject: setBoardProject,
     onUpdateIcon: updateBoardIcon,
     onDelete: (id, control) => {
       deleteFocusRef.current = nextFocusTarget(control, {
@@ -457,7 +483,7 @@ export default function Sidebar() {
           {/* ── Pinned section ── projects and boards in pin order; no plus or
               menu, and gone with the sidebar's other lists when collapsed. */}
           {!showCollapsed && shownPins.length > 0 && (
-            <div className="flex flex-col pt-4">
+            <div className="flex flex-col pt-2">
               <SectionHeader label="Pinned" collapsed={pinnedCollapsed} onToggle={() => setPinnedCollapsed((c) => !c)} />
               <div className={`flex flex-col gap-px ${pinnedCollapsed ? 'hidden' : ''}`}>
                 {shownPins.map((pin) => {
@@ -470,18 +496,18 @@ export default function Sidebar() {
                         active={selection?.kind === 'pin' && selection.id === pin.id}
                         onNavigate={closeMobileMenu}
                         onUnpin={(id) => togglePin('project', id)}
+                        onArchive={project.ownerId === user?.id ? archiveProject : undefined}
+                        onDelete={project.ownerId === user?.id ? setConfirmDeleteProjectId : undefined}
                       />
                     )
                   }
                   const board = allBoards[pin.id]
+                  // The same row and menu it has in its own section.
+                  const own = board.owner_id === user?.id
                   return (
                     <div key={`board:${pin.id}`} data-testid="pinned-row">
                       <SidebarBoardItem
-                        board={board}
-                        active={selection?.kind === 'board' && selection.id === board.id}
-                        pinned
-                        onSelect={handleSelectBoard}
-                        onUnpin={(id) => togglePin('board', id)}
+                        {...itemPropsFor(board, { editable: own, deletable: own, leavable: !own && !board.workspace_id })}
                       />
                     </div>
                   )
@@ -492,7 +518,7 @@ export default function Sidebar() {
 
           {/* ── Boards section ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showPersonalBoards && (
-            <div className="flex flex-col pt-4">
+            <div className="flex flex-col pt-2">
               <SectionHeader
                 label="Boards"
                 menu={boardListMenu()}
@@ -505,20 +531,19 @@ export default function Sidebar() {
                 {personalBoards.map((board) => (
                   <SidebarBoardItem key={board.id} {...itemPropsFor(board, { editable: true, deletable: true })} />
                 ))}
+                {!boardsLoading && personalBoards.length === 0 && <SidebarEmptyLine allPinned={personalAll.length > 0} />}
               </div>
             </div>
           )}
 
           {/* ── Workspaces: each workspace name is its own small subheading ── */}
           {!showCollapsed && workspaceList.map((ws) => {
-            const wsBoards = arrangeBoards(
-              Object.values(allBoards).filter((b) => b.workspace_id === ws.id),
-              { sort: boardSort, show: boardShow, pinned: pinnedIds },
-            )
+            const wsAll = Object.values(allBoards).filter((b) => b.workspace_id === ws.id)
+            const wsBoards = arrangeBoards(wsAll, { sort: boardSort, pinned: pinnedIds })
             const isCollapsed = !!collapsedSpaces[ws.id]
             return (
               <div key={ws.id}>
-                <div className="flex flex-col pt-4">
+                <div className="flex flex-col pt-2">
                   <SectionHeader
                     label={ws.name}
                     collapsed={isCollapsed}
@@ -538,6 +563,7 @@ export default function Sidebar() {
                       />
                     )
                   })}
+                  {!boardsLoading && wsBoards.length === 0 && <SidebarEmptyLine allPinned={wsAll.length > 0} />}
                 </div>
               </div>
             )
@@ -545,16 +571,17 @@ export default function Sidebar() {
 
           {/* ── Shared with me ── (hidden when filtering to a specific workspace) */}
           {!showCollapsed && showSharedBoards && sharedBoards.length > 0 && (
-            <div className="flex flex-col pt-4">
+            <div className="flex flex-col pt-2">
               <SectionHeader
                 label="Shared with me"
                 collapsed={sharedBoardsCollapsed}
                 onToggle={toggleSharedBoardsCollapsed}
               />
               <div className={`flex flex-col gap-px ${sharedBoardsCollapsed ? 'hidden' : ''}`}>
-                {sharedBoards.map((board) => (
+                {sharedUnpinned.map((board) => (
                   <SidebarBoardItem key={board.id} {...itemPropsFor(board, { editable: false, deletable: false, leavable: true })} />
                 ))}
+                {sharedUnpinned.length === 0 && <SidebarEmptyLine allPinned />}
               </div>
             </div>
           )}
@@ -627,6 +654,31 @@ export default function Sidebar() {
               if (target) requestAnimationFrame(() => { if (target.isConnected) target.focus() })
             }}
             onCancel={() => { deleteFocusRef.current = null; setConfirmDeleteBoardId(null) }}
+          />
+        )}
+      </Presence>
+
+      <Presence value={confirmDeleteProjectId}>
+        {(targetId, shown) => (
+          <ConfirmModal
+            open={shown}
+            title={`Delete ${projects[targetId]?.name ?? 'project'}?`}
+            message="Its boards and threads stay; they just leave the project."
+            onConfirm={() => { deleteProject(targetId); setConfirmDeleteProjectId(null) }}
+            onCancel={() => setConfirmDeleteProjectId(null)}
+          />
+        )}
+      </Presence>
+
+      <Presence value={archivedOpen}>
+        {(_, shown) => (
+          <ArchivedBoardsDialog
+            open={shown}
+            boards={archivedBoards}
+            placeOf={(b) => (b.workspace_id ? workspaces[b.workspace_id]?.name || 'Workspace' : 'Boards')}
+            onClose={() => setArchivedOpen(false)}
+            onRestore={restoreBoard}
+            onDelete={deleteArchivedBoard}
           />
         )}
       </Presence>

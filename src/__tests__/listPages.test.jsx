@@ -68,6 +68,16 @@ describe('Workspaces page', () => {
     expect(screen.getByRole('button', { name: 'New workspace' })).toBeInTheDocument()
   })
 
+  test('with one workspace: one card, centred at a grid column\'s width (owner, 2026-12-14)', () => {
+    useWorkspacesStore.setState({ workspaces: { w1: { id: 'w1', name: 'Northstar' } } })
+    inRouter(<WorkspacePage />)
+    const list = screen.getByText('Northstar').closest('ul')
+    expect(list.className).not.toContain('sm:grid-cols-2')
+    expect(list.className).toContain('sm:w-[calc(50%-6px)]')
+    // The column it sits in centres its children, so the card centres.
+    expect(list.parentElement.className).toContain('items-center')
+  })
+
   test('with none: Klay, the create button and no grid', () => {
     useWorkspacesStore.setState({ workspaces: {} })
     inRouter(<WorkspacePage />)
@@ -75,5 +85,18 @@ describe('Workspaces page', () => {
     expect(screen.getByText('Your workspaces')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New workspace' })).toBeInTheDocument()
     expect(screen.queryByRole('list')).toBeNull()
+  })
+})
+
+// The collapsed rail: every row's Tooltip anchor is an inline-flex span that
+// only stretches to the row's width as a flex item. The workspace switcher's
+// sits inside its Menu, so the Menu must be a column too, or the row shrinks
+// to its icon (36px, icon 1.5px off the column; owner, 2026-12-14).
+describe('collapsed sidebar rail', () => {
+  test("the workspace switcher's Menu is a flex column, like SidebarNav's", async () => {
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const s = readFileSync(resolve(__dirname, '../components/layout/WorkspaceDropdown.jsx'), 'utf8')
+    expect(s).toMatch(/panel=\{panel\}[\s\S]*?className="flex w-full flex-col"\s*>/)
   })
 })

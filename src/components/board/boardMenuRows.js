@@ -61,6 +61,8 @@ export function boardMenuRows({
     // A submenu, not an action: BoardSelector fills it with your projects.
     // Owner-only because the DB only lets the owner set boards.project_id.
     { key: 'project', label: 'Move to project', sub: true },
+    // Reversible, so above the divider; the sidebar's ⋯ menu has it too.
+    { key: 'archive', label: 'Archive board' },
     { key: 'divider-danger', divider: true },
     { key: 'delete', label: 'Delete board', destructive: true },
   ]

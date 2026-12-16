@@ -12,6 +12,10 @@ const boardCreateLimiter = createRateLimiter(5, 30000)   // 5 boards per 30s
 
 export const createBoardsSlice = (set, get) => ({
   boards: {},
+  // Archived boards (owner, 2026-12-15) live apart from `boards`, so every
+  // list, search and cross-board view leaves them out with no filter of its
+  // own. Their columns and cards aren't loaded; restoreBoard brings them back.
+  archivedBoards: {},
   activeBoardId: null,
   loading: true,
   error: null,
@@ -55,10 +59,14 @@ export const createBoardsSlice = (set, get) => ({
       if (fetchError) showToast.error('Some boards failed to load — try refreshing')
 
       const boardMap = {}
-      ;(boardsRes.data || []).forEach((b) => { boardMap[b.id] = b })
+      const archivedMap = {}
+      ;(boardsRes.data || []).forEach((b) => {
+        if (b.archived_at) archivedMap[b.id] = b
+        else boardMap[b.id] = b
+      })
 
       const columnMap = {}
-      ;(columnsRes.data || []).forEach((c) => { columnMap[c.id] = c })
+      ;(columnsRes.data || []).forEach((c) => { if (boardMap[c.board_id]) columnMap[c.id] = c })
 
       const labelMap = {}
       ;(labelsRes.data || []).forEach((l) => { labelMap[l.id] = l })
@@ -68,7 +76,7 @@ export const createBoardsSlice = (set, get) => ({
       // Other boards' cards load lazily on navigation (setActiveBoard →
       // fetchBoardCards) or in bulk via ensureAllCardsLoaded() for the
       // all-tasks / search / reminder surfaces.
-      const firstBoardId = boardsRes.data?.length ? boardsRes.data[0].id : null
+      const firstBoardId = Object.keys(boardMap)[0] || null
       const current = get().activeBoardId
       const saved = localStorage.getItem(ACTIVE_BOARD_KEY)
       // '__all__' (All boards) is a valid current pick too, or a refetch there
@@ -90,7 +98,8 @@ export const createBoardsSlice = (set, get) => ({
       if (loadAll) {
         const cardsRes = await supabase.from('cards').select('*').eq('archived', false).order('position')
         if (cardsRes.error) logError('Failed to fetch cards:', cardsRes.error)
-        cardsData = cardsRes.data || []
+        // An archived board's cards stay out, like its columns.
+        cardsData = (cardsRes.data || []).filter((c) => boardMap[c.board_id])
         Object.keys(boardMap).forEach((id) => loaded.add(id))
       } else if (scopedBoardId) {
         const cardsRes = await supabase.from('cards').select('*').eq('board_id', scopedBoardId).eq('archived', false).order('position')
@@ -136,6 +145,7 @@ export const createBoardsSlice = (set, get) => ({
 
       set({
         boards: boardMap,
+        archivedBoards: archivedMap,
         columns: columnMap,
         cards: cardMap,
         labels: labelMap,
@@ -529,6 +539,121 @@ export const createBoardsSlice = (set, get) => ({
       })
       reactivate(activeBefore)
       showToast.restore('Board restored')
+    }
+  },
+
+  // ============================================================
+  // ARCHIVE (owner, 2026-12-15) — owner-only in the DB, like every board update
+  // ============================================================
+  archiveBoard: async (boardId) => {
+    const state = get()
+    const prevBoard = state.boards[boardId]
+    if (!prevBoard) return false
+    const prevColumns = Object.values(state.columns).filter((c) => c.board_id === boardId)
+    const prevCards = Object.values(state.cards).filter((c) => c.board_id === boardId)
+    const wasLoaded = state._loadedBoardCards?.has(boardId)
+    const wasActive = state.activeBoardId === boardId
+    const archived_at = new Date().toISOString()
+
+    set((s) => {
+      const { [boardId]: _, ...boards } = s.boards
+      const columns = {}
+      const cards = {}
+      Object.values(s.columns).forEach((c) => { if (c.board_id !== boardId) columns[c.id] = c })
+      Object.values(s.cards).forEach((c) => { if (c.board_id !== boardId) cards[c.id] = c })
+      const loaded = new Set(s._loadedBoardCards || [])
+      loaded.delete(boardId)
+      return {
+        boards,
+        archivedBoards: { ...s.archivedBoards, [boardId]: { ...prevBoard, archived_at } },
+        columns,
+        cards,
+        _loadedBoardCards: loaded,
+      }
+    })
+    if (wasActive) get().setActiveBoard(Object.keys(get().boards)[0] || null)
+
+    const { error } = await supabase.from('boards').update({ archived_at }).eq('id', boardId)
+    if (error) {
+      logError('Failed to archive board:', error)
+      set((s) => {
+        const { [boardId]: _, ...archivedBoards } = s.archivedBoards
+        const columns = { ...s.columns }
+        const cards = { ...s.cards }
+        prevColumns.forEach((c) => { columns[c.id] = c })
+        prevCards.forEach((c) => { cards[c.id] = c })
+        const loaded = new Set(s._loadedBoardCards || [])
+        if (wasLoaded) loaded.add(boardId)
+        return { boards: { ...s.boards, [boardId]: prevBoard }, archivedBoards, columns, cards, _loadedBoardCards: loaded }
+      })
+      if (wasActive) get().setActiveBoard(boardId)
+      showToast.error('Failed to archive board')
+      return false
+    }
+    showToast.undoable('Board archived', () => get().restoreBoard(boardId))
+    return true
+  },
+
+  // Not optimistic: the board comes back together with its columns, so it
+  // never opens empty. Its cards load when it's opened (or by the next
+  // cross-board view, hence _allCardsLoaded: false).
+  restoreBoard: async (boardId) => {
+    const prev = get().archivedBoards[boardId]
+    if (!prev) return false
+    const [updateRes, columnsRes] = await Promise.all([
+      supabase.from('boards').update({ archived_at: null }).eq('id', boardId),
+      supabase.from('columns').select('*').eq('board_id', boardId).order('position'),
+    ])
+    if (updateRes.error) {
+      logError('Failed to restore board:', updateRes.error)
+      showToast.error('Failed to restore board')
+      return false
+    }
+    if (columnsRes.error) logError('Failed to load restored board columns:', columnsRes.error)
+    set((s) => {
+      const { [boardId]: _, ...archivedBoards } = s.archivedBoards
+      const columns = { ...s.columns }
+      ;(columnsRes.data || []).forEach((c) => { columns[c.id] = c })
+      return {
+        archivedBoards,
+        boards: { ...s.boards, [boardId]: { ...prev, archived_at: null } },
+        columns,
+        _allCardsLoaded: false,
+      }
+    })
+    return true
+  },
+
+  // Delete from the Archived boards dialog: the same undo window as deleteBoard.
+  deleteArchivedBoard: async (boardId) => {
+    const prev = get().archivedBoards[boardId]
+    if (!prev) return
+    const putBack = () => set((s) => ({ archivedBoards: { ...s.archivedBoards, [boardId]: prev } }))
+    set((s) => {
+      const { [boardId]: _, ...archivedBoards } = s.archivedBoards
+      return { archivedBoards }
+    })
+    _pendingDeletes.add(boardId)
+    let shouldDelete
+    let deleteError = null
+    try {
+      shouldDelete = await undoableDelete('Board deleted — undo?')
+      if (shouldDelete) {
+        const { error } = await supabase.from('boards').delete().eq('id', boardId)
+        deleteError = error
+      }
+    } finally {
+      _pendingDeletes.delete(boardId)
+    }
+    if (!shouldDelete) {
+      putBack()
+      showToast.restore('Board restored')
+    } else if (deleteError) {
+      logError('Failed to delete archived board:', deleteError)
+      putBack()
+      showToast.error('Failed to delete board — it was kept')
+    } else {
+      emitStoreEvent('board:deleted', { boardId })
     }
   },
 

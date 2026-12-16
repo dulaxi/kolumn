@@ -9,6 +9,7 @@ import Tooltip from '../components/ui/Tooltip'
 import EmptyState from '../components/ui/EmptyState'
 import { ROW_ICON_BTN } from '../constants/buttonStyles'
 import { resolveWorkspaceColor } from '../constants/colors'
+import { cn } from '../utils/cn'
 
 /**
  * WorkspacePage — routes between two views:
@@ -118,7 +119,14 @@ export default function WorkspacePage() {
           />
 
           {workspaceList.length > 0 && (
-            <ul className="grid w-full grid-cols-1 sm:grid-cols-2 gap-3">
+            <ul
+              className={cn(
+                'grid w-full grid-cols-1 gap-3',
+                // One workspace is one card, centred under the hero at a
+                // grid column's width; two or more fill two columns.
+                workspaceList.length === 1 ? 'sm:w-[calc(50%-6px)]' : 'sm:grid-cols-2',
+              )}
+            >
               {workspaceList.map((ws) => {
                 const n = boardCount(ws.id)
                 return (

@@ -84,12 +84,16 @@ export const SIDEBAR_ICON_BTN =
   'relative flex items-center justify-center size-control-xs shrink-0 rounded-md cursor-pointer transition-colors duration-[var(--dur-hover)] ease-hover ' +
   'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)]'
 
-// One sidebar row (nav links, pinned projects, boards): 32px, 8px radius,
+// One sidebar page row (nav links, the workspace switcher): 32px, 8px radius,
 // 14px / 450, hover on --dur-hover. `touch-row` grows it to 44px / 15px on a
 // phone with a finger (index.css). Pair with SIDEBAR_ROW_ACTIVE or
 // SIDEBAR_ROW_REST; selected is mauve-cream, never a hover colour.
 export const SIDEBAR_ROW =
   'touch-row flex w-full items-center h-8 rounded-lg text-body font-[450] transition-colors duration-[var(--dur-hover)] ease-hover overflow-hidden'
+// The same row for the lists under the section headings (pinned projects,
+// boards): 400, a step below the page rows so pages read first (claude.ai's
+// lists; owner, 2026-12-14).
+export const SIDEBAR_LIST_ROW = SIDEBAR_ROW.replace('font-[450]', 'font-normal')
 export const SIDEBAR_ROW_ACTIVE = 'bg-[var(--color-mauve-cream)] text-[var(--text-primary)]'
 export const SIDEBAR_ROW_REST =
   'text-[var(--text-primary)] hover:bg-[var(--fill-ghost-hover)] active:bg-[var(--fill-ghost-hover)]'

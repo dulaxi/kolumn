@@ -24,6 +24,9 @@ import { applyMotion } from '../utils/motion'
 // v4 → v5: the composer's scope ('board' | 'selected' | 'all') and mode
 // ('auto' | 'ask') pickers, defaulting to 'board' and 'auto'.
 //
+// v5 → v6: boardShow ('all' | 'pinned') is dropped. A pinned board now
+// lives only in the Pinned section, so "Pinned only" could show nothing.
+//
 // Migrations are cumulative — zustand runs this once with whatever version
 // was stored, so both branches must stay here, not be replaced.
 export function migrateSettingsState(persistedState, version) {
@@ -48,6 +51,10 @@ export function migrateSettingsState(persistedState, version) {
   if (version !== undefined && version < 5 && state) {
     state = { composerScope: 'board', composerMode: 'auto', ...state }
   }
+  if (state && 'boardShow' in state) {
+    const { boardShow: _show, ...rest } = state
+    state = rest
+  }
   return state
 }
 
@@ -70,7 +77,6 @@ export const useSettingsStore = create(
       mobileMenuOpen: false,
       pins: [], // [{ kind: 'project' | 'board', id }], ordered by when pinned
       boardSort: 'name',   // 'name' | 'created'
-      boardShow: 'all',    // 'all' | 'pinned'
       collapsedSpaces: {}, // { [workspaceId]: true } — persists workspace collapse state
       boardsCollapsed: false,
       sharedBoardsCollapsed: false,
@@ -161,11 +167,10 @@ export const useSettingsStore = create(
       // data. 'created' reads the created_at the boards query already selects;
       // nothing here needs a schema change.
       setBoardSort: (boardSort) => set({ boardSort }),
-      setBoardShow: (boardShow) => set({ boardShow }),
     }),
     {
       name: 'kolumn-settings',
-      version: 5,
+      version: 6,
       migrate: migrateSettingsState,
       partialize: persistedSettings,
     }

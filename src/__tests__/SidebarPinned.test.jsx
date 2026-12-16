@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import { useSettingsStore } from '../store/settingsStore'
@@ -81,18 +81,50 @@ describe('Sidebar Pinned section', () => {
     expect(document.activeElement).toBe(row)
   })
 
-  it('the unpin button inside the link does not navigate', () => {
+  it('the ⋯ inside the project link does not navigate', () => {
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')
     const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    screen.getByLabelText('Unpin Launch').dispatchEvent(click)
+    screen.getByRole('button', { name: 'More options for Launch' }).dispatchEvent(click)
     expect(click.defaultPrevented).toBe(true)
   })
 
-  it('unpinning a project row removes it', () => {
+  it('a pinned board shows under Pinned only, not again under Boards', () => {
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', name: 'Calendar', icon: 'kanban', owner_id: 'u1', workspace_id: null },
+        b2: { id: 'b2', name: 'Roadmap', icon: 'kanban', owner_id: 'u1', workspace_id: null },
+      },
+    })
+    useSettingsStore.setState({ pins: [{ kind: 'board', id: 'b1' }] })
+    renderAt('/chat')
+    expect(screen.getAllByRole('button', { name: 'Calendar' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Roadmap' })).toHaveLength(1)
+    expect(screen.queryByText('All pinned')).toBeNull()
+  })
+
+  it('a section whose every board is pinned says "All pinned"', () => {
+    useBoardStore.setState({ loading: false })
+    useSettingsStore.setState({ pins: [{ kind: 'board', id: 'b1' }] })
+    renderAt('/chat')
+    expect(screen.getAllByRole('button', { name: 'Calendar' })).toHaveLength(1)
+    expect(screen.getByText('All pinned')).toBeTruthy()
+  })
+
+  it('the board list menu offers Sort by and no Show filter', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    renderAt('/chat')
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sort boards' })[0])
+    expect(screen.getByRole('menuitem', { name: /Sort by/ })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: /Show/ })).toBeNull()
+  })
+
+  it('unpinning a project row from its menu removes it', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')
-    fireEvent.click(screen.getByLabelText('Unpin Launch'))
+    await userEvent.click(screen.getByRole('button', { name: 'More options for Launch' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Unpin/ }))
     expect(useSettingsStore.getState().pins).toEqual([])
   })
 })
@@ -138,10 +170,10 @@ describe('Sidebar board delete focus', () => {
         return { boards }
       }),
     })
-    useSettingsStore.setState({ boardSort: 'name', boardShow: 'all' })
+    useSettingsStore.setState({ boardSort: 'name' })
     renderAt('/chat')
-    screen.getByRole('button', { name: 'Delete board Alpha' }).focus()
-    await userEvent.keyboard('{Enter}')
+    await userEvent.click(screen.getByRole('button', { name: 'More options for Alpha' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Delete/ }))
     await userEvent.keyboard('{Enter}') // the dialog's Delete has focus
     await act(() => new Promise((r) => requestAnimationFrame(r)))
     expect(screen.queryByRole('button', { name: 'Alpha' })).toBeNull()

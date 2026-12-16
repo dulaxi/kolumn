@@ -183,7 +183,7 @@ export default function WorkspaceSidebar() {
               })}
               {/* Accepted shared boards — same SidebarBoardItem the main
                   sidebar uses, so the row chrome is identical. */}
-              {sharedBoards.map((board) => (
+              {sharedBoards.filter((board) => !board.archived_at).map((board) => (
                 <SidebarBoardItem
                   key={board.id}
                   board={board}

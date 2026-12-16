@@ -145,7 +145,12 @@ export default function WorkspaceDropdown({
         portal
         panelClassName="w-[18rem]"
         panel={panel}
-        className="w-full"
+        // A column, so the Tooltip's inline-flex anchor stretches to the
+        // row's full width like every NavLinkRow above it (they sit straight
+        // in SidebarNav's flex column). In a block box it shrank to its
+        // content: the collapsed rail's workspace row was 36px, not 39, its
+        // icon 1.5px left of the column and its hover pill short.
+        className="flex w-full flex-col"
       >
       <Tooltip content={collapsed ? triggerLabel : undefined} placement="right">
         <button
