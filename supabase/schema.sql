@@ -1718,10 +1718,41 @@ alter table public.boards
 
 create index if not exists boards_agent_session_id on public.boards (agent_session_id);
 
+-- A board can only belong to a session of its own owner: the boards update
+-- policy lets an owner write agent_session_id, and FK checks skip RLS.
+-- Setting it to null stays allowed.
+create or replace function public.check_board_agent_session()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+begin
+  if new.agent_session_id is not null and not exists (
+    select 1 from public.agent_sessions s
+     where s.id = new.agent_session_id
+       and s.user_id = new.owner_id
+  ) then
+    raise exception 'agent session % does not belong to the board owner', new.agent_session_id
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function public.check_board_agent_session() from public, anon, authenticated;
+
+create trigger check_board_agent_session
+  before insert or update of agent_session_id, owner_id on public.boards
+  for each row
+  execute function public.check_board_agent_session();
+
 -- ------------------------------------------------------------
 -- needs_you_count upkeep
 -- ------------------------------------------------------------
--- Recounts the session(s) touched by a card or board change. A card on a
+-- Recounts the session(s) touched by a card or board change: unarchived cards
+-- with agent_needs_you on the session's unarchived boards whose owner is the
+-- session's user (a second fence behind check_board_agent_session). A card on a
 -- board with no session does nothing. Only writes when the count changed, so
 -- realtime sees no empty updates.
 create or replace function public.agent_recount_needs_you()
@@ -1769,7 +1800,9 @@ begin
                 from public.cards c
                 join public.boards b on b.id = c.board_id
                where b.agent_session_id = s2.id
+                 and b.owner_id = s2.user_id
                  and b.archived_at is null
+                 and c.archived = false
                  and c.agent_needs_you is not null) as cnt
         from public.agent_sessions s2
        where s2.id = any (v_sessions)
@@ -1796,11 +1829,17 @@ create trigger agent_recount_needs_you_card_delete
   execute function public.agent_recount_needs_you();
 
 create trigger agent_recount_needs_you_card_update
-  after update of agent_needs_you, board_id on public.cards
+  after update of agent_needs_you, board_id, archived on public.cards
   for each row
   when (
     old.agent_needs_you is distinct from new.agent_needs_you
-    or (old.board_id is distinct from new.board_id and new.agent_needs_you is not null)
+    or (
+      new.agent_needs_you is not null
+      and (
+        old.board_id is distinct from new.board_id
+        or old.archived is distinct from new.archived
+      )
+    )
   )
   execute function public.agent_recount_needs_you();
 
