@@ -278,7 +278,7 @@ function CardB({ card, role }) {
 
 // ── B2 · B on the board's own card ───────────────────────────────────────
 // The real CardVisual draws everything it has a slot for: kind icon (icon
-// box), labels (default /area style), outcome (description), checklist chip,
+// box), labels (its outline 'alt' style), outcome (description), checklist chip,
 // agent (assignee avatar), note, needs-you ring and line, working mark. The
 // card has no slot for time, tests or the receipt, so those three are
 // portalled into its own DOM: the chips at the head of its footer's chip
@@ -348,7 +348,7 @@ function CardB2({ card, role }) {
         }}
         interactive={false}
         labels={card.labels}
-        labelStyle="default"
+        labelStyle="alt"
         toggleLabelStyle={noop}
         watchers={[]}
         onClick={noop}
@@ -425,7 +425,7 @@ const SECTIONS = [
   {
     id: 'b2',
     title: 'B2 · B on the board’s own card',
-    caption: 'The real card face: /area labels, kind icon, outcome as description, checklist and assignee as today. Added in its footer: tests (12/12 or 2 failing), blocked, time (clock ~10 min estimate; timer running or took). B’s mono receipt at the foot.',
+    caption: 'The real card face: outline labels (the board’s third label style), kind icon, outcome as description, checklist and assignee as today. Added in its footer: tests (12/12 or 2 failing), blocked, time (clock ~10 min estimate; timer running or took). B’s mono receipt at the foot.',
     Card: CardB2,
   },
 ]
