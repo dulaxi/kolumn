@@ -9,6 +9,7 @@ import { othersOnCard } from '../../store/presence'
 import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
 import { useCardMark } from '../../store/composerMarks'
 import { isTouchEvent } from '../../utils/pointerType'
+import { useAgentStore } from '../../store/agentStore'
 import CardVisual from './CardVisual'
 
 // Thin store-reading wrapper around CardVisual (the pure presentational
@@ -52,6 +53,11 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   // The composer's preview / working / answer ring for this card.
   const mark = useCardMark(card.id)
 
+  // An agent session's board: is this card in its `doing` column (the agent is
+  // on it)? A boolean, so only a change in that fact re-renders the card.
+  const agentDoing = useBoardStore((s) => !!s.boards?.[card.board_id]?.agent_session_id && s.columns?.[card.column_id].agent_role === 'doing')
+  const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
+
   // A modifier-click picks the card instead of opening it. A finger has no
   // modifier keys: once a long press has started a selection, a tap (decided
   // per event, so a mouse on a tablet still opens cards) adds or removes
@@ -80,6 +86,8 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
       iconOverride={iconOverride}
       ghost={ghost}
       mark={mark}
+      agentDoing={agentDoing}
+      onDismissNeedsYou={dismissNeedsYou}
       labels={labels}
       profile={profile}
       watchers={watchers}

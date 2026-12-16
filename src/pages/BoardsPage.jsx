@@ -6,6 +6,7 @@ import { useProjectsStore } from '../store/projectsStore'
 import { usePresenceStore } from '../store/presenceStore'
 import { useAuthStore } from '../store/authStore'
 import BoardSelector from '../components/board/BoardSelector'
+import AgentBoardBadge from '../components/board/AgentBoardBadge'
 import BoardPanel from '../components/board/BoardPanel'
 import BoardSkeleton from '../components/board/BoardSkeleton'
 import BoardView from '../components/board/BoardView'
@@ -182,7 +183,8 @@ export default function BoardsPage() {
           {boardsLoading ? (
             <Skeleton variant="line" width={176} height={28} className="min-w-0 flex-1 max-w-44 mb-1" />
           ) : (
-            <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] truncate min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+            <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)] truncate min-w-0">
               {isRealBoard && activeProject && (
                 <Link to={`/projects/${activeProject.id}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover">
                   {activeProject.name}
@@ -191,6 +193,8 @@ export default function BoardsPage() {
               )}
               {activeBoardId === '__all__' ? 'All tasks' : (activeBoardName || 'Boards')}
             </h1>
+            {isRealBoard && <AgentBoardBadge boardId={activeBoardId} />}
+            </div>
           )}
           <PresenceBar />
         </div>

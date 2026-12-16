@@ -1,0 +1,127 @@
+// Agent sessions on the real kanban card and the board header (Task 8).
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { useBoardStore } from '../store/boardStore'
+import { useAgentStore } from '../store/agentStore'
+
+vi.mock('../store/authStore', () => ({
+  useAuthStore: vi.fn((sel) => sel({ profile: { display_name: 'Alice' } })),
+}))
+vi.mock('../store/settingsStore', () => ({
+  useSettingsStore: vi.fn((sel) => sel({
+    font: 'default', labelStyle: 'default', toggleLabelStyle: vi.fn(),
+    iconStyle: 'plain', toggleIconStyle: vi.fn(), ghostBoards: {},
+  })),
+}))
+vi.mock('../components/board/DynamicIcon', () => ({ default: ({ name }) => <span>{name}</span> }))
+
+const { default: Card } = await import('../components/board/Card')
+const { default: AgentBoardBadge } = await import('../components/board/AgentBoardBadge')
+
+const base = {
+  id: 'c1', board_id: 'b1', column_id: 'col-todo', title: 'Fix login', task_number: 3,
+  priority: 'medium', completed: false, icon: null, checklist: [], assignee_name: '',
+}
+const root = (container) => container.firstChild
+
+function seed({ role = 'todo', session = true } = {}) {
+  useBoardStore.setState({
+    cards: {}, labels: {}, cardLabels: {}, _tempIdMap: {},
+    boards: { b1: { id: 'b1', agent_session_id: session ? 's1' : null } },
+    columns: { 'col-todo': { id: 'col-todo', board_id: 'b1', agent_role: role } },
+  })
+}
+
+afterEach(() => cleanup())
+
+describe('agent card', () => {
+  beforeEach(() => seed())
+
+  test('agent_note shows as the now-doing line', () => {
+    render(<Card card={{ ...base, agent_note: 'Editing Hero.jsx' }} onClick={vi.fn()} />)
+    expect(screen.getByText('Editing Hero.jsx')).toBeInTheDocument()
+  })
+
+  test('a plain card shows no agent line and no dismiss', () => {
+    render(<Card card={base} onClick={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull()
+  })
+
+  test('agent_needs_you shows the question, a ring, the spoken name and Dismiss', () => {
+    const dismiss = vi.fn()
+    useAgentStore.setState({ dismissNeedsYou: dismiss })
+    const { container } = render(<Card card={{ ...base, agent_needs_you: 'Which API?' }} onClick={vi.fn()} />)
+    expect(screen.getByText('Which API?')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Task: Fix login, needs you' })).toBeInTheDocument()
+    const cls = root(container).className
+    expect(cls).toContain('outline-[var(--text-warning)]')
+    expect(cls).not.toContain('opacity-75')
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(dismiss).toHaveBeenCalledWith('c1')
+  })
+
+  test('the ring and the footnote live on the same element: the whole card', () => {
+    const { container } = render(<Card card={{ ...base, agent_needs_you: 'Which API?' }} onClick={vi.fn()} />)
+    expect(root(container).contains(screen.getByText('Which API?'))).toBe(true)
+  })
+
+  test('a card in the doing column wears the working mark; todo and done do not', () => {
+    seed({ role: 'doing' })
+    const { container, unmount } = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
+    expect(root(container).className).toContain('outline-[var(--border-mark)]')
+    expect(root(container).className).toContain('opacity-75')
+    expect(root(container).contains(screen.getByText('Editing'))).toBe(true)
+    unmount()
+    for (const role of ['todo', 'done']) {
+      seed({ role })
+      const r = render(<Card card={base} onClick={vi.fn()} />)
+      expect(root(r.container).className).not.toContain('outline-[var(--border-mark)]')
+      r.unmount()
+    }
+  })
+
+  test('doing and flagged: the honey ring wins, the note still shows', () => {
+    seed({ role: 'doing' })
+    const { container } = render(<Card card={{ ...base, agent_note: 'Editing', agent_needs_you: 'Which API?' }} onClick={vi.fn()} />)
+    const cls = root(container).className
+    expect(cls).toContain('outline-[var(--text-warning)]')
+    expect(cls).not.toContain('outline-[var(--border-mark)]')
+    expect(cls).not.toContain('opacity-75')
+    expect(screen.getByText('Editing')).toBeInTheDocument()
+  })
+
+  test('a doing column on a board with no session adds nothing', () => {
+    seed({ role: 'doing', session: false })
+    const { container } = render(<Card card={base} onClick={vi.fn()} />)
+    expect(root(container).className).not.toContain('outline-[var(--border-mark)]')
+  })
+})
+
+describe('board header badge', () => {
+  const session = (over) => ({ id: 's1', tool: 'claude-code', status: 'active', updated_at: new Date().toISOString(), needs_you_count: 0, ...over })
+  beforeEach(() => seed())
+
+  test('shows tool, state and N need you', () => {
+    useAgentStore.setState({ sessions: { s1: session({ needs_you_count: 2 }) } })
+    render(<AgentBoardBadge boardId="b1" />)
+    expect(screen.getByText('Claude Code · Needs you · 2 need you')).toBeInTheDocument()
+  })
+
+  test('working with nothing flagged has no count', () => {
+    useAgentStore.setState({ sessions: { s1: session() } })
+    render(<AgentBoardBadge boardId="b1" />)
+    expect(screen.getByText('Claude Code · Working')).toBeInTheDocument()
+  })
+
+  test('nothing for a board without a session, or a session not loaded', () => {
+    useAgentStore.setState({ sessions: { s1: session() } })
+    seed({ session: false })
+    const a = render(<AgentBoardBadge boardId="b1" />)
+    expect(a.container).toBeEmptyDOMElement()
+    a.unmount()
+    seed()
+    useAgentStore.setState({ sessions: {} })
+    const b = render(<AgentBoardBadge boardId="b1" />)
+    expect(b.container).toBeEmptyDOMElement()
+  })
+})

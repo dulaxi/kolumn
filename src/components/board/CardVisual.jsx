@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, FileText, Flag } from '@phosphor-icons/react'
+import { CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, FileText, Flag, Hand, X } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { LABEL_OUTLINE } from '../../utils/formatting'
 import { formatDueDateLabel, dueDateOutlineClass, dueDateStatus, parseDueDate } from '../../utils/dateUtils'
@@ -32,6 +32,11 @@ const MARK_CLASSES = {
   answer: 'outline-2 outline-[var(--border-mark)] -outline-offset-2',
 }
 
+// A card an agent flagged for you (DESIGN.md Agent sessions, option A): the
+// composer-mark ring in honey, no opacity change. It outranks every other
+// mark, the working one included: the flag is what calls the person.
+const NEEDS_YOU_CLASSES = 'outline-2 outline-[var(--text-warning)] -outline-offset-2'
+
 // What a screen reader hears for a picked card and for each mark, which the
 // face shows only as a fill or an outline (audit A23, owner 2026-12-13).
 const MARK_SPOKEN = {
@@ -49,6 +54,11 @@ export default function CardVisual({
   iconOverride,
   ghost,
   mark,
+  // Agent sessions. `agentDoing`: the card sits in a session board's `doing`
+  // column (wears the `working` mark). `onDismissNeedsYou(cardId)` clears the
+  // flag. Both arrive as props because this file must stay store-free.
+  agentDoing = false,
+  onDismissNeedsYou,
   labels,
   profile,
   watchers = [],
@@ -92,6 +102,17 @@ export default function CardVisual({
     ? card.assignees
     : (card.assignee_name ? [card.assignee_name] : [])
   const displayIcon = iconOverride || icon
+  const agentNote = card.agent_note || null
+  const needsYou = card.agent_needs_you || null
+  // One ring at a time: the flag, else the composer's own mark, else the
+  // agent working mark. It sits on the root, so it wraps the footnotes too.
+  const ringMark = needsYou ? null : (mark || (agentDoing ? 'working' : null))
+  const spoken = [
+    isSelected && 'selected',
+    mark && MARK_SPOKEN[mark],
+    !mark && agentDoing && 'agent is working on it',
+    needsYou && 'needs you',
+  ].filter(Boolean)
   const [checklistOpen, setChecklistOpen] = useState(false)
 
   const checkedCount = checklist?.filter((item) => item.done).length || 0
@@ -136,13 +157,13 @@ export default function CardVisual({
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
-      }${ghost ? ' border-dashed' : ''}${mark ? ` ${MARK_CLASSES[mark] ?? ''}` : ''}`}
+      }${ghost ? ' border-dashed' : ''}${needsYou ? ` ${NEEDS_YOU_CLASSES}` : ringMark ? ` ${MARK_CLASSES[ringMark] ?? ''}` : ''}`}
     >
       {interactive && (
         <button
           {...dragHandle}
           type="button"
-          aria-label={[`Task: ${title}`, isSelected && 'selected', mark && MARK_SPOKEN[mark]].filter(Boolean).join(', ')}
+          aria-label={[`Task: ${title}`, ...spoken].join(', ')}
           onClick={(e) => onClick(card.id, e)}
           data-card-open=""
           // The card draws this button's focus ring: a 2px outline inset
@@ -159,7 +180,7 @@ export default function CardVisual({
         className={ghost ? 'flex flex-col gap-3 w-full opacity-50' : 'contents'}
       >
       {/* Top row: icon + title + check */}
-      <div className="flex items-center gap-2.5">
+      <div className={`flex items-center gap-2.5${needsYou ? ' pr-6' : ''}`}>
         {/* Icon — toggleable between "boxed" (40×40 raised container) and
             "plain" (bare 20×20 icon). Click toggles iconStyle in settingsStore.
             stopPropagation so card-open click handler doesn't fire. A real
@@ -414,6 +435,33 @@ export default function CardVisual({
       )}
 
       </div>
+
+      {/* Agent lines sit inside the card root, so the ring and the working
+          mark wrap them too. -mt-1 tightens the 12px gap to 8px under the
+          title row, as the sandbox look does. */}
+      {agentNote && (
+        <p className="-mt-1 text-footnote text-[var(--text-secondary)] break-words">{agentNote}</p>
+      )}
+      {needsYou && (
+        <>
+          <p className="-mt-1 flex items-start gap-1.5 text-footnote text-[var(--text-warning)] break-words">
+            <Hand size={16} className="mt-px shrink-0" aria-hidden="true" />
+            <span className="min-w-0">{needsYou}</span>
+          </p>
+          <span className={`${ABOVE} absolute right-2 top-2 flex`}>
+            <Tooltip content="Dismiss">
+              <button
+                type="button"
+                aria-label="Dismiss"
+                onClick={(e) => { e.stopPropagation(); onDismissNeedsYou?.(card.id) }}
+                className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </Tooltip>
+          </span>
+        </>
+      )}
 
       {/* Ghost attribution — one appended line so nothing overlaps: the mover's
           avatar (left) + "<name> moved <when>". Rendered OUTSIDE the grayscale
