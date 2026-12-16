@@ -345,11 +345,12 @@ function B2Chips({ card, role, live }) {
 // board loader's letter wave; W4 ends it with the typing caret.
 function NowLine({ text, sign }) {
   const P = '-mt-1 text-footnote text-[var(--text-secondary)] break-words'
-  if (sign === 'wave') {
+  if (sign === 'wave' || sign === 'pick') {
+    // pick (owner): the opacity-only button wave in ink / cream, no colour.
     return (
-      <p className={P}>
+      <p className={sign === 'pick' ? `${P} !text-[var(--text-primary)]` : P}>
         <span className="sr-only">{text}</span>
-        <LetterWave text={text} tone="typing" />
+        <LetterWave text={text} tone={sign === 'pick' ? 'button' : 'typing'} />
       </p>
     )
   }
@@ -454,7 +455,7 @@ function B2Card({ card, role, idea, polish, noMark, sign }) {
         // mark and note; the rest of In progress is a plain card.
         agentDoing={!noMark && role === 'doing' && !(polish === 'p3' && !card.current_focus)}
       />
-      {slots && createPortal(<B2Chips card={card} role={role} live={live && sign === 'clock'} />, slots.chips)}
+      {slots && createPortal(<B2Chips card={card} role={role} live={live && (sign === 'clock' || sign === 'pick')} />, slots.chips)}
       {slots?.note && role === 'doing' && card.note && !card.needs && createPortal(
         <NowLine text={card.note} sign={live ? sign : null} />, slots.note)}
       {slots?.shimmer && createPortal(
@@ -474,7 +475,8 @@ function B2Card({ card, role, idea, polish, noMark, sign }) {
 
 // The owner's pick (idea 2): agent cards carry no assignee, so no circle.
 // P1 and P2 picked; the blue working mark dropped (owner, after P3).
-function CardB2(props) { return <B2Card {...props} idea="hidden" polish="p1 p2" noMark /> }
+// Working now (owner pick): the ink thinking wave + the live clock.
+function CardB2(props) { return <B2Card {...props} idea="hidden" polish="p1 p2" noMark sign="pick" /> }
 
 // ── Round 3: five ideas for the assignee slot ───────────────────────────
 
@@ -660,7 +662,7 @@ const ROUND3 = [
   {
     id: 'b2',
     title: 'B2',
-    caption: 'Picked: outline labels (paths keep their case) · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · darker Done outcome · no assignee circle · no blue working border.',
+    caption: 'Picked: outline labels (paths keep their case) · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · darker Done outcome · no assignee circle · no blue working border · working now: ink thinking wave + live clock.',
     Card: CardB2,
   },
   {
@@ -708,6 +710,18 @@ export default function AgentCardsSandbox() {
           </section>
         ))}
         <h2 className="mt-8 text-heading">Working now</h2>
+        <section id="working-pick" className="w-fit p-4 -m-4">
+          <h2 className="text-body font-medium">Working now · pick</h2>
+          <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">Before: W1 as built (typing-tone wave). After: the wave without colour (LetterWave button tone, in primary text) and the live mm:ss clock.</p>
+          <div className="flex items-start gap-4">
+            {[['Before', 'wave'], ['After', 'pick']].map(([label, sign]) => (
+              <div key={label} className="flex flex-col">
+                <h3 className="px-0.5 pb-2 text-footnote font-medium text-[var(--text-secondary)]">{label}</h3>
+                <WorkingColumn sign={sign} />
+              </div>
+            ))}
+          </div>
+        </section>
         {WORKING_SIGNS.map(({ id, sign, title, caption }) => (
           <section key={id} id={`working-${id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{title}</h2>
