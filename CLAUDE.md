@@ -249,7 +249,9 @@ is DESIGN.md → Agent sessions.
   (working / waiting with a question / done), `get_session`. The function runs
   with the service role, so `handlers.ts` filters every row to the key's user
   and `guard.ts` answers every miss "Not found". A key writes only boards its
-  user's sessions made, and their cards. A failed call writes nothing.
+  user's sessions made, and their cards. A failed call leaves the session
+  and its cards as they were (it may use up task numbers, and a failed
+  `start_session` cleans up after itself on a best-effort basis).
 - **Session boards** carry `boards.agent_session_id`; their three columns
   carry `columns.agent_role` (`todo` / `doing` / `done`), so the person may
   rename or reorder them. A card in `doing` on a working session wears the
