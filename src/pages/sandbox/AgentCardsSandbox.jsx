@@ -40,13 +40,13 @@ const COLUMNS = [
     role: 'todo',
     cards: [
       {
-        id: 't1', kind: 'docs', title: 'Write the copy', agent: 'agent 3',
+        id: 't1', kind: 'docs', title: 'Write the copy', agent: 'agent 3', touched: null,
         labels: [{ text: 'content', color: 'pink' }, { text: 'src/landing', color: 'gray' }],
         desc: 'Headline, three benefit lines and the FAQ.', est: '~10 min',
         steps: [{ text: 'Headline' }, { text: 'Benefits' }, { text: 'FAQ' }],
       },
       {
-        id: 't2', kind: 'deploy', title: 'Ship to staging', agent: 'Claude Code',
+        id: 't2', kind: 'deploy', title: 'Ship to staging', agent: 'Claude Code', touched: null,
         labels: [{ text: 'infra', color: 'green' }], blocked: 'Blocked',
         desc: 'Waits on the checkout fix.', est: '~5 min',
         steps: [{ text: 'Build' }, { text: 'Deploy' }],
@@ -58,21 +58,21 @@ const COLUMNS = [
     role: 'doing',
     cards: [
       {
-        id: 'd1', kind: 'design', title: 'Sketch the new hero', agent: 'agent 2', current_focus: true,
+        id: 'd1', kind: 'design', title: 'Sketch the new hero', agent: 'agent 2', current_focus: true, touched: 0,
         labels: [{ text: 'frontend', color: 'blue' }],
         note: 'Editing Hero.jsx', elapsed: '12 min', files: 2, add: 86, del: 12,
         steps: [{ text: 'Desktop layout', done: true }, { text: 'Mobile screenshots' }, { text: 'Dark theme' }, { text: 'Hand-off notes' }],
         current: 1,
       },
       {
-        id: 'd2', kind: 'code', title: 'Build the pricing table', agent: 'Codex',
+        id: 'd2', kind: 'code', title: 'Build the pricing table', agent: 'Codex', touched: 3,
         labels: [{ text: 'frontend', color: 'blue' }, { text: 'src/pricing', color: 'gray' }],
         note: 'Fixing the yearly toggle', elapsed: '25 min', failing: 2, files: 4, add: 210, del: 48,
         steps: [{ text: 'Table markup', done: true }, { text: 'Plan data', done: true }, { text: 'Yearly toggle' }],
         current: 2,
       },
       {
-        id: 'd3', kind: 'bug', title: 'Fix checkout bug', agent: 'Claude Code',
+        id: 'd3', kind: 'bug', title: 'Fix checkout bug', agent: 'Claude Code', touched: 6,
         labels: [{ text: 'api', color: 'purple' }, { text: 'auth', color: 'orange' }],
         needs: 'Use Stripe or keep PayPal?', elapsed: '18 min', files: 3, add: 42, del: 9,
         steps: [{ text: 'Reproduce', done: true }, { text: 'Pick provider' }, { text: 'Patch' }],
@@ -85,20 +85,20 @@ const COLUMNS = [
     role: 'done',
     cards: [
       {
-        id: 'x1', kind: 'research', title: 'Audit the current page', agent: 'agent 2',
+        id: 'x1', kind: 'research', title: 'Audit the current page', agent: 'agent 2', touched: 8,
         labels: [{ text: 'frontend', color: 'blue' }],
         outcome: 'Found 6 issues: slow hero image, no mobile nav, unclear pricing.',
         took: '8 min', steps: [{ text: 'Lighthouse', done: true }, { text: 'Read copy', done: true }, { text: 'Write up', done: true }],
       },
       {
-        id: 'x2', kind: 'tests', title: 'Add pricing tests', agent: 'Codex',
+        id: 'x2', kind: 'tests', title: 'Add pricing tests', agent: 'Codex', touched: 25,
         labels: [{ text: 'src/pricing', color: 'gray' }],
         outcome: 'Added 12 tests for plan switching; all pass.',
         took: '11 min', passing: [12, 12], files: 3, add: 120, del: 34, pr: 42,
         steps: [{ text: 'Monthly', done: true }, { text: 'Yearly', done: true }, { text: 'Edge cases', done: true }, { text: 'CI', done: true }],
       },
       {
-        id: 'x3', kind: 'config', title: 'Tidy the Tailwind config', agent: 'Claude Code',
+        id: 'x3', kind: 'config', title: 'Tidy the Tailwind config', agent: 'Claude Code', touched: 60,
         labels: [{ text: 'config', color: 'yellow' }],
         outcome: 'Removed 9 unused tokens; build passes.',
         took: '4 min', files: 1, add: 3, del: 27, commit: 'a1b2c3d',
@@ -356,6 +356,18 @@ const AGENT_WAVE_CSS = `
   :root:not([data-motion="full"]) .agent-wave > span { animation: none !important; }
 }
 :root[data-motion="reduced"] .agent-wave > span { animation: none !important; }
+
+/* D5 sonar: a ring grows out of the dot and fades (transform/opacity only).
+   Reduced motion hides the ring; the solid dot stays. */
+@keyframes agent-sonar {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(3); opacity: 0; }
+}
+.agent-sonar { animation: agent-sonar 1.6s var(--ease-out-quart) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .agent-sonar { animation: none !important; opacity: 0; }
+}
+:root[data-motion="reduced"] .agent-sonar { animation: none !important; opacity: 0; }
 `
 
 // The now-doing line, drawn by the sandbox once the card's working mark is
@@ -390,7 +402,7 @@ function NowLine({ text, sign }) {
 
 // One B2 card. `idea` swaps what sits in the assignee slot (round 3); with
 // no idea it is "B2 · now": the real assignee avatar.
-function B2Card({ card, role, idea, polish, noMark, sign }) {
+function B2Card({ card, role, idea, polish, noMark, sign, dot }) {
   const host = useRef(null)
   const [slots, setSlots] = useState(null)
   useLayoutEffect(() => {
@@ -489,6 +501,7 @@ function B2Card({ card, role, idea, polish, noMark, sign }) {
           <PixelKlay animation="tap" px={1} label="Klay: the agent is on this card" />
         </span>, slots.top)}
       {slots && createPortal(<Receipt card={card} />, slots.receipt)}
+      {slots && dot && createPortal(<StatusDot idea={dot} card={card} role={role} />, slots.side)}
       {slots && idea === 'symbols' && createPortal(<HelperSymbol name={who} />, slots.side)}
       {slots && idea === 'name' && createPortal(
         <span className="truncate text-caption text-[var(--text-secondary)]">{who}</span>, slots.side)}
@@ -499,6 +512,77 @@ function B2Card({ card, role, idea, polish, noMark, sign }) {
 
 // The owner's pick (idea 2): agent cards carry no assignee, so no circle.
 // P1 and P2 picked; the blue working mark dropped (owner, after P3).
+// ── Status dot: five ideas for the old assignee spot ────────────────────
+// 8px dots, right end of the chip row. Pulses reuse the toast's pulse dot
+// (opacity, in the reduced-motion guard); D5's sonar ring is AGENT_WAVE_CSS.
+const DOT = 'size-2 shrink-0 rounded-full'
+const ago = (m) => (m === 0 ? 'now' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h`)
+
+function Pulse({ tone = 'text-[var(--border-mark)]', slow }) {
+  return (
+    <span
+      className={`toast-pulse-dot ${tone}`}
+      style={{ width: 8, height: 8, ...(slow ? { animationDuration: '2.4s' } : null) }}
+    />
+  )
+}
+const Solid = ({ bg = 'bg-[var(--border-mark)]', style }) => <span className={`${DOT} ${bg}`} style={style} />
+
+function StatusDot({ idea, card, role }) {
+  const now = role === 'doing' && card.current_focus
+  const m = card.touched
+  let dot = null
+  let word = null
+  if (idea === 'd1') {
+    if (now) dot = <Pulse />
+  } else if (idea === 'd2') {
+    if (now) dot = <Pulse />
+    else if (card.needs) dot = <Pulse tone="text-[var(--text-warning)]" slow />
+    else if (role === 'todo') dot = <span className={`${DOT} border border-current text-[var(--text-secondary)]`} />
+    else if (role === 'done') dot = <Solid bg="bg-[var(--accent-lime-text)]" />
+    else if (m != null && m <= 5) dot = <Solid />
+  } else if (idea === 'd3') {
+    if (now) dot = <Pulse />
+    else if (m != null && m < 60) {
+      const o = m <= 3 ? 0.7 : m <= 6 ? 0.55 : m <= 8 ? 0.45 : 0.25
+      dot = <Solid style={{ opacity: o }} />
+    }
+  } else if (idea === 'd4') {
+    if (now) dot = <Pulse />
+    else if (card.needs) dot = <Solid bg="bg-[var(--text-warning)]" />
+    else if (m != null) dot = <Solid />
+    if (dot) word = ago(m)
+  } else if (idea === 'd5') {
+    if (now) {
+      dot = (
+        <span className="relative flex size-2 shrink-0">
+          <span aria-hidden="true" className="agent-sonar absolute inset-0 rounded-full bg-[var(--border-mark)]" />
+          <Solid />
+        </span>
+      )
+    } else if (m != null && m <= 5 && !card.needs) dot = <Solid />
+  }
+  if (!dot) return null
+  const spoken = now ? 'Agent working on it now' : card.needs ? `Needs you, asked ${ago(m)} ago` : m != null ? `Touched ${ago(m)} ago` : 'Not started'
+  return (
+    <span className="flex items-center gap-1 text-caption tabular-nums text-[var(--text-secondary)]">
+      <span className="sr-only">{spoken}</span>
+      <span aria-hidden="true" className="flex items-center">{dot}</span>
+      {word && <span aria-hidden="true">{word}</span>}
+    </span>
+  )
+}
+
+const DOT_IDEAS = [
+  { id: 'd1', title: 'D1 · Live dot only', caption: 'A pulsing blue dot on the card being worked on now; no dot anywhere else.' },
+  { id: 'd2', title: 'D2 · State dot on every card', caption: 'Working now pulses blue · touched in the last 5 min solid blue · needs you honey, slow pulse · not started a hollow ring · done lime.' },
+  { id: 'd3', title: 'D3 · Fading freshness', caption: 'A blue dot that fades with time since the agent touched the card: now pulses, 3 min ~70%, 8 min ~45%, 25 min ~25%, 1 h gone.' },
+  { id: 'd4', title: 'D4 · Dot + when', caption: 'The dot plus how long ago: now (pulsing), 3m, 8m, 25m, 1h; needs you is a honey dot with 6m; not started shows nothing.' },
+  { id: 'd5', title: 'D5 · Sonar', caption: 'The card being worked on now sends out a fading ring every 1.6 s; touched in the last 5 min a solid dot; nothing else.' },
+]
+const dotCard = (dot) => function DotCard(props) { return <CardB2 {...props} dot={dot} /> }
+const DOT_CARDS = Object.fromEntries(DOT_IDEAS.map(({ id }) => [id, dotCard(id)]))
+
 // Working now (owner pick): the ink thinking wave resting at 75% + the live clock.
 function CardB2(props) { return <B2Card {...props} idea="hidden" polish="p1 p2" noMark sign="pick-dark" /> }
 
@@ -727,6 +811,14 @@ export default function AgentCardsSandbox() {
       <style>{AGENT_WAVE_CSS}</style>
       <h1 className="mb-8 text-heading">Agent cards</h1>
       <div className="flex flex-col gap-12">
+        <h2 className="text-heading">Status dot</h2>
+        {DOT_IDEAS.map(({ id, title, caption }) => (
+          <section key={id} id={`dot-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <MiniBoard Card={DOT_CARDS[id]} />
+          </section>
+        ))}
         {ROUND3.slice(0, 1).map(({ id, title, caption, Card }) => (
           <section key={id} id={`proposal-${id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{title}</h2>
