@@ -1649,6 +1649,27 @@ message line.
   260px "Remove from selection" truncated beside its "⌘ click" / "Ctrl
   click" hint; 272px fit "Ctrl click" by under 2px).
 
+### Agent sessions (2026-12-15)
+
+- *Needs-you card — decided (owner, 2026-12-15, "for now"), option A:* the
+  card wears the composer-mark ring in honey (`outline-2 -outline-offset-2
+  outline-[var(--text-warning)]`, same geometry as `MARK_CLASSES`) and the
+  agent's question as a footnote line (`text-footnote
+  text-[var(--text-warning)]`, Phosphor `Hand` 16) under the title, plus a
+  dismiss X (16px icon in a 24px ghost button, `Tooltip` "Dismiss"). B (a
+  `--color-honey-wash` band with `--notice-warn-text` on top) and C (neutral
+  card, bordered notice block) stay on the dev-only `/sandbox/agents-look`
+  page to be shown again; that page is the one exception to "delete the
+  comparison page once decided" until the owner revisits the look.
+- *"Now doing" line — decided (owner, 2026-12-15):* a footnote in
+  `--text-secondary` under the title, on a card that also wears the
+  composer's existing `working` mark. The mark must wrap the whole card
+  including this line (the sandbox's wrapper draws it on the face only).
+- *Agents rows — decided (owner, 2026-12-15):* `ChatRow`; title = the
+  session's title, detail = `tool · status line · place`.
+- *Board header badge — decided (owner, 2026-12-15):* `Badge`, text
+  `Tool · State · N need you`.
+
 ---
 
 ## 7. Motion
@@ -2052,6 +2073,7 @@ page types below).
 
 ## 11. Known debt (fix, don't copy)
 
+- Revisit the needs-you look (A now; B, C on `/sandbox/agents-look`).
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.
 - **Drift sweep, 2026-12-09** (`docs/design-sheets/kolumn-design-system.pdf`

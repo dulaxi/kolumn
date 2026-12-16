@@ -4,8 +4,8 @@ import ChatRow from '../../components/chat/ChatRow'
 import Badge from '../../components/ui/Badge'
 import Tooltip from '../../components/ui/Tooltip'
 
-// TEMPORARY (agent sessions, Task 7): candidate looks for the owner's pick.
-// Deleted once the pick is recorded in DESIGN.md. Route: /sandbox/agents-look.
+// Kept on purpose until the owner revisits the needs-you look (A chosen for
+// now; B and C stay here). See DESIGN.md Agent sessions. Route: /sandbox/agents-look.
 
 const base = { priority: 'medium', checklist: [], completed: false, assignees: [] }
 const needs = { ...base, id: 'c1', title: 'Checkout bug', icon: 'Bug', description: '' }
@@ -112,14 +112,14 @@ export default function AgentsLookSandbox() {
 
       <h2 className="mb-3 text-body font-medium">Agents page rows</h2>
       <div className="-mx-3 mb-10 max-w-[560px]">
-        <ChatRow title="Codex" detail={`${Q} · Website`} onOpen={noop} />
-        <ChatRow title="Claude Code" detail="Editing Hero.jsx · Website" onOpen={noop} />
-        <ChatRow title="Claude Code" detail="Quiet for 14 min · API cleanup" onOpen={noop} />
-        <ChatRow title="ChatGPT" detail="Done 2h ago · Q3 launch plan" onOpen={noop} />
+        <ChatRow title="Fix the checkout flow" detail={`Codex · ${Q} · Website`} onOpen={noop} />
+        <ChatRow title="Redesign the hero" detail="Claude Code · Editing Hero.jsx · Website" onOpen={noop} />
+        <ChatRow title="Tidy the endpoints" detail="Claude Code · Quiet for 14 min · API cleanup" onOpen={noop} />
+        <ChatRow title="Draft the launch plan" detail="ChatGPT · Done 2h ago · Q3 launch plan" onOpen={noop} />
       </div>
 
       <h2 className="mb-3 text-body font-medium">Board header badge</h2>
-      <Badge tone="neutral" className="gap-1"><Robot size={12} /> Claude Code · Working · 2 need you</Badge>
+      <Badge tone="neutral" className="gap-1"><Robot size={16} /> Claude Code · Working · 2 need you</Badge>
     </div>
   )
 }
