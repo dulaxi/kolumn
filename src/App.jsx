@@ -39,6 +39,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 // production build drops the chunks entirely (the routes below are DEV-gated
 // too). `npm run og` and `npm run visual` run on the dev server.
 const AssetPreviewSandbox = import.meta.env.DEV ? lazy(() => import('./pages/AssetPreviewSandbox')) : null
+const AgentsLookSandbox = import.meta.env.DEV ? lazy(() => import('./pages/sandbox/AgentsLookSandbox')) : null
 const SystemCatalog = import.meta.env.DEV ? lazy(() => import('./pages/sandbox/SystemCatalog')) : null
 
 function UndoListener() {
@@ -88,6 +89,9 @@ export default function App() {
           <Route element={<IconContext.Provider value={MARKETING_ICON_DEFAULTS}><MarketingLayout /></IconContext.Provider>}>{marketingRouteElements()}</Route>
           {import.meta.env.DEV && (
             <Route path="/sandbox/asset-preview" element={<ErrorBoundary><AssetPreviewSandbox /></ErrorBoundary>} />
+          )}
+          {import.meta.env.DEV && (
+            <Route path="/sandbox/agents-look" element={<ErrorBoundary><AgentsLookSandbox /></ErrorBoundary>} />
           )}
           {import.meta.env.DEV && (
             <Route path="/sandbox/system" element={<ErrorBoundary><SystemCatalog /></ErrorBoundary>} />
