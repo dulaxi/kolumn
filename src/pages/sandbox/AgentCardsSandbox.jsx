@@ -340,17 +340,41 @@ function B2Chips({ card, role, live }) {
   )
 }
 
+// Sandbox-only: .btn-wave's letter wave with the rest raised from 45% to 75%,
+// so the line reads near ink / cream at rest. Static under reduced motion,
+// with the same two triggers as index.css's guard.
+const AGENT_WAVE_CSS = `
+@keyframes agent-letter-wave {
+  0%, 14%, 100% { opacity: 0.75; }
+  5%, 9% { opacity: 1; }
+}
+.btn-wave.agent-wave > span {
+  opacity: 0.75;
+  animation-name: agent-letter-wave;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .agent-wave > span { animation: none !important; }
+}
+:root[data-motion="reduced"] .agent-wave > span { animation: none !important; }
+`
+
 // The now-doing line, drawn by the sandbox once the card's working mark is
 // gone (agentDoing off). Same markup as CardVisual's note. W1 runs it as the
 // board loader's letter wave; W4 ends it with the typing caret.
 function NowLine({ text, sign }) {
   const P = '-mt-1 text-footnote text-[var(--text-secondary)] break-words'
-  if (sign === 'wave' || sign === 'pick') {
+  if (sign === 'wave' || sign === 'pick' || sign === 'pick-dark') {
     // pick (owner): the opacity-only button wave in ink / cream, no colour.
+    // pick-dark: the same wave resting at 75% (AGENT_WAVE_CSS), not 45%.
+    const ink = sign !== 'wave'
     return (
-      <p className={sign === 'pick' ? `${P} !text-[var(--text-primary)]` : P}>
+      <p className={ink ? `${P} !text-[var(--text-primary)]` : P}>
         <span className="sr-only">{text}</span>
-        <LetterWave text={text} tone={sign === 'pick' ? 'button' : 'typing'} />
+        <LetterWave
+          text={text}
+          tone={ink ? 'button' : 'typing'}
+          className={sign === 'pick-dark' ? 'agent-wave' : ''}
+        />
       </p>
     )
   }
@@ -455,7 +479,7 @@ function B2Card({ card, role, idea, polish, noMark, sign }) {
         // mark and note; the rest of In progress is a plain card.
         agentDoing={!noMark && role === 'doing' && !(polish === 'p3' && !card.current_focus)}
       />
-      {slots && createPortal(<B2Chips card={card} role={role} live={live && (sign === 'clock' || sign === 'pick')} />, slots.chips)}
+      {slots && createPortal(<B2Chips card={card} role={role} live={live && (sign === 'clock' || sign === 'pick' || sign === 'pick-dark')} />, slots.chips)}
       {slots?.note && role === 'doing' && card.note && !card.needs && createPortal(
         <NowLine text={card.note} sign={live ? sign : null} />, slots.note)}
       {slots?.shimmer && createPortal(
@@ -700,6 +724,7 @@ const ROUND3 = [
 export default function AgentCardsSandbox() {
   return (
     <div className="min-h-screen bg-[var(--surface-page)] p-8 text-[var(--text-primary)]">
+      <style>{AGENT_WAVE_CSS}</style>
       <h1 className="mb-8 text-heading">Agent cards</h1>
       <div className="flex flex-col gap-12">
         {ROUND3.slice(0, 1).map(({ id, title, caption, Card }) => (
@@ -712,9 +737,9 @@ export default function AgentCardsSandbox() {
         <h2 className="mt-8 text-heading">Working now</h2>
         <section id="working-pick" className="w-fit p-4 -m-4">
           <h2 className="text-body font-medium">Working now · pick</h2>
-          <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">Before: W1 as built (typing-tone wave). After: the wave without colour (LetterWave button tone, in primary text) and the live mm:ss clock.</p>
+          <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">Before: W1 as built (typing-tone wave). After: the wave without colour (LetterWave button tone, in primary text) and the live mm:ss clock. After · darker: the same, letters resting at 75% instead of 45%.</p>
           <div className="flex items-start gap-4">
-            {[['Before', 'wave'], ['After', 'pick']].map(([label, sign]) => (
+            {[['Before', 'wave'], ['After', 'pick'], ['After · darker', 'pick-dark']].map(([label, sign]) => (
               <div key={label} className="flex flex-col">
                 <h3 className="px-0.5 pb-2 text-footnote font-medium text-[var(--text-secondary)]">{label}</h3>
                 <WorkingColumn sign={sign} />
