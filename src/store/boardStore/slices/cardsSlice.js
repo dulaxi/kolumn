@@ -294,6 +294,9 @@ export const createCardsSlice = (set, get) => ({
     if ('recurrence_interval' in updates) dbUpdates.recurrence_interval = updates.recurrence_interval
     if ('recurrence_unit' in updates) dbUpdates.recurrence_unit = updates.recurrence_unit
     if ('recurrence_next_due' in updates) dbUpdates.recurrence_next_due = updates.recurrence_next_due
+    // Agent flags: the person clears "needs you" on a card an agent raised.
+    if ('agent_needs_you' in updates) dbUpdates.agent_needs_you = updates.agent_needs_you
+    if ('agent_note' in updates) dbUpdates.agent_note = updates.agent_note
 
     // A card that's gone (a realtime DELETE landed before a pending autosave,
     // inline persist or checklist toggle) stays gone: spreading the update

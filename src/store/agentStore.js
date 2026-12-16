@@ -1,0 +1,175 @@
+import { create } from 'zustand'
+import { supabase } from '../lib/supabase'
+import { generateAgentKey } from '../lib/agentKeys'
+import { guardRealtimeSetup } from '../lib/realtimeGuard'
+import { logError } from '../utils/logger'
+import { showToast } from '../utils/toast'
+import { useAuthStore } from './authStore'
+import { useBoardStore } from './boardStore'
+import { onStoreEvent } from './storeEvents'
+
+// Agent sessions (written by the mcp edge function, read here) and the
+// personal keys that let an agent connect. Rows keep the DB's snake_case
+// names. Mutations are optimistic and roll back with a toast on failure.
+// No local persistence: the server is the truth.
+
+const STALE_MS = 24 * 60 * 60 * 1000
+// Never fetch secret_hash.
+const KEY_COLUMNS = 'id, name, prefix, created_at, last_used_at, revoked_at'
+
+const byId = (rows) => Object.fromEntries((rows || []).map((r) => [r.id, r]))
+
+export const useAgentStore = create((set, get) => {
+  // Patch one session optimistically, write through, restore on failure.
+  async function patchSession(id, patch, failMessage) {
+    const prev = get().sessions[id]
+    if (!prev) return false
+    set((s) => ({ sessions: { ...s.sessions, [id]: { ...prev, ...patch } } }))
+    const { error } = await supabase.from('agent_sessions').update(patch).eq('id', id)
+    if (!error) return true
+    logError('Failed to update agent session:', error)
+    set((s) => {
+      const cur = s.sessions[id]
+      if (!cur) return s
+      const restored = { ...cur }
+      for (const k in patch) if (cur[k] === patch[k]) restored[k] = prev[k]
+      return { sessions: { ...s.sessions, [id]: restored } }
+    })
+    showToast.error(failMessage)
+    return false
+  }
+
+  return {
+    sessions: {},
+    keys: {},
+    loaded: false,
+
+    fetchSessions: async () => {
+      const { data, error } = await supabase
+        .from('agent_sessions')
+        .select('*')
+        .order('updated_at', { ascending: false })
+      if (error) {
+        logError('Failed to load agent sessions:', error)
+        set({ loaded: true })
+        return
+      }
+      set({ sessions: byId(data), loaded: true })
+    },
+
+    fetchKeys: async () => {
+      const { data, error } = await supabase
+        .from('agent_keys')
+        .select(KEY_COLUMNS)
+        .order('created_at', { ascending: false })
+      if (error) {
+        logError('Failed to load agent keys:', error)
+        return
+      }
+      set({ keys: byId(data) })
+    },
+
+    // Live changes to the signed-in user's sessions. Returns the teardown.
+    subscribe: () => {
+      const userId = useAuthStore.getState().user?.id
+      if (!userId) return () => {}
+      const channel = guardRealtimeSetup('agent sessions', () => supabase
+        .channel(`agent-sessions:${userId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'agent_sessions', filter: `user_id=eq.${userId}` },
+          (payload) => {
+            if (payload.eventType === 'DELETE') {
+              set((s) => {
+                const { [payload.old.id]: _gone, ...rest } = s.sessions
+                return { sessions: rest }
+              })
+              return
+            }
+            const row = payload.new
+            set((s) => ({ sessions: { ...s.sessions, [row.id]: row } }))
+          },
+        )
+        .subscribe((status, err) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            logError('Realtime agent sessions subscription error:', err)
+          }
+        }), null)
+      return () => { if (channel) supabase.removeChannel(channel) }
+    },
+
+    // Resolves to the full key — shown once, never stored — or null.
+    createKey: async (name) => {
+      const userId = useAuthStore.getState().user?.id
+      const clean = String(name ?? '').trim().slice(0, 60)
+      if (!userId || !clean) return null
+      const { key, prefix, hash } = await generateAgentKey()
+      const { data, error } = await supabase
+        .from('agent_keys')
+        .insert({ user_id: userId, name: clean, prefix, secret_hash: hash })
+        .select(KEY_COLUMNS)
+        .single()
+      if (error || !data) {
+        logError('Failed to create agent key:', error)
+        showToast.error('Could not create the key')
+        return null
+      }
+      set((s) => ({ keys: { ...s.keys, [data.id]: data } }))
+      return key
+    },
+
+    revokeKey: async (id) => {
+      const prev = get().keys[id]
+      if (!prev) return
+      const revoked_at = new Date().toISOString()
+      set((s) => ({ keys: { ...s.keys, [id]: { ...prev, revoked_at } } }))
+      const { error } = await supabase.from('agent_keys').update({ revoked_at }).eq('id', id)
+      if (!error) return
+      logError('Failed to revoke agent key:', error)
+      set((s) => (s.keys[id] ? { keys: { ...s.keys, [id]: { ...s.keys[id], revoked_at: prev.revoked_at } } } : s))
+      showToast.error('Could not revoke the key')
+    },
+
+    markStopped: (id) => patchSession(
+      id,
+      { status: 'stopped', ended_at: new Date().toISOString() },
+      'Could not stop the session',
+    ),
+
+    // An agent that died without saying so: a session still "working" with no
+    // write for 24 hours is stopped.
+    stopStale: async (now = Date.now()) => {
+      const ids = Object.values(get().sessions)
+        .filter((s) => s.status === 'working' && now - Date.parse(s.updated_at) > STALE_MS)
+        .map((s) => s.id)
+      if (!ids.length) return
+      const prev = Object.fromEntries(ids.map((id) => [id, get().sessions[id]]))
+      const ended_at = new Date(now).toISOString()
+      set((s) => {
+        const sessions = { ...s.sessions }
+        for (const id of ids) sessions[id] = { ...sessions[id], status: 'stopped', ended_at }
+        return { sessions }
+      })
+      const { error } = await supabase
+        .from('agent_sessions')
+        .update({ status: 'stopped', ended_at })
+        .in('id', ids)
+        .eq('status', 'working')
+      if (!error) return
+      logError('Failed to stop stale agent sessions:', error)
+      set((s) => {
+        const sessions = { ...s.sessions }
+        for (const id of ids) if (sessions[id]?.ended_at === ended_at) sessions[id] = prev[id]
+        return { sessions }
+      })
+    },
+
+    // "Got it" on a card the agent flagged. boardStore.updateCard does the
+    // optimistic write, rollback and toast.
+    dismissNeedsYou: (cardId) => useBoardStore.getState().updateCard(cardId, { agent_needs_you: null }),
+
+    reset: () => set({ sessions: {}, keys: {}, loaded: false }),
+  }
+})
+
+onStoreEvent('session:reset', () => useAgentStore.getState().reset())
