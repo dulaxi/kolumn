@@ -1,6 +1,6 @@
 import {
   Bug, CheckCircle, CheckSquare, Clock, Code, FileText, Files, GitCommit, GitPullRequest,
-  CaretRight, Circle, ClockCounterClockwise, DotsThreeVertical, Eye, FileCode, Hand, MagnifyingGlass,
+  CaretRight, Circle, DotsThree, Plus as PlusIcon, ClockCounterClockwise, DotsThreeVertical, Eye, FileCode, Hand, MagnifyingGlass,
   MinusCircle, PaintBrush, Paperclip, PauseCircle, PencilSimple, Play, Prohibit, Robot, RocketLaunch,
   ShieldCheck, TestTube, Timer, Wrench, X, XCircle,
 } from '@phosphor-icons/react'
@@ -22,6 +22,11 @@ import AgentBoardBadge from '../../components/board/AgentBoardBadge'
 import Badge from '../../components/ui/Badge'
 import { INLINE_CODE } from '../../components/ui/CodeBlock'
 import ListRow from '../../components/ui/ListRow'
+import Card from '../../components/ui/Card'
+import { Stack } from '../../components/ui/Stack'
+import ChatRow from '../../components/chat/ChatRow'
+import SectionTitle from '../../components/projects/SectionTitle'
+import { PANEL_HEADER, PANEL_TITLE } from '../../components/board/boardPanelStyles'
 import Progress from '../../components/ui/Progress'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
 import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
@@ -904,12 +909,11 @@ const STATES = [
   },
   {
     id: 's4',
-    title: 'S4 · Error (picked, ring)',
-    caption: 'Session-wide: the badge says Error. The failed card gets a 2px inset ring like needs-you, no failure line; Editing Hero.jsx stays plain and the clock holds. Red is what was asked; copper is DESIGN.md’s failure colour (red = destructive).',
+    title: 'S4 · Error (picked: red ring)',
+    caption: 'Session-wide: the badge says Error. The failed card gets a 2px red inset ring like needs-you (--text-danger), no failure line; Editing Hero.jsx stays plain and the clock holds.',
     sides: [
       { label: 'Before', badge: 'live', cards: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }] },
       { label: 'After · red', badge: 'Claude Code · Error', cards: [{ ...failed, ring: 'red' }] },
-      { label: 'After · copper', badge: 'Claude Code · Error', cards: [{ ...failed, ring: 'copper' }] },
     ],
   },
   {
@@ -923,6 +927,15 @@ const STATES = [
   },
 ]
 const STATES_NOT_PICKED = [
+  {
+    id: 's4-copper',
+    title: 'S4 · Error, copper ring (not picked: red ring)',
+    caption: 'The same failed card with the ring in --notice-error-text, DESIGN.md’s failure colour.',
+    sides: [
+      { label: 'Before', badge: 'live', cards: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }] },
+      { label: 'After · copper', badge: 'Claude Code · Error', cards: [{ ...failed, ring: 'copper' }] },
+    ],
+  },
   {
     id: 's1',
     title: 'S1 · Needs your permission (not picked: keep the generic needs-you)',
@@ -1082,13 +1095,13 @@ function DetailDV1() {
   )
 }
 
-function Timeline() {
+function Timeline({ events = PR.timeline }) {
   return (
     <ol className="flex flex-col">
-      {PR.timeline.map((e, i) => {
+      {events.map((e, i) => {
         const Icon = e.icon
-        const tone = e.tone === 'fail' ? 'text-[var(--color-copper)]' : e.tone === 'ask' ? 'text-[var(--text-warning)]' : 'text-[var(--text-secondary)]'
-        const last = i === PR.timeline.length - 1
+        const tone = e.tone === 'fail' ? 'text-[var(--color-copper)]' : e.tone === 'ask' ? 'text-[var(--text-warning)]' : e.tone === 'done' ? 'text-[var(--accent-lime-text)]' : 'text-[var(--text-secondary)]'
+        const last = i === events.length - 1
         return (
           <li key={e.at} className="flex gap-3">
             <span className={`w-11 shrink-0 pt-[7px] ${MONO_NUM} text-[var(--text-secondary)]`}>{e.at}</span>
@@ -1172,9 +1185,157 @@ function DetailDV3() {
 }
 
 const DETAILS = [
-  { id: 'dv1', title: 'DV1 · Same dialog, agent facts', caption: 'Today’s card dialog with the agent’s data in its slots: labels and facts in the chip row, description, the agent’s steps (read-only ticks), the changes per file, and the links.', View: DetailDV1 },
-  { id: 'dv2', title: 'DV2 · Timeline first', caption: 'The main column is what the agent did on this card, newest first, with times (the question it asked and when you dismissed it included); the facts sit in a right rail.', View: DetailDV2 },
-  { id: 'dv3', title: 'DV3 · Receipt first', caption: 'Like a pull request summary: a status strip (word, time, tests with the failing ones named, steps), the files with +/− bars, and a collapsed Activity row.', View: DetailDV3 },
+  { id: 'dv1', title: 'DV1 · Same dialog, agent facts (not picked)', caption: 'Today’s card dialog with the agent’s data in its slots: labels and facts in the chip row, description, the agent’s steps (read-only ticks), the changes per file, and the links.', View: DetailDV1 },
+  { id: 'dv2', title: 'DV2 · Timeline first (picked)', caption: 'The main column is what the agent did on this card, newest first, with times (the question it asked and when you dismissed it included); the facts sit in a right rail.', View: DetailDV2 },
+  { id: 'dv3', title: 'DV3 · Receipt first (not picked)', caption: 'Like a pull request summary: a status strip (word, time, tests with the failing ones named, steps), the files with +/− bars, and a collapsed Activity row.', View: DetailDV3 },
+]
+
+// ── Session view: where session-wide states live ─────────────────────────
+// One paused session: Landing page redesign, Claude Code, board Website,
+// started 11:58, 34 min, paused by a usage limit until 3:40 pm; 4 cards.
+const SESSION = { title: 'Landing page redesign', tool: 'Claude Code', board: 'Website', started: '11:58', time: '34 min', resumes: '3:40 pm', done: 2, total: 4 }
+const SESSION_EVENTS = [
+  { at: '12:32', icon: PauseCircle, text: 'Paused by a usage limit · resumes 3:40 pm' },
+  { at: '12:31', icon: PencilSimple, text: <>Editing <code className={INLINE_CODE}>Hero.jsx</code> · Sketch the new hero</> },
+  { at: '12:25', icon: Hand, text: 'Asked “Use Stripe or keep PayPal?” · Fix checkout bug', tone: 'ask' },
+  { at: '12:19', icon: CheckCircle, text: 'Done · Add pricing tests', tone: 'done' },
+  { at: '12:08', icon: CheckCircle, text: 'Done · Audit the current page', tone: 'done' },
+  { at: '11:58', icon: Play, text: 'Started · 4 cards' },
+]
+const sessionCards = [
+  { title: 'In progress', cards: [{ card: by('d1'), role: 'doing', sign: null }, { card: by('d3'), role: 'doing' }] },
+  { title: 'Done', cards: [{ card: by('x1'), role: 'done' }, { card: by('x2'), role: 'done' }] },
+]
+const PAUSED_BADGE = `${SESSION.tool} · Paused`
+
+// SV1: the header badge grows into a strip under the board title.
+function SessionStrip() {
+  return (
+    <button
+      type="button"
+      className="flex items-center gap-3 h-8 -ml-2 px-2 rounded-lg text-footnote text-[var(--text-secondary)] hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover"
+    >
+      <BadgeCopy>{PAUSED_BADGE}</BadgeCopy>
+      <span className="flex items-center gap-1"><PauseCircle size={16} />resumes {SESSION.resumes}</span>
+      <span className="flex items-center gap-2">
+        <Progress value={SESSION.done} max={SESSION.total} size="sm" aria-label="Cards done" className="w-12" />
+        {SESSION.done} of {SESSION.total} done
+      </span>
+      <span className="flex items-center gap-1"><Timer size={16} />{SESSION.time}</span>
+      <CaretRight size={16} />
+    </button>
+  )
+}
+
+function SessionBoardSV1() {
+  return (
+    <div className="w-[576px]">
+      <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">{SESSION.board}</h1>
+      <div className="mt-1 mb-4"><SessionStrip /></div>
+      <div className="flex items-start gap-4">
+        {sessionCards.map((col) => (
+          <div key={col.title} className="flex w-[280px] shrink-0 flex-col">
+            <div className="flex items-baseline gap-2 px-0.5 pb-3">
+              <h3 className="text-body font-semibold text-[var(--text-primary)]">{col.title}</h3>
+              <span className="text-caption tabular-nums text-[var(--text-muted)]">{col.cards.length}</span>
+            </div>
+            <div className="flex flex-col gap-2">
+              {col.cards.map(({ card, role, sign = 'pick-dark' }) => (
+                <B2Card key={card.id} card={card} role={role} idea="hidden" polish="p1 p2" noMark sign={sign} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// SV2: BoardPanel's shell (SHELL without the board-relative position), its
+// 45px header and Stack body, SectionTitle headings.
+const PANEL_SHELL = 'w-[340px] rounded-xl bg-[var(--surface-popover)] shadow-[var(--overlay-ring),var(--shadow-overlay)] flex flex-col overflow-hidden'
+function SessionPanelSV2() {
+  return (
+    <aside aria-label="Agent session" className={PANEL_SHELL}>
+      <div className={PANEL_HEADER}>
+        <h2 className={`${PANEL_TITLE} pl-2`}>{SESSION.title}</h2>
+        <Button variant="ghost" size="icon-sm" aria-label="Close"><X size={20} /></Button>
+      </div>
+      <Stack gap="lg" className="p-4">
+        <section aria-label="Status" className="flex items-start gap-2">
+          <PauseCircle size={16} className="mt-0.5 shrink-0 text-[var(--text-primary)]" />
+          <div className="min-w-0">
+            <p className="text-body font-medium text-[var(--text-primary)]">Paused · resumes {SESSION.resumes}</p>
+            <p className="text-footnote text-[var(--text-secondary)]">Paused by a usage limit. It picks up where it left off.</p>
+          </div>
+        </section>
+        <section aria-label="Session">
+          <div className="-mx-2">
+            <Fact icon={<Robot size={16} />} k="Tool" v={SESSION.tool} />
+            <Fact icon={<Clock size={16} />} k="Started" v={SESSION.started} />
+            <Fact icon={<Timer size={16} />} k="Time" v={SESSION.time} />
+            <Fact icon={<CheckSquare size={16} />} k="Cards done" v={`${SESSION.done}/${SESSION.total}`} />
+            <Fact icon={<Files size={16} />} k="Files" v={<span className={MONO_NUM}>6 · <Plus n={348} /> <Minus n={81} /></span>} />
+          </div>
+        </section>
+        <section aria-label="Needs you">
+          <SectionTitle>Needs you</SectionTitle>
+          <div className="-mx-2">
+            <ListRow onClick={noop} icon={<Hand size={16} className="text-[var(--text-warning)]" />} title="Fix checkout bug" description="Use Stripe or keep PayPal? · 12:25" trailing={<CaretRight size={16} />} />
+          </div>
+        </section>
+        <section aria-label="Activity">
+          <SectionTitle>Activity</SectionTitle>
+          <Timeline events={SESSION_EVENTS} />
+        </section>
+        <section aria-label="Links">
+          <SectionTitle>Links</SectionTitle>
+          <div className="-mx-2">{LINKS.map((l) => <ListRow key={l.description} icon={l.icon} title={l.title} description={l.description} />)}</div>
+        </section>
+      </Stack>
+    </aside>
+  )
+}
+
+// SV3: the Agents page with this session's row opened up. The header is the
+// page's own markup (inline here; the real one portals into the top bar).
+const GROUP_LABEL = 'px-3 pb-1 text-footnote font-[450] text-[var(--text-secondary)]'
+function AgentsPageSV3() {
+  return (
+    <div className="w-[672px]">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Agents</h1>
+        <Button size="sm"><PlusIcon size={20} />Connect an agent</Button>
+      </div>
+      <div className="flex flex-col -mx-3">
+        <h2 className={`${GROUP_LABEL} pt-2`}>Today</h2>
+        <Card variant="outline" padding="sm" className="rounded-2xl mb-1">
+          <div className="flex items-center min-w-0 gap-1">
+            <span className="min-w-0 truncate text-body text-[var(--text-primary)]">{SESSION.title}</span>
+            <span className="ml-auto"><Button variant="ghost" size="icon-sm" aria-label={`More options for ${SESSION.title}`}><DotsThree size={20} /></Button></span>
+          </div>
+          <p className="flex items-center gap-1 text-footnote text-[var(--text-secondary)]">
+            {SESSION.tool} · <PauseCircle size={16} className="text-[var(--text-primary)]" /> Paused by a usage limit · resumes {SESSION.resumes} · {SESSION.board}
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <Progress value={SESSION.done} max={SESSION.total} size="sm" aria-label="Cards done" label={`${SESSION.done} of ${SESSION.total} cards done`} className="flex-1" />
+          </div>
+          <div className="mt-2 -mx-2">
+            <ListRow onClick={noop} icon={<Hand size={16} className="text-[var(--text-warning)]" />} title="Fix checkout bug needs you" description="Use Stripe or keep PayPal? · 12:25" trailing={<CaretRight size={16} />} />
+            <ListRow icon={<PencilSimple size={16} />} title={<>Last: editing <code className={INLINE_CODE}>Hero.jsx</code></>} description={`Sketch the new hero · 12:31 · ${SESSION.time} so far`} />
+          </div>
+        </Card>
+        <ChatRow title="Pricing page" detail="Codex · Fixing the yearly toggle · Website" onOpen={noop} />
+        <ChatRow title="Docs cleanup" detail="Claude Code · Done 2h ago · Docs" onOpen={noop} />
+      </div>
+    </div>
+  )
+}
+
+const SESSION_VIEWS = [
+  { id: 'sv1', title: 'SV1 · Board header strip', caption: 'The header badge grows into a slim strip under the board title: Paused, resumes 3:40 pm, 2 of 4 done, 34 min. Clicking it opens SV2 or SV3.', View: SessionBoardSV1 },
+  { id: 'sv2', title: 'SV2 · Session panel', caption: 'A right panel opened from the badge (BoardPanel’s shell): status, facts, who needs you, the session’s timeline across all its cards (DV2’s markup), links.', View: SessionPanelSV2 },
+  { id: 'sv3', title: 'SV3 · Agents page row', caption: 'The Agents page with this session’s row opened: the pause and when it resumes, cards done, the card that needs you, the last thing it did. Other sessions stay collapsed.', View: AgentsPageSV3 },
 ]
 
 export default function AgentCardsSandbox() {
@@ -1183,7 +1344,15 @@ export default function AgentCardsSandbox() {
       <style>{AGENT_WAVE_CSS}</style>
       <h1 className="mb-8 text-heading">Agent cards</h1>
       <div className="flex flex-col gap-12">
-        <h2 className="text-heading">States</h2>
+        <h2 className="text-heading">Session view</h2>
+        {SESSION_VIEWS.map(({ id, title, caption, View }) => (
+          <section key={id} id={`session-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <View />
+          </section>
+        ))}
+        <h2 className="mt-8 text-heading">States</h2>
         {STATES.map((st) => (
           <section key={st.id} id={`state-${st.id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{st.title}</h2>
@@ -1192,7 +1361,7 @@ export default function AgentCardsSandbox() {
           </section>
         ))}
         <h2 className="mt-8 text-heading">Card detail</h2>
-        {DETAILS.map(({ id, title, caption, View }) => (
+        {DETAILS.filter((d) => d.id === 'dv2').map(({ id, title, caption, View }) => (
           <section key={id} id={`detail-${id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{title}</h2>
             <p className="mt-1 mb-4 max-w-[768px] text-footnote text-[var(--text-secondary)]">{caption}</p>
@@ -1235,6 +1404,13 @@ export default function AgentCardsSandbox() {
           </section>
         ))}
         <h2 className="mt-8 text-heading">Earlier rounds</h2>
+        {DETAILS.filter((d) => d.id !== 'dv2').map(({ id, title, caption, View }) => (
+          <section key={id} id={`detail-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[768px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <View />
+          </section>
+        ))}
         {STATES_NOT_PICKED.map((st) => (
           <section key={st.id} id={`state-${st.id}`} className="w-fit p-4 -m-4">
             <h2 className="text-body font-medium">{st.title}</h2>
