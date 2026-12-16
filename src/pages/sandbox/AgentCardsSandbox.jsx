@@ -54,7 +54,7 @@ const COLUMNS = [
     role: 'doing',
     cards: [
       {
-        id: 'd1', kind: 'design', title: 'Sketch the new hero', agent: 'agent 2',
+        id: 'd1', kind: 'design', title: 'Sketch the new hero', agent: 'agent 2', current_focus: true,
         labels: [{ text: 'frontend', color: 'blue' }],
         note: 'Editing Hero.jsx', elapsed: '12 min', files: 2, add: 86, del: 12,
         steps: [{ text: 'Desktop layout', done: true }, { text: 'Mobile screenshots' }, { text: 'Dark theme' }, { text: 'Hand-off notes' }],
@@ -321,7 +321,7 @@ function B2Chips({ card, role }) {
 
 // One B2 card. `idea` swaps what sits in the assignee slot (round 3); with
 // no idea it is "B2 · now": the real assignee avatar.
-function B2Card({ card, role, idea }) {
+function B2Card({ card, role, idea, polish }) {
   const host = useRef(null)
   const [slots, setSlots] = useState(null)
   useLayoutEffect(() => {
@@ -329,6 +329,18 @@ function B2Card({ card, role, idea }) {
     const footer = root.querySelector('.justify-between.text-caption')
     // Idea 4 only: the name, not the chips, gives way when the row is tight
     // (the card's footer has no gap or shrink rule of its own for this).
+    // Polish P1 (sandbox-only override of the label's `capitalize`): a path
+    // label keeps its own case.
+    if (polish === 'p1') {
+      root.querySelectorAll('button[aria-label^="Label "]').forEach((b) => {
+        if (b.textContent.includes('/')) b.style.textTransform = 'none'
+      })
+    }
+    // Polish P2: the outcome on a Done card reads in primary text.
+    if (polish === 'p2' && role === 'done') {
+      const desc = root.querySelector('p.line-clamp-2')
+      if (desc) desc.style.color = 'var(--text-primary)'
+    }
     if (idea === 'name' && footer) {
       footer.style.columnGap = '8px'
       footer.firstElementChild.style.flexShrink = '0'
@@ -352,7 +364,7 @@ function B2Card({ card, role, idea }) {
     made.push(receipt)
     setSlots({ chips, side, badge, receipt })
     return () => made.forEach((el) => el.remove())
-  }, [idea])
+  }, [idea, polish, role])
 
   const who = idea ? helperName(card.agent) : card.agent
   const waitingOnYou = idea === 'whose-move' && card.needs
@@ -381,7 +393,9 @@ function B2Card({ card, role, idea }) {
         profile={idea === 'whose-move' ? ME : undefined}
         watchers={[]}
         onClick={noop}
-        agentDoing={role === 'doing'}
+        // Polish P3: only the card the agent touched last wears the working
+        // mark and note; the rest of In progress is a plain card.
+        agentDoing={role === 'doing' && !(polish === 'p3' && !card.current_focus)}
       />
       {slots && createPortal(<B2Chips card={card} role={role} />, slots.chips)}
       {slots && createPortal(<Receipt card={card} />, slots.receipt)}
@@ -508,6 +522,47 @@ const SECTIONS = [
   },
 ]
 
+// Polish: before | after pairs on B2, each showing only the cards it changes.
+const cardsById = Object.fromEntries(COLUMNS.flatMap((col) => col.cards.map((c) => [c.id, { card: c, role: col.role }])))
+const POLISH = [
+  {
+    id: 'p1',
+    title: 'P1 · Lowercase folder labels',
+    caption: 'Path labels (with a "/") keep their own case: src/pricing, src/landing. Word labels stay as the outline style draws them.',
+    ids: ['t1', 'd2', 'x2'],
+  },
+  {
+    id: 'p2',
+    title: 'P2 · Darker outcome on Done cards',
+    caption: 'The outcome on a Done card reads in primary text; To do and In progress descriptions stay secondary.',
+    ids: ['x1', 'x2', 'x3'],
+  },
+  {
+    id: 'p3',
+    title: 'P3 · Blue only on the card the agent is on right now',
+    caption: 'Only the card touched last keeps the blue working mark and its note; the other In progress card is plain, no note. The needs-you card is unchanged.',
+    ids: ['d1', 'd2', 'd3'],
+  },
+]
+
+function PolishPair({ ids, polish }) {
+  return (
+    <div className="flex items-start gap-4">
+      {[['Before', undefined], ['After', polish]].map(([label, p]) => (
+        <div key={label} className="flex w-[280px] shrink-0 flex-col">
+          <h3 className="px-0.5 pb-3 text-body font-semibold text-[var(--text-primary)]">{label}</h3>
+          <div className="flex flex-col gap-2">
+            {ids.map((id) => {
+              const { card, role } = cardsById[id]
+              return <B2Card key={id} card={card} role={role} idea="hidden" polish={p} />
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // Round 3: B2 (owner's base) and five ideas for its assignee slot.
 const ROUND3 = [
   {
@@ -558,6 +613,14 @@ export default function AgentCardsSandbox() {
             <h2 className="text-body font-medium">{title}</h2>
             <p className="mt-1 mb-4 max-w-[872px] text-footnote text-[var(--text-secondary)]">{caption}</p>
             <MiniBoard Card={Card} />
+          </section>
+        ))}
+        <h2 className="mt-8 text-heading">Polish</h2>
+        {POLISH.map(({ id, title, caption, ids }) => (
+          <section key={id} id={`polish-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <PolishPair ids={ids} polish={id} />
           </section>
         ))}
         <h2 className="mt-8 text-heading">Earlier rounds</h2>
