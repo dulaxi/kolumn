@@ -89,6 +89,36 @@ describe('Sidebar Pinned section', () => {
     expect(click.defaultPrevented).toBe(true)
   })
 
+  it('a pinned board shows under Pinned only, not again under Boards', () => {
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', name: 'Calendar', icon: 'kanban', owner_id: 'u1', workspace_id: null },
+        b2: { id: 'b2', name: 'Roadmap', icon: 'kanban', owner_id: 'u1', workspace_id: null },
+      },
+    })
+    useSettingsStore.setState({ pins: [{ kind: 'board', id: 'b1' }] })
+    renderAt('/chat')
+    expect(screen.getAllByRole('button', { name: 'Calendar' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Roadmap' })).toHaveLength(1)
+    expect(screen.queryByText('All pinned')).toBeNull()
+  })
+
+  it('a section whose every board is pinned says "All pinned"', () => {
+    useBoardStore.setState({ loading: false })
+    useSettingsStore.setState({ pins: [{ kind: 'board', id: 'b1' }] })
+    renderAt('/chat')
+    expect(screen.getAllByRole('button', { name: 'Calendar' })).toHaveLength(1)
+    expect(screen.getByText('All pinned')).toBeTruthy()
+  })
+
+  it('the board list menu offers Sort by and no Show filter', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    renderAt('/chat')
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sort boards' })[0])
+    expect(screen.getByRole('menuitem', { name: /Sort by/ })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: /Show/ })).toBeNull()
+  })
+
   it('unpinning a project row removes it', () => {
     useSettingsStore.setState({ pins: [{ kind: 'project', id: 'p1' }] })
     renderAt('/chat')
@@ -138,7 +168,7 @@ describe('Sidebar board delete focus', () => {
         return { boards }
       }),
     })
-    useSettingsStore.setState({ boardSort: 'name', boardShow: 'all' })
+    useSettingsStore.setState({ boardSort: 'name' })
     renderAt('/chat')
     screen.getByRole('button', { name: 'Delete board Alpha' }).focus()
     await userEvent.keyboard('{Enter}')

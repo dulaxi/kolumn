@@ -554,9 +554,10 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
     board but the open one read as disabled. The open board is marked by
     its mauve fill and filled glyph. Note `DynamicIcon` reads `className`
     for size only — colour it from a wrapper.
-  - *Every workspace section has the Boards section's Sort and filter
-    menu* in its reserved slot; it is one shared setting (`boardSort` /
-    `boardShow`), so changing it in any heading reorders every section.
+  - *Every workspace section has the Boards section's Sort menu* in its
+    reserved slot; it is one shared setting (`boardSort`), so changing it
+    in any heading reorders every section. (Its "Show: Pinned only" filter
+    went 2026-12-15 with pinned boards leaving their sections.)
   - *Home placement is claude.ai's, not centred* (measured 2026-12-09 at
     14 window sizes; greeting lands on Claude's pixel at all of them).
     ≥768px wide: greeting top = `max(28vh + 9px, min(192px, 100vh − 272px))
@@ -747,8 +748,13 @@ Anything else is drift.
     the Boards or a workspace heading, 12px (`text-caption`) w450 in
     `--text-secondary` (the heading's grey), on a 32px row at the heading's
     10px indent, 4px lower than a list row (claude.ai's taller heading).
-    Under the "Pinned only" filter it reads "No pinned boards". Not a
-    button: the heading's + already makes a board.
+    When the section has boards but every one is pinned it reads "All
+    pinned" (the same for Shared with me). Not a button: the heading's +
+    already makes a board.
+  - **A pinned board shows only under Pinned** (owner, 2026-12-15;
+    claude.ai: a starred chat leaves Recents). It leaves Boards, its
+    workspace and Shared with me (`arrangeBoards` drops it); unpinning puts
+    it back in its section's sort order.
   - Sidebar footer 45px (`h-bar`), hairline top border, 28px controls; the user button
     is one line (20px avatar + name) — no plan subtitle.
   - The sidebar's **Get started** card is a flat `Card surface` (no shadow:

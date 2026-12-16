@@ -231,7 +231,7 @@ export default function Sidebar() {
   const toggleBoardsCollapsed = useSettingsStore((s) => s.toggleBoardsCollapsed)
   const sharedBoardsCollapsed = useSettingsStore((s) => s.sharedBoardsCollapsed)
   const toggleSharedBoardsCollapsed = useSettingsStore((s) => s.toggleSharedBoardsCollapsed)
-  // Pinned boards sort to the top of their own section — see boardListOrder.js
+  // A pinned board shows only in the Pinned section — see boardListOrder.js
   // for the rules. Pins live in settingsStore and are local: a pin is
   // per-device and does not follow you to another browser. That is the trade
   // for needing no schema change. Select the stable array, derive ids below.
@@ -245,16 +245,21 @@ export default function Sidebar() {
   const selection = selectedRow({ pathname: location.pathname, search: location.search, activeBoardId, pins: shownPins })
 
   const boardSort = useSettingsStore((s) => s.boardSort)
-  const boardShow = useSettingsStore((s) => s.boardShow)
   const setBoardSort = useSettingsStore((s) => s.setBoardSort)
-  const setBoardShow = useSettingsStore((s) => s.setBoardShow)
 
+  // Before pinned boards leave it: an empty list with boards here means
+  // they are all pinned, not that the section has none.
+  const personalAll = useMemo(
+    () => Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
+    [allBoards, user?.id],
+  )
   const personalBoards = useMemo(
-    () => arrangeBoards(
-      Object.values(allBoards).filter((b) => b.owner_id === user?.id && !b.workspace_id),
-      { sort: boardSort, show: boardShow, pinned: pinnedIds },
-    ),
-    [allBoards, user?.id, boardSort, boardShow, pinnedIds],
+    () => arrangeBoards(personalAll, { sort: boardSort, pinned: pinnedIds }),
+    [personalAll, boardSort, pinnedIds],
+  )
+  const sharedUnpinned = useMemo(
+    () => sharedBoards.filter((b) => !pinnedIds.includes(b.id)),
+    [sharedBoards, pinnedIds],
   )
 
   // Two levels, like the reference: the top panel is a list of settings
@@ -265,32 +270,26 @@ export default function Sidebar() {
   const [menuPane, setMenuPane] = useState(null)
 
   const SORT_LABELS = { name: 'Name', created: 'Recently created' }
-  const SHOW_LABELS = { all: 'All boards', pinned: 'Pinned only' }
 
-  // One sort/show setting for every section (owner's call 2026-12-09): each
+  // One sort setting for every section (owner's call 2026-12-09): each
   // workspace heading gets the same menu as Boards, and changing it in any
   // heading reorders them all. Only the tooltip names the section.
   const boardListMenu = (sectionName = 'boards') => (
     <FilterPill
-      triggerClassName={`${SECTION_ICON_BTN}${boardSort !== 'name' || boardShow !== 'all' ? ' text-[var(--text-primary)]' : ''}`}
+      triggerClassName={`${SECTION_ICON_BTN}${boardSort !== 'name' ? ' text-[var(--text-primary)]' : ''}`}
       // portal, like the board's ⋮: the sidebar nav is overflow-y-auto and
       // would otherwise clip this panel at its right edge.
       portal
       icon={<SlidersHorizontal size={16} />}
-      tooltip={`Sort and filter ${sectionName}`}
-      active={boardSort !== 'name' || boardShow !== 'all'}
+      tooltip={`Sort ${sectionName}`}
+      active={boardSort !== 'name'}
       // Reset to the top level on close, or reopening lands mid-drill.
       onOpenChange={(open) => { if (!open) setMenuPane(null) }}
     >
       {menuPane === null && (
-        <>
-          <Menu.Item value={SORT_LABELS[boardSort]} chevron onSelect={() => setMenuPane('sort')}>
-            Sort by
-          </Menu.Item>
-          <Menu.Item value={SHOW_LABELS[boardShow]} chevron onSelect={() => setMenuPane('show')}>
-            Show
-          </Menu.Item>
-        </>
+        <Menu.Item value={SORT_LABELS[boardSort]} chevron onSelect={() => setMenuPane('sort')}>
+          Sort by
+        </Menu.Item>
       )}
 
       {menuPane === 'sort' && (
@@ -304,24 +303,6 @@ export default function Sidebar() {
               key={value}
               selected={boardSort === value}
               onSelect={() => { setBoardSort(value); setMenuPane(null) }}
-            >
-              {label}
-            </Menu.Item>
-          ))}
-        </>
-      )}
-
-      {menuPane === 'show' && (
-        <>
-          <Menu.Item icon={<CaretLeft />} onSelect={() => setMenuPane(null)}>
-            Show
-          </Menu.Item>
-          <Menu.Divider />
-          {Object.entries(SHOW_LABELS).map(([value, label]) => (
-            <Menu.Item
-              key={value}
-              selected={boardShow === value}
-              onSelect={() => { setBoardShow(value); setMenuPane(null) }}
             >
               {label}
             </Menu.Item>
@@ -508,17 +489,15 @@ export default function Sidebar() {
                 {personalBoards.map((board) => (
                   <SidebarBoardItem key={board.id} {...itemPropsFor(board, { editable: true, deletable: true })} />
                 ))}
-                {!boardsLoading && personalBoards.length === 0 && <SidebarEmptyLine show={boardShow} />}
+                {!boardsLoading && personalBoards.length === 0 && <SidebarEmptyLine allPinned={personalAll.length > 0} />}
               </div>
             </div>
           )}
 
           {/* ── Workspaces: each workspace name is its own small subheading ── */}
           {!showCollapsed && workspaceList.map((ws) => {
-            const wsBoards = arrangeBoards(
-              Object.values(allBoards).filter((b) => b.workspace_id === ws.id),
-              { sort: boardSort, show: boardShow, pinned: pinnedIds },
-            )
+            const wsAll = Object.values(allBoards).filter((b) => b.workspace_id === ws.id)
+            const wsBoards = arrangeBoards(wsAll, { sort: boardSort, pinned: pinnedIds })
             const isCollapsed = !!collapsedSpaces[ws.id]
             return (
               <div key={ws.id}>
@@ -542,7 +521,7 @@ export default function Sidebar() {
                       />
                     )
                   })}
-                  {!boardsLoading && wsBoards.length === 0 && <SidebarEmptyLine show={boardShow} />}
+                  {!boardsLoading && wsBoards.length === 0 && <SidebarEmptyLine allPinned={wsAll.length > 0} />}
                 </div>
               </div>
             )
@@ -557,9 +536,10 @@ export default function Sidebar() {
                 onToggle={toggleSharedBoardsCollapsed}
               />
               <div className={`flex flex-col gap-px ${sharedBoardsCollapsed ? 'hidden' : ''}`}>
-                {sharedBoards.map((board) => (
+                {sharedUnpinned.map((board) => (
                   <SidebarBoardItem key={board.id} {...itemPropsFor(board, { editable: false, deletable: false, leavable: true })} />
                 ))}
+                {sharedUnpinned.length === 0 && <SidebarEmptyLine allPinned />}
               </div>
             </div>
           )}

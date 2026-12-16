@@ -1,9 +1,11 @@
 import { describe, test, expect, beforeEach } from 'vitest'
-import { useSettingsStore } from '../store/settingsStore'
+import { useSettingsStore, migrateSettingsState } from '../store/settingsStore'
 
-// The sidebar's board list can be reordered and filtered from the section
-// heading's menu. Both preferences are local, like pins and collapse state —
-// a per-device view choice, not data, so neither needs a schema change.
+// The sidebar's board list can be reordered from the section heading's menu.
+// The preference is local, like pins and collapse state — a per-device view
+// choice, not data, so it needs no schema change. A pinned board lives only
+// in the Pinned section (owner, 2026-12-15), so there is no "Pinned only"
+// filter: it could only ever show an empty list.
 //
 // This asserts the ordering rules the sidebar applies, and that the
 // preferences survive being set. The menu only offers what the data actually
@@ -25,51 +27,54 @@ const boards = [
 ]
 
 beforeEach(() => {
-  useSettingsStore.setState({ boardSort: 'name', boardShow: 'all', pins: [] })
+  useSettingsStore.setState({ boardSort: 'name', pins: [] })
 })
 
 describe('sidebar board list', () => {
   test('sorts by name by default', () => {
-    expect(arrange(boards, { sort: 'name', show: 'all', pinned: [] }).map((b) => b.name))
+    expect(arrange(boards, { sort: 'name', pinned: [] }).map((b) => b.name))
       .toEqual(['Alpha', 'Beta', 'Gamma'])
   })
 
   test('sorts newest first by created date', () => {
-    expect(arrange(boards, { sort: 'created', show: 'all', pinned: [] }).map((b) => b.name))
+    expect(arrange(boards, { sort: 'created', pinned: [] }).map((b) => b.name))
       .toEqual(['Beta', 'Gamma', 'Alpha'])
   })
 
-  test('pinned boards float to the top in either order', () => {
-    // Pinning is a statement about importance, not about alphabet or age, so
-    // it outranks whichever sort is selected.
-    expect(arrange(boards, { sort: 'name', show: 'all', pinned: ['b3'] }).map((b) => b.name))
-      .toEqual(['Gamma', 'Alpha', 'Beta'])
-    expect(arrange(boards, { sort: 'created', show: 'all', pinned: ['b1'] }).map((b) => b.name))
-      .toEqual(['Alpha', 'Beta', 'Gamma'])
+  test('a pinned board leaves its own list, in either order', () => {
+    // It shows in the Pinned section instead (claude.ai: a starred chat
+    // leaves Recents).
+    expect(arrange(boards, { sort: 'name', pinned: ['b3'] }).map((b) => b.name))
+      .toEqual(['Alpha', 'Beta'])
+    expect(arrange(boards, { sort: 'created', pinned: ['b2'] }).map((b) => b.name))
+      .toEqual(['Gamma', 'Alpha'])
   })
 
-  test('"Pinned only" hides everything else', () => {
-    expect(arrange(boards, { sort: 'name', show: 'pinned', pinned: ['b2', 'b3'] }).map((b) => b.name))
-      .toEqual(['Beta', 'Gamma'])
+  test('every board pinned leaves an empty list', () => {
+    expect(arrange(boards, { sort: 'name', pinned: ['b1', 'b2', 'b3'] })).toEqual([])
   })
 
   test('a board with no created_at still sorts rather than throwing', () => {
     const odd = [...boards, board('b4', 'Delta', undefined)]
-    const names = arrange(odd, { sort: 'created', show: 'all', pinned: [] }).map((b) => b.name)
+    const names = arrange(odd, { sort: 'created', pinned: [] }).map((b) => b.name)
     expect(names).toHaveLength(4)
     // Epoch-zero, so it lands last rather than anywhere unpredictable.
     expect(names[names.length - 1]).toBe('Delta')
   })
 
-  test('both preferences live in settings, so they persist per device', () => {
+  test('the sort lives in settings, so it persists per device', () => {
     useSettingsStore.getState().setBoardSort('created')
-    useSettingsStore.getState().setBoardShow('pinned')
     expect(useSettingsStore.getState().boardSort).toBe('created')
-    expect(useSettingsStore.getState().boardShow).toBe('pinned')
   })
 
-  test('defaults are name order and everything shown', () => {
+  test('defaults to name order', () => {
     expect(useSettingsStore.getState().boardSort).toBe('name')
-    expect(useSettingsStore.getState().boardShow).toBe('all')
+  })
+
+  test('the Show filter is gone, and a saved "Pinned only" is dropped', () => {
+    const state = useSettingsStore.getState()
+    expect('boardShow' in state).toBe(false)
+    expect('setBoardShow' in state).toBe(false)
+    expect('boardShow' in migrateSettingsState({ boardShow: 'pinned', boardSort: 'created' }, 5)).toBe(false)
   })
 })
