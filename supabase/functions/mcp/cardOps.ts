@@ -19,8 +19,15 @@ export type CardRow = {
 export type Activity = { action: string; detail: string | null; meta?: Record<string, unknown> }
 export type CardUpdate = { error: string } | { patch: Record<string, unknown>; activity: Activity[] }
 
-const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-export const removedColumn = (role: Role) => `The ${titleCase(role)} column was removed`
+// A session board's three columns, in order, with their default titles.
+export const ROLE_COLUMNS = [
+  { role: "todo", title: "To do" },
+  { role: "doing", title: "In progress" },
+  { role: "done", title: "Done" },
+] as const
+
+const defaultTitle = (role: Role) => ROLE_COLUMNS.find((c) => c.role === role)!.title
+export const removedColumn = (role: Role) => `The ${defaultTitle(role)} column was removed`
 
 export function roleColumn(columns: ColumnRow[], role: Role): ColumnRow | undefined {
   return columns.find((c) => c.agent_role === role)
@@ -125,9 +132,15 @@ export function cardView(card: CardRow & { title: string }, columns: ColumnRow[]
 
 // ------------------------------------------------------------ sessions
 
-// Any call naming a session (or its board/card) marks it alive.
-export function touchPatch(session: { status: string }, now: string): Record<string, unknown> {
-  return session.status === "done" || session.status === "stopped"
+// Any call naming a session (or its board/card) bumps updated_at. A write also
+// marks a done or stopped session alive again; a read (get_session) never
+// changes status.
+export function touchPatch(
+  session: { status: string },
+  now: string,
+  opts: { read?: boolean } = {},
+): Record<string, unknown> {
+  return !opts.read && (session.status === "done" || session.status === "stopped")
     ? { updated_at: now, status: "working", ended_at: null }
     : { updated_at: now }
 }

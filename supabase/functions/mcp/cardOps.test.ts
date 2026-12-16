@@ -50,11 +50,15 @@ Deno.test("naming the column the card is already in is not a move", () => {
   assertEquals(planCardUpdate(card(), COLUMNS, { column: "doing" }), { patch: {}, activity: [] })
 })
 
-Deno.test("a removed role column answers with its title-cased role name", () => {
+Deno.test("a removed role column answers with its default title", () => {
   const noDone = COLUMNS.filter((c) => c.agent_role !== "done")
   assertEquals(planCardUpdate(card(), noDone, { column: "done" }), { error: "The Done column was removed" })
   const noTodo = COLUMNS.filter((c) => c.agent_role !== "todo")
-  assertEquals(planCardUpdate(card(), noTodo, { column: "todo" }), { error: "The Todo column was removed" })
+  assertEquals(planCardUpdate(card(), noTodo, { column: "todo" }), { error: "The To do column was removed" })
+  const noDoing = COLUMNS.filter((c) => c.agent_role !== "doing")
+  assertEquals(planCardUpdate(card({ column_id: "col-todo" }), noDoing, { column: "doing" }), {
+    error: "The In progress column was removed",
+  })
 })
 
 // ---------------------------------------------------------------- note
@@ -169,7 +173,13 @@ Deno.test("touchPatch: a live session only gets updated_at", () => {
   assertEquals(touchPatch({ status: "working" }, NOW), { updated_at: NOW })
 })
 
-Deno.test("touchPatch: a done or stopped session is working again", () => {
+Deno.test("touchPatch: a read never changes status", () => {
+  assertEquals(touchPatch({ status: "done" }, NOW, { read: true }), { updated_at: NOW })
+  assertEquals(touchPatch({ status: "stopped" }, NOW, { read: true }), { updated_at: NOW })
+  assertEquals(touchPatch({ status: "working" }, NOW, { read: true }), { updated_at: NOW })
+})
+
+Deno.test("touchPatch: a write makes a done or stopped session working again", () => {
   assertEquals(touchPatch({ status: "done" }, NOW), { updated_at: NOW, status: "working", ended_at: null })
   assertEquals(touchPatch({ status: "stopped" }, NOW), { updated_at: NOW, status: "working", ended_at: null })
 })

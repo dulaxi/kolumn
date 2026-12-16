@@ -58,3 +58,8 @@ Deno.test("canUseProject: owner only", () => {
   assertEquals(canUseProject(undefined, USER), NOT_FOUND)
   assertEquals(canUseProject(null, USER), NOT_FOUND)
 })
+
+Deno.test("canUseProject: an archived project is Not found", () => {
+  assertEquals(canUseProject({ id: "p1", owner_id: USER, archived_at: "2026-12-15T09:00:00Z" }, USER), NOT_FOUND)
+  assertEquals(canUseProject({ id: "p1", owner_id: USER, archived_at: null }, USER), { ok: true })
+})

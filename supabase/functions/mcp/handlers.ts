@@ -16,6 +16,7 @@ import {
   isWaiting,
   planCardUpdate,
   removedColumn,
+  ROLE_COLUMNS,
   roleColumn,
   statusPatch,
   toolLabel,
@@ -49,12 +50,6 @@ const SESSION_FIELDS = "id, user_id, tool, title, status, waiting_for, needs_you
 const BOARD_FIELDS = "id, name, owner_id, agent_session_id, archived_at"
 const CARD_FIELDS =
   "id, board_id, column_id, position, title, description, completed, agent_note, agent_needs_you, checklist, archived, icon"
-
-const ROLES = [
-  { role: "todo", title: "To do" },
-  { role: "doing", title: "In progress" },
-  { role: "done", title: "Done" },
-] as const
 
 // An error the agent should read. Anything else becomes the protocol's generic
 // "Something went wrong" (and is logged).
@@ -121,9 +116,9 @@ async function nextPosition(admin: Admin, columnId: string): Promise<number> {
   return rows.length ? rows[0].position + 1 : 0
 }
 
-async function touch(admin: Admin, ctx: Ctx, session: Session) {
+async function touch(admin: Admin, ctx: Ctx, session: Session, opts: { read?: boolean } = {}) {
   await bestEffort(
-    admin.from("agent_sessions").update(touchPatch(session, now())).eq("id", session.id).eq("user_id", ctx.userId),
+    admin.from("agent_sessions").update(touchPatch(session, now(), opts)).eq("id", session.id).eq("user_id", ctx.userId),
     "touch session",
   )
 }
@@ -148,8 +143,8 @@ async function startSession(admin: Admin, ctx: Ctx, args: unknown) {
   let projectId: string | null = null
   let createdProjectId: string | null = null
   if (v.project && "id" in v.project) {
-    const project = await db<{ id: string; owner_id: string } | null>(
-      admin.from("projects").select("id, owner_id").eq("id", v.project.id).eq("owner_id", ctx.userId).maybeSingle(),
+    const project = await db<{ id: string; owner_id: string; archived_at: string | null } | null>(
+      admin.from("projects").select("id, owner_id, archived_at").eq("id", v.project.id).eq("owner_id", ctx.userId).maybeSingle(),
       "load project",
     )
     check(canUseProject(project, ctx.userId))
@@ -194,7 +189,7 @@ async function startSession(admin: Admin, ctx: Ctx, args: unknown) {
       "create boards",
     )
     const columns = boards.flatMap((b) =>
-      ROLES.map((r, i) => ({ id: crypto.randomUUID(), board_id: b.id, title: r.title, position: i, agent_role: r.role }))
+      ROLE_COLUMNS.map((r, i) => ({ id: crypto.randomUUID(), board_id: b.id, title: r.title, position: i, agent_role: r.role }))
     )
     await db(admin.from("columns").insert(columns), "create columns")
 
@@ -325,8 +320,7 @@ async function getSession(admin: Admin, ctx: Ctx, args: unknown) {
   const { session_id } = need(validateGetSession(args))
   const session = await loadSession(admin, ctx, session_id)
   check(canUseSession(session, ctx.userId))
-  await touch(admin, ctx, session!)
-  const status = { ...session!, ...touchPatch(session!, now()) }.status as string
+  await touch(admin, ctx, session!, { read: true }) // a read: updated_at only, status unchanged
 
   const boards = await db<{ id: string; name: string }[]>(
     admin.from("boards").select("id, name").eq("agent_session_id", session_id).eq("owner_id", ctx.userId)
@@ -349,7 +343,7 @@ async function getSession(admin: Admin, ctx: Ctx, args: unknown) {
 
   return {
     title: session!.title,
-    status,
+    status: session!.status,
     waiting: isWaiting(session!),
     boards: boards.map((b) => {
       const cols = columns.filter((c) => c.board_id === b.id)

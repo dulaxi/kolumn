@@ -12,7 +12,7 @@ export const BOARD_ARCHIVED = "That board was archived in Kolumn"
 type SessionRow = { id: string; user_id?: string }
 type BoardRow = { id: string; agent_session_id: string | null; archived_at: string | null }
 type CardRow = { id: string; board_id: string; archived?: boolean | null }
-type ProjectRow = { id: string; owner_id: string }
+type ProjectRow = { id: string; owner_id: string; archived_at?: string | null }
 
 const OK: Verdict = { ok: true }
 const notFound = (): Verdict => ({ ok: false, message: NOT_FOUND })
@@ -38,6 +38,7 @@ export function canUseSession(session: SessionRow | null | undefined, userId: st
   return session && session.user_id === userId ? OK : notFound()
 }
 
+// An archived project reads as missing.
 export function canUseProject(project: ProjectRow | null | undefined, userId: string): Verdict {
-  return project && project.owner_id === userId ? OK : notFound()
+  return project && project.owner_id === userId && !project.archived_at ? OK : notFound()
 }
