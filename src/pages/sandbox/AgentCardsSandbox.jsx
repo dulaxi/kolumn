@@ -1,7 +1,8 @@
 import {
   Bug, CheckCircle, CheckSquare, Clock, Code, FileText, Files, GitCommit, GitPullRequest,
-  Eye, Hand, MagnifyingGlass, MinusCircle, PaintBrush, PauseCircle, Prohibit, Robot, RocketLaunch,
-  ShieldCheck, TestTube, Timer, WarningCircle, Wrench, X, XCircle,
+  CaretRight, Circle, ClockCounterClockwise, DotsThreeVertical, Eye, FileCode, Hand, MagnifyingGlass,
+  MinusCircle, PaintBrush, Paperclip, PauseCircle, PencilSimple, Play, Prohibit, Robot, RocketLaunch,
+  ShieldCheck, TestTube, Timer, Wrench, X, XCircle,
 } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -20,6 +21,11 @@ import { LABEL_BG } from '../../utils/formatting'
 import AgentBoardBadge from '../../components/board/AgentBoardBadge'
 import Badge from '../../components/ui/Badge'
 import { INLINE_CODE } from '../../components/ui/CodeBlock'
+import ListRow from '../../components/ui/ListRow'
+import Progress from '../../components/ui/Progress'
+import { DIALOG_PANEL } from '../../constants/dialogStyles'
+import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
+import { COLOR_DOT_CLASSES } from '../../constants/colors'
 import { useBoardStore } from '../../store/boardStore'
 import { useAgentStore } from '../../store/agentStore'
 
@@ -414,7 +420,7 @@ function NowLine({ text, sign }) {
 
 // One B2 card. `idea` swaps what sits in the assignee slot (round 3); with
 // no idea it is "B2 · now": the real assignee avatar.
-function B2Card({ card, role, idea, polish, noMark, sign, dot, ask }) {
+function B2Card({ card, role, idea, polish, noMark, sign, dot, ask, ring }) {
   const host = useRef(null)
   const [slots, setSlots] = useState(null)
   useLayoutEffect(() => {
@@ -477,13 +483,16 @@ function B2Card({ card, role, idea, polish, noMark, sign, dot, ask }) {
         made.push(askHost)
       }
     }
+    // S4: the failed card's ring, the needs-you ring's classes in another colour.
+    const ringCls = ring ? FAIL_RING[ring].split(' ') : []
+    if (ringCls.length) { root.classList.add(...ringCls); undo.push(() => root.classList.remove(...ringCls)) }
     const receipt = document.createElement('div')
     receipt.style.display = 'contents'
     root.append(receipt)
     made.push(receipt)
     setSlots({ chips, side, badge, receipt, note, shimmer, top, ask: askHost })
     return () => { made.forEach((el) => el.remove()); undo.forEach((f) => f()) }
-  }, [idea, polish, role, noMark, sign, card.current_focus, ask])
+  }, [idea, polish, role, noMark, sign, card.current_focus, ask, ring])
   const live = sign && role === 'doing' && card.current_focus
 
   const who = idea ? helperName(card.agent) : card.agent
@@ -614,7 +623,16 @@ const dotCard = (dot) => function DotCard(props) { return <CardB2 {...props} dot
 const DOT_CARDS = Object.fromEntries(DOT_IDEAS.map(({ id }) => [id, dotCard(id)]))
 
 // Working now (owner pick): the ink thinking wave resting at 75% + the live clock.
+// CardVisual's NEEDS_YOU_CLASSES with the colour swapped (S4).
+const FAIL_RING = {
+  red: 'outline-2 outline-[var(--text-danger)] -outline-offset-2',
+  copper: 'outline-2 outline-[var(--notice-error-text)] -outline-offset-2',
+}
 function CardB2(props) { return <B2Card {...props} idea="hidden" polish="p1 p2" noMark sign="pick-dark" /> }
+// The B2 board with the picked states it can show at rest: S5's No tests chip.
+function CardB2Final({ card, ...props }) {
+  return <CardB2 card={card.id === 'x3' ? { ...card, noTests: true } : card} {...props} />
+}
 
 // ── Round 3: five ideas for the assignee slot ───────────────────────────
 
@@ -800,8 +818,8 @@ const ROUND3 = [
   {
     id: 'b2',
     title: 'B2',
-    caption: 'Picked: outline labels (paths keep their case) · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · darker Done outcome · no assignee circle · no blue working border · working now: ink thinking wave resting at 75% + live mm:ss clock.',
-    Card: CardB2,
+    caption: 'Picked: outline labels (paths keep their case) · time chip (~est / running / took) · tests chip (12/12 ✓ / 2 failing) · Blocked · steps · mono receipt · darker Done outcome · no assignee circle · no blue working border · working now: ink thinking wave resting at 75% + live mm:ss clock · states: needs review on a Done card (S2), an error ring on the failed card (S4), No tests on a Done card with no tests (S5, shown here on Tidy the Tailwind config).',
+    Card: CardB2Final,
   },
   {
     id: '1-whose-move',
@@ -869,74 +887,84 @@ function BadgeCopy({ children }) {
 }
 
 const by = (id) => cardsById[id].card
+const failed = { card: by('d1'), role: 'doing', sign: null }
 const STATES = [
   {
-    id: 's1',
-    title: 'S1 · Needs your permission',
-    caption: 'The agent wants to run something: the needs-you ring and honey line, with ShieldCheck and the command in mono. Watch-only, so no Allow button.',
-    before: [{ card: by('d3'), role: 'doing' }],
-    after: [{
-      card: { ...by('d3'), needs: 'Allow npm install stripe?' },
-      role: 'doing',
-      ask: { icon: ShieldCheck, children: <>Allow {cmd('npm install stripe')}?</> },
-    }],
-  },
-  {
     id: 's2',
-    title: 'S2 · Needs review',
+    title: 'S2 · Needs review (picked)',
     caption: 'Finished, wants you to check: Write the copy in Done with the honey ring and an Eye line. The card keeps its Done look (title struck through and muted, lime check).',
-    before: [{ card: by('t1'), role: 'todo' }],
-    after: [{
-      card: { ...by('t1'), outcome: 'Headline, benefits and FAQ drafted.', took: '9 min', steps: by('t1').steps.map((x) => ({ ...x, done: true })), needs: 'Check the tone before I ship it?' },
-      role: 'done',
-      ask: { icon: Eye, children: 'Check the tone before I ship it?' },
-    }],
-  },
-  {
-    id: 's3',
-    title: 'S3 · Paused by a limit',
-    caption: 'Session-wide: the badge says Paused and until when. The working card stops: no wave, the clock holds at 12 min, and a secondary PauseCircle line says why.',
-    beforeBadge: <AgentBoardBadge boardId={BADGE_BOARD} />,
-    afterBadge: <BadgeCopy>Claude Code · Paused · until 3:40 pm</BadgeCopy>,
-    before: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }],
-    after: [{
-      card: { ...by('d1'), stopLine: { icon: PauseCircle, tone: 'text-[var(--text-secondary)]', children: 'Paused by a usage limit · resumes 3:40 pm' } },
-      role: 'doing',
-      sign: null,
-    }],
+    sides: [
+      { label: 'Before', cards: [{ card: by('t1'), role: 'todo' }] },
+      { label: 'After', cards: [{
+        card: { ...by('t1'), outcome: 'Headline, benefits and FAQ drafted.', took: '9 min', steps: by('t1').steps.map((x) => ({ ...x, done: true })), needs: 'Check the tone before I ship it?' },
+        role: 'done',
+        ask: { icon: Eye, children: 'Check the tone before I ship it?' },
+      }] },
+    ],
   },
   {
     id: 's4',
-    title: 'S4 · Error',
-    caption: 'Session-wide: the badge says Error. On the card it was on, a copper WarningCircle line; no wave, the clock holds. No copper ring: the line alone carries it.',
-    beforeBadge: <AgentBoardBadge boardId={BADGE_BOARD} />,
-    afterBadge: <BadgeCopy>Claude Code · Error</BadgeCopy>,
-    before: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }],
-    after: [{
-      card: { ...by('d1'), stopLine: { icon: WarningCircle, tone: 'text-[var(--notice-error-text)]', children: <>Stopped: build failed <span className="whitespace-nowrap">({cmd('vite')} exited 1)</span></> } },
-      role: 'doing',
-      sign: null,
-    }],
+    title: 'S4 · Error (picked, ring)',
+    caption: 'Session-wide: the badge says Error. The failed card gets a 2px inset ring like needs-you, no failure line; Editing Hero.jsx stays plain and the clock holds. Red is what was asked; copper is DESIGN.md’s failure colour (red = destructive).',
+    sides: [
+      { label: 'Before', badge: 'live', cards: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }] },
+      { label: 'After · red', badge: 'Claude Code · Error', cards: [{ ...failed, ring: 'red' }] },
+      { label: 'After · copper', badge: 'Claude Code · Error', cards: [{ ...failed, ring: 'copper' }] },
+    ],
   },
   {
     id: 's5',
-    title: 'S5 · Done, not checked',
+    title: 'S5 · Done, not checked (picked)',
     caption: 'A Done card where no tests ran gets a neutral No tests chip (MinusCircle, the tests chip’s markup) instead of nothing; the checked card beside it keeps its lime 12/12.',
-    before: [{ card: by('x2'), role: 'done' }, { card: by('x3'), role: 'done' }],
-    after: [{ card: by('x2'), role: 'done' }, { card: { ...by('x3'), noTests: true }, role: 'done' }],
+    sides: [
+      { label: 'Before', cards: [{ card: by('x2'), role: 'done' }, { card: by('x3'), role: 'done' }] },
+      { label: 'After', cards: [{ card: by('x2'), role: 'done' }, { card: { ...by('x3'), noTests: true }, role: 'done' }] },
+    ],
+  },
+]
+const STATES_NOT_PICKED = [
+  {
+    id: 's1',
+    title: 'S1 · Needs your permission (not picked: keep the generic needs-you)',
+    caption: 'The needs-you ring and honey line, with ShieldCheck and the command in mono. Watch-only, so no Allow button.',
+    sides: [
+      { label: 'Before', cards: [{ card: by('d3'), role: 'doing' }] },
+      { label: 'After', cards: [{
+        card: { ...by('d3'), needs: 'Allow npm install stripe?' },
+        role: 'doing',
+        ask: { icon: ShieldCheck, children: <>Allow {cmd('npm install stripe')}?</> },
+      }] },
+    ],
+  },
+  {
+    id: 's3',
+    title: 'S3 · Paused by a limit (not picked on the card: pause lives in the session view)',
+    caption: 'The badge says Paused and until when; the card stops: no wave, the clock holds at 12 min, a secondary PauseCircle line says why.',
+    sides: [
+      { label: 'Before', badge: 'live', cards: [{ card: by('d1'), role: 'doing', sign: 'pick-dark' }] },
+      { label: 'After', badge: 'Claude Code · Paused · until 3:40 pm', cards: [{
+        card: { ...by('d1'), stopLine: { icon: PauseCircle, tone: 'text-[var(--text-secondary)]', children: 'Paused by a usage limit · resumes 3:40 pm' } },
+        role: 'doing',
+        sign: null,
+      }] },
+    ],
   },
 ]
 
 function StatePair({ state }) {
   return (
     <div className="flex items-start gap-4">
-      {[['Before', state.before, state.beforeBadge], ['After', state.after, state.afterBadge]].map(([label, cards, badge]) => (
+      {state.sides.map(({ label, badge, cards }) => (
         <div key={label} className="flex w-[280px] shrink-0 flex-col">
           <h3 className="px-0.5 pb-3 text-body font-semibold text-[var(--text-primary)]">{label}</h3>
-          {badge && <div className="flex px-0.5 pb-3">{badge}</div>}
+          {badge && (
+            <div className="flex px-0.5 pb-3">
+              {badge === 'live' ? <AgentBoardBadge boardId={BADGE_BOARD} /> : <BadgeCopy>{badge}</BadgeCopy>}
+            </div>
+          )}
           <div className="flex flex-col gap-2">
-            {cards.map(({ card, role, sign = 'pick-dark', ask }) => (
-              <B2Card key={card.id} card={card} role={role} idea="hidden" polish="p1 p2" noMark sign={sign} ask={ask} />
+            {cards.map(({ card, role, sign = 'pick-dark', ask, ring }) => (
+              <B2Card key={card.id} card={card} role={role} idea="hidden" polish="p1 p2" noMark sign={sign} ask={ask} ring={ring} />
             ))}
           </div>
         </div>
@@ -944,6 +972,210 @@ function StatePair({ state }) {
     </div>
   )
 }
+
+// ── Card detail: three views of an agent card's dialog ──────────────────
+// CardDetailPanel's shell, copied static (the real one reads the stores and
+// portals through Modal): DIALOG_PANEL, the place line + attach · ⋮ · close,
+// the 28px icon + page-title title, one row of 28px chips, labelled sections.
+const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
+const SECTION_LABEL = 'flex items-center justify-between h-7 mb-1 text-body text-[var(--text-secondary)]'
+const MONO_NUM = 'font-mono text-caption tabular-nums'
+const PR = {
+  title: 'Build the pricing table',
+  desc: 'Monthly and yearly plans side by side, with a toggle that keeps the chosen plan.',
+  labels: [{ text: 'Frontend', color: 'blue' }, { text: 'src/pricing', color: 'gray' }],
+  steps: by('d2').steps,
+  files: [
+    { path: 'src/pricing/Table.jsx', add: 120, del: 20 },
+    { path: 'src/pricing/Toggle.jsx', add: 60, del: 18 },
+    { path: 'src/pricing/plans.ts', add: 22, del: 6 },
+    { path: 'src/pricing/Table.test.jsx', add: 8, del: 4 },
+  ],
+  failing: ['yearly toggle', 'price format'],
+  timeline: [
+    { at: '12:31', icon: TestTube, text: 'Running tests — 2 failing (yearly toggle, price format)', tone: 'fail' },
+    { at: '12:24', icon: PencilSimple, text: <>Edited <code className={INLINE_CODE}>Toggle.jsx</code></> },
+    { at: '12:22', icon: X, text: 'You dismissed the question' },
+    { at: '12:20', icon: Hand, text: 'Asked “Show prices with or without VAT?”', tone: 'ask' },
+    { at: '12:15', icon: PencilSimple, text: <>Edited <code className={INLINE_CODE}>Table.jsx</code></> },
+    { at: '12:06', icon: Play, text: 'Started · planned 3 steps' },
+  ],
+}
+const Plus = ({ n }) => <span className="text-[var(--accent-lime-text)]">+{n}</span>
+const Minus = ({ n }) => <span className="text-[var(--text-secondary)]">−{n}</span>
+
+function DetailShell({ chips, children }) {
+  return (
+    <div className={`${DIALOG_PANEL} flex flex-col text-left md:p-6 p-4 w-[768px] max-w-3xl`}>
+      <div className="shrink-0 flex items-center justify-between gap-3 h-7 mb-4">
+        <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">Pricing launch / In progress</span>
+        <div className="shrink-0 flex items-center gap-1">
+          <button type="button" className={ICON_BTN} aria-label="Attach files"><Paperclip /></button>
+          <button type="button" className={ICON_BTN} aria-label="More options"><DotsThreeVertical /></button>
+          <button type="button" className={ICON_BTN} aria-label="Close"><X /></button>
+        </div>
+      </div>
+      <div className="shrink-0 flex items-start gap-2 -ml-1">
+        <span className={ICON_BTN}><DynamicIcon name="Code" className="w-[22px] h-[22px] text-[var(--text-primary)]" /></span>
+        <span className="font-heading font-[425] text-page-title text-[var(--text-primary)] break-words min-w-0 flex-1">{PR.title}</span>
+      </div>
+      <div className="shrink-0 flex flex-wrap items-center gap-1 mt-3">
+        {PR.labels.map((l) => (
+          <span key={l.text} className={`${CHIP} cursor-default`}>
+            <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color]}`} />
+            {l.text}
+          </span>
+        ))}
+        {chips}
+      </div>
+      <div className="mt-5 -mx-2 px-2">{children}</div>
+    </div>
+  )
+}
+
+const FactChips = () => (
+  <>
+    <span className={`${CHIP} cursor-default`}><Timer size={16} className="shrink-0" />25 min</span>
+    <span className={`${CHIP} cursor-default`}><XCircle size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />2 failing</span>
+    <span className={`${CHIP} cursor-default`}><Files size={16} className="shrink-0" />4 files</span>
+  </>
+)
+
+// The checklist row's markup (CardChecklist), read-only: the agent ticks it.
+function StepRows() {
+  return PR.steps.map((st) => (
+    <div key={st.text} className="flex items-center gap-2 min-h-8 py-1 pl-2 pr-1 rounded-lg">
+      {st.done
+        ? <CheckCircle weight="fill" className="shrink-0 text-[var(--accent-lime-text)]" />
+        : <Circle className="shrink-0 text-[var(--text-secondary)]" />}
+      <span className={`text-body flex-1 ${st.done ? 'line-through text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}>{st.text}</span>
+      {!st.done && <span className="text-caption text-[var(--text-secondary)]">Fixing the yearly toggle</span>}
+    </div>
+  ))
+}
+
+const LINKS = [
+  { icon: <GitPullRequest size={16} />, title: <span className="font-mono">#42</span>, description: 'Pull request · open' },
+  { icon: <GitCommit size={16} />, title: <span className="font-mono">a1b2c3d</span>, description: 'Latest commit · 12:24' },
+]
+
+function DetailDV1() {
+  return (
+    <DetailShell chips={<FactChips />}>
+      <div className="text-prose whitespace-pre-wrap break-words text-[var(--text-primary)]">{PR.desc}</div>
+      <div className="mt-6">
+        <div className={SECTION_LABEL}><span>Steps</span><span className="tabular-nums">2/3</span></div>
+        <StepRows />
+      </div>
+      <div className="mt-6">
+        <div className={SECTION_LABEL}><span>Changes</span><span className={MONO_NUM}><Plus n={210} /> <Minus n={48} /></span></div>
+        {PR.files.map((f) => (
+          <ListRow key={f.path} icon={<FileCode size={16} />} title={<span className="font-mono text-footnote">{f.path}</span>}
+            trailing={<span className={MONO_NUM}><Plus n={f.add} /> <Minus n={f.del} /></span>} />
+        ))}
+      </div>
+      <div className="mt-6">
+        <div className={SECTION_LABEL}><span>Links</span></div>
+        {LINKS.map((l) => <ListRow key={l.description} {...l} />)}
+      </div>
+    </DetailShell>
+  )
+}
+
+function Timeline() {
+  return (
+    <ol className="flex flex-col">
+      {PR.timeline.map((e, i) => {
+        const Icon = e.icon
+        const tone = e.tone === 'fail' ? 'text-[var(--color-copper)]' : e.tone === 'ask' ? 'text-[var(--text-warning)]' : 'text-[var(--text-secondary)]'
+        const last = i === PR.timeline.length - 1
+        return (
+          <li key={e.at} className="flex gap-3">
+            <span className={`w-11 shrink-0 pt-[7px] ${MONO_NUM} text-[var(--text-secondary)]`}>{e.at}</span>
+            <span className="relative flex w-4 shrink-0 justify-center pt-2">
+              <Icon size={16} className={`relative ${tone}`} />
+              {!last && <span aria-hidden="true" className="absolute top-7 -bottom-1 w-px bg-[var(--border-default)]" />}
+            </span>
+            <span className="min-w-0 flex-1 pt-1.5 pb-4 text-body text-[var(--text-primary)] break-words">{e.text}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+const Fact = ({ icon, k, v }) => <ListRow icon={icon} title={<span className="text-[var(--text-secondary)]">{k}</span>} trailing={<span className="text-body text-[var(--text-primary)]">{v}</span>} />
+
+function DetailDV2() {
+  return (
+    <DetailShell>
+      <div className="grid grid-cols-[1fr_224px] gap-6">
+        <div className="min-w-0">
+          <div className={SECTION_LABEL}><span>What the agent did</span><span>newest first</span></div>
+          <Timeline />
+        </div>
+        <div className="min-w-0 border-l border-[var(--border-subtle)] pl-4 -my-1">
+          <div className={SECTION_LABEL}><span>Details</span></div>
+          <Fact icon={<Timer size={16} />} k="Time" v="25 min" />
+          <Fact icon={<XCircle size={16} weight="fill" className="text-[var(--color-copper)]" />} k="Tests" v="10/12" />
+          <Fact icon={<CheckSquare size={16} />} k="Steps" v="2/3" />
+          <Fact icon={<Files size={16} />} k="Files" v={<span className={MONO_NUM}>4 · <Plus n={210} /> <Minus n={48} /></span>} />
+          <Fact icon={<Robot size={16} />} k="Agent" v="Codex" />
+          <div className={`${SECTION_LABEL} mt-4`}><span>Links</span></div>
+          {LINKS.map((l) => <ListRow key={l.description} icon={l.icon} title={l.title} />)}
+        </div>
+      </div>
+    </DetailShell>
+  )
+}
+
+const BAR_MAX = Math.max(...PR.files.map((f) => f.add + f.del))
+function ChangeBar({ add, del }) {
+  return (
+    <span aria-hidden="true" className="flex h-1.5 w-16 shrink-0 gap-px">
+      <span className="h-full rounded-full bg-[var(--accent-lime-text)]" style={{ width: `${(add / BAR_MAX) * 100}%` }} />
+      <span className="h-full rounded-full bg-[var(--ink-soft)]" style={{ width: `${(del / BAR_MAX) * 100}%` }} />
+    </span>
+  )
+}
+
+function DetailDV3() {
+  return (
+    <DetailShell>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[var(--border-default)] px-4 py-3 text-body">
+        <span className="font-medium text-[var(--text-primary)]">Working</span>
+        <span className="flex items-center gap-1.5 text-[var(--text-secondary)]"><Timer size={16} />25 min</span>
+        <span className="flex items-center gap-1.5 text-[var(--text-primary)]">
+          <XCircle size={16} weight="fill" className="text-[var(--color-copper)]" />
+          10/12 tests
+          <span className="text-[var(--text-secondary)]">· failing: {PR.failing.join(', ')}</span>
+        </span>
+        <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+          Steps
+          <Progress value={2} max={3} size="sm" aria-label="Steps" className="w-16" />
+          <span className="tabular-nums">2/3</span>
+        </span>
+      </div>
+      <div className="mt-6">
+        <div className={SECTION_LABEL}><span>4 files changed</span><span className={MONO_NUM}><Plus n={210} /> <Minus n={48} /></span></div>
+        {PR.files.map((f) => (
+          <ListRow key={f.path} icon={<FileCode size={16} />} title={<span className="font-mono text-footnote">{f.path}</span>}
+            trailing={<><span className={`${MONO_NUM} w-16 text-right`}><Plus n={f.add} /> <Minus n={f.del} /></span><ChangeBar add={f.add} del={f.del} /></>} />
+        ))}
+      </div>
+      <div className="mt-6">
+        <ListRow onClick={noop} icon={<ClockCounterClockwise size={16} />} title="Activity" description="6 events · last at 12:31 · Running tests"
+          trailing={<CaretRight size={16} />} />
+      </div>
+    </DetailShell>
+  )
+}
+
+const DETAILS = [
+  { id: 'dv1', title: 'DV1 · Same dialog, agent facts', caption: 'Today’s card dialog with the agent’s data in its slots: labels and facts in the chip row, description, the agent’s steps (read-only ticks), the changes per file, and the links.', View: DetailDV1 },
+  { id: 'dv2', title: 'DV2 · Timeline first', caption: 'The main column is what the agent did on this card, newest first, with times (the question it asked and when you dismissed it included); the facts sit in a right rail.', View: DetailDV2 },
+  { id: 'dv3', title: 'DV3 · Receipt first', caption: 'Like a pull request summary: a status strip (word, time, tests with the failing ones named, steps), the files with +/− bars, and a collapsed Activity row.', View: DetailDV3 },
+]
 
 export default function AgentCardsSandbox() {
   return (
@@ -957,6 +1189,14 @@ export default function AgentCardsSandbox() {
             <h2 className="text-body font-medium">{st.title}</h2>
             <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">{st.caption}</p>
             <StatePair state={st} />
+          </section>
+        ))}
+        <h2 className="mt-8 text-heading">Card detail</h2>
+        {DETAILS.map(({ id, title, caption, View }) => (
+          <section key={id} id={`detail-${id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{title}</h2>
+            <p className="mt-1 mb-4 max-w-[768px] text-footnote text-[var(--text-secondary)]">{caption}</p>
+            <View />
           </section>
         ))}
         {ROUND3.slice(0, 1).map(({ id, title, caption, Card }) => (
@@ -995,6 +1235,13 @@ export default function AgentCardsSandbox() {
           </section>
         ))}
         <h2 className="mt-8 text-heading">Earlier rounds</h2>
+        {STATES_NOT_PICKED.map((st) => (
+          <section key={st.id} id={`state-${st.id}`} className="w-fit p-4 -m-4">
+            <h2 className="text-body font-medium">{st.title}</h2>
+            <p className="mt-1 mb-4 max-w-[576px] text-footnote text-[var(--text-secondary)]">{st.caption}</p>
+            <StatePair state={st} />
+          </section>
+        ))}
         <h2 className="text-body font-medium text-[var(--text-secondary)]">Status dot (not picked)</h2>
                 {DOT_IDEAS.map(({ id, title, caption }) => (
           <section key={id} id={`dot-${id}`} className="w-fit p-4 -m-4">
