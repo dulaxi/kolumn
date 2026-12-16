@@ -49,6 +49,7 @@ describe('ScrollToTop', () => {
     '/boards/abc',
     '/chat/1',
     '/build',
+    '/agents',
     '/workspace',
     '/settings',
   ])('leaves the app shell alone (%s)', async (path) => {

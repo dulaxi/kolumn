@@ -129,7 +129,7 @@ chars. Scenes share small builders: `F(pose, ms, beat, layers)` per file,
 | BoardView (cards loading) | `tap` | 2 |
 | RouteLoadingShell (slow route) | `tap` | 3 |
 | NotFoundState inline / `/404` page | `look` | 2 / 3 |
-| ChatListPage / BuilderPage / WorkspacePage / ProjectsPage empty states | `converse` / `blueprint` / `duo` / `folder` | 3 |
+| ChatListPage / AgentsPage / WorkspacePage / ProjectsPage empty states | `converse` / `blueprint` / `duo` / `folder` | 3 |
 | BoardsPage, no board picked | `pick` (faces left, toward the sidebar) | 3 |
 | ForgotPasswordPage, link sent (pre-sign-in, always light) | `sent` | 2 |
 | Dashboard greeting (one per slot per day, `utils/greeting.js`) | the 12 `dash*` scenes | 2 (≤ 56 px tall) |

@@ -1,6 +1,6 @@
 import { useEffect, useCallback, useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { IconContext } from '@phosphor-icons/react'
 import { ICON_DEFAULTS, MARKETING_ICON_DEFAULTS } from './constants/icons'
@@ -24,7 +24,7 @@ const UpgradeProPage = lazy(() => import('./pages/UpgradeProPage'))
 const PlanPickerPage = lazy(() => import('./pages/PlanPickerPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const BoardsPage = lazy(() => import('./pages/BoardsPage'))
-const BuilderPage = lazy(() => import('./pages/BuilderPage'))
+const AgentsPage = lazy(() => import('./pages/AgentsPage'))
 // Calendar + Notes were removed from the product (files deleted in the
 // 2026-08-05 repo cleanup). If a calendar returns, build it as a board
 // view-toggle, not a page; notes data + noteStore still exist server-side.
@@ -135,7 +135,8 @@ export default function App() {
             <Route path="projects" element={<ErrorBoundary><ProjectsPage /></ErrorBoundary>} />
             <Route path="projects/:id" element={<ErrorBoundary><ProjectPage /></ErrorBoundary>} />
             <Route path="boards/*" element={<ErrorBoundary><BoardsPage /></ErrorBoundary>} />
-            <Route path="build" element={<ErrorBoundary><BuilderPage /></ErrorBoundary>} />
+            <Route path="agents" element={<ErrorBoundary><AgentsPage /></ErrorBoundary>} />
+            <Route path="build" element={<Navigate to="/agents" replace />} />
             <Route path="workspace" element={<ErrorBoundary><WorkspacePage /></ErrorBoundary>} />
             <Route path="settings" element={<SettingsRedirect />} />
           </Route>

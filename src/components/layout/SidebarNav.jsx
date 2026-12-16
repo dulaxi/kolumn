@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Blueprint, FolderSimple, MagnifyingGlass, Scroll, UsersThree } from '@phosphor-icons/react'
-import { useAuthStore } from '../../store/authStore'
+import { FolderSimple, MagnifyingGlass, Robot, Scroll, UsersThree } from '@phosphor-icons/react'
+import { useAgentStore } from '../../store/agentStore'
+import { needsYouTotal } from '../../store/agentSessions'
 import WorkspaceDropdown from './WorkspaceDropdown'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
@@ -82,15 +83,9 @@ export default function SidebarNav({
     <Badge>{invitationCount}</Badge>
   ) : null
 
-  // Builder is a paid surface — free tier sees a dimmed row that routes to
-  // the plan picker with an Upgrade pill (claude.ai-style locked nav item).
-  const tier = useAuthStore((s) => s.profile?.tier)
-  const builderLocked = tier === 'free'
-  const upgradeBadge = (
-    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro text-[var(--text-accent)]">
-      Upgrade
-    </span>
-  )
+  // Agents shows how many things are asking for you: cards flagged
+  // needs-you plus sessions waiting on an answer.
+  const needsYou = useAgentStore((s) => needsYouTotal(s.sessions))
 
   return (
     <div className="flex flex-col gap-0.5">
@@ -111,21 +106,19 @@ export default function SidebarNav({
       <NavLinkRow to="/threads" end icon={Scroll} label="Threads" collapsed={collapsed} onNavigate={closeMobileMenu} />
       <NavLinkRow to="/projects" icon={FolderSimple} label="Projects" collapsed={collapsed} onNavigate={closeMobileMenu} active={projectsActive} />
       <NavLinkRow
-        to={builderLocked ? '/plans' : '/build'}
-        icon={Blueprint}
-        label="Builder"
+        to="/agents"
+        icon={Robot}
+        label="Agents"
         collapsed={collapsed}
         onNavigate={closeMobileMenu}
-        dimmed={builderLocked}
-        badge={builderLocked ? upgradeBadge : null}
-        tooltip={builderLocked ? 'Builder — upgrade to unlock' : undefined}
+        badge={needsYou > 0 ? <Badge>{needsYou}</Badge> : null}
       />
       {/* Calendar + Notes removed — see App.jsx note. */}
 
       {/* Workspace — desktop becomes a dropdown filter; mobile keeps a plain NavLink */}
       {isDesktop ? (
         // Its own boundary: if the switcher fails it steps aside quietly and
-        // Search / Threads / Builder above keep working (B2, 2026-12-09).
+        // Search / Threads / Agents above keep working (B2, 2026-12-09).
         <InlineErrorBoundary name="workspace switcher" fallback={() => null}>
           <WorkspaceDropdown
             collapsed={collapsed}

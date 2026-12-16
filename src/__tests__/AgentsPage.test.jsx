@@ -1,0 +1,106 @@
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
+import { render, screen, cleanup } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
+import AgentsPage from '../pages/AgentsPage'
+import { HeaderSlotProvider } from '../components/layout/headerSlot'
+import { useAgentStore } from '../store/agentStore'
+import { useBoardStore } from '../store/boardStore'
+import { useProjectsStore } from '../store/projectsStore'
+
+vi.mock('../lib/env', () => ({ env: { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'anon' } }))
+
+const NOW = Date.parse('2026-12-15T12:00:00Z')
+const ago = (min) => new Date(NOW - min * 60000).toISOString()
+const session = (o) => ({ id: 's', tool: 'claude-code', title: 'T', status: 'working', now_doing: null, waiting_for: null, needs_you_count: 0, project_id: null, updated_at: ago(1), ended_at: null, ...o })
+
+let stopStale, markStopped
+const Where = () => <span data-testid="loc">{useLocation().pathname + useLocation().search}</span>
+const renderPage = () =>
+  render(
+    <MemoryRouter initialEntries={['/agents']}>
+      <HeaderSlotProvider>
+        <Routes>
+          <Route path="/agents" element={<AgentsPage />} />
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </HeaderSlotProvider>
+    </MemoryRouter>,
+  )
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(NOW)
+  stopStale = vi.fn()
+  markStopped = vi.fn()
+  useBoardStore.setState({ boards: { b1: { id: 'b1', name: 'Launch board', agent_session_id: 's1', created_at: ago(500) } } })
+  useProjectsStore.setState({ projects: {} })
+  useAgentStore.setState({ sessions: {}, loaded: true, stopStale, markStopped })
+})
+afterEach(() => { vi.useRealTimers(); cleanup() })
+
+describe('AgentsPage', () => {
+  it('stops stale sessions on mount', () => {
+    renderPage()
+    expect(stopStale).toHaveBeenCalledWith(NOW)
+  })
+
+  it('shows the empty state with a Connect an agent action', () => {
+    renderPage()
+    expect(screen.getByText('Watch your agents work')).toBeTruthy()
+    expect(screen.getByText('Connect Claude Code or Codex, then ask it to track its work in Kolumn.')).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Connect an agent' }).length).toBe(2)
+  })
+
+  it('groups sessions and writes tool · status · place', () => {
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', name: 'Launch board', agent_session_id: 's1', created_at: ago(500) },
+        b2: { id: 'b2', name: 'Docs', agent_session_id: 's2', created_at: ago(500) },
+        b3: { id: 'b3', name: 'Old', agent_session_id: 's3', created_at: ago(500) },
+        b4: { id: 'b4', name: 'Quiet board', agent_session_id: 's4', created_at: ago(500) },
+      },
+    })
+    useAgentStore.setState({
+      sessions: {
+        s1: session({ id: 's1', title: 'Ship it', waiting_for: 'Which database?' }),
+        s2: session({ id: 's2', title: 'Write docs', tool: 'codex', now_doing: 'Editing the intro' }),
+        s3: session({ id: 's3', title: 'Old run', status: 'done', updated_at: ago(120), ended_at: ago(120) }),
+        s4: session({ id: 's4', title: 'Slow', updated_at: ago(14) }),
+      },
+    })
+    renderPage()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Needs you', 'Working', 'Finished'])
+    expect(screen.getByText('Claude Code · Which database? · Launch board')).toBeTruthy()
+    expect(screen.getByText('Codex · Editing the intro · Docs')).toBeTruthy()
+    expect(screen.getByText('Claude Code · Done 2h ago · Old')).toBeTruthy()
+    expect(screen.getByText('Claude Code · Quiet for 14 min · Quiet board')).toBeTruthy()
+  })
+
+  it('a row links to the session board', async () => {
+    useAgentStore.setState({ sessions: { s1: session({ id: 's1', title: 'Ship it' }) } })
+    renderPage()
+    expect(screen.getByRole('link', { name: 'Ship it' })).toHaveAttribute('href', '/boards?board=b1')
+  })
+
+  it('the menu offers Mark as stopped for a live session only', async () => {
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', name: 'A', agent_session_id: 's1', created_at: ago(5) },
+        b2: { id: 'b2', name: 'B', agent_session_id: 's2', created_at: ago(5) },
+      },
+    })
+    useAgentStore.setState({
+      sessions: {
+        s1: session({ id: 's1', title: 'Live' }),
+        s2: session({ id: 's2', title: 'Finished', status: 'done' }),
+      },
+    })
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'More options for Finished' })).toBeNull()
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole('button', { name: 'More options for Live' }))
+    const item = await screen.findByRole('menuitem', { name: 'Mark as stopped' })
+    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(item)
+    expect(markStopped).toHaveBeenCalledWith('s1')
+  })
+})
