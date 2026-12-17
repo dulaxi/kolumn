@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format, isToday, isYesterday, parseISO } from 'date-fns'
-import { Archive, ArrowCounterClockwise, ArrowsLeftRight, CalendarDot, CheckCircle, CheckSquare, Copy, FileText, Flag, ListChecks, Paperclip, PencilSimple, Plus, Tag, Trash, User, X } from '@phosphor-icons/react'
+import { Archive, ArrowCounterClockwise, ArrowRight, ArrowsLeftRight, CalendarDot, CheckCircle, CheckSquare, Copy, FileText, Flag, Hand, ListChecks, Paperclip, PencilSimple, Play, Plus, Tag, TestTube, Trash, User, X, XCircle } from '@phosphor-icons/react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
-import { ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE } from '../../constants/activity'
+import { ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE, activityDetail } from '../../constants/activity'
 import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
@@ -30,6 +30,15 @@ const ACTION_VISUALS = {
   label_added: [Tag],
   label_removed: [Tag],
   attached: [Paperclip],
+  // An agent's lines: the same glyphs as its timeline (agentTimelineLines).
+  started: [Play],
+  note: [ArrowRight],
+  files: [PencilSimple],
+  tests: [TestTube],
+  asked: [Hand],
+  dismissed: [X],
+  failed: [XCircle],
+  outcome: [CheckCircle],
 }
 
 function dayKey(iso) {
@@ -217,7 +226,7 @@ export default function BoardActivityModal({ open = true, boardId, cardId = null
                         <span className="truncate group-hover/chip:underline">{title}</span>
                       </button>}
                       {row.detail && (
-                        <span className="text-[var(--text-muted)]"> {row.detail}</span>
+                        <span className="text-[var(--text-muted)]"> {activityDetail(row)}</span>
                       )}
                     </div>
                     <span className="shrink-0 font-mono text-micro text-[var(--text-secondary)]">
