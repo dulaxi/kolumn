@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback, useId, memo } from 'react'
 import { format, isValid, parseISO } from 'date-fns'
 import {
   Bookmark, CalendarDot, CheckCircle, CheckSquare, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Files,
-  Flag, GitCommit, GitPullRequest, Paperclip, Plus, Robot, Timer, Trash, X, XCircle,
+  Flag, GitCommit, GitPullRequest, Paperclip, Plus, Prohibit, Robot, Timer, Trash, X, XCircle,
 } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
@@ -73,6 +73,16 @@ const Fact = ({ icon, label, value }) => (
   />
 )
 
+const Reason = ({ icon, label, reason }) => (
+  <div className="flex items-start gap-2">
+    {icon}
+    <div className="min-w-0">
+      <p className="text-body font-medium text-[var(--text-primary)]">{label}</p>
+      <p className="text-footnote text-[var(--text-secondary)] break-words">{reason}</p>
+    </div>
+  </div>
+)
+
 // A card on an agent session's board (DV2, owner's pick 2026-12-16): the
 // body is what the agent did, newest first, beside a rail of facts and
 // links. The agent's fields are read-only here; a rail section with nothing
@@ -118,6 +128,27 @@ function AgentCardBody({ card }) {
         <AgentTimeline rows={rows} loading={!loaded} onMore={hasMore ? loadMore : undefined} loadingMore={loadingMore} />
       </Section>
       <div className="min-w-0 md:border-l md:border-[var(--border-subtle)] md:pl-4 md:-my-1 md:py-1">
+        {/* The card's current failure and blocker, read from the card itself
+            (the session panel's Status pattern): the failure in red, as its
+            ring is. */}
+        {(card.agent_failed || card.agent_blocked) && (
+          <section aria-label="Status" className="flex flex-col gap-3 mb-4">
+            {card.agent_failed && (
+              <Reason
+                icon={<XCircle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-danger)]" />}
+                label="Failed"
+                reason={card.agent_failed}
+              />
+            )}
+            {card.agent_blocked && (
+              <Reason
+                icon={<Prohibit size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-primary)]" />}
+                label="Blocked"
+                reason={card.agent_blocked}
+              />
+            )}
+          </section>
+        )}
         <Section title="Details">
           {secs > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${Math.max(1, Math.ceil(secs / 60))} min`} />}
           {tests && (

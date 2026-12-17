@@ -174,6 +174,27 @@ describe('CardDetailPanel on a session board (DV2)', () => {
     expect(screen.getByText('Nothing yet.')).toBeInTheDocument()
   })
 
+  test('the rail shows the card\'s current failure (danger) and blocked reasons', () => {
+    useBoardStore.setState((s) => ({
+      cards: { c1: { ...s.cards.c1, agent_failed: 'Build crashed on CI', agent_blocked: 'Waiting on the API key' } },
+      // The reason is read from the card, not from a timeline row.
+      cardActivityFeed: { c1: [] },
+    }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const status = screen.getByRole('region', { name: 'Status' })
+    expect(status).toHaveTextContent('Failed')
+    expect(status).toHaveTextContent('Build crashed on CI')
+    expect(status).toHaveTextContent('Blocked')
+    expect(status).toHaveTextContent('Waiting on the API key')
+    const icons = [...status.querySelectorAll('svg')].map((svg) => svg.getAttribute('class') || '')
+    expect(icons.filter((c) => c.includes('text-[var(--text-danger)]'))).toHaveLength(1)
+  })
+
+  test('no Status section when the card is neither failed nor blocked', () => {
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.queryByRole('region', { name: 'Status' })).toBeNull()
+  })
+
   test('a card on an ordinary board keeps the usual body', () => {
     useBoardStore.setState((s) => ({ boards: { b1: { ...s.boards.b1, agent_session_id: null } } }))
     render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
