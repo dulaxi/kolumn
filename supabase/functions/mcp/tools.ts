@@ -126,7 +126,7 @@ export const TOOLS: ToolDef[] = [
       "`kind` and `labels` describe the card; `estimate_min` is your guess in minutes. " +
       "Send `files` after each edit with every file changed on this card so far (path, added, removed). " +
       "Send `tests` after each test run ({ passed, failed, failing } with the names of failing tests). " +
-      "`links` holds { pr: { number, url?, state? }, commit: { sha, url? } }. `blocked` is one line on what holds the card up (null clears it). " +
+      "`links` holds { pr: { number, url?, state? }, commit: { sha, url?, at? } } (`at` is the commit's ISO time). `blocked` is one line on what holds the card up (null clears it). " +
       "`outcome` is one line for when the card is done. " +
       "`failed` when you stopped on this card because something broke; moving the card back to doing clears it. " +
       "`needs_you_kind: review` asks the user to check finished work; the default is a question. " +
@@ -184,7 +184,7 @@ export const TOOLS: ToolDef[] = [
               added: { type: "integer", minimum: 0 },
               removed: { type: "integer", minimum: 0 },
             },
-            required: ["path"],
+            required: ["path", "added", "removed"],
           },
         },
         links: {
@@ -198,7 +198,7 @@ export const TOOLS: ToolDef[] = [
             },
             commit: {
               type: "object",
-              properties: { sha: { type: "string", maxLength: 64 }, url, at: { type: "string", maxLength: 64 } },
+              properties: { sha: { type: "string", maxLength: 64 }, url, at: { type: "string", format: "date-time", maxLength: 64, description: "When the commit was made (ISO)." } },
               required: ["sha"],
             },
           },
@@ -240,8 +240,9 @@ export const TOOLS: ToolDef[] = [
   {
     name: "get_session",
     description:
-      "Read back a session: its status and every board's columns and cards, with each card's note, needs_you and " +
-      "checklist. Use it to pick up where you left off, e.g. after your context was reset. The user may have moved, " +
+      "Read back a session: its status and every board's columns and cards, with each card's note, needs_you, " +
+      "needs_you_kind, checklist, labels, kind, estimate_min, tests, files, links, outcome, blocked and failed. " +
+      "Use it to pick up where you left off, e.g. after your context was reset. The user may have moved, " +
       "edited or removed cards in Kolumn; this shows the board as it is now.",
     inputSchema: {
       type: "object",

@@ -291,3 +291,23 @@ Deno.test("set_status description says when to use paused and error; reason limi
   // deno-lint-ignore no-explicit-any
   assertEquals((s.inputSchema as any).properties.reason.maxLength, LIMITS.reason)
 })
+
+Deno.test("update_card files items require what the validator requires: path, added and removed", async () => {
+  const { TOOLS } = await import("./tools.ts")
+  const { validateUpdateCard } = await import("./validate.ts")
+  // deno-lint-ignore no-explicit-any
+  const files = (TOOLS.find((x) => x.name === "update_card")!.inputSchema as any).properties.files
+  assertEquals(files.items.required, ["path", "added", "removed"])
+  // The validator does reject an item without counts.
+  assertEquals(validateUpdateCard({ card_id: CARD, files: [{ path: "a.js" }] }).ok, false)
+})
+
+Deno.test("update_card says commit takes an ISO `at`; get_session names labels and the card fields", async () => {
+  const { TOOLS } = await import("./tools.ts")
+  const u = TOOLS.find((x) => x.name === "update_card")!
+  assert(u.description.includes("commit: { sha, url?, at? }"))
+  const g = TOOLS.find((x) => x.name === "get_session")!
+  for (const word of ["labels", "kind", "estimate_min", "tests", "files", "links", "outcome", "blocked", "failed"]) {
+    assert(g.description.includes(word), `get_session description lacks ${word}`)
+  }
+})
