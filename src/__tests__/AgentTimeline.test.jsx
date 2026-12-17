@@ -1,0 +1,156 @@
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest'
+
+vi.mock('../lib/supabase', () => {
+  const { createMockSupabase } = require('./mocks/supabase')
+  return { supabase: createMockSupabase() }
+})
+vi.mock('../utils/logger', () => ({ logError: vi.fn(), logInfo: vi.fn() }))
+vi.mock('../utils/toast', () => ({
+  showToast: { error: vi.fn(), warn: vi.fn(), success: vi.fn(), info: vi.fn(), delete: vi.fn(), restore: vi.fn() },
+}))
+vi.mock('../components/board/DynamicIcon', () => ({ default: () => null }))
+vi.mock('../components/board/IconPicker', () => ({ default: () => null }))
+
+import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react'
+import AgentTimeline from '../components/board/AgentTimeline.jsx'
+import CardDetailPanel from '../components/board/CardDetailPanel'
+import { useBoardStore } from '../store/boardStore'
+import { useAuthStore } from '../store/authStore'
+import { useAgentStore } from '../store/agentStore'
+import { PAGE_SIZE } from '../constants/activity'
+
+// Local wall-clock times, so the rendered HH:mm doesn't depend on the TZ.
+const at = (h, m) => new Date(2026, 11, 16, h, m).toISOString()
+
+const ROWS = [
+  { id: 'r1', action: 'started', created_at: at(12, 6), meta: { steps: 3, card_title: 'Pricing table' } },
+  { id: 'r3', action: 'tests', created_at: at(12, 31), meta: { passed: 10, failed: 2, failing: ['yearly toggle', 'price format'], card_title: 'Pricing table' } },
+  { id: 'r2', action: 'files', created_at: at(12, 24), meta: { new_paths: ['src/pricing/Toggle.jsx'], card_title: 'Pricing table' } },
+  { id: 'rx', action: 'checklist_added', created_at: at(12, 7), detail: 'Step' },
+]
+
+afterEach(cleanup)
+
+describe('AgentTimeline', () => {
+  test('renders the agent rows newest first, with their times, skipping the rest', () => {
+    render(<AgentTimeline rows={ROWS} />)
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('12:31')
+    expect(items[0]).toHaveTextContent('Running tests — 2 failing (yearly toggle, price format)')
+    expect(items[1]).toHaveTextContent('12:24')
+    expect(items[1]).toHaveTextContent('Edited Toggle.jsx')
+    expect(items[2]).toHaveTextContent('Started · planned 3 steps')
+  })
+
+  test('a file name is inline code', () => {
+    render(<AgentTimeline rows={ROWS} />)
+    const code = screen.getByText('Toggle.jsx')
+    expect(code.tagName).toBe('CODE')
+  })
+
+  test('showCard names each row’s card', () => {
+    render(<AgentTimeline rows={ROWS} showCard />)
+    expect(screen.getAllByRole('listitem')[2]).toHaveTextContent('Started · planned 3 steps · Pricing table')
+  })
+
+  test('Show more appears only with onMore, and calls it', () => {
+    const { rerender } = render(<AgentTimeline rows={ROWS} />)
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
+    const onMore = vi.fn()
+    rerender(<AgentTimeline rows={ROWS} onMore={onMore} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(onMore).toHaveBeenCalledTimes(1)
+  })
+
+  test('dismissed rows read You only for the signed-in user', () => {
+    const rows = [
+      { id: 'd1', action: 'dismissed', created_at: at(12, 22), user_id: 'u1', actor_name: 'Alice', meta: { kind: 'question' } },
+      { id: 'd2', action: 'dismissed', created_at: at(12, 21), user_id: 'u2', actor_name: 'Bob', meta: { kind: 'failed' } },
+    ]
+    useAuthStore.setState({ user: { id: 'u1' } })
+    render(<AgentTimeline rows={rows} />)
+    expect(screen.getByText('You dismissed the question')).toBeInTheDocument()
+    expect(screen.getByText('Bob dismissed the failure')).toBeInTheDocument()
+  })
+})
+
+const agentCard = {
+  id: 'c1', board_id: 'b1', column_id: 'col1', position: 0,
+  title: 'Build the pricing table', description: 'Monthly and yearly', priority: 'medium', due_date: null,
+  assignee_name: '', assignees: [], assignee_refs: [], icon: null,
+  checklist: [{ id: 'k1', text: 'Table', done: true }, { id: 'k2', text: 'Toggle', done: true }, { id: 'k3', text: 'Tests', done: false }],
+  completed: false, archived: false, updated_at: '2026-12-16T12:00:00Z',
+  agent_work_seconds: 1500, agent_doing_since: null,
+  agent_tests: { passed: 10, failed: 2, failing: ['yearly toggle', 'price format'] },
+  agent_files: [{ path: 'src/pricing/Table.jsx', added: 120, removed: 20 }, { path: 'src/pricing/Toggle.jsx', added: 90, removed: 28 }],
+  agent_links: { pr: { number: 42, state: 'open' }, commit: { sha: 'a1b2c3d4e5f6', at: at(12, 24) } },
+}
+
+describe('CardDetailPanel on a session board (DV2)', () => {
+  let fetchCardActivity
+  beforeEach(() => {
+    fetchCardActivity = vi.fn(async () => PAGE_SIZE)
+    useAuthStore.setState({ user: { id: 'u1' }, profile: { id: 'u1', display_name: 'Alice' } })
+    useAgentStore.setState({ sessions: { s1: { id: 's1', tool: 'codex' } } })
+    useBoardStore.setState({
+      boards: { b1: { id: 'b1', name: 'Pricing launch', workspace_id: null, agent_session_id: 's1' } },
+      columns: { col1: { id: 'col1', board_id: 'b1', title: 'In progress', position: 0 } },
+      cards: { c1: { ...agentCard } },
+      labels: {},
+      cardLabels: {},
+      attachments: {},
+      cardActivityFeed: { c1: ROWS },
+      updateCard: vi.fn(),
+      fetchAttachments: vi.fn(),
+      fetchCardActivity,
+    })
+  })
+
+  test('the body is the timeline and the Details / Links rail', async () => {
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.getByRole('heading', { name: 'What the agent did' })).toBeInTheDocument()
+    expect(screen.getByText('Running tests — 2 failing (yearly toggle, price format)')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Description' })).toBeNull()
+
+    const details = screen.getByRole('region', { name: 'Details' })
+    expect(within(details).getByText('25 min')).toBeInTheDocument()
+    expect(within(details).getByText('10/12')).toBeInTheDocument()
+    expect(within(details).getByText('2/3')).toBeInTheDocument()
+    expect(details).toHaveTextContent(/Files\s*2 · \+210 −48/)
+    expect(within(details).getByText('Codex')).toBeInTheDocument()
+
+    const links = screen.getByRole('region', { name: 'Links' })
+    expect(links).toHaveTextContent('#42 · open')
+    expect(links).toHaveTextContent('a1b2c3d · 12:24')
+
+    await waitFor(() => expect(fetchCardActivity).toHaveBeenCalledWith('c1'))
+  })
+
+  test('Show more pages older rows with before', async () => {
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Show more' }))
+    // Pages from the oldest row loaded (12:06), whatever order the rows are in.
+    await waitFor(() => expect(fetchCardActivity).toHaveBeenCalledWith('c1', { before: at(12, 6) }))
+  })
+
+  test('an assignee names the agent; empty sections are hidden', () => {
+    useBoardStore.setState((s) => ({
+      cards: { c1: { ...s.cards.c1, assignee_name: 'Reviewer bot', agent_tests: null, agent_files: [], agent_links: null, checklist: [] } },
+    }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const details = screen.getByRole('region', { name: 'Details' })
+    expect(within(details).getByText('Reviewer bot')).toBeInTheDocument()
+    expect(within(details).queryByText('Tests')).toBeNull()
+    expect(within(details).queryByText('Steps')).toBeNull()
+    expect(within(details).queryByText('Files')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Links' })).toBeNull()
+  })
+
+  test('a card on an ordinary board keeps the usual body', () => {
+    useBoardStore.setState((s) => ({ boards: { b1: { ...s.boards.b1, agent_session_id: null } } }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.queryByRole('heading', { name: 'What the agent did' })).toBeNull()
+    expect(screen.getByRole('textbox', { name: 'Description' })).toBeInTheDocument()
+  })
+})

@@ -1,6 +1,10 @@
-import { useState, useEffect, useRef, useCallback, memo } from 'react'
+import { useState, useEffect, useRef, useCallback, useId, memo } from 'react'
 
-import { Bookmark, CalendarDot, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Flag, Paperclip, Plus, Trash, X } from '@phosphor-icons/react'
+import { format, parseISO } from 'date-fns'
+import {
+  Bookmark, CalendarDot, CheckCircle, CheckSquare, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Files,
+  Flag, GitCommit, GitPullRequest, Paperclip, Plus, Robot, Timer, Trash, X, XCircle,
+} from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
@@ -32,12 +36,136 @@ import { MODAL_EXIT_MS } from '../../constants/motion'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
 import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 import Presence from '../ui/presence'
+import ListRow from '../ui/ListRow'
+// With the extension: on a case-insensitive disk './AgentTimeline' finds
+// agentTimeline.js (the pure helpers) first.
+import AgentTimeline from './AgentTimeline.jsx'
+import { agentSeconds, receipt } from './agentCard'
+import { useAgentStore } from '../../store/agentStore'
+import { TOOL_LABEL } from '../../store/agentSessions'
+import { useNow } from '../../hooks/useNow'
+import { PAGE_SIZE } from '../../constants/activity'
 
 // The card dialog's controls borrow the page-header vocabulary: bare 28px
 // icon buttons (ICON_BTN, 20px glyphs) and 28px soft-fill property chips.
 const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
 const DESC_TEXT = 'text-prose cursor-text whitespace-pre-wrap break-words'
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }
+const SECTION_LABEL = 'flex items-center justify-between h-7 mb-1 text-body text-[var(--text-secondary)]'
+const MONO_NUM = 'font-mono text-caption tabular-nums'
+
+function Section({ title, aside, className = '', children }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className={className}>
+      <div className={SECTION_LABEL}>
+        <h3 id={id} className="text-body font-normal">{title}</h3>
+        {aside && <span>{aside}</span>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+const Fact = ({ icon, label, value }) => (
+  <ListRow
+    icon={icon}
+    title={<span className="text-[var(--text-secondary)]">{label}</span>}
+    trailing={<span className="text-body text-[var(--text-primary)]">{value}</span>}
+  />
+)
+
+// A card on an agent session's board (DV2, owner's pick 2026-12-16): the
+// body is what the agent did, newest first, beside a rail of facts and
+// links. The agent's fields are read-only here; a rail section with nothing
+// to say is left out.
+function AgentCardBody({ card }) {
+  const rows = useBoardStore((s) => s.cardActivityFeed[card.id])
+  const fetchCardActivity = useBoardStore((s) => s.fetchCardActivity)
+  const sessionId = useBoardStore((s) => s.boards[card.board_id]?.agent_session_id)
+  const tool = useAgentStore((s) => s.sessions[sessionId]?.tool)
+  const now = useNow(card.agent_doing_since ? 30000 : null)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+
+  useEffect(() => {
+    fetchCardActivity(card.id).then((n) => setHasMore(n === PAGE_SIZE))
+  }, [card.id, fetchCardActivity])
+
+  const loadMore = async () => {
+    if (!rows?.length) return
+    setLoadingMore(true)
+    const oldest = rows.reduce((min, r) => (r.created_at < min ? r.created_at : min), rows[0].created_at)
+    const n = await fetchCardActivity(card.id, { before: oldest })
+    setHasMore(n === PAGE_SIZE)
+    setLoadingMore(false)
+  }
+
+  const secs = agentSeconds(card, now)
+  const tests = card.agent_tests
+  const steps = card.checklist || []
+  const work = receipt(card)
+  const links = card.agent_links || {}
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-[1fr_224px] gap-6">
+      <Section title="What the agent did" aside="newest first" className="min-w-0">
+        <AgentTimeline rows={rows} onMore={hasMore ? loadMore : undefined} loadingMore={loadingMore} />
+      </Section>
+      <div className="min-w-0 md:border-l md:border-[var(--border-subtle)] md:pl-4 md:-my-1 md:py-1">
+        <Section title="Details">
+          {secs > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${Math.max(1, Math.ceil(secs / 60))} min`} />}
+          {tests && (
+            <Fact
+              icon={tests.failed > 0
+                ? <XCircle size={16} weight="fill" className="text-[var(--color-copper)]" />
+                : <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />}
+              label="Tests"
+              value={`${tests.passed || 0}/${(tests.passed || 0) + (tests.failed || 0)}`}
+            />
+          )}
+          {steps.length > 0 && (
+            <Fact icon={<CheckSquare size={16} />} label="Steps" value={`${steps.filter((i) => i.done).length}/${steps.length}`} />
+          )}
+          {work?.files > 0 && (
+            <Fact
+              icon={<Files size={16} />}
+              label="Files"
+              value={(
+                <span className={MONO_NUM}>
+                  {work.files} · <span className="text-[var(--accent-lime-text)]">+{work.added}</span>{' '}
+                  <span className="text-[var(--text-secondary)]">−{work.removed}</span>
+                </span>
+              )}
+            />
+          )}
+          <Fact icon={<Robot size={16} />} label="Agent" value={card.assignee_name || TOOL_LABEL[tool] || TOOL_LABEL.other} />
+        </Section>
+        {(links.pr || links.commit) && (
+          <Section title="Links" className="mt-4">
+            {links.pr && (
+              <ListRow
+                icon={<GitPullRequest size={16} />}
+                title={<><span className="font-mono">#{links.pr.number}</span>{links.pr.state && ` · ${links.pr.state}`}</>}
+              />
+            )}
+            {links.commit && (
+              <ListRow
+                icon={<GitCommit size={16} />}
+                title={(
+                  <>
+                    <span className="font-mono">{String(links.commit.sha).slice(0, 7)}</span>
+                    {links.commit.at && ` · ${format(parseISO(links.commit.at), 'HH:mm')}`}
+                  </>
+                )}
+              />
+            )}
+          </Section>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default memo(function CardDetailPanel({ cardId, onClose }) {
   const card = useBoardStore((s) => s.cards[cardId])
@@ -57,6 +185,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   const user = useAuthStore((s) => s.user)
   const boardName = useBoardStore((s) => s.boards[s.cards[cardId]?.board_id]?.name)
   const columnTitle = useBoardStore((s) => s.columns[s.cards[cardId]?.column_id]?.title)
+  const onSessionBoard = useBoardStore((s) => !!s.boards[s.cards[cardId]?.board_id]?.agent_session_id)
   const profile = useAuthStore((s) => s.profile)
 
   const setViewingCard = usePresenceStore((s) => s.setViewingCard)
@@ -525,8 +654,10 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               box never shifts on click; all three share one footprint.
               It is a named textbox in every state, and the view states are
               tab stops that switch to editing when focused, so the keyboard
-              edits it the way a click does (audit A8/A9). */}
-          {editingDescription ? (
+              edits it the way a click does (audit A8/A9). On a session
+              board the agent's timeline and rail take the description's and
+              the checklist's place. */}
+          {onSessionBoard ?<AgentCardBody card={card} /> : editingDescription ? (
             <div
               ref={descriptionRef}
               contentEditable
@@ -580,11 +711,13 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             </div>
           )}
 
-          <CardChecklist
-            checklist={checklist}
-            setChecklist={setChecklist}
-            scheduleSave={scheduleSave}
-          />
+          {!onSessionBoard && (
+            <CardChecklist
+              checklist={checklist}
+              setChecklist={setChecklist}
+              scheduleSave={scheduleSave}
+            />
+          )}
 
           <CardFiles
             cardId={cardId}
