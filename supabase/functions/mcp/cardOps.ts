@@ -250,17 +250,22 @@ export function cardView(card: CardRow & { title: string }, columns: ColumnRow[]
 // ------------------------------------------------------------ sessions
 
 // Any call naming a session (or its board/card) bumps updated_at. A write also
-// marks a done or stopped session alive again; a read (get_session) never
-// changes status.
+// marks a done, stopped or errored session alive again (an error's reason is
+// cleared: the agent is evidently back); a paused session stays paused until
+// it says otherwise. A read (get_session) never changes status.
 export function touchPatch(
   session: { status: string },
   now: string,
   opts: { read?: boolean } = {},
 ): Record<string, unknown> {
-  // paused and error stay as they are: only done/stopped are revived.
-  return !opts.read && (session.status === "done" || session.status === "stopped")
-    ? { updated_at: now, status: "working", ended_at: null }
-    : { updated_at: now }
+  if (opts.read) return { updated_at: now }
+  if (session.status === "done" || session.status === "stopped") {
+    return { updated_at: now, status: "working", ended_at: null }
+  }
+  if (session.status === "error") {
+    return { updated_at: now, status: "working", status_reason: null, ended_at: null }
+  }
+  return { updated_at: now }
 }
 
 // "waiting" is not stored: it is a session question (waiting_for) on a

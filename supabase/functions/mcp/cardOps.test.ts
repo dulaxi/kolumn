@@ -358,9 +358,13 @@ Deno.test("statusPatch: paused and error", () => {
   assertEquals(statusPatch({ status: "done" }, NOW).status_reason, null)
 })
 
-Deno.test("touchPatch: paused and error are not revived", () => {
+Deno.test("touchPatch: paused stays paused on a write; a read revives nothing", () => {
   assertEquals(touchPatch({ status: "paused" }, NOW), { updated_at: NOW })
-  assertEquals(touchPatch({ status: "error" }, NOW), { updated_at: NOW })
+  assertEquals(touchPatch({ status: "error" }, NOW, { read: true }), { updated_at: NOW })
+})
+
+Deno.test("touchPatch: a write from an errored session makes it working and clears the reason", () => {
+  assertEquals(touchPatch({ status: "error" }, NOW), { updated_at: NOW, status: "working", status_reason: null, ended_at: null })
 })
 
 Deno.test("re-ask without a kind after a review", () => {
