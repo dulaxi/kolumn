@@ -1,4 +1,4 @@
-import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts"
+import { assertEquals, assertMatch } from "https://deno.land/std@0.224.0/assert/mod.ts"
 import {
   validateGetSession,
   validateListProjects,
@@ -195,7 +195,7 @@ Deno.test("set_status: limits and types", () => {
     fail("question: at most 1000 characters"),
   )
   assertEquals(validateSetStatus({ session_id: SID, status: "working", now_doing: x(281) }), fail("now_doing: at most 280 characters"))
-  assertEquals(validateSetStatus({ session_id: SID, status: "paused" }), fail("status: must be working, waiting or done"))
+  assertEquals(validateSetStatus({ session_id: SID, status: "stalled" }), fail("status: must be working, waiting, done, paused or error"))
   assertEquals(validateSetStatus({ session_id: SID, status: "working", now_doing: " Editing " }), {
     ok: true,
     value: { session_id: SID, status: "working", now_doing: "Editing" },
@@ -205,4 +205,81 @@ Deno.test("set_status: limits and types", () => {
 Deno.test("get_session: needs a session id", () => {
   assertEquals(validateGetSession({}), fail("session_id: required"))
   assertEquals(validateGetSession({ session_id: SID }), { ok: true, value: { session_id: SID } })
+})
+
+// ---------------------------------------------------------------- agent card fields
+
+const msg = (r: { ok: boolean; message?: string }) => (r.ok ? "" : r.message)
+
+Deno.test("update_card: kind must be one of the eight", () => {
+  const r = validateUpdateCard({ card_id: SID, kind: "banana" })
+  assertEquals(r.ok, false)
+  assertMatch(msg(r)!, /kind/)
+  assertEquals(validateUpdateCard({ card_id: SID, kind: "deploy" }), { ok: true, value: { card_id: SID, kind: "deploy" } })
+})
+
+Deno.test("update_card: tests, files, links echo; null clears", () => {
+  const tests = { passed: 10, failed: 2, failing: ["yearly toggle"] }
+  assertEquals(validateUpdateCard({ card_id: SID, tests }), { ok: true, value: { card_id: SID, tests } })
+  const files = [{ path: "src/a.ts", added: 3, removed: 0 }]
+  assertEquals(validateUpdateCard({ card_id: SID, files }), { ok: true, value: { card_id: SID, files } })
+  const links = { pr: { number: 12, state: "open" as const }, commit: { sha: "abc123" } }
+  assertEquals(validateUpdateCard({ card_id: SID, links }), { ok: true, value: { card_id: SID, links } })
+  assertEquals(validateUpdateCard({ card_id: SID, tests: null, files: null, links: null, failed: null, estimate_min: null }), {
+    ok: true,
+    value: { card_id: SID, tests: null, files: null, links: null, failed: null, estimate_min: null },
+  })
+})
+
+Deno.test("update_card: agent field limits", () => {
+  const f = { path: "a", added: 0, removed: 0 }
+  assertMatch(msg(validateUpdateCard({ card_id: SID, files: Array.from({ length: 101 }, () => f) }))!, /100/)
+  assertEquals(validateUpdateCard({ card_id: SID, files: [{ path: "a", added: -1, removed: 0 }] }).ok, false)
+  assertMatch(msg(validateUpdateCard({ card_id: SID, labels: ["a", "b", "c", "d", "e"] }))!, /4/)
+  assertMatch(msg(validateUpdateCard({ card_id: SID, labels: [x(65)] }))!, /64/)
+  assertMatch(msg(validateUpdateCard({ card_id: SID, tests: { passed: 1, failed: 1, failing: Array.from({ length: 21 }, () => "t") } }))!, /20/)
+  assertEquals(validateUpdateCard({ card_id: SID, tests: { passed: 1.5, failed: 0, failing: [] } }).ok, false)
+  assertEquals(validateUpdateCard({ card_id: SID, files: [{ path: x(301), added: 0, removed: 0 }] }), fail("files[0].path: at most 300 characters"))
+  assertEquals(validateUpdateCard({ card_id: SID, outcome: x(1001) }), fail("outcome: at most 1000 characters"))
+  assertEquals(validateUpdateCard({ card_id: SID, blocked: x(281) }), fail("blocked: at most 280 characters"))
+  assertEquals(validateUpdateCard({ card_id: SID, failed: x(1001) }), fail("failed: at most 1000 characters"))
+  assertEquals(validateUpdateCard({ card_id: SID, estimate_min: 10081 }).ok, false)
+  assertEquals(validateUpdateCard({ card_id: SID, links: { pr: { number: 1, state: "wip" } } }).ok, false)
+  assertEquals(validateUpdateCard({ card_id: SID, needs_you_kind: "other" }), fail("needs_you_kind: must be question or review"))
+  assertEquals(validateUpdateCard({ card_id: SID, needs_you_kind: "review" }), { ok: true, value: { card_id: SID, needs_you_kind: "review" } })
+})
+
+Deno.test("plan_cards: kind, labels, estimate_min", () => {
+  const base = { session_id: SID, board_id: BID }
+  assertEquals(
+    validatePlanCards({ ...base, cards: [{ title: "t", kind: "bug", labels: [" a "], estimate_min: 30 }] }),
+    {
+      ok: true,
+      value: {
+        ...base,
+        cards: [{ title: "t", description: "", checklist: [], assignee: null, kind: "bug", labels: ["a"], estimate_min: 30 }],
+      },
+    },
+  )
+  assertEquals(validatePlanCards({ ...base, cards: [{ title: "t", estimate_min: 0 }] }).ok, false)
+  assertMatch(msg(validatePlanCards({ ...base, cards: [{ title: "t", kind: "x" }] }))!, /cards\[0\]\.kind/)
+})
+
+Deno.test("set_status: error needs a reason, paused takes resumes_at within 7 days", () => {
+  const now = Date.parse("2026-12-16T12:00:00Z")
+  assertEquals(validateSetStatus({ session_id: SID, status: "error" }, now), fail("reason: required"))
+  assertEquals(validateSetStatus({ session_id: SID, status: "error", reason: x(281) }, now), fail("reason: at most 280 characters"))
+  assertEquals(validateSetStatus({ session_id: SID, status: "error", reason: " Build broke " }, now), {
+    ok: true,
+    value: { session_id: SID, status: "error", reason: "Build broke" },
+  })
+  const eight = new Date(now + 8 * 86_400_000).toISOString()
+  assertEquals(validateSetStatus({ session_id: SID, status: "paused", resumes_at: eight }, now), fail("resumes_at: at most 7 days from now"))
+  assertEquals(validateSetStatus({ session_id: SID, status: "paused", resumes_at: "soon" }, now), fail("resumes_at: must be an ISO date and time"))
+  const two = new Date(now + 2 * 86_400_000).toISOString()
+  assertEquals(validateSetStatus({ session_id: SID, status: "paused", resumes_at: two }, now), {
+    ok: true,
+    value: { session_id: SID, status: "paused", resumes_at: two },
+  })
+  assertEquals(validateSetStatus({ session_id: SID, status: "paused" }, now), { ok: true, value: { session_id: SID, status: "paused" } })
 })
