@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { DotsThree } from '@phosphor-icons/react'
 import { format } from 'date-fns'
 import { useAgentStore } from '../../store/agentStore'
 import { HOVER_REVEAL } from '../../constants/buttonStyles'
 import Button from '../ui/Button'
 import Menu from '../ui/Menu'
+import Skeleton from '../ui/Skeleton'
+import InlineNotice from '../ui/InlineNotice'
 
 const DATE_FMT = 'MMM d, yyyy, h:mm a'
 
@@ -16,7 +18,14 @@ export default function AgentKeysList() {
   const [openMenuId, setOpenMenuId] = useState(null)
   const [revoking, setRevoking] = useState(null)
 
-  useEffect(() => { useAgentStore.getState().fetchKeys() }, [])
+  // 'loading' | 'ready' | 'error' — as SessionsList: a Skeleton while
+  // loading, an error notice with Retry, the empty line only after a load.
+  const [status, setStatus] = useState('loading')
+  const load = useCallback(async () => {
+    setStatus('loading')
+    setStatus((await useAgentStore.getState().fetchKeys()) ? 'ready' : 'error')
+  }, [])
+  useEffect(() => { load() }, [load])
 
   const rows = Object.values(keys)
     .filter((k) => !k.revoked_at || k.id === revoking)
@@ -27,6 +36,23 @@ export default function AgentKeysList() {
     setRevoking(id)
     await useAgentStore.getState().revokeKey(id)
     setRevoking(null)
+  }
+
+  if (status === 'error') {
+    return (
+      <InlineNotice variant="error" action={<Button variant="secondary" size="sm" onClick={load}>Retry</Button>}>
+        Couldn't load your agent keys.
+      </InlineNotice>
+    )
+  }
+
+  if (status === 'loading') {
+    return (
+      <div className="flex flex-col gap-2 py-2">
+        <Skeleton variant="line" width="100%" />
+        <Skeleton variant="line" width="80%" />
+      </div>
+    )
   }
 
   if (rows.length === 0) {

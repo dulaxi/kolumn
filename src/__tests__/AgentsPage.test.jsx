@@ -47,7 +47,7 @@ beforeEach(() => {
     fetchBoardColumns,
   })
   useProjectsStore.setState({ projects: {} })
-  useAgentStore.setState({ sessions: {}, loaded: true, stopStale, markStopped, sessionActivity: {}, fetchSessionActivity })
+  useAgentStore.setState({ sessions: {}, loaded: true, sessionsError: false, stopStale, markStopped, sessionActivity: {}, fetchSessionActivity })
 })
 afterEach(() => { vi.useRealTimers(); cleanup() })
 
@@ -97,6 +97,47 @@ describe('AgentsPage', () => {
     expect(screen.getByRole('region', { name: 'Create a key' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Create key' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Connect an agent' })).toBeNull()
+  })
+
+  it('a failed load with nothing to show says so, and Try again refetches', () => {
+    const fetchSessions = vi.fn()
+    useAgentStore.setState({ sessionsError: true, fetchSessions })
+    renderPage()
+    expect(screen.getByText('Couldn’t load your agent sessions.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Create key' })).toBeNull()
+    act(() => screen.getByRole('button', { name: 'Try again' }).click())
+    expect(fetchSessions).toHaveBeenCalled()
+  })
+
+  it('Search filters by title, tool or place, and says when nothing matches', async () => {
+    vi.useRealTimers()
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', name: 'Launch board', agent_session_id: 's1', created_at: ago(500) },
+        b2: { id: 'b2', name: 'Docs', agent_session_id: 's2', created_at: ago(500) },
+      },
+    })
+    useAgentStore.setState({
+      sessions: {
+        s1: session({ id: 's1', title: 'Fix login' }),
+        s2: session({ id: 's2', title: 'Write guide', tool: 'codex' }),
+      },
+    })
+    renderPage()
+    const toggle = screen.getByRole('button', { name: 'Search agents' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    const field = screen.getByRole('textbox', { name: 'Search agents field' })
+    await userEvent.type(field, 'docs')
+    expect(screen.queryByText('Fix login')).toBeNull()
+    expect(screen.getByText('Write guide')).toBeTruthy()
+    await userEvent.clear(field)
+    await userEvent.type(field, 'zzz')
+    expect(screen.getByText('No matching sessions')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Create key' })).toBeNull()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByText('Fix login')).toBeTruthy()
   })
 
   it('with agents listed, Connect an agent opens /agents/connect', async () => {

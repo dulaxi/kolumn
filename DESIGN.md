@@ -1681,6 +1681,28 @@ revisits the needs-you look (below).
   `Breadcrumb` "Agents / Connect an agent". Why a page: a stray click or
   Escape can't throw away a key shown once, and the setup has room to be
   read beside a terminal.
+- *Held review items — decided (owner, 2026-12-17, all as proposed):*
+  - **Collapsed rail:** the Agents icon wears §2's 8px dot, not a count:
+    honey (`--text-warning`, the needs-you colour) with a 2px ring in the
+    row's own fill (`--surface-sidebar`, or `--color-mauve-cream` on the
+    selected row). The count is in the row's name and tooltip ("Agents, 2
+    need you"); the open sidebar keeps its `Badge`. Every collapsed rail
+    row now takes its tooltip text as its accessible name.
+  - **Agent keys (Settings › Account):** `SessionsList`'s states — two
+    `Skeleton` lines while loading, an error `InlineNotice` with a
+    secondary "Retry" on failure; "No agent keys yet" only after a load
+    that found none.
+  - **Agents page, failed load:** with nothing to show, an error
+    `InlineNotice` "Couldn’t load your agent sessions." with a secondary
+    "Try again" in the `max-w-xl` column — never the setup.
+  - **Search on Agents:** the Threads page's search — a ghost `icon-sm`
+    `MagnifyingGlass` (mauve-cream while open, `aria-pressed`) before
+    "Connect an agent" (`ml-2`), the field under the header, matching
+    title, tool and place; no match → `EmptyState` "No matching
+    sessions". Not shown while the page is the setup.
+  - **Board badge on a phone:** below `sm` the agent badge leaves the
+    title row and sits on its own line under the header (`mb-3`), so the
+    board name keeps its room; from `sm` up it stays beside the name.
 
 - *Needs-you card — decided (owner, 2026-12-15, "for now"), option A:* the
   card wears the composer-mark ring in honey (`outline-2 -outline-offset-2

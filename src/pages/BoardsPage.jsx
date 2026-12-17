@@ -207,6 +207,7 @@ export default function BoardsPage() {
                 boardId={activeBoardId}
                 expanded={panel === 'session'}
                 onOpen={() => setPanel(panel === 'session' ? null : 'session')}
+                className="max-sm:hidden"
               />
             )}
             </div>
@@ -231,6 +232,17 @@ export default function BoardsPage() {
           <BoardSelector filters={filters} setFilters={setFilters} sortBy={sortBy} setSortBy={setSortBy} onManageLabels={() => setLabelManagerOpen(true)} />
         </div>
       </PageHeader>
+
+      {/* Phones: the badge gets its own line, so the board name keeps its
+          room and the badge never runs under the toolbar (owner, 2026-12-17). */}
+      {isRealBoard && !boardsLoading && (
+        <AgentBoardBadge
+          boardId={activeBoardId}
+          expanded={panel === 'session'}
+          onOpen={() => setPanel(panel === 'session' ? null : 'session')}
+          className="sm:hidden mb-3 self-start"
+        />
+      )}
 
       <div data-board-area className="flex-1 min-h-0 relative">
         {panel === 'board' && !boardsLoading && (

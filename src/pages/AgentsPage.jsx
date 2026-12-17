@@ -1,7 +1,7 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
-import { CaretRight, DotsThree, PauseCircle, Plus, Stop, WarningCircle } from '@phosphor-icons/react'
+import { CaretRight, DotsThree, MagnifyingGlass, PauseCircle, Plus, Stop, WarningCircle } from '@phosphor-icons/react'
 import { useAgentStore } from '../store/agentStore'
 import { useAuthStore } from '../store/authStore'
 import { useBoardStore } from '../store/boardStore'
@@ -22,6 +22,10 @@ import ListRow from '../components/ui/ListRow'
 import Progress from '../components/ui/Progress'
 import Menu from '../components/ui/Menu'
 import Skeleton from '../components/ui/Skeleton'
+import Input from '../components/ui/Input'
+import InlineNotice from '../components/ui/InlineNotice'
+import EmptyState from '../components/ui/EmptyState'
+import Tooltip from '../components/ui/Tooltip'
 
 // Same heading as the Threads list (claude.ai's Library day label).
 const GROUP_LABEL = 'px-3 pb-1 text-footnote font-[450] text-[var(--text-secondary)]'
@@ -198,6 +202,7 @@ export default function AgentsPage() {
   const navigate = useNavigate()
   const sessions = useAgentStore((s) => s.sessions)
   const loaded = useAgentStore((s) => s.loaded)
+  const sessionsError = useAgentStore((s) => s.sessionsError)
   const boards = useBoardStore((s) => s.boards)
   const boardsLoading = useBoardStore((s) => s.loading)
   const projects = useProjectsStore((s) => s.projects)
@@ -209,7 +214,25 @@ export default function AgentsPage() {
   // land after the first render).
   useEffect(() => { if (loaded) useAgentStore.getState().stopStale(Date.now()) }, [loaded])
 
-  const groups = useMemo(() => groupSessions(visibleSessions(sessions, boards), now), [sessions, boards, now])
+  // Search, as the Threads page: an icon in the header, the field under it
+  // on demand; it matches the title, the tool and the place.
+  const [search, setSearch] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchRef = useRef(null)
+  const showSearch = searchOpen || search.trim() !== ''
+  useEffect(() => { if (searchOpen) searchRef.current?.focus() }, [searchOpen])
+  const closeSearch = () => { setSearch(''); setSearchOpen(false) }
+
+  const placeOf = (s) => (s.project_id && projects[s.project_id]?.name) || sessionBoards(s, boards)[0]?.name
+  const visible = useMemo(() => visibleSessions(sessions, boards), [sessions, boards])
+  const q = search.trim().toLowerCase()
+  const groups = useMemo(() => {
+    const hit = (s) => [s.title, TOOL_LABEL[s.tool] || TOOL_LABEL.other, placeOf(s)].some((t) => t && t.toLowerCase().includes(q))
+    const shown = q ? Object.fromEntries(Object.entries(visible).filter(([, s]) => hit(s))) : visible
+    return groupSessions(shown, now)
+    // placeOf reads boards and projects, both listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, boards, projects, q, now])
   // Sessions show only with their boards, so boards still loading is loading
   // too (else the empty state flashes for someone who has sessions).
   const loading = (!loaded && Object.keys(sessions).length === 0) || boardsLoading
@@ -220,7 +243,7 @@ export default function AgentsPage() {
   // line changes, not its group.
   const detail = (s, rowState) => {
     const state = rowState === 'waiting' && activityState(s, now) === 'paused' ? 'paused' : rowState
-    const place = (s.project_id && projects[s.project_id]?.name) || sessionBoards(s, boards)[0]?.name
+    const place = placeOf(s)
     const tool = TOOL_LABEL[s.tool] || TOOL_LABEL.other
     const rest = [statusLine(s, state, now), place].filter(Boolean).join(' · ')
     const Icon = state === 'paused' ? PauseCircle : state === 'error' ? WarningCircle : null
@@ -242,7 +265,11 @@ export default function AgentsPage() {
   }
 
   const connect = () => navigate('/agents/connect')
-  const empty = !loading && groups.length === 0
+  const hasAgents = Object.keys(visible).length > 0
+  // A failed load with nothing to show says so, rather than offering the
+  // setup to someone who may have agents (owner, 2026-12-17).
+  const failed = !loading && sessionsError && !hasAgents
+  const empty = !loading && !hasAgents
 
   return (
     <div className="w-full py-6">
@@ -250,13 +277,39 @@ export default function AgentsPage() {
         <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Agents</h1>
         {!empty && (
         <div className="flex items-center gap-1 shrink-0">
-          <Button size="sm" className="max-sm:aspect-square max-sm:px-0" aria-label="Connect an agent" onClick={connect}>
+          <Tooltip content="Search">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Search agents"
+              aria-pressed={showSearch}
+              onClick={() => (showSearch ? closeSearch() : setSearchOpen(true))}
+              className={showSearch ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
+            >
+              <MagnifyingGlass size={20} />
+            </Button>
+          </Tooltip>
+          <Button size="sm" className="ml-2 max-sm:aspect-square max-sm:px-0" aria-label="Connect an agent" onClick={connect}>
             <Plus size={20} />
             <span className="max-sm:hidden">Connect an agent</span>
           </Button>
         </div>
         )}
       </PageHeader>
+
+      {showSearch && !empty && (
+        <div className="mb-4 max-w-sm">
+          <Input
+            ref={searchRef}
+            leadingIcon={<MagnifyingGlass size={16} />}
+            placeholder="Search agents"
+            aria-label="Search agents field"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') closeSearch() }}
+          />
+        </div>
+      )}
 
       {loading ? (
         <div data-testid="agents-skeleton" className="flex flex-col">
@@ -289,6 +342,17 @@ export default function AgentsPage() {
             </Fragment>
           ))}
         </div>
+      ) : failed ? (
+        <div className="max-w-xl">
+          <InlineNotice
+            variant="error"
+            action={<Button variant="secondary" size="sm" onClick={() => useAgentStore.getState().fetchSessions()}>Try again</Button>}
+          >
+            Couldn’t load your agent sessions.
+          </InlineNotice>
+        </div>
+      ) : hasAgents ? (
+        <EmptyState icon={MagnifyingGlass} title="No matching sessions" />
       ) : (
         <div className="max-w-xl">
           <p className="mb-8 text-body text-[var(--text-secondary)]">{CONNECT_INTRO}</p>

@@ -112,6 +112,9 @@ export const useAgentStore = create((set, get) => {
     sessions: {},
     keys: {},
     loaded: false,
+    // The last sessions load failed (the Agents page says so, with Try again,
+    // rather than showing the setup to someone who has agents).
+    sessionsError: false,
     // sessionId → card_activity rows across the session's boards, newest first.
     sessionActivity: {},
 
@@ -122,12 +125,13 @@ export const useAgentStore = create((set, get) => {
         .order('updated_at', { ascending: false })
       if (error) {
         logError('Failed to load agent sessions:', error)
-        set({ loaded: true })
+        set({ loaded: true, sessionsError: true })
         return
       }
-      set({ sessions: byId(data), loaded: true })
+      set({ sessions: byId(data), loaded: true, sessionsError: false })
     },
 
+    // Resolves true once loaded, false if the load failed.
     fetchKeys: async () => {
       const { data, error } = await supabase
         .from('agent_keys')
@@ -135,9 +139,10 @@ export const useAgentStore = create((set, get) => {
         .order('created_at', { ascending: false })
       if (error) {
         logError('Failed to load agent keys:', error)
-        return
+        return false
       }
       set({ keys: byId(data) })
+      return true
     },
 
     // Live changes to the signed-in user's sessions. Returns the teardown.
@@ -314,7 +319,7 @@ export const useAgentStore = create((set, get) => {
       return () => { if (channel) supabase.removeChannel(channel) }
     },
 
-    reset: () => set({ sessions: {}, keys: {}, loaded: false, sessionActivity: {} }),
+    reset: () => set({ sessions: {}, keys: {}, loaded: false, sessionsError: false, sessionActivity: {} }),
   }
 })
 

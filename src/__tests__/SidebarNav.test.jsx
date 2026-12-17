@@ -6,10 +6,10 @@ import { useAuthStore } from '../store/authStore'
 import { useAgentStore } from '../store/agentStore'
 import { useBoardStore } from '../store/boardStore'
 
-const renderNav = () =>
+const renderNav = (collapsed = false) =>
   render(
     <MemoryRouter>
-      <SidebarNav collapsed={false} isDesktop={false} navigate={() => {}} closeMobileMenu={() => {}} />
+      <SidebarNav collapsed={collapsed} isDesktop={false} navigate={() => {}} closeMobileMenu={() => {}} />
     </MemoryRouter>,
   )
 
@@ -54,5 +54,23 @@ describe('SidebarNav Agents row', () => {
     })
     renderNav()
     expect(screen.getByRole('link', { name: /^Agents\s*2$/ })).toBeTruthy()
+  })
+
+  it('collapsed, shows a honey dot (no number) and says the count in its name', () => {
+    useAgentStore.setState({
+      sessions: { a: { id: 'a', status: 'working', needs_you_count: 2, waiting_for: null } },
+    })
+    renderNav(true)
+    const link = screen.getByRole('link', { name: 'Agents, 2 need you' })
+    const dot = link.querySelector('span[aria-hidden="true"].rounded-full')
+    expect(dot).not.toBeNull()
+    expect(dot.className).toContain('bg-[var(--text-warning)]')
+    expect(link.textContent).not.toContain('2')
+  })
+
+  it('collapsed with nothing waiting, no dot', () => {
+    renderNav(true)
+    const link = screen.getByRole('link', { name: 'Agents' })
+    expect(link.querySelector('span[aria-hidden="true"].rounded-full')).toBeNull()
   })
 })

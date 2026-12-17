@@ -402,7 +402,11 @@ describe('the board panel', () => {
       subscribeSessionActivity: vi.fn(() => () => {}),
     })
     renderAt('/boards?board=b1&panel=1&thread=c1')
-    const badge = screen.getByRole('button', { name: /Claude Code · Working/ })
+    // Two copies, one per width: inline from sm up, its own line on a phone
+    // (CSS hides the other; jsdom applies no CSS).
+    const [badge, phoneBadge] = screen.getAllByRole('button', { name: /Claude Code · Working/ })
+    expect(badge.className).toContain('max-sm:hidden')
+    expect(phoneBadge.className).toContain('sm:hidden')
     expect(badge.getAttribute('aria-pressed')).toBe('false')
     fireEvent.click(badge)
     expect(where()).toContain('panel=session')

@@ -5,6 +5,7 @@ import { useBoardStore } from '../../store/boardStore'
 import { useAgentStore } from '../../store/agentStore'
 import { activityState, STATE_WORD, TOOL_LABEL } from '../../store/agentSessions'
 import { useNow } from '../../hooks/useNow'
+import { cn } from '../../utils/cn'
 
 const DANGER = 'text-[var(--text-danger)]'
 
@@ -14,8 +15,10 @@ const DANGER = 'text-[var(--text-danger)]'
 // "Error" and "N failed" are the danger words (spec 2026-12-16, matching the
 // red ring). A toggle button, like Board details beside it: it opens the
 // session panel and is pressed while it's open. The 18px pill grows an
-// invisible hit area to 28px (DESIGN §4 tap targets).
-export default function AgentBoardBadge({ boardId, onOpen, expanded = false }) {
+// invisible hit area to 28px (DESIGN §4 tap targets). `className` places it:
+// the board header renders it twice, inline from `sm` up and on its own line
+// under the header on a phone (owner, 2026-12-17).
+export default function AgentBoardBadge({ boardId, onOpen, expanded = false, className }) {
   const sessionId = useBoardStore((s) => s.boards[boardId]?.agent_session_id)
   const session = useAgentStore((s) => (sessionId ? s.sessions[sessionId] : null))
   // Ticks so "Working" turns "Quiet" while the board is open.
@@ -32,7 +35,7 @@ export default function AgentBoardBadge({ boardId, onOpen, expanded = false }) {
       type="button"
       onClick={onOpen}
       aria-pressed={expanded}
-      className="group relative shrink-0 rounded-full cursor-pointer after:absolute after:-inset-x-1 after:-inset-y-[5px] after:content-['']"
+      className={cn("group relative shrink-0 rounded-full cursor-pointer after:absolute after:-inset-x-1 after:-inset-y-[5px] after:content-['']", className)}
     >
       <Badge
         tone={expanded ? 'current' : 'neutral'}

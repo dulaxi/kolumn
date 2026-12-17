@@ -28,10 +28,24 @@ function IconSlot({ children, badge }) {
   )
 }
 
-function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, badgeCollapsed, dimmed, tooltip, active }) {
+// The collapsed rail's mark on an icon: a dot, never a count (DESIGN §2,
+// owner's pick B 2026-12-09; Agents, owner 2026-12-17). Honey = needs you.
+// Its 2px ring is the row's own fill, so it cuts cleanly on a selected row.
+function RailDot({ selected }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute top-0 right-0 size-2 rounded-full bg-[var(--text-warning)] ${selected ? 'shadow-[0_0_0_2px_var(--color-mauve-cream)]' : 'shadow-[0_0_0_2px_var(--surface-sidebar)]'}`}
+    />
+  )
+}
+
+function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, dotCollapsed, ariaLabel, dimmed, tooltip, active }) {
+  // Collapsed, the label is hidden: the row's name comes from here instead.
+  const name = ariaLabel || (collapsed ? (tooltip || label) : undefined)
   const body = (isActive) => (
     <>
-      <IconSlot badge={collapsed ? badgeCollapsed : null}>
+      <IconSlot badge={collapsed && dotCollapsed ? <RailDot selected={isActive} /> : null}>
         <Icon className={`w-5 h-5 shrink-0 ${dimmed ? 'opacity-40' : ''}`} weight={isActive ? 'fill' : 'regular'} />
       </IconSlot>
       {!collapsed && (
@@ -49,6 +63,7 @@ function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, 
           to={to}
           end={end}
           onClick={onNavigate}
+          aria-label={name}
           className={({ isActive }) => `${ROW_BASE} ${activeClasses(isActive)} ${layoutClasses(collapsed)}`}
         >
           {({ isActive }) => body(isActive)}
@@ -60,6 +75,7 @@ function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, 
         <Link
           to={to}
           onClick={onNavigate}
+          aria-label={name}
           aria-current={active ? 'page' : undefined}
           className={`${ROW_BASE} ${activeClasses(active)} ${layoutClasses(collapsed)}`}
         >
@@ -98,6 +114,7 @@ export default function SidebarNav({
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('kolumn:focus-search'))}
+          aria-label={collapsed ? 'Search' : undefined}
           className={`${ROW_BASE} touch-search ${activeClasses(false)} ${layoutClasses(collapsed)}`}
         >
           <IconSlot>
@@ -116,7 +133,9 @@ export default function SidebarNav({
         collapsed={collapsed}
         onNavigate={closeMobileMenu}
         badge={needsYou > 0 ? <Badge>{needsYou}</Badge> : null}
-        badgeCollapsed={needsYou > 0 ? <Badge className="absolute -top-1.5 -right-2">{needsYou}</Badge> : null}
+        dotCollapsed={needsYou > 0}
+        tooltip={needsYou > 0 ? `Agents · ${needsYou} need${needsYou === 1 ? 's' : ''} you` : undefined}
+        ariaLabel={collapsed && needsYou > 0 ? `Agents, ${needsYou} need${needsYou === 1 ? 's' : ''} you` : undefined}
       />
       {/* Calendar + Notes removed — see App.jsx note. */}
 
