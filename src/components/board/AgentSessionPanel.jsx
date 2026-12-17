@@ -11,13 +11,14 @@ import SectionTitle from '../projects/SectionTitle'
 import AgentTimeline from './AgentTimeline'
 import { receipt } from './agentCard'
 import {
-  agentMinutes, cardsDone, cardsOnBoards, formatWhen, needsYouCards, needsYouGlyph, sessionStatusText,
+  agentMinutes, cardsDone, formatWhen, needsYouCards, needsYouGlyph, sessionStatusText,
 } from './agentSessionFacts'
 import { PANEL_HEADER, PANEL_SHELL, PANEL_TITLE } from './boardPanelStyles'
 import { useBoardStore } from '../../store/boardStore'
 import { useAgentStore } from '../../store/agentStore'
 import { activityState, TOOL_LABEL } from '../../store/agentSessions'
 import { useNow } from '../../hooks/useNow'
+import { useSessionBoardCards } from '../../hooks/useSessionBoardCards'
 import { SESSION_PAGE_SIZE } from '../../constants/activity'
 
 const MONO_NUM = 'font-mono text-caption tabular-nums'
@@ -46,18 +47,15 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
   const activity = useAgentStore((s) => s.sessionActivity[sessionId] || NO_ROWS)
   const fetchSessionActivity = useAgentStore((s) => s.fetchSessionActivity)
   const subscribeSessionActivity = useAgentStore((s) => s.subscribeSessionActivity)
-  const boards = useBoardStore((s) => s.boards)
   const columns = useBoardStore((s) => s.columns)
   const allCards = useBoardStore((s) => s.cards)
   const now = useNow(30000)
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
 
-  const boardKey = useMemo(
-    () => Object.values(boards).filter((b) => b.agent_session_id === sessionId).map((b) => b.id).join(','),
-    [boards, sessionId],
-  )
-  const cards = useMemo(() => cardsOnBoards(boardKey.split(',').filter(Boolean), allCards), [allCards, boardKey])
+  // Every board of the session, not only the open one: facts, Needs you and
+  // Links count them all.
+  const { boardKey, cards } = useSessionBoardCards(sessionId)
 
   // Fetch and listen again when the session gains or loses a board.
   useEffect(() => {

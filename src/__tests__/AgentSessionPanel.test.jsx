@@ -70,6 +70,8 @@ function seed(over) {
       'col-x': { id: 'col-x', board_id: 'b2' },
     },
     cards: CARDS,
+    // The panel opens from the board badge: its board is loaded.
+    _loadedBoardCards: new Set(['b1', 'b2']),
   })
   useAgentStore.setState({ sessions: { s1: session(over) }, sessionActivity: {} })
 }
@@ -211,6 +213,26 @@ describe('AgentSessionPanel', () => {
     const links = screen.getByRole('region', { name: 'Links' })
     expect(links).toHaveTextContent('a1b2c3d')
     expect(links).toHaveTextContent(/Latest commit$/)
+  })
+
+  test('a session on two boards loads the one not open yet and counts its cards', async () => {
+    const far = {
+      id: 'c9', board_id: 'b3', column_id: 'col-b3-doing', title: 'Wire the API',
+      agent_needs_you: 'Which endpoint?', agent_work_seconds: 120, updated_at: at(11, 59),
+    }
+    useBoardStore.setState((s) => ({
+      boards: { ...s.boards, b3: { id: 'b3', name: 'API', agent_session_id: 's1' } },
+    }))
+    supabase.from.mockImplementation((table) => supabase._createQueryBuilder(
+      table === 'cards' ? { data: [far], error: null }
+        : table === 'columns' ? { data: [{ id: 'col-b3-doing', board_id: 'b3', agent_role: 'doing', position: 0 }], error: null }
+          : table === 'card_activity' ? { data: ACTIVITY, error: null }
+            : { data: [], error: null },
+    ))
+    render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+    const section = await screen.findByRole('button', { name: /Wire the API/ })
+    expect(section).toHaveTextContent('Which endpoint?')
+    expect(screen.getByRole('region', { name: 'Session' })).toHaveTextContent('Cards done1/4')
   })
 
   test('nothing for a session that is not loaded', () => {

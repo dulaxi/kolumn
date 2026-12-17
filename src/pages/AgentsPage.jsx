@@ -7,8 +7,9 @@ import { useAuthStore } from '../store/authStore'
 import { useBoardStore } from '../store/boardStore'
 import { useProjectsStore } from '../store/projectsStore'
 import { useNow } from '../hooks/useNow'
+import { useSessionBoardCards } from '../hooks/useSessionBoardCards'
 import { TOOL_LABEL, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
-import { agentMinutes, cardsDone, cardsOnBoards, needsYouCards, needsYouGlyph, sessionStatusText } from '../components/board/agentSessionFacts'
+import { agentMinutes, cardsDone, needsYouCards, needsYouGlyph, sessionStatusText } from '../components/board/agentSessionFacts'
 import { timelineLine } from '../components/board/agentTimelineLines'
 import { LineIcon, LineText } from '../components/board/AgentTimeline'
 import ChatRow from '../components/chat/ChatRow'
@@ -69,31 +70,19 @@ const lastLabel = (row, line) => (KEEP_CASE.has(row.action) ? line : { ...line, 
 // session's boards that aren't there yet.
 function SessionDetails({ session, now }) {
   const navigate = useNavigate()
-  const boards = useBoardStore((s) => s.boards)
   const columns = useBoardStore((s) => s.columns)
   const allCards = useBoardStore((s) => s.cards)
-  const loadedBoards = useBoardStore((s) => s._loadedBoardCards)
   const activity = useAgentStore((s) => s.sessionActivity[session.id] || NO_ROWS)
   const currentUserId = useAuthStore((s) => s.user?.id)
 
-  const boardKey = sessionBoards(session, boards).map((b) => b.id).join(',')
-  const boardIds = useMemo(() => boardKey.split(',').filter(Boolean), [boardKey])
-
-  useEffect(() => {
-    const store = useBoardStore.getState()
-    for (const id of boardIds) {
-      if (!store._loadedBoardCards?.has(id)) store.fetchBoardCards(id)
-      if (!Object.values(store.columns).some((c) => c.board_id === id)) store.fetchBoardColumns(id)
-    }
-  }, [boardIds])
+  const { boardIds, cards, loaded } = useSessionBoardCards(session.id)
 
   // The last line follows the session's own writes.
   useEffect(() => {
     if (boardIds.length) useAgentStore.getState().fetchSessionActivity(session.id)
   }, [session.id, session.updated_at, boardIds])
 
-  const cards = useMemo(() => cardsOnBoards(boardIds, allCards), [boardIds, allCards])
-  const counted = boardIds.length > 0 && boardIds.every((id) => loadedBoards?.has(id)) && cards.length > 0
+  const counted = loaded && cards.length > 0
   const done = cardsDone(cards, columns)
   const flagged = needsYouCards(cards)[0]
   const minutes = agentMinutes(cards, now)
