@@ -1695,7 +1695,9 @@ revisits the needs-you look (below).
      label (it contains `/` or `.`) is gray and keeps its case as typed; an
      area label is capitalised like every label. A new label's colour comes
      from a stable hash of its text; a colour you change stays.
-  3. **Chips** (`CARD_CHIP`, 16px icons): time — To do `Clock` "~10 min",
+  3. **Chips** (`CARD_CHIP`, 16px icons), in the order tests, Blocked,
+     time, steps (owner's pick, 2026-12-16: "2 failing · 25 min · 2/3"):
+     time — To do `Clock` "~10 min",
      Doing `Timer` with the live `mm:ss` (mono, `tabular-nums`) on the live
      card and minutes so far on any other, Done `Timer` time taken; tests —
      lime `CheckCircle` (fill) "12/12", copper `XCircle` (fill) "2
@@ -1746,7 +1748,9 @@ revisits the needs-you look (below).
   `--border-subtle` hairline, a rail of `ListRow` facts — **Details** (Time,
   Tests, Steps, Files count · +/−, Agent) then **Links** (pull request
   number · state, latest commit hash · time). A row with nothing to say is
-  left out. The agent's fields are read-only. Above Details, while set, a
+  left out. The agent's fields are read-only. The title's icon is the
+  card's kind icon and the label chips read as on the card (capitalised, a
+  path label as written) — owner's pick, 2026-12-16. Above Details, while set, a
   **Status** block gives the card's reasons in the session panel's Status
   pattern (16px icon, w500 body word, footnote secondary reason): "Failed"
   with a red `XCircle`, "Blocked" with `Prohibit` (the spec's "the reason
@@ -1760,7 +1764,9 @@ revisits the needs-you look (below).
   carries the meaning colour, the text never does: copper for a failure or
   a failing run, honey for a question or review ask, lime for the outcome
   ("Done · …", 2026-12-16), `--text-secondary` otherwise. In the session
-  panel each line ends with its card's title. "Show more" is a ghost
+  panel each line ends with its card's title, and a Done line is only
+  "Done · <card>" (the dialog keeps the outcome; owner's pick,
+  2026-12-16). "Show more" is a ghost
   `Button` `sm`.
 - *Board header badge — decided (owner, 2026-12-15; states 2026-12-16):*
   `Badge`, text `Tool · State · N need you · N failed` (`1 needs you` for
@@ -1775,25 +1781,35 @@ revisits the needs-you look (below).
   `AgentSessionPanel`, in the board panel's shell (`PANEL_SHELL`,
   `PANEL_HEADER`, `PANEL_TITLE`, shared with `BoardPanel`); title = the
   session's title. Top to bottom: the status (`PauseCircle` in
-  `--text-primary` or a red `WarningCircle`, "Paused · resumes 3:40 PM" in
+  `--text-primary` or a red `WarningCircle`, "Paused · resumes 3:40 pm" in
   `text-body` 500, one `--text-secondary` footnote saying why); the facts as
   `ListRow`s (Tool, Started, Time, Cards done x/y, Files); **Needs you**, a
   `ListRow` per flagged card (failed first with a red `XCircle`, then honey
-  `Eye` / `Hand`), each opening the card; **Activity**, the timeline across
+  `Eye` / `Hand`), each opening the card, its second line the question or
+  reason then when it asked or failed ("Use Stripe or keep PayPal? ·
+  12:25", from the activity already loaded); **Activity**, the timeline across
   all the session's cards, streaming while the panel is open; **Links**.
-  Section headings are `SectionTitle`.
+  Section headings are `SectionTitle`. Owner's picks, 2026-12-16: a
+  session's Time (here and the Agents row's "N min so far") is the time
+  since it started — to its end, to now while it works, else to its last
+  write — not its cards' times added up; every agent-session clock time
+  with am/pm is lowercase ("3:40 pm"; 24-hour `HH:mm` elsewhere).
 - *Agents rows — decided (owner, 2026-12-15):* `ChatRow`; title = the
   session's title, detail = `tool · status line · place`. Added
   2026-12-16 with the paused and error states: a paused or errored session
   leads its status with `PauseCircle` / a red `WarningCircle`; paused and
-  errored sessions sit with waiting ones under "Needs you".
+  errored sessions sit with waiting ones under "Needs you". A paused line
+  reads "Paused by a usage limit · resumes 3:40 pm" (the reason, "Paused"
+  without one), its `PauseCircle` in the line's `--text-secondary`, and
+  keeps the pause even when cards also need you (owner's pick,
+  2026-12-16; the card shows in the opened row).
 - *Opened Agents row — decided (owner, 2026-12-16, "SV3"):* a session that
   is waiting, paused, in error or has a failed card (and isn't stopped)
   opens up **by its state, not by a click**, so what needs attention is
   always open; clicking the title still opens the board. The row sits in an
   outline `Card` with the 16px radius (the `ChatRow` hover's): the
   `ChatRow` line, a `Progress` `sm` "2 of 4 cards done", the first card that
-  needs you as a `ListRow` (opens it), and "Last: …", the agent's latest
+  needs you as a `ListRow` (opens it; its time as in the session panel), and "Last: …", the agent's latest
   timeline line with its card, time and minutes so far. Other rows stay one
   line.
 
