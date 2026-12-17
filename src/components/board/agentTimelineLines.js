@@ -65,5 +65,9 @@ export function timelineLine(row, { cardTitle, currentUserId } = {}) {
   if (!row) return null
   const line = lineFor(row, currentUserId)
   if (!line) return null
-  return cardTitle ? { ...line, text: `${line.text} · ${cardTitle}` } : line
+  if (!cardTitle) return line
+  // Naming the card (the session panel), a finished card's line is short:
+  // "Done · Add pricing tests"; the card dialog keeps the outcome.
+  if (row.action === 'outcome') return { ...line, text: `Done · ${cardTitle}` }
+  return { ...line, text: `${line.text} · ${cardTitle}` }
 }

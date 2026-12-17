@@ -81,6 +81,12 @@ describe('timelineLine', () => {
       .toBe('Started · planned 2 steps · Pricing table')
   })
 
+  test('with a cardTitle (the session panel) an outcome is short: Done · the card', () => {
+    const line = timelineLine({ action: 'outcome', meta: { text: 'Added 12 tests; all pass.' } }, { cardTitle: 'Add pricing tests' })
+    expect(line.text).toBe('Done · Add pricing tests')
+    expect(line.tone).toBe('success')
+  })
+
   test('unknown and non-agent actions are skipped', () => {
     expect(timelineLine({ action: 'xyz' })).toBeNull()
     expect(timelineLine({ action: 'checklist_added', detail: 'Step' })).toBeNull()

@@ -212,7 +212,8 @@ describe('AgentSessionPanel', () => {
     const activity = screen.getByRole('region', { name: 'Activity' })
     await waitFor(() => expect(within(activity).getAllByRole('listitem')).toHaveLength(2))
     const items = within(activity).getAllByRole('listitem')
-    expect(items[0]).toHaveTextContent('Done · Pricing tests in place · Add pricing tests')
+    // Short: the state word and the card, not the whole outcome.
+    expect(items[0]).toHaveTextContent(/^\d\d:\d\dDone · Add pricing tests$/)
     expect(items[1]).toHaveTextContent('Started · Fix checkout bug')
     expect(supabase.from).toHaveBeenCalledWith('card_activity')
   })
