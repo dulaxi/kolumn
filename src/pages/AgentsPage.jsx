@@ -49,7 +49,9 @@ function statusLine(session, state, now) {
   // 3:40 pm"); "Paused" stands in for a missing reason.
   if (state === 'paused') {
     const resumes = resumesText(session, now)
-    return [session.status_reason || 'Paused', resumes && `resumes ${resumes}`].filter(Boolean).join(' · ')
+    // The reason is a sentence the agent wrote; its full stop would sit before the dot.
+    const reason = session.status_reason?.trim().replace(/\.+$/, '')
+    return [reason || 'Paused', resumes && `resumes ${resumes}`].filter(Boolean).join(' · ')
   }
   if (state === 'error') {
     return [sessionStatusText(session, now), session.status_reason].filter(Boolean).join(' · ')

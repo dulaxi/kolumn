@@ -242,6 +242,12 @@ describe('AgentsPage', () => {
       expect(screen.getByRole('button', { name: /Fix checkout bug needs you/ })).toBeTruthy()
     })
 
+    it("a reason's own full stop never sits before the resume time", () => {
+      seedPaused({ needs_you_count: 1, status_reason: 'Paused by a usage limit.' })
+      renderPage()
+      expect(line(`Claude Code · Paused by a usage limit · resumes ${resumes()} · Launch board`)).toBeTruthy()
+    })
+
     it('an error session opens up and says why', () => {
       seedPaused({ status: 'error', resumes_at: null, status_reason: 'Build server down' })
       renderPage()

@@ -52,7 +52,7 @@ export function needsYouAt(card, rows, now) {
   const action = card.agent_failed ? 'failed' : 'asked'
   let newest = null
   for (const r of rows || []) {
-    if (r.card_id === card.id && r.action === action && (!newest || r.created_at > newest.created_at)) newest = r
+    if (r.card_id === card.id && r.action === action && (!newest || Date.parse(r.created_at) > Date.parse(newest.created_at))) newest = r
   }
   return newest ? formatWhen(newest.created_at, now, 'HH:mm') : null
 }
