@@ -34,8 +34,8 @@ const base = {
 }
 const root = (container) => container.firstChild
 
-function seed({ role = 'todo', session = true, status = 'working', current = null } = {}) {
-  useAgentStore.setState({ sessions: session ? { s1: { id: 's1', status, current_card_id: current } } : {} })
+function seed({ role = 'todo', session = true, status = 'working', current = null, updatedAt = new Date().toISOString(), waitingFor = null } = {}) {
+  useAgentStore.setState({ sessions: session ? { s1: { id: 's1', status, current_card_id: current, updated_at: updatedAt, waiting_for: waitingFor } } : {} })
   useBoardStore.setState({
     cards: {}, labels: {}, cardLabels: {}, _tempIdMap: {},
     boards: { b1: { id: 'b1', agent_session_id: session ? 's1' : null } },
@@ -83,6 +83,30 @@ describe('agent card', () => {
     seed({ role: 'doing', current: 'other' })
     const b = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
     expect(b.container.querySelector('.agent-wave')).toBeNull()
+  })
+
+  test('live follows the derived state: a quiet session or one waiting on you shows no wave and no clock', () => {
+    const since = new Date(Date.now() - 65 * 1000).toISOString()
+    const live = { ...base, agent_note: 'Editing', agent_doing_since: since }
+    // Control: a working session on this card waves and ticks mm:ss.
+    seed({ role: 'doing', current: 'c1' })
+    const a = render(<Card card={live} onClick={vi.fn()} />)
+    expect(a.container.querySelector('.agent-wave')).not.toBeNull()
+    expect(screen.getByText(/^\d+:\d\d$/)).toBeInTheDocument()
+    a.unmount()
+    // Quiet: no write for 11 minutes.
+    seed({ role: 'doing', current: 'c1', updatedAt: new Date(Date.now() - 11 * 60 * 1000).toISOString() })
+    const b = render(<Card card={live} onClick={vi.fn()} />)
+    expect(b.container.querySelector('.agent-wave')).toBeNull()
+    expect(screen.queryByText(/^\d+:\d\d$/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /agent is working on it/ })).toBeNull()
+    b.unmount()
+    // Waiting on a session question.
+    seed({ role: 'doing', current: 'c1', waitingFor: 'Which branch?' })
+    const c = render(<Card card={live} onClick={vi.fn()} />)
+    expect(c.container.querySelector('.agent-wave')).toBeNull()
+    expect(screen.queryByText(/^\d+:\d\d$/)).toBeNull()
+    c.unmount()
   })
 
   test('a done session still calls you: the flagged card keeps its ring and question', () => {

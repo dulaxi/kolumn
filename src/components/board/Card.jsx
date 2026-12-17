@@ -9,7 +9,9 @@ import { othersOnCard } from '../../store/presence'
 import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
 import { useCardMark } from '../../store/composerMarks'
 import { isTouchEvent } from '../../utils/pointerType'
+import { useShallow } from 'zustand/react/shallow'
 import { useAgentStore } from '../../store/agentStore'
+import { activityState } from '../../store/agentSessions'
 import { useNow } from '../../hooks/useNow'
 import CardVisual from './CardVisual'
 
@@ -55,20 +57,25 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   const mark = useCardMark(card.id)
 
   // An agent session's board: the card wears the agent face (`agent`), read
-  // by its column's role. `agentLive`: the session is working and on this very
-  // card — a done or stopped session's cards stop looking worked on. Scalars,
-  // so only a change in those facts re-renders the card.
+  // by its column's role. `agentLive`: the session is on this very card and
+  // its derived state (activityState) is working — a done, stopped, paused,
+  // errored, quiet or waiting session's cards stop looking worked on. The
+  // session is read only while it is on this card, as a shallow set of
+  // scalars, so other sessions' writes never re-render the card.
   const agentSessionId = useBoardStore((s) => s.boards?.[card.board_id]?.agent_session_id ?? null)
   const agent = !!agentSessionId
   const agentRole = useBoardStore((s) => (agent ? s.columns?.[card.column_id]?.agent_role ?? null : null))
-  const agentLive = useAgentStore((s) => {
-    if (agentRole !== 'doing') return false
+  const onCard = useAgentStore(useShallow((s) => {
+    if (agentRole !== 'doing') return null
     const session = s.sessions?.[agentSessionId]
-    return session?.status === 'working' && session.current_card_id === card.id
-  })
-  // The clock's tick: once a second on the live card; every 30 s on another
-  // doing card, so its minutes so far keep counting; none elsewhere.
-  const now = useNow(agentLive ? 1000 : agentRole === 'doing' ? 30000 : null)
+    if (!session || session.current_card_id !== card.id) return null
+    const { status, updated_at, resumes_at, waiting_for, needs_you_count } = session
+    return { status, updated_at, resumes_at, waiting_for, needs_you_count }
+  }))
+  // The clock's tick: once a second on the session's current card; every 30 s
+  // on another doing card, so its minutes so far keep counting; none elsewhere.
+  const now = useNow(onCard ? 1000 : agentRole === 'doing' ? 30000 : null)
+  const agentLive = !!onCard && activityState(onCard, now) === 'working'
   const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
 
   // A modifier-click picks the card instead of opening it. A finger has no
