@@ -8,9 +8,10 @@ import { STYLE_IDS, styleById } from '../components/ui/profilePicture/styles'
 const EXPECTED_IDS = ['1d', '2c', '2d', '3a', '4a', '5b', '5c', '5d', '7b', '7c', '8a', '9', '11', '12', '15', '16', '19', '20', '23', '24', '25', '28', '29', '30', '32', '34', '36', '38', '43', '48', '49', '52', '54']
 // Styles whose second colour is not guaranteed on every seed (the owner kept them one-colour).
 const ONE_COLOUR_OK = ['23', '49']
-// Known (style, seed) pairs whose frozen drawing happens to use no second
-// colour (a pattern with no tinted part, e.g. a 1-dab or 0-fill layout). The
-// drawings are frozen, so these are recorded, not fixed; everything else is enforced.
+// Known (style, seed) pairs whose frozen drawing uses no second colour, for
+// every colour. The drawings are frozen, so these are recorded, not fixed.
+// The test asserts both ways: listed pairs must stay one-colour (so the list
+// stays exact) and every other pair must use the colour.
 const KNOWN_ONE_COLOUR = {
   '5b': [0, 10],
   '5c': [0, 10],
@@ -41,8 +42,9 @@ describe('profile picture styles, frozen', () => {
     for (const id of EXPECTED_IDS.filter((i) => !ONE_COLOUR_OK.includes(i))) {
       for (const colour of PICTURE_COLOURS.filter((c) => !isSand(c))) {
         for (let seed = 0; seed < 20; seed++) {
-          if (KNOWN_ONE_COLOUR[id]?.includes(seed)) continue
-          if (!render(id, seed, colour).includes(colour.tone)) missing.push(`${id}@${seed}/${colour.name}`)
+          const uses = render(id, seed, colour).includes(colour.tone)
+          const known = KNOWN_ONE_COLOUR[id]?.includes(seed)
+          if (uses === !!known) missing.push(`${id}@${seed}/${colour.name}`)
         }
       }
     }

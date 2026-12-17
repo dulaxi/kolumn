@@ -23,5 +23,3 @@ export function Watercolour({ n, colour }) {
     </>
   )
 }
-
-// ═════════════════════ New ideas (round 6) ═══════════════════════════

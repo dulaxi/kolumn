@@ -25,5 +25,3 @@ export function Origami({ n, colour }) {
     </g>
   )
 }
-
-// ═════════════════════ New ideas (round 4) ═══════════════════════════
