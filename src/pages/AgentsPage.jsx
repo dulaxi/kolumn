@@ -8,8 +8,8 @@ import { useBoardStore } from '../store/boardStore'
 import { useProjectsStore } from '../store/projectsStore'
 import { useNow } from '../hooks/useNow'
 import { useSessionBoardCards } from '../hooks/useSessionBoardCards'
-import { TOOL_LABEL, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
-import { cardsDone, needsYouCards, needsYouGlyph, needsYouLine, sessionMinutes, sessionStatusText } from '../components/board/agentSessionFacts'
+import { TOOL_LABEL, activityState, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
+import { cardsDone, needsYouCards, needsYouGlyph, needsYouLine, resumesText, sessionMinutes, sessionStatusText } from '../components/board/agentSessionFacts'
 import { timelineLine } from '../components/board/agentTimelineLines'
 import { LineIcon, LineText } from '../components/board/AgentTimeline'
 import ChatRow from '../components/chat/ChatRow'
@@ -45,7 +45,13 @@ function statusLine(session, state, now) {
     const n = session.needs_you_count
     return n === 1 ? '1 card needs you' : `${n} cards need you`
   }
-  if (state === 'paused' || state === 'error') {
+  // Paused: why, then when it resumes ("Paused by a usage limit · resumes
+  // 3:40 pm"); "Paused" stands in for a missing reason.
+  if (state === 'paused') {
+    const resumes = resumesText(session, now)
+    return [session.status_reason || 'Paused', resumes && `resumes ${resumes}`].filter(Boolean).join(' · ')
+  }
+  if (state === 'error') {
     return [sessionStatusText(session, now), session.status_reason].filter(Boolean).join(' · ')
   }
   if (state === 'quiet') return `Quiet for ${span(now - Date.parse(session.updated_at))}`
@@ -201,14 +207,18 @@ export default function AgentsPage() {
   const loading = (!loaded && Object.keys(sessions).length === 0) || boardsLoading
 
   // tool · status · place. A paused or failed session leads its status with
-  // the matching glyph (SV3).
-  const detail = (s, state) => {
+  // the matching glyph (SV3). A paused session keeps its pause in the line
+  // even when cards need you (they show in the opened row below); only the
+  // line changes, not its group.
+  const detail = (s, rowState) => {
+    const state = rowState === 'waiting' && activityState(s, now) === 'paused' ? 'paused' : rowState
     const place = (s.project_id && projects[s.project_id]?.name) || sessionBoards(s, boards)[0]?.name
     const tool = TOOL_LABEL[s.tool] || TOOL_LABEL.other
     const rest = [statusLine(s, state, now), place].filter(Boolean).join(' · ')
     const Icon = state === 'paused' ? PauseCircle : state === 'error' ? WarningCircle : null
     if (!Icon) return `${tool} · ${rest}`
-    const tone = state === 'error' ? 'text-[var(--text-danger)]' : 'text-[var(--text-primary)]'
+    // The pause reads in the line's own secondary; an error is red.
+    const tone = state === 'error' ? 'text-[var(--text-danger)]' : 'text-[var(--text-secondary)]'
     return <>{tool} · <Icon size={16} aria-hidden="true" className={`inline-block align-[-3px] mr-1 ${tone}`} />{rest}</>
   }
 

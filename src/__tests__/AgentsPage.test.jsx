@@ -209,17 +209,37 @@ describe('AgentsPage', () => {
       expect(fetchSessionActivity).not.toHaveBeenCalled()
     })
 
-    it('the status line says paused, when it resumes and why', () => {
+    const line = (text) => screen.getByText((_, el) => el?.textContent === text && el.tagName === 'SPAN')
+    const resumes = () => format(new Date(NOW + 3 * 3600000), 'h:mm aaa')
+
+    it('the status line says why it paused, then when it resumes, after a secondary pause glyph', () => {
       seedPaused()
       renderPage()
-      const resumes = format(new Date(NOW + 3 * 3600000), 'h:mm aaa')
-      expect(screen.getByText((_, el) => el?.textContent === `Claude Code · Paused · resumes ${resumes} · Usage limit · Launch board` && el.tagName === 'SPAN')).toBeTruthy()
+      const el = line(`Claude Code · Usage limit · resumes ${resumes()} · Launch board`)
+      expect(el.querySelector('svg').getAttribute('class')).toContain('text-[var(--text-secondary)]')
+    })
+
+    it('with no reason it says Paused', () => {
+      seedPaused({ status_reason: null })
+      renderPage()
+      expect(line(`Claude Code · Paused · resumes ${resumes()} · Launch board`)).toBeTruthy()
     })
 
     it('an unreadable resume time is left out', () => {
       seedPaused({ resumes_at: 'soon' })
       renderPage()
-      expect(screen.getByText((_, el) => el?.textContent === 'Claude Code · Paused · Usage limit · Launch board' && el.tagName === 'SPAN')).toBeTruthy()
+      expect(line('Claude Code · Usage limit · Launch board')).toBeTruthy()
+    })
+
+    it('a paused session keeps the pause in its line when a card needs you, and stays under Needs you', () => {
+      seedPaused({ needs_you_count: 1, status_reason: 'Paused by a usage limit' })
+      renderPage()
+      const el = line(`Claude Code · Paused by a usage limit · resumes ${resumes()} · Launch board`)
+      expect(el.querySelector('svg')).not.toBeNull()
+      expect(screen.queryByText(/1 card needs you/)).toBeNull()
+      expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Needs you'])
+      // The card that needs you is still shown in the opened row.
+      expect(screen.getByRole('button', { name: /Fix checkout bug needs you/ })).toBeTruthy()
     })
 
     it('an error session opens up and says why', () => {
