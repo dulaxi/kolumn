@@ -1717,7 +1717,11 @@ revisits the needs-you look (below).
      shows none): a `--border-subtle` hairline, then one mono `text-caption`
      `tabular-nums` line in `--text-secondary`: `Files` "3 files · +120
      −34" (the + in `--accent-lime-text`), `GitPullRequest` "#42",
-     `GitCommit` and the 7-character hash.
+     `GitCommit` and the 7-character hash. Never more than one line
+     (owner's pick, 2026-12-16): each piece (files, lines, PR, commit, in
+     that order of importance) is an unbreakable unit in a one-line,
+     clipped, wrapping row, so a piece that doesn't fit drops off whole
+     from the end. The dialog keeps them all.
 
   No blue working outline, no 75% fade and no status dot: the composer's
   `working` mark never reaches an agent card (2026-12-16; the agent's own

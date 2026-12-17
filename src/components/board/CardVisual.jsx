@@ -548,27 +548,37 @@ export default function CardVisual({
 
       {/* The work receipt (B2): files, lines added / removed, PR, commit, in
           mono under a hairline, like the ghost's attribution line. */}
+      {/* One line, never more: each piece is an unbreakable unit, in order of
+          importance (files, lines, PR, commit). A unit that doesn't fit wraps
+          to a second line the fixed height clips, so the footer drops whole
+          pieces from the end instead of overflowing. The dialog has them all. */}
       {work && (
-        <div className="flex items-center gap-1.5 pt-2.5 border-t border-[var(--border-subtle)] font-mono text-caption tabular-nums text-[var(--text-secondary)]">
-          <Files size={16} className="shrink-0" aria-hidden="true" />
-          <span>{work.files} {work.files === 1 ? 'file' : 'files'}</span>
-          <span aria-hidden="true">·</span>
-          <span className="text-[var(--accent-lime-text)]">+{work.added}</span>
-          <span>−{work.removed}</span>
-          {work.pr != null && (
-            <>
+        <div className="pt-2.5 border-t border-[var(--border-subtle)] font-mono text-caption tabular-nums text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center gap-x-1.5 h-4 overflow-hidden whitespace-nowrap">
+            <span className="flex items-center gap-1.5">
+              <Files size={16} className="shrink-0" aria-hidden="true" />
+              <span>{work.files} {work.files === 1 ? 'file' : 'files'}</span>
+            </span>
+            <span className="flex items-center gap-1.5">
               <span aria-hidden="true">·</span>
-              <GitPullRequest size={16} className="shrink-0" aria-hidden="true" />
-              <span>#{work.pr}</span>
-            </>
-          )}
-          {work.commit && (
-            <>
-              <span aria-hidden="true">·</span>
-              <GitCommit size={16} className="shrink-0" aria-hidden="true" />
-              <span>{work.commit.slice(0, 7)}</span>
-            </>
-          )}
+              <span className="text-[var(--accent-lime-text)]">+{work.added}</span>
+              <span>−{work.removed}</span>
+            </span>
+            {work.pr != null && (
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden="true">·</span>
+                <GitPullRequest size={16} className="shrink-0" aria-hidden="true" />
+                <span>#{work.pr}</span>
+              </span>
+            )}
+            {work.commit && (
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden="true">·</span>
+                <GitCommit size={16} className="shrink-0" aria-hidden="true" />
+                <span>{work.commit.slice(0, 7)}</span>
+              </span>
+            )}
+          </div>
         </div>
       )}
 

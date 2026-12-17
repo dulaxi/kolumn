@@ -397,6 +397,22 @@ describe('agent card face (B2)', () => {
     expect(screen.getByText('a1b2c3d')).toBeInTheDocument()
   })
 
+  test('the receipt is one clipped line of unbreakable pieces, most important first', () => {
+    face({
+      ...full,
+      agent_files: [{ path: 'a.js', added: 80, removed: 10 }, { path: 'b.js', added: 6, removed: 2 }],
+      agent_links: { pr: { number: 42 }, commit: { sha: 'a1b2c3d4e5f6' } },
+    }, { agent: true, agentRole: 'doing' })
+    const line = screen.getByText('2 files').closest('.h-4')
+    // One line high, clipped, no wrapping inside a piece: a piece that does
+    // not fit wraps to the hidden second line and drops off whole.
+    expect(line.className).toMatch(/\bflex-wrap\b/)
+    expect(line.className).toMatch(/\boverflow-hidden\b/)
+    expect(line.className).toMatch(/\bwhitespace-nowrap\b/)
+    const pieces = [...line.children].map((el) => el.textContent)
+    expect(pieces).toEqual(['2 files', '·+86−12', '·#42', '·a1b2c3d'])
+  })
+
   test('live clock reads mm:ss from the now it is given', () => {
     const since = new Date(T0 - (12 * 60 + 4) * 1000).toISOString()
     face({ ...full, agent_doing_since: since }, { agent: true, agentRole: 'doing', agentLive: true, now: T0 })
