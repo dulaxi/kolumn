@@ -282,3 +282,12 @@ Deno.test("tools/list offers kind with the eight values", async () => {
   assertEquals(props("plan_cards").cards.items.properties.kind.enum.length, 8)
   assertEquals(props("set_status").status.enum.includes("paused"), true)
 })
+
+Deno.test("set_status description says when to use paused and error; reason limit matches the validator", async () => {
+  const { TOOLS } = await import("./tools.ts")
+  const { LIMITS } = await import("./validate.ts")
+  const s = TOOLS.find((x) => x.name === "set_status")!
+  assert(s.description.includes("paused") && s.description.includes("resumes_at") && s.description.includes("error"))
+  // deno-lint-ignore no-explicit-any
+  assertEquals((s.inputSchema as any).properties.reason.maxLength, LIMITS.reason)
+})

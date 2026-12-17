@@ -221,7 +221,9 @@ export const TOOLS: ToolDef[] = [
       "Set the whole session's status. \"working\" while you work (with an optional `now_doing` line). " +
       "\"waiting\" when you are blocked on the user for something that belongs to no single card; `question` is required " +
       "and is shown to the user. Going back to \"working\" clears the question. For a question about one card, " +
-      "use update_card's needs_you instead. \"done\" when the work is finished; call it last.",
+      "use update_card's needs_you instead. \"done\" when the work is finished; call it last. " +
+      "\"paused\" only when you knowingly stop until a time: send `resumes_at` (an ISO time within 7 days) and optionally `reason`. " +
+      "\"error\" when the session stopped because something broke; `reason` is required.",
     inputSchema: {
       type: "object",
       properties: {
@@ -230,7 +232,7 @@ export const TOOLS: ToolDef[] = [
         now_doing: clearable(LIMITS.note, "A short line of what you are doing now."),
         question: { type: "string", minLength: 1, maxLength: LIMITS.needsYou, description: "Required when status is waiting." },
         resumes_at: { type: "string", format: "date-time", description: "When status is paused: when you will carry on." },
-        reason: { type: "string", maxLength: LIMITS.failed, description: "Why paused, or what failed (required for error)." },
+        reason: { type: "string", maxLength: LIMITS.reason, description: "Why paused, or what failed (required for error)." },
       },
       required: ["session_id", "status"],
     },
