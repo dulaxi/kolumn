@@ -2,7 +2,8 @@ import { STROKE, blobPath } from '../ink'
 import { between, pick, rng } from '../random'
 import { toneFill, toneOpacity } from '../colours'
 
-const PEBBLE_MARKS = [
+// eslint-disable-next-line react-refresh/only-export-components -- shared with Sticker
+export const PEBBLE_MARKS = [
   (x, y) => <path d={`M${x - 6} ${y + 1}C${x - 2} ${y - 2} ${x + 2} ${y + 2} ${x + 7} ${y - 1}`} {...STROKE} strokeWidth="2.6" />,
   (x, y) => <circle cx={x} cy={y} r="2.6" />,
   (x, y) => <><circle cx={x - 2.6} cy={y} r="1.8" /><circle cx={x + 2.6} cy={y} r="1.8" /></>,

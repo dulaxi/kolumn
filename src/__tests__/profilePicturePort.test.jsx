@@ -10,8 +10,8 @@ const render = (Draw, n, colour) => renderToStaticMarkup(<svg><Draw n={n} colour
 
 describe('profile picture port', () => {
   const rows = __shortlist().filter((r) => STYLE_IDS.includes(r.id) && r.id !== '15')
-  it('covers every registered style', () => {
-    expect(rows.map((r) => r.id).sort()).toEqual([...STYLE_IDS].sort())
+  it('covers every registered style but the Monogram (15, whose letter changed on purpose)', () => {
+    expect(rows.map((r) => r.id).sort()).toEqual(STYLE_IDS.filter((id) => id !== '15').sort())
   })
   for (const row of rows) {
     it(`${row.id} renders identically`, () => {
