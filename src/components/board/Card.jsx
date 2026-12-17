@@ -66,8 +66,9 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
     const session = s.sessions?.[agentSessionId]
     return session?.status === 'working' && session.current_card_id === card.id
   })
-  // The live clock's tick: once a second, and only on the live card.
-  const now = useNow(agentLive ? 1000 : null)
+  // The clock's tick: once a second on the live card; every 30 s on another
+  // doing card, so its minutes so far keep counting; none elsewhere.
+  const now = useNow(agentLive ? 1000 : agentRole === 'doing' ? 30000 : null)
   const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
 
   // A modifier-click picks the card instead of opening it. A finger has no

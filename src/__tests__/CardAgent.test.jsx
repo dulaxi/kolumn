@@ -140,6 +140,21 @@ describe('agent card', () => {
     }
   })
 
+  test('fix 4: a doing card that is not the live one still counts its minutes', () => {
+    vi.useFakeTimers()
+    try {
+      const t0 = Date.parse('2026-12-16T12:00:00Z')
+      vi.setSystemTime(t0)
+      seed({ role: 'doing', current: 'other' })
+      render(<Card card={{ ...base, agent_doing_since: new Date(t0 - 60000).toISOString() }} onClick={vi.fn()} />)
+      expect(screen.getByText('1 min')).toBeInTheDocument()
+      act(() => { vi.advanceTimersByTime(90000) })
+      expect(screen.getByText('3 min')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test('a failed card on a session board gets the red ring', () => {
     seed({ role: 'doing' })
     const { container } = render(<Card card={{ ...base, agent_failed: 'Crashed' }} onClick={vi.fn()} />)
@@ -362,6 +377,27 @@ describe('agent card face (B2)', () => {
     const since = new Date(T0 - (12 * 60 + 4) * 1000).toISOString()
     face({ ...full, agent_doing_since: since }, { agent: true, agentRole: 'doing', agentLive: true, now: T0 })
     expect(screen.getByText('12:04')).toBeInTheDocument()
+  })
+
+  test('fix 1: the failure reason is in the card\'s accessible name', () => {
+    face({ ...full, agent_failed: 'Build crashed on CI' }, { agent: true, agentRole: 'doing' })
+    expect(screen.getByRole('button', { name: /^Task: Fix login, .*failed: Build crashed on CI/ })).toBeInTheDocument()
+  })
+
+  test('fix 2: the composer\'s working mark never reaches an agent card; other marks do', () => {
+    const a = face(full, { agent: true, agentRole: 'doing', mark: 'working' })
+    expect(root(a.container).className).not.toContain('outline-[var(--border-mark)]')
+    expect(root(a.container).className).not.toContain('opacity-75')
+    a.unmount()
+    const b = face(full, { agent: true, agentRole: 'doing', mark: 'answer' })
+    expect(root(b.container).className).toContain('outline-[var(--border-mark)]')
+  })
+
+  test('fix 3: no receipt on a card that changed no files, PR or commit alone', () => {
+    const { container } = face({ ...full, agent_links: { pr: { number: 42 }, commit: { sha: 'a1b2c3d4' } } }, { agent: true, agentRole: 'done' })
+    expect(screen.queryByText('#42')).toBeNull()
+    expect(screen.queryByText('a1b2c3d')).toBeNull()
+    expect(container.querySelector('.font-mono.border-t')).toBeNull()
   })
 
   test('a done card with files and no tests says No tests', () => {

@@ -124,22 +124,28 @@ export default function CardVisual({
   const agentOutcome = (agent && agentRole === 'done' && card.agent_outcome) || null
   const needsYou = card.agent_needs_you || null
   const failed = agent && ringFor(card) === 'failed'
+  // The composer's `working` mark (blue, faded) never reaches an agent card:
+  // the agent's own state is the card's. Its other marks may.
+  const shownMark = agent && mark === 'working' ? null : mark
   // One ring at a time: failed, else the flag, else the composer's own mark.
   // It sits on the root, so it wraps the footnotes too.
-  const ringClasses = failed ? FAILED_CLASSES : needsYou ? NEEDS_YOU_CLASSES : mark ? (MARK_CLASSES[mark] ?? '') : null
+  const ringClasses = failed ? FAILED_CLASSES : needsYou ? NEEDS_YOU_CLASSES : shownMark ? (MARK_CLASSES[shownMark] ?? '') : null
   const dismissable = needsYou || failed
   const spoken = [
     isSelected && 'selected',
-    mark && MARK_SPOKEN[mark],
-    !mark && agentLive && 'agent is working on it',
-    failed && 'failed',
+    shownMark && MARK_SPOKEN[shownMark],
+    !shownMark && agentLive && 'agent is working on it',
+    // The ring has no line of its own, so its reason is in the name.
+    failed && `failed: ${card.agent_failed}`,
     needsYou && 'needs you',
   ].filter(Boolean)
   // B2's chips, time and tests first; null when the agent has said nothing.
   const time = agent ? timeChip(card, agentRole, agentLive, now ?? Date.now()) : null
   const tests = agent ? testsChip(card, agentRole) : null
   const blocked = (agent && card.agent_blocked) || null
-  const work = agent ? agentReceipt(card) : null
+  // The receipt only on a card that changed files (a PR or commit alone isn't one).
+  const receiptData = agent ? agentReceipt(card) : null
+  const work = receiptData?.files > 0 ? receiptData : null
   const [checklistOpen, setChecklistOpen] = useState(false)
 
   const checkedCount = checklist?.filter((item) => item.done).length || 0
@@ -544,25 +550,21 @@ export default function CardVisual({
           mono under a hairline, like the ghost's attribution line. */}
       {work && (
         <div className="flex items-center gap-1.5 pt-2.5 border-t border-[var(--border-subtle)] font-mono text-caption tabular-nums text-[var(--text-secondary)]">
-          {work.files > 0 && (
-            <>
-              <Files size={16} className="shrink-0" aria-hidden="true" />
-              <span>{work.files} {work.files === 1 ? 'file' : 'files'}</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[var(--accent-lime-text)]">+{work.added}</span>
-              <span>−{work.removed}</span>
-            </>
-          )}
+          <Files size={16} className="shrink-0" aria-hidden="true" />
+          <span>{work.files} {work.files === 1 ? 'file' : 'files'}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[var(--accent-lime-text)]">+{work.added}</span>
+          <span>−{work.removed}</span>
           {work.pr != null && (
             <>
-              {work.files > 0 && <span aria-hidden="true">·</span>}
+              <span aria-hidden="true">·</span>
               <GitPullRequest size={16} className="shrink-0" aria-hidden="true" />
               <span>#{work.pr}</span>
             </>
           )}
           {work.commit && (
             <>
-              {(work.files > 0 || work.pr != null) && <span aria-hidden="true">·</span>}
+              <span aria-hidden="true">·</span>
               <GitCommit size={16} className="shrink-0" aria-hidden="true" />
               <span>{work.commit.slice(0, 7)}</span>
             </>
