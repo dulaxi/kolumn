@@ -1663,8 +1663,7 @@ Everything here applies only to a board an agent session keeps
 visual baselines pin it). Every surface is watch-only: no Allow, Retry or
 Resume. Spec: `docs/superpowers/specs/2026-12-16-agent-card-design.md`; the
 looks were picked from images of dev-only comparison pages, deleted once
-recorded here — except `/sandbox/agents-look`, kept until the owner
-revisits the needs-you look (below).
+recorded here.
 
 - *Connecting an agent is a page, not a dialog — decided (owner,
   2026-12-17):* `ConnectAgentSetup` is three numbered steps
@@ -1704,17 +1703,17 @@ revisits the needs-you look (below).
     title row and sits on its own line under the header (`mb-3`), so the
     board name keeps its room; from `sm` up it stays beside the name.
 
-- *Needs-you card — decided (owner, 2026-12-15, "for now"), option A:* the
+- *Needs-you card — decided (owner, 2026-12-15; confirmed final
+  2026-12-17 against B and C on today's card), option A:* the
   card wears the composer-mark ring in honey (`outline-2 -outline-offset-2
   outline-[var(--text-warning)]`, same geometry as `MARK_CLASSES`) and the
   agent's question as a footnote line (`text-footnote
   text-[var(--text-warning)]`, Phosphor `Hand` 16) under the card's chips,
   plus a dismiss X top-right (16px icon in a 24px ghost button, `Tooltip`
-  "Dismiss"). B (a `--color-honey-wash` band with `--notice-warn-text` on
-  top) and C (neutral card, bordered notice block) stay on the dev-only
-  `/sandbox/agents-look` page to be shown again; that page is the one
-  exception to "delete the comparison page once decided" until the owner
-  revisits the look.
+  "Dismiss"). Turned down: B, a `--color-honey-wash` band across the top
+  (pushes the title down, so the card's height changes as questions come
+  and go; muddy olive in dark) and C, a neutral card with a bordered notice
+  block (too quiet to spot in a full column). Only A reads at a glance.
 - *Needs review — decided (owner, 2026-12-16):* the same ring, line and
   dismiss X with `Eye` in place of `Hand` (`agent_needs_you_kind
   'review'`: the agent finished and wants a look). Used on Done cards,
@@ -2290,7 +2289,6 @@ page types below).
 
 ## 11. Known debt (fix, don't copy)
 
-- Revisit the needs-you look (A now; B, C on `/sandbox/agents-look`).
 - `docs/design-mockups/*.html` are archived decision records and still name
   IBM Plex Mono / SF Mono; they are history, not guidance.
 - **Drift sweep, 2026-12-09** (`docs/design-sheets/kolumn-design-system.pdf`
