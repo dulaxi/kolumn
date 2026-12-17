@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 vi.mock('../store/profilePictureStore', async () => {
@@ -72,7 +72,7 @@ describe('PictureRow', () => {
     const expected = previous.slice(-8).reverse()
     const items = screen.getAllByRole('button', { name: 'Use this earlier picture' })
     expect(items).toHaveLength(8)
-    // Click each in turn is destructive; instead check order via the next click below.
+    // The front of the strip is the newest earlier picture.
     await userEvent.click(items[0])
     expect(setPicture.mock.calls.at(-1)[0]).toEqual(expected[0])
   })
@@ -95,6 +95,69 @@ describe('PictureRow', () => {
     // Front of the strip is now the replaced current: clicking it restores it
     await userEvent.click(screen.getAllByRole('button', { name: 'Use this earlier picture' })[0])
     expect(setPicture.mock.calls.at(-1)[0]).toEqual(current)
+  })
+})
+
+describe('PictureRow when a save fails', () => {
+  const stripButtons = () => screen.queryAllByRole('button', { name: 'Use this earlier picture' })
+  // Like the real store: on failure the picture goes back to what was saved.
+  const failing = (gate) => vi.fn(async (p) => {
+    useProfilePictureStore.setState({ picture: p }) // optimistic, as the store does
+    if (gate) await gate
+    useProfilePictureStore.setState({ picture: useProfilePictureStore.getState().saved })
+    return { ok: false }
+  })
+  beforeEach(() => {
+    vi.clearAllMocks()
+    useAuthStore.setState({ profile: { id: 'u1', display_name: 'Dula Hassan' } })
+  })
+
+  test('a failed Shuffle leaves the strip as it was', async () => {
+    setStore({ setPicture: failing() })
+    render(<PictureRow />)
+    await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }))
+    await waitFor(() => expect(useProfilePictureStore.getState().setPicture).toHaveBeenCalled())
+    expect(stripButtons()).toHaveLength(0)
+    expect(screen.queryByRole('group', { name: 'Earlier' })).toBeNull()
+  })
+
+  test('a failed earlier-pick leaves the strip as it was', async () => {
+    setStore()
+    render(<PictureRow />)
+    await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }))
+    const current = useProfilePictureStore.getState().picture
+    expect(stripButtons()).toHaveLength(2)
+    useProfilePictureStore.setState({ saved: current, setPicture: failing() })
+    await userEvent.click(stripButtons()[1])
+    await waitFor(() => expect(useProfilePictureStore.getState().setPicture).toHaveBeenCalledWith(START))
+    expect(useProfilePictureStore.getState().picture).toEqual(current)
+    expect(stripButtons()).toHaveLength(2)
+    // order restored: the next click on the second button still asks for START
+    await userEvent.click(stripButtons()[1])
+    expect(useProfilePictureStore.getState().setPicture).toHaveBeenLastCalledWith(START)
+  })
+
+  test('three quick shuffles sharing one failed save restore the strip from before the first', async () => {
+    let release
+    const gate = new Promise((r) => { release = r })
+    setStore({ setPicture: failing(gate) })
+    render(<PictureRow />)
+    const btn = screen.getByRole('button', { name: 'Shuffle' })
+    await userEvent.click(btn)
+    await userEvent.click(btn)
+    await userEvent.click(btn)
+    expect(stripButtons().length).toBeGreaterThan(0)
+    release()
+    await waitFor(() => expect(stripButtons()).toHaveLength(0))
+  })
+
+  test('the current picture is never also in the strip', async () => {
+    setStore({ setPicture: failing() })
+    render(<PictureRow />)
+    await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }))
+    await waitFor(() => expect(useProfilePictureStore.getState().setPicture).toHaveBeenCalled())
+    expect(stripButtons()).toHaveLength(0)
   })
 })
 

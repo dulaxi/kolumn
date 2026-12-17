@@ -26,7 +26,7 @@ export default function ProfileSection() {
   // Clearing the field used to snap the old name back with no explanation —
   // the one moment a person most needs telling why — and a failed save floated
   // away in a toast, by which time your eye has left the box that caused it.
-  // The other row (nickname) keeps the toast: they have no
+  // The other row (nickname) keeps the toast: it has no
   // single field to blame, and empty is valid for the nickname.
   const updateName = async (next) => {
     setNameError('')

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Shuffle } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import { useProfilePictureStore } from '../../store/profilePictureStore'
@@ -10,6 +10,7 @@ import Skeleton from '../ui/Skeleton'
 import SettingsRow from './SettingsRow'
 
 const MAX_EARLIER = 8
+const key = (p) => `${p.style}-${p.seed}-${p.colour}`
 
 // Your picture, and the last few you rolled past. The strip lives only for
 // this visit: a reload starts it empty, the saved picture is what persists.
@@ -18,20 +19,52 @@ export default function PictureRow() {
   const loaded = useProfilePictureStore((s) => s.loaded)
   const setPicture = useProfilePictureStore((s) => s.setPicture)
   const displayName = useAuthStore((s) => s.profile?.display_name)
-  const [earlier, setEarlier] = useState([])
+  const [strip, setStrip] = useState([])
+  // The strip is updated at once so Shuffle feels instant. If the save then
+  // fails the store puts the old picture back, so the strip must go back too.
+  // Rapid clicks share one save (and one result), so we remember the strip as
+  // it was before the first click still waiting and restore that.
+  const stripRef = useRef([])
+  const base = useRef(null)
+  const waiting = useRef(0)
+
+  const commit = (next) => { stripRef.current = next; setStrip(next) }
+
+  const save = async (next, nextStrip) => {
+    if (waiting.current === 0) base.current = stripRef.current
+    waiting.current += 1
+    commit(nextStrip)
+    let ok = false
+    try {
+      ;({ ok } = (await setPicture(next)) || {})
+    } catch {
+      ok = false
+    }
+    waiting.current -= 1
+    if (waiting.current === 0) {
+      if (!ok) commit(base.current)
+      base.current = null
+    }
+  }
 
   const shuffle = () => {
     if (!picture) return
-    setEarlier((list) => [picture, ...list].slice(0, MAX_EARLIER))
-    setPicture(rollPicture({ current: picture, displayName, isAcceptable: drawsInColour }))
+    save(
+      rollPicture({ current: picture, displayName, isAcceptable: drawsInColour }),
+      [picture, ...stripRef.current].slice(0, MAX_EARLIER),
+    )
   }
 
   const pickEarlier = (index) => {
     if (!picture) return
-    const chosen = earlier[index]
-    setEarlier((list) => [picture, ...list.filter((_, i) => i !== index)])
-    setPicture(chosen)
+    const chosen = stripRef.current[index]
+    if (!chosen) return
+    save(chosen, [picture, ...stripRef.current.filter((_, i) => i !== index)])
   }
+
+  // Never show the current picture in its own history, nor a repeat.
+  const seen = new Set(picture ? [key(picture)] : [])
+  const earlier = strip.filter((p) => !seen.has(key(p)) && seen.add(key(p)))
 
   return (
     <>
@@ -45,10 +78,11 @@ export default function PictureRow() {
       </SettingsRow>
       {earlier.length > 0 && (
         <div className="flex items-center justify-end gap-2 pb-3">
-          <span className="text-footnote text-[var(--text-secondary)]">Earlier</span>
+          <span className="text-footnote text-[var(--text-secondary)]" aria-hidden="true">Earlier</span>
+          <div role="group" aria-label="Earlier" className="flex items-center gap-2">
           {earlier.map((p, i) => (
             <button
-              key={`${p.style}-${p.seed}-${p.colour}`}
+              key={key(p)}
               type="button"
               aria-label="Use this earlier picture"
               onClick={() => pickEarlier(i)}
@@ -58,6 +92,7 @@ export default function PictureRow() {
               <ProfilePicture picture={p} size={24} />
             </button>
           ))}
+          </div>
         </div>
       )}
     </>
