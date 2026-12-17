@@ -139,7 +139,8 @@ export default function CardVisual({
     failed && `failed: ${card.agent_failed}`,
     needsYou && 'needs you',
   ].filter(Boolean)
-  // B2's chips, time and tests first; null when the agent has said nothing.
+  // B2's chips, in order tests, Blocked, time, then steps; null when the
+  // agent has said nothing.
   const time = agent ? timeChip(card, agentRole, agentLive, now ?? Date.now()) : null
   const tests = agent ? testsChip(card, agentRole) : null
   const blocked = (agent && card.agent_blocked) || null
@@ -338,16 +339,8 @@ export default function CardVisual({
       {(showHigh || showDue || time || tests || blocked || hasChecklist || hasAssignee || watchers.length > 0) && (
         <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-1">
-            {/* Agent chips (B2): time, tests, Blocked; steps is the checklist
+            {/* Agent chips (B2): tests, Blocked, time; steps is the checklist
                 chip below. Clock = an estimate, Timer = running or taken. */}
-            {time && (
-              <span className={CARD_CHIP}>
-                {time.icon === 'Clock'
-                  ? <Clock size={16} weight="regular" className="shrink-0" />
-                  : <Timer size={16} weight="regular" className="shrink-0" />}
-                {time.mono ? <span className="font-mono tabular-nums">{time.text}</span> : time.text}
-              </span>
-            )}
             {tests && (
               <span className={CARD_CHIP}>
                 {tests.tone === 'fail' && <XCircle size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />}
@@ -364,6 +357,14 @@ export default function CardVisual({
                   <span className="sr-only">{`: ${blocked}`}</span>
                 </span>
               </Tooltip>
+            )}
+            {time && (
+              <span className={CARD_CHIP}>
+                {time.icon === 'Clock'
+                  ? <Clock size={16} weight="regular" className="shrink-0" />
+                  : <Timer size={16} weight="regular" className="shrink-0" />}
+                {time.mono ? <span className="font-mono tabular-nums">{time.text}</span> : time.text}
+              </span>
             )}
             {/* Only high priority earns a chip; the flag carries its hue, as
                 the card dialog's priority chip does. */}

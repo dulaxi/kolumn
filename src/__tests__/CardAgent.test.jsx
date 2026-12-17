@@ -397,6 +397,15 @@ describe('agent card face (B2)', () => {
     expect(screen.getByText('a1b2c3d')).toBeInTheDocument()
   })
 
+  test('chip order: tests, Blocked, time, then steps', () => {
+    face({
+      ...full, agent_estimate_min: 5, agent_tests: { passed: 10, failed: 2 }, agent_blocked: 'Waits on checkout',
+    }, { agent: true, agentRole: 'todo' })
+    const steps = screen.getByRole('button', { name: 'Checklist 1 of 2' })
+    const chips = [...steps.parentElement.children].map((el) => el.textContent.replace(/: .*$/, ''))
+    expect(chips).toEqual(['2 failing', 'Blocked', '~5 min', '1/2'])
+  })
+
   test('the receipt is one clipped line of unbreakable pieces, most important first', () => {
     face({
       ...full,
