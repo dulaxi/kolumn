@@ -58,9 +58,17 @@ describe('timelineLine', () => {
       .toMatchObject({ text: 'Stopped: Out of disk', tone: 'danger' })
   })
 
-  test('moved names the column, from an agent row or an app row', () => {
-    expect(timelineLine({ action: 'moved', detail: 'Done', meta: {} }).text).toBe('Moved to Done')
-    expect(timelineLine({ action: 'moved', detail: 'In progress → Done', meta: {} }).text).toBe('Moved to Done')
+  test('moved names the column; an agent row reads "Moved to", a drag names who moved it', () => {
+    // The agent's own move: the target title only.
+    expect(timelineLine({ action: 'moved', detail: 'Done', user_id: 'u1', actor_name: 'Claude Code', meta: {} }, { currentUserId: 'u1' }).text)
+      .toBe('Moved to Done')
+    // Your drag ("From → To", written by the app).
+    expect(timelineLine({ action: 'moved', detail: 'In progress → Done', user_id: 'u1', actor_name: 'Alice', meta: {} }, { currentUserId: 'u1' }).text)
+      .toBe('You moved to Done')
+    // A teammate's drag.
+    expect(timelineLine({ action: 'moved', detail: 'In progress → Done', user_id: 'u2', actor_name: 'Bob', meta: {} }, { currentUserId: 'u1' }).text)
+      .toBe('Bob moved to Done')
+    expect(timelineLine({ action: 'moved', detail: 'In progress → Done', meta: {} }).text).toBe('Someone moved to Done')
   })
 
   test('outcome reads Done with the outcome', () => {

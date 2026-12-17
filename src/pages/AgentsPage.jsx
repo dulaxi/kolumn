@@ -61,9 +61,9 @@ const opensUp = (session, state) => state !== 'stopped' && (OPEN_STATES.has(stat
 const NO_ROWS = []
 
 // The agent's own lines start with a fixed word ("Edited", "Asked"), lowered
-// after "Last:"; a note (its own words) and a dismiss (a name) keep theirs.
-const KEEP_CASE = new Set(['note', 'dismissed'])
-const lastLabel = (row, line) => (KEEP_CASE.has(row.action) ? line : { ...line, text: line.text[0].toLowerCase() + line.text.slice(1) })
+// after "Last:"; a note (its own words) and a line that starts with a
+// person's name (a dismiss, a drag) keep theirs.
+const lastLabel = (row, line) => (row.action === 'note' || line.actor ? line : { ...line, text: line.text[0].toLowerCase() + line.text.slice(1) })
 
 // The opened part of a row: cards done, the first card that needs you, and
 // the last thing the agent did. Cards come from the board store, loading the

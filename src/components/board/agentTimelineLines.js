@@ -1,12 +1,16 @@
 // One line of an agent's timeline (DV2), as a pure function of a
 // `card_activity` row. Actions the timeline doesn't show return null.
 // `text` is the whole line; `code`, when set, is the part of it shown as
-// inline code. `currentUserId` turns the signed-in user's own dismiss into
-// "You" — the row stores the real name, which every other viewer sees.
+// inline code. `actor`, when set, means the line starts with a person's name.
+// `currentUserId` turns the signed-in user's own dismiss or drag into "You" —
+// the row stores the real name, which every other viewer sees.
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 const baseName = (path) => String(path).split('/').filter(Boolean).pop() || String(path)
 const textOf = (row) => row.meta?.text ?? row.detail ?? ''
+
+// Who did it, for a line a person (not the agent) caused.
+const personName = (row, currentUserId) => (currentUserId && row.user_id === currentUserId ? 'You' : row.actor_name || 'Someone')
 
 const DISMISSED = { question: 'the question', review: 'the check', failed: 'the failure' }
 
@@ -37,16 +41,18 @@ function lineFor(row, currentUserId) {
       return meta.kind === 'review'
         ? { icon: 'Eye', text: `Asked you to check “${textOf(row)}”`, tone: 'warning' }
         : { icon: 'Hand', text: `Asked “${textOf(row)}”`, tone: 'warning' }
-    case 'dismissed': {
-      const who = currentUserId && row.user_id === currentUserId ? 'You' : row.actor_name || 'Someone'
-      return { icon: 'X', text: `${who} dismissed ${DISMISSED[meta.kind] || DISMISSED.question}` }
-    }
+    case 'dismissed':
+      return { icon: 'X', text: `${personName(row, currentUserId)} dismissed ${DISMISSED[meta.kind] || DISMISSED.question}`, actor: true }
     case 'failed':
       return { icon: 'XCircle', text: `Stopped: ${meta.reason ?? textOf(row)}`, tone: 'danger' }
     case 'moved': {
-      // The agent writes the target column's title; the app writes "From → To".
-      const to = String(row.detail || '').split(' → ').pop()
-      return { icon: 'Kanban', text: to ? `Moved to ${to}` : 'Moved' }
+      // The agent writes the target column's title; the app writes "From → To"
+      // for a person's drag, which names who moved it ("You" for your own).
+      const detail = String(row.detail || '')
+      const to = detail.split(' → ').pop()
+      const where = to ? ` to ${to}` : ''
+      if (!detail.includes(' → ')) return { icon: 'Kanban', text: `Moved${where}` }
+      return { icon: 'Kanban', text: `${personName(row, currentUserId)} moved${where}`, actor: true }
     }
     case 'outcome':
       return { icon: 'CheckCircle', text: `Done · ${textOf(row)}`, tone: 'success' }
