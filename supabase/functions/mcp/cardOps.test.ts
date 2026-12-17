@@ -103,14 +103,14 @@ Deno.test("note on a card outside doing is not kept", () => {
 
 Deno.test("needs_you sets the flag and leaves the column alone", () => {
   assertEquals(planCardUpdate(card(), COLUMNS, { needs_you: "Which API?" }), {
-    patch: { agent_needs_you: "Which API?" },
+    patch: { agent_needs_you: "Which API?", agent_needs_you_kind: "question" },
     activity: [{ action: "asked", detail: "Which API?", meta: { text: "Which API?", kind: "question" } }],
   })
 })
 
 Deno.test("needs_you: null clears the flag", () => {
   assertEquals(planCardUpdate(card({ agent_needs_you: "Which API?" }), COLUMNS, { needs_you: null }), {
-    patch: { agent_needs_you: null },
+    patch: { agent_needs_you: null, agent_needs_you_kind: "question" },
     activity: [],
   })
 })
@@ -361,4 +361,11 @@ Deno.test("statusPatch: paused and error", () => {
 Deno.test("touchPatch: paused and error are not revived", () => {
   assertEquals(touchPatch({ status: "paused" }, NOW), { updated_at: NOW })
   assertEquals(touchPatch({ status: "error" }, NOW), { updated_at: NOW })
+})
+
+Deno.test("re-ask without a kind after a review", () => {
+  const afterReview = card({ agent_needs_you: null, agent_needs_you_kind: "review" })
+  const r = plan(afterReview, { needs_you: "Which API?" })
+  assertEquals(r.patch, { agent_needs_you: "Which API?", agent_needs_you_kind: "question" })
+  assertEquals(r.activity[0].meta, { text: "Which API?", kind: "question" })
 })

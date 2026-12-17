@@ -139,13 +139,14 @@ export function planCardUpdate(
   }
 
   if (args.needs_you !== undefined) patch.agent_needs_you = args.needs_you
-  if (args.needs_you_kind !== undefined) patch.agent_needs_you_kind = args.needs_you_kind
-  if (args.needs_you) {
-    activity.push({
-      action: "asked",
-      detail: args.needs_you,
-      meta: { text: args.needs_you, kind: args.needs_you_kind ?? card.agent_needs_you_kind ?? "question" },
-    })
+  // The kind belongs to one question: setting or clearing needs_you without a
+  // kind resets it, so an old "review" never sticks to a later question.
+  if (args.needs_you !== undefined || args.needs_you_kind !== undefined) {
+    const kind = args.needs_you_kind ?? (args.needs_you !== undefined ? "question" : undefined)
+    if (kind) patch.agent_needs_you_kind = kind
+    if (args.needs_you) {
+      activity.push({ action: "asked", detail: args.needs_you, meta: { text: args.needs_you, kind } })
+    }
   }
 
   if (args.kind !== undefined) {
