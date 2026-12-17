@@ -51,6 +51,21 @@ export function sessionState(session, now = Date.now()) {
   return now - lastAlive(session) >= QUIET_MS ? 'quiet' : 'working'
 }
 
+// The State the board badge and the session panel show: the session's
+// activity, leaving out the needs-you override (the count says who needs
+// answering). A live session with only `waiting_for` set and no count reads
+// 'waiting'. A stopped or finished session says so whatever it asked.
+export function activityState(session, now = Date.now()) {
+  const activity = sessionState({ ...session, waiting_for: null, needs_you_count: 0 }, now)
+  if (activity === 'done' || activity === 'stopped' || session.needs_you_count > 0 || !session.waiting_for) return activity
+  return 'waiting'
+}
+
+export const STATE_WORD = {
+  working: 'Working', quiet: 'Quiet', paused: 'Paused', error: 'Error',
+  done: 'Done', stopped: 'Stopped', waiting: 'Needs you',
+}
+
 const GROUPS = [
   { key: 'waiting', label: 'Needs you' },
   { key: 'active', label: 'Working' },

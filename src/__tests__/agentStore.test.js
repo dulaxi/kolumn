@@ -275,3 +275,70 @@ describe('reset', () => {
     expect(s.loaded).toBe(false)
   })
 })
+
+describe('fetchSessionActivity', () => {
+  beforeEach(() => {
+    useAgentStore.setState({ sessionActivity: {} })
+    useBoardStore.setState({
+      boards: {
+        b1: { id: 'b1', agent_session_id: 's1' },
+        b2: { id: 'b2', agent_session_id: 's1' },
+        b3: { id: 'b3', agent_session_id: 'other' },
+      },
+    })
+  })
+
+  test('reads card_activity for the session\'s boards, newest first, 50 a page', async () => {
+    const qb = supabase._createQueryBuilder({ data: [{ id: 'a1', created_at: ago(1) }], error: null })
+    supabase.from.mockReturnValue(qb)
+    const n = await useAgentStore.getState().fetchSessionActivity('s1')
+    expect(n).toBe(1)
+    expect(supabase.from).toHaveBeenCalledWith('card_activity')
+    expect(qb.in).toHaveBeenCalledWith('board_id', ['b1', 'b2'])
+    expect(qb.order).toHaveBeenCalledWith('created_at', { ascending: false })
+    expect(qb.limit).toHaveBeenCalledWith(50)
+    expect(qb.lt).not.toHaveBeenCalled()
+    expect(useAgentStore.getState().sessionActivity.s1).toEqual([{ id: 'a1', created_at: ago(1) }])
+  })
+
+  test('{ before } pages older rows and appends them', async () => {
+    useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a1', created_at: ago(1) }] } })
+    const qb = supabase._createQueryBuilder({ data: [{ id: 'a0', created_at: ago(2) }], error: null })
+    supabase.from.mockReturnValue(qb)
+    await useAgentStore.getState().fetchSessionActivity('s1', { before: ago(1) })
+    expect(qb.lt).toHaveBeenCalledWith('created_at', ago(1))
+    expect(useAgentStore.getState().sessionActivity.s1.map((r) => r.id)).toEqual(['a1', 'a0'])
+  })
+
+  test('a session with no boards reads nothing', async () => {
+    expect(await useAgentStore.getState().fetchSessionActivity('none')).toBe(0)
+    expect(supabase.from).not.toHaveBeenCalled()
+  })
+
+  test('an error leaves the list alone and returns 0', async () => {
+    useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a1' }] } })
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: { message: 'x' } }))
+    expect(await useAgentStore.getState().fetchSessionActivity('s1')).toBe(0)
+    expect(useAgentStore.getState().sessionActivity.s1).toEqual([{ id: 'a1' }])
+  })
+})
+
+describe('subscribeSessionActivity', () => {
+  test('adds inserted rows on the session\'s boards once each, and tears down', () => {
+    useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a1' }] } })
+    useBoardStore.setState({ boards: { b1: { id: 'b1', agent_session_id: 's1' }, b2: { id: 'b2', agent_session_id: 's1' } } })
+    const handlers = []
+    const channel = { on: vi.fn((_t, _f, cb) => { handlers.push(cb); return channel }), subscribe: vi.fn(() => channel) }
+    supabase.channel.mockReturnValue(channel)
+    const off = useAgentStore.getState().subscribeSessionActivity('s1')
+    expect(channel.on.mock.calls.map((c) => c[1])).toEqual([
+      { event: 'INSERT', schema: 'public', table: 'card_activity', filter: 'board_id=eq.b1' },
+      { event: 'INSERT', schema: 'public', table: 'card_activity', filter: 'board_id=eq.b2' },
+    ])
+    handlers[1]({ new: { id: 'a2' } })
+    handlers[1]({ new: { id: 'a2' } })
+    expect(useAgentStore.getState().sessionActivity.s1.map((r) => r.id)).toEqual(['a2', 'a1'])
+    off()
+    expect(supabase.removeChannel).toHaveBeenCalledWith(channel)
+  })
+})

@@ -2,6 +2,8 @@
 // action logActivity can write MUST appear in exactly one group (the
 // constants test enforces this).
 export const PAGE_SIZE = 200
+// An agent session's timeline (the session panel) pages by 50.
+export const SESSION_PAGE_SIZE = 50
 
 export const ACTIVITY_GROUPS = [
   { key: 'created', label: 'Created', actions: ['created', 'duplicated'] },

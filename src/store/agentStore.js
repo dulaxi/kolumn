@@ -9,6 +9,7 @@ import { useBoardStore } from './boardStore'
 import { logActivity } from './boardStore/helpers'
 import { sessionState, lastAlive } from './agentSessions'
 import { onStoreEvent } from './storeEvents'
+import { SESSION_PAGE_SIZE } from '../constants/activity'
 
 // Agent sessions (written by the mcp edge function, read here) and the
 // personal keys that let an agent connect. Rows keep the DB's snake_case
@@ -21,6 +22,13 @@ const STALE_STATUSES = ['working', 'paused', 'error']
 const KEY_COLUMNS = 'id, name, prefix, created_at, last_used_at, revoked_at'
 
 const byId = (rows) => Object.fromEntries((rows || []).map((r) => [r.id, r]))
+
+// The ids of the boards a session keeps (archived boards live apart in the
+// board store, so they are not here).
+const sessionBoardIds = (sessionId) =>
+  Object.values(useBoardStore.getState().boards || {})
+    .filter((b) => b.agent_session_id === sessionId)
+    .map((b) => b.id)
 
 // Realtime bookkeeping for the one live sessions channel (wired once in
 // useAppData), as notificationStore's: a dropped channel re-subscribes after a
@@ -91,6 +99,8 @@ export const useAgentStore = create((set, get) => {
     sessions: {},
     keys: {},
     loaded: false,
+    // sessionId → card_activity rows across the session's boards, newest first.
+    sessionActivity: {},
 
     fetchSessions: async () => {
       const { data, error } = await supabase
@@ -219,7 +229,69 @@ export const useAgentStore = create((set, get) => {
       else logActivity(cardId, 'dismissed', flagged, { kind: card.agent_needs_you_kind === 'review' ? 'review' : 'question' })
     },
 
-    reset: () => set({ sessions: {}, keys: {}, loaded: false }),
+    // The session panel's timeline: card_activity on the session's boards,
+    // newest first, SESSION_PAGE_SIZE at a time. A fresh fetch replaces the
+    // list; { before } pages older rows onto it. Returns the number fetched
+    // (< SESSION_PAGE_SIZE = the end of the history).
+    fetchSessionActivity: async (sessionId, { before } = {}) => {
+      const boardIds = sessionBoardIds(sessionId)
+      if (!boardIds.length) return 0
+      try {
+        let q = supabase
+          .from('card_activity')
+          .select('*')
+          .in('board_id', boardIds)
+          .order('created_at', { ascending: false })
+          .limit(SESSION_PAGE_SIZE)
+        if (before) q = q.lt('created_at', before)
+        const { data, error } = await q
+        if (error) { logError('fetchSessionActivity failed:', error); return 0 }
+        const rows = data || []
+        set((s) => {
+          const prev = s.sessionActivity[sessionId] || []
+          const seen = new Set(prev.map((r) => r.id))
+          const next = before ? [...prev, ...rows.filter((r) => !seen.has(r.id))] : rows
+          return { sessionActivity: { ...s.sessionActivity, [sessionId]: next } }
+        })
+        return rows.length
+      } catch (err) {
+        logError('fetchSessionActivity failed:', err)
+        return 0
+      }
+    },
+
+    // New card_activity rows on the session's boards while its panel is open.
+    // One channel, one INSERT filter per board. Returns the teardown.
+    subscribeSessionActivity: (sessionId) => {
+      const boardIds = sessionBoardIds(sessionId)
+      if (!boardIds.length) return () => {}
+      const add = (row) => {
+        if (!row?.id) return
+        set((s) => {
+          const prev = s.sessionActivity[sessionId] || []
+          if (prev.some((r) => r.id === row.id)) return s
+          return { sessionActivity: { ...s.sessionActivity, [sessionId]: [row, ...prev] } }
+        })
+      }
+      const channel = guardRealtimeSetup('session activity', () => {
+        let ch = supabase.channel(`session-activity:${sessionId}`)
+        for (const id of boardIds) {
+          ch = ch.on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'card_activity', filter: `board_id=eq.${id}` },
+            (payload) => add(payload.new),
+          )
+        }
+        return ch.subscribe((status, err) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            logError('Realtime session activity subscription error:', err)
+          }
+        })
+      }, null)
+      return () => { if (channel) supabase.removeChannel(channel) }
+    },
+
+    reset: () => set({ sessions: {}, keys: {}, loaded: false, sessionActivity: {} }),
   }
 })
 

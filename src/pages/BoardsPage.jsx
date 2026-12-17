@@ -8,6 +8,7 @@ import { useAuthStore } from '../store/authStore'
 import BoardSelector from '../components/board/BoardSelector'
 import AgentBoardBadge from '../components/board/AgentBoardBadge'
 import BoardPanel from '../components/board/BoardPanel'
+import AgentSessionPanel from '../components/board/AgentSessionPanel'
 import BoardSkeleton from '../components/board/BoardSkeleton'
 import BoardView from '../components/board/BoardView'
 import LabelManagerModal from '../components/board/LabelManagerModal'
@@ -67,11 +68,17 @@ export default function BoardsPage() {
     announce(n === 1 ? '1 card shown' : `${n} cards shown`)
   }, [filtersKey, activeBoardId, isRealBoard])
 
-  // URL state: ?board=<id> picks the board, ?panel=1 opens the board panel,
-  // ?thread=<id> (owned by BoardPanel) peeks at one of its threads.
+  // URL state: ?board=<id> picks the board, ?panel=1 opens the board panel
+  // and ?panel=session the agent session panel (a board an agent session
+  // keeps), ?thread=<id> (owned by BoardPanel) peeks at one of its threads.
   const [searchParams, setSearchParams] = useSearchParams()
   const boardParam = searchParams.get('board')
-  const panelOpen = isRealBoard && searchParams.get('panel') === '1'
+  const panelParam = searchParams.get('panel')
+  const activeSessionId = useBoardStore((s) => s.boards[s.activeBoardId]?.agent_session_id)
+  const panel = !isRealBoard ? null
+    : panelParam === '1' ? 'board'
+      : panelParam === 'session' && activeSessionId ? 'session'
+        : null
 
   // One effect decides which side is the source, so they can't ping-pong:
   // - URL → store when ?board= is new (first run, Back/Forward, a link) or
@@ -104,10 +111,12 @@ export default function BoardsPage() {
     }, { replace: true })
   }, [boardParam, paramValid, activeBoardId, boardsLoading, setActiveBoard, setSearchParams])
 
-  const setPanelOpen = useCallback((open) => {
+  // 'board' | 'session' | null. Only the board panel keeps ?thread=.
+  const setPanel = useCallback((which) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
-      if (open) next.set('panel', '1')
+      if (which === 'board') next.set('panel', '1')
+      else if (which === 'session') { next.set('panel', 'session'); next.delete('thread') }
       else { next.delete('panel'); next.delete('thread') }
       return next
     }, { replace: true })
@@ -193,7 +202,13 @@ export default function BoardsPage() {
               )}
               {activeBoardId === '__all__' ? 'All tasks' : (activeBoardName || 'Boards')}
             </h1>
-            {isRealBoard && <AgentBoardBadge boardId={activeBoardId} />}
+            {isRealBoard && (
+              <AgentBoardBadge
+                boardId={activeBoardId}
+                expanded={panel === 'session'}
+                onOpen={() => setPanel(panel === 'session' ? null : 'session')}
+              />
+            )}
             </div>
           )}
           <PresenceBar />
@@ -205,11 +220,11 @@ export default function BoardsPage() {
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Board details"
-                aria-pressed={panelOpen}
-                onClick={() => setPanelOpen(!panelOpen)}
-                className={panelOpen ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
+                aria-pressed={panel === 'board'}
+                onClick={() => setPanel(panel === 'board' ? null : 'board')}
+                className={panel === 'board' ? 'bg-[var(--color-mauve-cream)] hover:bg-[var(--color-mauve-cream)]' : undefined}
               >
-                <SidebarSimple size={20} weight={panelOpen ? 'fill' : 'regular'} className="-scale-x-100" />
+                <SidebarSimple size={20} weight={panel === 'board' ? 'fill' : 'regular'} className="-scale-x-100" />
               </Button>
             </Tooltip>
           )}
@@ -218,15 +233,18 @@ export default function BoardsPage() {
       </PageHeader>
 
       <div data-board-area className="flex-1 min-h-0 relative">
-        {panelOpen && !boardsLoading && (
-          <BoardPanel boardId={activeBoardId} onClose={() => setPanelOpen(false)} />
+        {panel === 'board' && !boardsLoading && (
+          <BoardPanel boardId={activeBoardId} onClose={() => setPanel(null)} />
+        )}
+        {panel === 'session' && !boardsLoading && (
+          <AgentSessionPanel key={activeSessionId} sessionId={activeSessionId} onClose={() => setPanel(null)} />
         )}
         {boardsLoading ? (
           <BoardSkeleton />
         ) : activeBoardId && activeBoardId !== '__all__' ? (
           <BoardView
             boardId={activeBoardId}
-            onOpenInstructions={() => setPanelOpen(true)}
+            onOpenInstructions={() => setPanel('board')}
             onCardClick={handleCardClick}
             onCreateCard={handleCreateCard}
             inlineCardId={inlineCardId}
