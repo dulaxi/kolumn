@@ -212,7 +212,7 @@ describe('AgentsPage', () => {
     it('the status line says paused, when it resumes and why', () => {
       seedPaused()
       renderPage()
-      const resumes = format(new Date(NOW + 3 * 3600000), 'h:mm a')
+      const resumes = format(new Date(NOW + 3 * 3600000), 'h:mm aaa')
       expect(screen.getByText((_, el) => el?.textContent === `Claude Code · Paused · resumes ${resumes} · Usage limit · Launch board` && el.tagName === 'SPAN')).toBeTruthy()
     })
 

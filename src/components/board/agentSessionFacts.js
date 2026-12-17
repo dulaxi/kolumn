@@ -15,11 +15,15 @@ export function formatWhen(iso, now, clock) {
   return format(d, isSameDay(d, now) ? clock : `MMM d, ${clock}`)
 }
 
-// The session's headline: "Paused · resumes 3:40 PM" while paused with a
+// When a paused session says it resumes, "3:40 pm" (lowercase am/pm, as the
+// owner's picks read); null when it isn't a date.
+export const resumesText = (session, now) => formatWhen(session.resumes_at, now, 'h:mm aaa')
+
+// The session's headline: "Paused · resumes 3:40 pm" while paused with a
 // readable resume time, else its state word ("Paused", "Error", …).
 export function sessionStatusText(session, now) {
   const state = activityState(session, now)
-  const resumes = state === 'paused' ? formatWhen(session.resumes_at, now, 'h:mm a') : null
+  const resumes = state === 'paused' ? resumesText(session, now) : null
   return resumes ? `Paused · resumes ${resumes}` : STATE_WORD[state]
 }
 

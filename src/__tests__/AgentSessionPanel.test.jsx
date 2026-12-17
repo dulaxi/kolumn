@@ -107,7 +107,7 @@ describe('AgentSessionPanel', () => {
     seed({ status: 'paused', resumes_at: at(15, 40), status_reason: 'Paused by a usage limit.', needs_you_count: 0 })
     render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
     const status = screen.getByRole('region', { name: 'Status' })
-    expect(status).toHaveTextContent('Paused · resumes 3:40 PM')
+    expect(status).toHaveTextContent('Paused · resumes 3:40 pm')
     expect(status).toHaveTextContent('Paused by a usage limit.')
     expect(status.querySelector('[data-icon="PauseCircle"]')).not.toBeNull()
   })
