@@ -662,7 +662,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               edits it the way a click does (audit A8/A9). On a session
               board the agent's timeline and rail take the description's and
               the checklist's place. */}
-          {onSessionBoard ?<AgentCardBody card={card} /> : editingDescription ? (
+          {onSessionBoard ? <AgentCardBody card={card} /> : editingDescription ? (
             <div
               ref={descriptionRef}
               contentEditable

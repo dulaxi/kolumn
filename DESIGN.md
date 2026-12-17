@@ -155,7 +155,7 @@ Tailwind's named weights stay (`font-normal` 400, `font-medium` 500,
 | **10** | `rounded-field` | `Input variant="large"` and the dialog icon tile beside it; `Button size="lg"`; status banner |
 | **12** | `rounded-xl` | Panels, tiles, nav dropdown panel, toast, inline notice, `Card`, `CodeBlock` |
 | **14** | `rounded-menu` | *Kept step (owner, 2026-12-09).* Floating menus and popovers (`Popover`/`Menu`, workspace dropdown, label autocomplete) — claude.ai's menu radius. Every chat composer (`COMPOSER_SHELL` / `COMPOSER_BAR`: dashboard, chat page, board composer, the landing hero's mock) — claude.ai's composer, remeasured 2026-12-09. Mobile bottom-sheet tops (`rounded-t-menu`: `Popover` sheet, `IconPicker`). Nowhere else |
-| **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone; the chat row's hover fill (`ChatRow`, claude.ai's Library, owner 2026-12-13) |
+| **16** | `rounded-2xl` | **Every dialog** (`DIALOG_PANEL`) and the settings modal; kanban card surfaces; marketing small tiles; plan cards on a phone; the chat row's hover fill (`ChatRow`, claude.ai's Library, owner 2026-12-13) and the Agents page's opened session row around it (owner, 2026-12-16) |
 | **18** | `rounded-bubble` | *Kept step (owner, 2026-12-09).* The chat user bubble (`USER_BUBBLE`, with a `rounded-br-md` tail) and the loading skeleton that stands in for it. Nowhere else |
 | **20** | `rounded-sheet` | ⌘K search dialog; the landing hero's mock composer |
 | **24** | `rounded-3xl` | Plan / upsell cards; every marketing content card |
@@ -399,6 +399,11 @@ as a fill, no retired token, no hex in components), `iconRules.test.js` (§5).
 
 Focus (blue) and selected (mauve-cream) must never converge: a focused
 element must not look selected.
+
+One exception to copper = failure — decided (owner, 2026-12-16): a failed
+agent card's ring is **red** (`--text-danger`), and so are the session's
+"Error" and "N failed" words: on an agent card red means "stopped, look
+now". Failure text there stays copper (§6 Agent sessions).
 
 There is exactly one warning yellow (honey). There is no amber.
 `--label-blue-text` remains a label colour only.
@@ -1560,8 +1565,9 @@ message line.
   fill. Each is a `box-shadow` pill with no padding, so the highlight
   mirror's glyphs stay exactly under the textarea's.
 - *Card marks:* a previewed card gets a dashed ring, a working card a
-  solid ring and fades, an answer card a solid ring. All use
-  `--border-mark` and layer on top of the mauve selected fill.
+  solid ring and fades (never an agent card's: §6 Agent sessions), an
+  answer card a solid ring. All use `--border-mark` and layer on top of the
+  mauve selected fill.
   *Decided (owner, 2026-12-12):* `--border-mark` is focus blue, and every
   mark is 2px, inset 2px — the card focus ring's width and inset
   (`CardVisual` `MARK_CLASSES`). So an answer card and a keyboard-focused
@@ -1649,27 +1655,137 @@ message line.
   260px "Remove from selection" truncated beside its "⌘ click" / "Ctrl
   click" hint; 272px fit "Ctrl click" by under 2px).
 
-### Agent sessions (2026-12-15)
+### Agent sessions (2026-12-16)
+
+Everything here applies only to a board an agent session keeps
+(`boards.agent_session_id` set); every other board renders as before (the
+visual baselines pin it). Every surface is watch-only: no Allow, Retry or
+Resume. Spec: `docs/superpowers/specs/2026-12-16-agent-card-design.md`; the
+looks were picked from images of a dev-only comparison page, deleted once
+recorded here.
 
 - *Needs-you card — decided (owner, 2026-12-15, "for now"), option A:* the
   card wears the composer-mark ring in honey (`outline-2 -outline-offset-2
   outline-[var(--text-warning)]`, same geometry as `MARK_CLASSES`) and the
   agent's question as a footnote line (`text-footnote
-  text-[var(--text-warning)]`, Phosphor `Hand` 16) under the title, plus a
-  dismiss X (16px icon in a 24px ghost button, `Tooltip` "Dismiss"). B (a
-  `--color-honey-wash` band with `--notice-warn-text` on top) and C (neutral
-  card, bordered notice block) stay on the dev-only `/sandbox/agents-look`
-  page to be shown again; that page is the one exception to "delete the
-  comparison page once decided" until the owner revisits the look.
-- *"Now doing" line — decided (owner, 2026-12-15):* a footnote in
-  `--text-secondary` under the title, on a card that also wears the
-  composer's existing `working` mark. The mark must wrap the whole card
-  including this line (the sandbox's wrapper draws it on the face only).
+  text-[var(--text-warning)]`, Phosphor `Hand` 16) under the card's chips,
+  plus a dismiss X top-right (16px icon in a 24px ghost button, `Tooltip`
+  "Dismiss"). B (a `--color-honey-wash` band with `--notice-warn-text` on
+  top) and C (neutral card, bordered notice block) stay on the dev-only
+  `/sandbox/agents-look` page to be shown again; that page is the one
+  exception to "delete the comparison page once decided" until the owner
+  revisits the look.
+- *Needs review — decided (owner, 2026-12-16):* the same ring, line and
+  dismiss X with `Eye` in place of `Hand` (`agent_needs_you_kind
+  'review'`: the agent finished and wants a look). Used on Done cards,
+  which keep their Done look (struck title, lime check). The X clears a
+  question, a review ask or a failure alike, in Kolumn only, and logs a
+  `dismissed` line in the timeline.
+- *Agent card — decided (owner, 2026-12-16, "B2"; replaces the 2026-12-15
+  "now doing" line and its `working` mark):* the kanban card's own parts
+  with agent meaning, top to bottom, each only when it has a value (no "0
+  files", no empty time chip):
+  1. **Icon box:** the kind of work (`agent_kind`: code `Code`, bug `Bug`,
+     design `PaintBrush`, tests `TestTube`, docs `FileText`, research
+     `MagnifyingGlass`, config `Wrench`, deploy `RocketLaunch`); no kind →
+     the card's own icon.
+  2. **Title, then labels**, always in the outline style (`LABEL_OUTLINE`,
+     the `'alt'` label style) whatever the person's label setting. A path
+     label (it contains `/` or `.`) is gray and keeps its case as typed; an
+     area label is capitalised like every label. A new label's colour comes
+     from a stable hash of its text; a colour you change stays.
+  3. **Chips** (`CARD_CHIP`, 16px icons): time — To do `Clock` "~10 min",
+     Doing `Timer` with the live `mm:ss` (mono, `tabular-nums`) on the live
+     card and minutes so far on any other, Done `Timer` time taken; tests —
+     lime `CheckCircle` (fill) "12/12", copper `XCircle` (fill) "2
+     failing", or a neutral `MinusCircle` "No tests" on a Done card that
+     changed files but ran none; `Prohibit` "Blocked", its reason in a
+     `Tooltip`; steps = the checklist chip. **No priority or due-date
+     chip** (2026-12-16: the time chip takes the due date's place) and **no
+     assignee circle** (owner).
+  4. **The agent's line** — Doing: the now-doing note, under the chips;
+     the description is hidden while it shows (2026-12-16). On the *live*
+     card (the session is working, the card is in doing and is the
+     session's current card) it plays the ink letter wave, `LetterWave
+     tone="agent"` (§7 `.agent-wave`), with the plain text for screen
+     readers; on any other card it is a plain `--text-secondary`
+     footnote. Done: the outcome ("Found 6 issues: …") in
+     `--text-primary`, in the description's slot above the chips.
+     Otherwise the description.
+  5. **Receipt**, only on a card that changed files (a PR or commit alone
+     shows none): a `--border-subtle` hairline, then one mono `text-caption`
+     `tabular-nums` line in `--text-secondary`: `Files` "3 files · +120
+     −34" (the + in `--accent-lime-text`), `GitPullRequest` "#42",
+     `GitCommit` and the 7-character hash.
+
+  No blue working outline, no 75% fade and no status dot: the composer's
+  `working` mark never reaches an agent card (2026-12-16; the agent's own
+  state is the card's). Its preview and answer marks still may. The live
+  clock ticks once a second even under reduced motion: a changing number
+  is not motion.
+- *Failed card — decided (owner, 2026-12-16, "S4"):* a 2px ring inset 2px
+  in **red** (`--text-danger`, the needs-you ring's geometry), in whatever
+  column the card sits, with no line of its own: the reason is in the
+  card's accessible name ("failed: …") and in its dialog. **It departs from
+  §1's "copper = failure" on purpose:** on an agent card red means
+  "stopped, look now". Red wins the ring over honey; a flagged card's
+  question line still shows under it. The session's danger words follow
+  it (the badge's "Error" and "N failed", the failed card's `XCircle` in
+  the session panel's Needs you). Failure *text* stays copper: the failing
+  tests chip, and the timeline's failing test runs and "Stopped:" line.
+- *Card dialog — decided (owner, 2026-12-16, "DV2"):* a session-board
+  card opens the same dialog (`CardDetailPanel`'s shell, header, title and
+  property chips). Its description and editable checklist give way to two
+  columns (`1fr 224px`, one column under `md`; the steps show as a count in
+  the rail, 2026-12-16): **What the agent did** (newest first) and, past a
+  `--border-subtle` hairline, a rail of `ListRow` facts — **Details** (Time,
+  Tests, Steps, Files count · +/−, Agent) then **Links** (pull request
+  number · state, latest commit hash · time). A row with nothing to say is
+  left out. The agent's fields are read-only.
+- *Timeline — `AgentTimeline`, decided (owner, 2026-12-16, "DV2"):* one
+  look for the card dialog and the session panel. One line per activity
+  row, newest first: the time (mono `text-caption`, `--text-secondary`), a
+  16px icon on a 1px `--border-default` connector, and the line in
+  `text-body` `--text-primary` (a file name in `INLINE_CODE`). The icon
+  carries the meaning colour, the text never does: copper for a failure or
+  a failing run, honey for a question or review ask, lime for the outcome
+  ("Done · …", 2026-12-16), `--text-secondary` otherwise. In the session
+  panel each line ends with its card's title. "Show more" is a ghost
+  `Button` `sm`.
+- *Board header badge — decided (owner, 2026-12-15; states 2026-12-16):*
+  `Badge`, text `Tool · State · N need you · N failed` (`1 needs you` for
+  one; the counts only when there is something to count; a stopped session
+  drops them). The State word is the session's activity: Working, Quiet,
+  Needs you (a session waiting on a question; kept over "Waiting",
+  2026-12-16), Paused, Error, Done, Stopped. "Error" and "N failed" are
+  `--text-danger`, matching the red ring; the rest stays neutral. The badge
+  is a button that opens the session panel: hover
+  `--fill-secondary-hover`, open = `Badge tone="current"` (mauve-cream).
+- *Session panel — decided (owner, 2026-12-16, "SV2"):*
+  `AgentSessionPanel`, in the board panel's shell (`PANEL_SHELL`,
+  `PANEL_HEADER`, `PANEL_TITLE`, shared with `BoardPanel`); title = the
+  session's title. Top to bottom: the status (`PauseCircle` in
+  `--text-primary` or a red `WarningCircle`, "Paused · resumes 3:40 PM" in
+  `text-body` 500, one `--text-secondary` footnote saying why); the facts as
+  `ListRow`s (Tool, Started, Time, Cards done x/y, Files); **Needs you**, a
+  `ListRow` per flagged card (failed first with a red `XCircle`, then honey
+  `Eye` / `Hand`), each opening the card; **Activity**, the timeline across
+  all the session's cards, streaming while the panel is open; **Links**.
+  Section headings are `SectionTitle`.
 - *Agents rows — decided (owner, 2026-12-15):* `ChatRow`; title = the
-  session's title, detail = `tool · status line · place`.
-- *Board header badge — decided (owner, 2026-12-15):* `Badge`, text
-  `Tool · State · N need you` (`1 needs you` for one; the State word is the
-  session's activity, so "Claude Code · Working · 2 need you").
+  session's title, detail = `tool · status line · place`. A paused or
+  errored session leads its status with `PauseCircle` / a red
+  `WarningCircle`; paused and errored sessions sit with waiting ones under
+  "Needs you".
+- *Opened Agents row — decided (owner, 2026-12-16, "SV3"):* a session that
+  is waiting, paused, in error or has a failed card (and isn't stopped)
+  opens up **by its state, not by a click**, so what needs attention is
+  always open; clicking the title still opens the board. The row sits in an
+  outline `Card` with the 16px radius (the `ChatRow` hover's): the
+  `ChatRow` line, a `Progress` `sm` "2 of 4 cards done", the first card that
+  needs you as a `ListRow` (opens it), and "Last: …", the agent's latest
+  timeline line with its card, time and minutes so far. Other rows stay one
+  line.
 
 ---
 
@@ -1718,6 +1834,13 @@ message line.
     hover-revealed row actions.
 - Animate only `transform` and `opacity`. (`Button`'s old `box-shadow`
   exception is gone: since 2026-12-10 it transitions colour only, 60ms.)
+- **Agent card wave — decided (owner, 2026-12-16, the darker wave):**
+  `.agent-wave` (`LetterWave tone="agent"`) is `.btn-wave`'s travelling
+  window (the same keyframe timing, 90ms a letter, opacity only) with the
+  letters resting at 75% instead of 45%, so an agent card's now-doing line
+  stays readable in ink. It plays only on the live card (§6 Agent
+  sessions) and is in both reduced-motion lists, where the letters hold
+  still at 75%.
 - Reduced motion has two triggers (OS setting + Settings → Accessibility).
   Every new animation class goes in **both** selector lists in `index.css`;
   a transition that moves something (`.drawer-motion`, the `Switch`'s

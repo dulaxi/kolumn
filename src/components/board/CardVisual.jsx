@@ -63,8 +63,8 @@ export default function CardVisual({
   iconOverride,
   ghost,
   mark,
-  // Agent sessions (the B2 face, AgentCardsSandbox's owner pick). `agent`:
-  // the card is on a session board. `agentRole`: its column's role ('todo' /
+  // Agent sessions (the B2 face, owner's pick; DESIGN.md Agent sessions).
+  // `agent`: the card is on a session board. `agentRole`: its column's role ('todo' /
   // 'doing' / 'done', or null). `agentLive`: the session is working on this
   // very card now — the note runs the letter wave and the clock reads mm:ss.
   // `now` (ms) is the time the clock reads, ticked by the caller while live.
