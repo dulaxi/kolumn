@@ -27,6 +27,9 @@ async function readRow(userId) {
   return data
 }
 
+const stillSignedIn = (run, userId) =>
+  session === run && useAuthStore.getState().user?.id === userId
+
 async function load(run, user, profile, set) {
   let data = await readRow(user.id)
   if (!data) {
@@ -37,14 +40,17 @@ async function load(run, user, profile, set) {
     if (error) throw error
     // Another tab may have won the insert: the stored row is the truth.
     data = await readRow(user.id)
+    if (!data) logError('profile picture row missing after upsert', user.id)
   }
-  if (session !== run) return
+  if (!stillSignedIn(run, user.id)) return
   let picture = null
   if (isPicture(data)) picture = { style: data.style, seed: data.seed, colour: data.colour }
   else if (data) logError('profile picture row is not drawable', data)
   set({ picture, saved: picture, loaded: true })
 
-  if (profile && needsTeammateColour(profile.color)) {
+  // Read the profile fresh: it may have changed (or been swapped) while we awaited.
+  const fresh = useAuthStore.getState().profile
+  if (fresh?.id === user.id && needsTeammateColour(fresh.color) && stillSignedIn(run, user.id)) {
     try {
       await useAuthStore.getState().updateProfile({ color: randomTeammateColour() })
     } catch (err) {
@@ -60,7 +66,8 @@ export const useProfilePictureStore = create((set, get) => ({
 
   ensurePicture() {
     const { user, profile } = useAuthStore.getState()
-    if (!user) return Promise.resolve()
+    // Profile not loaded yet (or still the previous user's): cache nothing, a later call loads.
+    if (!user || profile?.id !== user.id) return Promise.resolve()
     if (session.load && session.userId === user.id) return session.load
     const run = session
     run.userId = user.id
@@ -74,7 +81,7 @@ export const useProfilePictureStore = create((set, get) => ({
   async setPicture(p) {
     const run = session
     const userId = useAuthStore.getState().user?.id
-    if (!userId) return { ok: false }
+    if (!userId || !get().loaded) return { ok: false }
     set({ picture: p })
     run.pending = p
     if (run.busy) return run.done
@@ -97,8 +104,8 @@ export const useProfilePictureStore = create((set, get) => ({
           ok = true
         } else {
           ok = false
+          logError('saving profile picture failed:', error)
           if (!run.pending) {
-            logError('saving profile picture failed:', error)
             set({ picture: get().saved })
             showToast.error("Couldn't save your picture")
           }

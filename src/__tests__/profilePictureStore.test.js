@@ -29,11 +29,19 @@ vi.mock('../lib/observability', () => ({
   identifyUser: vi.fn(), resetUser: vi.fn(), capture: vi.fn(), setUser: vi.fn(),
 }))
 vi.mock('../components/ui/profilePicture/drawsInColour', () => ({ drawsInColour: vi.fn(() => true) }))
+vi.mock('../lib/profilePicture', async (orig) => {
+  const m = await orig()
+  return { ...m, rollPicture: vi.fn(m.rollPicture) }
+})
 
 import { useProfilePictureStore } from '../store/profilePictureStore'
 import { useAuthStore } from '../store/authStore'
 import { emitStoreEvent } from '../store/storeEvents'
 import { showToast } from '../utils/toast'
+import { logError } from '../utils/logger'
+import { rollPicture } from '../lib/profilePicture'
+import { drawsInColour } from '../components/ui/profilePicture/drawsInColour'
+import { supabase } from '../lib/supabase'
 import { PROFILE_COLORS, DEFAULT_PROFILE_COLOR } from '../constants/colors'
 
 const A = { style: '2c', seed: 11, colour: 'Lime' }
@@ -56,6 +64,8 @@ beforeEach(() => {
   upsertCalls = []
   gate = null
   showToast.error.mockClear()
+  logError.mockClear()
+  rollPicture.mockClear()
   emitStoreEvent('session:reset')
   signIn('u1')
 })
@@ -94,6 +104,7 @@ describe('ensurePicture', () => {
     signIn('u1', DEFAULT_PROFILE_COLOR)
     selectResults = [row(A)]
     await useProfilePictureStore.getState().ensurePicture()
+    await useProfilePictureStore.getState().ensurePicture()
     expect(updateProfile).toHaveBeenCalledTimes(1)
     const { color } = updateProfile.mock.calls[0][0]
     expect(PROFILE_COLORS.some((c) => c.value === color)).toBe(true)
@@ -110,6 +121,7 @@ describe('ensurePicture', () => {
     await useProfilePictureStore.getState().ensurePicture()
     expect(useProfilePictureStore.getState().picture).toBeNull()
     expect(upsertCalls).toHaveLength(0)
+    expect(logError).toHaveBeenCalled()
   })
 
   test('a read error logs, no toast, picture stays null', async () => {
@@ -117,6 +129,74 @@ describe('ensurePicture', () => {
     await useProfilePictureStore.getState().ensurePicture()
     expect(useProfilePictureStore.getState().picture).toBeNull()
     expect(showToast.error).not.toHaveBeenCalled()
+    expect(logError).toHaveBeenCalled()
+  })
+
+  test('a failed load can be retried', async () => {
+    selectResults = [{ data: null, error: { message: 'x' } }, row(A)]
+    await useProfilePictureStore.getState().ensurePicture()
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(useProfilePictureStore.getState().picture).toEqual(A)
+  })
+
+  test('selects only style, seed and colour', async () => {
+    selectResults = [row(A)]
+    await useProfilePictureStore.getState().ensurePicture()
+    const b = supabase.from.mock.results[0].value
+    expect(b.cols).toBe('style, seed, colour')
+  })
+
+  test('the first roll uses the display name and the one-colour guard', async () => {
+    selectResults = [none, row(B)]
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(rollPicture).toHaveBeenCalledTimes(1)
+    const arg = rollPicture.mock.calls[0][0]
+    expect(arg.displayName).toBe('Élan')
+    expect(arg.isAcceptable).toBe(drawsInColour)
+  })
+
+  test('a missing row after the upsert is logged', async () => {
+    selectResults = [none, none]
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(logError).toHaveBeenCalled()
+    expect(useProfilePictureStore.getState().picture).toBeNull()
+  })
+
+  test('a missing profile loads nothing and caches nothing', async () => {
+    useAuthStore.setState({ profile: null })
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(selectCalls).toHaveLength(0)
+    signIn('u1')
+    selectResults = [row(A)]
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(useProfilePictureStore.getState().picture).toEqual(A)
+  })
+
+  test("another user's profile loads nothing", async () => {
+    useAuthStore.setState({ user: { id: 'u2' } })
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(selectCalls).toHaveLength(0)
+    expect(updateProfile).not.toHaveBeenCalled()
+  })
+
+  test('a load landing after the user changed is discarded', async () => {
+    let release
+    selectResults = [new Promise((res) => { release = res })]
+    const p = useProfilePictureStore.getState().ensurePicture()
+    useAuthStore.setState({ user: { id: 'u2' } })
+    release(row(A))
+    await p
+    expect(useProfilePictureStore.getState().picture).toBeNull()
+  })
+
+  test('the colour check reads the profile fresh', async () => {
+    let release
+    selectResults = [new Promise((res) => { release = res })]
+    const p = useProfilePictureStore.getState().ensurePicture()
+    useAuthStore.setState({ profile: { id: 'u1', display_name: 'E', color: DEFAULT_PROFILE_COLOR } })
+    release(row(A))
+    await p
+    expect(updateProfile).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -125,6 +205,14 @@ describe('setPicture', () => {
     selectResults = [row(A)]
     await useProfilePictureStore.getState().ensurePicture()
   }
+
+  test('does nothing before the picture has loaded', async () => {
+    emitStoreEvent('session:reset')
+    const r = await useProfilePictureStore.getState().setPicture(B)
+    expect(r.ok).toBe(false)
+    expect(upsertCalls).toHaveLength(0)
+    expect(useProfilePictureStore.getState().picture).toBeNull()
+  })
 
   test('three quick picks make two writes, the last carrying the third', async () => {
     await loaded()
@@ -159,6 +247,7 @@ describe('setPicture', () => {
     upsertResults = [{ error: { message: 'blip' } }, { error: null }]
     await Promise.all([setPicture(B), setPicture(C)])
     expect(showToast.error).not.toHaveBeenCalled()
+    expect(logError).toHaveBeenCalled()
     const s = useProfilePictureStore.getState()
     expect(s.picture).toEqual(C)
     expect(s.saved).toEqual(C)
