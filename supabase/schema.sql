@@ -661,6 +661,20 @@ create table public.cards (
   -- the agent needs from you on it (set = highlighted, in any column).
   agent_note text check (char_length(agent_note) <= 280),
   agent_needs_you text check (char_length(agent_needs_you) <= 1000),
+  -- Agent card (2026-12-16): kind, estimate, time in doing (agent_card_timing),
+  -- last test result, files, PR/commit links, outcome, blocked/failed reasons.
+  agent_kind text check (agent_kind in ('code', 'bug', 'design', 'tests', 'docs', 'research', 'config', 'deploy')),
+  agent_estimate_min int check (agent_estimate_min between 1 and 10080),
+  agent_doing_since timestamptz,
+  agent_work_seconds int not null default 0,
+  agent_tests jsonb,
+  agent_files jsonb,
+  agent_links jsonb,
+  agent_outcome text check (char_length(agent_outcome) <= 1000),
+  agent_blocked text check (char_length(agent_blocked) <= 280),
+  agent_failed text check (char_length(agent_failed) <= 1000),
+  agent_needs_you_kind text not null default 'question'
+    check (agent_needs_you_kind in ('question', 'review')),
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -1674,12 +1688,18 @@ create table public.agent_sessions (
     check (tool in ('claude-code', 'codex', 'chatgpt', 'other')),
   title text not null check (char_length(title) between 1 and 200),
   status text not null default 'working'
-    check (status in ('working', 'done', 'stopped')),
+    check (status in ('working', 'done', 'stopped', 'paused', 'error')),
   now_doing text check (char_length(now_doing) <= 280),
   waiting_for text check (char_length(waiting_for) <= 1000),
   -- Cards with agent_needs_you set on this session's non-archived boards;
   -- kept by agent_recount_needs_you().
   needs_you_count int not null default 0,
+  -- Cards with agent_failed set on the same boards; kept by the same function.
+  failed_count int not null default 0,
+  resumes_at timestamptz,
+  status_reason text check (char_length(status_reason) <= 280),
+  -- The card being worked on now; set by the edge function on update_card.
+  current_card_id uuid references public.cards(id) on delete set null,
   project_id uuid references public.projects(id) on delete set null,
   started_at timestamptz default now(),
   updated_at timestamptz default now(),
@@ -1688,6 +1708,8 @@ create table public.agent_sessions (
 
 create index if not exists agent_sessions_user_recency
   on public.agent_sessions (user_id, updated_at desc);
+create index if not exists agent_sessions_current_card_id
+  on public.agent_sessions (current_card_id);
 create index if not exists agent_sessions_key_id on public.agent_sessions (key_id);
 create index if not exists agent_sessions_project_id on public.agent_sessions (project_id);
 
@@ -1748,10 +1770,62 @@ create trigger check_board_agent_session
   execute function public.check_board_agent_session();
 
 -- ------------------------------------------------------------
+-- Time in doing
+-- ------------------------------------------------------------
+-- On a session board (boards.agent_session_id set), a card moving into the
+-- doing-role column starts its clock; moving out adds the stay to
+-- agent_work_seconds and stops it. security definer so it behaves the same for
+-- the service-role edge function and for a user dragging the card (columns
+-- RLS never gets a say).
+create or replace function public.agent_card_timing()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_old_role text;
+  v_new_role text;
+begin
+  if not exists (
+    select 1 from public.boards b
+     where b.id = new.board_id
+       and b.agent_session_id is not null
+  ) then
+    return new;
+  end if;
+
+  select c.agent_role into v_old_role from public.columns c where c.id = old.column_id;
+  select c.agent_role into v_new_role from public.columns c where c.id = new.column_id;
+
+  if v_new_role is not distinct from 'doing' and v_old_role is distinct from 'doing' then
+    new.agent_doing_since := now();
+  elsif v_old_role is not distinct from 'doing' and v_new_role is distinct from 'doing' then
+    if old.agent_doing_since is not null then
+      new.agent_work_seconds := new.agent_work_seconds
+        + greatest(0, extract(epoch from now() - old.agent_doing_since)::int);
+    end if;
+    new.agent_doing_since := null;
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.agent_card_timing() from public, anon, authenticated;
+
+create or replace trigger agent_card_timing
+  before update of column_id on public.cards
+  for each row
+  when (old.column_id is distinct from new.column_id)
+  execute function public.agent_card_timing();
+
+-- ------------------------------------------------------------
 -- needs_you_count upkeep
 -- ------------------------------------------------------------
 -- Recounts the session(s) touched by a card or board change: unarchived cards
--- with agent_needs_you on the session's unarchived boards whose owner is the
+-- with agent_needs_you (and agent_failed, as failed_count) on the session's
+-- unarchived boards whose owner is the
 -- session's user (a second fence behind check_board_agent_session). A card on a
 -- board with no session does nothing. Only writes when the count changed, so
 -- realtime sees no empty updates.
@@ -1804,7 +1878,8 @@ begin
       for update;
 
   update public.agent_sessions s
-     set needs_you_count = n.cnt
+     set needs_you_count = n.cnt,
+         failed_count = n.failed
     from (
       select s2.id,
              (select count(*)::int
@@ -1814,12 +1889,20 @@ begin
                  and b.owner_id = s2.user_id
                  and b.archived_at is null
                  and c.archived = false
-                 and c.agent_needs_you is not null) as cnt
+                 and c.agent_needs_you is not null) as cnt,
+             (select count(*)::int
+                from public.cards c
+                join public.boards b on b.id = c.board_id
+               where b.agent_session_id = s2.id
+                 and b.owner_id = s2.user_id
+                 and b.archived_at is null
+                 and c.archived = false
+                 and c.agent_failed is not null) as failed
         from public.agent_sessions s2
        where s2.id = any (v_sessions)
     ) n
    where s.id = n.id
-     and s.needs_you_count <> n.cnt;
+     and (s.needs_you_count <> n.cnt or s.failed_count <> n.failed);
 
   return null;
 end;
@@ -1830,22 +1913,23 @@ revoke all on function public.agent_recount_needs_you() from public, anon, authe
 create trigger agent_recount_needs_you_card_insert
   after insert on public.cards
   for each row
-  when (new.agent_needs_you is not null)
+  when (new.agent_needs_you is not null or new.agent_failed is not null)
   execute function public.agent_recount_needs_you();
 
 create trigger agent_recount_needs_you_card_delete
   after delete on public.cards
   for each row
-  when (old.agent_needs_you is not null)
+  when (old.agent_needs_you is not null or old.agent_failed is not null)
   execute function public.agent_recount_needs_you();
 
 create trigger agent_recount_needs_you_card_update
-  after update of agent_needs_you, board_id, archived on public.cards
+  after update of agent_needs_you, agent_failed, board_id, archived on public.cards
   for each row
   when (
     old.agent_needs_you is distinct from new.agent_needs_you
+    or old.agent_failed is distinct from new.agent_failed
     or (
-      new.agent_needs_you is not null
+      (new.agent_needs_you is not null or new.agent_failed is not null)
       and (
         old.board_id is distinct from new.board_id
         or old.archived is distinct from new.archived
