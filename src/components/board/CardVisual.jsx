@@ -507,7 +507,7 @@ export default function CardVisual({
       </div>
 
       {/* Agent lines sit inside the card root, so the ring wraps them too.
-          -mt-1 tightens the 12px gap to 8px, as the sandbox look does. Live,
+          -mt-1 tightens the 12px gap to 8px: the owner's B2 look. Live,
           the note runs the ink letter wave resting at 75% (screen readers
           get the plain text); otherwise it is a plain secondary line. */}
       {agentNote && (agentLive ? (

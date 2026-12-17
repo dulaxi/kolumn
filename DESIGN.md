@@ -1661,8 +1661,9 @@ Everything here applies only to a board an agent session keeps
 (`boards.agent_session_id` set); every other board renders as before (the
 visual baselines pin it). Every surface is watch-only: no Allow, Retry or
 Resume. Spec: `docs/superpowers/specs/2026-12-16-agent-card-design.md`; the
-looks were picked from images of a dev-only comparison page, deleted once
-recorded here.
+looks were picked from images of dev-only comparison pages, deleted once
+recorded here — except `/sandbox/agents-look`, kept until the owner
+revisits the needs-you look (below).
 
 - *Needs-you card — decided (owner, 2026-12-15, "for now"), option A:* the
   card wears the composer-mark ring in honey (`outline-2 -outline-offset-2
@@ -1773,10 +1774,10 @@ recorded here.
   all the session's cards, streaming while the panel is open; **Links**.
   Section headings are `SectionTitle`.
 - *Agents rows — decided (owner, 2026-12-15):* `ChatRow`; title = the
-  session's title, detail = `tool · status line · place`. A paused or
-  errored session leads its status with `PauseCircle` / a red
-  `WarningCircle`; paused and errored sessions sit with waiting ones under
-  "Needs you".
+  session's title, detail = `tool · status line · place`. Added
+  2026-12-16 with the paused and error states: a paused or errored session
+  leads its status with `PauseCircle` / a red `WarningCircle`; paused and
+  errored sessions sit with waiting ones under "Needs you".
 - *Opened Agents row — decided (owner, 2026-12-16, "SV3"):* a session that
   is waiting, paused, in error or has a failed card (and isn't stopped)
   opens up **by its state, not by a click**, so what needs attention is
