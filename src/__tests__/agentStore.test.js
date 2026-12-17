@@ -134,6 +134,22 @@ describe('stopStale', () => {
     expect(qb.lt).toHaveBeenCalledWith('updated_at', ago(24))
     expect(qb.is).toHaveBeenCalledWith('waiting_for', null)
     expect(qb.eq).toHaveBeenCalledWith('needs_you_count', 0)
+    expect(qb.eq).toHaveBeenCalledWith('failed_count', 0)
+  })
+  test('never stops a session with a failed card: it still calls you', async () => {
+    useAgentStore.setState({
+      sessions: {
+        failed: { id: 'failed', status: 'working', updated_at: ago(30), waiting_for: null, needs_you_count: 0, failed_count: 1 },
+        quiet: { id: 'quiet', status: 'working', updated_at: ago(30), waiting_for: null, needs_you_count: 0, failed_count: 0 },
+      },
+    })
+    const qb = supabase._createQueryBuilder({ data: null, error: null })
+    supabase.from.mockReturnValue(qb)
+    await useAgentStore.getState().stopStale(NOW)
+    const { sessions } = useAgentStore.getState()
+    expect(sessions.failed.status).toBe('working')
+    expect(sessions.quiet.status).toBe('stopped')
+    expect(qb.in).toHaveBeenCalledWith('id', ['quiet'])
   })
   test('a paused session is judged from resumes_at, not updated_at', async () => {
     useAgentStore.setState({

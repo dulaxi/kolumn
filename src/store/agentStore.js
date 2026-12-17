@@ -193,11 +193,12 @@ export const useAgentStore = create((set, get) => {
 
     // An agent that died without saying so: a session that has read as quiet
     // (working, paused past its window, nothing asked of the person) with no write for 24 hours is
-    // stopped. One waiting on the person keeps calling them. The write is
-    // fenced so an agent call or a question since the snapshot wins.
+    // stopped. One waiting on the person, or with a failed card, keeps calling
+    // them. The write is fenced so an agent call or a question since the
+    // snapshot wins.
     stopStale: async (now = Date.now()) => {
       const ids = Object.values(get().sessions)
-        .filter((s) => STALE_STATUSES.includes(s.status) && ['quiet', 'error'].includes(sessionState(s, now)) && now - lastAlive(s) > STALE_MS)
+        .filter((s) => STALE_STATUSES.includes(s.status) && !s.failed_count && ['quiet', 'error'].includes(sessionState(s, now)) && now - lastAlive(s) > STALE_MS)
         .map((s) => s.id)
       if (!ids.length) return
       const prev = Object.fromEntries(ids.map((id) => [id, get().sessions[id]]))
@@ -215,6 +216,7 @@ export const useAgentStore = create((set, get) => {
         .lt('updated_at', new Date(now - STALE_MS).toISOString())
         .is('waiting_for', null)
         .eq('needs_you_count', 0)
+        .eq('failed_count', 0)
       if (!error) return
       logError('Failed to stop stale agent sessions:', error)
       set((s) => {
