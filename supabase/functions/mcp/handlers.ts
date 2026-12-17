@@ -14,6 +14,7 @@ import {
   cardView,
   type ColumnRow,
   isWaiting,
+  KIND_ICON,
   newItemId,
   planCardUpdate,
   removedColumn,
@@ -23,6 +24,7 @@ import {
   toolLabel,
   touchPatch,
 } from "./cardOps.ts"
+import { loadCardLabels, syncCardLabels } from "./labels.ts"
 import { canUseProject, canUseSession, canWriteBoard, canWriteCard, type Verdict } from "./guard.ts"
 import {
   type Result,
@@ -117,9 +119,11 @@ async function nextPosition(admin: Admin, columnId: string): Promise<number> {
   return rows.length ? rows[0].position + 1 : 0
 }
 
-async function touch(admin: Admin, ctx: Ctx, session: Session, opts: { read?: boolean } = {}) {
+async function touch(admin: Admin, ctx: Ctx, session: Session, opts: { read?: boolean; currentCardId?: string } = {}) {
+  const patch = touchPatch(session, now(), opts)
+  if (opts.currentCardId) patch.current_card_id = opts.currentCardId
   await bestEffort(
-    admin.from("agent_sessions").update(touchPatch(session, now(), opts)).eq("id", session.id).eq("user_id", ctx.userId),
+    admin.from("agent_sessions").update(patch).eq("id", session.id).eq("user_id", ctx.userId),
     "touch session",
   )
 }
@@ -254,8 +258,15 @@ async function planCards(admin: Admin, ctx: Ctx, args: unknown) {
     checklist: c.checklist.map((text) => ({ id: newItemId(), text, done: false })),
     assignees: c.assignee ? [c.assignee] : [],
     completed: false,
+    ...(c.kind ? { agent_kind: c.kind, icon: KIND_ICON[c.kind] } : {}),
+    ...(c.estimate_min !== undefined ? { agent_estimate_min: c.estimate_min } : {}),
   }))
   await db(admin.from("cards").insert(rows), "create cards")
+  // Labels are on the board's own label set; a failure here is the call's failure.
+  for (let i = 0; i < rows.length; i++) {
+    const labels = v.cards[i].labels
+    if (labels?.length) await syncCardLabels(admin, board!.id, rows[i].id, labels)
+  }
   // Touched only once the write landed: a failed call leaves the session as it was.
   await touch(admin, ctx, session!)
   await bestEffort(
@@ -300,9 +311,12 @@ async function updateCard(admin: Admin, ctx: Ctx, args: unknown) {
     }
   }
   // Touched only once the write landed (or an empty patch passed its checks).
-  await touch(admin, ctx, session!)
+  let labels: string[]
+  if (changes.labels !== undefined) labels = await syncCardLabels(admin, board!.id, updated.id, changes.labels)
+  else labels = (await loadCardLabels(admin, [updated.id])).get(updated.id) ?? []
+  await touch(admin, ctx, session!, { currentCardId: updated.id })
 
-  const { title: _title, ...view } = cardView(updated, columns)
+  const { title: _title, ...view } = cardView(updated, columns, labels)
   return view
 }
 
@@ -343,6 +357,7 @@ async function getSession(admin: Admin, ctx: Ctx, args: unknown) {
       "load cards",
     )
     : []
+  const labelsOf = await loadCardLabels(admin, cards.map((c) => c.id))
 
   return {
     title: session!.title,
@@ -357,7 +372,7 @@ async function getSession(admin: Admin, ctx: Ctx, args: unknown) {
           role: col.agent_role,
           title: col.title,
           cards: cards.filter((c) => c.column_id === col.id).map((c) => {
-            const { column: _column, ...view } = cardView(c, cols)
+            const { column: _column, ...view } = cardView(c, cols, labelsOf.get(c.id) ?? [])
             return view
           }),
         })),

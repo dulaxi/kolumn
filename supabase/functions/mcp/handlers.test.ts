@@ -226,3 +226,59 @@ Deno.test("plan_cards gives each checklist item an id", async () => {
   assert(items.every((i) => typeof i.id === "string" && i.id.length === 36))
   assertNotEquals(items[0].id, items[1].id)
 })
+
+// ---------------------------------------------------------------- current card, labels, new fields
+
+Deno.test("update_card sets the session's current card", async () => {
+  const t = world()
+  const OTHER = "55555555-5555-4555-8555-555555555555"
+  t.cards.push({ ...t.cards[0], id: OTHER, title: "B" })
+  const r = await call(t)("update_card", { card_id: OTHER, note: "x" })
+  assert(!r.isError)
+  assertEquals((t.agent_sessions[0] as Row).current_card_id, OTHER)
+})
+
+Deno.test("update_card with labels stores them and reads them back", async () => {
+  const t = world() as Record<string, Row[]>
+  const r = await call(t)("update_card", { card_id: CARD, labels: ["Frontend", "src/x"], kind: "bug" })
+  assert(!r.isError)
+  const body = JSON.parse(r.text)
+  assertEquals(body.labels, ["Frontend", "src/x"])
+  assertEquals(body.kind, "bug")
+  assertEquals(t.cards[0].icon, "Bug")
+  assertEquals(t.labels.length, 2)
+})
+
+Deno.test("plan_cards lands kind, icon, estimate and labels", async () => {
+  const t = world() as Record<string, Row[]>
+  const r = await call(t)("plan_cards", {
+    session_id: SESSION,
+    board_id: BOARD,
+    cards: [{ title: "A", kind: "docs", estimate_min: 15, labels: ["Docs"] }],
+  })
+  assert(!r.isError)
+  assertEquals(t.cards[1].agent_kind, "docs")
+  assertEquals(t.cards[1].icon, "FileText")
+  assertEquals(t.cards[1].agent_estimate_min, 15)
+  assertEquals(t.labels.length, 1)
+  assertEquals(t.card_labels.length, 1)
+})
+
+Deno.test("get_session cards carry labels and the new fields", async () => {
+  const t = world() as Record<string, Row[]>
+  t.labels = [{ id: "L1", board_id: BOARD, text: "Frontend", color: "blue", archived_at: null }]
+  t.card_labels = [{ card_id: CARD, label_id: "L1" }]
+  const r = await call(t)("get_session", { session_id: SESSION })
+  const card = JSON.parse(r.text).boards[0].columns[1].cards[0]
+  assertEquals(card.labels, ["Frontend"])
+  assertEquals(card.kind, null)
+})
+
+Deno.test("tools/list offers kind with the eight values", async () => {
+  const { TOOLS } = await import("./tools.ts")
+  // deno-lint-ignore no-explicit-any
+  const props = (n: string) => (TOOLS.find((x) => x.name === n)!.inputSchema as any).properties
+  assertEquals(props("update_card").kind.enum.length, 8)
+  assertEquals(props("plan_cards").cards.items.properties.kind.enum.length, 8)
+  assertEquals(props("set_status").status.enum.includes("paused"), true)
+})

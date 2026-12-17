@@ -27,7 +27,7 @@ export const LIMITS = {
 
 const URL_MAX = 500
 const RESUME_MAX_MS = 7 * 24 * 60 * 60 * 1000
-const KINDS = ["code", "bug", "design", "tests", "docs", "research", "config", "deploy"] as const
+export const KINDS = ["code", "bug", "design", "tests", "docs", "research", "config", "deploy"] as const
 
 export type Result<T> = { ok: true; value: T } | { ok: false; message: string }
 export type Role = "todo" | "doing" | "done"

@@ -2,7 +2,7 @@
 // reading tools/list. Limits mirror validate.ts's LIMITS.
 
 import type { ToolDef } from "./protocol.ts"
-import { LIMITS } from "./validate.ts"
+import { KINDS, LIMITS } from "./validate.ts"
 
 const id = (what: string) => ({ type: "string", format: "uuid", description: what })
 const clearable = (max: number, what: string) => ({
@@ -16,6 +16,21 @@ const checklistStrings = (what: string) => ({
   items: { type: "string", minLength: 1, maxLength: LIMITS.checklistText },
   description: what,
 })
+
+const kindProp = {
+  type: "string",
+  enum: [...KINDS],
+  description: "What sort of work the card is; picks its icon.",
+}
+const labelsProp = {
+  type: "array",
+  maxItems: LIMITS.labels,
+  items: { type: "string", minLength: 1, maxLength: LIMITS.label },
+  description:
+    "Up to 4 short labels, e.g. an area (\"Frontend\") or a file path (\"src/pricing\"). Replaces the card's labels.",
+}
+const estimateProp = { type: "integer", minimum: 1, maximum: LIMITS.estimateMax, description: "Your estimate in minutes." }
+const url = { type: "string", maxLength: 500 }
 
 export const TOOLS: ToolDef[] = [
   {
@@ -70,7 +85,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Add cards to a session board's To do column, in the order given (1 to 50 per call). " +
       "One card per task you plan to do. Use `checklist` for a task's steps and `assignee` for a sub-agent's name " +
-      "(e.g. \"Codex · agent 2\"). Returns each new card's id; keep them for update_card.",
+      "(e.g. \"Codex · agent 2\"). Send `kind`, `labels` and `estimate_min` when you know them. Returns each new card's id; keep them for update_card.",
     inputSchema: {
       type: "object",
       properties: {
@@ -87,6 +102,9 @@ export const TOOLS: ToolDef[] = [
               description: { type: "string", maxLength: LIMITS.description, description: "Markdown." },
               checklist: checklistStrings("The task's steps, all open."),
               assignee: { type: "string", maxLength: LIMITS.assignee, description: "Who does this card, if not you." },
+              kind: kindProp,
+              labels: labelsProp,
+              estimate_min: estimateProp,
             },
             required: ["title"],
           },
@@ -105,7 +123,15 @@ export const TOOLS: ToolDef[] = [
       "`needs_you` highlights the card with what you need from the user (a question, or \"check this\") in any column; " +
       "set it to null once the user has answered you. Moving the card does not clear it. " +
       "`checklist` replaces the whole checklist (mark steps done with { text, done: true }); `add_checklist` appends open steps. " +
-      "Returns the card's column, note, needs_you and checklist.",
+      "`kind` and `labels` describe the card; `estimate_min` is your guess in minutes. " +
+      "Send `files` after each edit with every file changed on this card so far (path, added, removed). " +
+      "Send `tests` after each test run ({ passed, failed, failing } with the names of failing tests). " +
+      "`links` holds { pr: { number, url?, state? }, commit: { sha, url? } }. `blocked` is one line on what holds the card up (null clears it). " +
+      "`outcome` is one line for when the card is done. " +
+      "`failed` when you stopped on this card because something broke; moving the card back to doing clears it. " +
+      "`needs_you_kind: review` asks the user to check finished work; the default is a question. " +
+      "Calling this marks the card as the one you are on now. " +
+      "Returns the card with its column, note, needs_you, checklist and these fields.",
     inputSchema: {
       type: "object",
       properties: {
@@ -134,6 +160,57 @@ export const TOOLS: ToolDef[] = [
         add_checklist: checklistStrings("Steps to append, open."),
         title: { type: "string", minLength: 1, maxLength: LIMITS.title },
         description: { type: "string", maxLength: LIMITS.description, description: "Markdown. Replaces the current one." },
+        kind: kindProp,
+        labels: labelsProp,
+        estimate_min: { ...estimateProp, type: ["integer", "null"], description: "Your estimate in minutes. null clears it." },
+        tests: {
+          type: ["object", "null"],
+          description: "The latest test run on this card. null clears it.",
+          properties: {
+            passed: { type: "integer", minimum: 0 },
+            failed: { type: "integer", minimum: 0 },
+            failing: { type: "array", maxItems: LIMITS.failingNames, items: { type: "string", maxLength: LIMITS.checklistText } },
+          },
+          required: ["passed", "failed"],
+        },
+        files: {
+          type: ["array", "null"],
+          maxItems: LIMITS.files,
+          description: "Every file changed on this card so far, replacing the list. null clears it.",
+          items: {
+            type: "object",
+            properties: {
+              path: { type: "string", minLength: 1, maxLength: LIMITS.path },
+              added: { type: "integer", minimum: 0 },
+              removed: { type: "integer", minimum: 0 },
+            },
+            required: ["path"],
+          },
+        },
+        links: {
+          type: ["object", "null"],
+          description: "Links for this card. null clears them.",
+          properties: {
+            pr: {
+              type: "object",
+              properties: { number: { type: "integer", minimum: 1 }, url, state: { type: "string", enum: ["open", "merged", "closed"] } },
+              required: ["number"],
+            },
+            commit: {
+              type: "object",
+              properties: { sha: { type: "string", maxLength: 64 }, url, at: { type: "string", maxLength: 64 } },
+              required: ["sha"],
+            },
+          },
+        },
+        outcome: clearable(LIMITS.outcome, "One line for when the card is done. null clears it."),
+        blocked: clearable(LIMITS.blocked, "What holds the card up. null clears it."),
+        failed: clearable(LIMITS.failed, "Why you stopped on this card because something broke. null clears it."),
+        needs_you_kind: {
+          type: "string",
+          enum: ["question", "review"],
+          description: "With needs_you: \"review\" asks the user to check finished work; \"question\" (default) asks something.",
+        },
       },
       required: ["card_id"],
     },
@@ -149,9 +226,11 @@ export const TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         session_id: id("From start_session."),
-        status: { type: "string", enum: ["working", "waiting", "done"] },
+        status: { type: "string", enum: ["working", "waiting", "done", "paused", "error"] },
         now_doing: clearable(LIMITS.note, "A short line of what you are doing now."),
         question: { type: "string", minLength: 1, maxLength: LIMITS.needsYou, description: "Required when status is waiting." },
+        resumes_at: { type: "string", format: "date-time", description: "When status is paused: when you will carry on." },
+        reason: { type: "string", maxLength: LIMITS.failed, description: "Why paused, or what failed (required for error)." },
       },
       required: ["session_id", "status"],
     },
