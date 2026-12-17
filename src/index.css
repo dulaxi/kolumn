@@ -955,6 +955,18 @@ html, body {
   animation-delay: calc(var(--i) * 90ms);
 }
 
+/* Agent card's now-doing line (<LetterWave tone="agent">): .btn-wave with
+   the rest raised from 45% to 75%, so the line reads near ink / cream at
+   rest while the agent is on the card. */
+@keyframes agent-letter-wave {
+  0%, 14%, 100% { opacity: 0.75; }
+  5%, 9% { opacity: 1; }
+}
+.btn-wave.agent-wave > span {
+  opacity: 0.75;
+  animation-name: agent-letter-wave;
+}
+
 /* Chat typing wave — same mechanics as .btn-wave, but the lit window
    carries color: logo olive flashes on the leading edge and eases
    through mauve on the trailing edge before settling back to muted.
@@ -1074,7 +1086,7 @@ html, body {
     .animate-fade-in-overlay, .animate-fade-out-overlay,
     .ghost-slot, .animate-slide-in-right, .animate-rise-in,
     .animate-fade-through-out, .animate-fade-through-in,
-    .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .typing-wave > span,
+    .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .agent-wave > span, .typing-wave > span,
     .animate-nav-sheet, .animate-nav-row,
     .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
     .ai-skeleton-block,
@@ -1092,7 +1104,7 @@ html, body {
   .animate-fade-in-overlay, .animate-fade-out-overlay,
   .ghost-slot, .animate-slide-in-right, .animate-rise-in,
   .animate-fade-through-out, .animate-fade-through-in,
-  .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .typing-wave > span,
+  .toast-pulse-dot, .audio-bar, .caret-blink, .animate-pulse, .btn-wave > span, .agent-wave > span, .typing-wave > span,
   .animate-nav-sheet, .animate-nav-row,
   .animate-sheet-in, .animate-sheet-out, .animate-sheet-scrim-in, .animate-sheet-scrim-out,
   .ai-skeleton-block,

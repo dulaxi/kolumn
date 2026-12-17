@@ -33,4 +33,17 @@ describe('useNow', () => {
     unmount()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('runs no timer while the interval is null (off), and starts when it is set', () => {
+    const { result, rerender } = renderHook(({ ms }) => useNow(ms), { initialProps: { ms: null } })
+    expect(result.current).toBe(T0)
+    expect(vi.getTimerCount()).toBe(0)
+    // Turned on later, it catches up at once rather than a tick late.
+    vi.setSystemTime(T0 + 60000)
+    rerender({ ms: 1000 })
+    expect(result.current).toBe(T0 + 60000)
+    expect(vi.getTimerCount()).toBe(1)
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(result.current).toBe(T0 + 61000)
+  })
 })

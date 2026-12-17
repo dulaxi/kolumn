@@ -10,6 +10,7 @@ import { useCardSelection, useCardContextMenu } from '../../store/cardSelection'
 import { useCardMark } from '../../store/composerMarks'
 import { isTouchEvent } from '../../utils/pointerType'
 import { useAgentStore } from '../../store/agentStore'
+import { useNow } from '../../hooks/useNow'
 import CardVisual from './CardVisual'
 
 // Thin store-reading wrapper around CardVisual (the pure presentational
@@ -53,14 +54,20 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   // The composer's preview / working / answer ring for this card.
   const mark = useCardMark(card.id)
 
-  // An agent session's board: is this card in its `doing` column while the
-  // session is still working (the agent is on it)? A done or stopped session's
-  // cards stop looking worked on. Booleans, so only a change in those facts
-  // re-renders the card.
+  // An agent session's board: the card wears the agent face (`agent`), read
+  // by its column's role. `agentLive`: the session is working and on this very
+  // card — a done or stopped session's cards stop looking worked on. Scalars,
+  // so only a change in those facts re-renders the card.
   const agentSessionId = useBoardStore((s) => s.boards?.[card.board_id]?.agent_session_id ?? null)
-  const inDoing = useBoardStore((s) => !!agentSessionId && s.columns?.[card.column_id]?.agent_role === 'doing')
-  const sessionWorking = useAgentStore((s) => !!agentSessionId && s.sessions?.[agentSessionId]?.status === 'working')
-  const agentDoing = inDoing && sessionWorking
+  const agent = !!agentSessionId
+  const agentRole = useBoardStore((s) => (agent ? s.columns?.[card.column_id]?.agent_role ?? null : null))
+  const agentLive = useAgentStore((s) => {
+    if (agentRole !== 'doing') return false
+    const session = s.sessions?.[agentSessionId]
+    return session?.status === 'working' && session.current_card_id === card.id
+  })
+  // The live clock's tick: once a second, and only on the live card.
+  const now = useNow(agentLive ? 1000 : null)
   const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
 
   // A modifier-click picks the card instead of opening it. A finger has no
@@ -91,7 +98,10 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
       iconOverride={iconOverride}
       ghost={ghost}
       mark={mark}
-      agentDoing={agentDoing}
+      agent={agent}
+      agentRole={agentRole}
+      agentLive={agentLive}
+      now={now}
       onDismissNeedsYou={dismissNeedsYou}
       labels={labels}
       profile={profile}

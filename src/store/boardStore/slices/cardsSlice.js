@@ -297,6 +297,8 @@ export const createCardsSlice = (set, get) => ({
     // Agent flags: the person clears "needs you" on a card an agent raised.
     if ('agent_needs_you' in updates) dbUpdates.agent_needs_you = updates.agent_needs_you
     if ('agent_note' in updates) dbUpdates.agent_note = updates.agent_note
+    if ('agent_failed' in updates) dbUpdates.agent_failed = updates.agent_failed
+    if ('agent_needs_you_kind' in updates) dbUpdates.agent_needs_you_kind = updates.agent_needs_you_kind
 
     // A card that's gone (a realtime DELETE landed before a pending autosave,
     // inline persist or checklist toggle) stays gone: spreading the update

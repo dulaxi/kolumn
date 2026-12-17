@@ -13,9 +13,19 @@ vi.mock('../store/settingsStore', () => ({
     iconStyle: 'plain', toggleIconStyle: vi.fn(), ghostBoards: {},
   })),
 }))
-vi.mock('../components/board/DynamicIcon', () => ({ default: ({ name }) => <span>{name}</span> }))
+vi.mock('../components/board/DynamicIcon', () => ({ default: ({ name }) => <span data-icon={name}>{name}</span> }))
+// The needs-you line's glyph, told apart by name.
+vi.mock('@phosphor-icons/react', async (importOriginal) => {
+  const m = await importOriginal()
+  return {
+    ...m,
+    Eye: (p) => <svg data-icon="Eye" className={p.className} />,
+    Hand: (p) => <svg data-icon="Hand" className={p.className} />,
+  }
+})
 
 const { default: Card } = await import('../components/board/Card')
+const { default: CardVisual } = await import('../components/board/CardVisual')
 const { default: AgentBoardBadge } = await import('../components/board/AgentBoardBadge')
 
 const base = {
@@ -24,8 +34,8 @@ const base = {
 }
 const root = (container) => container.firstChild
 
-function seed({ role = 'todo', session = true, status = 'working' } = {}) {
-  useAgentStore.setState({ sessions: session ? { s1: { id: 's1', status } } : {} })
+function seed({ role = 'todo', session = true, status = 'working', current = null } = {}) {
+  useAgentStore.setState({ sessions: session ? { s1: { id: 's1', status, current_card_id: current } } : {} })
   useBoardStore.setState({
     cards: {}, labels: {}, cardLabels: {}, _tempIdMap: {},
     boards: { b1: { id: 'b1', agent_session_id: session ? 's1' : null } },
@@ -50,17 +60,29 @@ describe('agent card', () => {
     expect(screen.queryByText('Editing Hero.jsx')).toBeNull()
   })
 
-  test('a doing card of a done or stopped session wears no working mark and hides the note', () => {
+  test('a doing card of a done or stopped session keeps its note, plain, and is not spoken as worked on', () => {
     for (const status of ['done', 'stopped']) {
-      seed({ role: 'doing', status })
+      seed({ role: 'doing', status, current: 'c1' })
       const { container, unmount } = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
       const cls = root(container).className
       expect(cls).not.toContain('outline-[var(--border-mark)]')
       expect(cls).not.toContain('opacity-75')
-      expect(screen.queryByText('Editing')).toBeNull()
+      expect(screen.getByText('Editing')).toBeInTheDocument()
+      expect(container.querySelector('.agent-wave')).toBeNull()
       expect(screen.queryByRole('button', { name: /agent is working on it/ })).toBeNull()
       unmount()
     }
+  })
+
+  test('live only on the session\'s current card: the wave and the spoken name', () => {
+    seed({ role: 'doing', current: 'c1' })
+    const a = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
+    expect(a.container.querySelector('.agent-wave')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Task: Fix login, agent is working on it' })).toBeInTheDocument()
+    a.unmount()
+    seed({ role: 'doing', current: 'other' })
+    const b = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
+    expect(b.container.querySelector('.agent-wave')).toBeNull()
   })
 
   test('a done session still calls you: the flagged card keeps its ring and question', () => {
@@ -108,19 +130,20 @@ describe('agent card', () => {
     expect(root(container).contains(screen.getByText('Which API?'))).toBe(true)
   })
 
-  test('a card in the doing column wears the working mark; todo and done do not', () => {
-    seed({ role: 'doing' })
-    const { container, unmount } = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
-    expect(root(container).className).toContain('outline-[var(--border-mark)]')
-    expect(root(container).className).toContain('opacity-75')
-    expect(root(container).contains(screen.getByText('Editing'))).toBe(true)
-    unmount()
-    for (const role of ['todo', 'done']) {
-      seed({ role })
-      const r = render(<Card card={base} onClick={vi.fn()} />)
+  test('no agent card wears the blue working mark or fades, doing and live included', () => {
+    for (const role of ['todo', 'doing', 'done']) {
+      seed({ role, current: 'c1' })
+      const r = render(<Card card={{ ...base, agent_note: 'Editing' }} onClick={vi.fn()} />)
       expect(root(r.container).className).not.toContain('outline-[var(--border-mark)]')
+      expect(root(r.container).className).not.toContain('opacity-75')
       r.unmount()
     }
+  })
+
+  test('a failed card on a session board gets the red ring', () => {
+    seed({ role: 'doing' })
+    const { container } = render(<Card card={{ ...base, agent_failed: 'Crashed' }} onClick={vi.fn()} />)
+    expect(root(container).className).toContain('outline-[var(--text-danger)]')
   })
 
   test('doing and flagged: the honey ring wins, the note still shows', () => {
@@ -205,5 +228,144 @@ describe('board header badge', () => {
     useAgentStore.setState({ sessions: {} })
     const b = render(<AgentBoardBadge boardId="b1" />)
     expect(b.container).toBeEmptyDOMElement()
+  })
+})
+
+// Task 6: the B2 face, rendered from CardVisual's props alone.
+describe('agent card face (B2)', () => {
+  const T0 = Date.parse('2026-12-16T12:00:00Z')
+  const labels = [{ text: 'frontend', color: 'blue' }, { text: 'src/pricing', color: 'gray' }]
+  const full = {
+    ...base,
+    description: 'Headline, three benefit lines and the FAQ.',
+    assignees: ['Alice Smith'],
+    assignee_refs: [{ name: 'Alice Smith', id: null }],
+    checklist: [{ id: 'k1', text: 'One', done: true }, { id: 'k2', text: 'Two', done: false }],
+    icon: 'Lightning',
+  }
+  const face = (card, props = {}) => render(
+    <CardVisual
+      card={card}
+      onClick={vi.fn()}
+      labels={labels}
+      labelStyle="default"
+      toggleLabelStyle={vi.fn()}
+      iconStyle="boxed"
+      toggleIconStyle={vi.fn()}
+      onDismissNeedsYou={vi.fn()}
+      {...props}
+    />,
+  )
+  const label = (text) => screen.getByRole('button', { name: `Label ${text}, switch label style` })
+
+  // RF 3: captured from CardVisual before the agent face existed. A card
+  // that is not on a session board must render byte-for-byte as before.
+  test('a non-agent card renders exactly as before', () => {
+    const agentish = {
+      ...full, agent_kind: 'design', agent_outcome: 'Shipped.', agent_note: 'Editing',
+      agent_estimate_min: 10, agent_tests: { passed: 3, failed: 0 }, agent_blocked: 'Waits',
+      agent_files: [{ path: 'a.js', added: 2, removed: 1 }], agent_links: { pr: { number: 4 } },
+    }
+    const a = face(full)
+    expect(a.container.innerHTML).toMatchSnapshot('plain')
+    a.unmount()
+    const b = face({ ...full, priority: 'high' }, { labelStyle: 'alt', iconStyle: 'plain', mark: 'working' })
+    expect(b.container.innerHTML).toMatchSnapshot('alt labels, working mark')
+    b.unmount()
+    const c = face({ ...agentish, agent_needs_you: 'Which API?', agent_failed: 'Crashed', agent_needs_you_kind: 'review' })
+    expect(c.container.innerHTML).toMatchSnapshot('agent fields, no agent prop')
+  })
+
+  test('the kind picks the icon', () => {
+    face({ ...full, agent_kind: 'design' }, { agent: true, agentRole: 'todo' })
+    expect(document.querySelector('[data-icon="PaintBrush"]')).not.toBeNull()
+    expect(document.querySelector('[data-icon="Lightning"]')).toBeNull()
+  })
+
+  test('labels are outlined whatever the setting; a path keeps its case', () => {
+    face(full, { agent: true, agentRole: 'todo', labelStyle: 'dot' })
+    expect(label('src/pricing').textContent).toBe('src/pricing')
+    expect(label('src/pricing').className.split(/\s+/)).not.toContain('capitalize')
+    expect(label('frontend').className.split(/\s+/)).toContain('capitalize')
+  })
+
+  test('no assignee avatar and no fade', () => {
+    const { container } = face(full, { agent: true, agentRole: 'doing', agentLive: true })
+    expect(screen.queryByText(/^Assigned to/)).toBeNull()
+    expect(root(container).className).not.toContain('opacity-75')
+    expect(root(container).className).not.toContain('outline-[var(--border-mark)]')
+  })
+
+  test('done: the outcome, in primary text, replaces the description', () => {
+    face({ ...full, agent_outcome: 'Found 6 issues.' }, { agent: true, agentRole: 'done' })
+    expect(screen.getByText('Found 6 issues.').className).toContain('text-[var(--text-primary)]')
+    expect(screen.queryByText(full.description)).toBeNull()
+  })
+
+  test('failed: a red ring; the question still shows, with Dismiss', () => {
+    const onDismissNeedsYou = vi.fn()
+    const { container } = face(
+      { ...full, agent_failed: 'Crashed', agent_needs_you: 'Which API?' },
+      { agent: true, agentRole: 'doing', onDismissNeedsYou },
+    )
+    const cls = root(container).className
+    expect(cls).toContain('outline-[var(--text-danger)]')
+    expect(cls).not.toContain('outline-[var(--text-warning)]')
+    expect(screen.getByText('Which API?')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(onDismissNeedsYou).toHaveBeenCalledWith('c1')
+  })
+
+  test('failed alone still offers Dismiss', () => {
+    const onDismissNeedsYou = vi.fn()
+    face({ ...full, agent_failed: 'Crashed' }, { agent: true, agentRole: 'doing', onDismissNeedsYou })
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(onDismissNeedsYou).toHaveBeenCalledWith('c1')
+  })
+
+  test('a review ask wears Eye, a question Hand', () => {
+    const a = face({ ...full, agent_needs_you: 'Check the tone?', agent_needs_you_kind: 'review' }, { agent: true, agentRole: 'done' })
+    expect(screen.getByText('Check the tone?').parentElement.querySelector('[data-icon]').dataset.icon).toBe('Eye')
+    a.unmount()
+    face({ ...full, agent_needs_you: 'Which API?', agent_needs_you_kind: 'question' }, { agent: true, agentRole: 'doing' })
+    expect(screen.getByText('Which API?').parentElement.querySelector('[data-icon]').dataset.icon).toBe('Hand')
+  })
+
+  test('live: the note runs the agent wave; not live: plain', () => {
+    const a = face({ ...full, agent_note: 'Editing Hero.jsx' }, { agent: true, agentRole: 'doing', agentLive: true })
+    expect(a.container.querySelector('.agent-wave')).not.toBeNull()
+    expect(screen.getByText('Editing Hero.jsx')).toBeInTheDocument()
+    a.unmount()
+    const b = face({ ...full, agent_note: 'Editing Hero.jsx' }, { agent: true, agentRole: 'doing', agentLive: false })
+    expect(b.container.querySelector('.agent-wave')).toBeNull()
+    expect(screen.getByText('Editing Hero.jsx').className).toContain('text-[var(--text-secondary)]')
+  })
+
+  test('chips: estimate, tests, Blocked, steps; the receipt', () => {
+    face({
+      ...full, agent_estimate_min: 10, agent_tests: { passed: 12, failed: 0 }, agent_blocked: 'Waits on checkout',
+      agent_files: [{ path: 'a.js', added: 80, removed: 10 }, { path: 'b.js', added: 6, removed: 2 }],
+      agent_links: { pr: { number: 42 }, commit: { sha: 'a1b2c3d4e5f6' } },
+    }, { agent: true, agentRole: 'todo' })
+    expect(screen.getByText('~10 min')).toBeInTheDocument()
+    expect(screen.getByText('12/12')).toBeInTheDocument()
+    expect(screen.getByText('Blocked')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Checklist 1 of 2' })).toBeInTheDocument()
+    expect(screen.getByText('2 files')).toBeInTheDocument()
+    expect(screen.getByText('+86')).toBeInTheDocument()
+    expect(screen.getByText('−12')).toBeInTheDocument()
+    expect(screen.getByText('#42')).toBeInTheDocument()
+    expect(screen.getByText('a1b2c3d')).toBeInTheDocument()
+  })
+
+  test('live clock reads mm:ss from the now it is given', () => {
+    const since = new Date(T0 - (12 * 60 + 4) * 1000).toISOString()
+    face({ ...full, agent_doing_since: since }, { agent: true, agentRole: 'doing', agentLive: true, now: T0 })
+    expect(screen.getByText('12:04')).toBeInTheDocument()
+  })
+
+  test('a done card with files and no tests says No tests', () => {
+    face({ ...full, agent_files: [{ path: 'a.js', added: 1, removed: 1 }] }, { agent: true, agentRole: 'done' })
+    expect(screen.getByText('No tests')).toBeInTheDocument()
   })
 })

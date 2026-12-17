@@ -1,7 +1,12 @@
 import { useState } from 'react'
 
-import { CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, FileText, Flag, Hand, X } from '@phosphor-icons/react'
+import {
+  CalendarDot, CalendarX, CheckCircle, CheckSquare, Circle, Clock, Eye, FileText, Files, Flag, GitCommit,
+  GitPullRequest, Hand, MinusCircle, Prohibit, Timer, X, XCircle,
+} from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
+import { KIND_ICON, isPathLabel, receipt as agentReceipt, ringFor, testsChip, timeChip } from './agentCard'
+import LetterWave from '../ui/LetterWave'
 import { LABEL_OUTLINE } from '../../utils/formatting'
 import { formatDueDateLabel, dueDateOutlineClass, dueDateStatus, parseDueDate } from '../../utils/dateUtils'
 import Avatar from '../ui/Avatar'
@@ -37,6 +42,9 @@ const MARK_CLASSES = {
 // composer-mark ring in honey, no opacity change. It outranks every other
 // mark, the working one included: the flag is what calls the person.
 const NEEDS_YOU_CLASSES = 'outline-2 outline-[var(--text-warning)] -outline-offset-2'
+// An agent card that failed (States S4, owner's pick): the same ring in red.
+// It outranks the honey one; the question line still shows under it.
+const FAILED_CLASSES = 'outline-2 outline-[var(--text-danger)] -outline-offset-2'
 
 // What a screen reader hears for a picked card and for each mark, which the
 // face shows only as a fill or an outline (audit A23, owner 2026-12-13).
@@ -55,12 +63,17 @@ export default function CardVisual({
   iconOverride,
   ghost,
   mark,
-  // Agent sessions. `agentDoing`: the card sits in a session board's `doing`
-  // column and the session is still working — it wears the `working` mark and
-  // shows the agent's now-doing note (`agent_note`), which otherwise stays
-  // hidden. `onDismissNeedsYou(cardId)` clears the flag. Both arrive as props
-  // because this file must stay store-free.
-  agentDoing = false,
+  // Agent sessions (the B2 face, AgentCardsSandbox's owner pick). `agent`:
+  // the card is on a session board. `agentRole`: its column's role ('todo' /
+  // 'doing' / 'done', or null). `agentLive`: the session is working on this
+  // very card now — the note runs the letter wave and the clock reads mm:ss.
+  // `now` (ms) is the time the clock reads, ticked by the caller while live.
+  // `onDismissNeedsYou(cardId)` clears the flag. All arrive as props because
+  // this file must stay store-free. With `agent` false none of it applies.
+  agent = false,
+  agentRole = null,
+  agentLive = false,
+  now,
   onDismissNeedsYou,
   labels,
   profile,
@@ -104,18 +117,29 @@ export default function CardVisual({
   const assignees = (card.assignees && card.assignees.length)
     ? card.assignees
     : (card.assignee_name ? [card.assignee_name] : [])
-  const displayIcon = iconOverride || icon
+  const displayIcon = iconOverride || (agent && KIND_ICON[card.agent_kind]) || icon
+  const agentDoing = agent && agentRole === 'doing'
   const agentNote = (agentDoing && card.agent_note) || null
+  // Done: the outcome takes the description's place, in primary text.
+  const agentOutcome = (agent && agentRole === 'done' && card.agent_outcome) || null
   const needsYou = card.agent_needs_you || null
-  // One ring at a time: the flag, else the composer's own mark, else the
-  // agent working mark. It sits on the root, so it wraps the footnotes too.
-  const ringMark = needsYou ? null : (mark || (agentDoing ? 'working' : null))
+  const failed = agent && ringFor(card) === 'failed'
+  // One ring at a time: failed, else the flag, else the composer's own mark.
+  // It sits on the root, so it wraps the footnotes too.
+  const ringClasses = failed ? FAILED_CLASSES : needsYou ? NEEDS_YOU_CLASSES : mark ? (MARK_CLASSES[mark] ?? '') : null
+  const dismissable = needsYou || failed
   const spoken = [
     isSelected && 'selected',
     mark && MARK_SPOKEN[mark],
-    !mark && agentDoing && 'agent is working on it',
+    !mark && agentLive && 'agent is working on it',
+    failed && 'failed',
     needsYou && 'needs you',
   ].filter(Boolean)
+  // B2's chips, time and tests first; null when the agent has said nothing.
+  const time = agent ? timeChip(card, agentRole, agentLive, now ?? Date.now()) : null
+  const tests = agent ? testsChip(card, agentRole) : null
+  const blocked = (agent && card.agent_blocked) || null
+  const work = agent ? agentReceipt(card) : null
   const [checklistOpen, setChecklistOpen] = useState(false)
 
   const checkedCount = checklist?.filter((item) => item.done).length || 0
@@ -130,10 +154,14 @@ export default function CardVisual({
     )
     onToggleChecklistItem(updated)
   }
-  const hasDescription = description && description.trim().length > 0
-  const hasAssignee = assignees.length > 0
-
   const dueDateObj = dueDate ? parseDueDate(dueDate) : null
+  // The doing card's line is the agent's note, in place of the description.
+  const hasDescription = !agentNote && description && description.trim().length > 0
+  // Agent cards carry no assignee circle (owner's pick, idea 2).
+  const hasAssignee = !agent && assignees.length > 0
+  // On an agent card the chip row is the agent's own: no priority or date.
+  const showHigh = !agent && priority === 'high' && !completed
+  const showDue = !agent && (dueDateObj || dueDateLabel)
 
   const fontStyle = font === 'jetbrains-mono'
     ? { fontFamily: 'var(--font-mono)' }
@@ -160,7 +188,7 @@ export default function CardVisual({
         isSelected
           ? 'bg-[var(--color-mauve-cream)] border-[var(--ink)]'
           : unselectedClasses
-      }${ghost ? ' border-dashed' : ''}${needsYou ? ` ${NEEDS_YOU_CLASSES}` : ringMark ? ` ${MARK_CLASSES[ringMark] ?? ''}` : ''}`}
+      }${ghost ? ' border-dashed' : ''}${ringClasses != null ? ` ${ringClasses}` : ''}`}
     >
       {interactive && (
         <button
@@ -183,7 +211,7 @@ export default function CardVisual({
         className={ghost ? 'flex flex-col gap-3 w-full opacity-50' : 'contents'}
       >
       {/* Top row: icon + title + check */}
-      <div className={`flex items-center gap-2.5${needsYou ? ' pr-6' : ''}`}>
+      <div className={`flex items-center gap-2.5${dismissable ? ' pr-6' : ''}`}>
         {/* Icon — toggleable between "boxed" (40×40 raised container) and
             "plain" (bare 20×20 icon). Click toggles iconStyle in settingsStore.
             stopPropagation so card-open click handler doesn't fire. A real
@@ -245,7 +273,7 @@ export default function CardVisual({
           <div className="flex flex-wrap items-center gap-1.5 text-caption text-[var(--text-secondary)] min-w-0">
             {labels?.length > 0 && labels.map((label) => {
               const onLabelClick = (e) => { e.stopPropagation(); toggleLabelStyle() }
-              if (labelStyle === 'dot') {
+              if (labelStyle === 'dot' && !agent) {
                 return (
                   <Tooltip key={`${label.text}-${label.color}`} content={label.text}>
                     <button
@@ -257,15 +285,17 @@ export default function CardVisual({
                   </Tooltip>
                 )
               }
-              if (labelStyle === 'alt') {
+              if (labelStyle === 'alt' || agent) {
                 const colorClasses = LABEL_OUTLINE[label.color] || LABEL_OUTLINE.gray
+                // A path label (src/pricing, Hero.jsx) keeps its own case.
+                const caseClass = agent && isPathLabel(label.text) ? '' : ' capitalize'
                 return (
                   <button
                     type="button"
                     key={`${label.text}-${label.color}`}
                     aria-label={`Label ${label.text}, switch label style`}
                     onClick={onLabelClick}
-                    className={`${ABOVE} cursor-pointer text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md capitalize ${colorClasses}`}
+                    className={`${ABOVE} cursor-pointer text-caption font-medium py-px px-1.5 border-[0.5px] rounded-md${caseClass} ${colorClasses}`}
                   >
                     {label.text}
                   </button>
@@ -287,26 +317,57 @@ export default function CardVisual({
         </div>
       </div>
 
-      {/* Description */}
-      {hasDescription && (
+      {/* Description — or, on a Done agent card, the outcome in its place */}
+      {agentOutcome ? (
+        <p className="line-clamp-2 text-footnote text-[var(--text-primary)] break-words">
+          {agentOutcome}
+        </p>
+      ) : hasDescription && (
         <p className="line-clamp-2 text-footnote text-[var(--text-secondary)] break-words">
           {description}
         </p>
       )}
 
       {/* Bottom metadata row */}
-      {((priority === 'high' && !completed) || dueDateObj || dueDateLabel || hasChecklist || hasAssignee || watchers.length > 0) && (
+      {(showHigh || showDue || time || tests || blocked || hasChecklist || hasAssignee || watchers.length > 0) && (
         <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
           <div className="flex items-center gap-1">
+            {/* Agent chips (B2): time, tests, Blocked; steps is the checklist
+                chip below. Clock = an estimate, Timer = running or taken. */}
+            {time && (
+              <span className={CARD_CHIP}>
+                {time.icon === 'Clock'
+                  ? <Clock size={16} weight="regular" className="shrink-0" />
+                  : <Timer size={16} weight="regular" className="shrink-0" />}
+                {time.mono ? <span className="font-mono tabular-nums">{time.text}</span> : time.text}
+              </span>
+            )}
+            {tests && (
+              <span className={CARD_CHIP}>
+                {tests.tone === 'fail' && <XCircle size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />}
+                {tests.tone === 'pass' && <CheckCircle size={16} weight="fill" className="shrink-0 text-[var(--accent-lime-text)]" />}
+                {tests.tone === 'none' && <MinusCircle size={16} weight="regular" className="shrink-0" />}
+                {tests.text}
+              </span>
+            )}
+            {blocked && (
+              <Tooltip content={blocked}>
+                <span className={`${ABOVE} ${CARD_CHIP}`}>
+                  <Prohibit size={16} weight="regular" className="shrink-0" />
+                  Blocked
+                  <span className="sr-only">{`: ${blocked}`}</span>
+                </span>
+              </Tooltip>
+            )}
             {/* Only high priority earns a chip; the flag carries its hue, as
                 the card dialog's priority chip does. */}
-            {priority === 'high' && !completed && (
+            {showHigh && (
               <span className={CARD_CHIP}>
                 <Flag size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />
                 High
               </span>
             )}
-            {(dueDateObj || dueDateLabel) && (
+            {showDue && (
               <span className={CARD_CHIP}>
                 {/* The icon carries the overdue / today / later hue; overdue
                     also gets its own glyph (a crossed calendar) and both
@@ -439,33 +500,74 @@ export default function CardVisual({
 
       </div>
 
-      {/* Agent lines sit inside the card root, so the ring and the working
-          mark wrap them too. -mt-1 tightens the 12px gap to 8px under the
-          title row, as the sandbox look does. */}
-      {agentNote && (
+      {/* Agent lines sit inside the card root, so the ring wraps them too.
+          -mt-1 tightens the 12px gap to 8px, as the sandbox look does. Live,
+          the note runs the ink letter wave resting at 75% (screen readers
+          get the plain text); otherwise it is a plain secondary line. */}
+      {agentNote && (agentLive ? (
+        <p className="-mt-1 text-footnote text-[var(--text-primary)] break-words">
+          <span className="sr-only">{agentNote}</span>
+          <LetterWave text={agentNote} tone="agent" />
+        </p>
+      ) : (
         <p className="-mt-1 text-footnote text-[var(--text-secondary)] break-words">{agentNote}</p>
-      )}
-      {needsYou && (
-        <>
+      ))}
+      {needsYou && (() => {
+        // A review ask (finished, wants a look) wears Eye; a question, Hand.
+        const AskIcon = agent && card.agent_needs_you_kind === 'review' ? Eye : Hand
+        return (
           <p className="-mt-1 flex items-start gap-1.5 text-footnote text-[var(--text-warning)] break-words">
-            <Hand size={16} className="mt-px shrink-0" aria-hidden="true" />
+            <AskIcon size={16} className="mt-px shrink-0" aria-hidden="true" />
             <span className="min-w-0">{needsYou}</span>
           </p>
-          {/* Not `ABOVE`: its `relative` would out-rank `absolute` and put this in the flow. */}
-          <span className="absolute right-2 top-2 z-10 flex">
-            <Tooltip content="Dismiss">
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label="Dismiss"
-                onClick={(e) => { e.stopPropagation(); onDismissNeedsYou?.(card.id) }}
-                className="text-[var(--text-secondary)]"
-              >
-                <X size={16} />
-              </Button>
-            </Tooltip>
-          </span>
-        </>
+        )
+      })()}
+      {/* The question's Dismiss, also on a failed card. Not `ABOVE`: its
+          `relative` would out-rank `absolute` and put this in the flow. */}
+      {dismissable && (
+        <span className="absolute right-2 top-2 z-10 flex">
+          <Tooltip content="Dismiss">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Dismiss"
+              onClick={(e) => { e.stopPropagation(); onDismissNeedsYou?.(card.id) }}
+              className="text-[var(--text-secondary)]"
+            >
+              <X size={16} />
+            </Button>
+          </Tooltip>
+        </span>
+      )}
+
+      {/* The work receipt (B2): files, lines added / removed, PR, commit, in
+          mono under a hairline, like the ghost's attribution line. */}
+      {work && (
+        <div className="flex items-center gap-1.5 pt-2.5 border-t border-[var(--border-subtle)] font-mono text-caption tabular-nums text-[var(--text-secondary)]">
+          {work.files > 0 && (
+            <>
+              <Files size={16} className="shrink-0" aria-hidden="true" />
+              <span>{work.files} {work.files === 1 ? 'file' : 'files'}</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[var(--accent-lime-text)]">+{work.added}</span>
+              <span>−{work.removed}</span>
+            </>
+          )}
+          {work.pr != null && (
+            <>
+              {work.files > 0 && <span aria-hidden="true">·</span>}
+              <GitPullRequest size={16} className="shrink-0" aria-hidden="true" />
+              <span>#{work.pr}</span>
+            </>
+          )}
+          {work.commit && (
+            <>
+              {(work.files > 0 || work.pr != null) && <span aria-hidden="true">·</span>}
+              <GitCommit size={16} className="shrink-0" aria-hidden="true" />
+              <span>{work.commit.slice(0, 7)}</span>
+            </>
+          )}
+        </div>
       )}
 
       {/* Ghost attribution — one appended line so nothing overlaps: the mover's
