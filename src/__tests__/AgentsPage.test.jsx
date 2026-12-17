@@ -256,6 +256,27 @@ describe('AgentsPage', () => {
       window.removeEventListener('kolumn:open-card', opened)
     })
 
+    it('the card that needs you carries when it asked', () => {
+      seedPaused()
+      useAgentStore.setState({
+        sessionActivity: {
+          s1: [
+            { id: 'a2', card_id: 'c1', action: 'asked', meta: { text: 'Use Stripe or keep PayPal?' }, created_at: ago(35) },
+            { id: 'a1', card_id: 'c1', action: 'asked', meta: { text: 'Older' }, created_at: ago(45) },
+          ],
+        },
+      })
+      renderPage()
+      expect(screen.getByRole('button', { name: /Fix checkout bug needs you/ }))
+        .toHaveTextContent(`Use Stripe or keep PayPal? · ${format(new Date(NOW - 35 * 60000), 'HH:mm')}`)
+    })
+
+    it('with no asked row loaded, the needs-you line has no time', () => {
+      seedPaused()
+      renderPage()
+      expect(screen.getByRole('button', { name: /Fix checkout bug needs you/ })).toHaveTextContent(/Use Stripe or keep PayPal\?$/)
+    })
+
     it('a failed card outranks one that needs you', () => {
       seedPaused()
       useBoardStore.setState((s) => ({ cards: { ...s.cards, c2: { ...s.cards.c2, agent_failed: 'Build broke' } } }))

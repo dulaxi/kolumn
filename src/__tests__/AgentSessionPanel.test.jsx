@@ -158,6 +158,29 @@ describe('AgentSessionPanel', () => {
     expect(section).not.toHaveTextContent('Not this session')
   })
 
+  test('a needs-you row carries when the card asked or failed, from the loaded activity', async () => {
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({
+      data: [
+        ...ACTIVITY,
+        { id: 'a3', card_id: 'c2', board_id: 'b1', action: 'asked', meta: { kind: 'review', text: 'Check the hero on mobile' }, created_at: at(11, 25) },
+        { id: 'a4', card_id: 'c1', board_id: 'b1', action: 'failed', meta: { reason: 'Build broke on CI' }, created_at: at(11, 40) },
+      ],
+      error: null,
+    }))
+    render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+    const section = screen.getByRole('region', { name: 'Needs you' })
+    await waitFor(() => expect(within(section).getByRole('button', { name: /Sketch the new hero/ })).toHaveTextContent('Check the hero on mobile · 11:25'))
+    expect(within(section).getByRole('button', { name: /Fix checkout bug/ })).toHaveTextContent('Build broke on CI · 11:40')
+  })
+
+  test('with no such row loaded, a needs-you row shows no time', async () => {
+    render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+    const activity = screen.getByRole('region', { name: 'Activity' })
+    await waitFor(() => expect(within(activity).getAllByRole('listitem')).toHaveLength(2))
+    const review = screen.getByRole('button', { name: /Sketch the new hero/ })
+    expect(review).toHaveTextContent(/Check the hero on mobile$/)
+  })
+
   test('a question card wears Hand', () => {
     useBoardStore.setState((s) => ({ cards: { ...s.cards, c2: { ...s.cards.c2, agent_needs_you_kind: 'question' } } }))
     render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)

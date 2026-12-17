@@ -9,7 +9,7 @@ import { useProjectsStore } from '../store/projectsStore'
 import { useNow } from '../hooks/useNow'
 import { useSessionBoardCards } from '../hooks/useSessionBoardCards'
 import { TOOL_LABEL, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
-import { cardsDone, needsYouCards, needsYouGlyph, sessionMinutes, sessionStatusText } from '../components/board/agentSessionFacts'
+import { cardsDone, needsYouCards, needsYouGlyph, needsYouLine, sessionMinutes, sessionStatusText } from '../components/board/agentSessionFacts'
 import { timelineLine } from '../components/board/agentTimelineLines'
 import { LineIcon, LineText } from '../components/board/AgentTimeline'
 import ChatRow from '../components/chat/ChatRow'
@@ -120,7 +120,7 @@ function SessionDetails({ session, now }) {
               onClick={() => openCard(flagged)}
               icon={<glyph.Icon size={16} className={glyph.className} />}
               title={`${flagged.title} ${flagged.agent_failed ? 'failed' : 'needs you'}`}
-              description={flagged.agent_failed || flagged.agent_needs_you}
+              description={needsYouLine(flagged, activity, now)}
               trailing={<CaretRight size={16} />}
             />
           )}

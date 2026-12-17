@@ -45,6 +45,22 @@ export function needsYouCards(cards) {
     .sort((a, b) => (!!b.agent_failed - !!a.agent_failed) || updatedAt(b) - updatedAt(a))
 }
 
+// When a card that needs you asked (or, failed, reported the failure), as
+// HH:mm: its newest `asked` / `failed` row among the activity already loaded.
+// Null when none is loaded or its time isn't a date.
+export function needsYouAt(card, rows, now) {
+  const action = card.agent_failed ? 'failed' : 'asked'
+  let newest = null
+  for (const r of rows || []) {
+    if (r.card_id === card.id && r.action === action && (!newest || r.created_at > newest.created_at)) newest = r
+  }
+  return newest ? formatWhen(newest.created_at, now, 'HH:mm') : null
+}
+
+// A needs-you row's second line: what it asked or why it failed, then when.
+export const needsYouLine = (card, rows, now) => [card.agent_failed || card.agent_needs_you, needsYouAt(card, rows, now)]
+  .filter(Boolean).join(' · ')
+
 // The glyph for a card that needs you: a failure (red), a check (eye) or a
 // question (hand), both honey.
 export function needsYouGlyph(card) {

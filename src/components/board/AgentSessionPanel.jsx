@@ -11,7 +11,7 @@ import SectionTitle from '../projects/SectionTitle'
 import AgentTimeline from './AgentTimeline'
 import { receipt } from './agentCard'
 import {
-  cardsDone, formatWhen, needsYouCards, needsYouGlyph, sessionMinutes, sessionStatusText,
+  cardsDone, formatWhen, needsYouCards, needsYouGlyph, needsYouLine, sessionMinutes, sessionStatusText,
 } from './agentSessionFacts'
 import { PANEL_HEADER, PANEL_SHELL, PANEL_TITLE } from './boardPanelStyles'
 import { useBoardStore } from '../../store/boardStore'
@@ -167,7 +167,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
                     onClick={() => openCard(c.id)}
                     icon={<Icon size={16} className={className} />}
                     title={c.title}
-                    description={c.agent_failed || c.agent_needs_you}
+                    description={needsYouLine(c, activity, now)}
                     trailing={<CaretRight size={16} />}
                   />
                 )
