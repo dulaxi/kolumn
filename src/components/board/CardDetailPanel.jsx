@@ -38,7 +38,7 @@ import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonS
 import Presence from '../ui/presence'
 import ListRow from '../ui/ListRow'
 import AgentTimeline from './AgentTimeline'
-import { agentSeconds, receipt } from './agentCard'
+import { KIND_ICON, agentSeconds, isPathLabel, receipt } from './agentCard'
 import { useAgentStore } from '../../store/agentStore'
 import { TOOL_LABEL } from '../../store/agentSessions'
 import { useNow } from '../../hooks/useNow'
@@ -358,6 +358,10 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
 
   if (!card) return null
 
+  // The board card's rule (CardVisual): on a session board the kind's icon
+  // wins over the card's own.
+  const titleIcon = (onSessionBoard && KIND_ICON[card.agent_kind]) || card.icon
+
   const handleSave = () => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
     isDirtyRef.current = false
@@ -527,8 +531,8 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               aria-label="Change icon"
               className={ICON_BTN}
             >
-              {card.icon
-                ? <DynamicIcon name={card.icon} className="w-[22px] h-[22px] text-[var(--text-primary)]" />
+              {titleIcon
+                ? <DynamicIcon name={titleIcon} className="w-[22px] h-[22px] text-[var(--text-primary)]" />
                 : <FileText className="text-[var(--text-secondary)]" />}
             </button>
             {openMenu === 'icon' && (
@@ -565,7 +569,9 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         {/* Properties — every card attribute in one row of 28px chips. */}
         <div className="shrink-0 flex flex-wrap items-center gap-1 mt-3">
           {labels.map((l) => (
-            <span key={l.id} className={`group/label ${CHIP} cursor-default`}>
+            // On a session board a label reads as on the card: capitalised,
+            // a path (src/pricing) as written.
+            <span key={l.id} className={`group/label ${CHIP} cursor-default${onSessionBoard && !isPathLabel(l.text) ? ' capitalize' : ''}`}>
               <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--ink-soft)]'}`} />
               {l.text}
               <button

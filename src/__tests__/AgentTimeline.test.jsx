@@ -8,7 +8,7 @@ vi.mock('../utils/logger', () => ({ logError: vi.fn(), logInfo: vi.fn() }))
 vi.mock('../utils/toast', () => ({
   showToast: { error: vi.fn(), warn: vi.fn(), success: vi.fn(), info: vi.fn(), delete: vi.fn(), restore: vi.fn() },
 }))
-vi.mock('../components/board/DynamicIcon', () => ({ default: () => null }))
+vi.mock('../components/board/DynamicIcon', () => ({ default: ({ name }) => <span data-icon={name} /> }))
 vi.mock('../components/board/IconPicker', () => ({ default: () => null }))
 
 import { render, screen, fireEvent, cleanup, within, waitFor, act } from '@testing-library/react'
@@ -193,6 +193,49 @@ describe('CardDetailPanel on a session board (DV2)', () => {
   test('no Status section when the card is neither failed nor blocked', () => {
     render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
     expect(screen.queryByRole('region', { name: 'Status' })).toBeNull()
+  })
+
+  test('the title icon is the kind icon, as on the board card', () => {
+    useBoardStore.setState((s) => ({ cards: { c1: { ...s.cards.c1, agent_kind: 'code', icon: 'Lightning' } } }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const button = screen.getByRole('button', { name: 'Change icon' })
+    expect(button.querySelector('[data-icon]').dataset.icon).toBe('Code')
+  })
+
+  test('a kind with no icon, or an ordinary board, keeps the card\'s own icon', () => {
+    useBoardStore.setState((s) => ({ cards: { c1: { ...s.cards.c1, agent_kind: 'unknown', icon: 'Lightning' } } }))
+    const a = render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Change icon' }).querySelector('[data-icon]').dataset.icon).toBe('Lightning')
+    a.unmount()
+    useBoardStore.setState((s) => ({
+      boards: { b1: { ...s.boards.b1, agent_session_id: null } },
+      cards: { c1: { ...s.cards.c1, agent_kind: 'code' } },
+    }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Change icon' }).querySelector('[data-icon]').dataset.icon).toBe('Lightning')
+  })
+
+  test('labels read as on the board card: capitalised, a path as written', () => {
+    useBoardStore.setState({
+      labels: { l1: { id: 'l1', board_id: 'b1', text: 'frontend', color: 'blue' }, l2: { id: 'l2', board_id: 'b1', text: 'src/pricing', color: 'gray' } },
+      cardLabels: { c1: new Set(['l1', 'l2']) },
+    })
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const chip = (text) => screen.getByRole('button', { name: `Remove label ${text}` }).parentElement
+    expect(chip('frontend').className.split(/\s+/)).toContain('capitalize')
+    expect(chip('src/pricing').className.split(/\s+/)).not.toContain('capitalize')
+    expect(chip('src/pricing')).toHaveTextContent('src/pricing')
+  })
+
+  test('on an ordinary board the dialog\'s labels keep their case', () => {
+    useBoardStore.setState((s) => ({
+      boards: { b1: { ...s.boards.b1, agent_session_id: null } },
+      labels: { l1: { id: 'l1', board_id: 'b1', text: 'frontend', color: 'blue' } },
+      cardLabels: { c1: new Set(['l1']) },
+    }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const chip = screen.getByRole('button', { name: 'Remove label frontend' }).parentElement
+    expect(chip.className.split(/\s+/)).not.toContain('capitalize')
   })
 
   test('a card on an ordinary board keeps the usual body', () => {
