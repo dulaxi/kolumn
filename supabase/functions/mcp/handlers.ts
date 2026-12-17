@@ -50,7 +50,7 @@ type Board = { id: string; name: string; owner_id: string; agent_session_id: str
 const SESSION_FIELDS = "id, user_id, tool, title, status, waiting_for, needs_you_count"
 const BOARD_FIELDS = "id, name, owner_id, agent_session_id, archived_at"
 const CARD_FIELDS =
-  "id, board_id, column_id, position, title, description, completed, agent_note, agent_needs_you, checklist, archived, icon"
+  "id, board_id, column_id, position, title, description, completed, agent_note, agent_needs_you, checklist, archived, icon, agent_kind, agent_estimate_min, agent_tests, agent_files, agent_links, agent_outcome, agent_blocked, agent_failed, agent_needs_you_kind, agent_work_seconds, agent_doing_since"
 
 // An error the agent should read. Anything else becomes the protocol's generic
 // "Something went wrong" (and is logged).

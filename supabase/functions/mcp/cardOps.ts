@@ -2,7 +2,29 @@
 // card_activity rows it logs), what a session row becomes when touched or
 // given a status, and how a card reads back to the agent.
 
-import { type ChecklistItem, LIMITS, type Role, type SetStatusArgs, type UpdateCardArgs } from "./validate.ts"
+import {
+  type ChecklistItem,
+  type FileChange,
+  type Kind,
+  type Links,
+  LIMITS,
+  type Role,
+  type SetStatusArgs,
+  type Tests,
+  type UpdateCardArgs,
+} from "./validate.ts"
+
+// Phosphor icon name per card kind (the agent card's icon box).
+export const KIND_ICON: Record<Kind, string> = {
+  code: "Code",
+  bug: "Bug",
+  design: "PaintBrush",
+  tests: "TestTube",
+  docs: "FileText",
+  research: "MagnifyingGlass",
+  config: "Wrench",
+  deploy: "RocketLaunch",
+}
 
 export type ColumnRow = { id: string; title: string; agent_role: string | null }
 export type StoredItem = { id?: string; text: string; done: boolean }
@@ -15,6 +37,18 @@ export type CardRow = {
   agent_note: string | null
   agent_needs_you: string | null
   checklist: StoredItem[] | null
+  agent_kind?: Kind | null
+  agent_estimate_min?: number | null
+  agent_tests?: Tests | null
+  agent_files?: FileChange[] | null
+  agent_links?: Links | null
+  agent_outcome?: string | null
+  agent_blocked?: string | null
+  agent_failed?: string | null
+  agent_needs_you_kind?: "question" | "review" | null
+  // Owned by a DB trigger; read only, to spot the first move into doing.
+  agent_work_seconds?: number | null
+  agent_doing_since?: string | null
 }
 export type Activity = { action: string; detail: string | null; meta?: Record<string, unknown> }
 export type CardUpdate = { error: string } | { patch: Record<string, unknown>; activity: Activity[] }
@@ -100,6 +134,54 @@ export function planCardUpdate(
   }
 
   if (args.needs_you !== undefined) patch.agent_needs_you = args.needs_you
+  if (args.needs_you_kind !== undefined) patch.agent_needs_you_kind = args.needs_you_kind
+  if (args.needs_you) {
+    activity.push({
+      action: "asked",
+      detail: args.needs_you,
+      meta: { text: args.needs_you, kind: args.needs_you_kind ?? card.agent_needs_you_kind ?? "question" },
+    })
+  }
+
+  if (args.kind !== undefined) {
+    patch.agent_kind = args.kind
+    patch.icon = KIND_ICON[args.kind]
+  }
+  if (args.estimate_min !== undefined) patch.agent_estimate_min = args.estimate_min
+  if (args.tests !== undefined) {
+    patch.agent_tests = args.tests
+    if (args.tests) activity.push({ action: "tests", detail: null, meta: { ...args.tests } })
+  }
+  if (args.files !== undefined) {
+    patch.agent_files = args.files
+    const known = new Set((card.agent_files ?? []).map((f) => f.path))
+    const fresh = (args.files ?? []).filter((f) => !known.has(f.path))
+    if (fresh.length) {
+      activity.push({
+        action: "files",
+        detail: fresh.map((f) => f.path).join(", "),
+        meta: {
+          new_paths: fresh.map((f) => f.path),
+          added: fresh.reduce((n, f) => n + f.added, 0),
+          removed: fresh.reduce((n, f) => n + f.removed, 0),
+        },
+      })
+    }
+  }
+  if (args.links !== undefined) patch.agent_links = args.links
+  if (args.blocked !== undefined) patch.agent_blocked = args.blocked
+  if (args.outcome !== undefined) {
+    patch.agent_outcome = args.outcome
+    if (args.outcome) activity.push({ action: "outcome", detail: args.outcome, meta: { text: args.outcome } })
+  }
+  // A failure is cleared by moving the card back into doing, unless the same
+  // call reports a new one.
+  if (args.failed !== undefined) {
+    patch.agent_failed = args.failed
+    if (args.failed) activity.push({ action: "failed", detail: args.failed, meta: { reason: args.failed } })
+  } else if (moved && role === "doing" && card.agent_failed) {
+    patch.agent_failed = null
+  }
 
   // Checklist: a replacement first, then appended items.
   if (args.checklist !== undefined || args.add_checklist !== undefined) {
@@ -118,6 +200,13 @@ export function planCardUpdate(
     patch.checklist = items
   }
 
+  // The first time the card reaches doing (the DB trigger has not yet counted
+  // any work or opened a stretch).
+  if (moved && role === "doing" && card.agent_work_seconds === 0 && card.agent_doing_since == null) {
+    const steps = (patch.checklist as StoredItem[] | undefined) ?? card.checklist ?? []
+    activity.push({ action: "started", detail: null, meta: { steps: steps.length } })
+  }
+
   if (args.title !== undefined && args.title !== card.title) {
     patch.title = args.title
     activity.push({ action: "renamed", detail: `${card.title} → ${args.title}` })
@@ -131,7 +220,7 @@ export function planCardUpdate(
 }
 
 // How a card reads back to the agent.
-export function cardView(card: CardRow & { title: string }, columns: ColumnRow[]) {
+export function cardView(card: CardRow & { title: string }, columns: ColumnRow[], labels: string[] = []) {
   return {
     id: card.id,
     title: card.title,
@@ -139,6 +228,16 @@ export function cardView(card: CardRow & { title: string }, columns: ColumnRow[]
     note: card.agent_note ?? null,
     needs_you: card.agent_needs_you ?? null,
     checklist: (card.checklist ?? []).map((i) => ({ text: i.text, done: i.done === true })),
+    kind: card.agent_kind ?? null,
+    estimate_min: card.agent_estimate_min ?? null,
+    tests: card.agent_tests ?? null,
+    files: card.agent_files ?? null,
+    links: card.agent_links ?? null,
+    outcome: card.agent_outcome ?? null,
+    blocked: card.agent_blocked ?? null,
+    failed: card.agent_failed ?? null,
+    needs_you_kind: card.agent_needs_you_kind ?? "question",
+    labels,
   }
 }
 
@@ -152,6 +251,7 @@ export function touchPatch(
   now: string,
   opts: { read?: boolean } = {},
 ): Record<string, unknown> {
+  // paused and error stay as they are: only done/stopped are revived.
   return !opts.read && (session.status === "done" || session.status === "stopped")
     ? { updated_at: now, status: "working", ended_at: null }
     : { updated_at: now }
@@ -160,9 +260,23 @@ export function touchPatch(
 // "waiting" is not stored: it is a session question (waiting_for) on a
 // working session.
 export function statusPatch(args: Omit<SetStatusArgs, "session_id">, now: string): Record<string, unknown> {
+  if (args.status === "paused" || args.status === "error") {
+    const patch: Record<string, unknown> = args.status === "paused"
+      ? { status: "paused", resumes_at: args.resumes_at ?? null, status_reason: args.reason ?? null, updated_at: now }
+      : { status: "error", status_reason: args.reason, resumes_at: null, updated_at: now }
+    if (args.now_doing !== undefined) patch.now_doing = args.now_doing
+    return patch
+  }
   const patch: Record<string, unknown> = args.status === "done"
-    ? { status: "done", waiting_for: null, ended_at: now, updated_at: now }
-    : { status: "working", waiting_for: args.status === "waiting" ? args.question : null, ended_at: null, updated_at: now }
+    ? { status: "done", waiting_for: null, ended_at: now, updated_at: now, resumes_at: null, status_reason: null }
+    : {
+      status: "working",
+      waiting_for: args.status === "waiting" ? args.question : null,
+      ended_at: null,
+      updated_at: now,
+      resumes_at: null,
+      status_reason: null,
+    }
   if (args.now_doing !== undefined) patch.now_doing = args.now_doing
   return patch
 }

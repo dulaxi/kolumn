@@ -1,5 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts"
-import { cardView, KIND_ICON, isWaiting, planCardUpdate, statusPatch, toolLabel, touchPatch } from "./cardOps.ts"
+import type { FileChange } from "./validate.ts"
+import { type CardRow, cardView, KIND_ICON, isWaiting, planCardUpdate, statusPatch, toolLabel, touchPatch } from "./cardOps.ts"
 
 // The Done column was renamed to "Shipped" in Kolumn; the role still finds it.
 const COLUMNS = [
@@ -8,7 +9,7 @@ const COLUMNS = [
   { id: "col-done", title: "Shipped", agent_role: "done" },
 ]
 
-const card = (over: Record<string, unknown> = {}) => ({
+const card = (over: Partial<CardRow> & Record<string, unknown> = {}): CardRow & { title: string; board_id: string } => ({
   id: "c1",
   board_id: "b1",
   column_id: "col-doing",
@@ -20,7 +21,7 @@ const card = (over: Record<string, unknown> = {}) => ({
   checklist: [{ id: "k1", text: "a", done: false }],
   agent_files: null,
   agent_failed: null,
-  agent_needs_you_kind: "question",
+  agent_needs_you_kind: "question" as const,
   agent_work_seconds: 5,
   agent_doing_since: null,
   ...over,
@@ -214,6 +215,8 @@ Deno.test("statusPatch: working clears the question", () => {
     waiting_for: null,
     ended_at: null,
     updated_at: NOW,
+    resumes_at: null,
+    status_reason: null,
     now_doing: "Editing",
   })
 })
@@ -224,6 +227,8 @@ Deno.test("statusPatch: waiting stores the question, status stays working", () =
     waiting_for: "Stripe or PayPal?",
     ended_at: null,
     updated_at: NOW,
+    resumes_at: null,
+    status_reason: null,
   })
 })
 
@@ -233,6 +238,8 @@ Deno.test("statusPatch: done clears the question and sets ended_at", () => {
     waiting_for: null,
     ended_at: NOW,
     updated_at: NOW,
+    resumes_at: null,
+    status_reason: null,
   })
 })
 
@@ -252,7 +259,7 @@ Deno.test("toolLabel names the actor in card activity", () => {
 
 // ---------------------------------------------------------------- agent card fields
 
-const plan = (c: ReturnType<typeof card>, args: Parameters<typeof planCardUpdate>[2]) => {
+const plan = (c: CardRow, args: Parameters<typeof planCardUpdate>[2]) => {
   const r = planCardUpdate(c, COLUMNS, args)
   if ("error" in r) throw new Error(r.error)
   return r
@@ -266,7 +273,7 @@ Deno.test("kind sets agent_kind and the kind's icon", () => {
 Deno.test("files: a second call logs only the new paths", () => {
   const first = plan(card(), { files: [{ path: "src/a.ts", added: 3, removed: 1 }] })
   assertEquals(first.activity[0].action, "files")
-  const stored = first.patch.agent_files as { path: string }[]
+  const stored = first.patch.agent_files as FileChange[]
   const second = plan(card({ agent_files: stored }), {
     files: [{ path: "src/a.ts", added: 4, removed: 1 }, { path: "src/b.ts", added: 10, removed: 2 }],
   })
@@ -315,26 +322,22 @@ Deno.test("tests, failed, outcome and the plain fields are patched and logged", 
     agent_estimate_min: 20,
     agent_links: { pr: { number: 4 } },
   })
-  assertEquals(r.activity.map((a) => a.action), ["tests", "failed", "outcome"])
+  assertEquals(r.activity.map((a) => a.action), ["tests", "outcome", "failed"])
   assertEquals(plan(card(), { tests: null, outcome: null }).patch, { agent_tests: null, agent_outcome: null })
 })
 
 Deno.test("statusPatch: paused and error", () => {
   assertEquals(statusPatch({ status: "paused" }, NOW), {
     status: "paused",
-    waiting_for: null,
     resumes_at: null,
     status_reason: null,
-    ended_at: null,
     updated_at: NOW,
   })
   assertEquals(statusPatch({ status: "paused", resumes_at: "2026-12-16T00:00:00.000Z", reason: "Limit" }, NOW).resumes_at, "2026-12-16T00:00:00.000Z")
   assertEquals(statusPatch({ status: "error", reason: "Crashed" }, NOW), {
     status: "error",
-    waiting_for: null,
     status_reason: "Crashed",
     resumes_at: null,
-    ended_at: null,
     updated_at: NOW,
   })
   assertEquals(statusPatch({ status: "working" }, NOW).resumes_at, null)
