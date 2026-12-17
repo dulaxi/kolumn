@@ -16,6 +16,7 @@ declare
   v_pdoing uuid := gen_random_uuid();
   v_card uuid := gen_random_uuid();
   v_pcard uuid := gen_random_uuid();
+  v_icard uuid := gen_random_uuid();
   r record;
   v_n int;
 begin
@@ -75,6 +76,20 @@ begin
   select * into r from public.cards where id = v_pcard;
   assert r.agent_doing_since is null and r.agent_work_seconds = 0,
     'a card leaving doing on a non-session board must not be timed';
+
+  -- 5b. A card created straight into doing is timed from the insert.
+  insert into public.cards (id, board_id, column_id, title) values (v_icard, v_board, v_doing, 'i');
+  select * into r from public.cards where id = v_icard;
+  assert r.agent_doing_since is not null, 'a card inserted into doing must set agent_doing_since';
+  update public.cards set agent_doing_since = now() - interval '60 seconds' where id = v_icard;
+  update public.cards set column_id = v_done where id = v_icard;
+  select * into r from public.cards where id = v_icard;
+  assert r.agent_doing_since is null and r.agent_work_seconds between 59 and 62,
+    format('inserted-in-doing card should bank ~60s, got %s', r.agent_work_seconds);
+  -- ...but not on a non-session board.
+  insert into public.cards (id, board_id, column_id, title) values (gen_random_uuid(), v_plain, v_pdoing, 'pi')
+    returning * into r;
+  assert r.agent_doing_since is null, 'insert into doing on a non-session board must not be timed';
 
   -- 6. failed_count follows agent_failed.
   update public.cards set agent_failed = 'x' where id = v_card;

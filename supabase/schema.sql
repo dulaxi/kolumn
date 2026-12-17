@@ -1795,8 +1795,17 @@ begin
     return new;
   end if;
 
-  select c.agent_role into v_old_role from public.columns c where c.id = old.column_id;
   select c.agent_role into v_new_role from public.columns c where c.id = new.column_id;
+
+  -- A card created straight into doing starts its clock (no old row to read).
+  if tg_op = 'INSERT' then
+    if v_new_role is not distinct from 'doing' then
+      new.agent_doing_since := now();
+    end if;
+    return new;
+  end if;
+
+  select c.agent_role into v_old_role from public.columns c where c.id = old.column_id;
 
   if v_new_role is not distinct from 'doing' and v_old_role is distinct from 'doing' then
     new.agent_doing_since := now();
@@ -1818,6 +1827,11 @@ create or replace trigger agent_card_timing
   before update of column_id on public.cards
   for each row
   when (old.column_id is distinct from new.column_id)
+  execute function public.agent_card_timing();
+
+create or replace trigger agent_card_timing_insert
+  before insert on public.cards
+  for each row
   execute function public.agent_card_timing();
 
 -- ------------------------------------------------------------

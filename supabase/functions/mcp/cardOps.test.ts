@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts"
-import { cardView, isWaiting, planCardUpdate, statusPatch, toolLabel, touchPatch } from "./cardOps.ts"
+import { cardView, KIND_ICON, isWaiting, planCardUpdate, statusPatch, toolLabel, touchPatch } from "./cardOps.ts"
 
 // The Done column was renamed to "Shipped" in Kolumn; the role still finds it.
 const COLUMNS = [
@@ -18,6 +18,11 @@ const card = (over: Record<string, unknown> = {}) => ({
   agent_note: "Editing Hero.jsx",
   agent_needs_you: null,
   checklist: [{ id: "k1", text: "a", done: false }],
+  agent_files: null,
+  agent_failed: null,
+  agent_needs_you_kind: "question",
+  agent_work_seconds: 5,
+  agent_doing_since: null,
   ...over,
 })
 
@@ -88,7 +93,7 @@ Deno.test("note on a card outside doing is not kept", () => {
 Deno.test("needs_you sets the flag and leaves the column alone", () => {
   assertEquals(planCardUpdate(card(), COLUMNS, { needs_you: "Which API?" }), {
     patch: { agent_needs_you: "Which API?" },
-    activity: [],
+    activity: [{ action: "asked", detail: "Which API?", meta: { text: "Which API?", kind: "question" } }],
   })
 })
 
@@ -169,7 +174,18 @@ Deno.test("cardView reports the role, note, flag and a plain checklist", () => {
     note: "Editing Hero.jsx",
     needs_you: "Which API?",
     checklist: [{ text: "a", done: false }],
+    kind: null,
+    estimate_min: null,
+    tests: null,
+    files: null,
+    links: null,
+    outcome: null,
+    blocked: null,
+    failed: null,
+    needs_you_kind: "question",
+    labels: [],
   })
+  assertEquals(cardView(card({ agent_kind: "bug" }), COLUMNS, ["a/b"]).labels, ["a/b"])
   assertEquals(cardView(card({ column_id: "col-mine", checklist: null }), COLUMNS).column, null)
 })
 
@@ -232,4 +248,100 @@ Deno.test("toolLabel names the actor in card activity", () => {
   assertEquals(toolLabel("chatgpt"), "ChatGPT")
   assertEquals(toolLabel("other"), "Agent")
   assertEquals(toolLabel("anything"), "Agent")
+})
+
+// ---------------------------------------------------------------- agent card fields
+
+const plan = (c: ReturnType<typeof card>, args: Parameters<typeof planCardUpdate>[2]) => {
+  const r = planCardUpdate(c, COLUMNS, args)
+  if ("error" in r) throw new Error(r.error)
+  return r
+}
+
+Deno.test("kind sets agent_kind and the kind's icon", () => {
+  assertEquals(plan(card(), { kind: "design" }).patch, { agent_kind: "design", icon: "PaintBrush" })
+  assertEquals(KIND_ICON.deploy, "RocketLaunch")
+})
+
+Deno.test("files: a second call logs only the new paths", () => {
+  const first = plan(card(), { files: [{ path: "src/a.ts", added: 3, removed: 1 }] })
+  assertEquals(first.activity[0].action, "files")
+  const stored = first.patch.agent_files as { path: string }[]
+  const second = plan(card({ agent_files: stored }), {
+    files: [{ path: "src/a.ts", added: 4, removed: 1 }, { path: "src/b.ts", added: 10, removed: 2 }],
+  })
+  assertEquals(second.activity, [
+    { action: "files", detail: "src/b.ts", meta: { new_paths: ["src/b.ts"], added: 10, removed: 2 } },
+  ])
+})
+
+Deno.test("moving into doing clears a failure unless one is given", () => {
+  const failed = card({ column_id: "col-todo", agent_failed: "boom", agent_note: null })
+  assertEquals(plan(failed, { column: "doing" }).patch.agent_failed, null)
+  assertEquals(plan(failed, { column: "doing", failed: "again" }).patch.agent_failed, "again")
+})
+
+Deno.test("needs_you with a kind patches both and logs asked with that kind", () => {
+  const r = plan(card(), { needs_you: "Check the tone", needs_you_kind: "review" })
+  assertEquals(r.patch, { agent_needs_you: "Check the tone", agent_needs_you_kind: "review" })
+  assertEquals(r.activity, [
+    { action: "asked", detail: "Check the tone", meta: { text: "Check the tone", kind: "review" } },
+  ])
+})
+
+Deno.test("started is logged on the first move into doing only", () => {
+  const fresh = card({ column_id: "col-todo", agent_note: null, agent_work_seconds: 0, agent_doing_since: null })
+  const first = plan(fresh, { column: "doing" })
+  assertEquals(first.activity.map((a) => a.action), ["moved", "started"])
+  assertEquals(first.activity[1].meta, { steps: 1 })
+  const again = plan(card({ column_id: "col-todo", agent_note: null, agent_work_seconds: 90 }), { column: "doing" })
+  assertEquals(again.activity.map((a) => a.action), ["moved"])
+})
+
+Deno.test("tests, failed, outcome and the plain fields are patched and logged", () => {
+  const r = plan(card(), {
+    tests: { passed: 3, failed: 1, failing: ["x"] },
+    failed: "boom",
+    outcome: "Shipped it",
+    blocked: "Waiting on keys",
+    estimate_min: 20,
+    links: { pr: { number: 4 } },
+  })
+  assertEquals(r.patch, {
+    agent_tests: { passed: 3, failed: 1, failing: ["x"] },
+    agent_failed: "boom",
+    agent_outcome: "Shipped it",
+    agent_blocked: "Waiting on keys",
+    agent_estimate_min: 20,
+    agent_links: { pr: { number: 4 } },
+  })
+  assertEquals(r.activity.map((a) => a.action), ["tests", "failed", "outcome"])
+  assertEquals(plan(card(), { tests: null, outcome: null }).patch, { agent_tests: null, agent_outcome: null })
+})
+
+Deno.test("statusPatch: paused and error", () => {
+  assertEquals(statusPatch({ status: "paused" }, NOW), {
+    status: "paused",
+    waiting_for: null,
+    resumes_at: null,
+    status_reason: null,
+    ended_at: null,
+    updated_at: NOW,
+  })
+  assertEquals(statusPatch({ status: "paused", resumes_at: "2026-12-16T00:00:00.000Z", reason: "Limit" }, NOW).resumes_at, "2026-12-16T00:00:00.000Z")
+  assertEquals(statusPatch({ status: "error", reason: "Crashed" }, NOW), {
+    status: "error",
+    waiting_for: null,
+    status_reason: "Crashed",
+    resumes_at: null,
+    ended_at: null,
+    updated_at: NOW,
+  })
+  assertEquals(statusPatch({ status: "working" }, NOW).resumes_at, null)
+  assertEquals(statusPatch({ status: "done" }, NOW).status_reason, null)
+})
+
+Deno.test("touchPatch: paused and error are not revived", () => {
+  assertEquals(touchPatch({ status: "paused" }, NOW), { updated_at: NOW })
+  assertEquals(touchPatch({ status: "error" }, NOW), { updated_at: NOW })
 })
