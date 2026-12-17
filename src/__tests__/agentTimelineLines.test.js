@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { timelineLine } from '../components/board/agentTimeline.js'
+import { timelineLine } from '../components/board/agentTimelineLines'
 
 describe('timelineLine', () => {
   test('started names the planned step count', () => {

@@ -37,9 +37,7 @@ import { DIALOG_PANEL } from '../../constants/dialogStyles'
 import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 import Presence from '../ui/presence'
 import ListRow from '../ui/ListRow'
-// With the extension: on a case-insensitive disk './AgentTimeline' finds
-// agentTimeline.js (the pure helpers) first.
-import AgentTimeline from './AgentTimeline.jsx'
+import AgentTimeline from './AgentTimeline'
 import { agentSeconds, receipt } from './agentCard'
 import { useAgentStore } from '../../store/agentStore'
 import { TOOL_LABEL } from '../../store/agentSessions'

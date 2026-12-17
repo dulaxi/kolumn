@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle, Eye, Hand, Kanban, PencilSimple, Play, TestTub
 import Button from '../ui/Button'
 import { INLINE_CODE } from '../ui/CodeBlock'
 import { useAuthStore } from '../../store/authStore'
-import { timelineLine } from './agentTimeline.js'
+import { timelineLine } from './agentTimelineLines'
 
 const ICONS = { ArrowRight, CheckCircle, Eye, Hand, Kanban, PencilSimple, Play, TestTube, X, XCircle }
 

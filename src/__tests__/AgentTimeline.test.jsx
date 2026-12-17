@@ -12,7 +12,7 @@ vi.mock('../components/board/DynamicIcon', () => ({ default: () => null }))
 vi.mock('../components/board/IconPicker', () => ({ default: () => null }))
 
 import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react'
-import AgentTimeline from '../components/board/AgentTimeline.jsx'
+import AgentTimeline from '../components/board/AgentTimeline'
 import CardDetailPanel from '../components/board/CardDetailPanel'
 import { useBoardStore } from '../store/boardStore'
 import { useAuthStore } from '../store/authStore'
