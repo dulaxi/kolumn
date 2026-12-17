@@ -28,6 +28,11 @@ export const _inFlightCards = {
   has(id) { return this._counts.has(id) },
 }
 
+// Card fields only the database writes (the agent_card_timing trigger, on a
+// session board, when a card enters or leaves doing). A drag's own position
+// write changes them, so the reconcile takes them even for in-flight cards.
+export const SERVER_OWNED_CARD_FIELDS = ['agent_doing_since', 'agent_work_seconds']
+
 // Cards and boards removed locally whose delete hasn't settled yet (the
 // 5s undo window, then the DB delete). A realtime UPDATE/INSERT for one of
 // them — another user's edit, a next_task_number bump — must not put it
