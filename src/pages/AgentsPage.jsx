@@ -9,7 +9,7 @@ import { useProjectsStore } from '../store/projectsStore'
 import { useNow } from '../hooks/useNow'
 import { useSessionBoardCards } from '../hooks/useSessionBoardCards'
 import { TOOL_LABEL, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
-import { agentMinutes, cardsDone, needsYouCards, needsYouGlyph, sessionStatusText } from '../components/board/agentSessionFacts'
+import { cardsDone, needsYouCards, needsYouGlyph, sessionMinutes, sessionStatusText } from '../components/board/agentSessionFacts'
 import { timelineLine } from '../components/board/agentTimelineLines'
 import { LineIcon, LineText } from '../components/board/AgentTimeline'
 import ChatRow from '../components/chat/ChatRow'
@@ -85,7 +85,7 @@ function SessionDetails({ session, now }) {
   const counted = loaded && cards.length > 0
   const done = cardsDone(cards, columns)
   const flagged = needsYouCards(cards)[0]
-  const minutes = agentMinutes(cards, now)
+  const minutes = sessionMinutes(session, now)
 
   const last = useMemo(() => {
     const newest = [...activity].sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0))

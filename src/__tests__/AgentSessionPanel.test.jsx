@@ -127,14 +127,21 @@ describe('AgentSessionPanel', () => {
     expect(screen.getByRole('region', { name: 'Status' })).toHaveTextContent('Working')
   })
 
-  test('the facts: tool, started, time across cards, cards done, files', () => {
+  test('the facts: tool, started, time since it started, cards done, files', () => {
     render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
     const facts = screen.getByRole('region', { name: 'Session' })
     expect(facts).toHaveTextContent('ToolClaude Code')
     expect(facts).toHaveTextContent('Started11:58')
-    expect(facts).toHaveTextContent('Time34 min') // 600 + 300 + 1140 s
+    // 11:58 to now (12:00), not the cards' 600 + 300 + 1140 s added up.
+    expect(facts).toHaveTextContent('Time2 min')
     expect(facts).toHaveTextContent('Cards done1/3')
     expect(facts).toHaveTextContent('Files3 · +128 −21')
+  })
+
+  test('a paused session\'s time stops at its last write', () => {
+    seed({ status: 'paused', resumes_at: at(15, 40), updated_at: at(11, 59), needs_you_count: 0 })
+    render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+    expect(screen.getByRole('region', { name: 'Session' })).toHaveTextContent('Time1 min')
   })
 
   test('Needs you lists the failed card (danger XCircle) and the review card (Eye), only this session\'s', () => {

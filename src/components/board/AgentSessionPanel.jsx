@@ -11,7 +11,7 @@ import SectionTitle from '../projects/SectionTitle'
 import AgentTimeline from './AgentTimeline'
 import { receipt } from './agentCard'
 import {
-  agentMinutes, cardsDone, formatWhen, needsYouCards, needsYouGlyph, sessionStatusText,
+  cardsDone, formatWhen, needsYouCards, needsYouGlyph, sessionMinutes, sessionStatusText,
 } from './agentSessionFacts'
 import { PANEL_HEADER, PANEL_SHELL, PANEL_TITLE } from './boardPanelStyles'
 import { useBoardStore } from '../../store/boardStore'
@@ -93,7 +93,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
   const StatusIcon = state === 'paused' ? PauseCircle : state === 'error' ? WarningCircle : null
 
   const started = formatWhen(session.started_at || session.created_at, now, 'HH:mm')
-  const minutes = agentMinutes(cards, now)
+  const minutes = sessionMinutes(session, now)
   const done = cardsDone(cards, columns)
   const work = cards.reduce((acc, c) => {
     const r = receipt(c)

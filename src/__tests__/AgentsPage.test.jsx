@@ -188,7 +188,7 @@ describe('AgentsPage', () => {
       })
       useAgentStore.setState({
         sessions: {
-          s1: session({ id: 's1', title: 'Landing page redesign', status: 'paused', resumes_at: new Date(NOW + 3 * 3600000).toISOString(), status_reason: 'Usage limit', ...over }),
+          s1: session({ id: 's1', title: 'Landing page redesign', status: 'paused', resumes_at: new Date(NOW + 3 * 3600000).toISOString(), status_reason: 'Usage limit', started_at: ago(51), ...over }),
         },
       })
     }
@@ -278,7 +278,9 @@ describe('AgentsPage', () => {
       expect(fetchSessionActivity).toHaveBeenCalledWith('s1')
       const last = screen.getByText((_, el) => el?.textContent === 'Last: edited Hero.jsx' && el.tagName === 'SPAN')
       expect(last.querySelector('code').textContent).toBe('Hero.jsx')
-      expect(screen.getByText(`Sketch the new hero · ${format(new Date(NOW - 10 * 60000), 'HH:mm')} · 34 min so far`)).toBeTruthy()
+      // Since it started (51 min ago) to its last write (1 min ago), not the
+      // cards' 34 min of work added up.
+      expect(screen.getByText(`Sketch the new hero · ${format(new Date(NOW - 10 * 60000), 'HH:mm')} · 50 min so far`)).toBeTruthy()
     })
 
     it('loads the board when its cards are not in the store yet', () => {

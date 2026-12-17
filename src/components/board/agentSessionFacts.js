@@ -1,7 +1,6 @@
 import { format, isSameDay, isValid, parseISO } from 'date-fns'
 import { Eye, Hand, XCircle } from '@phosphor-icons/react'
 import { activityState, STATE_WORD } from '../../store/agentSessions'
-import { agentSeconds } from './agentCard'
 
 // What a session's cards add up to: the facts both the session panel (SV2)
 // and the Agents page's opened row (SV3) show, so the two read alike.
@@ -53,9 +52,21 @@ export function needsYouGlyph(card) {
   return { Icon: card.agent_needs_you_kind === 'review' ? Eye : Hand, className: 'text-[var(--text-warning)]' }
 }
 
-// Minutes the agent has worked across the cards (at least 1 once it has
-// started), 0 before any work.
-export function agentMinutes(cards, now) {
-  const secs = cards.reduce((sum, c) => sum + agentSeconds(c, now), 0)
-  return secs > 0 ? Math.max(1, Math.ceil(secs / 60)) : 0
+// While the session runs its time counts to now; paused, in error or waiting
+// it stopped at its last write (resumes_at is in the future: never an end).
+const COUNTS_TO_NOW = new Set(['working', 'quiet'])
+
+// Minutes since the session started, rounded up (at least 1 once started; 0
+// for an unreadable start): to ended_at when it has ended, else to now while
+// it works, else to its last write. Cards worked side by side aren't counted
+// twice, as adding up their times would.
+export function sessionMinutes(session, now) {
+  const start = Date.parse(session.started_at || session.created_at)
+  if (!Number.isFinite(start)) return 0
+  const ended = Date.parse(session.ended_at)
+  const last = Date.parse(session.updated_at)
+  const end = Number.isFinite(ended) ? ended
+    : COUNTS_TO_NOW.has(activityState(session, now)) || !Number.isFinite(last) ? now
+      : last
+  return Math.max(1, Math.ceil(Math.max(0, end - start) / 60000))
 }
