@@ -6,6 +6,7 @@ import { logError } from '../utils/logger'
 import { showToast } from '../utils/toast'
 import { useAuthStore } from './authStore'
 import { useBoardStore } from './boardStore'
+import { logActivity } from './boardStore/helpers'
 import { sessionState, lastAlive } from './agentSessions'
 import { onStoreEvent } from './storeEvents'
 
@@ -200,9 +201,23 @@ export const useAgentStore = create((set, get) => {
       })
     },
 
-    // "Got it" on a card the agent flagged. boardStore.updateCard does the
-    // optimistic write, rollback and toast.
-    dismissNeedsYou: (cardId) => useBoardStore.getState().updateCard(cardId, { agent_needs_you: null }),
+    // The X on an agent card: clears the question/review flag and the failure
+    // together and leaves a `dismissed` row in the card's activity. The DB
+    // trigger recounts the session's needs_you / failed counts; boardStore
+    // .updateCard does the optimistic write, rollback and toast.
+    dismissNeedsYou: (cardId) => {
+      const card = useBoardStore.getState().cards[cardId]
+      const failed = card?.agent_failed
+      const flagged = card?.agent_needs_you
+      useBoardStore.getState().updateCard(cardId, {
+        agent_needs_you: null,
+        agent_needs_you_kind: 'question',
+        agent_failed: null,
+      })
+      if (!failed && !flagged) return
+      if (failed) logActivity(cardId, 'dismissed', failed, { kind: 'failed' })
+      else logActivity(cardId, 'dismissed', flagged, { kind: card.agent_needs_you_kind === 'review' ? 'review' : 'question' })
+    },
 
     reset: () => set({ sessions: {}, keys: {}, loaded: false }),
   }

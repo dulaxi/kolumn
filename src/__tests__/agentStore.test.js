@@ -12,6 +12,9 @@ vi.mock('../lib/agentKeys', () => ({
   generateAgentKey: vi.fn().mockResolvedValue({ key: 'kol_SECRETKEY', prefix: 'kol_SECRETK', hash: 'hash123' }),
 }))
 
+vi.mock('../store/boardStore/helpers', async (orig) => ({ ...(await orig()), logActivity: vi.fn() }))
+
+import { logActivity } from '../store/boardStore/helpers'
 import { useAgentStore } from '../store/agentStore'
 import { useAuthStore } from '../store/authStore'
 import { useBoardStore } from '../store/boardStore'
@@ -169,11 +172,33 @@ describe('stopStale', () => {
 })
 
 describe('dismissNeedsYou', () => {
-  test('clears agent_needs_you through boardStore.updateCard', async () => {
+  const CLEARED = { agent_needs_you: null, agent_needs_you_kind: 'question', agent_failed: null }
+  const setup = (card) => {
     const updateCard = vi.fn()
-    useBoardStore.setState({ updateCard })
+    useBoardStore.setState({ updateCard, cards: { c1: { id: 'c1', board_id: 'b1', ...card } } })
+    return updateCard
+  }
+
+  test('clears the flag, review kind and failure, and logs the failed text', async () => {
+    const updateCard = setup({ agent_failed: 'build failed' })
     await useAgentStore.getState().dismissNeedsYou('c1')
-    expect(updateCard).toHaveBeenCalledWith('c1', { agent_needs_you: null })
+    expect(updateCard).toHaveBeenCalledWith('c1', CLEARED)
+    expect(logActivity).toHaveBeenCalledWith('c1', 'dismissed', 'build failed', { kind: 'failed' })
+  })
+
+  test('logs a question or a review by its kind', async () => {
+    setup({ agent_needs_you: 'which db?', agent_needs_you_kind: 'question' })
+    await useAgentStore.getState().dismissNeedsYou('c1')
+    expect(logActivity).toHaveBeenLastCalledWith('c1', 'dismissed', 'which db?', { kind: 'question' })
+    setup({ agent_needs_you: 'look at this', agent_needs_you_kind: 'review' })
+    await useAgentStore.getState().dismissNeedsYou('c1')
+    expect(logActivity).toHaveBeenLastCalledWith('c1', 'dismissed', 'look at this', { kind: 'review' })
+  })
+
+  test('logs nothing when the card has nothing to dismiss', async () => {
+    setup({})
+    await useAgentStore.getState().dismissNeedsYou('c1')
+    expect(logActivity).not.toHaveBeenCalled()
   })
 })
 
