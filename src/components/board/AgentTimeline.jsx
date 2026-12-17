@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle, Eye, Hand, Kanban, PencilSimple, Play, TestTub
 
 import Button from '../ui/Button'
 import { INLINE_CODE } from '../ui/CodeBlock'
+import { cn } from '../../utils/cn'
 import { useAuthStore } from '../../store/authStore'
 import { timelineLine } from './agentTimelineLines'
 
@@ -18,7 +19,8 @@ const TONE = {
 
 const MONO_NUM = 'font-mono text-caption tabular-nums'
 
-function LineText({ text, code }) {
+// A line's text with its `code` part as inline code.
+export function LineText({ text, code }) {
   const at = code ? text.indexOf(code) : -1
   if (at < 0) return text
   return (
@@ -28,6 +30,13 @@ function LineText({ text, code }) {
       {text.slice(at + code.length)}
     </>
   )
+}
+
+// A line's 16px icon in its meaning colour; `neutral` colours a line with
+// no tone.
+export function LineIcon({ line, neutral = 'text-[var(--text-secondary)]', className = '' }) {
+  const Icon = ICONS[line.icon]
+  return <Icon size={16} aria-hidden="true" className={cn(TONE[line.tone] || neutral, className)} />
 }
 
 // What an agent did (DV2, owner's pick 2026-12-16): newest first, one line
@@ -53,13 +62,12 @@ export default function AgentTimeline({ rows, showCard = false, loading = false,
       )}
       <ol className="flex flex-col">
         {lines.map((line, i) => {
-          const Icon = ICONS[line.icon]
           const last = i === lines.length - 1
           return (
             <li key={line.id} className="flex gap-3">
               <span className={`w-11 shrink-0 pt-1.5 ${MONO_NUM} leading-5 text-[var(--text-secondary)]`}>{line.at}</span>
               <span className="relative flex w-4 shrink-0 justify-center pt-2">
-                <Icon size={16} aria-hidden="true" className={`relative ${TONE[line.tone] || 'text-[var(--text-secondary)]'}`} />
+                <LineIcon line={line} className="relative" />
                 {!last && <span aria-hidden="true" className="absolute top-7 -bottom-1 w-px bg-[var(--border-default)]" />}
               </span>
               <span className="min-w-0 flex-1 pt-1.5 pb-4 text-body text-[var(--text-primary)] break-words">

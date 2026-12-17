@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { format, isSameDay, isValid, parseISO } from 'date-fns'
 import {
-  CaretRight, CheckSquare, Clock, Eye, Files, GitCommit, GitPullRequest, Hand, PauseCircle, Robot, Timer,
-  WarningCircle, X, XCircle,
+  CaretRight, CheckSquare, Clock, Files, GitCommit, GitPullRequest, PauseCircle, Robot, Timer, WarningCircle, X,
 } from '@phosphor-icons/react'
 
 import Button from '../ui/Button'
@@ -11,23 +9,20 @@ import Tooltip from '../ui/Tooltip'
 import { Stack } from '../ui/Stack'
 import SectionTitle from '../projects/SectionTitle'
 import AgentTimeline from './AgentTimeline'
-import { agentSeconds, receipt } from './agentCard'
+import { receipt } from './agentCard'
+import {
+  agentMinutes, cardsDone, cardsOnBoards, formatWhen, needsYouCards, needsYouGlyph, sessionStatusText,
+} from './agentSessionFacts'
 import { PANEL_HEADER, PANEL_SHELL, PANEL_TITLE } from './boardPanelStyles'
 import { useBoardStore } from '../../store/boardStore'
 import { useAgentStore } from '../../store/agentStore'
-import { activityState, STATE_WORD, TOOL_LABEL } from '../../store/agentSessions'
+import { activityState, TOOL_LABEL } from '../../store/agentSessions'
 import { useNow } from '../../hooks/useNow'
 import { SESSION_PAGE_SIZE } from '../../constants/activity'
 
 const MONO_NUM = 'font-mono text-caption tabular-nums'
 const NO_ROWS = []
 
-// A clock time, with the day when it isn't today; null when it isn't a date.
-const when = (iso, now, clock) => {
-  const d = iso ? parseISO(iso) : null
-  if (!d || !isValid(d)) return null
-  return format(d, isSameDay(d, now) ? clock : `MMM d, ${clock}`)
-}
 const updatedAt = (card) => Date.parse(card.updated_at || 0) || 0
 const commitAt = (card) => Date.parse(card.agent_links?.commit?.at || 0) || updatedAt(card)
 
@@ -62,10 +57,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
     () => Object.values(boards).filter((b) => b.agent_session_id === sessionId).map((b) => b.id).join(','),
     [boards, sessionId],
   )
-  const cards = useMemo(() => {
-    const ids = new Set(boardKey.split(',').filter(Boolean))
-    return Object.values(allCards).filter((c) => ids.has(c.board_id))
-  }, [allCards, boardKey])
+  const cards = useMemo(() => cardsOnBoards(boardKey.split(',').filter(Boolean), allCards), [allCards, boardKey])
 
   // Fetch and listen again when the session gains or loses a board.
   useEffect(() => {
@@ -99,28 +91,24 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
   const state = activityState(session, now)
   const reason = state === 'paused' || state === 'error' ? session.status_reason
     : state === 'waiting' ? session.waiting_for : null
-  const resumes = state === 'paused' ? when(session.resumes_at, now, 'h:mm a') : null
-  const statusText = resumes ? `Paused · resumes ${resumes}` : STATE_WORD[state]
+  const statusText = sessionStatusText(session, now)
   const StatusIcon = state === 'paused' ? PauseCircle : state === 'error' ? WarningCircle : null
 
-  const started = when(session.started_at || session.created_at, now, 'HH:mm')
-  const secs = cards.reduce((sum, c) => sum + agentSeconds(c, now), 0)
-  const done = cards.filter((c) => columns[c.column_id]?.agent_role === 'done').length
+  const started = formatWhen(session.started_at || session.created_at, now, 'HH:mm')
+  const minutes = agentMinutes(cards, now)
+  const done = cardsDone(cards, columns)
   const work = cards.reduce((acc, c) => {
     const r = receipt(c)
     return r ? { files: acc.files + r.files, added: acc.added + r.added, removed: acc.removed + r.removed } : acc
   }, { files: 0, added: 0, removed: 0 })
 
-  // Failed first (the red ring outranks the honey one), newest first within.
-  const needsYou = cards
-    .filter((c) => c.agent_failed || c.agent_needs_you)
-    .sort((a, b) => (!!b.agent_failed - !!a.agent_failed) || updatedAt(b) - updatedAt(a))
+  const needsYou = needsYouCards(cards)
   const byNewest = [...cards].sort((a, b) => updatedAt(b) - updatedAt(a))
   const prCard = byNewest.find((c) => c.agent_links?.pr)
   const commitCard = [...cards].filter((c) => c.agent_links?.commit).sort((a, b) => commitAt(b) - commitAt(a))[0]
   const pr = prCard?.agent_links.pr
   const commit = commitCard?.agent_links.commit
-  const commitTime = commit ? when(commit.at, now, 'HH:mm') : null
+  const commitTime = commit ? formatWhen(commit.at, now, 'HH:mm') : null
 
   return (
     <aside aria-label="Agent session" className={`${PANEL_SHELL} flex flex-col overflow-hidden`}>
@@ -152,7 +140,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
           <div className="-mx-2">
             <Fact icon={<Robot size={16} />} label="Tool" value={TOOL_LABEL[session.tool] || TOOL_LABEL.other} />
             {started && <Fact icon={<Clock size={16} />} label="Started" value={started} />}
-            {secs > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${Math.max(1, Math.ceil(secs / 60))} min`} />}
+            {minutes > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${minutes} min`} />}
             <Fact icon={<CheckSquare size={16} />} label="Cards done" value={`${done}/${cards.length}`} />
             {work.files > 0 && (
               <Fact
@@ -174,12 +162,12 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
             <SectionTitle>Needs you</SectionTitle>
             <div className="-mx-2">
               {needsYou.map((c) => {
-                const Icon = c.agent_failed ? XCircle : c.agent_needs_you_kind === 'review' ? Eye : Hand
+                const { Icon, className } = needsYouGlyph(c)
                 return (
                   <ListRow
                     key={c.id}
                     onClick={() => openCard(c.id)}
-                    icon={<Icon size={16} className={c.agent_failed ? 'text-[var(--text-danger)]' : 'text-[var(--text-warning)]'} />}
+                    icon={<Icon size={16} className={className} />}
                     title={c.title}
                     description={c.agent_failed || c.agent_needs_you}
                     trailing={<CaretRight size={16} />}
