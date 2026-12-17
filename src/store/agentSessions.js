@@ -23,15 +23,32 @@ export function visibleSessions(sessions, boards) {
   return values(sessions).filter((s) => sessionBoards(s, boards).length > 0)
 }
 
-// 'waiting' | 'working' | 'quiet' | 'done' | 'stopped'. Waiting (the agent
-// asked for you, or cards need you) wins over everything but stopped: a
-// finished agent can still flag a card "check this". A session you stopped no
-// longer calls you.
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// The last moment the session showed life, in ms: its last write, or the time
+// it said it would resume if that is later.
+export function lastAlive(session) {
+  const updated = Date.parse(session.updated_at) || 0
+  const resumes = session.resumes_at ? Date.parse(session.resumes_at) || 0 : 0
+  return Math.max(updated, resumes)
+}
+
+// 'waiting' | 'paused' | 'error' | 'working' | 'quiet' | 'done' | 'stopped'.
+// Waiting (the agent asked for you, or cards need you) wins over everything
+// but stopped: a finished agent can still flag a card "check this". A session
+// you stopped no longer calls you. A paused session is paused until its
+// resumes_at (or 24 h after its last write); past that it reads like any
+// other, measured from when it should have come back.
 export function sessionState(session, now = Date.now()) {
   if (session.status === 'stopped') return 'stopped'
   if (session.waiting_for || session.needs_you_count > 0) return 'waiting'
+  if (session.status === 'error') return 'error'
+  if (session.status === 'paused') {
+    const until = session.resumes_at ? Date.parse(session.resumes_at) : Date.parse(session.updated_at) + DAY_MS
+    if (now < until) return 'paused'
+  }
   if (session.status === 'done') return 'done'
-  return now - Date.parse(session.updated_at) >= QUIET_MS ? 'quiet' : 'working'
+  return now - lastAlive(session) >= QUIET_MS ? 'quiet' : 'working'
 }
 
 const GROUPS = [
@@ -39,7 +56,7 @@ const GROUPS = [
   { key: 'active', label: 'Working' },
   { key: 'finished', label: 'Finished' },
 ]
-const groupOf = { waiting: 'waiting', working: 'active', quiet: 'active', done: 'finished', stopped: 'finished' }
+const groupOf = { waiting: 'waiting', paused: 'waiting', error: 'waiting', working: 'active', quiet: 'active', done: 'finished', stopped: 'finished' }
 
 export function groupSessions(list, now = Date.now()) {
   const items = [...values(list)].sort(byNewest)
@@ -53,6 +70,11 @@ export function groupSessions(list, now = Date.now()) {
 // the "Needs you" group.
 export function needsYouTotal(list) {
   return values(list).filter((s) => s.status !== 'stopped').reduce((n, s) => n + (s.needs_you_count || 0) + (s.waiting_for ? 1 : 0), 0)
+}
+
+// Cards the agent marked failed, across the sessions you can still see.
+export function failedTotal(list) {
+  return values(list).filter((s) => s.status !== 'stopped').reduce((n, s) => n + (s.failed_count || 0), 0)
 }
 
 // Where a session opens: its project when it spread over several boards,

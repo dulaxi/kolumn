@@ -127,10 +127,24 @@ describe('stopStale', () => {
     const qb = supabase._createQueryBuilder({ data: null, error: null })
     supabase.from.mockReturnValue(qb)
     await useAgentStore.getState().stopStale(NOW)
-    expect(qb.eq).toHaveBeenCalledWith('status', 'working')
+    expect(qb.in).toHaveBeenCalledWith('status', ['working', 'paused', 'error'])
     expect(qb.lt).toHaveBeenCalledWith('updated_at', ago(24))
     expect(qb.is).toHaveBeenCalledWith('waiting_for', null)
     expect(qb.eq).toHaveBeenCalledWith('needs_you_count', 0)
+  })
+  test('a paused session is judged from resumes_at, not updated_at', async () => {
+    useAgentStore.setState({
+      sessions: {
+        waiting: { id: 'waiting', status: 'paused', updated_at: ago(30), resumes_at: ago(-2) },
+        gone: { id: 'gone', status: 'paused', updated_at: ago(30), resumes_at: ago(25) },
+      },
+    })
+    const qb = supabase._createQueryBuilder({ data: null, error: null })
+    supabase.from.mockReturnValue(qb)
+    await useAgentStore.getState().stopStale(NOW)
+    const { sessions } = useAgentStore.getState()
+    expect(sessions.waiting.status).toBe('paused')
+    expect(sessions.gone.status).toBe('stopped')
   })
   test('does not touch the DB when nothing is stale', async () => {
     useAgentStore.setState({ sessions: { a: { id: 'a', status: 'working', updated_at: ago(1) } } })

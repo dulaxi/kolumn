@@ -6,7 +6,7 @@ import { logError } from '../utils/logger'
 import { showToast } from '../utils/toast'
 import { useAuthStore } from './authStore'
 import { useBoardStore } from './boardStore'
-import { sessionState } from './agentSessions'
+import { sessionState, lastAlive } from './agentSessions'
 import { onStoreEvent } from './storeEvents'
 
 // Agent sessions (written by the mcp edge function, read here) and the
@@ -15,6 +15,7 @@ import { onStoreEvent } from './storeEvents'
 // No local persistence: the server is the truth.
 
 const STALE_MS = 24 * 60 * 60 * 1000
+const STALE_STATUSES = ['working', 'paused', 'error']
 // Never fetch secret_hash.
 const KEY_COLUMNS = 'id, name, prefix, created_at, last_used_at, revoked_at'
 
@@ -167,12 +168,12 @@ export const useAgentStore = create((set, get) => {
     ),
 
     // An agent that died without saying so: a session that has read as quiet
-    // (working, nothing asked of the person) with no write for 24 hours is
+    // (working, paused past its window or errored, nothing asked of the person) with no write for 24 hours is
     // stopped. One waiting on the person keeps calling them. The write is
     // fenced so an agent call or a question since the snapshot wins.
     stopStale: async (now = Date.now()) => {
       const ids = Object.values(get().sessions)
-        .filter((s) => sessionState(s, now) === 'quiet' && now - Date.parse(s.updated_at) > STALE_MS)
+        .filter((s) => STALE_STATUSES.includes(s.status) && sessionState(s, now) === 'quiet' && now - lastAlive(s) > STALE_MS)
         .map((s) => s.id)
       if (!ids.length) return
       const prev = Object.fromEntries(ids.map((id) => [id, get().sessions[id]]))
@@ -186,7 +187,7 @@ export const useAgentStore = create((set, get) => {
         .from('agent_sessions')
         .update({ status: 'stopped', ended_at })
         .in('id', ids)
-        .eq('status', 'working')
+        .in('status', STALE_STATUSES)
         .lt('updated_at', new Date(now - STALE_MS).toISOString())
         .is('waiting_for', null)
         .eq('needs_you_count', 0)

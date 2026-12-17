@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import {
-  sessionBoards, visibleSessions, sessionState, groupSessions, needsYouTotal, sessionHref, TOOL_LABEL,
+  sessionBoards, visibleSessions, sessionState, groupSessions, needsYouTotal, failedTotal, lastAlive, sessionHref, TOOL_LABEL,
 } from '../store/agentSessions'
 
 const NOW = Date.parse('2026-12-15T12:00:00Z')
@@ -88,4 +88,34 @@ describe('sessionHref', () => {
 
 test('TOOL_LABEL', () => {
   expect(TOOL_LABEL).toEqual({ 'claude-code': 'Claude Code', codex: 'Codex', chatgpt: 'ChatGPT', other: 'Agent' })
+})
+
+describe('paused and error', () => {
+  const hrs = (h) => new Date(NOW + h * 3600000).toISOString()
+  test('paused until resumes_at', () => {
+    expect(sessionState(s('a', { status: 'paused', resumes_at: hrs(1), updated_at: hrs(-2) }), NOW)).toBe('paused')
+  })
+  test('past its window it reads quiet, measured from resumes_at', () => {
+    expect(sessionState(s('a', { status: 'paused', resumes_at: ago(11), updated_at: ago(300) }), NOW)).toBe('quiet')
+    expect(sessionState(s('a', { status: 'paused', resumes_at: ago(5), updated_at: ago(300) }), NOW)).toBe('working')
+  })
+  test('no resumes_at: paused for 24 h after the last write', () => {
+    expect(sessionState(s('a', { status: 'paused', updated_at: ago(25 * 60) }), NOW)).toBe('quiet')
+    expect(sessionState(s('a', { status: 'paused', updated_at: ago(23 * 60) }), NOW)).toBe('paused')
+  })
+  test('error, and stopped still first', () => {
+    expect(sessionState({ status: 'error' }, NOW)).toBe('error')
+    expect(sessionState(s('a', { status: 'stopped', resumes_at: hrs(1) }), NOW)).toBe('stopped')
+  })
+  test('paused and error group under waiting', () => {
+    const groups = groupSessions([s('p', { status: 'paused', resumes_at: hrs(1) }), s('e', { status: 'error' })], NOW)
+    expect(groups).toHaveLength(1)
+    expect(groups[0].key).toBe('waiting')
+    expect(groups[0].items).toHaveLength(2)
+  })
+  test('failedTotal and lastAlive', () => {
+    expect(failedTotal([s('a', { failed_count: 2 }), s('b', { failed_count: 1, status: 'stopped' }), s('c')])).toBe(2)
+    expect(lastAlive(s('a', { updated_at: ago(60), resumes_at: ago(10) }))).toBe(NOW - 10 * 60000)
+    expect(lastAlive(s('a', { updated_at: ago(60) }))).toBe(NOW - 60 * 60000)
+  })
 })
