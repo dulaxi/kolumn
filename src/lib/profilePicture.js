@@ -9,8 +9,8 @@ const MAX_ATTEMPTS = 50
 
 // First letter of a name as A-Z, accents folded ("Élan" -> "E"); null if it isn't one.
 export function initialOf(name) {
-  const first = String(name ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase()
-  return first >= 'A' && first <= 'Z' && first.length === 1 ? first : null
+  const first = String(name ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase()
+  return first >= 'A' && first <= 'Z' ? first : null
 }
 
 const pick = (list, random) => list[Math.min(list.length - 1, Math.floor(random() * list.length))]

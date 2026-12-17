@@ -44,8 +44,19 @@ describe('rollPicture', () => {
   })
 
   it('keeps the aligned seed under the limit', () => {
-    const p = rollPicture({ displayName: 'Z', random: () => 0.9999999 })
+    const base = forceStyle('15')
+    let first = true
+    const random = () => (first ? ((first = false), base()) : 0.99999)
+    const p = rollPicture({ displayName: 'Z', random })
+    expect(p.style).toBe('15')
     expect(p.seed).toBeLessThan(SEED_LIMIT)
+    expect(p.seed % 26).toBe(25)
+  })
+
+  it('gives up after 50 attempts', () => {
+    let calls = 0
+    rollPicture({ random: seeded(4), isAcceptable: () => { calls++; return false } })
+    expect(calls).toBe(50)
   })
 
   it('rolls again when a picture is not acceptable', () => {
