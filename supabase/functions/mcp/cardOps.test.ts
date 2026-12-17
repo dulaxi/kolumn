@@ -48,7 +48,10 @@ Deno.test("move into doing with a note sets the note", () => {
   const r = planCardUpdate(card({ column_id: "col-todo", agent_note: null }), COLUMNS, { column: "doing", note: "Starting" })
   assertEquals(r, {
     patch: { column_id: "col-doing", completed: false, agent_note: "Starting" },
-    activity: [{ action: "moved", detail: "In progress", meta: { from_column_id: "col-todo", to_column_id: "col-doing" } }],
+    activity: [
+      { action: "moved", detail: "In progress", meta: { from_column_id: "col-todo", to_column_id: "col-doing" } },
+      { action: "note", detail: "Starting", meta: { text: "Starting" } },
+    ],
   })
 })
 
@@ -72,9 +75,16 @@ Deno.test("a removed role column answers with its default title", () => {
 Deno.test("note while the card stays in doing is set", () => {
   assertEquals(planCardUpdate(card(), COLUMNS, { note: "Running tests" }), {
     patch: { agent_note: "Running tests" },
-    activity: [],
+    activity: [{ action: "note", detail: "Running tests", meta: { text: "Running tests" } }],
   })
   assertEquals(planCardUpdate(card(), COLUMNS, { note: null }), { patch: { agent_note: null }, activity: [] })
+})
+
+Deno.test("an unchanged note logs nothing", () => {
+  assertEquals(planCardUpdate(card(), COLUMNS, { note: "Editing Hero.jsx" }), {
+    patch: { agent_note: "Editing Hero.jsx" },
+    activity: [],
+  })
 })
 
 Deno.test("note with a move to done is dropped", () => {
@@ -329,15 +339,19 @@ Deno.test("tests, failed, outcome and the plain fields are patched and logged", 
 Deno.test("statusPatch: paused and error", () => {
   assertEquals(statusPatch({ status: "paused" }, NOW), {
     status: "paused",
+    waiting_for: null,
     resumes_at: null,
     status_reason: null,
+    ended_at: null,
     updated_at: NOW,
   })
   assertEquals(statusPatch({ status: "paused", resumes_at: "2026-12-16T00:00:00.000Z", reason: "Limit" }, NOW).resumes_at, "2026-12-16T00:00:00.000Z")
   assertEquals(statusPatch({ status: "error", reason: "Crashed" }, NOW), {
     status: "error",
+    waiting_for: null,
     status_reason: "Crashed",
     resumes_at: null,
+    ended_at: null,
     updated_at: NOW,
   })
   assertEquals(statusPatch({ status: "working" }, NOW).resumes_at, null)

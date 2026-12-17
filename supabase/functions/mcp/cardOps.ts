@@ -128,7 +128,12 @@ export function planCardUpdate(
 
   // Note: the card's "now doing" line, kept only while it is in doing.
   if (role === "doing") {
-    if (args.note !== undefined) patch.agent_note = args.note
+    if (args.note !== undefined) {
+      patch.agent_note = args.note
+      if (args.note !== null && args.note !== card.agent_note) {
+        activity.push({ action: "note", detail: args.note, meta: { text: args.note } })
+      }
+    }
   } else if (moved || args.note !== undefined) {
     patch.agent_note = null
   }
@@ -262,8 +267,22 @@ export function touchPatch(
 export function statusPatch(args: Omit<SetStatusArgs, "session_id">, now: string): Record<string, unknown> {
   if (args.status === "paused" || args.status === "error") {
     const patch: Record<string, unknown> = args.status === "paused"
-      ? { status: "paused", resumes_at: args.resumes_at ?? null, status_reason: args.reason ?? null, updated_at: now }
-      : { status: "error", status_reason: args.reason, resumes_at: null, updated_at: now }
+      ? {
+        status: "paused",
+        waiting_for: null,
+        resumes_at: args.resumes_at ?? null,
+        status_reason: args.reason ?? null,
+        ended_at: null,
+        updated_at: now,
+      }
+      : {
+        status: "error",
+        waiting_for: null,
+        status_reason: args.reason,
+        resumes_at: null,
+        ended_at: null,
+        updated_at: now,
+      }
     if (args.now_doing !== undefined) patch.now_doing = args.now_doing
     return patch
   }
