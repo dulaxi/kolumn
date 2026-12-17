@@ -111,6 +111,7 @@ export const ALLOW_LIST = [
   ...many('components/landing/HeroAnimation.jsx', 'colour', { '#28C840': 1, '#FEBC2E': 1, '#FF5F57': 1 }, TRAFFIC_LIGHTS),
   ...many('components/layout/KolumnLogo.jsx', 'colour', { '#8BA32E': 1, '#C2D64A': 2 }, LOGO),
   ...many('constants/colors.js', 'colour', { '#1B1B18': 2, '#5C5C57': 2, '#7A5C44': 2, '#8B7355': 2, '#8E8E89': 2, '#A8969E': 2, '#A8BA32': 2, '#C27A4A': 2, '#C2D64A': 2, '#D4A843': 2, '#E0DBD5': 2, '#E8E2DB': 2 }, PROFILE_SWATCH),
+  ...many('constants/colors.js', 'colour', { '#7EB8DA': 1 }, 'profiles.color column default (stored legacy value, matched by needsTeammateColour); not a swatch'),
   ...many('constants/colors.js', 'colour', { '#6B4D38': 1, '#7A5C44': 1, '#8B7355': 1, '#A8969E': 1, '#C27A4A': 1, '#C2D64A': 1, '#CEBDAD': 1, '#D1C7BB': 1, '#D1C7CB': 1, '#D4A843': 1, '#D6DAC1': 1, '#D8CABD': 1, '#DAC3B3': 1, '#DCD5BA': 1 }, WORKSPACE_SWATCH),
   ...many('pages/LandingPage.jsx', 'colour', { '#1A73E8': 1, '#202124': 3, '#5F6368': 6, '#8BA32E': 2, '#E8E8E8': 2, 'bg-white': 1, 'rgba(200, 160, 200, ${alpha * 0.4})': 1, 'text-white': 1 }, GMAIL),
   ...many('pages/LandingPage.jsx', 'colour', { '#1D1C1D': 3, '#5F6368': 2, '#616061': 2, '#8BA32E': 1, '#E8E4DD': 1, '#E8E8E8': 2, '#F2F4F7': 1, 'bg-white': 2, 'rgba(27,27,24,0.04)': 1 }, SLACK),

@@ -106,6 +106,9 @@ export const PRIORITY_OPTIONS = [
 // rows in `profiles.color` continue to match the picker's current selection.
 // `token` references the theme-aware CSS variable (`--profile-N`); use
 // resolveProfileColor() below to map any stored value to a {bgClass, fgClass}.
+// The column default in profiles.color: a teammate who never picked a colour.
+export const DEFAULT_PROFILE_COLOR = 'bg-[#7EB8DA]'
+
 export const PROFILE_COLORS = [
   { value: 'bg-[#C2D64A]', hex: '#C2D64A', token: '--profile-1', name: 'Lime' },
   { value: 'bg-[#A8BA32]', hex: '#A8BA32', token: '--profile-2', name: 'Olive' },
