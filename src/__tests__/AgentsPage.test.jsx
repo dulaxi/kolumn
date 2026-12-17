@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { render, screen, cleanup, act } from '@testing-library/react'
+import { render, screen, cleanup, act, waitFor } from '@testing-library/react'
+import { format } from 'date-fns'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import AgentsPage from '../pages/AgentsPage'
@@ -14,7 +15,7 @@ const NOW = Date.parse('2026-12-15T12:00:00Z')
 const ago = (min) => new Date(NOW - min * 60000).toISOString()
 const session = (o) => ({ id: 's', tool: 'claude-code', title: 'T', status: 'working', now_doing: null, waiting_for: null, needs_you_count: 0, project_id: null, updated_at: ago(1), ended_at: null, ...o })
 
-let stopStale, markStopped
+let stopStale, markStopped, fetchBoardCards, fetchBoardColumns, fetchSessionActivity
 const Where = () => <span data-testid="loc">{useLocation().pathname + useLocation().search}</span>
 const renderPage = () =>
   render(
@@ -33,9 +34,20 @@ beforeEach(() => {
   vi.setSystemTime(NOW)
   stopStale = vi.fn()
   markStopped = vi.fn()
-  useBoardStore.setState({ loading: false, boards: { b1: { id: 'b1', name: 'Launch board', agent_session_id: 's1', created_at: ago(500) } } })
+  fetchBoardCards = vi.fn()
+  fetchBoardColumns = vi.fn()
+  fetchSessionActivity = vi.fn(async () => 0)
+  useBoardStore.setState({
+    loading: false,
+    boards: { b1: { id: 'b1', name: 'Launch board', agent_session_id: 's1', created_at: ago(500) } },
+    columns: {},
+    cards: {},
+    _loadedBoardCards: new Set(),
+    fetchBoardCards,
+    fetchBoardColumns,
+  })
   useProjectsStore.setState({ projects: {} })
-  useAgentStore.setState({ sessions: {}, loaded: true, stopStale, markStopped })
+  useAgentStore.setState({ sessions: {}, loaded: true, stopStale, markStopped, sessionActivity: {}, fetchSessionActivity })
 })
 afterEach(() => { vi.useRealTimers(); cleanup() })
 
@@ -155,5 +167,141 @@ describe('AgentsPage', () => {
     const item = await screen.findByRole('menuitem', { name: 'Mark as stopped' })
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(item)
     expect(markStopped).toHaveBeenCalledWith('s1')
+  })
+
+  describe('a session that needs attention opens up (SV3)', () => {
+    // One paused session on board b1: four cards, two in the done column,
+    // one flagged for you; the board's cards are already in the store.
+    const seedPaused = (over = {}) => {
+      useBoardStore.setState({
+        columns: {
+          doing: { id: 'doing', board_id: 'b1', title: 'In progress', agent_role: 'doing' },
+          done: { id: 'done', board_id: 'b1', title: 'Done', agent_role: 'done' },
+        },
+        cards: {
+          c1: { id: 'c1', board_id: 'b1', column_id: 'doing', title: 'Fix checkout bug', agent_needs_you: 'Use Stripe or keep PayPal?', agent_needs_you_kind: 'question', agent_work_seconds: 600, updated_at: ago(30) },
+          c2: { id: 'c2', board_id: 'b1', column_id: 'doing', title: 'Sketch the new hero', agent_work_seconds: 600, updated_at: ago(20) },
+          c3: { id: 'c3', board_id: 'b1', column_id: 'done', title: 'Add pricing tests', agent_work_seconds: 600, updated_at: ago(40) },
+          c4: { id: 'c4', board_id: 'b1', column_id: 'done', title: 'Audit the page', agent_work_seconds: 240, updated_at: ago(50) },
+        },
+        _loadedBoardCards: new Set(['b1']),
+      })
+      useAgentStore.setState({
+        sessions: {
+          s1: session({ id: 's1', title: 'Landing page redesign', status: 'paused', resumes_at: new Date(NOW + 3 * 3600000).toISOString(), status_reason: 'Usage limit', ...over }),
+        },
+      })
+    }
+
+    it('a paused session shows cards done as a progress bar', () => {
+      seedPaused()
+      renderPage()
+      const bar = screen.getByRole('progressbar', { name: 'Cards done' })
+      expect(bar).toHaveAttribute('aria-valuenow', '2')
+      expect(bar).toHaveAttribute('aria-valuemax', '4')
+      expect(screen.getByText('2 of 4 cards done')).toBeTruthy()
+    })
+
+    it('a working session stays one line', () => {
+      useAgentStore.setState({ sessions: { s1: session({ id: 's1', title: 'Busy' }) } })
+      renderPage()
+      expect(screen.queryByRole('progressbar')).toBeNull()
+      expect(fetchSessionActivity).not.toHaveBeenCalled()
+    })
+
+    it('the status line says paused, when it resumes and why', () => {
+      seedPaused()
+      renderPage()
+      const resumes = format(new Date(NOW + 3 * 3600000), 'h:mm a')
+      expect(screen.getByText((_, el) => el?.textContent === `Claude Code · Paused · resumes ${resumes} · Usage limit · Launch board` && el.tagName === 'SPAN')).toBeTruthy()
+    })
+
+    it('an unreadable resume time is left out', () => {
+      seedPaused({ resumes_at: 'soon' })
+      renderPage()
+      expect(screen.getByText((_, el) => el?.textContent === 'Claude Code · Paused · Usage limit · Launch board' && el.tagName === 'SPAN')).toBeTruthy()
+    })
+
+    it('an error session opens up and says why', () => {
+      seedPaused({ status: 'error', resumes_at: null, status_reason: 'Build server down' })
+      renderPage()
+      expect(screen.getByText((_, el) => el?.textContent === 'Claude Code · Error · Build server down · Launch board' && el.tagName === 'SPAN')).toBeTruthy()
+      expect(screen.getByRole('progressbar', { name: 'Cards done' })).toBeTruthy()
+    })
+
+    it('a session with a failed card opens up even while working', () => {
+      seedPaused({ status: 'working', resumes_at: null, status_reason: null, failed_count: 1 })
+      renderPage()
+      expect(screen.getByRole('progressbar', { name: 'Cards done' })).toBeTruthy()
+    })
+
+    it('a stopped session stays one line, failed cards or not', () => {
+      seedPaused({ status: 'stopped', failed_count: 1, ended_at: ago(5) })
+      renderPage()
+      expect(screen.queryByRole('progressbar')).toBeNull()
+    })
+
+    it('the card that needs you opens its board with the card', async () => {
+      seedPaused({ needs_you_count: 1 })
+      const opened = vi.fn()
+      window.addEventListener('kolumn:open-card', opened)
+      renderPage()
+      const row = screen.getByRole('button', { name: /Fix checkout bug needs you/ })
+      expect(row).toHaveTextContent('Use Stripe or keep PayPal?')
+      await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(row)
+      expect(screen.getByTestId('loc').textContent).toBe('/boards?board=b1')
+      expect(useBoardStore.getState().activeBoardId).toBe('b1')
+      await waitFor(() => expect(opened).toHaveBeenCalled())
+      expect(opened.mock.calls[0][0].detail).toEqual({ cardId: 'c1' })
+      window.removeEventListener('kolumn:open-card', opened)
+    })
+
+    it('a failed card outranks one that needs you', () => {
+      seedPaused()
+      useBoardStore.setState((s) => ({ cards: { ...s.cards, c2: { ...s.cards.c2, agent_failed: 'Build broke' } } }))
+      renderPage()
+      expect(screen.getByRole('button', { name: /Sketch the new hero failed/ })).toHaveTextContent('Build broke')
+      expect(screen.queryByRole('button', { name: /Fix checkout bug/ })).toBeNull()
+    })
+
+    it('shows the last thing the agent did', () => {
+      seedPaused()
+      useAgentStore.setState({
+        sessionActivity: {
+          s1: [
+            { id: 'a2', card_id: 'c2', action: 'renamed', created_at: ago(5) },
+            { id: 'a1', card_id: 'c2', action: 'files', meta: { new_paths: ['src/Hero.jsx'] }, created_at: ago(10) },
+          ],
+        },
+      })
+      renderPage()
+      expect(fetchSessionActivity).toHaveBeenCalledWith('s1')
+      const last = screen.getByText((_, el) => el?.textContent === 'Last: edited Hero.jsx' && el.tagName === 'SPAN')
+      expect(last.querySelector('code').textContent).toBe('Hero.jsx')
+      expect(screen.getByText(`Sketch the new hero · ${format(new Date(NOW - 10 * 60000), 'HH:mm')} · 34 min so far`)).toBeTruthy()
+    })
+
+    it('loads the board when its cards are not in the store yet', () => {
+      seedPaused()
+      useBoardStore.setState({ cards: {}, columns: {}, _loadedBoardCards: new Set() })
+      renderPage()
+      expect(fetchBoardCards).toHaveBeenCalledWith('b1')
+      expect(fetchBoardColumns).toHaveBeenCalledWith('b1')
+      // Nothing to count yet: no "0 of 0".
+      expect(screen.queryByRole('progressbar')).toBeNull()
+    })
+
+    it('does not refetch a board already loaded', () => {
+      seedPaused()
+      renderPage()
+      expect(fetchBoardCards).not.toHaveBeenCalled()
+      expect(fetchBoardColumns).not.toHaveBeenCalled()
+    })
+
+    it('the title still opens the board', () => {
+      seedPaused()
+      renderPage()
+      expect(screen.getByRole('link', { name: 'Landing page redesign' })).toHaveAttribute('href', '/boards?board=b1')
+    })
   })
 })

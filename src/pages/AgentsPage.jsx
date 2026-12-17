@@ -1,14 +1,23 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { DotsThree, Plus, Stop } from '@phosphor-icons/react'
+import { useNavigate } from 'react-router-dom'
+import { format, parseISO } from 'date-fns'
+import { CaretRight, DotsThree, PauseCircle, Plus, Stop, WarningCircle } from '@phosphor-icons/react'
 import { useAgentStore } from '../store/agentStore'
+import { useAuthStore } from '../store/authStore'
 import { useBoardStore } from '../store/boardStore'
 import { useProjectsStore } from '../store/projectsStore'
 import { useNow } from '../hooks/useNow'
 import { TOOL_LABEL, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
+import { agentMinutes, cardsDone, cardsOnBoards, needsYouCards, needsYouGlyph, sessionStatusText } from '../components/board/agentSessionFacts'
+import { timelineLine } from '../components/board/agentTimelineLines'
+import { LineIcon, LineText } from '../components/board/AgentTimeline'
 import ChatRow from '../components/chat/ChatRow'
 import ConnectAgentDialog from '../components/agents/ConnectAgentDialog'
 import { PageHeader } from '../components/layout/headerSlot'
 import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import ListRow from '../components/ui/ListRow'
+import Progress from '../components/ui/Progress'
 import EmptyState from '../components/ui/EmptyState'
 import Menu from '../components/ui/Menu'
 import Skeleton from '../components/ui/Skeleton'
@@ -35,11 +44,111 @@ function statusLine(session, state, now) {
     const n = session.needs_you_count
     return n === 1 ? '1 card needs you' : `${n} cards need you`
   }
+  if (state === 'paused' || state === 'error') {
+    return [sessionStatusText(session, now), session.status_reason].filter(Boolean).join(' · ')
+  }
   if (state === 'quiet') return `Quiet for ${span(now - Date.parse(session.updated_at))}`
   return session.now_doing || 'Working'
 }
 
-function SessionRow({ session, detail, to }) {
+// A row opens up (SV3) while its session needs attention: it waits on you,
+// is paused or in error, or has a failed card. A stopped session no longer
+// calls you.
+const OPEN_STATES = new Set(['waiting', 'paused', 'error'])
+const opensUp = (session, state) => state !== 'stopped' && (OPEN_STATES.has(state) || session.failed_count > 0)
+
+const NO_ROWS = []
+
+// The agent's own lines start with a fixed word ("Edited", "Asked"), lowered
+// after "Last:"; a note (its own words) and a dismiss (a name) keep theirs.
+const KEEP_CASE = new Set(['note', 'dismissed'])
+const lastLabel = (row, line) => (KEEP_CASE.has(row.action) ? line : { ...line, text: line.text[0].toLowerCase() + line.text.slice(1) })
+
+// The opened part of a row: cards done, the first card that needs you, and
+// the last thing the agent did. Cards come from the board store, loading the
+// session's boards that aren't there yet.
+function SessionDetails({ session, now }) {
+  const navigate = useNavigate()
+  const boards = useBoardStore((s) => s.boards)
+  const columns = useBoardStore((s) => s.columns)
+  const allCards = useBoardStore((s) => s.cards)
+  const loadedBoards = useBoardStore((s) => s._loadedBoardCards)
+  const activity = useAgentStore((s) => s.sessionActivity[session.id] || NO_ROWS)
+  const currentUserId = useAuthStore((s) => s.user?.id)
+
+  const boardKey = sessionBoards(session, boards).map((b) => b.id).join(',')
+  const boardIds = useMemo(() => boardKey.split(',').filter(Boolean), [boardKey])
+
+  useEffect(() => {
+    const store = useBoardStore.getState()
+    for (const id of boardIds) {
+      if (!store._loadedBoardCards?.has(id)) store.fetchBoardCards(id)
+      if (!Object.values(store.columns).some((c) => c.board_id === id)) store.fetchBoardColumns(id)
+    }
+  }, [boardIds])
+
+  // The last line follows the session's own writes.
+  useEffect(() => {
+    if (boardIds.length) useAgentStore.getState().fetchSessionActivity(session.id)
+  }, [session.id, session.updated_at, boardIds])
+
+  const cards = useMemo(() => cardsOnBoards(boardIds, allCards), [boardIds, allCards])
+  const counted = boardIds.length > 0 && boardIds.every((id) => loadedBoards?.has(id)) && cards.length > 0
+  const done = cardsDone(cards, columns)
+  const flagged = needsYouCards(cards)[0]
+  const minutes = agentMinutes(cards, now)
+
+  const last = useMemo(() => {
+    const newest = [...activity].sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0))
+    for (const row of newest) {
+      const line = timelineLine(row, { currentUserId })
+      if (line) return { row, line: lastLabel(row, line) }
+    }
+    return null
+  }, [activity, currentUserId])
+
+  const openCard = (card) => {
+    useBoardStore.getState().setActiveBoard(card.board_id)
+    navigate(`/boards?board=${card.board_id}`)
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('kolumn:open-card', { detail: { cardId: card.id } }))
+    }, 100)
+  }
+
+  const glyph = flagged && needsYouGlyph(flagged)
+  const lastCard = last && (allCards[last.row.card_id]?.title || last.row.meta?.card_title)
+  const lastAt = last && format(parseISO(last.row.created_at), 'HH:mm')
+
+  return (
+    <div className="px-3 pb-3">
+      {counted && (
+        <Progress value={done} max={cards.length} size="sm" aria-label="Cards done" label={`${done} of ${cards.length} cards done`} />
+      )}
+      {(flagged || last) && (
+        <div className="mt-2 -mx-2">
+          {flagged && (
+            <ListRow
+              onClick={() => openCard(flagged)}
+              icon={<glyph.Icon size={16} className={glyph.className} />}
+              title={`${flagged.title} ${flagged.agent_failed ? 'failed' : 'needs you'}`}
+              description={flagged.agent_failed || flagged.agent_needs_you}
+              trailing={<CaretRight size={16} />}
+            />
+          )}
+          {last && (
+            <ListRow
+              icon={<LineIcon line={last.line} neutral="text-[var(--text-primary)]" />}
+              title={<>Last: <LineText text={last.line.text} code={last.line.code} /></>}
+              description={[lastCard, lastAt, minutes > 0 && `${minutes} min so far`].filter(Boolean).join(' · ')}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SessionRow({ session, detail, to, open, now }) {
   const [menuOpen, setMenuOpen] = useState(false)
   // By the stored status: a done session with flagged cards reads as waiting,
   // but it has already ended.
@@ -72,7 +181,14 @@ function SessionRow({ session, detail, to }) {
       </Button>
     </Menu>
   ) : null
-  return <ChatRow title={session.title} detail={detail} to={to} menu={menu} menuOpen={menuOpen} />
+  const row = <ChatRow title={session.title} detail={detail} to={to} menu={menu} menuOpen={menuOpen} />
+  if (!open) return row
+  return (
+    <Card variant="outline" className="p-0 rounded-2xl mb-1">
+      {row}
+      <SessionDetails session={session} now={now} />
+    </Card>
+  )
 }
 
 export default function AgentsPage() {
@@ -95,9 +211,16 @@ export default function AgentsPage() {
   // too (else the empty state flashes for someone who has sessions).
   const loading = (!loaded && Object.keys(sessions).length === 0) || boardsLoading
 
-  const detail = (s) => {
+  // tool · status · place. A paused or failed session leads its status with
+  // the matching glyph (SV3).
+  const detail = (s, state) => {
     const place = (s.project_id && projects[s.project_id]?.name) || sessionBoards(s, boards)[0]?.name
-    return [TOOL_LABEL[s.tool] || TOOL_LABEL.other, statusLine(s, sessionState(s, now), now), place].filter(Boolean).join(' · ')
+    const tool = TOOL_LABEL[s.tool] || TOOL_LABEL.other
+    const rest = [statusLine(s, state, now), place].filter(Boolean).join(' · ')
+    const Icon = state === 'paused' ? PauseCircle : state === 'error' ? WarningCircle : null
+    if (!Icon) return `${tool} · ${rest}`
+    const tone = state === 'error' ? 'text-[var(--text-danger)]' : 'text-[var(--text-primary)]'
+    return <>{tool} · <Icon size={16} aria-hidden="true" className={`inline-block align-[-3px] mr-1 ${tone}`} />{rest}</>
   }
 
   const connect = () => setConnectOpen(true)
@@ -129,9 +252,19 @@ export default function AgentsPage() {
           {groups.map((g, i) => (
             <Fragment key={g.key}>
               <h2 className={`${GROUP_LABEL} ${i === 0 ? 'pt-2' : 'pt-6'}`}>{g.label}</h2>
-              {g.items.map((s) => (
-                <SessionRow key={s.id} session={s} detail={detail(s)} to={sessionHref(s, boards)} />
-              ))}
+              {g.items.map((s) => {
+                const state = sessionState(s, now)
+                return (
+                  <SessionRow
+                    key={s.id}
+                    session={s}
+                    detail={detail(s, state)}
+                    to={sessionHref(s, boards)}
+                    open={opensUp(s, state)}
+                    now={now}
+                  />
+                )
+              })}
             </Fragment>
           ))}
         </div>

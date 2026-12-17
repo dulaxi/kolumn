@@ -103,6 +103,10 @@ describe('paused and error', () => {
     expect(sessionState(s('a', { status: 'paused', updated_at: ago(25 * 60) }), NOW)).toBe('quiet')
     expect(sessionState(s('a', { status: 'paused', updated_at: ago(23 * 60) }), NOW)).toBe('paused')
   })
+  test('an unreadable resumes_at counts as none', () => {
+    expect(sessionState(s('a', { status: 'paused', resumes_at: 'soon', updated_at: ago(23 * 60) }), NOW)).toBe('paused')
+    expect(sessionState(s('a', { status: 'paused', resumes_at: 'soon', updated_at: ago(25 * 60) }), NOW)).toBe('quiet')
+  })
   test('error, and stopped still first', () => {
     expect(sessionState({ status: 'error' }, NOW)).toBe('error')
     expect(sessionState(s('a', { status: 'stopped', resumes_at: hrs(1) }), NOW)).toBe('stopped')

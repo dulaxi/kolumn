@@ -37,14 +37,16 @@ export function lastAlive(session) {
 // Waiting (the agent asked for you, or cards need you) wins over everything
 // but stopped: a finished agent can still flag a card "check this". A session
 // you stopped no longer calls you. A paused session is paused until its
-// resumes_at (or 24 h after its last write); past that it reads like any
-// other, measured from when it should have come back.
+// resumes_at (or 24 h after its last write, when it has no readable
+// resumes_at); past that it reads like any other, measured from when it
+// should have come back.
 export function sessionState(session, now = Date.now()) {
   if (session.status === 'stopped') return 'stopped'
   if (session.waiting_for || session.needs_you_count > 0) return 'waiting'
   if (session.status === 'error') return 'error'
   if (session.status === 'paused') {
-    const until = session.resumes_at ? Date.parse(session.resumes_at) : Date.parse(session.updated_at) + DAY_MS
+    const resumes = session.resumes_at ? Date.parse(session.resumes_at) : NaN
+    const until = Number.isFinite(resumes) ? resumes : Date.parse(session.updated_at) + DAY_MS
     if (now < until) return 'paused'
   }
   if (session.status === 'done') return 'done'
