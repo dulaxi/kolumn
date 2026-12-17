@@ -1162,6 +1162,10 @@ create policy "Members can create card activity"
     and board_id in (select get_my_board_ids())
   );
 
+-- Realtime (the agent session panel streams new rows; the select policy above
+-- scopes them). Here rather than in section 9, which runs before this table exists.
+alter publication supabase_realtime add table public.card_activity;
+
 -- ============================================================
 -- 13. CARD ATTACHMENTS
 -- ============================================================
