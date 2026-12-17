@@ -1742,7 +1742,12 @@ revisits the needs-you look (below).
   `--border-subtle` hairline, a rail of `ListRow` facts — **Details** (Time,
   Tests, Steps, Files count · +/−, Agent) then **Links** (pull request
   number · state, latest commit hash · time). A row with nothing to say is
-  left out. The agent's fields are read-only.
+  left out. The agent's fields are read-only. Above Details, while set, a
+  **Status** block gives the card's reasons in the session panel's Status
+  pattern (16px icon, w500 body word, footnote secondary reason): "Failed"
+  with a red `XCircle`, "Blocked" with `Prohibit` (the spec's "the reason
+  shows in the card detail", 2026-12-16; read from the card, not the
+  timeline).
 - *Timeline — `AgentTimeline`, decided (owner, 2026-12-16, "DV2"):* one
   look for the card dialog and the session panel. One line per activity
   row, newest first: the time (mono `text-caption`, `--text-secondary`), a
