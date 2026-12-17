@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Tray, Plus, Gear, Trash, Folder, Funnel, Check } from '@phosphor-icons/react'
 import Avatar from '../../components/ui/Avatar'
+import ProfilePicture from '../../components/ui/ProfilePicture'
+import { InkDefs } from '../../components/ui/profilePicture/ink'
+import { PICTURE_COLOURS } from '../../components/ui/profilePicture/colours'
+import { PICTURE_STYLES } from '../../components/ui/profilePicture/styles'
 import Badge from '../../components/ui/Badge'
 import Breadcrumb from '../../components/ui/Breadcrumb'
 import Button from '../../components/ui/Button'
@@ -306,6 +310,17 @@ function DisplayBlocks() {
           {['xs', 'sm', 'md', 'lg'].map((s) => <Avatar key={s} name="Ada Lovelace" size={s} />)}
           <Avatar name="Grace Hopper" size="lg" ringed />
           <Avatar name="Alan Turing" size="lg" />
+        </Demo>
+      </Block>
+
+      <Block name="ProfilePicture" note="A seeded drawing on a soft colour wash. One block of ink filters (InkDefs) per page. Unknown style or colour renders nothing.">
+        <InkDefs />
+        <Demo label="every style · 40">
+          {PICTURE_STYLES.map((st, i) => <ProfilePicture key={st.id} picture={{ style: st.id, seed: i + 3, colour: PICTURE_COLOURS[i % PICTURE_COLOURS.length].name }} size={40} />)}
+        </Demo>
+        <Demo label="sizes 16 / 24 / 32 / 40 · ringed">
+          {[16, 24, 32, 40].map((sz) => <ProfilePicture key={sz} picture={{ style: '8a', seed: 6, colour: 'Honey' }} size={sz} />)}
+          <ProfilePicture picture={{ style: '5d', seed: 2, colour: 'Blue' }} size={32} ringed />
         </Demo>
       </Block>
 

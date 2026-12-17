@@ -1982,6 +1982,10 @@ function shortlistRows(opts = {}) {
     .map((r) => (r.spec.look === "bare" ? { ...r, spec: { ...r.spec, look: "wash", inset: true } } : r))
     .map((r) => (opts.twoTone && PICKED_TWO_TONE.includes(r.id) ? { ...r, spec: { ...r.spec, draw: TWO_TONE.find((t) => t.id === r.id).draw } } : r))
 }
+// eslint-disable-next-line react-refresh/only-export-components
+export const __shortlist = () => shortlistRows({ twoTone: true })
+// eslint-disable-next-line react-refresh/only-export-components
+export const __colours = COLOURS
 function ShortlistView({ offset, full }) {
   const rows = shortlistRows({ twoTone: true })
   return (
