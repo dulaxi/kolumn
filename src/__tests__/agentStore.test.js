@@ -315,6 +315,16 @@ describe('fetchSessionActivity', () => {
     expect(supabase.from).not.toHaveBeenCalled()
   })
 
+  test('a fresh fetch keeps a row that streamed in while it was in flight, newest first', async () => {
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({
+      data: [{ id: 'a2', created_at: ago(2) }, { id: 'a1', created_at: ago(3) }], error: null,
+    }))
+    const pending = useAgentStore.getState().fetchSessionActivity('s1')
+    useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a3', created_at: ago(1) }, { id: 'a2', created_at: ago(2) }] } })
+    await pending
+    expect(useAgentStore.getState().sessionActivity.s1.map((r) => r.id)).toEqual(['a3', 'a2', 'a1'])
+  })
+
   test('an error leaves the list alone and returns 0', async () => {
     useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a1' }] } })
     supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: { message: 'x' } }))
@@ -324,6 +334,24 @@ describe('fetchSessionActivity', () => {
 })
 
 describe('subscribeSessionActivity', () => {
+  test('each subscription gets its own topic and its cleanup removes its own channel', () => {
+    useBoardStore.setState({ boards: { b1: { id: 'b1', agent_session_id: 's1' } } })
+    const make = () => { const ch = { on: vi.fn(() => ch), subscribe: vi.fn(() => ch) }; return ch }
+    const first = make()
+    const second = make()
+    supabase.channel.mockReturnValueOnce(first).mockReturnValueOnce(second)
+    const offA = useAgentStore.getState().subscribeSessionActivity('s1')
+    const offB = useAgentStore.getState().subscribeSessionActivity('s1')
+    const [topicA, topicB] = supabase.channel.mock.calls.map((c) => c[0])
+    expect(topicA).toMatch(/^session-activity:s1:/)
+    expect(topicB).toMatch(/^session-activity:s1:/)
+    expect(topicA).not.toBe(topicB)
+    offA()
+    expect(supabase.removeChannel).toHaveBeenLastCalledWith(first)
+    offB()
+    expect(supabase.removeChannel).toHaveBeenLastCalledWith(second)
+  })
+
   test('adds inserted rows on the session\'s boards once each, and tears down', () => {
     useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a1' }] } })
     useBoardStore.setState({ boards: { b1: { id: 'b1', agent_session_id: 's1' }, b2: { id: 'b2', agent_session_id: 's1' } } })

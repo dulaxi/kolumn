@@ -203,6 +203,16 @@ describe('AgentSessionPanel', () => {
     expect(links).toHaveTextContent('Latest commit · 12:24')
   })
 
+  test('a commit time that isn\'t a date is left out, not thrown', () => {
+    useBoardStore.setState((s) => ({
+      cards: { ...s.cards, c2: { ...s.cards.c2, agent_links: { commit: { sha: 'a1b2c3d4e5', at: 'yesterday' } } } },
+    }))
+    render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+    const links = screen.getByRole('region', { name: 'Links' })
+    expect(links).toHaveTextContent('a1b2c3d')
+    expect(links).toHaveTextContent(/Latest commit$/)
+  })
+
   test('nothing for a session that is not loaded', () => {
     const { container } = render(<AgentSessionPanel sessionId="nope" onClose={vi.fn()} />)
     expect(container).toBeEmptyDOMElement()

@@ -25,6 +25,19 @@ const byId = (rows) => Object.fromEntries((rows || []).map((r) => [r.id, r]))
 
 // The ids of the boards a session keeps (archived boards live apart in the
 // board store, so they are not here).
+// Each session-activity subscription gets its own topic: realtime-js hands
+// back an existing same-topic channel until the server acks its leave, so a
+// quick close/reopen (or StrictMode's double mount) would reuse a dying one.
+let sessionTopicSeq = 0
+
+// Newest first, one row per id (the first seen wins).
+const mergeActivity = (...lists) => {
+  const seen = new Set()
+  return lists.flat()
+    .filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0))
+}
+
 const sessionBoardIds = (sessionId) =>
   Object.values(useBoardStore.getState().boards || {})
     .filter((b) => b.agent_session_id === sessionId)
@@ -230,8 +243,9 @@ export const useAgentStore = create((set, get) => {
     },
 
     // The session panel's timeline: card_activity on the session's boards,
-    // newest first, SESSION_PAGE_SIZE at a time. A fresh fetch replaces the
-    // list; { before } pages older rows onto it. Returns the number fetched
+    // newest first, SESSION_PAGE_SIZE at a time, merged into what is there
+    // (a row that streamed in during the fetch stays); { before } pages older
+    // rows onto it. Returns the number fetched
     // (< SESSION_PAGE_SIZE = the end of the history).
     fetchSessionActivity: async (sessionId, { before } = {}) => {
       const boardIds = sessionBoardIds(sessionId)
@@ -247,12 +261,12 @@ export const useAgentStore = create((set, get) => {
         const { data, error } = await q
         if (error) { logError('fetchSessionActivity failed:', error); return 0 }
         const rows = data || []
-        set((s) => {
-          const prev = s.sessionActivity[sessionId] || []
-          const seen = new Set(prev.map((r) => r.id))
-          const next = before ? [...prev, ...rows.filter((r) => !seen.has(r.id))] : rows
-          return { sessionActivity: { ...s.sessionActivity, [sessionId]: next } }
-        })
+        set((s) => ({
+          sessionActivity: {
+            ...s.sessionActivity,
+            [sessionId]: mergeActivity(rows, s.sessionActivity[sessionId] || []),
+          },
+        }))
         return rows.length
       } catch (err) {
         logError('fetchSessionActivity failed:', err)
@@ -274,7 +288,7 @@ export const useAgentStore = create((set, get) => {
         })
       }
       const channel = guardRealtimeSetup('session activity', () => {
-        let ch = supabase.channel(`session-activity:${sessionId}`)
+        let ch = supabase.channel(`session-activity:${sessionId}:${++sessionTopicSeq}`)
         for (const id of boardIds) {
           ch = ch.on(
             'postgres_changes',

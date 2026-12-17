@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { format, isSameDay, parseISO } from 'date-fns'
+import { format, isSameDay, isValid, parseISO } from 'date-fns'
 import {
   CaretRight, CheckSquare, Clock, Eye, Files, GitCommit, GitPullRequest, Hand, PauseCircle, Robot, Timer,
   WarningCircle, X, XCircle,
@@ -22,9 +22,10 @@ import { SESSION_PAGE_SIZE } from '../../constants/activity'
 const MONO_NUM = 'font-mono text-caption tabular-nums'
 const NO_ROWS = []
 
-// A clock time, with the day when it isn't today.
+// A clock time, with the day when it isn't today; null when it isn't a date.
 const when = (iso, now, clock) => {
-  const d = parseISO(iso)
+  const d = iso ? parseISO(iso) : null
+  if (!d || !isValid(d)) return null
   return format(d, isSameDay(d, now) ? clock : `MMM d, ${clock}`)
 }
 const updatedAt = (card) => Date.parse(card.updated_at || 0) || 0
@@ -98,12 +99,11 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
   const state = activityState(session, now)
   const reason = state === 'paused' || state === 'error' ? session.status_reason
     : state === 'waiting' ? session.waiting_for : null
-  const statusText = state === 'paused' && session.resumes_at
-    ? `Paused · resumes ${when(session.resumes_at, now, 'h:mm a')}`
-    : STATE_WORD[state]
+  const resumes = state === 'paused' ? when(session.resumes_at, now, 'h:mm a') : null
+  const statusText = resumes ? `Paused · resumes ${resumes}` : STATE_WORD[state]
   const StatusIcon = state === 'paused' ? PauseCircle : state === 'error' ? WarningCircle : null
 
-  const started = session.started_at || session.created_at
+  const started = when(session.started_at || session.created_at, now, 'HH:mm')
   const secs = cards.reduce((sum, c) => sum + agentSeconds(c, now), 0)
   const done = cards.filter((c) => columns[c.column_id]?.agent_role === 'done').length
   const work = cards.reduce((acc, c) => {
@@ -120,6 +120,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
   const commitCard = [...cards].filter((c) => c.agent_links?.commit).sort((a, b) => commitAt(b) - commitAt(a))[0]
   const pr = prCard?.agent_links.pr
   const commit = commitCard?.agent_links.commit
+  const commitTime = commit ? when(commit.at, now, 'HH:mm') : null
 
   return (
     <aside aria-label="Agent session" className={`${PANEL_SHELL} flex flex-col overflow-hidden`}>
@@ -150,7 +151,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
         <section aria-label="Session">
           <div className="-mx-2">
             <Fact icon={<Robot size={16} />} label="Tool" value={TOOL_LABEL[session.tool] || TOOL_LABEL.other} />
-            {started && <Fact icon={<Clock size={16} />} label="Started" value={when(started, now, 'HH:mm')} />}
+            {started && <Fact icon={<Clock size={16} />} label="Started" value={started} />}
             {secs > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${Math.max(1, Math.ceil(secs / 60))} min`} />}
             <Fact icon={<CheckSquare size={16} />} label="Cards done" value={`${done}/${cards.length}`} />
             {work.files > 0 && (
@@ -209,7 +210,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
                 <ListRow
                   icon={<GitCommit size={16} />}
                   title={<span className="font-mono">{String(commit.sha).slice(0, 7)}</span>}
-                  description={commit.at ? `Latest commit · ${when(commit.at, now, 'HH:mm')}` : 'Latest commit'}
+                  description={commitTime ? `Latest commit · ${commitTime}` : 'Latest commit'}
                 />
               )}
             </div>
