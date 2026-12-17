@@ -25,6 +25,7 @@ const PlanPickerPage = lazy(() => import('./pages/PlanPickerPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const BoardsPage = lazy(() => import('./pages/BoardsPage'))
 const AgentsPage = lazy(() => import('./pages/AgentsPage'))
+const AgentConnectPage = lazy(() => import('./pages/AgentConnectPage'))
 // Calendar + Notes were removed from the product (files deleted in the
 // 2026-08-05 repo cleanup). If a calendar returns, build it as a board
 // view-toggle, not a page; notes data + noteStore still exist server-side.
@@ -136,6 +137,7 @@ export default function App() {
             <Route path="projects/:id" element={<ErrorBoundary><ProjectPage /></ErrorBoundary>} />
             <Route path="boards/*" element={<ErrorBoundary><BoardsPage /></ErrorBoundary>} />
             <Route path="agents" element={<ErrorBoundary><AgentsPage /></ErrorBoundary>} />
+            <Route path="agents/connect" element={<ErrorBoundary><AgentConnectPage /></ErrorBoundary>} />
             <Route path="build" element={<Navigate to="/agents" replace />} />
             <Route path="workspace" element={<ErrorBoundary><WorkspacePage /></ErrorBoundary>} />
             <Route path="settings" element={<SettingsRedirect />} />

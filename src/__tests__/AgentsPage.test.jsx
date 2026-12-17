@@ -71,7 +71,7 @@ describe('AgentsPage', () => {
     useAgentStore.setState({ sessions: { s1: session({ id: 's1' }) } })
     renderPage()
     expect(screen.getByTestId('agents-skeleton')).toBeTruthy()
-    expect(screen.queryByText('Watch your agents work')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Create key' })).toBeNull()
   })
 
   it('a working row turns quiet while you watch', () => {
@@ -91,11 +91,20 @@ describe('AgentsPage', () => {
     expect(screen.queryByRole('button', { name: 'More options for Ended' })).toBeNull()
   })
 
-  it('shows the empty state with a Connect an agent action', () => {
+  it('with no agents yet, the page is the setup (no header button)', () => {
     renderPage()
-    expect(screen.getByText('Watch your agents work')).toBeTruthy()
-    expect(screen.getByText('Connect Claude Code or Codex, then ask it to track its work in Kolumn.')).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Connect an agent' }).length).toBe(2)
+    expect(screen.getByText('Connect Claude Code or Codex, and watch it plan and work on a board here.')).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Create a key' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Create key' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Connect an agent' })).toBeNull()
+  })
+
+  it('with agents listed, Connect an agent opens /agents/connect', async () => {
+    useAgentStore.setState({ sessions: { s1: session({ id: 's1', title: 'Fix login' }) } })
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Create key' })).toBeNull()
+    act(() => screen.getByRole('button', { name: 'Connect an agent' }).click())
+    expect(screen.getByTestId('loc').textContent).toBe('/agents/connect')
   })
 
   it('groups sessions and writes tool · status · place', () => {

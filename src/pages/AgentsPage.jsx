@@ -14,16 +14,14 @@ import { timelineLine } from '../components/board/agentTimelineLines'
 import NeedsYouLine from '../components/board/NeedsYouLine'
 import { LineIcon, LineText } from '../components/board/AgentTimeline'
 import ChatRow from '../components/chat/ChatRow'
-import ConnectAgentDialog from '../components/agents/ConnectAgentDialog'
+import ConnectAgentSetup, { CONNECT_INTRO } from '../components/agents/ConnectAgentSetup'
 import { PageHeader } from '../components/layout/headerSlot'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import ListRow from '../components/ui/ListRow'
 import Progress from '../components/ui/Progress'
-import EmptyState from '../components/ui/EmptyState'
 import Menu from '../components/ui/Menu'
 import Skeleton from '../components/ui/Skeleton'
-import Presence from '../components/ui/presence'
 
 // Same heading as the Threads list (claude.ai's Library day label).
 const GROUP_LABEL = 'px-3 pb-1 text-footnote font-[450] text-[var(--text-secondary)]'
@@ -197,12 +195,12 @@ function SessionRow({ session, detail, to, open, now }) {
 }
 
 export default function AgentsPage() {
+  const navigate = useNavigate()
   const sessions = useAgentStore((s) => s.sessions)
   const loaded = useAgentStore((s) => s.loaded)
   const boards = useBoardStore((s) => s.boards)
   const boardsLoading = useBoardStore((s) => s.loading)
   const projects = useProjectsStore((s) => s.projects)
-  const [connectOpen, setConnectOpen] = useState(false)
   // Ticks so "Working" turns "Quiet for 11 min" while the page is open.
   const now = useNow(30000)
 
@@ -243,18 +241,21 @@ export default function AgentsPage() {
     )
   }
 
-  const connect = () => setConnectOpen(true)
+  const connect = () => navigate('/agents/connect')
+  const empty = !loading && groups.length === 0
 
   return (
     <div className="w-full py-6">
       <PageHeader align="narrow">
         <h1 className="font-heading font-[425] text-page-title tracking-tight text-[var(--text-primary)]">Agents</h1>
+        {!empty && (
         <div className="flex items-center gap-1 shrink-0">
           <Button size="sm" className="max-sm:aspect-square max-sm:px-0" aria-label="Connect an agent" onClick={connect}>
             <Plus size={20} />
             <span className="max-sm:hidden">Connect an agent</span>
           </Button>
         </div>
+        )}
       </PageHeader>
 
       {loading ? (
@@ -289,18 +290,14 @@ export default function AgentsPage() {
           ))}
         </div>
       ) : (
-        <EmptyState
-          klay="blueprint"
-          klayLabel="Klay drafting a board"
-          title="Watch your agents work"
-          body="Connect Claude Code or Codex, then ask it to track its work in Kolumn."
-          action={<Button onClick={connect}>Connect an agent</Button>}
-        />
+        <div className="max-w-xl">
+          <p className="mb-8 text-body text-[var(--text-secondary)]">{CONNECT_INTRO}</p>
+          <ConnectAgentSetup
+            footer={<p className="text-body text-[var(--text-secondary)]">When your agent starts, its session shows on this page.</p>}
+          />
+        </div>
       )}
 
-      <Presence value={connectOpen}>
-        {(_, shown) => <ConnectAgentDialog open={shown} onClose={() => setConnectOpen(false)} />}
-      </Presence>
     </div>
   )
 }

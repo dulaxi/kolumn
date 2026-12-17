@@ -1375,7 +1375,8 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     language 12px secondary + a ghost 28px copy `Button` (16px icon, Check
     in lime for `COPY_FEEDBACK_MS`; a failed copy is `showToast.error`);
     body 13px JetBrains Mono, `leading-relaxed`, `--pad-md` sides
-    (claude.ai 14px). No syntax colours yet. `INLINE_CODE`: 13px mono,
+    (claude.ai 14px). Long lines wrap (`whitespace-pre-wrap break-words`),
+    never a sideways scroll (owner, 2026-12-17). No syntax colours yet. `INLINE_CODE`: 13px mono,
     `--fill-field`, 6px radius (claude.ai 4px → the smallest step), 4px /
     1px padding. The chat's `MarkdownRenderer` draws every fenced block
     as a `CodeBlock` (pick 49, 2026-12-10), language from the fence,
@@ -1664,6 +1665,22 @@ Resume. Spec: `docs/superpowers/specs/2026-12-16-agent-card-design.md`; the
 looks were picked from images of dev-only comparison pages, deleted once
 recorded here — except `/sandbox/agents-look`, kept until the owner
 revisits the needs-you look (below).
+
+- *Connecting an agent is a page, not a dialog — decided (owner,
+  2026-12-17):* `ConnectAgentSetup` is three numbered steps
+  (`SectionTitle` "1. Create a key" / "2. Add Kolumn to your agent" /
+  "3. Tell your agent") in a `max-w-xl` column under a secondary intro
+  line. Step 1 is a `Field` "Name" + filled `Input` with a `sm` "Create
+  key" beside it; once made, a lime `CheckCircle` line and a warn
+  `InlineNotice` ("…once you leave this page"). Step 2 is `Tabs` (Claude
+  Code / Codex) showing only that tool's `CodeBlock`s; step 3 the
+  sentence. Steps 2–3 read as a secondary line until the key exists. The
+  empty Agents page *is* this setup (no header button, no Klay — the old
+  `blueprint` empty state is gone); with sessions listed, the header's
+  "Connect an agent" goes to `/agents/connect`, the same setup under a
+  `Breadcrumb` "Agents / Connect an agent". Why a page: a stray click or
+  Escape can't throw away a key shown once, and the setup has room to be
+  read beside a terminal.
 
 - *Needs-you card — decided (owner, 2026-12-15, "for now"), option A:* the
   card wears the composer-mark ring in honey (`outline-2 -outline-offset-2
