@@ -245,13 +245,16 @@ export const useAgentStore = create((set, get) => {
     },
 
     // The session panel's timeline: card_activity on the session's boards,
-    // newest first, SESSION_PAGE_SIZE at a time, merged into what is there
-    // (a row that streamed in during the fetch stays); { before } pages older
+    // newest first, SESSION_PAGE_SIZE at a time. A fresh fetch starts the
+    // list over — rows held from an earlier open are dropped, so a gap of
+    // more than a page can't hide between them and the newest — keeping only
+    // rows that streamed in while it was in flight; { before } pages older
     // rows onto it. Returns the number fetched
     // (< SESSION_PAGE_SIZE = the end of the history).
     fetchSessionActivity: async (sessionId, { before } = {}) => {
       const boardIds = sessionBoardIds(sessionId)
       if (!boardIds.length) return 0
+      const heldBefore = before ? null : new Set((get().sessionActivity[sessionId] || []).map((r) => r.id))
       try {
         let q = supabase
           .from('card_activity')
@@ -266,7 +269,10 @@ export const useAgentStore = create((set, get) => {
         set((s) => ({
           sessionActivity: {
             ...s.sessionActivity,
-            [sessionId]: mergeActivity(rows, s.sessionActivity[sessionId] || []),
+            [sessionId]: mergeActivity(
+              rows,
+              (s.sessionActivity[sessionId] || []).filter((r) => !heldBefore?.has(r.id)),
+            ),
           },
         }))
         return rows.length

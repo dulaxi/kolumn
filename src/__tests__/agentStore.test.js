@@ -341,6 +341,19 @@ describe('fetchSessionActivity', () => {
     expect(useAgentStore.getState().sessionActivity.s1.map((r) => r.id)).toEqual(['a3', 'a2', 'a1'])
   })
 
+  test('a fresh fetch starts the list over: rows held from before are dropped, so no hidden gap', async () => {
+    // Held from an earlier open: an old page that the 50 newest no longer reach.
+    useAgentStore.setState({ sessionActivity: { s1: [{ id: 'old2', created_at: ago(40) }, { id: 'old1', created_at: ago(41) }] } })
+    supabase.from.mockReturnValue(supabase._createQueryBuilder({
+      data: [{ id: 'a2', created_at: ago(2) }, { id: 'a1', created_at: ago(3) }], error: null,
+    }))
+    const pending = useAgentStore.getState().fetchSessionActivity('s1')
+    // A row streams in while the fetch is in flight.
+    useAgentStore.setState((s) => ({ sessionActivity: { s1: [{ id: 'a3', created_at: ago(1) }, ...s.sessionActivity.s1] } }))
+    await pending
+    expect(useAgentStore.getState().sessionActivity.s1.map((r) => r.id)).toEqual(['a3', 'a2', 'a1'])
+  })
+
   test('an error leaves the list alone and returns 0', async () => {
     useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a1' }] } })
     supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: { message: 'x' } }))
