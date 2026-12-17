@@ -146,6 +146,21 @@ describe('stopStale', () => {
     expect(sessions.waiting.status).toBe('paused')
     expect(sessions.gone.status).toBe('stopped')
   })
+  test('an errored session is stopped by the same 24 h rule', async () => {
+    useAgentStore.setState({
+      sessions: {
+        oldErr: { id: 'oldErr', status: 'error', updated_at: ago(25) },
+        freshErr: { id: 'freshErr', status: 'error', updated_at: ago(2) },
+      },
+    })
+    const qb = supabase._createQueryBuilder({ data: null, error: null })
+    supabase.from.mockReturnValue(qb)
+    await useAgentStore.getState().stopStale(NOW)
+    const { sessions } = useAgentStore.getState()
+    expect(sessions.oldErr.status).toBe('stopped')
+    expect(sessions.freshErr.status).toBe('error')
+    expect(qb.in).toHaveBeenCalledWith('id', ['oldErr'])
+  })
   test('does not touch the DB when nothing is stale', async () => {
     useAgentStore.setState({ sessions: { a: { id: 'a', status: 'working', updated_at: ago(1) } } })
     await useAgentStore.getState().stopStale(NOW)
