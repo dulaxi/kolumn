@@ -65,7 +65,7 @@ export default function AgentTimeline({ rows, showCard = false, loading = false,
           const last = i === lines.length - 1
           return (
             <li key={line.id} className="flex gap-3">
-              <span className={`w-11 shrink-0 pt-1.5 ${MONO_NUM} leading-5 text-[var(--text-secondary)]`}>{line.at}</span>
+              <span className={`w-11 shrink-0 pt-2 ${MONO_NUM} text-[var(--text-secondary)]`}>{line.at}</span>
               <span className="relative flex w-4 shrink-0 justify-center pt-2">
                 <LineIcon line={line} className="relative" />
                 {!last && <span aria-hidden="true" className="absolute top-7 -bottom-1 w-px bg-[var(--border-default)]" />}

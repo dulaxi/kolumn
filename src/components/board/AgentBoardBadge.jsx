@@ -12,7 +12,9 @@ const DANGER = 'text-[var(--text-danger)]'
 // you · N failed`. Only on a board an agent session keeps, and only once that
 // session is loaded; the counts appear only when there is something to show.
 // "Error" and "N failed" are the danger words (spec 2026-12-16, matching the
-// red ring). A button: it opens the session panel; `expanded` says it's open.
+// red ring). A toggle button, like Board details beside it: it opens the
+// session panel and is pressed while it's open. The 18px pill grows an
+// invisible hit area to 28px (DESIGN §4 tap targets).
 export default function AgentBoardBadge({ boardId, onOpen, expanded = false }) {
   const sessionId = useBoardStore((s) => s.boards[boardId]?.agent_session_id)
   const session = useAgentStore((s) => (sessionId ? s.sessions[sessionId] : null))
@@ -29,9 +31,8 @@ export default function AgentBoardBadge({ boardId, onOpen, expanded = false }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-haspopup="dialog"
-      aria-expanded={expanded}
-      className="group shrink-0 rounded-full cursor-pointer"
+      aria-pressed={expanded}
+      className="group relative shrink-0 rounded-full cursor-pointer after:absolute after:-inset-x-1 after:-inset-y-[5px] after:content-['']"
     >
       <Badge
         tone={expanded ? 'current' : 'neutral'}

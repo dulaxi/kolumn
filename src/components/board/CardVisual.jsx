@@ -137,6 +137,8 @@ export default function CardVisual({
     !shownMark && agentLive && 'agent is working on it',
     // The ring has no line of its own, so its reason is in the name.
     failed && `failed: ${card.agent_failed}`,
+    // Blocked's reason is otherwise only in a hover tooltip.
+    agent && card.agent_blocked && `blocked: ${card.agent_blocked}`,
     needsYou && 'needs you',
   ].filter(Boolean)
   // B2's chips, in order tests, Blocked, time, then steps; null when the

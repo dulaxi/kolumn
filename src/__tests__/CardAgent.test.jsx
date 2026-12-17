@@ -121,6 +121,11 @@ describe('agent card', () => {
     expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull()
   })
 
+  test('a blocked reason is in the card name, not only in its hover tooltip', () => {
+    render(<Card card={{ ...base, agent_blocked: 'Waits on checkout' }} onClick={vi.fn()} />)
+    expect(screen.getByRole('button', { name: /blocked: Waits on checkout/ })).toBeInTheDocument()
+  })
+
   test('agent_needs_you shows the question, a ring, the spoken name and Dismiss', () => {
     const dismiss = vi.fn()
     useAgentStore.setState({ dismissNeedsYou: dismiss })

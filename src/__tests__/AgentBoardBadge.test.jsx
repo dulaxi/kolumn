@@ -59,16 +59,16 @@ describe('agent board badge', () => {
     expect(screen.getByRole('button')).toHaveTextContent(/^Claude Code · Stopped$/)
   })
 
-  test('is a dialog button: clicking calls onOpen, aria-expanded follows `expanded`', () => {
+  test('is a toggle button: clicking calls onOpen, aria-pressed follows `expanded`', () => {
     seed()
     const onOpen = vi.fn()
     const { rerender } = render(<AgentBoardBadge boardId="b1" onOpen={onOpen} />)
     const btn = screen.getByRole('button', { name: /Claude Code · Working/ })
-    expect(btn).toHaveAttribute('aria-haspopup', 'dialog')
-    expect(btn).toHaveAttribute('aria-expanded', 'false')
+    expect(btn).not.toHaveAttribute('aria-haspopup')
+    expect(btn).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(btn)
     expect(onOpen).toHaveBeenCalledTimes(1)
     rerender(<AgentBoardBadge boardId="b1" onOpen={onOpen} expanded />)
-    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true')
   })
 })
