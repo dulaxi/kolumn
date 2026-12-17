@@ -24,9 +24,12 @@ import SkipLink from '../marketing/SkipLink'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import { SidebarShellError } from './SidebarFallback'
 import Presence from '../ui/presence'
+import { InkDefs } from '../ui/profilePicture/ink'
+import { useProfilePictureStore } from '../../store/profilePictureStore'
 
 export default function AppLayout() {
   const profile = useAuthStore((s) => s.profile)
+  const userId = useAuthStore((s) => s.user?.id)
   const collapsed = useSettingsStore((s) => s.sidebarCollapsed)
   const workspaceSidebarOpen = useSettingsStore((s) => s.workspaceSidebarOpen)
   const motion = useSettingsStore((s) => s.motion)
@@ -57,6 +60,11 @@ export default function AppLayout() {
   useEffect(() => {
     applyMotion(motion)
   }, [motion])
+
+  // Load (or first roll) the signed-in person's picture once their profile is in.
+  useEffect(() => {
+    useProfilePictureStore.getState().ensurePicture()
+  }, [userId, profile?.id])
 
   // The app's polite live region, in place before its first message.
   useEffect(() => { mountAnnouncer() }, [])
@@ -157,6 +165,7 @@ export default function AppLayout() {
       {/* First tab stop on every page: past the sidebar to <main> (audit
           A13). Visually hidden until it takes keyboard focus. */}
       <SkipLink />
+      <InkDefs />
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} initialSection={settingsSection} />
