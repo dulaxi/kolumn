@@ -11,7 +11,7 @@ vi.mock('../utils/toast', () => ({
 vi.mock('../components/board/DynamicIcon', () => ({ default: () => null }))
 vi.mock('../components/board/IconPicker', () => ({ default: () => null }))
 
-import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, within, waitFor, act } from '@testing-library/react'
 import AgentTimeline from '../components/board/AgentTimeline'
 import CardDetailPanel from '../components/board/CardDetailPanel'
 import { useBoardStore } from '../store/boardStore'
@@ -61,6 +61,13 @@ describe('AgentTimeline', () => {
     rerender(<AgentTimeline rows={ROWS} onMore={onMore} />)
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
     expect(onMore).toHaveBeenCalledTimes(1)
+  })
+
+  test('no empty text while loading; "Nothing yet." once loaded with nothing', () => {
+    const { rerender } = render(<AgentTimeline rows={undefined} loading />)
+    expect(screen.queryByText('Nothing yet.')).toBeNull()
+    rerender(<AgentTimeline rows={[]} />)
+    expect(screen.getByText('Nothing yet.')).toBeInTheDocument()
   })
 
   test('dismissed rows read You only for the signed-in user', () => {
@@ -145,6 +152,26 @@ describe('CardDetailPanel on a session board (DV2)', () => {
     expect(within(details).queryByText('Steps')).toBeNull()
     expect(within(details).queryByText('Files')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Links' })).toBeNull()
+  })
+
+  test('a commit time that is not a date is left out, the dialog still opens', () => {
+    useBoardStore.setState((s) => ({
+      cards: { c1: { ...s.cards.c1, agent_links: { commit: { sha: 'a1b2c3d4e5f6', at: 'yesterday' } } } },
+    }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const links = screen.getByRole('region', { name: 'Links' })
+    expect(links).toHaveTextContent('a1b2c3d')
+    expect(links).not.toHaveTextContent('·')
+  })
+
+  test('"Nothing yet." waits for the first fetch', async () => {
+    let resolve
+    fetchCardActivity.mockImplementation(() => new Promise((r) => { resolve = r }))
+    useBoardStore.setState({ cardActivityFeed: {} })
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.queryByText('Nothing yet.')).toBeNull()
+    await act(async () => { resolve(0) })
+    expect(screen.getByText('Nothing yet.')).toBeInTheDocument()
   })
 
   test('a card on an ordinary board keeps the usual body', () => {

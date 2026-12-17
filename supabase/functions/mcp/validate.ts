@@ -242,7 +242,12 @@ function links(v: unknown): Links {
     const c = o.commit as Obj
     const commit: NonNullable<Links["commit"]> = { sha: text(c.sha, "links.commit.sha", 64) }
     if (c.url !== undefined && c.url !== null) commit.url = text(c.url, "links.commit.url", URL_MAX)
-    if (c.at !== undefined && c.at !== null) commit.at = text(c.at, "links.commit.at", 64)
+    // The app shows the commit's time, so only a readable date is kept, as ISO.
+    if (c.at !== undefined && c.at !== null) {
+      const t = Date.parse(text(c.at, "links.commit.at", 64))
+      if (Number.isNaN(t)) bad("links.commit.at: must be an ISO date and time")
+      commit.at = new Date(t).toISOString()
+    }
     out.commit = commit
   }
   return out

@@ -33,8 +33,9 @@ function LineText({ text, code }) {
 // What an agent did (DV2, owner's pick 2026-12-16): newest first, one line
 // per `card_activity` row the timeline knows — time (mono), 16px icon on a
 // connector line, the line. `showCard` names each row's card (the session
-// panel). "Show more" is offered only when the caller passes `onMore`.
-export default function AgentTimeline({ rows, showCard = false, onMore, loadingMore = false }) {
+// panel). "Show more" is offered only when the caller passes `onMore`;
+// `loading` (first fetch in flight) holds back the empty text.
+export default function AgentTimeline({ rows, showCard = false, loading = false, onMore, loadingMore = false }) {
   const currentUserId = useAuthStore((s) => s.user?.id)
 
   const lines = useMemo(() => {
@@ -47,7 +48,7 @@ export default function AgentTimeline({ rows, showCard = false, onMore, loadingM
 
   return (
     <div>
-      {lines.length === 0 && !onMore && (
+      {lines.length === 0 && !loading && !onMore && (
         <p className="text-body text-[var(--text-secondary)]">Nothing yet.</p>
       )}
       <ol className="flex flex-col">

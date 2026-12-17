@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useId, memo } from 'react'
 
-import { format, parseISO } from 'date-fns'
+import { format, isValid, parseISO } from 'date-fns'
 import {
   Bookmark, CalendarDot, CheckCircle, CheckSquare, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Files,
   Flag, GitCommit, GitPullRequest, Paperclip, Plus, Robot, Timer, Trash, X, XCircle,
@@ -85,9 +85,14 @@ function AgentCardBody({ card }) {
   const now = useNow(card.agent_doing_since ? 30000 : null)
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
+  // Until the first fetch lands, no rows means "not yet known", not empty.
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
-    fetchCardActivity(card.id).then((n) => setHasMore(n === PAGE_SIZE))
+    fetchCardActivity(card.id).then((n) => {
+      setHasMore(n === PAGE_SIZE)
+      setLoaded(true)
+    })
   }, [card.id, fetchCardActivity])
 
   const loadMore = async () => {
@@ -104,11 +109,13 @@ function AgentCardBody({ card }) {
   const steps = card.checklist || []
   const work = receipt(card)
   const links = card.agent_links || {}
+  // The agent writes the commit time; one that isn't a date is left out.
+  const commitAt = links.commit?.at ? parseISO(links.commit.at) : null
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-[1fr_224px] gap-6">
       <Section title="What the agent did" aside="newest first" className="min-w-0">
-        <AgentTimeline rows={rows} onMore={hasMore ? loadMore : undefined} loadingMore={loadingMore} />
+        <AgentTimeline rows={rows} loading={!loaded} onMore={hasMore ? loadMore : undefined} loadingMore={loadingMore} />
       </Section>
       <div className="min-w-0 md:border-l md:border-[var(--border-subtle)] md:pl-4 md:-my-1 md:py-1">
         <Section title="Details">
@@ -153,7 +160,7 @@ function AgentCardBody({ card }) {
                 title={(
                   <>
                     <span className="font-mono">{String(links.commit.sha).slice(0, 7)}</span>
-                    {links.commit.at && ` · ${format(parseISO(links.commit.at), 'HH:mm')}`}
+                    {commitAt && isValid(commitAt) && ` · ${format(commitAt, 'HH:mm')}`}
                   </>
                 )}
               />

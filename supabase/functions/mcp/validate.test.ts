@@ -249,6 +249,16 @@ Deno.test("update_card: agent field limits", () => {
   assertEquals(validateUpdateCard({ card_id: SID, needs_you_kind: "review" }), { ok: true, value: { card_id: SID, needs_you_kind: "review" } })
 })
 
+Deno.test("update_card: links.commit.at must be a date and time, stored as ISO", () => {
+  const at = (v: unknown) => validateUpdateCard({ card_id: SID, links: { commit: { sha: "abc123", at: v } } })
+  assertEquals(at("12:24"), fail("links.commit.at: must be an ISO date and time"))
+  assertEquals(at("yesterday"), fail("links.commit.at: must be an ISO date and time"))
+  assertEquals(at("2026-12-16T12:24:00+01:00"), {
+    ok: true,
+    value: { card_id: SID, links: { commit: { sha: "abc123", at: "2026-12-16T11:24:00.000Z" } } },
+  })
+})
+
 Deno.test("plan_cards: kind, labels, estimate_min", () => {
   const base = { session_id: SID, board_id: BID }
   assertEquals(
