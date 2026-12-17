@@ -9,6 +9,7 @@ vi.mock('../utils/logger', () => ({ logError: vi.fn() }))
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { useBoardStore } from '../store/boardStore'
+import { supabase } from '../lib/supabase'
 import { ACTIVITY_GROUPS, VERB_PHRASES, activityDetail } from '../constants/activity'
 
 const ROOT = resolve(__dirname, '../..')
@@ -73,6 +74,13 @@ describe('fetchCardActivity', () => {
     await useBoardStore.getState().fetchCardActivity(null)
     await useBoardStore.getState().fetchCardActivity('temp-abc')
     expect(Object.keys(useBoardStore.getState().cardActivityFeed)).toHaveLength(0)
+  })
+
+  test('an error leaves the list alone and returns null, not 0', async () => {
+    useBoardStore.setState({ cardActivityFeed: { c1: [{ id: 'x' }] } })
+    supabase.from.mockReturnValueOnce(supabase._createQueryBuilder({ data: null, error: { message: 'x' } }))
+    expect(await useBoardStore.getState().fetchCardActivity('c1')).toBeNull()
+    expect(useBoardStore.getState().cardActivityFeed.c1).toEqual([{ id: 'x' }])
   })
 
   test('appends when paging with before', async () => {

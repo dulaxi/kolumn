@@ -1,3 +1,5 @@
+import { format, isToday, isYesterday, parseISO } from 'date-fns'
+
 // Activity feed vocabulary. Groups drive the modal's filter chips; every
 // action logActivity can write MUST appear in exactly one group (the
 // constants test enforces this).
@@ -55,3 +57,21 @@ export function activityDetail(row) {
   if (row?.action === 'moved' && detail && !detail.includes(' → ')) return `to ${detail}`
   return detail
 }
+
+// Day groups for an activity list (the activity dialog, an agent's
+// timeline): a row's day key, and its heading — Today, Yesterday, then
+// "Dec 15" (with the year when it isn't this one).
+export function activityDayKey(iso) {
+  return format(parseISO(iso), 'yyyy-MM-dd')
+}
+
+export function activityDayLabel(iso) {
+  const d = parseISO(iso)
+  if (isToday(d)) return 'Today'
+  if (isYesterday(d)) return 'Yesterday'
+  const label = format(d, 'MMM d')
+  return d.getFullYear() === new Date().getFullYear() ? label : `${label}, ${d.getFullYear()}`
+}
+
+// A day group's heading (mono, uppercase, secondary).
+export const ACTIVITY_DAY_HEADING = 'pt-3 pb-1 font-mono text-micro uppercase tracking-wide text-[var(--text-secondary)]'

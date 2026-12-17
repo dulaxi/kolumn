@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  CaretRight, CheckSquare, Clock, Files, GitCommit, GitPullRequest, PauseCircle, Robot, Timer, WarningCircle, X,
+  CaretRight, CheckSquare, Clock, Files, PauseCircle, Robot, Timer, WarningCircle, X,
 } from '@phosphor-icons/react'
 
 import Button from '../ui/Button'
@@ -9,9 +9,11 @@ import Tooltip from '../ui/Tooltip'
 import { Stack } from '../ui/Stack'
 import SectionTitle from '../projects/SectionTitle'
 import AgentTimeline from './AgentTimeline'
+import AgentLinks from './AgentLinks'
+import NeedsYouLine from './NeedsYouLine'
 import { receipt } from './agentCard'
 import {
-  cardsDone, formatWhen, needsYouCards, needsYouGlyph, needsYouLine, sessionMinutes, sessionStatusText,
+  cardsDone, formatWhen, needsYouCards, needsYouGlyph, sessionMinutes, sessionStatusText,
 } from './agentSessionFacts'
 import { PANEL_HEADER, PANEL_SHELL, PANEL_TITLE } from './boardPanelStyles'
 import { useBoardStore } from '../../store/boardStore'
@@ -52,6 +54,10 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
   const now = useNow(30000)
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
+  // The first fetch: in flight (skeleton rows), or failed (Try again).
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   // Every board of the session, not only the open one: facts, Needs you and
   // Links count them all.
@@ -59,12 +65,20 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
 
   // Fetch and listen again when the session gains or loses a board.
   useEffect(() => {
-    if (!boardKey) return undefined
+    // No boards yet: nothing to read, so nothing to wait for.
+    if (!boardKey) { setLoaded(true); return undefined }
     let live = true
-    fetchSessionActivity(sessionId).then((n) => { if (live) setHasMore(n === SESSION_PAGE_SIZE) })
+    setLoaded(false)
+    setFailed(false)
+    fetchSessionActivity(sessionId).then((n) => {
+      if (!live) return
+      setFailed(n === null)
+      setHasMore(n === SESSION_PAGE_SIZE)
+      setLoaded(true)
+    })
     const off = subscribeSessionActivity(sessionId)
     return () => { live = false; off() }
-  }, [sessionId, boardKey, fetchSessionActivity, subscribeSessionActivity])
+  }, [sessionId, boardKey, attempt, fetchSessionActivity, subscribeSessionActivity])
 
   // The timeline names each line's card by its title today.
   const rows = useMemo(
@@ -167,7 +181,7 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
                     onClick={() => openCard(c.id)}
                     icon={<Icon size={16} className={className} />}
                     title={c.title}
-                    description={needsYouLine(c, activity, now)}
+                    description={<NeedsYouLine card={c} rows={activity} now={now} />}
                     trailing={<CaretRight size={16} />}
                   />
                 )
@@ -178,27 +192,23 @@ export default function AgentSessionPanel({ sessionId, onClose }) {
 
         <section aria-label="Activity">
           <SectionTitle>Activity</SectionTitle>
-          <AgentTimeline rows={rows} showCard onMore={hasMore ? loadMore : undefined} loadingMore={loadingMore} />
+          <AgentTimeline
+            rows={rows}
+            showCard
+            onOpenCard={openCard}
+            loading={!loaded}
+            error={failed}
+            onRetry={() => setAttempt((n) => n + 1)}
+            onMore={hasMore ? loadMore : undefined}
+            loadingMore={loadingMore}
+          />
         </section>
 
         {(pr || commit) && (
           <section aria-label="Links">
             <SectionTitle>Links</SectionTitle>
             <div className="-mx-2">
-              {pr && (
-                <ListRow
-                  icon={<GitPullRequest size={16} />}
-                  title={<span className="font-mono">#{pr.number}</span>}
-                  description={pr.state ? `Pull request · ${pr.state}` : 'Pull request'}
-                />
-              )}
-              {commit && (
-                <ListRow
-                  icon={<GitCommit size={16} />}
-                  title={<span className="font-mono">{String(commit.sha).slice(0, 7)}</span>}
-                  description={commitTime ? `Latest commit · ${commitTime}` : 'Latest commit'}
-                />
-              )}
+              <AgentLinks pr={pr} commit={commit} commitTime={commitTime} />
             </div>
           </section>
         )}

@@ -54,6 +54,57 @@ describe('AgentTimeline', () => {
     expect(screen.getAllByRole('listitem')[2]).toHaveTextContent('Started · planned 3 steps · Pricing table')
   })
 
+  test('loading shows skeleton rows, not "Nothing yet."', () => {
+    render(<AgentTimeline rows={[]} loading />)
+    expect(screen.getByRole('list', { name: 'Loading' })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByText('Nothing yet.')).toBeNull()
+  })
+
+  test('a failed fetch says so, and Try again calls onRetry', () => {
+    const onRetry = vi.fn()
+    render(<AgentTimeline rows={[]} error onRetry={onRetry} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load the activity.')
+    expect(screen.queryByText('Nothing yet.')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalled()
+  })
+
+  describe('day headings', () => {
+    beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 16, 13, 0)) })
+    afterEach(() => vi.useRealTimers())
+
+    test('a list that is all today has none', () => {
+      render(<AgentTimeline rows={ROWS} />)
+      expect(screen.queryByText('Today')).toBeNull()
+    })
+
+    test('rows from another day are grouped under Today / Yesterday, as in the activity dialog', () => {
+      const old = { id: 'r0', action: 'started', created_at: new Date(2026, 11, 15, 17, 5).toISOString(), meta: { steps: 1 } }
+      render(<AgentTimeline rows={[...ROWS, old]} />)
+      const today = screen.getByText('Today')
+      const yesterday = screen.getByText('Yesterday')
+      expect(within(today.parentElement).getAllByRole('listitem')).toHaveLength(3)
+      expect(within(yesterday.parentElement).getAllByRole('listitem')).toHaveLength(1)
+      expect(yesterday.parentElement).toHaveTextContent('17:05')
+    })
+  })
+
+  test('with onOpenCard the card a line names is a button that opens it', () => {
+    const onOpenCard = vi.fn()
+    const rows = ROWS.map((r) => ({ ...r, card_id: 'c9' }))
+    render(<AgentTimeline rows={rows} showCard onOpenCard={onOpenCard} />)
+    const item = screen.getAllByRole('listitem')[2]
+    expect(item).toHaveTextContent('Started · planned 3 steps · Pricing table')
+    fireEvent.click(within(item).getByRole('button', { name: 'Pricing table' }))
+    expect(onOpenCard).toHaveBeenCalledWith('c9')
+  })
+
+  test('a move uses the activity dialog\'s ArrowsLeftRight glyph', () => {
+    const { container } = render(<AgentTimeline rows={[{ id: 'm', action: 'moved', created_at: at(12, 29), detail: 'Done', meta: {} }]} />)
+    expect(container.querySelector('li svg')).toBeTruthy()
+    expect(screen.getByText('Moved to Done')).toBeInTheDocument()
+  })
+
   test('Show more appears only with onMore, and calls it', () => {
     const { rerender } = render(<AgentTimeline rows={ROWS} />)
     expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
@@ -190,7 +241,45 @@ describe('CardDetailPanel on a session board (DV2)', () => {
     expect(icons.filter((c) => c.includes('text-[var(--text-danger)]'))).toHaveLength(1)
   })
 
-  test('no Status section when the card is neither failed nor blocked', () => {
+  test('a question shows in Status with Dismiss, which clears it', () => {
+    const dismissNeedsYou = vi.fn()
+    useAgentStore.setState({ dismissNeedsYou })
+    useBoardStore.setState((s) => ({
+      cards: { c1: { ...s.cards.c1, agent_needs_you: 'Use Stripe or keep PayPal?', agent_needs_you_kind: 'question' } },
+    }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const status = screen.getByRole('region', { name: 'Status' })
+    expect(status).toHaveTextContent('Needs you')
+    expect(status).toHaveTextContent('Use Stripe or keep PayPal?')
+    fireEvent.click(within(status).getByRole('button', { name: 'Dismiss' }))
+    expect(dismissNeedsYou).toHaveBeenCalledWith('c1')
+  })
+
+  test('a review ask reads "Wants a check"', () => {
+    useBoardStore.setState((s) => ({
+      cards: { c1: { ...s.cards.c1, agent_needs_you: 'Check the tone', agent_needs_you_kind: 'review' } },
+    }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    expect(screen.getByRole('region', { name: 'Status' })).toHaveTextContent('Wants a check')
+  })
+
+  test('Status comes before the timeline, so a phone reads it first', () => {
+    useBoardStore.setState((s) => ({ cards: { c1: { ...s.cards.c1, agent_failed: 'Two tests still fail' } } }))
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    const status = screen.getByRole('region', { name: 'Status' })
+    const timeline = screen.getByRole('region', { name: 'What the agent did' })
+    expect(status.compareDocumentPosition(timeline) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  test('a failed fetch offers Try again, which fetches again', async () => {
+    fetchCardActivity.mockResolvedValueOnce(null)
+    useBoardStore.setState({ cardActivityFeed: {} })
+    render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(fetchCardActivity).toHaveBeenCalledTimes(2))
+  })
+
+  test('no Status section when the card is neither failed, blocked nor asking', () => {
     render(<CardDetailPanel cardId="c1" onClose={vi.fn()} />)
     expect(screen.queryByRole('region', { name: 'Status' })).toBeNull()
   })

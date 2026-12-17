@@ -201,6 +201,34 @@ describe('AgentSessionPanel', () => {
     }
   })
 
+  test('a needs-you row keeps its time when the question is cut', () => {
+    useAgentStore.setState({
+      sessionActivity: { s1: [{ id: 'q1', card_id: 'c2', board_id: 'b1', action: 'asked', created_at: at(12, 25), meta: { kind: 'review' } }] },
+    })
+    render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+    const section = screen.getByRole('region', { name: 'Needs you' })
+    const question = within(section).getByText('Check the hero on mobile')
+    expect(question.className).toContain('truncate')
+    expect(question.nextElementSibling.className).toContain('shrink-0')
+    expect(question.nextElementSibling.textContent).toMatch(/^ · /)
+  })
+
+  test('an activity line\'s card name opens that card', () => {
+    useAgentStore.setState({
+      sessionActivity: { s1: [{ id: 'x1', card_id: 'c3', board_id: 'b1', action: 'started', created_at: at(12, 1), meta: { steps: 1 } }] },
+    })
+    const opened = vi.fn()
+    window.addEventListener('kolumn:open-card', opened)
+    try {
+      render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+      const activity = screen.getByRole('region', { name: 'Activity' })
+      fireEvent.click(within(activity).getByRole('button', { name: 'Add pricing tests' }))
+      expect(opened.mock.calls[0][0].detail).toEqual({ cardId: 'c3' })
+    } finally {
+      window.removeEventListener('kolumn:open-card', opened)
+    }
+  })
+
   test('no Needs you section when nothing needs you', () => {
     useBoardStore.setState({ cards: { c3: CARDS.c3 } })
     render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
@@ -230,10 +258,28 @@ describe('AgentSessionPanel', () => {
   test('Links shows the latest PR and commit across the cards', () => {
     render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
     const links = screen.getByRole('region', { name: 'Links' })
-    expect(links).toHaveTextContent('#42')
-    expect(links).toHaveTextContent('Pull request · open')
-    expect(links).toHaveTextContent('a1b2c3d')
-    expect(links).toHaveTextContent('Latest commit · 12:24')
+    // The card dialog's one-line shape (owner's pick 2026-12-17).
+    expect(links).toHaveTextContent('#42 · open')
+    expect(links).toHaveTextContent('a1b2c3d · 12:24')
+    // No web address: plain rows, nothing to open.
+    expect(within(links).queryByRole('button')).toBeNull()
+  })
+
+  test('a link with a web address opens it in a new tab; any other address is not followed', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    useBoardStore.setState((s) => ({
+      cards: {
+        ...s.cards,
+        c2: { ...s.cards.c2, agent_links: { commit: { sha: 'a1b2c3d4e5', url: 'javascript:alert(1)' } } },
+        c3: { ...s.cards.c3, agent_links: { pr: { number: 42, state: 'open', url: 'https://github.com/o/r/pull/42' } } },
+      },
+    }))
+    render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
+    const links = screen.getByRole('region', { name: 'Links' })
+    fireEvent.click(within(links).getByRole('button', { name: 'Pull request #42, open, opens in a new tab' }))
+    expect(open).toHaveBeenCalledWith('https://github.com/o/r/pull/42', '_blank', 'noopener,noreferrer')
+    expect(within(links).getAllByRole('button')).toHaveLength(1)
+    open.mockRestore()
   })
 
   test('a commit time that isn\'t a date is left out, not thrown', () => {
@@ -242,8 +288,7 @@ describe('AgentSessionPanel', () => {
     }))
     render(<AgentSessionPanel sessionId="s1" onClose={vi.fn()} />)
     const links = screen.getByRole('region', { name: 'Links' })
-    expect(links).toHaveTextContent('a1b2c3d')
-    expect(links).toHaveTextContent(/Latest commit$/)
+    expect(links).toHaveTextContent(/a1b2c3d$/)
   })
 
   test('a session on two boards loads the one not open yet and counts its cards', async () => {

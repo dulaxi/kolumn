@@ -35,6 +35,23 @@ describe('BoardActivityModal', () => {
     expect(screen.getByText('Jan 5')).toBeInTheDocument()
   })
 
+  test('an agent\'s review ask wears Eye and a question Hand, as in its timeline', () => {
+    useBoardStore.setState({
+      boardActivity: {
+        b1: [
+          { id: 'q', card_id: 'c1', board_id: 'b1', actor_name: 'Claude Code', action: 'asked', detail: 'Which API?', meta: { card_title: 'Fix', kind: 'question' }, created_at: TODAY },
+          { id: 'r', card_id: 'c2', board_id: 'b1', actor_name: 'Claude Code', action: 'asked', detail: 'Tone?', meta: { card_title: 'FAQ', kind: 'review' }, created_at: TODAY },
+        ],
+      },
+    })
+    renderModal()
+    // The dialog is portalled: read the type glyphs from the page. Two
+    // different glyphs for the two asks.
+    const glyphs = [...document.body.querySelectorAll('.w-7 svg')].map((svg) => svg.innerHTML)
+    expect(glyphs).toHaveLength(2)
+    expect(glyphs[0]).not.toBe(glyphs[1])
+  })
+
   test('renders actor, verb, card title and detail', () => {
     renderModal()
     expect(screen.getAllByText('Sarah', { exact: false })).toHaveLength(2)

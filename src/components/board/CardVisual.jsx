@@ -188,6 +188,205 @@ export default function CardVisual({
   // Controls above the open button. Positioned siblings paint in DOM order,
   // so `relative` alone lifts them over it — no z-index needed.
   const ABOVE = 'relative'
+  // The card's bottom part, as blocks. On an agent card the chips, the
+  // open checklist and the agent lines (the note, what needs you) stack in
+  // one block 8px apart (the owner's B2 look, without a negative margin;
+  // owner's pick 2026-12-17); the block sits 12px below the title. Live,
+  // the note runs the ink letter wave resting at 75% (screen readers get
+  // the plain text); otherwise it is a plain secondary line.
+  const metaRow = (showHigh || showDue || time || tests || blocked || hasChecklist || hasAssignee || watchers.length > 0) && (
+        <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
+          {/* An agent card's chips wrap to a second line rather than run
+              past the card's edge (four chips need ~284px of a 260px row). */}
+          <div className={agent ? 'flex flex-wrap items-center gap-1 min-w-0' : 'flex items-center gap-1'}>
+            {/* Agent chips (B2): tests, Blocked, time; steps is the checklist
+                chip below. Clock = an estimate, Timer = running or taken. */}
+            {tests && (
+              <span className={CARD_CHIP}>
+                {tests.tone === 'fail' && <XCircle size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />}
+                {tests.tone === 'pass' && <CheckCircle size={16} weight="fill" className="shrink-0 text-[var(--accent-lime-text)]" />}
+                {tests.tone === 'none' && <MinusCircle size={16} weight="regular" className="shrink-0" />}
+                {tests.text}
+              </span>
+            )}
+            {blocked && (
+              <Tooltip content={blocked}>
+                <span className={`${ABOVE} ${CARD_CHIP}`}>
+                  <Prohibit size={16} weight="regular" className="shrink-0" />
+                  Blocked
+                  <span className="sr-only">{`: ${blocked}`}</span>
+                </span>
+              </Tooltip>
+            )}
+            {time && (
+              <span className={CARD_CHIP}>
+                {time.icon === 'Clock'
+                  ? <Clock size={16} weight="regular" className="shrink-0" />
+                  : <Timer size={16} weight="regular" className="shrink-0" />}
+                {time.mono ? <span className="font-mono tabular-nums">{time.text}</span> : time.text}
+              </span>
+            )}
+            {/* Only high priority earns a chip; the flag carries its hue, as
+                the card dialog's priority chip does. */}
+            {showHigh && (
+              <span className={CARD_CHIP}>
+                <Flag size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />
+                High
+              </span>
+            )}
+            {showDue && (
+              <span className={CARD_CHIP}>
+                {/* The icon carries the overdue / today / later hue; overdue
+                    also gets its own glyph (a crossed calendar) and both
+                    states are in words for screen readers (audit A6). */}
+                {(() => {
+                  const status = dueDateStatus(dueDateObj)
+                  const Icon = status === 'overdue' ? CalendarX : CalendarDot
+                  return (
+                    <>
+                      <Icon size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
+                      {status && <span className="sr-only">{status === 'overdue' ? 'Overdue:' : 'Due today:'}</span>}
+                    </>
+                  )
+                })()}
+                {dueDateObj ? formatDueDateLabel(dueDateObj) : dueDateLabel}
+              </span>
+            )}
+
+            {hasChecklist && (() => {
+              const iconHue = checkedCount === totalCount ? 'text-[var(--accent-lime-text)]' : ''
+              return (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setChecklistOpen(!checklistOpen)
+                  }}
+                  aria-label={`Checklist ${checkedCount} of ${totalCount}`}
+                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer`}
+                >
+                  <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
+                  {checkedCount}/{totalCount}
+                </button>
+              )
+            })()}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+          {hasAssignee && (() => {
+            const isMeName = (n) => profile?.display_name && n.trim().toLowerCase() === profile.display_name.trim().toLowerCase()
+            const { style: profileStyle, fallbackClass: profileFallback } = resolveProfileColor(profile?.color)
+            // Identity comes from the per-entry ref id when present (rename- and
+            // namesake-proof); fall back to name match for un-refed/legacy rows.
+            const entries = (card.assignee_refs && card.assignee_refs.length)
+              ? card.assignee_refs
+              : assignees.map((name) => ({ name, id: null }))
+            const isMeEntry = (e) => (e.id ? e.id === profile?.id : isMeName(e.name))
+            const maxVisible = 3
+            const visible = entries.slice(0, maxVisible)
+            const overflow = Math.max(0, entries.length - maxVisible)
+            return (
+              <Tooltip content={entries.map((e) => e.name).join(', ')}>
+                <span className={`${ABOVE} flex`}>
+                  {/* The avatars only show initials; a screen reader gets the
+                      names (audit A20, owner 2026-12-13). */}
+                  <span className="sr-only">{`Assigned to ${entries.map((e) => e.name).join(', ')}`}</span>
+                  <span aria-hidden="true" className="flex -space-x-1.5">
+                  {visible.map((e, i) => {
+                    const isMe = isMeEntry(e)
+                    return isMe && profile?.icon ? (
+                      <span
+                        key={e.id || `${e.name}-${i}`}
+                        className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] ${profileFallback}`}
+                        style={profileStyle}
+                      >
+                        <DynamicIcon name={profile.icon} className="w-3 h-3" />
+                      </span>
+                    ) : (
+                      <Avatar key={e.id || `${e.name}-${i}`} name={e.name} size="sm" ringed className="text-[10px]" />
+                    )
+                  })}
+                  {overflow > 0 && (
+                    <span className="w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] bg-[var(--surface-hover)] text-[9px] font-medium text-[var(--text-secondary)]">
+                      +{overflow}
+                    </span>
+                  )}
+                  </span>
+                </span>
+              </Tooltip>
+            )
+          })()}
+          {watchers.length > 0 && (
+            <Tooltip content={`${watchers.map((w) => w.name).join(', ')} — here now`}>
+              <span className={`${ABOVE} flex`}>
+                <span className="sr-only">{`Here now: ${watchers.map((w) => w.name).join(', ')}`}</span>
+                <span aria-hidden="true" className="flex -space-x-1.5">
+                {watchers.slice(0, 3).map((w) => {
+                  const pc = resolveProfileColor(w.color)
+                  return (
+                    <span
+                      key={w.user_id}
+                      className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[9px] font-medium ${pc.fallbackClass}`}
+                      style={{ ...pc.style, boxShadow: `0 0 0 1.5px var(--surface-card), 0 0 0 3px ${pc.style?.background || 'var(--color-mist)'}` }}
+                    >
+                      {w.icon ? <DynamicIcon name={w.icon} className="w-3 h-3" /> : (w.name?.[0]?.toLowerCase() || '?')}
+                    </span>
+                  )
+                })}
+                </span>
+              </span>
+            </Tooltip>
+          )}
+          </div>
+        </div>
+  )
+  // Expandable checklist — the card dialog's checklist at card scale:
+  // hollow circle / filled tick, 28px rows with a hover fill.
+  const checklistBlock = hasChecklist && checklistOpen && (
+        <div className={`${ABOVE} -mx-1.5 -mb-1`}>
+          {checklist.map((item, idx) => (
+            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-lg hover:bg-[var(--fill-ghost-hover)]">
+              <button
+                type="button"
+                onClick={() => toggleCheckItem(item)}
+                aria-label={item.done ? 'Mark incomplete' : 'Mark complete'}
+                className="shrink-0 cursor-pointer"
+              >
+                {item.done
+                  ? <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />
+                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover" />}
+              </button>
+              <span className={`text-footnote break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
+                {item.text}
+              </span>
+            </div>
+          ))}
+        </div>
+  )
+  const agentLines = (
+    <>
+      {agentNote && (agentLive ? (
+        <p className="text-footnote text-[var(--text-primary)] break-words">
+          <span className="sr-only">{agentNote}</span>
+          <LetterWave text={agentNote} tone="agent" />
+        </p>
+      ) : (
+        <p className="text-footnote text-[var(--text-secondary)] break-words">{agentNote}</p>
+      ))}
+      {needsYou && (() => {
+        // A review ask (finished, wants a look) wears Eye; a question, Hand.
+        // Off an agent card the line keeps its old pull-up to 8px.
+        const AskIcon = agent && card.agent_needs_you_kind === 'review' ? Eye : Hand
+        return (
+          <p className={`${agent ? '' : '-mt-1 '}flex items-start gap-1.5 text-footnote text-[var(--text-warning)] break-words`}>
+            <AskIcon size={16} className="mt-px shrink-0" aria-hidden="true" />
+            <span className="min-w-0">{needsYou}</span>
+          </p>
+        )
+      })()}
+    </>
+  )
+
 
   return (
     <div
@@ -337,200 +536,24 @@ export default function CardVisual({
         </p>
       )}
 
-      {/* Bottom metadata row */}
-      {(showHigh || showDue || time || tests || blocked || hasChecklist || hasAssignee || watchers.length > 0) && (
-        <div className="flex items-center justify-between text-caption text-[var(--text-muted)]">
-          <div className="flex items-center gap-1">
-            {/* Agent chips (B2): tests, Blocked, time; steps is the checklist
-                chip below. Clock = an estimate, Timer = running or taken. */}
-            {tests && (
-              <span className={CARD_CHIP}>
-                {tests.tone === 'fail' && <XCircle size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />}
-                {tests.tone === 'pass' && <CheckCircle size={16} weight="fill" className="shrink-0 text-[var(--accent-lime-text)]" />}
-                {tests.tone === 'none' && <MinusCircle size={16} weight="regular" className="shrink-0" />}
-                {tests.text}
-              </span>
-            )}
-            {blocked && (
-              <Tooltip content={blocked}>
-                <span className={`${ABOVE} ${CARD_CHIP}`}>
-                  <Prohibit size={16} weight="regular" className="shrink-0" />
-                  Blocked
-                  <span className="sr-only">{`: ${blocked}`}</span>
-                </span>
-              </Tooltip>
-            )}
-            {time && (
-              <span className={CARD_CHIP}>
-                {time.icon === 'Clock'
-                  ? <Clock size={16} weight="regular" className="shrink-0" />
-                  : <Timer size={16} weight="regular" className="shrink-0" />}
-                {time.mono ? <span className="font-mono tabular-nums">{time.text}</span> : time.text}
-              </span>
-            )}
-            {/* Only high priority earns a chip; the flag carries its hue, as
-                the card dialog's priority chip does. */}
-            {showHigh && (
-              <span className={CARD_CHIP}>
-                <Flag size={16} weight="fill" className="shrink-0 text-[var(--color-copper)]" />
-                High
-              </span>
-            )}
-            {showDue && (
-              <span className={CARD_CHIP}>
-                {/* The icon carries the overdue / today / later hue; overdue
-                    also gets its own glyph (a crossed calendar) and both
-                    states are in words for screen readers (audit A6). */}
-                {(() => {
-                  const status = dueDateStatus(dueDateObj)
-                  const Icon = status === 'overdue' ? CalendarX : CalendarDot
-                  return (
-                    <>
-                      <Icon size={16} weight="regular" className={`shrink-0 ${dueDateOutlineClass(dueDateObj)}`} />
-                      {status && <span className="sr-only">{status === 'overdue' ? 'Overdue:' : 'Due today:'}</span>}
-                    </>
-                  )
-                })()}
-                {dueDateObj ? formatDueDateLabel(dueDateObj) : dueDateLabel}
-              </span>
-            )}
-
-            {hasChecklist && (() => {
-              const iconHue = checkedCount === totalCount ? 'text-[var(--accent-lime-text)]' : ''
-              return (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setChecklistOpen(!checklistOpen)
-                  }}
-                  aria-label={`Checklist ${checkedCount} of ${totalCount}`}
-                  className={`${ABOVE} ${CARD_CHIP} tabular-nums hover:bg-[var(--fill-secondary-hover)] transition-colors duration-[var(--dur-hover)] ease-hover cursor-pointer`}
-                >
-                  <CheckSquare size={16} weight="regular" className={`shrink-0 ${iconHue}`} />
-                  {checkedCount}/{totalCount}
-                </button>
-              )
-            })()}
+      {agent ? (
+        (metaRow || checklistBlock || agentNote || needsYou) && (
+          <div className="flex flex-col gap-2">
+            {metaRow}
+            {checklistBlock}
+            {agentLines}
           </div>
-
-          <div className="flex items-center gap-1.5">
-          {hasAssignee && (() => {
-            const isMeName = (n) => profile?.display_name && n.trim().toLowerCase() === profile.display_name.trim().toLowerCase()
-            const { style: profileStyle, fallbackClass: profileFallback } = resolveProfileColor(profile?.color)
-            // Identity comes from the per-entry ref id when present (rename- and
-            // namesake-proof); fall back to name match for un-refed/legacy rows.
-            const entries = (card.assignee_refs && card.assignee_refs.length)
-              ? card.assignee_refs
-              : assignees.map((name) => ({ name, id: null }))
-            const isMeEntry = (e) => (e.id ? e.id === profile?.id : isMeName(e.name))
-            const maxVisible = 3
-            const visible = entries.slice(0, maxVisible)
-            const overflow = Math.max(0, entries.length - maxVisible)
-            return (
-              <Tooltip content={entries.map((e) => e.name).join(', ')}>
-                <span className={`${ABOVE} flex`}>
-                  {/* The avatars only show initials; a screen reader gets the
-                      names (audit A20, owner 2026-12-13). */}
-                  <span className="sr-only">{`Assigned to ${entries.map((e) => e.name).join(', ')}`}</span>
-                  <span aria-hidden="true" className="flex -space-x-1.5">
-                  {visible.map((e, i) => {
-                    const isMe = isMeEntry(e)
-                    return isMe && profile?.icon ? (
-                      <span
-                        key={e.id || `${e.name}-${i}`}
-                        className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] ${profileFallback}`}
-                        style={profileStyle}
-                      >
-                        <DynamicIcon name={profile.icon} className="w-3 h-3" />
-                      </span>
-                    ) : (
-                      <Avatar key={e.id || `${e.name}-${i}`} name={e.name} size="sm" ringed className="text-[10px]" />
-                    )
-                  })}
-                  {overflow > 0 && (
-                    <span className="w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] bg-[var(--surface-hover)] text-[9px] font-medium text-[var(--text-secondary)]">
-                      +{overflow}
-                    </span>
-                  )}
-                  </span>
-                </span>
-              </Tooltip>
-            )
-          })()}
-          {watchers.length > 0 && (
-            <Tooltip content={`${watchers.map((w) => w.name).join(', ')} — here now`}>
-              <span className={`${ABOVE} flex`}>
-                <span className="sr-only">{`Here now: ${watchers.map((w) => w.name).join(', ')}`}</span>
-                <span aria-hidden="true" className="flex -space-x-1.5">
-                {watchers.slice(0, 3).map((w) => {
-                  const pc = resolveProfileColor(w.color)
-                  return (
-                    <span
-                      key={w.user_id}
-                      className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[9px] font-medium ${pc.fallbackClass}`}
-                      style={{ ...pc.style, boxShadow: `0 0 0 1.5px var(--surface-card), 0 0 0 3px ${pc.style?.background || 'var(--color-mist)'}` }}
-                    >
-                      {w.icon ? <DynamicIcon name={w.icon} className="w-3 h-3" /> : (w.name?.[0]?.toLowerCase() || '?')}
-                    </span>
-                  )
-                })}
-                </span>
-              </span>
-            </Tooltip>
-          )}
-          </div>
-        </div>
-      )}
-
-      {/* Expandable checklist — the card dialog's checklist at card scale:
-          hollow circle / filled tick, 28px rows with a hover fill. */}
-      {hasChecklist && checklistOpen && (
-        <div className={`${ABOVE} -mx-1.5 -mb-1`}>
-          {checklist.map((item, idx) => (
-            <div key={item.id || `${item.text}-${idx}`} className="flex items-center gap-2 min-h-7 py-1 px-1.5 rounded-lg hover:bg-[var(--fill-ghost-hover)]">
-              <button
-                type="button"
-                onClick={() => toggleCheckItem(item)}
-                aria-label={item.done ? 'Mark incomplete' : 'Mark complete'}
-                className="shrink-0 cursor-pointer"
-              >
-                {item.done
-                  ? <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />
-                  : <Circle size={16} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--dur-hover)] ease-hover" />}
-              </button>
-              <span className={`text-footnote break-words min-w-0 ${item.done ? 'line-through text-[var(--text-faint)]' : 'text-[var(--text-primary)]'}`}>
-                {item.text}
-              </span>
-            </div>
-          ))}
-        </div>
+        )
+      ) : (
+        <>
+          {metaRow}
+          {checklistBlock}
+        </>
       )}
 
       </div>
 
-      {/* Agent lines sit inside the card root, so the ring wraps them too.
-          -mt-1 tightens the 12px gap to 8px: the owner's B2 look. Live,
-          the note runs the ink letter wave resting at 75% (screen readers
-          get the plain text); otherwise it is a plain secondary line. */}
-      {agentNote && (agentLive ? (
-        <p className="-mt-1 text-footnote text-[var(--text-primary)] break-words">
-          <span className="sr-only">{agentNote}</span>
-          <LetterWave text={agentNote} tone="agent" />
-        </p>
-      ) : (
-        <p className="-mt-1 text-footnote text-[var(--text-secondary)] break-words">{agentNote}</p>
-      ))}
-      {needsYou && (() => {
-        // A review ask (finished, wants a look) wears Eye; a question, Hand.
-        const AskIcon = agent && card.agent_needs_you_kind === 'review' ? Eye : Hand
-        return (
-          <p className="-mt-1 flex items-start gap-1.5 text-footnote text-[var(--text-warning)] break-words">
-            <AskIcon size={16} className="mt-px shrink-0" aria-hidden="true" />
-            <span className="min-w-0">{needsYou}</span>
-          </p>
-        )
-      })()}
+      {!agent && agentLines}
       {/* The question's Dismiss, also on a failed card. Not `ABOVE`: its
           `relative` would out-rank `absolute` and put this in the flow. */}
       {dismissable && (

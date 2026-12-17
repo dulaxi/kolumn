@@ -250,7 +250,8 @@ export const useAgentStore = create((set, get) => {
     // more than a page can't hide between them and the newest — keeping only
     // rows that streamed in while it was in flight; { before } pages older
     // rows onto it. Returns the number fetched
-    // (< SESSION_PAGE_SIZE = the end of the history).
+    // (< SESSION_PAGE_SIZE = the end of the history), or null when the read
+    // failed.
     fetchSessionActivity: async (sessionId, { before } = {}) => {
       const boardIds = sessionBoardIds(sessionId)
       if (!boardIds.length) return 0
@@ -264,7 +265,7 @@ export const useAgentStore = create((set, get) => {
           .limit(SESSION_PAGE_SIZE)
         if (before) q = q.lt('created_at', before)
         const { data, error } = await q
-        if (error) { logError('fetchSessionActivity failed:', error); return 0 }
+        if (error) { logError('fetchSessionActivity failed:', error); return null }
         const rows = data || []
         set((s) => ({
           sessionActivity: {
@@ -278,7 +279,7 @@ export const useAgentStore = create((set, get) => {
         return rows.length
       } catch (err) {
         logError('fetchSessionActivity failed:', err)
-        return 0
+        return null
       }
     },
 

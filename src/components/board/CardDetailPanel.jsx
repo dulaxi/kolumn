@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, useCallback, useId, memo } from 'react'
 
 import { format, isValid, parseISO } from 'date-fns'
 import {
-  Bookmark, CalendarDot, CheckCircle, CheckSquare, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Files,
-  Flag, GitCommit, GitPullRequest, Paperclip, Plus, Prohibit, Robot, Timer, Trash, X, XCircle,
+  Bookmark, CalendarDot, CheckCircle, CheckSquare, ClockCounterClockwise, Copy, DotsThreeVertical, Eye, FileText, Files,
+  Flag, Hand, Paperclip, Plus, Prohibit, Robot, Timer, Trash, X, XCircle,
 } from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
@@ -38,6 +38,9 @@ import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonS
 import Presence from '../ui/presence'
 import ListRow from '../ui/ListRow'
 import AgentTimeline from './AgentTimeline'
+import AgentLinks from './AgentLinks'
+import Button from '../ui/Button'
+import { cn } from '../../utils/cn'
 import { KIND_ICON, agentSeconds, isPathLabel, receipt } from './agentCard'
 import { useAgentStore } from '../../store/agentStore'
 import { TOOL_LABEL } from '../../store/agentSessions'
@@ -73,12 +76,13 @@ const Fact = ({ icon, label, value }) => (
   />
 )
 
-const Reason = ({ icon, label, reason }) => (
+const Reason = ({ icon, label, reason, children }) => (
   <div className="flex items-start gap-2">
     {icon}
     <div className="min-w-0">
       <p className="text-body font-medium text-[var(--text-primary)]">{label}</p>
       <p className="text-footnote text-[var(--text-secondary)] break-words">{reason}</p>
+      {children}
     </div>
   </div>
 )
@@ -93,17 +97,25 @@ function AgentCardBody({ card }) {
   const sessionId = useBoardStore((s) => s.boards[card.board_id]?.agent_session_id)
   const tool = useAgentStore((s) => s.sessions[sessionId]?.tool)
   const now = useNow(card.agent_doing_since ? 30000 : null)
+  const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
-  // Until the first fetch lands, no rows means "not yet known", not empty.
+  // Until the first fetch lands, no rows means "not yet known", not empty;
+  // a failed fetch (null) offers Try again.
   const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setFailed(false)
+    setLoaded(false)
     fetchCardActivity(card.id).then((n) => {
+      setFailed(n === null)
       setHasMore(n === PAGE_SIZE)
       setLoaded(true)
     })
   }, [card.id, fetchCardActivity])
+
+  useEffect(() => { load() }, [load])
 
   const loadMore = async () => {
     if (!rows?.length) return
@@ -122,80 +134,102 @@ function AgentCardBody({ card }) {
   // The agent writes the commit time; one that isn't a date is left out.
   const commitAt = links.commit?.at ? parseISO(links.commit.at) : null
 
+  const ask = card.agent_needs_you
+  const review = card.agent_needs_you_kind === 'review'
+  const AskIcon = review ? Eye : Hand
+  const hasStatus = !!(ask || card.agent_failed || card.agent_blocked)
+  // The rail: a 224px column with a hairline on its left from md up. On a
+  // phone the status comes first, before the timeline (owner's pick
+  // 2026-12-17); from md it heads the rail, so the grid places it there.
+  const RAIL = 'min-w-0 md:col-start-2 md:border-l md:border-[var(--border-subtle)] md:pl-4'
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[1fr_224px] gap-6">
-      <Section title="What the agent did" aside="newest first" className="min-w-0">
-        <AgentTimeline rows={rows} loading={!loaded} onMore={hasMore ? loadMore : undefined} loadingMore={loadingMore} />
+    <div className="grid grid-cols-1 md:grid-cols-[1fr_224px] md:grid-rows-[auto_1fr] gap-6 md:gap-y-0">
+      {/* What needs you, the failure and the blocker, read from the card
+          itself (the session panel's Status pattern): the failure in red, as
+          its ring is; a question or check in honey, with Dismiss, as on the
+          card face. */}
+      {hasStatus && (
+        <section aria-label="Status" className={cn(RAIL, 'md:row-start-1 md:pb-4 flex flex-col gap-3')}>
+          {ask && (
+            <Reason
+              icon={<AskIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-warning)]" />}
+              label={review ? 'Wants a check' : 'Needs you'}
+              reason={ask}
+            >
+              <Button variant="ghost" size="sm" className="-ml-2.5 mt-1" onClick={() => dismissNeedsYou(card.id)}>
+                Dismiss
+              </Button>
+            </Reason>
+          )}
+          {card.agent_failed && (
+            <Reason
+              icon={<XCircle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-danger)]" />}
+              label="Failed"
+              reason={card.agent_failed}
+            />
+          )}
+          {card.agent_blocked && (
+            <Reason
+              icon={<Prohibit size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-primary)]" />}
+              label="Blocked"
+              reason={card.agent_blocked}
+            />
+          )}
+        </section>
+      )}
+      <Section title="What the agent did" aside="newest first" className="min-w-0 md:col-start-1 md:row-start-1 md:row-span-2">
+        <AgentTimeline
+          rows={rows}
+          loading={!loaded}
+          error={failed}
+          onRetry={load}
+          onMore={hasMore ? loadMore : undefined}
+          loadingMore={loadingMore}
+        />
       </Section>
-      <div className="min-w-0 md:border-l md:border-[var(--border-subtle)] md:pl-4 md:-my-1 md:py-1">
-        {/* The card's current failure and blocker, read from the card itself
-            (the session panel's Status pattern): the failure in red, as its
-            ring is. */}
-        {(card.agent_failed || card.agent_blocked) && (
-          <section aria-label="Status" className="flex flex-col gap-3 mb-4">
-            {card.agent_failed && (
-              <Reason
-                icon={<XCircle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-danger)]" />}
-                label="Failed"
-                reason={card.agent_failed}
-              />
-            )}
-            {card.agent_blocked && (
-              <Reason
-                icon={<Prohibit size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-primary)]" />}
-                label="Blocked"
-                reason={card.agent_blocked}
-              />
-            )}
-          </section>
-        )}
+      <div className={cn(RAIL, 'md:row-start-2')}>
+        {/* Rows hang 8px out, so their icons line up with the section
+            titles and the status icons above (owner's pick 2026-12-17). */}
         <Section title="Details">
-          {secs > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${Math.max(1, Math.ceil(secs / 60))} min`} />}
-          {tests && (
-            <Fact
-              icon={tests.failed > 0
-                ? <XCircle size={16} weight="fill" className="text-[var(--color-copper)]" />
-                : <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />}
-              label="Tests"
-              value={`${tests.passed || 0}/${(tests.passed || 0) + (tests.failed || 0)}`}
-            />
-          )}
-          {steps.length > 0 && (
-            <Fact icon={<CheckSquare size={16} />} label="Steps" value={`${steps.filter((i) => i.done).length}/${steps.length}`} />
-          )}
-          {work?.files > 0 && (
-            <Fact
-              icon={<Files size={16} />}
-              label="Files"
-              value={(
-                <span className={MONO_NUM}>
-                  {work.files} · <span className="text-[var(--accent-lime-text)]">+{work.added}</span>{' '}
-                  <span className="text-[var(--text-secondary)]">−{work.removed}</span>
-                </span>
-              )}
-            />
-          )}
-          <Fact icon={<Robot size={16} />} label="Agent" value={card.assignee_name || TOOL_LABEL[tool] || TOOL_LABEL.other} />
-        </Section>
-        {(links.pr || links.commit) && (
-          <Section title="Links" className="mt-4">
-            {links.pr && (
-              <ListRow
-                icon={<GitPullRequest size={16} />}
-                title={<><span className="font-mono">#{links.pr.number}</span>{links.pr.state && ` · ${links.pr.state}`}</>}
+          <div className="-mx-2">
+            {secs > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${Math.max(1, Math.ceil(secs / 60))} min`} />}
+            {tests && (
+              <Fact
+                icon={tests.failed > 0
+                  ? <XCircle size={16} weight="fill" className="text-[var(--color-copper)]" />
+                  : <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />}
+                label="Tests"
+                value={`${tests.passed || 0}/${(tests.passed || 0) + (tests.failed || 0)}`}
               />
             )}
-            {links.commit && (
-              <ListRow
-                icon={<GitCommit size={16} />}
-                title={(
-                  <>
-                    <span className="font-mono">{String(links.commit.sha).slice(0, 7)}</span>
-                    {commitAt && isValid(commitAt) && ` · ${format(commitAt, 'HH:mm')}`}
-                  </>
+            {steps.length > 0 && (
+              <Fact icon={<CheckSquare size={16} />} label="Steps" value={`${steps.filter((i) => i.done).length}/${steps.length}`} />
+            )}
+            {work?.files > 0 && (
+              <Fact
+                icon={<Files size={16} />}
+                label="Files"
+                value={(
+                  <span className={MONO_NUM}>
+                    {work.files} · <span className="text-[var(--accent-lime-text)]">+{work.added}</span>{' '}
+                    <span className="text-[var(--text-secondary)]">−{work.removed}</span>
+                  </span>
                 )}
               />
             )}
+            <Fact icon={<Robot size={16} />} label="Agent" value={card.assignee_name || TOOL_LABEL[tool] || TOOL_LABEL.other} />
+          </div>
+        </Section>
+        {(links.pr || links.commit) && (
+          <Section title="Links" className="mt-4">
+            <div className="-mx-2">
+              <AgentLinks
+                pr={links.pr}
+                commit={links.commit}
+                commitTime={commitAt && isValid(commitAt) ? format(commitAt, 'HH:mm') : null}
+              />
+            </div>
           </Section>
         )}
       </div>

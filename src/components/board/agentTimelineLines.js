@@ -1,7 +1,8 @@
 // One line of an agent's timeline (DV2), as a pure function of a
 // `card_activity` row. Actions the timeline doesn't show return null.
 // `text` is the whole line; `code`, when set, is the part of it shown as
-// inline code. `actor`, when set, means the line starts with a person's name.
+// inline code. A moved line's icon is ArrowsLeftRight, the activity
+// dialog's glyph for a move (one glyph per action). `actor`, when set, means the line starts with a person's name.
 // `currentUserId` turns the signed-in user's own dismiss or drag into "You" —
 // the row stores the real name, which every other viewer sees.
 
@@ -51,8 +52,8 @@ function lineFor(row, currentUserId) {
       const detail = String(row.detail || '')
       const to = detail.split(' → ').pop()
       const where = to ? ` to ${to}` : ''
-      if (!detail.includes(' → ')) return { icon: 'Kanban', text: `Moved${where}` }
-      return { icon: 'Kanban', text: `${personName(row, currentUserId)} moved${where}`, actor: true }
+      if (!detail.includes(' → ')) return { icon: 'ArrowsLeftRight', text: `Moved${where}` }
+      return { icon: 'ArrowsLeftRight', text: `${personName(row, currentUserId)} moved${where}`, actor: true }
     }
     case 'outcome':
       return { icon: 'CheckCircle', text: `Done · ${textOf(row)}`, tone: 'success' }
@@ -67,7 +68,8 @@ export function timelineLine(row, { cardTitle, currentUserId } = {}) {
   if (!line) return null
   if (!cardTitle) return line
   // Naming the card (the session panel), a finished card's line is short:
-  // "Done · Add pricing tests"; the card dialog keeps the outcome.
-  if (row.action === 'outcome') return { ...line, text: `Done · ${cardTitle}` }
-  return { ...line, text: `${line.text} · ${cardTitle}` }
+  // "Done · Add pricing tests"; the card dialog keeps the outcome. `card` is
+  // the title the text ends with, so a renderer can make it a link.
+  if (row.action === 'outcome') return { ...line, text: `Done · ${cardTitle}`, card: cardTitle }
+  return { ...line, text: `${line.text} · ${cardTitle}`, card: cardTitle }
 }

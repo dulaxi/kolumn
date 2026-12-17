@@ -1705,7 +1705,9 @@ revisits the needs-you look (below).
      changed files but ran none; `Prohibit` "Blocked", its reason in a
      `Tooltip`; steps = the checklist chip. **No priority or due-date
      chip** (2026-12-16: the time chip takes the due date's place) and **no
-     assignee circle** (owner).
+     assignee circle** (owner). Chips that don't fit wrap to a second line
+     rather than run past the card's edge (design review, owner
+     2026-12-17).
   4. **The agent's line** — Doing: the now-doing note, under the chips;
      the description is hidden while it shows (2026-12-16). On the *live*
      card (the session is working, the card is in doing and is the
@@ -1714,7 +1716,10 @@ revisits the needs-you look (below).
      readers; on any other card it is a plain `--text-secondary`
      footnote. Done: the outcome ("Found 6 issues: …") in
      `--text-primary`, in the description's slot above the chips.
-     Otherwise the description.
+     Otherwise the description. The chips, the open checklist and the
+     agent's lines (the note, what needs you) stack in one block 8px apart
+     (`gap-2`), 12px under what sits above it — no negative margin
+     (design review, owner 2026-12-17).
   5. **Receipt**, only on a card that changed files (a PR or commit alone
      shows none): a `--border-subtle` hairline, then one mono `text-caption`
      `tabular-nums` line in `--text-secondary`: `Files` "3 files · +120
@@ -1755,7 +1760,17 @@ revisits the needs-you look (below).
   pattern (16px icon, w500 body word, footnote secondary reason): "Failed"
   with a red `XCircle`, "Blocked" with `Prohibit` (the spec's "the reason
   shows in the card detail", 2026-12-16; read from the card, not the
-  timeline).
+  timeline). Design review, owner's picks 2026-12-17: the Status block
+  also gives what needs you — "Needs you" with honey `Hand` or "Wants a
+  check" with honey `Eye`, the question, and a ghost `sm` **Dismiss**
+  (the card face's X); under `md` Status comes **first**, before the
+  timeline (the grid places it at the top of the rail from `md`); the
+  rail's `ListRow`s hang 8px out (`-mx-2`, as the session panel's) so
+  their icons line up with the section titles and Status icons. **Links**
+  are `AgentLinks`, shared with the session panel: one line each, "#42 ·
+  open" and "a1b2c3d · 12:24"; a link with an `http(s)` address is a row
+  that opens it in a new tab, marked by a trailing `ArrowSquareOut`, one
+  without stays a plain row.
 - *Timeline — `AgentTimeline`, decided (owner, 2026-12-16, "DV2"):* one
   look for the card dialog and the session panel. One line per activity
   row, newest first: the time (mono `text-caption`, `--text-secondary`), a
@@ -1767,7 +1782,16 @@ revisits the needs-you look (below).
   panel each line ends with its card's title, and a Done line is only
   "Done · <card>" (the dialog keeps the outcome; owner's pick,
   2026-12-16). "Show more" is a ghost
-  `Button` `sm`.
+  `Button` `sm`. Design review, owner's picks 2026-12-17: **one glyph per
+  action** across the timeline and the activity dialog — a move is
+  `ArrowsLeftRight`, a review ask `Eye` and a question `Hand` in both;
+  **day headings** as in the activity dialog (mono micro uppercase,
+  Today / Yesterday / "Dec 15") once a row isn't from today, none on a
+  list that is all today; the first fetch shows three `Skeleton` line
+  rows, a failed one an error `InlineNotice` with a secondary `sm` **Try
+  again** (never "Nothing yet." for either); in the session panel a
+  line's card title is a text button (underline on hover) that opens the
+  card.
 - *Board header badge — decided (owner, 2026-12-15; states 2026-12-16):*
   `Badge`, text `Tool · State · N need you · N failed` (`1 needs you` for
   one; the counts only when there is something to count; a stopped session
@@ -1787,7 +1811,9 @@ revisits the needs-you look (below).
   `ListRow` per flagged card (failed first with a red `XCircle`, then honey
   `Eye` / `Hand`), each opening the card, its second line the question or
   reason then when it asked or failed ("Use Stripe or keep PayPal? ·
-  12:25", from the activity already loaded); **Activity**, the timeline across
+  12:25", from the activity already loaded; too narrow, the question is
+  cut and the time kept — `NeedsYouLine`, also in the opened Agents row,
+  2026-12-17); **Activity**, the timeline across
   all the session's cards, streaming while the panel is open; **Links**.
   Section headings are `SectionTitle`. Owner's picks, 2026-12-16: a
   session's Time (here and the Agents row's "N min so far") is the time
@@ -1802,7 +1828,9 @@ revisits the needs-you look (below).
   reads "Paused by a usage limit · resumes 3:40 pm" (the reason, "Paused"
   without one), its `PauseCircle` in the line's `--text-secondary`, and
   keeps the pause even when cards also need you (owner's pick,
-  2026-12-16; the card shows in the opened row).
+  2026-12-16; the card shows in the opened row). Too narrow (a phone), the
+  reason is cut, never "resumes 3:40 pm" or the place after it (design
+  review, owner 2026-12-17).
 - *Opened Agents row — decided (owner, 2026-12-16, "SV3"):* a session that
   is waiting, paused, in error or has a failed card (and isn't stopped)
   opens up **by its state, not by a click**, so what needs attention is

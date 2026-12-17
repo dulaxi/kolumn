@@ -209,7 +209,8 @@ describe('AgentsPage', () => {
       expect(fetchSessionActivity).not.toHaveBeenCalled()
     })
 
-    const line = (text) => screen.getByText((_, el) => el?.textContent === text && el.tagName === 'SPAN')
+    // The row's detail line (ChatRow's truncating span), by its whole text.
+    const line = (text) => screen.getByText((_, el) => el?.textContent === text && el.tagName === 'SPAN' && el.classList.contains('text-footnote'))
     const resumes = () => format(new Date(NOW + 3 * 3600000), 'h:mm aaa')
 
     it('the status line says why it paused, then when it resumes, after a secondary pause glyph', () => {
@@ -246,6 +247,16 @@ describe('AgentsPage', () => {
       seedPaused({ needs_you_count: 1, status_reason: 'Paused by a usage limit.' })
       renderPage()
       expect(line(`Claude Code · Paused by a usage limit · resumes ${resumes()} · Launch board`)).toBeTruthy()
+    })
+
+    it('too narrow, a paused line cuts its reason, never when it resumes or the board', () => {
+      seedPaused()
+      renderPage()
+      const reason = screen.getByText('Usage limit')
+      expect(reason.className).toContain('truncate')
+      const tail = reason.nextElementSibling
+      expect(tail.textContent).toBe(` · resumes ${resumes()} · Launch board`)
+      expect(tail.className).toContain('shrink-0')
     })
 
     it('an error session opens up and says why', () => {

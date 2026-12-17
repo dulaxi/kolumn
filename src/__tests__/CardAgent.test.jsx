@@ -1,6 +1,6 @@
 // Agent sessions on the real kanban card and the board header (Task 8).
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+import { render, screen, within, cleanup, fireEvent, act } from '@testing-library/react'
 import { useBoardStore } from '../store/boardStore'
 import { useAgentStore } from '../store/agentStore'
 
@@ -409,6 +409,28 @@ describe('agent card face (B2)', () => {
     const steps = screen.getByRole('button', { name: 'Checklist 1 of 2' })
     const chips = [...steps.parentElement.children].map((el) => el.textContent.replace(/: .*$/, ''))
     expect(chips).toEqual(['2 failing', 'Blocked', '~5 min', '1/2'])
+  })
+
+  test('the chips wrap to a second line rather than run past the card', () => {
+    face({
+      ...full, agent_estimate_min: 5, agent_tests: { passed: 10, failed: 2 }, agent_blocked: 'Waits on checkout',
+    }, { agent: true, agentRole: 'todo' })
+    const row = screen.getByRole('button', { name: 'Checklist 1 of 2' }).parentElement
+    expect(row.className).toMatch(/\bflex-wrap\b/)
+    expect(row.className).toMatch(/\bmin-w-0\b/)
+  })
+
+  test('chips and the agent lines stack in one 8px block, no negative margin', () => {
+    const { container } = face(
+      { ...full, agent_note: 'Resizing the PNGs', agent_needs_you: 'Which API?', agent_needs_you_kind: 'question' },
+      { agent: true, agentRole: 'doing' },
+    )
+    const note = screen.getByText('Resizing the PNGs')
+    const block = note.parentElement
+    expect(block.className).toBe('flex flex-col gap-2')
+    expect(within(block).getByRole('button', { name: 'Checklist 1 of 2' })).toBeTruthy()
+    expect(within(block).getByText('Which API?')).toBeTruthy()
+    expect(container.innerHTML).not.toMatch(/-mt-1\b/)
   })
 
   test('the receipt is one clipped line of unbreakable pieces, most important first', () => {

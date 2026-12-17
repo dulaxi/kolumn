@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { format, isToday, isYesterday, parseISO } from 'date-fns'
-import { Archive, ArrowCounterClockwise, ArrowRight, ArrowsLeftRight, CalendarDot, CheckCircle, CheckSquare, Copy, FileText, Flag, Hand, ListChecks, Paperclip, PencilSimple, Play, Plus, Tag, TestTube, Trash, User, X, XCircle } from '@phosphor-icons/react'
+import { format, parseISO } from 'date-fns'
+import { Archive, ArrowCounterClockwise, ArrowRight, ArrowsLeftRight, CalendarDot, CheckCircle, CheckSquare, Copy, Eye, FileText, Flag, Hand, ListChecks, Paperclip, PencilSimple, Play, Plus, Tag, TestTube, Trash, User, X, XCircle } from '@phosphor-icons/react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
-import { ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE, activityDetail } from '../../constants/activity'
+import { ACTIVITY_DAY_HEADING, ACTIVITY_GROUPS, VERB_PHRASES, PAGE_SIZE, activityDayKey as dayKey, activityDayLabel as dayLabel, activityDetail } from '../../constants/activity'
 import { DIALOG_PANEL, DIALOG_TITLE } from '../../constants/dialogStyles'
 import { ICON_BTN } from '../../constants/buttonStyles'
 
@@ -41,17 +41,10 @@ const ACTION_VISUALS = {
   outcome: [CheckCircle],
 }
 
-function dayKey(iso) {
-  return format(parseISO(iso), 'yyyy-MM-dd')
-}
-
-function dayLabel(iso) {
-  const d = parseISO(iso)
-  if (isToday(d)) return 'Today'
-  if (isYesterday(d)) return 'Yesterday'
-  const label = format(d, 'MMM d')
-  return d.getFullYear() === new Date().getFullYear() ? label : `${label}, ${d.getFullYear()}`
-}
+// A review ask is Eye, a question Hand — as in the agent's timeline.
+const actionIcon = (row) => (row.action === 'asked' && row.meta?.kind === 'review'
+  ? Eye
+  : (ACTION_VISUALS[row.action] || [PencilSimple])[0])
 
 // Activity feed — board-wide by default; pass `cardId` for the per-card
 // scope (opened from the card detail's ⋯ menu). Card scope hides the card
@@ -185,7 +178,7 @@ export default function BoardActivityModal({ open = true, boardId, cardId = null
           )}
           {groups.map((g) => (
             <div key={g.key}>
-              <div className="pt-3 pb-1 font-mono text-micro uppercase tracking-wide text-[var(--text-secondary)]">
+              <div className={ACTIVITY_DAY_HEADING}>
                 {g.label}
               </div>
               {g.rows.map((row) => {
@@ -193,7 +186,7 @@ export default function BoardActivityModal({ open = true, boardId, cardId = null
                 const liveCard = row.card_id ? storeCards[row.card_id] : null
                 const title = row.meta?.card_title || liveCard?.title || 'a card'
                 const cardIcon = row.meta?.card_icon || liveCard?.icon || null
-                const [ActionIcon] = ACTION_VISUALS[row.action] || [PencilSimple]
+                const ActionIcon = actionIcon(row)
                 return (
                   <div key={row.id} className="flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-[var(--fill-ghost-hover)] transition-colors duration-[var(--dur-hover)] ease-hover">
                     {/* Type icon: secondary, like the verb beside it (owner's pick, 2026-12-09). */}

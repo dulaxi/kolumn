@@ -76,9 +76,14 @@ describe('timelineLine', () => {
       .toBe('Done · Table ships both plans')
   })
 
-  test('cardTitle is appended', () => {
-    expect(timelineLine({ action: 'started', meta: { steps: 2 } }, { cardTitle: 'Pricing table' }).text)
-      .toBe('Started · planned 2 steps · Pricing table')
+  test('cardTitle is appended, and named as the line\'s card', () => {
+    const line = timelineLine({ action: 'started', meta: { steps: 2 } }, { cardTitle: 'Pricing table' })
+    expect(line.text).toBe('Started · planned 2 steps · Pricing table')
+    expect(line.card).toBe('Pricing table')
+  })
+
+  test('a move uses the activity dialog\'s glyph', () => {
+    expect(timelineLine({ action: 'moved', detail: 'Done', meta: {} }).icon).toBe('ArrowsLeftRight')
   })
 
   test('with a cardTitle (the session panel) an outcome is short: Done · the card', () => {

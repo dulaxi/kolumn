@@ -9,8 +9,9 @@ import { useProjectsStore } from '../store/projectsStore'
 import { useNow } from '../hooks/useNow'
 import { useSessionBoardCards } from '../hooks/useSessionBoardCards'
 import { TOOL_LABEL, activityState, groupSessions, sessionBoards, sessionHref, sessionState, visibleSessions } from '../store/agentSessions'
-import { cardsDone, needsYouCards, needsYouGlyph, needsYouLine, resumesText, sessionMinutes, sessionStatusText } from '../components/board/agentSessionFacts'
+import { cardsDone, needsYouCards, needsYouGlyph, resumesText, sessionMinutes, sessionStatusText } from '../components/board/agentSessionFacts'
 import { timelineLine } from '../components/board/agentTimelineLines'
+import NeedsYouLine from '../components/board/NeedsYouLine'
 import { LineIcon, LineText } from '../components/board/AgentTimeline'
 import ChatRow from '../components/chat/ChatRow'
 import ConnectAgentDialog from '../components/agents/ConnectAgentDialog'
@@ -48,16 +49,23 @@ function statusLine(session, state, now) {
   // Paused: why, then when it resumes ("Paused by a usage limit · resumes
   // 3:40 pm"); "Paused" stands in for a missing reason.
   if (state === 'paused') {
-    const resumes = resumesText(session, now)
-    // The reason is a sentence the agent wrote; its full stop would sit before the dot.
-    const reason = session.status_reason?.trim().replace(/\.+$/, '')
-    return [reason || 'Paused', resumes && `resumes ${resumes}`].filter(Boolean).join(' · ')
+    const { reason, resumes } = pausedParts(session, now)
+    return [reason, resumes].filter(Boolean).join(' · ')
   }
   if (state === 'error') {
     return [sessionStatusText(session, now), session.status_reason].filter(Boolean).join(' · ')
   }
   if (state === 'quiet') return `Quiet for ${span(now - Date.parse(session.updated_at))}`
   return session.now_doing || 'Working'
+}
+
+// A paused line's two parts: why ("Paused" for a missing reason) and when it
+// resumes ("resumes 3:40 pm"), if known.
+function pausedParts(session, now) {
+  const resumes = resumesText(session, now)
+  // The reason is a sentence the agent wrote; its full stop would sit before the dot.
+  const reason = session.status_reason?.trim().replace(/\.+$/, '') || 'Paused'
+  return { reason, resumes: resumes && `resumes ${resumes}` }
 }
 
 // A row opens up (SV3) while its session needs attention: it waits on you,
@@ -128,7 +136,7 @@ function SessionDetails({ session, now }) {
               onClick={() => openCard(flagged)}
               icon={<glyph.Icon size={16} className={glyph.className} />}
               title={`${flagged.title} ${flagged.agent_failed ? 'failed' : 'needs you'}`}
-              description={needsYouLine(flagged, activity, now)}
+              description={<NeedsYouLine card={flagged} rows={activity} now={now} />}
               trailing={<CaretRight size={16} />}
             />
           )}
@@ -221,7 +229,18 @@ export default function AgentsPage() {
     if (!Icon) return `${tool} · ${rest}`
     // The pause reads in the line's own secondary; an error is red.
     const tone = state === 'error' ? 'text-[var(--text-danger)]' : 'text-[var(--text-secondary)]'
-    return <>{tool} · <Icon size={16} aria-hidden="true" className={`inline-block align-[-3px] mr-1 ${tone}`} />{rest}</>
+    const glyph = <Icon size={16} aria-hidden="true" className={`inline-block align-[-3px] mr-1 ${tone}`} />
+    if (state !== 'paused') return <>{tool} · {glyph}{rest}</>
+    // Too narrow (a phone), the reason is cut, never when it resumes.
+    const { reason, resumes } = pausedParts(s, now)
+    const tail = [resumes, place].filter(Boolean).join(' · ')
+    return (
+      <span className="flex min-w-0">
+        <span className="shrink-0 whitespace-pre">{tool} · {glyph}</span>
+        <span className="truncate">{reason}</span>
+        {tail && <span className="shrink-0 whitespace-pre">{` · ${tail}`}</span>}
+      </span>
+    )
   }
 
   const connect = () => setConnectOpen(true)

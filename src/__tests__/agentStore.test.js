@@ -354,10 +354,10 @@ describe('fetchSessionActivity', () => {
     expect(useAgentStore.getState().sessionActivity.s1.map((r) => r.id)).toEqual(['a3', 'a2', 'a1'])
   })
 
-  test('an error leaves the list alone and returns 0', async () => {
+  test('an error leaves the list alone and returns null', async () => {
     useAgentStore.setState({ sessionActivity: { s1: [{ id: 'a1' }] } })
     supabase.from.mockReturnValue(supabase._createQueryBuilder({ data: null, error: { message: 'x' } }))
-    expect(await useAgentStore.getState().fetchSessionActivity('s1')).toBe(0)
+    expect(await useAgentStore.getState().fetchSessionActivity('s1')).toBeNull()
     expect(useAgentStore.getState().sessionActivity.s1).toEqual([{ id: 'a1' }])
   })
 })
