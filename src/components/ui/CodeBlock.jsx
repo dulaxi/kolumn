@@ -15,7 +15,8 @@ export const INLINE_CODE =
  * CodeBlock — claude.ai's code card: 12px radius, hairline edge, a header
  * with the language (12px secondary) and a ghost copy button whose icon
  * swaps Copy → Check for COPY_FEEDBACK_MS; a failed copy raises an error
- * toast. Body: 13px JetBrains Mono, scrolls sideways, no syntax colour.
+ * toast. Body: 13px JetBrains Mono, long lines wrap (never a sideways
+ * scroll — owner 2026-12-17), no syntax colour.
  */
 export default function CodeBlock({ code = '', language, className = '', ...rest }) {
   const [copied, setCopied] = useState(false)
@@ -52,7 +53,7 @@ export default function CodeBlock({ code = '', language, className = '', ...rest
           )}
         </Button>
       </div>
-      <pre className="overflow-x-auto px-[var(--pad-md)] pb-[var(--pad-md)] pt-1 font-mono text-footnote leading-relaxed">
+      <pre className="whitespace-pre-wrap break-words px-[var(--pad-md)] pb-[var(--pad-md)] pt-1 font-mono text-footnote leading-relaxed">
         <code>{code}</code>
       </pre>
     </div>

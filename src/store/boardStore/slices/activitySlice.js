@@ -37,6 +37,8 @@ export const createActivitySlice = (set) => ({
 
   // Per-card feed — same contract as fetchBoardActivity, scoped by card_id.
   // Temp ids are skipped (never persisted, so no activity can exist yet).
+  // A failed read returns null (not 0), so a caller can tell "couldn't
+  // load" from "nothing there" and offer Try again.
   cardActivityFeed: {},
 
   fetchCardActivity: async (cardId, { before } = {}) => {
@@ -50,7 +52,7 @@ export const createActivitySlice = (set) => ({
         .limit(PAGE_SIZE)
       if (before) q = q.lt('created_at', before)
       const { data, error } = await q
-      if (error) { logError('fetchCardActivity failed:', error); return 0 }
+      if (error) { logError('fetchCardActivity failed:', error); return null }
       const rows = data || []
       set((s) => ({
         cardActivityFeed: {
@@ -61,7 +63,7 @@ export const createActivitySlice = (set) => ({
       return rows.length
     } catch (err) {
       logError('fetchCardActivity failed:', err)
-      return 0
+      return null
     }
   },
 })

@@ -1,6 +1,6 @@
 // Pure presence derivation — no Supabase, no React, fully unit-testable.
 // Supabase presenceState() shape: { [presenceKey]: Member[] }.
-// Member = { user_id, name, color, icon, card_id: string | null }
+// Member = { user_id, name, color, card_id: string | null }
 
 export function derivePresence(presenceState) {
   const byUser = new Map()

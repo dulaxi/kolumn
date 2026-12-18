@@ -5,6 +5,9 @@ import { showToast } from '../../utils/toast'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
 import { useBoardSharingStore } from '../../store/boardSharingStore'
+import { useProfilePictureStore } from '../../store/profilePictureStore'
+import { isPicture } from '../../lib/profilePicture'
+import ProfilePicture from '../ui/ProfilePicture'
 
 // Stable empty-array reference — returning a fresh `[]` from a Zustand
 // selector triggers a re-render every time (Object.is([], []) is false),
@@ -13,7 +16,6 @@ const EMPTY = []
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
-import DynamicIcon from './DynamicIcon'
 import ConfirmModal from './ConfirmModal'
 import Tooltip from '../ui/Tooltip'
 import Skeleton from '../ui/Skeleton'
@@ -31,6 +33,8 @@ export default function BoardShareModal({ open = true, board, onClose }) {
   const [error, setError] = useState('')
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false)
   const user = useAuthStore((s) => s.user)
+  const storedPicture = useProfilePictureStore((s) => s.picture)
+  const myPicture = isPicture(storedPicture) ? storedPicture : null
   const leaveBoard = useBoardSharingStore((s) => s.leaveBoard)
   const activeBoardId = useBoardStore((s) => s.activeBoardId)
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard)
@@ -257,13 +261,14 @@ export default function BoardShareModal({ open = true, board, onClose }) {
                 className="flex items-center justify-between py-2 group"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${bg} ${textColor}`}>
-                    {m.profiles?.icon ? (
-                      <DynamicIcon name={m.profiles.icon} className="w-3.5 h-3.5" />
-                    ) : (
+                  {/* You see your picture; everyone else is initials. */}
+                  {myPicture && m.user_id === user?.id ? (
+                    <ProfilePicture picture={myPicture} size={28} />
+                  ) : (
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${bg} ${textColor}`}>
                       <span className="text-micro font-medium">{getInitials(displayName)}</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <p className="text-body font-medium text-[var(--text-primary)] truncate">
                       {m.profiles?.display_name || 'Unknown'}

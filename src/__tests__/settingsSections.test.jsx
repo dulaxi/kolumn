@@ -83,28 +83,6 @@ describe('ProfileSection', () => {
     expect(useAuthStore.getState().updateProfile).toHaveBeenCalledWith({ nickname: '' })
   })
 
-  test('profile colours are the shared swatches: the chosen one has the ink ring, no lime (audit DS18)', () => {
-    useAuthStore.setState({ profile: { display_name: 'D', nickname: '', icon: null, color: 'bg-[#D4A843]', tier: 'free' } })
-    render(<ProfileSection />)
-    expect(screen.getByRole('group', { name: 'Profile color' })).toBeTruthy()
-    const chosen = screen.getByRole('button', { name: 'Profile color Honey' })
-    expect(chosen).toHaveAttribute('aria-pressed', 'true')
-    expect(chosen.className).toContain('outline-[var(--ink)]')
-    for (const b of screen.getAllByRole('button', { name: /^Profile color/ })) {
-      expect(b.className).not.toMatch(/lime|scale/)
-    }
-  })
-
-  test('picking a color calls updateProfile', async () => {
-    render(<ProfileSection />)
-    const swatches = screen.getAllByRole('button', { name: /^Profile color/ })
-    expect(swatches.length).toBeGreaterThan(0)
-    await userEvent.click(swatches[0])
-    expect(useAuthStore.getState().updateProfile).toHaveBeenCalledWith(
-      expect.objectContaining({ color: expect.any(String) }),
-    )
-  })
-
   // The name row reports through the field, not the shared toast: a toast is
   // transient and by the time you read it your eye has left the box that
   // caused it. The other rows keep the toast — they have no single field to
@@ -167,10 +145,11 @@ describe('ProfileSection', () => {
   })
 
   // A failure on a row with no single field to blame still uses the toast.
-  test('a failed colour change still uses the shared toast', async () => {
+  test('a failed display-name change still uses the shared toast', async () => {
     useAuthStore.setState({ updateProfile: vi.fn().mockRejectedValue(new Error('nope')) })
     render(<ProfileSection />)
-    await userEvent.click(screen.getAllByRole('button', { name: /^Profile color/ })[0])
+    await userEvent.type(screen.getByLabelText('Display name'), 'Abdu')
+    await userEvent.tab()
     await waitFor(() => {
       expect(showToast.error).toHaveBeenCalledWith("Couldn't update profile")
     })

@@ -4,7 +4,7 @@ import { logError } from '../utils/logger'
 import { derivePresence } from './presence'
 
 // Ephemeral per-board presence via Supabase Realtime Presence. Owns the channel
-// lifecycle; never persists. `self` = { user_id, name, color, icon }.
+// lifecycle; never persists. `self` = { user_id, name, color }.
 export const usePresenceStore = create((set, get) => ({
   members: [],
   byCard: {},

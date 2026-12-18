@@ -1,24 +1,16 @@
-import { useState, useRef } from 'react'
-import { User } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { useAuthStore } from '../../store/authStore'
-import { PROFILE_COLORS, resolveProfileColor } from '../../constants/colors'
 import { showToast } from '../../utils/toast'
-import DynamicIcon from '../board/DynamicIcon'
-import IconPicker from '../board/IconPicker'
 import Input from '../ui/Input'
-import ColorSwatches from '../ui/ColorSwatches'
 import FieldError from '../ui/FieldError'
 import SettingsSection from './SettingsSection'
 import SettingsRow from './SettingsRow'
+import PictureRow from './PictureRow'
 
-
-const PROFILE_SWATCHES = PROFILE_COLORS.map((c) => ({ value: c.value, color: `var(${c.token})`, label: `Profile color ${c.name}` }))
 
 export default function ProfileSection() {
   const profile = useAuthStore((s) => s.profile)
   const updateProfile = useAuthStore((s) => s.updateProfile)
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const iconBtnRef = useRef(null)
   const [nameError, setNameError] = useState('')
 
   const update = async (updates) => {
@@ -34,7 +26,7 @@ export default function ProfileSection() {
   // Clearing the field used to snap the old name back with no explanation —
   // the one moment a person most needs telling why — and a failed save floated
   // away in a toast, by which time your eye has left the box that caused it.
-  // The other rows (avatar, colour, nickname) keep the toast: they have no
+  // The other row (nickname) keeps the toast: it has no
   // single field to blame, and empty is valid for the nickname.
   const updateName = async (next) => {
     setNameError('')
@@ -46,42 +38,9 @@ export default function ProfileSection() {
     }
   }
 
-  const { style: avatarStyle, fallbackClass } = resolveProfileColor(profile?.color)
-
   return (
     <SettingsSection title="Profile">
-      <SettingsRow title="Avatar" description="Shown on cards assigned to you.">
-        <div className="relative">
-          <button
-            type="button"
-            ref={iconBtnRef}
-            onClick={() => setPickerOpen((v) => !v)}
-            aria-label="Change avatar icon"
-            aria-expanded={pickerOpen}
-            className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80 ${
-              profile?.icon ? fallbackClass : 'bg-[var(--surface-hover)]'
-            }`}
-            style={profile?.icon ? avatarStyle : undefined}
-          >
-            {profile?.icon ? (
-              <DynamicIcon name={profile.icon} className="h-5 w-5" />
-            ) : (
-              <User className="h-5 w-5 text-[var(--text-secondary)]" />
-            )}
-          </button>
-          {pickerOpen && (
-            <IconPicker
-              anchorRef={iconBtnRef}
-              value={profile?.icon}
-              onChange={(iconName) => {
-                update({ icon: iconName })
-                setPickerOpen(false)
-              }}
-              onClose={() => setPickerOpen(false)}
-            />
-          )}
-        </div>
-      </SettingsRow>
+      <PictureRow />
       <SettingsRow title="Full name" htmlFor="settings-full-name">
         {/* SettingsRow lays its control area out as a horizontal flex row, so
             the input and the error have to be stacked inside a wrapper of
@@ -136,15 +95,6 @@ export default function ProfileSection() {
           }}
         />
         </div>
-      </SettingsRow>
-      <SettingsRow title="Color" description="Avatar background color.">
-        <ColorSwatches
-          ariaLabel="Profile color"
-          options={PROFILE_SWATCHES}
-          value={profile?.color}
-          onChange={(color) => update({ color })}
-          className="max-w-64 justify-end max-sm:justify-start"
-        />
       </SettingsRow>
     </SettingsSection>
   )

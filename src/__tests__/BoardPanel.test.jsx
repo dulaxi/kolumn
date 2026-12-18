@@ -25,6 +25,7 @@ import { useAuthStore } from '../store/authStore'
 import { useBoardStore } from '../store/boardStore'
 import { useChatStore } from '../store/chatStore'
 import { useSettingsStore } from '../store/settingsStore'
+import { useAgentStore } from '../store/agentStore'
 
 function Where() {
   const l = useLocation()
@@ -390,6 +391,45 @@ describe('the board panel', () => {
     expect(where()).toContain('board=b2')
     expect(where()).toContain('thread=t1')
     expect(screen.getByText('Thread on b2')).toBeTruthy()
+  })
+
+  it('on a session board the badge toggles the session panel, which swaps with the board panel', () => {
+    setBoard({ agent_session_id: 's1' })
+    useAgentStore.setState({
+      sessions: { s1: { id: 's1', title: 'Landing page redesign', tool: 'claude-code', status: 'working', updated_at: new Date().toISOString(), needs_you_count: 0, failed_count: 0 } },
+      sessionActivity: {},
+      fetchSessionActivity: vi.fn().mockResolvedValue(0),
+      subscribeSessionActivity: vi.fn(() => () => {}),
+    })
+    renderAt('/boards?board=b1&panel=1&thread=c1')
+    // Two copies, one per width: inline from sm up, its own line on a phone
+    // (CSS hides the other; jsdom applies no CSS).
+    const [badge, phoneBadge] = screen.getAllByRole('button', { name: /Claude Code · Working/ })
+    expect(badge.className).toContain('max-sm:hidden')
+    expect(phoneBadge.className).toContain('sm:hidden')
+    expect(badge.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(badge)
+    expect(where()).toContain('panel=session')
+    expect(where()).not.toContain('thread=')
+    expect(screen.getByRole('complementary', { name: 'Agent session' })).toBeTruthy()
+    expect(screen.queryByRole('complementary', { name: 'Board details' })).toBeNull()
+    expect(badge.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Board details' }).getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Board details' }))
+    expect(where()).toContain('panel=1')
+    expect(screen.queryByRole('complementary', { name: 'Agent session' })).toBeNull()
+
+    fireEvent.click(badge)
+    fireEvent.click(badge)
+    expect(where()).not.toContain('panel=')
+    expect(screen.queryByRole('complementary', { name: 'Agent session' })).toBeNull()
+  })
+
+  it('?panel=session on a board without a session opens nothing', () => {
+    renderAt('/boards?board=b1&panel=session')
+    expect(screen.queryByRole('complementary', { name: 'Agent session' })).toBeNull()
+    expect(screen.queryByRole('complementary', { name: 'Board details' })).toBeNull()
   })
 
 })

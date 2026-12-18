@@ -28,6 +28,11 @@ export const _inFlightCards = {
   has(id) { return this._counts.has(id) },
 }
 
+// Card fields only the database writes (the agent_card_timing trigger, on a
+// session board, when a card enters or leaves doing). A drag's own position
+// write changes them, so the reconcile takes them even for in-flight cards.
+export const SERVER_OWNED_CARD_FIELDS = ['agent_doing_since', 'agent_work_seconds']
+
 // Cards and boards removed locally whose delete hasn't settled yet (the
 // 5s undo window, then the DB delete). A realtime UPDATE/INSERT for one of
 // them — another user's edit, a next_task_number bump — must not put it
@@ -160,7 +165,8 @@ export async function logActivity(cardId, action, detail, meta = null, boardIdOv
 // A realtime board row merged into the store (2026-12-15). An archived board
 // leaves `boards` (with its columns and cards, so no list or cross-board view
 // still shows it) for `archivedBoards`; a restored one comes back.
-// `restored` tells the caller to load the returning board's columns.
+// `restored` tells the caller to load the returning board's columns; `added`
+// does the same for a board this client has never seen (one an agent created).
 export function mergeBoardChange(state, board) {
   if (board.archived_at) {
     const { [board.id]: _gone, ...boards } = state.boards
@@ -168,9 +174,10 @@ export function mergeBoardChange(state, board) {
     const cards = {}
     Object.values(state.columns).forEach((c) => { if (c.board_id !== board.id) columns[c.id] = c })
     Object.values(state.cards).forEach((c) => { if (c.board_id !== board.id) cards[c.id] = c })
-    return { boards, archivedBoards: { ...state.archivedBoards, [board.id]: board }, columns, cards, restored: false }
+    return { boards, archivedBoards: { ...state.archivedBoards, [board.id]: board }, columns, cards, restored: false, added: false }
   }
   const restored = !!state.archivedBoards?.[board.id]
+  const added = !restored && !state.boards[board.id]
   const { [board.id]: _back, ...archivedBoards } = state.archivedBoards || {}
-  return { boards: { ...state.boards, [board.id]: board }, archivedBoards, columns: state.columns, cards: state.cards, restored }
+  return { boards: { ...state.boards, [board.id]: board }, archivedBoards, columns: state.columns, cards: state.cards, restored, added }
 }

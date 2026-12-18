@@ -26,7 +26,7 @@ const SECTIONS = [
     icon: Sliders,
     keywords: [
       'general', 'appearance', 'theme', 'system', 'light', 'dark', 'font', 'inter', 'jetbrains mono', 'mono',
-      'profile', 'avatar', 'icon', 'display name', 'full name', 'color',
+      'profile', 'picture', 'shuffle', 'avatar', 'display name', 'full name',
     ],
   },
   {

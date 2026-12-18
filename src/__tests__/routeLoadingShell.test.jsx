@@ -54,6 +54,7 @@ describe('RouteLoadingShell (staged, destination-aware reload fallback)', () => 
     ['/settings', 'skeleton-page'],
     ['/workspace', 'skeleton-page'],
     ['/build', 'skeleton-page'],
+    ['/agents', 'skeleton-page'],
   ])('the content skeleton matches the destination: %s → %s', (path, testid) => {
     renderAt(path)
     expect(screen.getByTestId(testid)).toBeInTheDocument()

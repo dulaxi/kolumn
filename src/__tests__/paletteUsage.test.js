@@ -55,7 +55,7 @@ describe('palette usage', () => {
     expect(
       hits(
         /--label-blue-text/,
-        (rel) => rel === 'utils/formatting.js' || rel === 'constants/colors.js' || /label/i.test(rel),
+        (rel) => rel === 'utils/formatting.js' || rel === 'constants/colors.js' || rel === 'components/ui/profilePicture/colours.js' || /label/i.test(rel),
       ),
     ).toEqual([])
   })

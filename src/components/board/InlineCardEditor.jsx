@@ -42,7 +42,6 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
   const addLabelToCard = useBoardStore((s) => s.addLabelToCard)
   const removeLabelFromCard = useBoardStore((s) => s.removeLabelFromCard)
   const activeBoardId = useBoardStore((s) => s.activeBoardId)
-  const profile = useAuthStore((s) => s.profile)
 
   const setViewingCard = usePresenceStore((s) => s.setViewingCard)
   useEffect(() => {
@@ -417,7 +416,6 @@ export default function InlineCardEditor({ cardId: rawCardId, onDone }) {
           assignees={assignees}
           setAssignees={setAssignees}
           members={members}
-          profile={profile}
           open={openMenu === 'assignee'}
           onOpenChange={(next) => setOpenMenu(next === 'assignee' ? 'assignee' : null)}
           size="sm"

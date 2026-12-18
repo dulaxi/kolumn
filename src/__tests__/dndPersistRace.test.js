@@ -198,6 +198,73 @@ describe('drag persist reconcile race (rapid successive drags)', () => {
     expect(updatePayloads.some((p) => p && 'last_move' in p && !('column_id' in p))).toBe(false)
   })
 
+  // The agent_card_timing trigger sets agent_doing_since / agent_work_seconds
+  // on exactly the position write a drag makes. That card's echo is dropped
+  // (in flight) and the reconcile skips it, so the server-owned timer fields
+  // have to be read back from the refetch even while it is in flight.
+  test('a session card dragged doing → done takes the trigger-set timer fields', async () => {
+    useBoardStore.setState({
+      cards: {
+        X: { ...card('X', 'c-B', 0, '2020-01-01T00:00:00Z'), agent_doing_since: '2020-01-01T00:00:00Z', agent_work_seconds: 30 },
+      },
+    })
+    const serverRow = {
+      ...card('X', 'c-C', 0, '2020-01-01T00:10:00Z'),
+      agent_doing_since: null,
+      agent_work_seconds: 630,
+    }
+    supabase.from.mockImplementation(() => {
+      let mode = null
+      const b = {
+        update() { mode = 'update'; return b },
+        select() { mode = 'select'; return b },
+        eq() { return b },
+        then(resolve) {
+          return mode === 'select'
+            ? Promise.resolve({ data: [serverRow], error: null }).then(resolve)
+            : Promise.resolve({ error: null }).then(resolve)
+        },
+      }
+      return b
+    })
+
+    const store = useBoardStore.getState()
+    store.moveCardLocal('b1', 'c-B', 'c-C', 0, 0)
+    await store.persistCardPositions(['X'], { movedCrossColumn: true, movedCardId: 'X' })
+
+    const x = useBoardStore.getState().cards.X
+    expect(x.column_id).toBe('c-C')
+    expect(x.agent_doing_since).toBeNull()
+    expect(x.agent_work_seconds).toBe(630)
+  })
+
+  test('a session card dragged into doing takes the server clock start', async () => {
+    useBoardStore.setState({
+      cards: { X: { ...card('X', 'c-A', 0, '2020-01-01T00:00:00Z'), agent_doing_since: null, agent_work_seconds: 0 } },
+    })
+    const serverRow = { ...card('X', 'c-B', 0, '2020-01-01T00:10:00Z'), agent_doing_since: '2020-01-01T00:10:00Z', agent_work_seconds: 0 }
+    supabase.from.mockImplementation(() => {
+      let mode = null
+      const b = {
+        update() { mode = 'update'; return b },
+        select() { mode = 'select'; return b },
+        eq() { return b },
+        then(resolve) {
+          return mode === 'select'
+            ? Promise.resolve({ data: [serverRow], error: null }).then(resolve)
+            : Promise.resolve({ error: null }).then(resolve)
+        },
+      }
+      return b
+    })
+
+    const store = useBoardStore.getState()
+    store.moveCardLocal('b1', 'c-A', 'c-B', 0, 0)
+    await store.persistCardPositions(['X'], { movedCrossColumn: true, movedCardId: 'X' })
+
+    expect(useBoardStore.getState().cards.X.agent_doing_since).toBe('2020-01-01T00:10:00Z')
+  })
+
   test('logCardMove no longer issues its own card write', () => {
     const cardUpdate = vi.fn()
     supabase.from.mockImplementation((table) => {

@@ -9,7 +9,7 @@ import { addRecurrenceInterval, localToday, parseDueDate } from '../../../utils/
 import { createRateLimiter, sanitizeTitle, sanitizeDescription } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { cardInsertSchema } from '../../../utils/schemas'
-import { _inFlightCards, _dragEchoes, _pendingDeletes, nextPosition, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
+import { _inFlightCards, SERVER_OWNED_CARD_FIELDS, _dragEchoes, _pendingDeletes, nextPosition, pruneTempIdMap, undoableDelete, logActivity } from '../helpers'
 import { buildLastMove } from '../../../lib/moveGhosts'
 import { waitForRealCardId } from '../waitForRealCardId'
 
@@ -294,6 +294,11 @@ export const createCardsSlice = (set, get) => ({
     if ('recurrence_interval' in updates) dbUpdates.recurrence_interval = updates.recurrence_interval
     if ('recurrence_unit' in updates) dbUpdates.recurrence_unit = updates.recurrence_unit
     if ('recurrence_next_due' in updates) dbUpdates.recurrence_next_due = updates.recurrence_next_due
+    // Agent flags: the person clears "needs you" on a card an agent raised.
+    if ('agent_needs_you' in updates) dbUpdates.agent_needs_you = updates.agent_needs_you
+    if ('agent_note' in updates) dbUpdates.agent_note = updates.agent_note
+    if ('agent_failed' in updates) dbUpdates.agent_failed = updates.agent_failed
+    if ('agent_needs_you_kind' in updates) dbUpdates.agent_needs_you_kind = updates.agent_needs_you_kind
 
     // A card that's gone (a realtime DELETE landed before a pending autosave,
     // inline persist or checklist toggle) stays gone: spreading the update
@@ -700,7 +705,22 @@ export const createCardsSlice = (set, get) => ({
             data.forEach((c) => {
               // Skip cards with a newer local write in flight — refetched rows
               // for them may predate that write and would clobber the move.
-              if (_inFlightCards.has(c.id)) return
+              // Their server-owned fields still come across: the
+              // agent_card_timing trigger sets them on this very write, and
+              // its echo was dropped, so this read is the only way back.
+              if (_inFlightCards.has(c.id)) {
+                const existing = cards[c.id]
+                if (!existing) return
+                const patch = {}
+                for (const f of SERVER_OWNED_CARD_FIELDS) {
+                  if (f in c && c[f] !== existing[f]) patch[f] = c[f]
+                }
+                if (Object.keys(patch).length) {
+                  cards[c.id] = { ...existing, ...patch }
+                  changed = true
+                }
+                return
+              }
               // Preserve object identity for cards that didn't actually change.
               // Replacing every card with an equal-but-new object reference
               // re-renders the whole board on every cross-column drop (a visible
@@ -740,7 +760,7 @@ export const createCardsSlice = (set, get) => ({
     const lastMove = buildLastMove(
       { columnId: fromColumnId, position: fromPosition },
       { columnId: toColumnId, position: toPosition },
-      { id: profile?.id ?? null, name: profile?.display_name || 'Someone', color: profile?.color ?? null, icon: profile?.icon ?? null, at: new Date().toISOString() },
+      { id: profile?.id ?? null, name: profile?.display_name || 'Someone', color: profile?.color ?? null, at: new Date().toISOString() },
     )
 
     // Optimistic local update so the mover sees their own ghost immediately.

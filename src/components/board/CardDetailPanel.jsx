@@ -1,6 +1,10 @@
-import { useState, useEffect, useRef, useCallback, memo } from 'react'
+import { useState, useEffect, useRef, useCallback, useId, memo } from 'react'
 
-import { Bookmark, CalendarDot, ClockCounterClockwise, Copy, DotsThreeVertical, FileText, Flag, Paperclip, Plus, Trash, X } from '@phosphor-icons/react'
+import { format, isValid, parseISO } from 'date-fns'
+import {
+  Bookmark, CalendarDot, CheckCircle, CheckSquare, ClockCounterClockwise, Copy, DotsThreeVertical, Eye, FileText, Files,
+  Flag, Hand, Paperclip, Plus, Prohibit, Robot, Timer, Trash, X, XCircle,
+} from '@phosphor-icons/react'
 import DynamicIcon from './DynamicIcon'
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
@@ -32,12 +36,206 @@ import { MODAL_EXIT_MS } from '../../constants/motion'
 import { DIALOG_PANEL } from '../../constants/dialogStyles'
 import { ICON_BTN, TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 import Presence from '../ui/presence'
+import ListRow from '../ui/ListRow'
+import AgentTimeline from './AgentTimeline'
+import AgentLinks from './AgentLinks'
+import Button from '../ui/Button'
+import { cn } from '../../utils/cn'
+import { KIND_ICON, agentSeconds, isPathLabel, receipt } from './agentCard'
+import { useAgentStore } from '../../store/agentStore'
+import { TOOL_LABEL } from '../../store/agentSessions'
+import { useNow } from '../../hooks/useNow'
+import { PAGE_SIZE } from '../../constants/activity'
 
 // The card dialog's controls borrow the page-header vocabulary: bare 28px
 // icon buttons (ICON_BTN, 20px glyphs) and 28px soft-fill property chips.
 const CHIP = `${TOOLBAR_BTN} ${TOOLBAR_BTN_FILL}`
 const DESC_TEXT = 'text-prose cursor-text whitespace-pre-wrap break-words'
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }
+const SECTION_LABEL = 'flex items-center justify-between h-7 mb-1 text-body text-[var(--text-secondary)]'
+const MONO_NUM = 'font-mono text-caption tabular-nums'
+
+function Section({ title, aside, className = '', children }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className={className}>
+      <div className={SECTION_LABEL}>
+        <h3 id={id} className="text-body font-normal">{title}</h3>
+        {aside && <span>{aside}</span>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+const Fact = ({ icon, label, value }) => (
+  <ListRow
+    icon={icon}
+    title={<span className="text-[var(--text-secondary)]">{label}</span>}
+    trailing={<span className="text-body text-[var(--text-primary)]">{value}</span>}
+  />
+)
+
+const Reason = ({ icon, label, reason, children }) => (
+  <div className="flex items-start gap-2">
+    {icon}
+    <div className="min-w-0">
+      <p className="text-body font-medium text-[var(--text-primary)]">{label}</p>
+      <p className="text-footnote text-[var(--text-secondary)] break-words">{reason}</p>
+      {children}
+    </div>
+  </div>
+)
+
+// A card on an agent session's board (DV2, owner's pick 2026-12-16): the
+// body is what the agent did, newest first, beside a rail of facts and
+// links. The agent's fields are read-only here; a rail section with nothing
+// to say is left out.
+function AgentCardBody({ card }) {
+  const rows = useBoardStore((s) => s.cardActivityFeed[card.id])
+  const fetchCardActivity = useBoardStore((s) => s.fetchCardActivity)
+  const sessionId = useBoardStore((s) => s.boards[card.board_id]?.agent_session_id)
+  const tool = useAgentStore((s) => s.sessions[sessionId]?.tool)
+  const now = useNow(card.agent_doing_since ? 30000 : null)
+  const dismissNeedsYou = useAgentStore((s) => s.dismissNeedsYou)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  // Until the first fetch lands, no rows means "not yet known", not empty;
+  // a failed fetch (null) offers Try again.
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  const load = useCallback(() => {
+    setFailed(false)
+    setLoaded(false)
+    fetchCardActivity(card.id).then((n) => {
+      setFailed(n === null)
+      setHasMore(n === PAGE_SIZE)
+      setLoaded(true)
+    })
+  }, [card.id, fetchCardActivity])
+
+  useEffect(() => { load() }, [load])
+
+  const loadMore = async () => {
+    if (!rows?.length) return
+    setLoadingMore(true)
+    const oldest = rows.reduce((min, r) => (r.created_at < min ? r.created_at : min), rows[0].created_at)
+    const n = await fetchCardActivity(card.id, { before: oldest })
+    setHasMore(n === PAGE_SIZE)
+    setLoadingMore(false)
+  }
+
+  const secs = agentSeconds(card, now)
+  const tests = card.agent_tests
+  const steps = card.checklist || []
+  const work = receipt(card)
+  const links = card.agent_links || {}
+  // The agent writes the commit time; one that isn't a date is left out.
+  const commitAt = links.commit?.at ? parseISO(links.commit.at) : null
+
+  const ask = card.agent_needs_you
+  const review = card.agent_needs_you_kind === 'review'
+  const AskIcon = review ? Eye : Hand
+  const hasStatus = !!(ask || card.agent_failed || card.agent_blocked)
+  // The rail: a 224px column with a hairline on its left from md up. On a
+  // phone the status comes first, before the timeline (owner's pick
+  // 2026-12-17); from md it heads the rail, so the grid places it there.
+  const RAIL = 'min-w-0 md:col-start-2 md:border-l md:border-[var(--border-subtle)] md:pl-4'
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-[1fr_224px] md:grid-rows-[auto_1fr] gap-6 md:gap-y-0">
+      {/* What needs you, the failure and the blocker, read from the card
+          itself (the session panel's Status pattern): the failure in red, as
+          its ring is; a question or check in honey, with Dismiss, as on the
+          card face. */}
+      {hasStatus && (
+        <section aria-label="Status" className={cn(RAIL, 'md:row-start-1 md:pb-4 flex flex-col gap-3')}>
+          {ask && (
+            <Reason
+              icon={<AskIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-warning)]" />}
+              label={review ? 'Wants a check' : 'Needs you'}
+              reason={ask}
+            >
+              <Button variant="ghost" size="sm" className="-ml-2.5 mt-1" onClick={() => dismissNeedsYou(card.id)}>
+                Dismiss
+              </Button>
+            </Reason>
+          )}
+          {card.agent_failed && (
+            <Reason
+              icon={<XCircle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-danger)]" />}
+              label="Failed"
+              reason={card.agent_failed}
+            />
+          )}
+          {card.agent_blocked && (
+            <Reason
+              icon={<Prohibit size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--text-primary)]" />}
+              label="Blocked"
+              reason={card.agent_blocked}
+            />
+          )}
+        </section>
+      )}
+      <Section title="What the agent did" aside="newest first" className="min-w-0 md:col-start-1 md:row-start-1 md:row-span-2">
+        <AgentTimeline
+          rows={rows}
+          loading={!loaded}
+          error={failed}
+          onRetry={load}
+          onMore={hasMore ? loadMore : undefined}
+          loadingMore={loadingMore}
+        />
+      </Section>
+      <div className={cn(RAIL, 'md:row-start-2')}>
+        {/* Rows hang 8px out, so their icons line up with the section
+            titles and the status icons above (owner's pick 2026-12-17). */}
+        <Section title="Details">
+          <div className="-mx-2">
+            {secs > 0 && <Fact icon={<Timer size={16} />} label="Time" value={`${Math.max(1, Math.ceil(secs / 60))} min`} />}
+            {tests && (
+              <Fact
+                icon={tests.failed > 0
+                  ? <XCircle size={16} weight="fill" className="text-[var(--color-copper)]" />
+                  : <CheckCircle size={16} weight="fill" className="text-[var(--accent-lime-text)]" />}
+                label="Tests"
+                value={`${tests.passed || 0}/${(tests.passed || 0) + (tests.failed || 0)}`}
+              />
+            )}
+            {steps.length > 0 && (
+              <Fact icon={<CheckSquare size={16} />} label="Steps" value={`${steps.filter((i) => i.done).length}/${steps.length}`} />
+            )}
+            {work?.files > 0 && (
+              <Fact
+                icon={<Files size={16} />}
+                label="Files"
+                value={(
+                  <span className={MONO_NUM}>
+                    {work.files} · <span className="text-[var(--accent-lime-text)]">+{work.added}</span>{' '}
+                    <span className="text-[var(--text-secondary)]">−{work.removed}</span>
+                  </span>
+                )}
+              />
+            )}
+            <Fact icon={<Robot size={16} />} label="Agent" value={card.assignee_name || TOOL_LABEL[tool] || TOOL_LABEL.other} />
+          </div>
+        </Section>
+        {(links.pr || links.commit) && (
+          <Section title="Links" className="mt-4">
+            <div className="-mx-2">
+              <AgentLinks
+                pr={links.pr}
+                commit={links.commit}
+                commitTime={commitAt && isValid(commitAt) ? format(commitAt, 'HH:mm') : null}
+              />
+            </div>
+          </Section>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default memo(function CardDetailPanel({ cardId, onClose }) {
   const card = useBoardStore((s) => s.cards[cardId])
@@ -57,7 +255,7 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   const user = useAuthStore((s) => s.user)
   const boardName = useBoardStore((s) => s.boards[s.cards[cardId]?.board_id]?.name)
   const columnTitle = useBoardStore((s) => s.columns[s.cards[cardId]?.column_id]?.title)
-  const profile = useAuthStore((s) => s.profile)
+  const onSessionBoard = useBoardStore((s) => !!s.boards[s.cards[cardId]?.board_id]?.agent_session_id)
 
   const setViewingCard = usePresenceStore((s) => s.setViewingCard)
   const presenceByCard = usePresenceStore((s) => s.byCard)
@@ -192,6 +390,10 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   }, [cardId, saveForm])
 
   if (!card) return null
+
+  // The board card's rule (CardVisual): on a session board the kind's icon
+  // wins over the card's own.
+  const titleIcon = (onSessionBoard && KIND_ICON[card.agent_kind]) || card.icon
 
   const handleSave = () => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
@@ -362,8 +564,8 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               aria-label="Change icon"
               className={ICON_BTN}
             >
-              {card.icon
-                ? <DynamicIcon name={card.icon} className="w-[22px] h-[22px] text-[var(--text-primary)]" />
+              {titleIcon
+                ? <DynamicIcon name={titleIcon} className="w-[22px] h-[22px] text-[var(--text-primary)]" />
                 : <FileText className="text-[var(--text-secondary)]" />}
             </button>
             {openMenu === 'icon' && (
@@ -400,7 +602,9 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
         {/* Properties — every card attribute in one row of 28px chips. */}
         <div className="shrink-0 flex flex-wrap items-center gap-1 mt-3">
           {labels.map((l) => (
-            <span key={l.id} className={`group/label ${CHIP} cursor-default`}>
+            // On a session board a label reads as on the card: capitalised,
+            // a path (src/pricing) as written.
+            <span key={l.id} className={`group/label ${CHIP} cursor-default${onSessionBoard && !isPathLabel(l.text) ? ' capitalize' : ''}`}>
               <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${COLOR_DOT_CLASSES[l.color] || 'bg-[var(--ink-soft)]'}`} />
               {l.text}
               <button
@@ -468,7 +672,6 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             assignees={assignees}
             setAssignees={setAssignees}
             members={members}
-            profile={profile}
             scheduleSave={scheduleSave}
             open={openMenu === 'assignee'}
             onOpenChange={(next) => setOpenMenu(next === 'assignee' ? 'assignee' : null)}
@@ -525,8 +728,10 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
               box never shifts on click; all three share one footprint.
               It is a named textbox in every state, and the view states are
               tab stops that switch to editing when focused, so the keyboard
-              edits it the way a click does (audit A8/A9). */}
-          {editingDescription ? (
+              edits it the way a click does (audit A8/A9). On a session
+              board the agent's timeline and rail take the description's and
+              the checklist's place. */}
+          {onSessionBoard ? <AgentCardBody card={card} /> : editingDescription ? (
             <div
               ref={descriptionRef}
               contentEditable
@@ -580,11 +785,13 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             </div>
           )}
 
-          <CardChecklist
-            checklist={checklist}
-            setChecklist={setChecklist}
-            scheduleSave={scheduleSave}
-          />
+          {!onSessionBoard && (
+            <CardChecklist
+              checklist={checklist}
+              setChecklist={setChecklist}
+              scheduleSave={scheduleSave}
+            />
+          )}
 
           <CardFiles
             cardId={cardId}

@@ -116,7 +116,7 @@ function ContentSkeleton({ pathname }) {
   }
   if (/^\/threads\/./.test(pathname)) return <ChatThreadSkeleton />
   if (pathname.startsWith('/dashboard')) return <DashboardSkeleton />
-  // /threads (list), /settings, /workspace, /build, anything else:
+  // /threads (list), /settings, /workspace, /agents, anything else:
   // an honest title-plus-rows page shape.
   return <PageSkeleton />
 }
