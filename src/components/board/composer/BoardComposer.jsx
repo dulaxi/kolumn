@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { At, ClockCounterClockwise } from '@phosphor-icons/react'
 import { CMD_TOKEN, COMPOSER_BAR, COMPOSER_TEXT } from '../../../constants/composer'
-import { parseQuickAdd, splitQuickAdd, guessIntent } from '../../../lib/composerParse'
+import { planCards, guessIntent } from '../../../lib/composerParse'
 import { applyEdit } from '../../../lib/composerEntities'
 import { buildPrompt, findTools } from '../../../lib/composerTools'
 import { useBoardStore } from '../../../store/boardStore'
@@ -132,17 +132,18 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
 
   const empty = !text.trim()
   const commandEntity = entities.find((e) => e.kind === 'command')
-  // Anything the bar is asking *about* (a mention, a dropped card, a file)
-  // makes it an ask; a plain line still guesses.
-  const hasContext = entities.length > 0 || ctx.dropped > 0 || attached.files.length > 0
+  // Anything the bar is asking *about* (a card mention, a dropped card, a
+  // file) makes it an ask; a plain line still guesses. A person or section
+  // picked from the @ list doesn't: on a card it assigns it or places it.
+  const asksAbout = entities.some((e) => e.kind === 'card' || e.kind === 'command')
+  const hasContext = asksAbout || ctx.dropped > 0 || attached.files.length > 0
   const intent = override ?? (hasContext ? 'ask' : guessIntent(text))
 
   // Free text that reads as an ask previews the cards it would touch.
   const preview = useLivePreview(boardId, text, intent === 'ask' && !running && !commandEntity && !command, board)
   previewNow.current = preview.current
 
-  const parts = useMemo(() => (empty ? [] : splitQuickAdd(text)), [text, empty])
-  const single = parts.length === 1 ? parseQuickAdd(parts[0], new Date()) : null
+  const planned = useMemo(() => (empty || intent !== 'card' ? [] : planCards(text, entities, new Date())), [text, entities, empty, intent])
 
   const tokens = useMemo(() => {
     // The /word being typed in the slash list is blue; otherwise dates and
@@ -153,7 +154,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }, [text, empty, intent, entities, slash.open])
   const highlighting = tokens.length > 0 && !running
 
-  const hint = statusLine({ agent, empty, running, intent, firstColumn, parts, single, labelText, slash: slash.open })
+  const hint = statusLine({ agent, empty, running, intent, planned, columnFor: quick.columnFor, labelText, slash: slash.open })
 
   const syncScroll = () => {
     if (mirrorRef.current && inputRef.current) mirrorRef.current.scrollTop = inputRef.current.scrollTop
@@ -184,10 +185,10 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   }, [overlay])
 
   // Parts addCard refused stay in the bar to try again.
-  const addCards = async (value) => {
-    const failed = await quick.add(value)
+  const addCards = async () => {
+    const failed = await quick.add(text, entities)
     if (!failed) return
-    remember(value)
+    remember(entities.length ? { ...askEntry(text, entities), intent: 'card' } : text.trim())
     setBar(failed.join('\n'), [])
   }
 
@@ -236,7 +237,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)
     if (chosen === 'ask') ask(buildPrompt({ text, entities, ...context }), askEntry(text, entities))
-    else addCards(value)
+    else addCards()
   }
 
   const barKeys = makeComposerKeyHandler({

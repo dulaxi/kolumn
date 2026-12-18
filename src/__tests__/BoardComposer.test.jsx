@@ -295,3 +295,64 @@ describe('mention members', () => {
     expect(fetchBoardMembers).not.toHaveBeenCalled()
   })
 })
+
+// Better card adding (2026-12-18): a person or section picked from the @
+// list assigns or places the card instead of making the line an ask.
+describe('quick add with @ people and sections, and !priority', () => {
+  const pickMention = async (typed) => {
+    type(typed)
+    await act(async () => { enter() }) // Enter picks the list's first row
+  }
+
+  beforeEach(async () => {
+    const { useBoardSharingStore } = await import('../store/boardSharingStore')
+    useBoardSharingStore.setState({
+      boardMembers: { b1: [{ user_id: 'u1', profiles: { display_name: 'Sam' } }] },
+      fetchBoardMembers: vi.fn(),
+    })
+  })
+
+  it('adds the card to the picked section, without asking Kolumn', async () => {
+    render(<BoardComposer boardId="b1" />)
+    await pickMention('Write notes @Don')
+    expect(bar().value).toBe('Write notes Done ')
+    expect(screen.getByText('New card in Done')).toBeInTheDocument()
+    await act(async () => { enter() })
+    expect(runPillLoop).not.toHaveBeenCalled()
+    expect(addCard).toHaveBeenCalledWith('b1', 'done', { title: 'Write notes', dueDate: null, labelSpecs: [] })
+    expect(showToast.undoable).toHaveBeenCalledWith('Added to Done', expect.any(Function))
+  })
+
+  it('assigns the picked person and reads the priority', async () => {
+    render(<BoardComposer boardId="b1" />)
+    await pickMention('Fix login !high @Sa')
+    expect(screen.getByText('New card in To do · High priority · @Sam')).toBeInTheDocument()
+    await act(async () => { enter() })
+    expect(runPillLoop).not.toHaveBeenCalled()
+    expect(addCard).toHaveBeenCalledWith('b1', 'todo', { title: 'Fix login', dueDate: null, labelSpecs: [], priority: 'high', assignees: ['Sam'] })
+  })
+
+  it('paints the priority blue in the mirror', () => {
+    render(<BoardComposer boardId="b1" />)
+    type('Fix login !high')
+    const mirror = document.querySelector('[data-composer-highlight]')
+    expect([...mirror.querySelectorAll('[data-token="priority"]')].map((s) => s.textContent)).toEqual(['!high'])
+  })
+
+  it('says where several cards go when they go to different sections', async () => {
+    render(<BoardComposer boardId="b1" />)
+    await pickMention('milk, eggs @Don')
+    expect(screen.getByText('2 new cards')).toBeInTheDocument()
+    await act(async () => { enter() })
+    expect(addCard).toHaveBeenNthCalledWith(1, 'b1', 'todo', { title: 'milk', dueDate: null, labelSpecs: [] })
+    expect(addCard).toHaveBeenNthCalledWith(2, 'b1', 'done', { title: 'eggs', dueDate: null, labelSpecs: [] })
+    expect(showToast.undoable).toHaveBeenCalledWith('Added 2 cards', expect.any(Function))
+  })
+
+  it('still asks Kolumn when a card is mentioned', async () => {
+    useBoardStore.setState({ cards: { c1: { id: 'c1', board_id: 'b1', column_id: 'todo', title: 'Fix login' } } })
+    render(<BoardComposer boardId="b1" />)
+    await pickMention('Look at @Fix')
+    expect(screen.getByText('Ask Kolumn')).toBeInTheDocument()
+  })
+})
