@@ -6,6 +6,7 @@ import { useWorkspacesStore } from '../store/workspacesStore'
 import { useNotificationStore } from '../store/notificationStore'
 import { useChatStore } from '../store/chatStore'
 import { useProjectsStore } from '../store/projectsStore'
+import { useAgentStore } from '../store/agentStore'
 import { supabase } from '../lib/supabase'
 import { hasLocalData, migrateLocalData } from '../lib/migrateLocalData'
 import { trySeedOnboardingBoard } from '../lib/seedOnboardingBoard'
@@ -55,6 +56,7 @@ export function useAppData() {
     if (!user) return
 
     let cancelled = false
+    let unsubAgentSessions = () => {}
 
     const loadAllData = () => Promise.allSettled([
       fetchBoards(),
@@ -65,6 +67,7 @@ export function useAppData() {
       fetchNotifications(),
       useChatStore.getState().hydrateFromServer(),
       useProjectsStore.getState().hydrate(),
+      useAgentStore.getState().fetchSessions(),
     ])
 
     loadAllData().then(async (results) => {
@@ -74,6 +77,7 @@ export function useAppData() {
       // race with our fetch and overwrite fresh state with a stale event
       // queued before subscription started.
       subscribeToBoards()
+      unsubAgentSessions = useAgentStore.getState().subscribe()
       spawnRecurringTasks()
 
       // Due-date reminder toasts — once per session, only if boards
@@ -130,6 +134,7 @@ export function useAppData() {
     return () => {
       cancelled = true
       unsubscribeAll()
+      unsubAgentSessions()
       unsubNotifications()
       unsubBoardInvites()
       unsubWorkspaceInvites()

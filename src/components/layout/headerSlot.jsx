@@ -22,7 +22,7 @@ export function useHeaderSlot() {
 }
 
 // Horizontal alignment of the bar content, matched to each page's body:
-//   narrow → centered max-w-4xl column (Chat, Builder)
+//   narrow → centered max-w-4xl column (Chat, Agents)
 //   wide   → full-width padded (Boards)
 const ALIGN = {
   narrow: 'max-w-5xl mx-auto px-4 sm:px-8',

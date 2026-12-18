@@ -1,6 +1,8 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Blueprint, FolderSimple, MagnifyingGlass, Scroll, UsersThree } from '@phosphor-icons/react'
-import { useAuthStore } from '../../store/authStore'
+import { FolderSimple, MagnifyingGlass, Robot, Scroll, UsersThree } from '@phosphor-icons/react'
+import { useAgentStore } from '../../store/agentStore'
+import { useBoardStore } from '../../store/boardStore'
+import { needsYouTotal, visibleSessions } from '../../store/agentSessions'
 import WorkspaceDropdown from './WorkspaceDropdown'
 import InlineErrorBoundary from '../InlineErrorBoundary'
 import Tooltip from '../ui/Tooltip'
@@ -26,10 +28,24 @@ function IconSlot({ children, badge }) {
   )
 }
 
-function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, badgeCollapsed, dimmed, tooltip, active }) {
+// The collapsed rail's mark on an icon: a dot, never a count (DESIGN §2,
+// owner's pick B 2026-12-09; Agents, owner 2026-12-17). Honey = needs you.
+// Its 2px ring is the row's own fill, so it cuts cleanly on a selected row.
+function RailDot({ selected }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute top-0 right-0 size-2 rounded-full bg-[var(--text-warning)] ${selected ? 'shadow-[0_0_0_2px_var(--color-mauve-cream)]' : 'shadow-[0_0_0_2px_var(--surface-sidebar)]'}`}
+    />
+  )
+}
+
+function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, dotCollapsed, ariaLabel, dimmed, tooltip, active }) {
+  // Collapsed, the label is hidden: the row's name comes from here instead.
+  const name = ariaLabel || (collapsed ? (tooltip || label) : undefined)
   const body = (isActive) => (
     <>
-      <IconSlot badge={collapsed ? badgeCollapsed : null}>
+      <IconSlot badge={collapsed && dotCollapsed ? <RailDot selected={isActive} /> : null}>
         <Icon className={`w-5 h-5 shrink-0 ${dimmed ? 'opacity-40' : ''}`} weight={isActive ? 'fill' : 'regular'} />
       </IconSlot>
       {!collapsed && (
@@ -47,6 +63,7 @@ function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, 
           to={to}
           end={end}
           onClick={onNavigate}
+          aria-label={name}
           className={({ isActive }) => `${ROW_BASE} ${activeClasses(isActive)} ${layoutClasses(collapsed)}`}
         >
           {({ isActive }) => body(isActive)}
@@ -58,6 +75,7 @@ function NavLinkRow({ to, end, icon: Icon, label, collapsed, onNavigate, badge, 
         <Link
           to={to}
           onClick={onNavigate}
+          aria-label={name}
           aria-current={active ? 'page' : undefined}
           className={`${ROW_BASE} ${activeClasses(active)} ${layoutClasses(collapsed)}`}
         >
@@ -82,15 +100,12 @@ export default function SidebarNav({
     <Badge>{invitationCount}</Badge>
   ) : null
 
-  // Builder is a paid surface — free tier sees a dimmed row that routes to
-  // the plan picker with an Upgrade pill (claude.ai-style locked nav item).
-  const tier = useAuthStore((s) => s.profile?.tier)
-  const builderLocked = tier === 'free'
-  const upgradeBadge = (
-    <span className="shrink-0 px-1.5 py-px rounded-full border border-[var(--border-default)] font-mono text-micro text-[var(--text-accent)]">
-      Upgrade
-    </span>
-  )
+  // Agents shows how many things are asking for you: cards flagged
+  // needs-you plus sessions waiting on an answer — over the sessions the
+  // Agents page shows, so every count has a row there to clear it.
+  const sessions = useAgentStore((s) => s.sessions)
+  const boards = useBoardStore((s) => s.boards)
+  const needsYou = needsYouTotal(visibleSessions(sessions, boards))
 
   return (
     <div className="flex flex-col gap-0.5">
@@ -99,6 +114,7 @@ export default function SidebarNav({
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('kolumn:focus-search'))}
+          aria-label={collapsed ? 'Search' : undefined}
           className={`${ROW_BASE} touch-search ${activeClasses(false)} ${layoutClasses(collapsed)}`}
         >
           <IconSlot>
@@ -111,21 +127,22 @@ export default function SidebarNav({
       <NavLinkRow to="/threads" end icon={Scroll} label="Threads" collapsed={collapsed} onNavigate={closeMobileMenu} />
       <NavLinkRow to="/projects" icon={FolderSimple} label="Projects" collapsed={collapsed} onNavigate={closeMobileMenu} active={projectsActive} />
       <NavLinkRow
-        to={builderLocked ? '/plans' : '/build'}
-        icon={Blueprint}
-        label="Builder"
+        to="/agents"
+        icon={Robot}
+        label="Agents"
         collapsed={collapsed}
         onNavigate={closeMobileMenu}
-        dimmed={builderLocked}
-        badge={builderLocked ? upgradeBadge : null}
-        tooltip={builderLocked ? 'Builder — upgrade to unlock' : undefined}
+        badge={needsYou > 0 ? <Badge>{needsYou}</Badge> : null}
+        dotCollapsed={needsYou > 0}
+        tooltip={needsYou > 0 ? `Agents · ${needsYou} need${needsYou === 1 ? 's' : ''} you` : undefined}
+        ariaLabel={collapsed && needsYou > 0 ? `Agents, ${needsYou} need${needsYou === 1 ? 's' : ''} you` : undefined}
       />
       {/* Calendar + Notes removed — see App.jsx note. */}
 
       {/* Workspace — desktop becomes a dropdown filter; mobile keeps a plain NavLink */}
       {isDesktop ? (
         // Its own boundary: if the switcher fails it steps aside quietly and
-        // Search / Threads / Builder above keep working (B2, 2026-12-09).
+        // Search / Threads / Agents above keep working (B2, 2026-12-09).
         <InlineErrorBoundary name="workspace switcher" fallback={() => null}>
           <WorkspaceDropdown
             collapsed={collapsed}

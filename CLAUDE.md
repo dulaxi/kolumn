@@ -39,10 +39,12 @@ Klay). The work is bringing every surface onto it:
   match, states, spec-vs-DESIGN conflicts). A feature spec or approved
   mockup never overrides DESIGN.md until the owner's pick is recorded there.
 
+**Agent sessions (built 2026-12-15)** — the old Board Builder slot (no
+longer parked) became **Agents** (`/agents`, sidebar tab "Agents"; `/build`
+redirects there). Outside agents (Claude Code, Codex) keep a session board
+updated over MCP; see Subsystems → Agent sessions.
+
 **Parked (not abandoned):**
-- **Board Builder** — `/build` exists as a placeholder page with a
-  `Blueprint` sidebar tab. What it *does* is undesigned; brainstorm with the
-  user before building.
 - **AI workflow** — paused; due for a rework. Don't touch AI files
   (`supabase/functions/chat/`, `src/lib/{aiClient,pillAgentLoop,toolExecutor}.js`,
   the ask path in `components/board/composer/useAgentRun.js`, chat UI)
@@ -107,6 +109,7 @@ src/
 │   ├── chatTime.js                 # How a chat's time reads in a list: "3h ago", "Yesterday", day headings (pure)
 │   ├── composerParse.js            # Board composer parsing: dates, #labels, list splitting, card-vs-ask guess (pure)
 │   ├── composerTools.js, composerEntities.js   # Composer tool catalog (built-in + user `/` tools) and `@` mention ranges (pure)
+│   ├── agentKeys.js                # Personal agent keys: generate `kol_…`, SHA-256 hash (in step with mcp/auth.ts), the MCP URL
 │   └── composerPreview.js, boardSnapshot.js, composerHint.js   # Live-preview matcher, run snapshot (for Undo), smart hint (pure)
 ├── store/                          # Zustand stores
 │   ├── authStore.js                # User, session, profile
@@ -123,6 +126,8 @@ src/
 │   ├── settingsStore.js            # Local-only: sidebar, theme ('system'|'light'|'dark'), font, pins, composer `userTools` / `composerScope` / `composerMode` / `composerHidden`
 │   ├── cardSelection.js            # Selected cards on the open board (composer selection menu, right-click menu)
 │   ├── composerMarks.js, composerContext.js   # Card marks (preview / working / answer) and the `@`-mentioned / dropped context cards
+│   ├── agentStore.js               # Agent sessions (realtime, reconnects) + personal keys; markStopped, stopStale, dismissNeedsYou
+│   ├── agentSessions.js            # Pure: sessionState (waiting/working/quiet/done/stopped), groups, needsYouTotal, visibleSessions, sessionHref
 │   └── selectors.js                # Cross-store derived selectors
 ├── components/
 │   ├── ui/                         # Design-system primitives — see Design System → Primitives
@@ -142,6 +147,7 @@ src/
 │   ├── board/                      # Board, columns, cards, detail panel, modals; BoardPanel (board-as-project panel) + BoardChatPeek
 │   │   └── composer/               # Docked board composer — bar + quick-add, `/` tools menu and slash forms, `@` mentions, context chips and the + menu, agent runs (Stop, answer line, Undo), live preview, voice; `use*` hooks hold the logic
 │   ├── projects/                   # ProjectCard, ProjectBoardCard, ContextRows (instructions + files), CreateProjectModal
+│   ├── agents/                     # ConnectAgentDialog (name a key, then show it once with the Claude Code / Codex setup); the key list is settings/AgentKeysList, the board header badge board/AgentBoardBadge
 │   ├── settings/                   # Settings modal: shell (SettingsModal) + panes (General = Profile + Preferences, Account = sessions/sign-out/danger zone, Privacy = data protection + export, Billing = plan) + SettingsRedirect
 │   ├── marketing/                   # Public marketing shell: MarketingLayout (nav/footer/head meta), FaqItem, PlanGrid, CompareTable
 │   ├── ActionCard.jsx              # AI-suggested action card
@@ -157,9 +163,12 @@ src/
 │   ├── BoardsPage.jsx              # Primary kanban view
 │   ├── ProjectsPage.jsx            # /projects — list, view menu (All/Yours/Shared/Archived)
 │   ├── ProjectPage.jsx             # /projects/:id — boards, chats, context
+│   ├── AgentsPage.jsx              # /agents — sessions grouped Needs you / Working / Finished, Connect an agent
 │   ├── ChatPage.jsx + ChatListPage.jsx         # /threads + /threads/:id — the UI says "Threads"; old /chat links redirect (ChatToThreads)
 │   ├── WorkspacePage.jsx
 │   ├── NotFoundPage.jsx
+├── hooks/                          # useAppData, useBoardDnd, useKeyboardShortcuts, …
+│   └── useNow.js                   # useNow(ms): the time, ticking — for labels that age on their own ("Quiet for 11 min")
 ├── utils/
 │   ├── formatting.js               # LABEL_BG, PRIORITY_DOT, AVATAR_COLORS class strings
 │   ├── toast.js                    # showToast.{success|error|delete|...} helpers
@@ -180,7 +189,15 @@ supabase/
     │   ├── tools.ts                # 16 tool definitions (create_card, move_card, …)
     │   ├── tier.ts                 # Free/Pro gating + per-tool access list + daily limit
     │   └── stream.ts               # SSE writer
-    └── account/                    # Sessions list/revoke + delete-account, used by settings' Account pane
+    ├── account/                    # Sessions list/revoke + delete-account, used by settings' Account pane
+    └── mcp/                        # MCP server for outside agents (see Subsystems → Agent sessions); *.test.ts run with `deno test --no-lock`
+        ├── index.ts                # Entry — `kol_` key auth, rate limit, JSON-RPC over HTTP
+        ├── protocol.ts, tools.ts   # MCP handshake + tools/list / tools/call; the six tool schemas
+        ├── validate.ts, guard.ts   # Argument limits; ownership checks (pure)
+        ├── cardOps.ts              # What an update writes to a card and a session (pure)
+        └── handlers.ts             # The database calls (service role, every row filtered to the key's user)
+
+scripts/mcp-smoke.mjs               # Live smoke test of the deployed MCP endpoint: node scripts/mcp-smoke.mjs <url> <kol_key>
 ```
 
 ### Removed pages (deleted 2026-08-05)
@@ -206,6 +223,53 @@ flow, `workspacesStore` handles tenant-scoped membership.
 
 `boardStore` subscribes to `postgres_changes` on `boards`, `columns`, `cards`
 after auth, tears down on unmount. Last-write-wins merge.
+
+### Agent sessions (`agentStore.js`, `supabase/functions/mcp/`)
+
+Outside agents (Claude Code, Codex) connect to Kolumn's MCP server and keep a
+board of their work up to date while the person watches. Watch-only: the
+person reads, drags, answers and dismisses; nobody in Kolumn drives the agent.
+Spec: `docs/superpowers/specs/2026-12-15-agent-sessions-design.md`; the look
+is DESIGN.md → Agent sessions.
+
+- **Connecting.** The MCP server is the `mcp` edge function at the Supabase
+  functions URL (`<project>.supabase.co/functions/v1/mcp`, `verify_jwt` off).
+  The credential is a personal key, `kol_` + 43 random characters, made in the
+  Connect dialog and shown once. Only its SHA-256 hash is stored
+  (`agent_keys.secret_hash`); the app never selects it. `agent_use_key` checks
+  a key and allows 120 calls a minute per key (then 429 with `Retry-After`).
+  Keys are listed and revoked in Settings → Account.
+- **Before production:** the MCP address must move to a Kolumn domain before
+  keys go to users (people paste it into their agents' config, so it can't
+  change later). `scripts/mcp-smoke.mjs` derives the REST origin from the MCP
+  URL and needs a look at the same time.
+- **Tools:** `start_session` (title, tool, optional project; makes 1–10 boards),
+  `list_projects`, `plan_cards` (adds cards to To do), `update_card` (move by
+  role, note, needs-you, checklist, title, description), `set_status`
+  (working / waiting with a question / done), `get_session`. The function runs
+  with the service role, so `handlers.ts` filters every row to the key's user
+  and `guard.ts` answers every miss "Not found". A key writes only boards its
+  user's sessions made, and their cards. A failed call leaves the session
+  and its cards as they were (it may use up task numbers, and a failed
+  `start_session` cleans up after itself on a best-effort basis).
+- **Session boards** carry `boards.agent_session_id`; their three columns
+  carry `columns.agent_role` (`todo` / `doing` / `done`), so the person may
+  rename or reorder them. A card in `doing` on a working session wears the
+  blue `working` mark and shows `cards.agent_note` (the "now doing" line).
+  Returning to a session board refetches its cards (`setActiveBoard`).
+- **Needs you** is a card flag (`cards.agent_needs_you`, the question). The
+  DB trigger `agent_recount_needs_you` keeps `agent_sessions.needs_you_count`
+  in step. "Waiting" is not stored: a session waits when that count is above
+  0 or `waiting_for` (a session-level question) is set. The sidebar's Agents
+  badge counts flagged cards plus waiting questions, over the sessions the
+  Agents page shows (those with an active board); stopped sessions don't count.
+- **How a session ends:** the agent calls `set_status done`; the person picks
+  "Mark as stopped" on /agents; or the Agents page stops a session that has
+  read as quiet (working, nothing asked, no write for 10 min) for 24 hours.
+  Any later write from the agent makes it working again. A done session's
+  flagged cards still call the person; a stopped one's leave the count.
+- **Not built:** step 2 — "Sign in with Kolumn" (OAuth) for ChatGPT. Every
+  feature is free for now.
 
 ### localStorage migration
 
@@ -377,6 +441,20 @@ filter; `archiveBoard` / `restoreBoard` / `deleteArchivedBoard` move them.
 The chat edge function's context still includes archived boards (AI parked).
 `can_see_project(p)` and `get_my_visible_board_ids()` are `security definer` helpers
 the RLS policies use. Stored instructions/files are not sent to Claude yet.
+**Agent sessions** (`2026-12-15-agent-sessions.sql`, `-guard.sql`,
+`-recount-lock.sql`; in `schema.sql`): `agent_keys` (owner-only RLS; name,
+prefix, `secret_hash`, `last_used_at`, `revoked_at`, a per-minute rate window)
+and `agent_sessions` (owner reads, updates and deletes; rows are inserted only
+by the edge function; tool, title, status `working | done | stopped`,
+`now_doing`, `waiting_for`, `needs_you_count`, `project_id`, `key_id`,
+`ended_at`; in the realtime publication). New columns:
+`boards.agent_session_id`, `columns.agent_role`, `cards.agent_note`,
+`cards.agent_needs_you`. Functions (service role only): `agent_use_key(hash)`
+(checks a key, counts the call), `agent_next_task_numbers(board, n)` (reserves
+a block of task numbers). Triggers: `check_board_agent_session` (a board's
+session must belong to the board's owner) and the `agent_recount_needs_you_*`
+family on cards (insert, delete, flag, move, archive) and boards (archive,
+re-parent, delete), which locks the session rows, then recounts.
 
 RLS: users see boards they're members of. Notes are private per user. Workspaces
 have member-based RLS.
