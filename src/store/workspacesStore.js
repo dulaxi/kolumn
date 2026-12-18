@@ -38,7 +38,7 @@ export const useWorkspacesStore = create(
     (set, get) => ({
       // ====== State ======
       workspaces: {},            // { [id]: { id, name, owner_id, icon } }
-      members: {},               // { [workspaceId]: [{ user_id, display_name, icon, color, email, role }] }
+      members: {},               // { [workspaceId]: [{ user_id, display_name, color, email, role }] }
       invitations: [],           // pending invitations received by current user
       sentInvitations: {},       // { [workspaceId]: [{ id, invited_email, invited_by, status }] }
       activeWorkspaceId: null,   // null = All workspaces (default), 'personal' = Personal, otherwise a workspace UUID
