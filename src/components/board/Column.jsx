@@ -321,8 +321,7 @@ export default function Column({ column, boardId, onCardClick, onCreateCard, onC
                   key={`ghost-${idx}`}
                   card={ghostInfo.card}
                   moverName={ghostInfo.moverName}
-                  moverColor={ghostInfo.moverColor}
-                  moverIcon={ghostInfo.moverIcon}
+                  moverId={ghostInfo.moverId}
                   movedAt={ghostInfo.movedAt}
                 />
               ) : null

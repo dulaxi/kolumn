@@ -153,10 +153,10 @@ export default function BoardsPage() {
     if (!profile?.id || !activeBoardId || activeBoardId === '__all__') { leaveBoard(); return }
     joinBoard(activeBoardId, {
       user_id: profile.id, name: profile.display_name || 'Someone',
-      color: profile.color, icon: profile.icon,
+      color: profile.color,
     })
     return () => leaveBoard()
-  }, [activeBoardId, profile?.id, profile?.display_name, profile?.color, profile?.icon, joinBoard, leaveBoard])
+  }, [activeBoardId, profile?.id, profile?.display_name, profile?.color, joinBoard, leaveBoard])
 
   const handleCardClick = useCallback((cardId) => {
     setInlineCardId(null)

@@ -57,7 +57,6 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
   const user = useAuthStore((s) => s.user)
   const boardName = useBoardStore((s) => s.boards[s.cards[cardId]?.board_id]?.name)
   const columnTitle = useBoardStore((s) => s.columns[s.cards[cardId]?.column_id]?.title)
-  const profile = useAuthStore((s) => s.profile)
 
   const setViewingCard = usePresenceStore((s) => s.setViewingCard)
   const presenceByCard = usePresenceStore((s) => s.byCard)
@@ -468,7 +467,6 @@ export default memo(function CardDetailPanel({ cardId, onClose }) {
             assignees={assignees}
             setAssignees={setAssignees}
             members={members}
-            profile={profile}
             scheduleSave={scheduleSave}
             open={openMenu === 'assignee'}
             onOpenChange={(next) => setOpenMenu(next === 'assignee' ? 'assignee' : null)}

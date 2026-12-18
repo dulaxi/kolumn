@@ -1,6 +1,6 @@
 import Menu from '../../ui/Menu'
 import FilterPill from '../../ui/FilterPill'
-import Avatar from '../../ui/Avatar'
+import PersonAvatar from '../../PersonAvatar'
 
 export default function AssigneeFilter({ filters, setFilters, assignees }) {
   const selected = filters?.assignee || null
@@ -20,7 +20,7 @@ export default function AssigneeFilter({ filters, setFilters, assignees }) {
             key={name}
             selected={selected === name}
             onSelect={() => select(name)}
-            icon={<Avatar name={name} size="xs" />}
+            icon={<PersonAvatar name={name} size="xs" />}
           >
             {name}
           </Menu.Item>

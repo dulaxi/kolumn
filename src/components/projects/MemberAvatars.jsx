@@ -1,4 +1,4 @@
-import Avatar from '../ui/Avatar'
+import PersonAvatar from '../PersonAvatar'
 import Tooltip from '../ui/Tooltip'
 
 const SHOWN = 3
@@ -12,7 +12,7 @@ export default function MemberAvatars({ names = [] }) {
   return (
     <Tooltip content={names.join(', ')}>
       <span data-member-avatars className="inline-flex items-center gap-1" aria-label={`Members: ${names.join(', ')}`} role="img">
-        {names.slice(0, SHOWN).map((n) => <Avatar key={n} name={n} size="xs" />)}
+        {names.slice(0, SHOWN).map((n) => <PersonAvatar key={n} name={n} size="xs" />)}
         {extra > 0 && <span className="text-caption text-[var(--text-secondary)] tabular-nums">+{extra}</span>}
       </span>
     </Tooltip>

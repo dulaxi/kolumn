@@ -85,8 +85,7 @@ export default function BoardView({ boardId, onOpenInstructions, onCardClick, on
   const ghostInfo = hoverCard?.last_move ? {
     card: hoverCard,
     moverName: hoverCard.last_move.moved_by_name || 'Someone',
-    moverColor: hoverCard.last_move.moved_by_color || null,
-    moverIcon: hoverCard.last_move.moved_by_icon || null,
+    moverId: hoverCard.last_move.moved_by_id || null,
     movedAt: hoverCard.last_move.moved_at || null,
   } : null
 
