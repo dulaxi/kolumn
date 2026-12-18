@@ -1648,6 +1648,19 @@ message line.
   card look alike, by choice.
 - *Receipt:* a run that changed the board ends in `showToast.undoable`,
   the receipt toast with an Undo action.
+- */sort and /group without AI — decided (owner, 2026-12-18):* both run
+  on the board itself (`tool.local`, `useArrange`), with no "Ask first"
+  hold. /sort reorders the chosen section by due date (no date last),
+  priority (high first), person (A to Z, unassigned last) or title (A to
+  Z, numbers in order); ties keep their order. /group keeps every section
+  (owner's pick A over making new sections) and inside each puts cards
+  that share a label, person or priority together: groups in the order
+  they first appear (priority high, medium, low), cards with none last, a
+  card with several labels under its first A to Z. Its Tools hint reads
+  "Same label, person or priority together". Positions save as a drag's
+  do. The receipt is `showToast.undoable` ("Sorted To do by priority",
+  "Grouped cards by label"), whose Undo puts the old order back; nothing
+  to change is a `showToast.info` ("To do is already in that order").
 - *Drop target — decided (owner, 2026-12-11):* while a card is dragged
   over the bar, the bar drops its composer shadow and shows a dashed
   `--border-mark` outline over a `--label-blue-bg` wash. An approved

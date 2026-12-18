@@ -39,6 +39,7 @@ import statusLine from './statusLine'
 import useBoardCards from './useBoardCards'
 import useLivePreview from './useLivePreview'
 import useQuickAdd from './useQuickAdd'
+import useArrange from './useArrange'
 import makeComposerKeyHandler from './composerKeys'
 import { commandSummary } from './commandLayout'
 import { recent, remember, entryText, askEntry, liveEntities, highlightTokens, mergeTokens } from './composerBar'
@@ -99,6 +100,7 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
   const voice = useSpeechRecognition()
 
   const quick = useQuickAdd(boardId)
+  const arrange = useArrange(boardId)
   const { firstColumn, labelText } = quick
 
   const columnTitles = useMemo(
@@ -221,6 +223,15 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     if (!command || running || attached.uploading) return
     const { tool, values } = command
     if (tool.blanks.some((b) => !values[b.key])) return
+    // /sort and /group happen on the board itself: no AI, no Ask first.
+    if (tool.local) {
+      tools.leave()
+      remember({ shown: commandSummary(tool, values), tool: tool.cmd, values })
+      setBar('', [])
+      arrange.run(tool, values)
+      inputRef.current?.focus()
+      return
+    }
     if (mode === 'ask' && !agent.armed) return agent.arm()
     tools.leave()
     ask(buildPrompt({ tool, values, text, entities, ...context }), { shown: commandSummary(tool, values), tool: tool.cmd, values }, workingLabel(tool, values), tool.cmd)
@@ -233,6 +244,8 @@ export default function BoardComposer({ boardId, onOpenInstructions, selectionSl
     // A typed "/week" (not yet a token) is the command, not a card title.
     if (tools.exact) return tools.pick(tools.exact, true)
     const tool = commandEntity && findTools('', userTools).find((t) => t.cmd === commandEntity.id)
+    // A local tool needs its blanks: open its form.
+    if (tool?.local) return tools.pick(tool, true)
     if (tool) return ask(buildPrompt({ tool, values: {}, text, entities, ...context }), { ...askEntry(text, entities), tool: tool.cmd, values: {} }, workingLabel(tool), tool.cmd)
     const chosen = flipped ? flip(intent) : intent
     if (flipped) setOverride(chosen)

@@ -47,7 +47,16 @@ describe('Tools menu', () => {
     expect(screen.queryByText('Your tools')).toBeNull()
   })
 
-  it('a tool with blanks opens the form; changing the field then Enter runs it', async () => {
+  it('a tool with blanks opens the form; changing the field then Enter runs it on the board, no AI', async () => {
+    const persistCardPositions = vi.fn()
+    showToast.undoable.mockClear()
+    useBoardStore.setState({
+      cards: {
+        a: { id: 'a', board_id: 'b1', column_id: 'todo', position: 0, title: 'Write brief', priority: 'low' },
+        b: { id: 'b', board_id: 'b1', column_id: 'todo', position: 1, title: 'Fix login', priority: 'high' },
+      },
+      persistCardPositions,
+    })
     render(<BoardComposer boardId="b1" />)
     openTools()
     fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
@@ -58,9 +67,39 @@ describe('Tools menu', () => {
     fireEvent.click(within(form).getByRole('button', { name: /Due date/ }))
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Priority' }))
     await act(async () => { key(form, 'Enter') })
-    expect(runPillLoop).toHaveBeenCalledTimes(1)
-    expect(runPillLoop.mock.calls[0][0].text).toContain('by priority')
-    expect(runPillLoop.mock.calls[0][0].text).toContain('"To do"')
+    expect(runPillLoop).not.toHaveBeenCalled()
+    const { cards } = useBoardStore.getState()
+    expect([cards.b.position, cards.a.position]).toEqual([0, 1])
+    expect(persistCardPositions).toHaveBeenCalledWith(expect.arrayContaining(['a', 'b']))
+    expect(showToast.undoable).toHaveBeenCalledWith('Sorted To do by priority', expect.any(Function))
+    act(() => showToast.undoable.mock.calls[0][1]()) // Undo
+    expect([useBoardStore.getState().cards.a.position, useBoardStore.getState().cards.b.position]).toEqual([0, 1])
+  })
+
+  it('/group by label keeps every section and puts same-label cards together, no AI', async () => {
+    showToast.undoable.mockClear()
+    useBoardStore.setState({
+      cards: {
+        a: { id: 'a', board_id: 'b1', column_id: 'todo', position: 0, title: 'Call' },
+        b: { id: 'b', board_id: 'b1', column_id: 'todo', position: 1, title: 'Logo' },
+        c: { id: 'c', board_id: 'b1', column_id: 'todo', position: 2, title: 'Email' },
+        d: { id: 'd', board_id: 'b1', column_id: 'done', position: 0, title: 'Old' },
+      },
+      labels: { l1: { id: 'l1', board_id: 'b1', text: 'Sales' }, l2: { id: 'l2', board_id: 'b1', text: 'Design' } },
+      cardLabels: { a: new Set(['l1']), b: new Set(['l2']), c: new Set(['l1']) },
+      persistCardPositions: vi.fn(),
+    })
+    render(<BoardComposer boardId="b1" />)
+    openTools()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Group cards/ }))
+    const form = screen.getByRole('group', { name: /Group cards command/ })
+    expect(within(form).getByText('Label')).toBeInTheDocument() // the form starts on Label
+    await act(async () => { key(form, 'Enter') })
+    expect(runPillLoop).not.toHaveBeenCalled()
+    const { cards } = useBoardStore.getState()
+    expect(['a', 'c', 'b'].map((id) => cards[id].position)).toEqual([0, 1, 2])
+    expect(cards.d).toMatchObject({ column_id: 'done', position: 0 })
+    expect(showToast.undoable).toHaveBeenCalledWith('Grouped cards by label', expect.any(Function))
   })
 
   it('Escape and Backspace leave command mode', () => {
@@ -86,8 +125,10 @@ describe('Tools menu', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
     const form = screen.getByRole('group')
     expect(within(form).getByText('soonest first')).toBeInTheDocument()
+    showToast.info.mockClear()
     await act(async () => { key(within(form).getByRole('button', { name: /Due date/ }), 'Enter') })
-    expect(runPillLoop).toHaveBeenCalledTimes(1)
+    expect(runPillLoop).not.toHaveBeenCalled()
+    expect(showToast.info).toHaveBeenCalledWith('To do is already in that order')
     openTools()
     fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
     key(within(screen.getByRole('group')).getByRole('button', { name: /Due date/ }), 'Escape')
@@ -105,7 +146,15 @@ describe('Tools menu', () => {
 
   it('recalling a command from Recent re-enters its form and Enter runs it, no card made', async () => {
     const addCard = vi.fn()
-    useBoardStore.setState({ addCard })
+    showToast.info.mockClear()
+    useBoardStore.setState({
+      addCard,
+      persistCardPositions: vi.fn(),
+      cards: {
+        a: { id: 'a', board_id: 'b1', column_id: 'todo', position: 0, title: 'Write brief', priority: 'low' },
+        b: { id: 'b', board_id: 'b1', column_id: 'todo', position: 1, title: 'Fix login', priority: 'high' },
+      },
+    })
     render(<BoardComposer boardId="b1" />)
     openTools()
     fireEvent.click(screen.getByRole('menuitem', { name: /Sort cards/ }))
@@ -118,7 +167,8 @@ describe('Tools menu', () => {
     const form = screen.getByRole('group', { name: /Sort cards command/ })
     expect(within(form).getByText('Priority')).toBeInTheDocument()
     await act(async () => { key(form, 'Enter') })
-    expect(runPillLoop.mock.calls[0][0].text).toContain('by priority')
+    expect(runPillLoop).not.toHaveBeenCalled()
+    expect(showToast.info).toHaveBeenCalledWith('To do is already in that order')
     expect(addCard).not.toHaveBeenCalled()
   })
 
@@ -250,7 +300,15 @@ describe('slash commands', () => {
   // The "/week" lead (audit 2026-12-12): a typed exact command is the command.
   it('a space after an exact typed command picks it as a token', () => {
     const addCard = vi.fn()
-    useBoardStore.setState({ addCard })
+    showToast.info.mockClear()
+    useBoardStore.setState({
+      addCard,
+      persistCardPositions: vi.fn(),
+      cards: {
+        a: { id: 'a', board_id: 'b1', column_id: 'todo', position: 0, title: 'Write brief', priority: 'low' },
+        b: { id: 'b', board_id: 'b1', column_id: 'todo', position: 1, title: 'Fix login', priority: 'high' },
+      },
+    })
     render(<BoardComposer boardId="b1" />)
     type('/week')
     bar().setSelectionRange(5, 5)
@@ -262,7 +320,15 @@ describe('slash commands', () => {
 
   it('Enter on "/week " (list already closed) picks the command, not a card', async () => {
     const addCard = vi.fn()
-    useBoardStore.setState({ addCard })
+    showToast.info.mockClear()
+    useBoardStore.setState({
+      addCard,
+      persistCardPositions: vi.fn(),
+      cards: {
+        a: { id: 'a', board_id: 'b1', column_id: 'todo', position: 0, title: 'Write brief', priority: 'low' },
+        b: { id: 'b', board_id: 'b1', column_id: 'todo', position: 1, title: 'Fix login', priority: 'high' },
+      },
+    })
     render(<BoardComposer boardId="b1" />)
     type('/week ')
     expect(screen.queryByRole('listbox')).toBeNull()
