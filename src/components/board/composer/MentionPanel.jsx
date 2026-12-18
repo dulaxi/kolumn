@@ -1,11 +1,11 @@
 import { Cards, Hash } from '@phosphor-icons/react'
 import { PANEL } from '../../../constants/composer'
 import { cn } from '../../../utils/cn'
-import Avatar from '../../ui/Avatar'
+import PersonAvatar from '../../PersonAvatar'
 import Menu from '../../ui/Menu'
 
 const icon = (item) =>
-  item.kind === 'person' ? <Avatar name={item.name} size="xs" /> : item.kind === 'section' ? <Hash /> : <Cards />
+  item.kind === 'person' ? <PersonAvatar name={item.name} id={item.id} size="xs" /> : item.kind === 'section' ? <Hash /> : <Cards />
 
 /** The @ list above the bar: cards, people, sections. The textarea keeps focus. */
 export default function MentionPanel({ groups, active, onPick, onHover }) {

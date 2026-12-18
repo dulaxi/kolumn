@@ -66,6 +66,18 @@ describe('SettingsModal', () => {
     expect(screen.queryByRole('button', { name: 'General' })).toBeNull()
   })
 
+  test('search finds the Picture row by picture, shuffle or avatar; the removed Icon row is gone', async () => {
+    for (const q of ['picture', 'shuffle', 'avatar']) {
+      const { unmount } = renderModal()
+      await userEvent.type(screen.getByLabelText('Search settings'), q)
+      expect(screen.getByRole('button', { name: 'General' })).toBeTruthy()
+      unmount()
+    }
+    renderModal()
+    await userEvent.type(screen.getByLabelText('Search settings'), 'icon')
+    expect(screen.getByRole('status').textContent).toBe('No settings match “icon”')
+  })
+
   test('close button calls onClose', async () => {
     const onClose = vi.fn()
     renderModal({ onClose })

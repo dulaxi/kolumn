@@ -45,6 +45,22 @@ create policy "Users can insert own profile"
   to authenticated
   with check (id = auth.uid());
 
+-- Private profile picture (2026-12-17): owner-only, teammates see initials.
+create table public.profile_pictures (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  style text not null check (style in ('1d', '2c', '2d', '3a', '4a', '5b', '5c', '5d', '7b', '7c', '8a', '9', '11', '12', '15', '16', '19', '20', '23', '24', '25', '28', '29', '30', '32', '34', '36', '38', '43', '48', '49', '52', '54')),
+  seed integer not null check (seed >= 0 and seed < 100000),
+  colour text not null check (colour in ('Lime', 'Mauve', 'Copper', 'Honey', 'Mint', 'Blue', 'Sand')),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profile_pictures enable row level security;
+
+create policy "profile_pictures_owner" on public.profile_pictures
+  for all
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
 -- ============================================================
 -- 1.5 WORKSPACES (multi-tenant containers)
 -- ============================================================

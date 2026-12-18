@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
 import ConfirmModal from '../board/ConfirmModal'
-import DynamicIcon from '../board/DynamicIcon'
 import Skeleton from '../ui/Skeleton'
+import ProfilePicture from '../ui/ProfilePicture'
+import { useProfilePictureStore } from '../../store/profilePictureStore'
+import { isPicture } from '../../lib/profilePicture'
 import { getAvatarColor, getAvatarTextColor, getInitials } from '../../utils/formatting'
 import { ROW_ICON_BTN } from '../../constants/buttonStyles'
 import SettingsSection from '../settings/SettingsSection'
@@ -22,6 +24,8 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
   // Where focus goes after a confirmed removal (A22): picked on the click,
   // used once the dialog has closed, as the sidebar's board delete does.
   const focusRef = useRef(null)
+  const storedPicture = useProfilePictureStore((s) => s.picture)
+  const myPicture = isPicture(storedPicture) ? storedPicture : null
   return (
     <>
     <Presence value={pending}>
@@ -70,13 +74,14 @@ export default function WorkspaceMembers({ members, membersLoaded, currentUserId
               const textColor = getAvatarTextColor(bg)
               return (
                 <li key={m.user_id} data-row="" className={ROW}>
-                  <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${bg} ${textColor}`}>
-                    {m.icon ? (
-                      <DynamicIcon name={m.icon} className="w-4 h-4" />
-                    ) : (
+                  {/* You see your picture; everyone else is initials. */}
+                  {myPicture && isSelf ? (
+                    <ProfilePicture picture={myPicture} size={32} />
+                  ) : (
+                    <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${bg} ${textColor}`}>
                       <span className="text-caption font-medium">{getInitials(m.display_name || 'U')}</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-body text-[var(--text-primary)] truncate">

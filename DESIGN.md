@@ -61,7 +61,7 @@ Six steps. The guards (`npm run test`) fail when one of the first five is skippe
 | List row | `ListRow` |
 | Layout spacing | `Stack` / `Row` (gaps from `--gap-*`) |
 | Small label / count / key | `Badge` / `Kbd` |
-| Person | `Avatar` |
+| Person | `Avatar` (you, to yourself: `ProfilePicture` via `PersonAvatar`) |
 | Where am I | `Breadcrumb` |
 | Day picker | `Calendar` |
 | Usage meter | `Progress` |
@@ -414,7 +414,65 @@ Eight pairs: `--label-{red,orange,yellow,green,blue,purple,pink,gray}-{bg,text}`
 `PRIORITY_DOT` class strings in `src/utils/formatting.js` — don't hand-code.
 
 ### Avatars
-`--profile-1…12` with matching `-fg`. Assigned by hash in `Avatar`.
+**Teammates and everyone you see** are `ui/Avatar`: initials on
+`--profile-1…12` with matching `-fg`, assigned by hash. **You see yourself**
+as a profile picture (`ui/ProfilePicture`, 2026-12-17), wherever you appear to
+yourself (user menu, assignee circles and pickers, member lists) through
+`PersonAvatar`, which falls back to initials until your picture loads or if it
+can't be drawn. The picture is **private**: it lives in the owner-only
+`profile_pictures` table and never in `profiles`, presence or `last_move`;
+teammates keep seeing your initials. The old Phosphor profile icon is gone
+everywhere.
+
+- **A picture is `{ style, seed, colour }`**, drawn live at any size
+  (16–40px). 33 styles (`1d 2c 2d 3a 4a 5b 5c 5d 7b 7c 8a 9 11 12 15 16 19 20
+  23 24 25 28 29 30 32 34 36 38 43 48 49 52 54`), each producing endless
+  drawings from the seed. **The drawings are frozen:** editing a style's code
+  redraws everyone who has it (`profilePictureFrozen.test.jsx` pins them).
+- **Every picture is a circle** on its colour's wash. A style flagged `inset`
+  in `styles.jsx` (23 of the 33) draws at 80% of the circle, so its marks
+  never touch the edge; the rest fill it. The pebble styles (2c, 3a, 7b),
+  drawn bare in the sandbox, gained the circle and the inset.
+- **Two colours minimum** (circle plus one colour; ink doesn't count). Styles
+  that can draw a second colour use their two-colour version; five (5b, 5c,
+  24, 29, 43) draw none for some seeds, so a roll skips those pictures
+  (`drawsInColour`; Sand is always accepted). **23
+  Kaleidoscope and 49 Dice are exempt** (owner pick: their original
+  versions). A shape "in the circle's colour" is the tone at 55% opacity
+  (`toneOpacity`); on Sand it is `--color-stone` at 40%, never the circle's
+  own grey.
+- **Colours** are today's palette, rolled with the picture (you don't pick):
+
+  | Colour | Circle | Colour on it |
+  |---|---|---|
+  | Lime | `--color-lime-wash` | `--color-lime` |
+  | Mauve | `--color-mauve-wash` | `--color-mauve` |
+  | Copper | `--color-copper-wash` | `--color-copper` |
+  | Honey | `--color-honey-wash` | `--color-honey` |
+  | Mint | `--color-mint-wash` | `--color-olive` |
+  | Blue | `--label-blue-bg` | `--label-blue-text` |
+  | Sand | `--surface-hover` | `--color-stone` at 40% (never the circle's own grey) |
+
+  Blue is the one place `--label-blue-text` is allowed outside labels
+  (`paletteUsage.test.js` exempts `ui/profilePicture/colours.js`). Dark mode
+  uses the same tokens, which resolve to the deep washes.
+- **Ink** is the original mix: felt marker by default (`--text-primary`),
+  pencil for thin lines, torn paper where a style is made of paper; "paper
+  white" parts use `--surface-card`. No single-ink option.
+- **Monogram (15)** draws a letter from the seed alone; a roll that lands on
+  it picks a seed whose letter is your display name's first (any letter if
+  empty). Renaming doesn't redraw it.
+- **Settings → General → Profile** has one row, `Picture` ("Only you see
+  this."): your picture at 40px and a secondary `Button` `Shuffle` (no
+  success toast; a failed save shows `Couldn't save your picture`). Under it,
+  right-aligned, `Earlier` and up to 8 earlier rolls at 24px, newest first,
+  each a little fainter; click one to take it back. The strip lives only while
+  Settings is open. First load with no row rolls and saves one, for new and
+  existing users.
+- **Name-only lists** (assignee filter, member avatars) match "you" by display
+  name, so a teammate with exactly your name shows your picture, to you only.
+- **Teammates' colour** (`profiles.color`) is set once at random from the 12
+  `PROFILE_COLORS` for anyone still on the default, and is no longer editable.
 
 ---
 
@@ -1261,13 +1319,13 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     attribute: `Input` / `Textarea` / `Select`'s trigger draw the red
     border that survives focus; an unchecked `Checkbox` draws its box edge
     red; `Switch` is `aria-invalid` only (either position is an answer).
-  - `ColorSwatches` — every colour picker (Settings → General's profile
-    colour, the workspace header's colour popover, the create-workspace
-    dialog; owner 2026-12-12, audit DS18) except the label colours: the
-    label manager and the card's label menu keep their square chips with
-    the thicker ring, so a label colour reads as a label (owner,
-    2026-12-13, audit DB18). Swatches: 24px round dots, the chosen one a 1px `--ink` ring 2px out, drawn as an outline so the gap is
-    see-through on any surface. No lime ring, no hover scale (hover is
+  - `ColorSwatches` — every colour picker (the workspace header's colour
+    popover, the create-workspace dialog; owner 2026-12-12, audit DS18)
+    except the label colours: the label manager and the card's label menu
+    keep their square chips with the thicker ring, so a label colour reads
+    as a label (owner, 2026-12-13, audit DB18). Swatches: 24px round dots,
+    the chosen one a 1px `--ink` ring 2px out, drawn as an outline so the
+    gap is see-through on any surface. No lime ring, no hover scale (hover is
     opacity .9 on `--dur-hover`). Each dot is a toggle button
     (`aria-pressed`, `aria-label`, optional Tooltip) in a labelled
     `role="group"`; Tab reaches each, Enter / Space picks. Focus: an

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Gear, Keyboard, SignOut, User } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
-import { resolveProfileColor } from '../../constants/colors'
-import DynamicIcon from '../board/DynamicIcon'
+import { useProfilePictureStore } from '../../store/profilePictureStore'
+import { isPicture } from '../../lib/profilePicture'
+import ProfilePicture from '../ui/ProfilePicture'
 import Menu from '../ui/Menu'
 import Tooltip from '../ui/Tooltip'
 
@@ -12,14 +13,16 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
   const navigate = useNavigate()
   const profile = useAuthStore((s) => s.profile)
   const signOut = useAuthStore((s) => s.signOut)
+  const stored = useProfilePictureStore((s) => s.picture)
+  // Until your picture loads (or if it can't be drawn) the circle is a
+  // neutral placeholder, never initials that then swap to the picture.
+  const picture = isPicture(stored) ? stored : null
 
   const handleSignOut = async () => {
     setOpen(false)
     await signOut()
     navigate('/')
   }
-
-  const { style: profileStyle, fallbackClass } = resolveProfileColor(profile?.color)
 
   // Sidebar avatar stays the SAME size in collapsed and expanded states
   // (was w-7 collapsed → w-9 expanded; now consistent w-7 in both). Header
@@ -28,16 +31,11 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
   // Sidebar: a 20px avatar inside claude.ai's 28px single-line row.
   const avatarBox = isSidebar ? 'w-5 h-5' : 'w-9 h-9'
   const innerIcon = isSidebar ? 'w-3 h-3' : 'w-5 h-5'
-  const avatar = (
-    <span
-      className={`${avatarBox} rounded-full flex items-center justify-center shrink-0 ${profile?.icon ? fallbackClass : 'bg-[var(--surface-hover)]'}`}
-      style={profile?.icon ? profileStyle : undefined}
-    >
-      {profile?.icon ? (
-        <DynamicIcon name={profile.icon} className={innerIcon} />
-      ) : (
-        <User className={`${innerIcon} text-[var(--text-secondary)]`} />
-      )}
+  const avatar = picture ? (
+    <ProfilePicture picture={picture} size={isSidebar ? 20 : 36} />
+  ) : (
+    <span className={`${avatarBox} rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-hover)]`}>
+      <User className={`${innerIcon} text-[var(--text-secondary)]`} />
     </span>
   )
 
@@ -112,14 +110,9 @@ export default function UserMenu({ variant = 'header', collapsed = false }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="User menu"
-        className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer ${profile?.icon ? fallbackClass : 'bg-[var(--surface-hover)]'}`}
-        style={profile?.icon ? profileStyle : undefined}
+        className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
       >
-        {profile?.icon ? (
-          <DynamicIcon name={profile.icon} className="w-5 h-5" />
-        ) : (
-          <User className="w-5 h-5 text-[var(--text-secondary)]" />
-        )}
+        {avatar}
       </button>
     </Menu>
   )

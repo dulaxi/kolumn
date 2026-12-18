@@ -32,6 +32,7 @@ const HELPER_FILES = {
   'skeletonClock.js': 'module-state clock shared by Skeleton; no UI of its own',
   'menuKeys.js': 'the ARIA menu keyboard pattern shared by Popover menus and Menu.Sub; no UI of its own',
   'popoverLayers.js': "context Popover provides so Menu.Sub's portalled panel counts as inside; no UI of its own",
+  profilePicture: 'drawings, colours and registry behind ProfilePicture; no component of its own',
   'presence.js': 'keeps a mounted-while-open dialog through its 200ms close; renders its child, no UI of its own',
 }
 

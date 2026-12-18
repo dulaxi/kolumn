@@ -8,8 +8,9 @@ import { avatarColorClasses, getInitials } from '../../utils/formatting'
 import Menu from '../ui/Menu'
 import { TOOLBAR_BTN, TOOLBAR_BTN_FILL } from '../../constants/buttonStyles'
 
-// 20px initials circle in the colour the person picked in Settings, or the
-// hash colour every other avatar uses when they never picked one.
+// 20px initials circle in the person's teammate colour (set once, at random,
+// when their picture is first made), or the hash colour every other avatar
+// uses when they have none.
 function PresenceAvatar({ member }) {
   const picked = member.color ? resolveProfileColor(member.color) : null
   return (

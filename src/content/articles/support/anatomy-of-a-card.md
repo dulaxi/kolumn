@@ -34,7 +34,7 @@ A list of sub-items with their own checkboxes, added from the card's detail view
 
 ## Assignees
 
-A card can have more than one assignee. Click the assignee circle to search board members or type a free-text name for someone who isn't a member. Assigning yourself shows your own profile icon instead of an initials avatar.
+A card can have more than one assignee. Click the assignee circle to search board members or type a free-text name for someone who isn't a member. Assigning yourself shows your own profile picture instead of initials; only you see it, and teammates see your initials.
 
 ## Task number
 

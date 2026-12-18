@@ -298,6 +298,7 @@ rules they encoded live on in this file and the components themselves.)
 | Primitive  | API surface                                                       |
 |------------|-------------------------------------------------------------------|
 | `Avatar`   | `name`, `size` (xs/sm/md/lg), `ringed`, `ringColor`. Hash-derived color. |
+| `ProfilePicture` | `picture` (`{style, seed, colour}`), `size` (px), `ringed`, `ringColor`. A frozen generative drawing (33 styles, `ui/profilePicture/`); null for one it can't draw. Private: only you see yours, via `PersonAvatar`; teammates stay on `Avatar`. |
 | `Button`   | `variant` (primary/secondary/ghost/destructive — no lime accent, see Coherency Rules), `size` (xs — 24px, the board composer's row; sm/md — 28px, lg/xl — 40px, marketing cta/marketing/nav, icon-{xs,sm,md,lg}), `loading`, `loadingText`, `asChild` (Slot pattern). Defaults to `type="button"`. |
 | `Input`    | `error`, `variant` (default / filled — 28px `--fill-field` fill, settings and dialog fields / large — 40px filled, a dialog's primary name field / bordered — 36px white bordered field, pre-sign-in pages only), `leadingIcon`, `wrapperClassName`. Blue focus border + halo. |
 | `Modal`    | `open`, `onClose`, `contentClassName`. Portal, focus trap, body scroll lock, stacked-modal aware (only topmost responds to Escape). Suppresses stale `:focus-visible` on trigger after mouse-driven close. |

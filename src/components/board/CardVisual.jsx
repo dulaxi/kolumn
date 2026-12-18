@@ -11,6 +11,9 @@ import { LABEL_OUTLINE } from '../../utils/formatting'
 import { formatDueDateLabel, dueDateOutlineClass, dueDateStatus, parseDueDate } from '../../utils/dateUtils'
 import Avatar from '../ui/Avatar'
 import Button from '../ui/Button'
+import ProfilePicture from '../ui/ProfilePicture'
+import { isPicture } from '../../lib/profilePicture'
+import { isSelf } from '../../utils/isSelf'
 import Tooltip from '../ui/Tooltip'
 import { resolveProfileColor, COLOR_DOT_CLASSES } from '../../constants/colors'
 import { CARD_CHIP } from '../../constants/buttonStyles'
@@ -24,9 +27,11 @@ import { CARD_CHIP } from '../../constants/buttonStyles'
 // `card` carries the same fields the DB row does (title, description,
 // priority, due_date, checklist, completed, icon, assignees, assignee_name,
 // assignee_refs, board_id) — everything else the visual needs (resolved
-// labels, presence, viewer's own profile, settings, interaction callbacks)
-// arrives as separate props, because those come from stores in the app and
-// from static content on marketing pages.
+// labels, presence, viewer's own profile and picture, settings, interaction
+// callbacks) arrives as separate props, because those come from stores in the
+// app and from static content on marketing pages. `picture` is the viewer's
+// own: only the viewer's circles draw it, everyone else is initials; without
+// one (marketing pages) every circle is initials.
 // The composer's marks (--border-mark: Kolumn understood / acting) sit on top
 // of the selected look: a blue dashed or solid outline over the mauve fill,
 // never instead of it. Outlines don't reflow the card or touch its shadow.
@@ -77,6 +82,7 @@ export default function CardVisual({
   onDismissNeedsYou,
   labels,
   profile,
+  picture = null,
   watchers = [],
   font,
   labelStyle,
@@ -149,6 +155,9 @@ export default function CardVisual({
   // The receipt only on a card that changed files (a PR or commit alone isn't one).
   const receiptData = agent ? agentReceipt(card) : null
   const work = receiptData?.files > 0 ? receiptData : null
+  // The viewer's own picture, only if this face can draw it; otherwise the
+  // viewer's circles stay initials like everyone else's.
+  const myPicture = isPicture(picture) ? picture : null
   const [checklistOpen, setChecklistOpen] = useState(false)
 
   const checkedCount = checklist?.filter((item) => item.done).length || 0
@@ -274,14 +283,11 @@ export default function CardVisual({
 
           <div className="flex items-center gap-1.5">
           {hasAssignee && (() => {
-            const isMeName = (n) => profile?.display_name && n.trim().toLowerCase() === profile.display_name.trim().toLowerCase()
-            const { style: profileStyle, fallbackClass: profileFallback } = resolveProfileColor(profile?.color)
             // Identity comes from the per-entry ref id when present (rename- and
             // namesake-proof); fall back to name match for un-refed/legacy rows.
             const entries = (card.assignee_refs && card.assignee_refs.length)
               ? card.assignee_refs
               : assignees.map((name) => ({ name, id: null }))
-            const isMeEntry = (e) => (e.id ? e.id === profile?.id : isMeName(e.name))
             const maxVisible = 3
             const visible = entries.slice(0, maxVisible)
             const overflow = Math.max(0, entries.length - maxVisible)
@@ -292,20 +298,11 @@ export default function CardVisual({
                       names (audit A20, owner 2026-12-13). */}
                   <span className="sr-only">{`Assigned to ${entries.map((e) => e.name).join(', ')}`}</span>
                   <span aria-hidden="true" className="flex -space-x-1.5">
-                  {visible.map((e, i) => {
-                    const isMe = isMeEntry(e)
-                    return isMe && profile?.icon ? (
-                      <span
-                        key={e.id || `${e.name}-${i}`}
-                        className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] ${profileFallback}`}
-                        style={profileStyle}
-                      >
-                        <DynamicIcon name={profile.icon} className="w-3 h-3" />
-                      </span>
-                    ) : (
-                      <Avatar key={e.id || `${e.name}-${i}`} name={e.name} size="sm" ringed className="text-[10px]" />
-                    )
-                  })}
+                  {visible.map((e, i) => (myPicture && isSelf(e, profile)) ? (
+                    <ProfilePicture key={e.id || `${e.name}-${i}`} picture={myPicture} size={20} ringed />
+                  ) : (
+                    <Avatar key={e.id || `${e.name}-${i}`} name={e.name} size="sm" ringed className="text-[10px]" />
+                  ))}
                   {overflow > 0 && (
                     <span className="w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] bg-[var(--surface-hover)] text-[9px] font-medium text-[var(--text-secondary)]">
                       +{overflow}
@@ -329,7 +326,7 @@ export default function CardVisual({
                       className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[9px] font-medium ${pc.fallbackClass}`}
                       style={{ ...pc.style, boxShadow: `0 0 0 1.5px var(--surface-card), 0 0 0 3px ${pc.style?.background || 'var(--color-mist)'}` }}
                     >
-                      {w.icon ? <DynamicIcon name={w.icon} className="w-3 h-3" /> : (w.name?.[0]?.toLowerCase() || '?')}
+                      {w.name?.[0]?.toLowerCase() || '?'}
                     </span>
                   )
                 })}
@@ -611,24 +608,16 @@ export default function CardVisual({
       {/* Ghost attribution — one appended line so nothing overlaps: the mover's
           avatar (left) + "<name> moved <when>". Rendered OUTSIDE the grayscale
           layer so the mover avatar keeps its real colour. Only on move ghosts. */}
-      {ghost && (() => {
-        const { style: moverStyle, fallbackClass: moverFallback } = resolveProfileColor(ghost.moverColor)
-        return (
-          <div className="flex items-center gap-2 pt-2.5 border-t border-[var(--border-subtle)] font-mono text-micro text-[var(--text-secondary)]">
-            {ghost.moverIcon ? (
-              <span
-                className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center ring-2 ring-[var(--surface-card)] ${moverFallback}`}
-                style={moverStyle}
-              >
-                <DynamicIcon name={ghost.moverIcon} className="w-3 h-3" />
-              </span>
-            ) : (
-              <Avatar name={ghost.moverName} size="sm" ringed className="text-[10px]" />
-            )}
-            <span className="truncate">{ghost.moverName} moved {ghost.when}</span>
-          </div>
-        )
-      })()}
+      {ghost && (
+        <div className="flex items-center gap-2 pt-2.5 border-t border-[var(--border-subtle)] font-mono text-micro text-[var(--text-secondary)]">
+          {myPicture && isSelf({ id: ghost.moverId, name: ghost.moverName }, profile) ? (
+            <ProfilePicture picture={myPicture} size={20} ringed />
+          ) : (
+            <Avatar name={ghost.moverName} size="sm" ringed className="text-[10px]" />
+          )}
+          <span className="truncate">{ghost.moverName} moved {ghost.when}</span>
+        </div>
+      )}
     </div>
   )
 }

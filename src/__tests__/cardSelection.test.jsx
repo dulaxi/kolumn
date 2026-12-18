@@ -107,7 +107,7 @@ describe('Card outside the board (chat)', () => {
   })
 
   it('a ghost card is never picked, even on the board', () => {
-    const ghost = { moverName: 'Sam', moverColor: null, moverIcon: null, when: null }
+    const ghost = { moverName: 'Sam', moverId: null, when: null }
     render(<Card card={card('c1')} onClick={vi.fn()} ghost={ghost} selectable />)
     const root = screen.getAllByRole('button')[0].closest('[class*="rounded"]')
     expect(fireEvent.contextMenu(root)).toBe(true)

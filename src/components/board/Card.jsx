@@ -2,6 +2,7 @@ import { memo } from 'react'
 
 import { useBoardStore } from '../../store/boardStore'
 import { useAuthStore } from '../../store/authStore'
+import { useProfilePictureStore } from '../../store/profilePictureStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { selectCardLabels } from '../../store/selectors'
 import { usePresenceStore } from '../../store/presenceStore'
@@ -25,6 +26,9 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
   const labels = useBoardStore(selectCardLabels(card.id))
   const updateCard = useBoardStore((s) => s.updateCard)
   const profile = useAuthStore((s) => s.profile)
+  // Your own picture, drawn only on your circles (CardVisual takes it as a
+  // prop: it is prerendered on marketing pages and can't read a store).
+  const picture = useProfilePictureStore((s) => s.picture)
   const font = useSettingsStore((s) => s.font)
   const labelStyle = useSettingsStore((s) => s.labelStyle)
   const toggleLabelStyle = useSettingsStore((s) => s.toggleLabelStyle)
@@ -113,6 +117,7 @@ export default memo(function Card({ card, onClick, onComplete, isSelected, iconO
       onDismissNeedsYou={dismissNeedsYou}
       labels={labels}
       profile={profile}
+      picture={picture}
       watchers={watchers}
       font={font}
       labelStyle={labelStyle}

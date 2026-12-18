@@ -71,7 +71,7 @@ export const useBoardSharingStore = create((set, get) => ({
     if (!boardId) return
     const { data, error } = await supabase
       .from('board_members')
-      .select('user_id, role, profiles!board_members_user_id_profiles_fkey(id, email, display_name, icon, color)')
+      .select('user_id, role, profiles!board_members_user_id_profiles_fkey(id, email, display_name, color)')
       .eq('board_id', boardId)
     if (error) {
       logError('fetchBoardMembers failed:', error)
