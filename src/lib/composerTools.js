@@ -16,9 +16,10 @@ const SORT_BLANKS = [
 // {order} is derived from {field} (see fillTemplate); the rest come from `values`.
 export const TOOL_GROUPS = [
   { group: 'Organize', items: [
-    { cmd: '/sort', label: 'Sort cards', hint: 'By due date, priority or assignee', icon: 'ArrowsDownUp', blanks: SORT_BLANKS,
+    // `local`: done on the board itself, no AI (useArrange).
+    { cmd: '/sort', label: 'Sort cards', hint: 'By due date, priority or assignee', icon: 'ArrowsDownUp', blanks: SORT_BLANKS, local: 'sort',
       prompt: 'Sort the cards in "{column}" by {field}, {order}.' },
-    { cmd: '/group', label: 'Group cards', hint: 'Into sections by label or person', icon: 'Rows',
+    { cmd: '/group', label: 'Group cards', hint: 'Same label, person or priority together', icon: 'Rows', local: 'group',
       blanks: [{ key: 'by', kind: 'choice', options: ['Label', 'Assignee', 'Priority'] }],
       prompt: 'Group the cards on this board by {by}.' },
     { cmd: '/tidy', label: 'Tidy board', hint: 'Merge duplicates, fix stray labels', icon: 'Broom', blanks: [],

@@ -109,6 +109,7 @@ src/
 │   ├── chatTime.js                 # How a chat's time reads in a list: "3h ago", "Yesterday", day headings (pure)
 │   ├── composerParse.js            # Board composer parsing: dates, #labels, !priority, list splitting, planCards (@person / @section on a card), card-vs-ask guess (pure)
 │   ├── composerTools.js, composerEntities.js   # Composer tool catalog (built-in + user `/` tools) and `@` mention ranges (pure)
+│   ├── boardArrange.js             # /sort and /group done on the board, no AI: sortOrder, groupOrder, positionChanges (pure; applied by composer/useArrange)
 │   ├── agentKeys.js                # Personal agent keys: generate `kol_…`, SHA-256 hash (in step with mcp/auth.ts), the MCP URL
 │   └── composerPreview.js, boardSnapshot.js, composerHint.js   # Live-preview matcher, run snapshot (for Undo), smart hint (pure)
 ├── store/                          # Zustand stores
