@@ -3,7 +3,7 @@ import { ANIMATIONS } from '../components/klay/scenes/index'
 import { UPSELL_CANVAS } from '../components/klay/scenes/upsell'
 
 // Task 6 — empty group: `converse` (chat list, + upsell stop 1), `blueprint`
-// (Builder), `duo` (Workspace).
+// (Agents), `duo` (Workspace).
 const NAMES = ['converse', 'blueprint', 'duo', 'folder', 'pick', 'sent']
 const only = (rows, chars) => rows.every((r) => [...r].every((c) => c === '.' || chars.includes(c)))
 

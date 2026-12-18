@@ -5,6 +5,7 @@ import Button from '../ui/Button'
 import SettingsSection from './SettingsSection'
 import SettingsRow from './SettingsRow'
 import SessionsList from './SessionsList'
+import AgentKeysList from './AgentKeysList'
 import DeleteAccountModal from './DeleteAccountModal'
 
 export default function AccountSection({ onClose }) {
@@ -47,6 +48,10 @@ export default function AccountSection({ onClose }) {
 
       <SettingsSection title="Active sessions">
         <SessionsList />
+      </SettingsSection>
+
+      <SettingsSection title="Agent keys">
+        <AgentKeysList />
       </SettingsSection>
 
       <SettingsSection title="Sign out">

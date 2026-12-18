@@ -43,7 +43,7 @@ export function buildSitemap(siteUrl, paths, lastmod) {
 }
 
 // App shell routes are auth-gated and render nothing useful to a crawler.
-const APP_PATHS = ['/dashboard', '/boards', '/threads', '/chat', '/build', '/workspace', '/settings', '/plans', '/upgrade', '/sandbox']
+const APP_PATHS = ['/dashboard', '/boards', '/threads', '/chat', '/build', '/agents', '/workspace', '/settings', '/plans', '/upgrade', '/sandbox']
 
 export function buildRobots(siteUrl) {
   const disallow = APP_PATHS.map((p) => `Disallow: ${p}`).join('\n')

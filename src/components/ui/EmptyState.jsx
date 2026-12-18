@@ -8,7 +8,7 @@ import { cn } from '../../utils/cn'
  *
  * Pass EITHER `icon` (a Phosphor component) or `klay` (an animation name) —
  * Klay is reserved for the rare, meaningful empty states that carry the
- * product's story (chat / builder / workspace), not every list.
+ * product's story (chat / agents / workspace), not every list.
  *
  * <EmptyState
  *   klay="converse"

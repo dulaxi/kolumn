@@ -28,7 +28,7 @@ export function applyTheme(theme) {
 // pre-paint of a hard load.
 // The dev-only /sandbox/upgrade-pro renders UpgradeProPage too, so it boots
 // themed like /upgrade/pro (otherwise it painted light, then dark).
-const APP_PATH = /^\/(dashboard|boards|chat|build|workspace|settings|onboarding|plans|upgrade|sandbox\/upgrade-pro)(\/|$)/
+const APP_PATH = /^\/(dashboard|boards|threads|projects|agents|chat|build|workspace|settings|onboarding|plans|upgrade|sandbox\/upgrade-pro)(\/|$)/
 
 // /onboarding is themed only from the plan step on: the pre-account steps
 // (terms, details — also a missing/unknown ?step=) stay light, so `search`

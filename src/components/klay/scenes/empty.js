@@ -5,7 +5,7 @@ import { mushroom } from './mushroom'
 
 // empty — the three story empty states, all via EmptyState at px 3:
 //   converse  — ChatListPage (also stop 1 of the Pro upsell tour, px 2)
-//   blueprint — BuilderPage
+//   blueprint — AgentsPage
 //   duo       — WorkspacePage
 //   folder    — ProjectsPage
 //   pick      — BoardsPage, no board picked

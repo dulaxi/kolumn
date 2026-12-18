@@ -12,13 +12,15 @@
  * plain-text label (and aria-busy on the control) for screen readers —
  * Button.jsx does this automatically.
  *
- * Tones: 'button' (opacity-only wave, inherits the button's text color)
- * and 'typing' (chat indicator — the lit window flashes logo olive and
- * eases through mauve).
+ * Tones: 'button' (opacity-only wave, inherits the button's text color),
+ * 'typing' (chat indicator — the lit window flashes logo olive and
+ * eases through mauve) and 'agent' (the button wave resting at 75%, not
+ * 45%: an agent card's now-doing line, which must stay readable).
  */
 const TONES = {
   button: 'btn-wave',
   typing: 'typing-wave',
+  agent: 'btn-wave agent-wave',
 }
 
 export default function LetterWave({ text, tone = 'button', className = '' }) {

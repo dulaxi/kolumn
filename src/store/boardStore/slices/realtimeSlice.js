@@ -45,6 +45,7 @@ export const createRealtimeSlice = (set, get) => {
             emitStoreEvent('board:deleted', { boardId: payload.old.id })
           }
           let restored = false
+          let added = false
           set((state) => {
             if (payload.eventType === 'DELETE') {
               const { [payload.old.id]: _, ...rest } = state.boards
@@ -55,13 +56,15 @@ export const createRealtimeSlice = (set, get) => {
             // Deleted here, undo window still open: don't bring it back.
             if (_pendingDeletes.has(board.id)) return {}
             // Archived or restored elsewhere moves it between the two maps.
-            const { restored: back, ...next } = mergeBoardChange(state, board)
+            const { restored: back, added: fresh, ...next } = mergeBoardChange(state, board)
             restored = back
+            added = fresh
             return next
           })
-          // A board restored elsewhere needs its columns; one archived
-          // elsewhere while open hands over to another board.
-          if (restored) get().fetchBoards()
+          // A board restored elsewhere, or created elsewhere (an agent's
+          // session board), needs its columns; one archived elsewhere while
+          // open hands over to another board.
+          if (restored || added) get().fetchBoards()
           const active = get().activeBoardId
           if (active && active !== '__all__' && !get().boards[active]) {
             get().setActiveBoard(Object.keys(get().boards)[0] || null)

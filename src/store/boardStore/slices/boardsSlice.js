@@ -5,7 +5,7 @@ import { useAuthStore } from '../../authStore'
 import { createRateLimiter, sanitizeTitle } from '../../../utils/rateLimit'
 import { logError } from '../../../utils/logger'
 import { boardInsertSchema } from '../../../utils/schemas'
-import { ACTIVE_BOARD_KEY, _pendingDeletes, undoableDelete } from '../helpers'
+import { ACTIVE_BOARD_KEY, _inFlightCards, _pendingDeletes, undoableDelete } from '../helpers'
 import { emitStoreEvent } from '../../storeEvents'
 
 const boardCreateLimiter = createRateLimiter(5, 30000)   // 5 boards per 30s
@@ -176,8 +176,20 @@ export const createBoardsSlice = (set, get) => ({
     if (boardId) localStorage.setItem(ACTIVE_BOARD_KEY, boardId)
     else localStorage.removeItem(ACTIVE_BOARD_KEY)
     set({ activeBoardId: boardId })
-    // Lazy-load this board's cards if we haven't yet (scoped-load path).
-    if (boardId && boardId !== '__all__') get().fetchBoardCards(boardId)
+    if (boardId && boardId !== '__all__') {
+      const board = get().boards[boardId]
+      // Cards and columns stream only for the active board. An agent session
+      // board keeps changing while you're elsewhere (the agent's writes are
+      // its whole content), so coming back reloads its cards; any other board
+      // lazy-loads them once (scoped-load path).
+      if (board?.agent_session_id && get()._loadedBoardCards?.has(boardId)) get().fetchBoardCards(boardId, { refresh: true })
+      else get().fetchBoardCards(boardId)
+      // A board can arrive without its columns (an agent's new board, read by
+      // fetchBoards before its columns committed): load them now.
+      if (board && !Object.values(get().columns).some((c) => c.board_id === boardId)) {
+        get().fetchBoardColumns(boardId)
+      }
+    }
     // Re-subscribe with the new board filter so realtime is scoped correctly
     if (get().subscriptions.length > 0) {
       get().subscribeToBoards()
@@ -188,14 +200,22 @@ export const createBoardsSlice = (set, get) => ({
   // already-loaded boards. Idempotent — a board loaded once is skipped.
   // While in flight the id sits in _loadingBoardCards so BoardView can show
   // card skeletons instead of a false "empty board" flash.
-  fetchBoardCards: async (boardId) => {
+  //
+  // `refresh` reloads a board already loaded, silently (its cards stay on
+  // screen until the new ones land): fetched cards overwrite the held ones,
+  // and the board's active cards the fetch no longer returns are dropped.
+  // Drafts (temp ids), archived cards and cards mid-write or mid-delete keep
+  // their local state.
+  fetchBoardCards: async (boardId, { refresh = false } = {}) => {
     if (!boardId || boardId === '__all__') return
-    if (get()._loadedBoardCards?.has(boardId)) return
-    set((state) => {
-      const loadingNext = new Set(state._loadingBoardCards || [])
-      loadingNext.add(boardId)
-      return { _loadingBoardCards: loadingNext }
-    })
+    if (!refresh && get()._loadedBoardCards?.has(boardId)) return
+    if (!refresh) {
+      set((state) => {
+        const loadingNext = new Set(state._loadingBoardCards || [])
+        loadingNext.add(boardId)
+        return { _loadingBoardCards: loadingNext }
+      })
+    }
     try {
       const cardsRes = await supabase.from('cards').select('*').eq('board_id', boardId).eq('archived', false).order('position')
       if (cardsRes.error) {
@@ -211,7 +231,20 @@ export const createBoardsSlice = (set, get) => ({
         : { data: [] }
       set((state) => {
         const cards = { ...state.cards }
-        newCards.forEach((c) => { if (!state._loadedBoardCards?.has(c.board_id) || !cards[c.id]) cards[c.id] = c })
+        if (refresh) {
+          const fetched = new Set(ids)
+          for (const [id, c] of Object.entries(cards)) {
+            if (c.board_id !== boardId || c.archived || fetched.has(id) || id.startsWith('temp-')) continue
+            if (_inFlightCards.has(id)) continue
+            delete cards[id]
+          }
+          newCards.forEach((c) => {
+            if (_inFlightCards.has(c.id) || _pendingDeletes.has(c.id)) return
+            cards[c.id] = c
+          })
+        } else {
+          newCards.forEach((c) => { if (!state._loadedBoardCards?.has(c.board_id) || !cards[c.id]) cards[c.id] = c })
+        }
         const cardLabels = { ...state.cardLabels }
         ;(clRes.data || []).forEach((cl) => {
           const next = new Set(cardLabels[cl.card_id] || [])
@@ -226,12 +259,29 @@ export const createBoardsSlice = (set, get) => ({
       logError('fetchBoardCards failed:', err)
       showToast.error("Couldn't load this board's tasks — reopen it to try again")
     } finally {
-      set((state) => {
-        const loadingNext = new Set(state._loadingBoardCards || [])
-        loadingNext.delete(boardId)
-        return { _loadingBoardCards: loadingNext }
-      })
+      if (!refresh) {
+        set((state) => {
+          const loadingNext = new Set(state._loadingBoardCards || [])
+          loadingNext.delete(boardId)
+          return { _loadingBoardCards: loadingNext }
+        })
+      }
     }
+  },
+
+  // One board's columns, merged in (see setActiveBoard).
+  fetchBoardColumns: async (boardId) => {
+    const { data, error } = await supabase.from('columns').select('*').eq('board_id', boardId).order('position')
+    if (error) {
+      logError('Failed to fetch board columns:', error)
+      return
+    }
+    if (!data?.length) return
+    set((state) => {
+      const columns = { ...state.columns }
+      data.forEach((c) => { columns[c.id] = c })
+      return { columns }
+    })
   },
 
   // Ensure cards for EVERY board are loaded — used by the cross-board surfaces

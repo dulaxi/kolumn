@@ -33,7 +33,8 @@ describe('CodeBlock', () => {
     const code = 'function a() {\n  return 1\n}'
     const { container } = render(<CodeBlock code={code} />)
     const pre = container.querySelector('pre')
-    for (const k of ['font-mono', 'text-footnote', 'overflow-x-auto']) expect(cls(pre)).toContain(k)
+    for (const k of ['font-mono', 'text-footnote', 'whitespace-pre-wrap', 'break-words']) expect(cls(pre)).toContain(k)
+    expect(cls(pre)).not.toContain('overflow-x-auto')
     expect(pre.textContent).toBe(code)
   })
 

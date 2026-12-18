@@ -143,6 +143,30 @@ describe('mergeBoardChange (realtime)', () => {
     expect(next.restored).toBe(true)
   })
 
+  test('a board in neither map is new: added, so the handler fetches its columns', () => {
+    const next = mergeBoardChange(state({ boards: { A: board('A') } }), board('B'))
+    expect(next.boards.B).toBeTruthy()
+    expect(next.added).toBe(true)
+    expect(next.restored).toBe(false)
+  })
+
+  test('an update to a known board is not added', () => {
+    expect(mergeBoardChange(state({ boards: { A: board('A') } }), board('A')).added).toBe(false)
+  })
+
+  test('the realtime handler calls fetchBoards for an added board', () => {
+    let handler
+    const channel = { on: vi.fn((_t, f, cb) => { if (f.table === 'boards') handler = cb; return channel }), subscribe: vi.fn(() => channel) }
+    supabase.channel.mockReturnValue(channel)
+    const fetchBoards = vi.fn()
+    useBoardStore.setState({ fetchBoards, boards: { A: board('A') } })
+    useBoardStore.getState().subscribeToBoards()
+    handler({ eventType: 'INSERT', new: board('B') })
+    expect(fetchBoards).toHaveBeenCalledTimes(1)
+    handler({ eventType: 'UPDATE', new: board('B', { name: 'x' }) })
+    expect(fetchBoards).toHaveBeenCalledTimes(1)
+  })
+
   test('an ordinary update is a plain upsert', () => {
     const next = mergeBoardChange(state({ boards: { A: board('A') } }), board('A', { name: 'Renamed' }))
     expect(next.boards.A.name).toBe('Renamed')

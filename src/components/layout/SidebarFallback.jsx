@@ -21,7 +21,7 @@ function Message({ text, onRetry }) {
 }
 
 // Inside the sidebar, in place of the board lists: logo, Search, Threads,
-// Builder and the workspace switcher above it are untouched.
+// Agents and the workspace switcher above it are untouched.
 export function SidebarListError({ onRetry }) {
   return (
     <div className="mt-4 pt-4 border-t border-[var(--border-subtle)]">

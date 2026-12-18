@@ -12,7 +12,7 @@ import { useLocation, useNavigationType } from 'react-router-dom'
 //   - the app shell, whose scroll behaviour is its own concern. (This is the
 //     app-shell route list only; pickBootTheme's themed list in
 //     src/utils/theme.js is wider — it adds onboarding, /plans, /upgrade.)
-const APP_PATH = /^\/(dashboard|boards|chat|build|workspace|settings)(\/|$)/
+const APP_PATH = /^\/(dashboard|boards|threads|projects|chat|build|agents|workspace|settings)(\/|$)/
 
 export default function ScrollToTop() {
   const { pathname, hash } = useLocation()

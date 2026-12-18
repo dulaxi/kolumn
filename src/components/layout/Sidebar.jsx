@@ -597,7 +597,7 @@ export default function Sidebar() {
             // flex-col wrapper stretches Tooltip's inline-flex span to the
             // rail width (the plain-block <nav> won't); w-full + h-8 on the
             // NavLink then match SidebarNav's ROW_BASE so this rail item
-            // sizes identically to its siblings (Search/Threads/Builder).
+            // sizes identically to its siblings (Search/Threads/Agents).
             return (
               <div className="flex flex-col">
               <Tooltip content={activeBoard?.name || 'Boards'} placement="right">
