@@ -424,13 +424,18 @@ everywhere.
   23 24 25 28 29 30 32 34 36 38 43 48 49 52 54`), each producing endless
   drawings from the seed. **The drawings are frozen:** editing a style's code
   redraws everyone who has it (`profilePictureFrozen.test.jsx` pins them).
-- **Every picture is a circle.** The pebble styles (2c, 3a, 7b) sit on a wash
-  circle and draw at 80% of it.
+- **Every picture is a circle** on its colour's wash. A style flagged `inset`
+  in `styles.jsx` (23 of the 33) draws at 80% of the circle, so its marks
+  never touch the edge; the rest fill it. The pebble styles (2c, 3a, 7b),
+  drawn bare in the sandbox, gained the circle and the inset.
 - **Two colours minimum** (circle plus one colour; ink doesn't count). Styles
   that can draw a second colour use their two-colour version; five (5b, 5c,
   24, 29, 43) draw none for some seeds, so a roll skips those pictures
-  (`drawsInColour`). **23 Kaleidoscope and 49 Dice are exempt** (owner pick:
-  their original versions).
+  (`drawsInColour`; Sand is always accepted). **23
+  Kaleidoscope and 49 Dice are exempt** (owner pick: their original
+  versions). A shape "in the circle's colour" is the tone at 55% opacity
+  (`toneOpacity`); on Sand it is `--color-stone` at 40%, never the circle's
+  own grey.
 - **Colours** are today's palette, rolled with the picture (you don't pick):
 
   | Colour | Circle | Colour on it |
@@ -1307,12 +1312,13 @@ A native `<textarea>`, `<select>` or checkbox outside `ui/` fails
     attribute: `Input` / `Textarea` / `Select`'s trigger draw the red
     border that survives focus; an unchecked `Checkbox` draws its box edge
     red; `Switch` is `aria-invalid` only (either position is an answer).
-  - `ColorSwatches` — every colour picker (the workspace header's colour popover, the create-workspace
-    dialog; owner 2026-12-12, audit DS18) except the label colours: the
-    label manager and the card's label menu keep their square chips with
-    the thicker ring, so a label colour reads as a label (owner,
-    2026-12-13, audit DB18). Swatches: 24px round dots, the chosen one a 1px `--ink` ring 2px out, drawn as an outline so the gap is
-    see-through on any surface. No lime ring, no hover scale (hover is
+  - `ColorSwatches` — every colour picker (the workspace header's colour
+    popover, the create-workspace dialog; owner 2026-12-12, audit DS18)
+    except the label colours: the label manager and the card's label menu
+    keep their square chips with the thicker ring, so a label colour reads
+    as a label (owner, 2026-12-13, audit DB18). Swatches: 24px round dots,
+    the chosen one a 1px `--ink` ring 2px out, drawn as an outline so the
+    gap is see-through on any surface. No lime ring, no hover scale (hover is
     opacity .9 on `--dur-hover`). Each dot is a toggle button
     (`aria-pressed`, `aria-label`, optional Tooltip) in a labelled
     `role="group"`; Tab reaches each, Enter / Space picks. Focus: an

@@ -32,8 +32,8 @@ import { Dice } from './drawings/dice'
 import { Nautilus } from './drawings/nautilus'
 import { Abacus } from './drawings/abacus'
 
-// The picture styles, in the owner's order. `id` is the sandbox shortlist
-// number and is what gets stored, so it never changes. `draw` is a component
+// The picture styles, in the owner's order. `id` is the stored style id,
+// so it never changes. `draw` is a component
 // taking { n, colour }; `inset` draws it at 80% inside the circle. Append new
 // styles; never edit a drawing, which would redraw everyone who has it.
 
