@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseQuickAdd, splitQuickAdd, guessIntent, ASK_VERBS } from '../lib/composerParse'
+import { parseQuickAdd, splitQuickAdd, splitQuickAddRanges, planCards, guessIntent, ASK_VERBS } from '../lib/composerParse'
 
 const now = new Date(2026, 11, 11) // Fri Dec 11 2026
 
@@ -133,5 +133,135 @@ describe('guessIntent', () => {
   })
   it('exports the verb list', () => {
     expect(ASK_VERBS).toContain('move')
+  })
+})
+
+describe('parseQuickAdd priority', () => {
+  it('reads !high, !medium, !med and !low, and takes them out of the title', () => {
+    expect(parseQuickAdd('Fix login !high', now)).toMatchObject({ title: 'Fix login', priority: 'high' })
+    expect(parseQuickAdd('!med Fix login', now)).toMatchObject({ title: 'Fix login', priority: 'medium' })
+    expect(parseQuickAdd('Fix login !Medium', now).priority).toBe('medium')
+    expect(parseQuickAdd('Fix login !low tomorrow', now)).toMatchObject({ title: 'Fix login', priority: 'low', dueDate: '2026-12-12' })
+  })
+
+  it('marks the priority as a token', () => {
+    const text = 'Fix login !high'
+    const r = parseQuickAdd(text, now)
+    expect(r.tokens.map((t) => text.slice(t.start, t.end))).toEqual(['!high'])
+    expect(r.tokens[0].kind).toBe('priority')
+  })
+
+  it('takes only the first priority, and leaves other ! words alone', () => {
+    expect(parseQuickAdd('Fix !high or !low', now)).toMatchObject({ title: 'Fix or !low', priority: 'high' })
+    expect(parseQuickAdd('Wow!high five', now)).toMatchObject({ title: 'Wow!high five', priority: null })
+    expect(parseQuickAdd('Fix !higher', now).priority).toBeNull()
+    expect(parseQuickAdd('Fix it', now).priority).toBeNull()
+  })
+
+  it('keeps a lone priority as the title', () => {
+    expect(parseQuickAdd('!high', now)).toMatchObject({ title: '!high', priority: null, tokens: [] })
+  })
+})
+
+describe('parseQuickAdd more dates', () => {
+  it('reads in N days, weeks and months', () => {
+    expect(parseQuickAdd('Renew in 3 days', now)).toMatchObject({ title: 'Renew', dueDate: '2026-12-14' })
+    expect(parseQuickAdd('Renew in a week', now).dueDate).toBe('2026-12-18')
+    expect(parseQuickAdd('Renew in 2 weeks', now).dueDate).toBe('2026-12-25')
+    expect(parseQuickAdd('Renew in one month', now).dueDate).toBe('2027-01-11')
+    expect(parseQuickAdd('Renew in 1 day', now).dueDate).toBe('2026-12-12')
+  })
+
+  it('reads ordinals and day-first dates', () => {
+    expect(parseQuickAdd('Pay rent Jan 3rd', now)).toMatchObject({ title: 'Pay rent', dueDate: '2027-01-03' })
+    expect(parseQuickAdd('Party Dec 24th', now).dueDate).toBe('2026-12-24')
+    expect(parseQuickAdd('Party 24 December', now)).toMatchObject({ title: 'Party', dueDate: '2026-12-24' })
+    expect(parseQuickAdd('Pay rent 3rd Jan', now).dueDate).toBe('2027-01-03')
+  })
+
+  it('reads next <weekday> as that day of next week', () => {
+    // Friday Dec 11: next week starts Monday Dec 14.
+    expect(parseQuickAdd('Demo next friday', now)).toMatchObject({ title: 'Demo', dueDate: '2026-12-18' })
+    expect(parseQuickAdd('Demo next mon', now).dueDate).toBe('2026-12-14')
+    expect(parseQuickAdd('Demo next Sunday', now).dueDate).toBe('2026-12-20')
+  })
+
+  it('reads tmrw and tmr', () => {
+    expect(parseQuickAdd('Call Sam tmrw', now)).toMatchObject({ title: 'Call Sam', dueDate: '2026-12-12' })
+    expect(parseQuickAdd('Call Sam tmr', now).dueDate).toBe('2026-12-12')
+  })
+
+  it('keeps day-first May as the verb in lower case, and rejects impossible days', () => {
+    expect(parseQuickAdd('We 5 may go', now).dueDate).toBeNull()
+    expect(parseQuickAdd('Party 30 Feb', now).dueDate).toBeNull()
+  })
+
+  it('still reads next week as next Monday', () => {
+    expect(parseQuickAdd('Plan next week', now)).toMatchObject({ title: 'Plan', dueDate: '2026-12-14' })
+  })
+})
+
+describe('splitQuickAddRanges', () => {
+  it('gives each part with where it starts', () => {
+    const text = ' milk,  eggs ,bread'
+    const parts = splitQuickAddRanges(text)
+    expect(parts.map((p) => p.text)).toEqual(['milk', 'eggs', 'bread'])
+    for (const p of parts) expect(text.slice(p.start, p.start + p.text.length)).toBe(p.text)
+  })
+
+  it('is one trimmed part when there is nothing to split', () => {
+    expect(splitQuickAddRanges('  Add milk, eggs ')).toEqual([{ text: 'Add milk, eggs', start: 2 }])
+  })
+})
+
+describe('planCards', () => {
+  const person = (text, label, id = 'u1') => {
+    const start = text.indexOf(label)
+    return { start, end: start + label.length, kind: 'person', id, label }
+  }
+  const section = (text, label, id) => {
+    const start = text.indexOf(label)
+    return { start, end: start + label.length, kind: 'section', id, label }
+  }
+
+  it('assigns the people and places the card in the section picked from the @ list', () => {
+    const text = 'Fix login @Sam Doing tomorrow !high'
+    const [card] = planCards(text, [person(text, '@Sam'), section(text, 'Doing', 'col-doing')], now)
+    expect(card).toMatchObject({ title: 'Fix login', assignees: ['Sam'], sectionId: 'col-doing', dueDate: '2026-12-12', priority: 'high', part: text })
+  })
+
+  it('gives each part its own people and section', () => {
+    const text = 'milk @Sam, eggs Done'
+    const cards = planCards(text, [person(text, '@Sam'), section(text, 'Done', 'col-done')], now)
+    expect(cards.map((c) => [c.title, c.assignees, c.sectionId])).toEqual([
+      ['milk', ['Sam'], null],
+      ['eggs', [], 'col-done'],
+    ])
+  })
+
+  it('does not read a section named like a date as a date', () => {
+    const text = 'Plan the launch Today'
+    const [card] = planCards(text, [section(text, 'Today', 'col-today')], now)
+    expect(card).toMatchObject({ title: 'Plan the launch', dueDate: null, sectionId: 'col-today' })
+  })
+
+  it('lists a person once and lets the last section win', () => {
+    const text = 'Ship @Sam @Sam To do Done'
+    const sam1 = { start: 5, end: 9, kind: 'person', id: 'u1', label: '@Sam' }
+    const sam2 = { start: 10, end: 14, kind: 'person', id: 'u1', label: '@Sam' }
+    const [card] = planCards(text, [sam1, sam2, section(text, 'To do', 'a'), section(text, 'Done', 'b')], now)
+    expect(card).toMatchObject({ title: 'Ship', assignees: ['Sam'], sectionId: 'b' })
+  })
+
+  it('keeps a part that is only a mention as typed, with nothing taken from it', () => {
+    const text = '@Sam'
+    const [card] = planCards(text, [person(text, '@Sam')], now)
+    expect(card).toMatchObject({ title: '@Sam', assignees: [], sectionId: null })
+  })
+
+  it('ignores card mentions (those make the line an ask)', () => {
+    const text = 'Fix login'
+    const [card] = planCards(text, [{ start: 0, end: 9, kind: 'card', id: 'c1', label: 'Fix login' }], now)
+    expect(card).toMatchObject({ title: 'Fix login', assignees: [], sectionId: null })
   })
 })

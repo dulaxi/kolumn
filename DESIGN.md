@@ -1621,10 +1621,23 @@ message line.
   focuses the field). Height is never animated. The choice persists
   (`settingsStore.composerHidden`). claude.ai never hides its composer;
   this is ours, because a board needs vertical room a thread doesn't.
-- *Tokens in the bar:* a typed command, date or label is blue; an
-  `@`-mentioned card is mauve-cream; a person or section is a neutral
-  fill. Each is a `box-shadow` pill with no padding, so the highlight
-  mirror's glyphs stay exactly under the textarea's.
+- *Tokens in the bar:* a typed command, date, label or `!priority` is
+  blue; an `@`-mentioned card is mauve-cream; a person or section is a
+  neutral fill. Each is a `box-shadow` pill with no padding, so the
+  highlight mirror's glyphs stay exactly under the textarea's.
+- *Card adding without AI — decided (owner, 2026-12-18, from before/after
+  images in both themes):* on a card line, a person picked from the `@`
+  list assigns the card and a section picked from it is where the card
+  goes (the last section wins); only an `@`-mentioned card (or a command,
+  a dropped card, a file) makes the line an ask. `!high`, `!medium` /
+  `!med` and `!low` set priority (the first one counts). Dates also read
+  "in 3 days / 2 weeks / a month", ordinals ("Mar 5th"), day-first
+  ("5 March"), "next friday" (that day of next week) and "tmrw" / "tmr";
+  times are not read (cards show a day only). In a list, each part keeps
+  its own people, section, priority and date. The line under the bar
+  names them in order: section, date, "High priority", labels, `@person`
+  ("2 new cards" when parts go to different sections); the receipt names
+  the section when all went to one.
 - *Card marks:* a previewed card gets a dashed ring, a working card a
   solid ring and fades (never an agent card's: §6 Agent sessions), an
   answer card a solid ring. All use `--border-mark` and layer on top of the

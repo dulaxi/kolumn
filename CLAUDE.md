@@ -107,7 +107,7 @@ src/
 │   ├── projectStats.js             # Derived numbers for a project card (pure; boards, cards, members)
 │   ├── chatPlaceCrumbs.js          # Chat page breadcrumb by place: [project /] board / title, plus the way back for board chats
 │   ├── chatTime.js                 # How a chat's time reads in a list: "3h ago", "Yesterday", day headings (pure)
-│   ├── composerParse.js            # Board composer parsing: dates, #labels, list splitting, card-vs-ask guess (pure)
+│   ├── composerParse.js            # Board composer parsing: dates, #labels, !priority, list splitting, planCards (@person / @section on a card), card-vs-ask guess (pure)
 │   ├── composerTools.js, composerEntities.js   # Composer tool catalog (built-in + user `/` tools) and `@` mention ranges (pure)
 │   ├── agentKeys.js                # Personal agent keys: generate `kol_…`, SHA-256 hash (in step with mcp/auth.ts), the MCP URL
 │   └── composerPreview.js, boardSnapshot.js, composerHint.js   # Live-preview matcher, run snapshot (for Undo), smart hint (pure)

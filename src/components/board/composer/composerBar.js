@@ -1,4 +1,4 @@
-import { parseQuickAdd, splitQuickAdd } from '../../../lib/composerParse'
+import { parseQuickAdd, splitQuickAddRanges } from '../../../lib/composerParse'
 
 // What was sent this session, newest first. Not persisted on purpose. An
 // entry is a plain string (a card add), { shown, tool, values } for a command
@@ -40,15 +40,9 @@ export function liveEntities(entities = [], { boardId, cards, columns }) {
 // Blue tokens for the whole text. Several cards (lines or a comma list) are
 // parsed part by part, so each part's own date lights up.
 export function highlightTokens(text) {
-  if (splitQuickAdd(text).length < 2) return parseQuickAdd(text, new Date()).tokens
-  const sep = text.includes('\n') ? '\n' : ','
   const out = []
-  let offset = 0
-  for (const seg of text.split(sep)) {
-    for (const t of parseQuickAdd(seg, new Date()).tokens) {
-      out.push({ ...t, start: t.start + offset, end: t.end + offset })
-    }
-    offset += seg.length + 1
+  for (const { text: part, start } of splitQuickAddRanges(text)) {
+    for (const t of parseQuickAdd(part, new Date()).tokens) out.push({ ...t, start: t.start + start, end: t.end + start })
   }
   return out
 }
