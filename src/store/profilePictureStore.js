@@ -5,7 +5,7 @@ import { onStoreEvent } from './storeEvents'
 import { logError } from '../utils/logger'
 import { showToast } from '../utils/toast'
 import {
-  rollPicture, isPicture, needsTeammateColour, randomTeammateColour,
+  rollPicture, isPicture, needsTeammateColour, randomTeammateColour, DEFAULT_PROFILE_COLOR,
 } from '../lib/profilePicture'
 import { drawsInColour } from '../components/ui/profilePicture/drawsInColour'
 
@@ -30,6 +30,29 @@ async function readRow(userId) {
 const stillSignedIn = (run, userId) =>
   session === run && useAuthStore.getState().user?.id === userId
 
+// The teammate colour is set once, at random. The write only lands while the
+// column still holds the default (or nothing), so two tabs on first load
+// can't both pick one: the second matches no row and takes what is stored.
+async function claimTeammateColour(run, userId) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ color: randomTeammateColour() })
+    .eq('id', userId)
+    .or(`color.is.null,color.eq."${DEFAULT_PROFILE_COLOR}"`)
+    .select('color')
+  if (error) throw error
+  let color = data?.[0]?.color
+  if (!color) {
+    const read = await supabase.from('profiles').select('color').eq('id', userId)
+    if (read.error) throw read.error
+    color = read.data?.[0]?.color
+  }
+  const profile = useAuthStore.getState().profile
+  if (color && profile?.id === userId && stillSignedIn(run, userId)) {
+    useAuthStore.setState({ profile: { ...profile, color } })
+  }
+}
+
 async function load(run, user, profile, set) {
   let data = await readRow(user.id)
   if (!data) {
@@ -52,7 +75,7 @@ async function load(run, user, profile, set) {
   const fresh = useAuthStore.getState().profile
   if (fresh?.id === user.id && needsTeammateColour(fresh.color) && stillSignedIn(run, user.id)) {
     try {
-      await useAuthStore.getState().updateProfile({ color: randomTeammateColour() })
+      await claimTeammateColour(run, user.id)
     } catch (err) {
       logError('profile colour update failed:', err)
     }

@@ -8,6 +8,7 @@ vi.mock('../store/profilePictureStore', async () => {
     picture: null,
     saved: null,
     loaded: false,
+    ensurePicture: vi.fn(async () => {}),
     setPicture: vi.fn(async (p) => { set({ picture: p }); return { ok: true } }),
   }))
   return { useProfilePictureStore }
@@ -16,17 +17,24 @@ vi.mock('../utils/toast', () => ({
   showToast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
 vi.mock('../components/ui/profilePicture/drawsInColour', () => ({ drawsInColour: vi.fn(() => true) }))
+vi.mock('../lib/profilePicture', async (orig) => {
+  const m = await orig()
+  return { ...m, rollPicture: vi.fn(m.rollPicture) }
+})
 
 import PictureRow from '../components/settings/PictureRow'
 import { useProfilePictureStore } from '../store/profilePictureStore'
 import { useAuthStore } from '../store/authStore'
 import { showToast } from '../utils/toast'
+import { rollPicture, isPicture } from '../lib/profilePicture'
 
 const START = { style: '3a', seed: 5, colour: 'Lime' }
 
 function setStore(extra = {}) {
   const setPicture = vi.fn(async (p) => { useProfilePictureStore.setState({ picture: p }); return { ok: true } })
-  useProfilePictureStore.setState({ picture: START, saved: START, loaded: true, setPicture, ...extra })
+  useProfilePictureStore.setState({
+    picture: START, saved: START, loaded: true, setPicture, ensurePicture: vi.fn(async () => {}), ...extra,
+  })
   return setPicture
 }
 
@@ -95,6 +103,59 @@ describe('PictureRow', () => {
     // Front of the strip is now the replaced current: clicking it restores it
     await userEvent.click(screen.getAllByRole('button', { name: 'Use this earlier picture' })[0])
     expect(setPicture.mock.calls.at(-1)[0]).toEqual(current)
+  })
+})
+
+describe('PictureRow never gets stuck', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    useAuthStore.setState({ profile: { id: 'u1', display_name: 'Dula Hassan' } })
+  })
+
+  test('asks for the picture on mount, so a failed load is retried when the row comes back', async () => {
+    let attempts = 0
+    // Like the store: the first load fails (nothing changes), the retry lands.
+    const ensurePicture = vi.fn(async () => {
+      attempts += 1
+      if (attempts > 1) useProfilePictureStore.setState({ picture: START, saved: START, loaded: true })
+    })
+    setStore({ picture: null, saved: null, loaded: false, ensurePicture })
+    const first = render(<PictureRow />)
+    await waitFor(() => expect(ensurePicture).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: 'Shuffle' })).toBeDisabled()
+    first.unmount()
+
+    render(<PictureRow />)
+    await waitFor(() => expect(ensurePicture).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Shuffle' })).toBeEnabled())
+  })
+
+  test('a stored row the app cannot draw: Shuffle is enabled and saves a fresh picture', async () => {
+    const setPicture = setStore({ picture: null, saved: null, loaded: true })
+    render(<PictureRow />)
+    const btn = screen.getByRole('button', { name: 'Shuffle' })
+    expect(btn).toBeEnabled()
+    await userEvent.click(btn)
+    expect(setPicture).toHaveBeenCalledTimes(1)
+    expect(isPicture(setPicture.mock.calls[0][0])).toBe(true)
+    expect(rollPicture.mock.calls[0][0].current).toBeUndefined()
+    // Nothing was there before, so nothing joins the strip.
+    expect(screen.queryAllByRole('button', { name: 'Use this earlier picture' })).toHaveLength(0)
+  })
+
+  test('an entry hidden from the strip does not shift which picture a click picks', async () => {
+    const B = { style: '9', seed: 1, colour: 'Mint' }
+    const C = { style: '12', seed: 2, colour: 'Blue' }
+    rollPicture.mockReturnValueOnce(B).mockReturnValueOnce(C).mockReturnValueOnce(B)
+    const setPicture = setStore()
+    render(<PictureRow />)
+    for (let i = 0; i < 3; i++) await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }))
+    // Rolled B, C, then B again: the stored strip is [C, B, START] but B is current,
+    // so the strip shows [C, START].
+    const items = screen.getAllByRole('button', { name: 'Use this earlier picture' })
+    expect(items).toHaveLength(2)
+    await userEvent.click(items[1])
+    expect(setPicture.mock.calls.at(-1)[0]).toEqual(START)
   })
 })
 

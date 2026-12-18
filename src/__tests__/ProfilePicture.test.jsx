@@ -19,6 +19,10 @@ describe('ProfilePicture', () => {
     })
   }
 
+  it('is memoised, so a parent re-render with the same picture skips the drawing', () => {
+    expect(ProfilePicture.$$typeof).toBe(Symbol.for('react.memo'))
+  })
+
   it('sets width and height from size', () => {
     const { container } = render(<ProfilePicture picture={{ style: '1d', seed: 3, colour: 'Lime' }} size={32} />)
     const el = container.firstChild

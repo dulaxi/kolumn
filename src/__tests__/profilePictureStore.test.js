@@ -5,12 +5,31 @@ let upsertResults
 let selectCalls
 let upsertCalls
 let gate
+let updateCalls
+let updateResults
+let colourReads
+let colourReadResults
 vi.mock('../lib/supabase', () => ({
   supabase: {
     from: vi.fn((table) => {
       const b = {
+        filters: [],
         select: vi.fn((cols) => { b.cols = cols; return b }),
-        eq: vi.fn(() => b),
+        eq: vi.fn((col, val) => { b.filters.push(['eq', col, val]); return b }),
+        or: vi.fn((f) => { b.filters.push(['or', f]); return b }),
+        update: vi.fn((patch) => { b.patch = patch; return b }),
+        // An update chain (and the profile colour read-back) resolves when awaited.
+        then(resolve, reject) {
+          let result
+          if (b.patch) {
+            updateCalls.push({ table, patch: b.patch, filters: b.filters, cols: b.cols })
+            result = updateResults.shift() ?? { data: [{ color: b.patch.color }], error: null }
+          } else {
+            colourReads.push({ table, cols: b.cols, filters: b.filters })
+            result = colourReadResults.shift() ?? { data: [], error: null }
+          }
+          return Promise.resolve(result).then(resolve, reject)
+        },
         maybeSingle: vi.fn(async () => { selectCalls.push(table); return selectResults.shift() }),
         upsert: vi.fn(async (row, opts) => {
           upsertCalls.push({ table, row, opts })
@@ -63,6 +82,10 @@ beforeEach(() => {
   selectCalls = []
   upsertCalls = []
   gate = null
+  updateCalls = []
+  updateResults = []
+  colourReads = []
+  colourReadResults = []
   showToast.error.mockClear()
   logError.mockClear()
   rollPicture.mockClear()
@@ -100,19 +123,57 @@ describe('ensurePicture', () => {
     expect(selectCalls).toHaveLength(1)
   })
 
-  test('default profile colour is replaced once', async () => {
+  test('default profile colour is replaced once, only while the column still holds the default', async () => {
     signIn('u1', DEFAULT_PROFILE_COLOR)
     selectResults = [row(A)]
     await useProfilePictureStore.getState().ensurePicture()
     await useProfilePictureStore.getState().ensurePicture()
-    expect(updateProfile).toHaveBeenCalledTimes(1)
-    const { color } = updateProfile.mock.calls[0][0]
-    expect(PROFILE_COLORS.some((c) => c.value === color)).toBe(true)
+    expect(updateCalls).toHaveLength(1)
+    const { table, patch, filters } = updateCalls[0]
+    expect(table).toBe('profiles')
+    expect(PROFILE_COLORS.some((c) => c.value === patch.color)).toBe(true)
+    expect(filters).toEqual([
+      ['eq', 'id', 'u1'],
+      ['or', `color.is.null,color.eq."${DEFAULT_PROFILE_COLOR}"`],
+    ])
+    expect(useAuthStore.getState().profile.color).toBe(patch.color)
+    expect(useAuthStore.getState().profile.display_name).toBe('Élan')
+    expect(updateProfile).not.toHaveBeenCalled()
+  })
+
+  test('a null profile colour is replaced too', async () => {
+    signIn('u1', null)
+    selectResults = [row(A)]
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(updateCalls).toHaveLength(1)
+  })
+
+  test('another tab set the colour first: nothing is overwritten, the stored colour is taken', async () => {
+    signIn('u1', DEFAULT_PROFILE_COLOR)
+    selectResults = [row(A)]
+    updateResults = [{ data: [], error: null }] // the conditional update matched no row
+    colourReadResults = [{ data: [{ color: 'bg-[#C2D64A]' }], error: null }]
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(updateCalls).toHaveLength(1)
+    expect(colourReads).toHaveLength(1)
+    expect(colourReads[0].filters).toEqual([['eq', 'id', 'u1']])
+    expect(useAuthStore.getState().profile.color).toBe('bg-[#C2D64A]')
+  })
+
+  test('a failed colour update is logged and leaves the profile alone', async () => {
+    signIn('u1', DEFAULT_PROFILE_COLOR)
+    selectResults = [row(A)]
+    updateResults = [{ data: null, error: { message: 'down' } }]
+    await useProfilePictureStore.getState().ensurePicture()
+    expect(logError).toHaveBeenCalled()
+    expect(useAuthStore.getState().profile.color).toBe(DEFAULT_PROFILE_COLOR)
+    expect(useProfilePictureStore.getState().picture).toEqual(A)
   })
 
   test('a picked colour is left alone', async () => {
     selectResults = [row(A)]
     await useProfilePictureStore.getState().ensurePicture()
+    expect(updateCalls).toHaveLength(0)
     expect(updateProfile).not.toHaveBeenCalled()
   })
 
@@ -176,7 +237,7 @@ describe('ensurePicture', () => {
     useAuthStore.setState({ user: { id: 'u2' } })
     await useProfilePictureStore.getState().ensurePicture()
     expect(selectCalls).toHaveLength(0)
-    expect(updateProfile).not.toHaveBeenCalled()
+    expect(updateCalls).toHaveLength(0)
   })
 
   test('a load landing after the user changed is discarded', async () => {
@@ -196,7 +257,7 @@ describe('ensurePicture', () => {
     useAuthStore.setState({ profile: { id: 'u1', display_name: 'E', color: DEFAULT_PROFILE_COLOR } })
     release(row(A))
     await p
-    expect(updateProfile).toHaveBeenCalledTimes(1)
+    expect(updateCalls).toHaveLength(1)
   })
 })
 

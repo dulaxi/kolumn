@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Shuffle } from '@phosphor-icons/react'
 import { useAuthStore } from '../../store/authStore'
 import { useProfilePictureStore } from '../../store/profilePictureStore'
@@ -18,6 +18,7 @@ export default function PictureRow() {
   const picture = useProfilePictureStore((s) => s.picture)
   const loaded = useProfilePictureStore((s) => s.loaded)
   const setPicture = useProfilePictureStore((s) => s.setPicture)
+  const ensurePicture = useProfilePictureStore((s) => s.ensurePicture)
   const displayName = useAuthStore((s) => s.profile?.display_name)
   const [strip, setStrip] = useState([])
   // The strip is updated at once so Shuffle feels instant. If the save then
@@ -27,6 +28,9 @@ export default function PictureRow() {
   const stripRef = useRef([])
   const base = useRef(null)
   const waiting = useRef(0)
+
+  // Cached once loaded; after a failed load this is the retry.
+  useEffect(() => { ensurePicture() }, [ensurePicture])
 
   const commit = (next) => { stripRef.current = next; setStrip(next) }
 
@@ -47,19 +51,19 @@ export default function PictureRow() {
     }
   }
 
+  // A stored row the app can't draw loads as no picture: Shuffle replaces it.
   const shuffle = () => {
-    if (!picture) return
+    if (!loaded) return
     save(
-      rollPicture({ current: picture, displayName, isAcceptable: drawsInColour }),
-      [picture, ...stripRef.current].slice(0, MAX_EARLIER),
+      rollPicture({ current: picture ?? undefined, displayName, isAcceptable: drawsInColour }),
+      [...(picture ? [picture] : []), ...stripRef.current].slice(0, MAX_EARLIER),
     )
   }
 
-  const pickEarlier = (index) => {
+  // By picture, not position: the strip on screen is filtered, stripRef isn't.
+  const pickEarlier = (chosen) => {
     if (!picture) return
-    const chosen = stripRef.current[index]
-    if (!chosen) return
-    save(chosen, [picture, ...stripRef.current.filter((_, i) => i !== index)])
+    save(chosen, [picture, ...stripRef.current.filter((p) => key(p) !== key(chosen))])
   }
 
   // Never show the current picture in its own history, nor a repeat.
@@ -71,7 +75,7 @@ export default function PictureRow() {
       <SettingsRow title="Picture" description="Only you see this.">
         <div className="flex items-center gap-2">
           {picture ? <ProfilePicture picture={picture} size={40} /> : <Skeleton variant="circle" width={40} height={40} />}
-          <Button variant="secondary" size="sm" onClick={shuffle} disabled={!picture || !loaded}>
+          <Button variant="secondary" size="sm" onClick={shuffle} disabled={!loaded}>
             <Shuffle />Shuffle
           </Button>
         </div>
@@ -85,7 +89,7 @@ export default function PictureRow() {
               key={key(p)}
               type="button"
               aria-label="Use this earlier picture"
-              onClick={() => pickEarlier(i)}
+              onClick={() => pickEarlier(p)}
               className="cursor-pointer rounded-full"
               style={{ opacity: 1 - i * 0.1 }}
             >

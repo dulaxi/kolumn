@@ -7,10 +7,15 @@ export { DEFAULT_PROFILE_COLOR }
 const MONOGRAM = '15'
 const MAX_ATTEMPTS = 50
 
-// First letter of a name as A-Z, accents folded ("Élan" -> "E"); null if it isn't one.
+// Letters NFD can't take apart into a base letter and an accent.
+const FOLD = { Ł: 'L', Ø: 'O', Đ: 'D', Æ: 'A', Œ: 'O' }
+
+// First letter of a name as A-Z, accents folded ("Élan" -> "E", "Łukasz" -> "L");
+// null if it isn't one.
 export function initialOf(name) {
-  const first = String(name ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase()
-  return first >= 'A' && first <= 'Z' ? first : null
+  const first = String(name ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase().charAt(0) // 'ß' -> 'SS' -> 'S'
+  const letter = FOLD[first] ?? first
+  return letter >= 'A' && letter <= 'Z' ? letter : null
 }
 
 const pick = (list, random) => list[Math.min(list.length - 1, Math.floor(random() * list.length))]
